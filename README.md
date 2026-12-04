@@ -34,21 +34,32 @@ npm run lint        # typescript-eslint on the 6.0 API
 
 ## The loop
 
-1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results.
-2. **Check.** When the stream ends, `verifySpec` re-derives every figure from the tool
-   results in that turn. A turn that fails is still shown, with the failing cards named
-   and their Lock Quote buttons disabled.
-3. **Lock.** Locking records a `lock_quote` event with the time elapsed since the answer
-   finished. Unverified cards cannot lock.
-4. **Bind.** With consent, the modal issues a policy reference and records `bind_cover`.
+1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results and
+   journals every frame to `.data/streams/<chatId>.sse`.
+2. **Check.** When the stream ends, the server rebuilds the spec from the journal and
+   `verifySpec` re-derives every figure from the tool results in that turn. A turn that
+   fails is still shown, with the failing cards named and their Lock Quote buttons
+   disabled.
+3. **Lock.** Locking asks `/api/decision` to propose against the recorded turn, never the
+   browser's copy. The server re-checks the figure against the turn's rate-table rows,
+   records `lock_quote` with the time elapsed since the answer finished, and returns the
+   decision id. Unverified cards and turns the server never saw cannot lock.
+4. **Bind.** With consent, `/api/decision` confirms that decision, issues a policy
+   reference and records `bind_cover`. A proposal expires after ten minutes, and a
+   confirmation must name the id the server issued.
+
+Reloading mid-turn reconnects to `/api/generate-ui/resume`, which replays the journal from
+the start: the half-written answer arrives whole instead of vanishing, and the decision
+still has a recorded turn to check against.
 
 ## What the checks prove
 
 ```sh
 npm run check              # everything below, in order
-npm run check:grounding    # 12 replay cases through the verifier
+npm run check:grounding    # 15 replay cases through the verifier
 npm run check:engines      # 9 money invariants on the live engines
 npm run check:impossible   # 5 IMPOSSIBLE.md entries match the code
+npm run check:decisions    # 14 rules of the lock/bind loop
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
@@ -57,12 +68,19 @@ resolving `@/...` through a small loader hook (`scripts/lib/alias-hooks.mjs`).
 **Grounding.** A recorded answer is replayed through `verifySpec`. It catches an invented
 product, a drifted price, a renamed provider, a softened fine print, a metric that is not
 in any tool result, an out-of-order grid, a badge on the wrong card, and an annual total
-that does not add up. Cent-exact for money, character-for-character for fine print.
+that does not add up. A repeated list is traced item by item, and a repeat over state the
+rate table cannot read is refused rather than rendered. Cent-exact for money,
+character-for-character for fine print.
 
 **Engines.** Premiums are sorted; age loading moves the right way; a plan year is twelve
 premiums plus the care gap; household totals equal the sum of their parts; the household
 picks the cheapest annual plan; credit fees stay inside the NCA caps even when a lender
 quotes above them.
+
+**Decisions.** A proposal is a logged UUID with a ten-minute window, and a confirmation
+must name it and carry consent. The browser never supplies the turn id, the reference or
+the decision time: a lock on a figure the rate table does not back, on a failed turn, or on
+a turn the server never journalled is refused.
 
 **The impossible list.** `IMPOSSIBLE.md` is executable. Every entry has an anchor
 (`{#id}`) and a machine entry naming a probe. A `blocked` entry must still fail its
@@ -76,7 +94,9 @@ npm run signals            # read .data/events.jsonl
 npm run signals -- --reset # clear the local log
 ```
 
-The three signals are computed from one append-only JSONL file (gitignored):
+The server records each step of the loop as it happens and the three signals are computed
+from one append-only JSONL file (gitignored). No browser beacon writes to it, so a client
+cannot move a counter:
 
 | Signal | Definition | What it tells you |
 | --- | --- | --- |
@@ -96,7 +116,10 @@ remounts do not inflate the counters.
 | `src/lib/catalog.ts` | json-render catalog, one prop per tool field |
 | `src/components/cards` | The cards, including `AnnualCostCard` |
 | `src/lib/verify/grounding.ts` | The verifier, import-free so it runs anywhere |
-| `src/app/api/events` | Signal ingest and aggregation |
+| `src/lib/runs.ts` | The run journal: frames, the recorded turn, resume |
+| `src/lib/decisions.ts` | Proposal and confirmation of a lock, server-side |
+| `src/app/api/decision` | Proposes and confirms a quote from the journal |
+| `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab |
 | `scripts/` | The checks and the signals report |
 
 ## Honesty rules

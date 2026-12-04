@@ -40,7 +40,7 @@ export function IntentBar({
     <div className="flex flex-col gap-3">
       <form
         onSubmit={handleForm}
-        className="flex items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5 transition-colors focus-within:border-accent focus-within:shadow-card"
+        className="flex items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5 shadow-card transition-colors focus-within:border-accent/70"
       >
         <label htmlFor="intent" className="sr-only">
           Describe what you need to compare
@@ -59,7 +59,7 @@ export function IntentBar({
           disabled={busy || !value.trim()}
           aria-label="Send request"
           whileTap={PRESS}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent transition-[transform,background-color] duration-150 ease-ui enabled:hover:bg-accent/90 enabled:active:scale-[0.96] disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-accent text-on-accent transition-[transform,background-color] duration-150 ease-ui enabled:hover:bg-accent/90 enabled:active:scale-[0.96] disabled:bg-muted disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ArrowUp className="size-5" aria-hidden />
         </motion.button>
@@ -97,7 +97,7 @@ export function IntentBar({
             disabled={busy}
             onClick={() => submit(chip.prompt)}
             whileTap={PRESS}
-            className="min-h-11 shrink-0 snap-start rounded-lg border border-transparent bg-muted px-4 text-control text-ink transition-colors duration-150 ease-ui hover:bg-accent/10 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
+            className="eyebrow min-h-10 shrink-0 snap-start border border-line px-3 py-2 text-ink transition-colors duration-150 ease-ui hover:border-accent/60 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
           >
             {chip.label}
           </motion.button>

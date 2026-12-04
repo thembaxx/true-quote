@@ -1,17 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #ffffff;
-  --color-surface: #ffffff;
-  --color-muted: #f4f4f5;
-  --color-line: #e4e4e7;
-  --color-ink: #18181b;
-  --color-ink-muted: #52525b;
-  --color-ink-subtle: #71717a;
-  --color-accent: #047857;
-  --color-on-accent: #ffffff;
-  --color-warn: #b45309;
+  /* Warm paper and near-black ink: the palette of a statement, not a sales page. */
+  --color-canvas: #f3efe6;
+  --color-surface: #fffdf8;
+  --color-muted: #ece6d9;
+  --color-line: #ddd5c4;
+  --color-ink: #17160f;
+  --color-ink-muted: #555247;
+  --color-ink-subtle: #7d7867;
+  --color-accent: #0e5b42;
+  --color-accent-soft: #e4eee7;
+  --color-on-accent: #fffdf8;
+  --color-warn: #a3391a;
+  --color-warn-soft: #f6e7df;
+
   --font-sans: var(--font-goeist-sans);
+  --font-serif: var(--font-goeist-serif);
+  --font-mono: var(--font-goeist-mono);
 
   /*
    * Type scale: one size per role, no free-floating px values in components.
@@ -38,16 +44,19 @@
   --text-figure: 1.75rem;
   --text-figure--line-height: 2rem;
   --text-figure--letter-spacing: -0.02em;
-  --text-display: 1.75rem;
-  --text-display--line-height: 1.15;
-  --text-display--letter-spacing: -0.025em;
-  --text-display-lg: 2.125rem;
-  --text-display-lg--line-height: 1.08;
-  --text-display-lg--letter-spacing: -0.028em;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+  --text-display: 2rem;
+  --text-display--line-height: 1.12;
+  --text-display--letter-spacing: -0.012em;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.018em;
 
-  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 1px rgb(24 24 27 / 0.03);
-  --shadow-raised: 0 8px 24px -16px rgb(24 24 27 / 0.28);
-  --shadow-composer: 0 -8px 24px -24px rgb(24 24 27 / 0.35);
+  --shadow-card: 0 1px 0 rgb(23 22 15 / 0.04), 0 14px 28px -24px rgb(23 22 15 / 0.35);
+  --shadow-raised: 0 18px 32px -24px rgb(23 22 15 / 0.38);
+  --shadow-composer: 0 -10px 28px -26px rgb(23 22 15 / 0.4);
   --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -61,7 +70,44 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+/* The page scrolls as one sheet; a hairline thumb keeps the chrome quiet. */
+html {
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+}
+
+/*
+ * The three voices of the brand: a serif headline, a mono label and figure, and the sans
+ * for everything read at length. Labels are set in mono so a section title never competes
+ * with the figures underneath it.
+ */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A dotted leader, as on a printed bill of costs, tying a row to its figure. */
+.leader {
+  flex: 1 1 auto;
+  align-self: flex-end;
+  margin-bottom: 0.4em;
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-ink-subtle) 55%, transparent);
+}
+
+/* Tabular figures everywhere a number is compared down a column. */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  /* The ZAR group separator is a space; mono sets it wide, so tighten the gap. */
+  word-spacing: -0.09em;
 }
 
 /* One slider treatment across the app: a 6px track with a 20px thumb. */
@@ -85,8 +131,8 @@ body {
   margin-top: -7px;
   border-radius: 999px;
   background: var(--color-accent);
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 2px rgb(24 24 27 / 0.3);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 1px 2px rgb(23 22 15 / 0.3);
   transition: transform 140ms var(--ease-ui);
 }
 .range-control:active::-webkit-slider-thumb {
@@ -101,8 +147,8 @@ body {
   width: 18px;
   border-radius: 999px;
   background: var(--color-accent);
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 2px rgb(24 24 27 / 0.3);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 1px 2px rgb(23 22 15 / 0.3);
 }
 .range-control:focus-visible {
   outline: 2px solid var(--color-accent);

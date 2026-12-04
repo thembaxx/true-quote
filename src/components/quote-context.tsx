@@ -11,10 +11,20 @@ export interface LockedQuote {
   provider: string;
   name: string;
   monthlyZar: number;
+  /** Issued by the decision endpoint; the sheet needs it to confirm the decision. */
+  decisionId?: string;
 }
 
+/**
+ * Where the evidence for a lock comes from: the finished turn that showed the card, or
+ * the live panel inputs, which the server re-derives from the same rate tables.
+ */
+export type LockEvidence =
+  | { kind: "turn"; turnId: string }
+  | { kind: "live"; category: QuoteCategory; inputs: Record<string, unknown>; turnId?: string | null };
+
 interface QuoteContextValue {
-  openQuote: (quote: LockedQuote) => void;
+  openQuote: (quote: LockedQuote, evidence?: LockEvidence) => void;
 }
 
 const QuoteContext = createContext<QuoteContextValue>({ openQuote: () => {} });
@@ -23,7 +33,7 @@ export function QuoteProvider({
   onOpen,
   children,
 }: {
-  onOpen: (quote: LockedQuote) => void;
+  onOpen: (quote: LockedQuote, evidence?: LockEvidence) => void;
   children: ReactNode;
 }) {
   return <QuoteContext value={{ openQuote: onOpen }}>{children}</QuoteContext>;

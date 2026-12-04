@@ -5,8 +5,6 @@ import { CheckCircle, DownloadSimple, PhoneX, SealCheck, X } from "@phosphor-ico
 import { AnimatePresence, motion } from "motion/react";
 import { BottomSheet } from "@/components/BottomSheet";
 import type { LockedQuote } from "@/components/quote-context";
-import { track } from "@/lib/client-events";
-import { readEvidence } from "@/lib/decision";
 import { formatZar } from "@/lib/engine/money";
 import { PressButton } from "@/components/ui/PressButton";
 
@@ -39,11 +37,6 @@ function buildSummary(q: LockedQuote, bound: BoundCover | null): string {
   ].join("\n");
 }
 
-function bindReference(): string {
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "0");
-  return `CC-${new Date().getFullYear()}-${random}`;
-}
-
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-ZA", {
     day: "numeric",
@@ -52,6 +45,11 @@ function formatDate(iso: string): string {
   });
 }
 
+/**
+ * The human side of the pause: the quote has already been proposed and checked against
+ * the rate table. Binding is a second, explicit call so consent and the reference are
+ * issued by the server, never by this page.
+ */
 export function LockQuoteModal({
   quote,
   onClose,
@@ -63,6 +61,8 @@ export function LockQuoteModal({
   const [consent, setConsent] = useState(false);
   const [requested, setRequested] = useState(false);
   const [bound, setBound] = useState<BoundCover | null>(null);
+  const [binding, setBinding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const download = () => {
     const blob = new Blob([buildSummary(quote, bound)], { type: "text/plain" });
@@ -74,32 +74,53 @@ export function LockQuoteModal({
     URL.revokeObjectURL(url);
   };
 
-  const bind = () => {
-    if (!consent || bound) return;
-    const evidence = readEvidence();
-    const cover = { reference: bindReference(), at: new Date().toISOString() };
-    setBound(cover);
-    track({
-      id: `bind:${cover.reference}`,
-      name: "bind_cover",
-      productId: quote.productId,
-      category: quote.category,
-      monthlyZar: quote.monthlyZar,
-      reference: cover.reference,
-      turnId: evidence?.turnId,
-      decisionMs: evidence ? Date.now() - evidence.at : undefined,
-    });
+  const bind = async () => {
+    if (!consent || bound || binding) return;
+    if (!quote.decisionId) {
+      setError("This quote was not proposed to the server, so it cannot be bound. Lock it again.");
+      return;
+    }
+
+    setBinding(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/decision", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "confirm", decisionId: quote.decisionId, consent: true }),
+      });
+      const payload = (await response.json().catch(() => null)) as
+        | { reference?: unknown; at?: unknown; error?: unknown }
+        | null;
+
+      if (!response.ok || typeof payload?.reference !== "string") {
+        setError(
+          typeof payload?.error === "string"
+            ? payload.error
+            : "The server did not bind this quote. Try again.",
+        );
+        return;
+      }
+      setBound({
+        reference: payload.reference,
+        at: new Date(typeof payload.at === "number" ? payload.at : Date.now()).toISOString(),
+      });
+    } catch {
+      setError("The server could not be reached, so nothing was bound.");
+    } finally {
+      setBinding(false);
+    }
   };
 
   return (
     <BottomSheet labelledBy={titleId} onClose={onClose}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent">Lock quote</p>
-          <h2 id={titleId} className="mt-1 text-heading font-semibold text-ink">
+          <p className="eyebrow text-accent">Lock quote</p>
+          <h2 id={titleId} className="mt-1.5 font-serif text-heading text-ink">
             {quote.name}
           </h2>
-          <p className="mt-0.5 text-meta text-ink-subtle">{quote.provider}</p>
+          <p className="mt-0.5 text-meta text-ink-muted">{quote.provider}</p>
         </div>
         <button
           type="button"
@@ -111,23 +132,21 @@ export function LockQuoteModal({
         </button>
       </div>
 
-      <p className="mt-5 text-figure font-semibold tabular-nums text-ink">
-        {formatZar(quote.monthlyZar)}
-        <span className="ml-1.5 text-meta font-normal tracking-normal text-ink-muted">
-          / month, indicative
-        </span>
-      </p>
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p className="figure text-figure text-ink">{formatZar(quote.monthlyZar)}</p>
+        <p className="eyebrow text-ink-subtle">/ month · indicative</p>
+      </div>
 
       <button
         type="button"
         onClick={download}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-muted px-4 text-control font-semibold transition-[transform,border-color] duration-150 ease-ui hover:border-accent/60 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent"
+        className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-meta text-ink-muted underline decoration-line decoration-1 underline-offset-4 transition-colors duration-150 ease-ui hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent"
       >
         <DownloadSimple className="size-4" aria-hidden />
         Download summary
       </button>
 
-      <div className="mt-6 rounded-lg border border-line bg-muted/40 p-4">
+      <div className="mt-6 border border-line bg-muted/50 p-4">
         <p className="flex items-center gap-2 text-control font-medium text-ink">
           <PhoneX className="size-4 shrink-0 text-accent" aria-hidden />
           No phone number needed. We share nothing without your consent.
@@ -150,7 +169,7 @@ export function LockQuoteModal({
           type="button"
           disabled={!consent || Boolean(bound)}
           onClick={() => setRequested(true)}
-          className="mt-3 min-h-11 w-full rounded-lg bg-accent px-4 text-control font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-3 min-h-11 w-full rounded-md bg-accent px-4 text-control font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {requested || bound ? "Callback requested" : "Request one callback"}
         </button>
@@ -173,13 +192,8 @@ export function LockQuoteModal({
         </AnimatePresence>
       </div>
 
-      <section
-        aria-label="Bind cover"
-        className="mt-3 rounded-lg border border-line p-4"
-      >
-        <p className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-          Bind cover
-        </p>
+      <section aria-label="Bind cover" className="mt-3 border border-line p-4">
+        <p className="eyebrow text-ink-subtle">Bind cover</p>
 
         {bound ? (
           <div className="mt-2">
@@ -188,7 +202,7 @@ export function LockQuoteModal({
               Cover bound
             </p>
             <p className="mt-1 text-meta text-ink-muted">
-              Policy reference <span className="font-semibold tabular-nums text-ink">{bound.reference}</span>,
+              Policy reference <span className="figure text-control tracking-[0.04em] text-ink">{bound.reference}</span>,
               effective {formatDate(bound.at)}.
             </p>
             <p className="mt-2 text-meta text-ink-subtle">
@@ -198,17 +212,22 @@ export function LockQuoteModal({
         ) : (
           <>
             <p className="mt-1 text-meta text-ink-muted">
-              Bind the quote to a policy reference in this session. Underwriting and final acceptance still sit with the provider.
+              Bind the quote to a policy reference the server issues for this decision. Underwriting and final acceptance still sit with the provider.
             </p>
             <PressButton
               onClick={bind}
-              disabled={!consent}
+              disabled={!consent || binding}
               fullWidth
               className="mt-3"
             >
               <SealCheck aria-hidden className="size-4" />
-              Bind cover
+              {binding ? "Binding" : "Bind cover"}
             </PressButton>
+            {error && (
+              <p role="alert" className="mt-2 text-meta text-warn">
+                {error}
+              </p>
+            )}
             {!consent && (
               <p className="mt-2 text-meta text-ink-subtle">
                 Binding needs the same consent as a callback.

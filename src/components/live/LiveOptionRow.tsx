@@ -27,11 +27,11 @@ export function LiveOptionRow({
     >
       <span className="min-w-0">
         <span className="block truncate text-control font-medium text-ink">{title}</span>
-        <span className="block truncate text-caption text-ink-subtle">{subtitle}</span>
+        <span className="block truncate text-caption text-ink-muted">{subtitle}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-control font-semibold tabular-nums text-ink">{amount}</span>
-        {amountNote && <span className="block text-caption text-ink-subtle">{amountNote}</span>}
+        <span className="figure block text-control text-ink">{amount}</span>
+        {amountNote && <span className="eyebrow block text-ink-subtle">{amountNote}</span>}
       </span>
     </button>
   );

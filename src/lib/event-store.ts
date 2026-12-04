@@ -3,7 +3,8 @@ import { join } from "node:path";
 import type { AppEvent } from "@/lib/events";
 
 /** Local, append-only event log. A demo has no warehouse, and a JSONL file is honest. */
-const DIR = join(process.cwd(), ".data");
+/** The log directory is overridable so checks run against a throwaway directory. */
+const DIR = process.env.DATA_DIR ?? join(process.cwd(), ".data");
 export const EVENTS_FILE = join(DIR, "events.jsonl");
 
 export async function recordEvent(event: AppEvent): Promise<void> {

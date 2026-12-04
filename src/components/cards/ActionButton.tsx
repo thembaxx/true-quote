@@ -2,7 +2,7 @@
 
 import { Lock, WarningCircle } from "@phosphor-icons/react";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
-import { useBlockedLock } from "@/components/verify-context";
+import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
 
 export function ActionButton({
@@ -24,13 +24,17 @@ export function ActionButton({
 }) {
   const { openQuote } = useQuote();
   const blocked = useBlockedLock(productId);
+  const turnId = useTurnId();
 
   return (
     <PressButton
       variant={variant}
       disabled={blocked}
       onClick={() =>
-        openQuote({ productId, category, provider, name: productName, monthlyZar })
+        openQuote(
+          { productId, category, provider, name: productName, monthlyZar },
+          turnId ? { kind: "turn", turnId } : undefined,
+        )
       }
     >
       {blocked ? (

@@ -5,13 +5,13 @@ export function FinePrintCallout({ text }: { text: string }) {
   return (
     <div
       role="note"
-      className="flex gap-2 border-l-2 border-warn/50 bg-warn/5 py-2.5 pl-3 pr-2 text-meta text-ink-muted"
+      className="flex flex-col gap-1 border-l-2 border-warn/60 bg-warn-soft/70 py-2.5 pl-3 pr-2"
     >
-      <Warning aria-hidden className="mt-0.5 size-3.5 shrink-0 text-warn" />
-      <p>
-        <span className="font-semibold text-warn">Fine print: </span>
-        {text}
-      </p>
+      <span className="eyebrow flex items-center gap-1.5 text-warn">
+        <Warning aria-hidden className="size-3.5 shrink-0" />
+        The catch
+      </span>
+      <p className="text-meta text-ink-muted">{text}</p>
     </div>
   );
 }

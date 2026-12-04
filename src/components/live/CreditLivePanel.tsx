@@ -32,9 +32,11 @@ function formatTerm(months: number): string {
 export function CreditLivePanel({
   initial,
   profile,
+  turnId,
 }: {
   initial: CreditLiveInput;
   profile: Profile;
+  turnId?: string | null;
 }) {
   const [principal, setPrincipal] = useState(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
   const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
@@ -136,6 +138,8 @@ export function CreditLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyTotalZar}
+              inputs={{ principalZar: principal, termMonths: term, monthlyBudgetZar: budget }}
+              turnId={turnId}
             />
           </div>
         </>

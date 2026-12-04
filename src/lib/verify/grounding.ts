@@ -20,7 +20,8 @@ export type FindingCode =
   | "unknown_simulation"
   | "unsorted_grid"
   | "rank_mismatch"
-  | "arithmetic_mismatch";
+  | "arithmetic_mismatch"
+  | "untraceable_layout";
 
 export interface Finding {
   code: FindingCode;
@@ -56,11 +57,15 @@ export interface CheckElement {
   type: string;
   props?: Record<string, unknown>;
   children?: string[];
+  /** Renders the children once per item in a state array, as json-render does. */
+  repeat?: unknown;
 }
 
 export interface CheckSpec {
   root: string;
   elements: Record<string, CheckElement>;
+  /** The state the spec seeds, which is where repeats and $state read from. */
+  state?: unknown;
 }
 
 const MAX_DEPTH = 8;
@@ -72,6 +77,160 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isDynamic = (value: unknown): boolean =>
   isRecord(value) &&
   ["$state", "$item", "$index", "$bindState", "$statePath"].some((key) => key in value);
+
+/**
+ * True when an element leaves any of its values to the renderer: a repeat over state, or a
+ * prop path such as {"$item":"monthlyZar"}. The number only exists once the browser has
+ * resolved it, so this check cannot see the figure that ends up on screen.
+ */
+const DEFERRED_KEYS = ["repeat", "visible"] as const;
+
+function defers(element: CheckElement): boolean {
+  const walk = (node: unknown, depth: number): boolean => {
+    if (depth > MAX_DEPTH) return false;
+    if (isDynamic(node)) return true;
+    if (Array.isArray(node)) return node.some((entry) => walk(entry, depth + 1));
+    if (!isRecord(node)) return false;
+    if (DEFERRED_KEYS.some((key) => key in node)) return true;
+    return Object.values(node).some((value) => walk(value, depth + 1));
+  };
+
+  return walk(element, 0);
+}
+
+/** Reads a pointer such as "/plans/0/monthlyZar" out of a state tree or a repeat item. */
+function readPath(node: unknown, path: string): unknown {
+  let current = node;
+  for (const key of path.replace(/^\/+/, "").split("/")) {
+    if (key === "") continue;
+    if (Array.isArray(current)) current = current[Number(key)];
+    else if (isRecord(current)) current = current[key];
+    else return undefined;
+  }
+  return current;
+}
+
+interface ItemScope {
+  item: unknown;
+  index: number;
+}
+
+/**
+ * Pins down as much of a prop as the repeat scope and the state allow. Anything left over
+ * is still a binding, so the caller reports it rather than checking a guessed figure.
+ */
+function resolveScoped(value: unknown, scope: ItemScope | null, state: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((entry) => resolveScoped(entry, scope, state));
+  }
+  if (!isRecord(value)) return value;
+
+  if (typeof value.$item === "string") {
+    // Outside a repeat there is no item to read, so the binding is still unresolved. Inside
+    // one, a missing field is simply an absent prop, which is normal for optional fields.
+    if (!scope) return value;
+    return readPath(scope.item, value.$item);
+  }
+  if (value.$index === true) return scope ? scope.index : value;
+  if (typeof value.$state === "string") {
+    const read = readPath(state, value.$state);
+    return read === undefined ? value : read;
+  }
+  if (isDynamic(value)) return value;
+
+  const resolved: Record<string, unknown> = {};
+  for (const [key, inner] of Object.entries(value)) resolved[key] = resolveScoped(inner, scope, state);
+  return resolved;
+}
+
+/**
+ * Flattens a spec into one element map, the way the renderer sees it: a repeated element
+ * keeps one container and gains a child per item. Each copy carries literal props, so the
+ * figures inside a list can be traced like any other.
+ */
+function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; findings: Finding[] } {
+  const out: Record<string, CheckElement> = {};
+  const findings: Finding[] = [];
+  const visiting = new Set<string>();
+  /** Children of a repeat nobody can read are rendered by nobody, so they are not swept in. */
+  const claimed = new Set<string>();
+  let copies = 0;
+
+  const copy = (sourceKey: string, scope: ItemScope | null, depth: number): string | null => {
+    const source = spec.elements[sourceKey];
+    if (!source || typeof source.type !== "string" || depth > MAX_DEPTH || visiting.has(sourceKey)) {
+      return null;
+    }
+
+    const key = sourceKey in out ? `${sourceKey}~${(copies += 1)}` : sourceKey;
+    const props = isRecord(source.props) ? source.props : {};
+    const resolved = resolveScoped(props, scope, spec.state);
+    const elementProps = isRecord(resolved) ? resolved : props;
+    const children = source.children ?? [];
+
+    visiting.add(sourceKey);
+    try {
+      if (source.repeat !== undefined && source.repeat !== null) {
+        const path = isRecord(source.repeat) ? resolveScoped(source.repeat.statePath, scope, spec.state) : undefined;
+        const items = typeof path === "string" ? readPath(spec.state, path) : undefined;
+
+        if (!Array.isArray(items)) {
+          const claim = (elementKey: string): void => {
+            const child = spec.elements[elementKey];
+            if (!child || claimed.has(elementKey)) return;
+            claimed.add(elementKey);
+            for (const grandchild of child.children ?? []) claim(grandchild);
+          };
+          for (const childKey of children) claim(childKey);
+          out[key] = { type: source.type, props: elementProps, children: [] };
+          findings.push({
+            code: "untraceable_layout",
+            severity: "error",
+            element: key,
+            message:
+              "This list repeats over data the rate table cannot read, so its cards cannot be traced. Ask for the comparison again.",
+          });
+          return key;
+        }
+
+        const expanded: string[] = [];
+        items.forEach((item, index) => {
+          for (const childKey of children) {
+            const child = copy(childKey, { item, index }, depth + 1);
+            if (child) expanded.push(child);
+          }
+        });
+        out[key] = { type: source.type, props: elementProps, children: expanded };
+        return key;
+      }
+
+      const expanded = children
+        .map((childKey) => copy(childKey, scope, depth + 1))
+        .filter((childKey): childKey is string => childKey !== null);
+      out[key] = { type: source.type, props: elementProps, children: expanded };
+      return key;
+    } finally {
+      visiting.delete(sourceKey);
+    }
+  };
+
+  copy(spec.root, null, 0);
+
+  // A stray element that no container reaches still renders once it is patched in, so it is
+  // copied too rather than left unchecked.
+  for (const sourceKey of Object.keys(spec.elements)) {
+    if (!(sourceKey in out) && !claimed.has(sourceKey)) copy(sourceKey, null, 0);
+  }
+
+  return { elements: out, findings };
+}
+
+/** True when the whole spec can be checked: every repeat resolves and every prop is literal. */
+export function specIsCheckable(spec: CheckSpec | null | undefined): boolean {
+  if (!spec) return false;
+  const { elements, findings } = expandSpec(spec);
+  return findings.length === 0 && Object.values(elements).every((element) => !defers(element));
+}
 
 const cents = (amount: number): number => Math.round(amount * 100);
 
@@ -224,7 +383,9 @@ export function verifySpec(
   parts: readonly CheckPart[],
 ): VerificationReport {
   const grounding = readGrounding(parts);
-  const elements = spec?.elements ?? {};
+  // Repeats are flattened first, so a card inside a list is checked like any other.
+  const expanded = spec ? expandSpec(spec) : { elements: {}, findings: [] };
+  const elements: Record<string, CheckElement> = expanded.elements;
   const errors: Finding[] = [];
   const warnings: Finding[] = [];
   let figures = 0;
@@ -234,6 +395,8 @@ export function verifySpec(
     if (finding.severity === "error") errors.push(finding);
     else warnings.push(finding);
   };
+
+  for (const finding of expanded.findings) record(finding);
 
   /** Counts one figure and reports it when no tool result carries that number. */
   const checkFigure = (element: string, label: string, value: number, productId?: string): boolean => {
@@ -450,6 +613,17 @@ export function verifySpec(
   for (const [key, element] of Object.entries(elements)) {
     if (!element || typeof element.type !== "string") continue;
     const props = isRecord(element.props) ? element.props : {};
+
+    if (defers(element)) {
+      record({
+        code: "untraceable_layout",
+        severity: "error",
+        element: key,
+        message:
+          "This card takes its values from state, so the rate table cannot trace them. Ask for the comparison again.",
+      });
+      continue;
+    }
 
     if (
       element.type === "ProductComparisonCard" ||

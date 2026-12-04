@@ -1,0 +1,312 @@
+// The decision endpoint is the pause in the loop, so its rules are checked on the live
+// code. Run with `npm run check:decisions`. No model, no network, no build.
+
+import "./lib/alias-hooks.mjs";
+import assert from "node:assert/strict";
+import { appendFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// The journals read DATA_DIR once, when they load, so the checks get their own directory.
+const DATA = await mkdtemp(join(tmpdir(), "clearcompare-decisions-"));
+process.env.DATA_DIR = DATA;
+
+const { recordTurn } = await import("../src/lib/runs.ts");
+const { DECISION_WINDOW_MS, confirmDecision, proposeDecision } = await import(
+  "../src/lib/decisions.ts"
+);
+const { readEvents } = await import("../src/lib/event-store.ts");
+const { summarise } = await import("../src/lib/events.ts");
+const { searchCredit } = await import("../src/lib/engine/credit.ts");
+const { searchMedical } = await import("../src/lib/engine/medical.ts");
+
+const CHAT = "checkchat";
+const NOW = Date.now();
+
+// A row the rate table could have produced, used for the turn-shaped checks.
+const ROWS = [
+  {
+    productId: "check-plan",
+    provider: "Check Scheme",
+    name: "Check Plan",
+    monthlyZar: 1234.56,
+    finePrintCatch: "First year excludes one condition.",
+  },
+];
+
+await recordTurn({
+  turnId: "turn_ok",
+  chatId: CHAT,
+  at: NOW - 60_000,
+  ok: true,
+  figures: 4,
+  traced: 4,
+  calls: 2,
+  errorCount: 0,
+  rows: ROWS,
+});
+
+await recordTurn({
+  turnId: "turn_bad",
+  chatId: CHAT,
+  at: NOW - 60_000,
+  ok: false,
+  figures: 4,
+  traced: 3,
+  calls: 2,
+  errorCount: 1,
+  rows: ROWS,
+});
+
+const quote = (overrides = {}) => ({
+  productId: "check-plan",
+  category: "medical",
+  provider: "Check Scheme",
+  name: "Check Plan",
+  monthlyZar: 1234.56,
+  ...overrides,
+});
+
+const propose = (request = {}) => proposeDecision({ chatId: CHAT, quote: quote(), ...request });
+
+/** A mistake in the browser must never reach the decision log as a lock. */
+const refuses = async (request, code) => {
+  const result = await propose(request);
+  assert.equal(result.status, "blocked");
+  assert.equal(result.code, code);
+  assert.ok(typeof result.message === "string" && result.message.length > 20);
+  return result;
+};
+
+const medical = searchMedical({ mainMemberAge: 40, children: 1 });
+const medicalOption = medical.options[0];
+const credit = searchCredit({ principalZar: 50000, termMonths: 24 });
+const creditOption = credit.options[0];
+
+const CASES = [
+  [
+    "a quote the rate table backs is proposed",
+    async () => {
+      const result = await propose({ turnId: "turn_ok" });
+      assert.equal(result.status, "proposed");
+      assert.ok(typeof result.decisionId === "string" && result.decisionId.length > 0);
+      assert.deepEqual(result.quote, quote());
+      assert.equal(result.evidence.turnId, "turn_ok");
+      assert.equal(result.evidence.ok, true);
+      assert.equal(result.evidence.figures, 4);
+    },
+  ],
+  [
+    "the sheet cannot lock a figure that is not in the rate table row",
+    async () => {
+      const result = await refuses(
+        { turnId: "turn_ok", quote: quote({ monthlyZar: 1200 }) },
+        "price_mismatch",
+      );
+      assert.match(result.message, /1\s?234/);
+      assert.match(result.message, /1\s?200/);
+    },
+  ],
+  [
+    "a product the turn never priced is refused",
+    async () => {
+      await refuses({ turnId: "turn_ok", quote: quote({ productId: "not-a-plan" }) }, "unknown_product");
+    },
+  ],
+  [
+    "the provider and the product name must match the row",
+    async () => {
+      await refuses({ turnId: "turn_ok", quote: quote({ provider: "Imaginary Insurer" }) }, "provider_mismatch");
+      await refuses({ turnId: "turn_ok", quote: quote({ name: "Imaginary Plan" }) }, "name_mismatch");
+    },
+  ],
+  [
+    "a turn that failed the check cannot be locked",
+    async () => {
+      await refuses({ turnId: "turn_bad" }, "unverified_turn");
+    },
+  ],
+  [
+    "a turn the server never saw is refused",
+    async () => {
+      await refuses({ turnId: "turn_missing" }, "unknown_turn");
+    },
+  ],
+  [
+    "a live panel lock is checked against the engine's own rows",
+    async () => {
+      const result = await propose({
+        live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+        quote: quote({
+          productId: medicalOption.planId,
+          provider: medicalOption.scheme,
+          name: medicalOption.plan,
+          monthlyZar: medicalOption.monthlyPremiumZar,
+        }),
+      });
+      assert.equal(result.status, "proposed");
+
+      await refuses(
+        {
+          live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+          quote: quote({
+            productId: medicalOption.planId,
+            provider: medicalOption.scheme,
+            name: medicalOption.plan,
+            monthlyZar: Math.round((medicalOption.monthlyPremiumZar + 10) * 100) / 100,
+          }),
+        },
+        "price_mismatch",
+      );
+
+      const loan = await propose({
+        live: { category: "credit", inputs: { principalZar: 50000, termMonths: 24 } },
+        quote: quote({
+          productId: creditOption.offerId,
+          category: "credit",
+          provider: creditOption.lender,
+          name: creditOption.product,
+          monthlyZar: creditOption.monthlyTotalZar,
+        }),
+      });
+      assert.equal(loan.status, "proposed");
+    },
+  ],
+  [
+    "a live lock still needs a turn that passed the check",
+    async () => {
+      await refuses(
+        {
+          turnId: "turn_bad",
+          live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+          quote: quote({
+            productId: medicalOption.planId,
+            provider: medicalOption.scheme,
+            name: medicalOption.plan,
+            monthlyZar: medicalOption.monthlyPremiumZar,
+          }),
+        },
+        "unverified_turn",
+      );
+    },
+  ],
+  [
+    "confirming issues the reference and times the decision",
+    async () => {
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const bound = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
+      assert.equal(bound.status, "bound");
+      assert.match(bound.reference, /^CC-\d{4}-[A-Z0-9]{6}$/);
+      assert.ok(typeof bound.decisionMs === "number" && bound.decisionMs > 0);
+    },
+  ],
+  [
+    "confirming twice returns the same reference",
+    async () => {
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const first = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
+      const second = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
+      assert.equal(first.status, "bound");
+      assert.equal(second.status, "bound");
+      assert.equal(second.reference, first.reference);
+    },
+  ],
+  [
+    "a decision the server never recorded cannot be confirmed",
+    async () => {
+      const result = await confirmDecision({ decisionId: "no-such-decision", consent: true });
+      assert.equal(result.status, "blocked");
+      assert.equal(result.code, "unknown_decision");
+    },
+  ],
+  [
+    "binding without consent is refused",
+    async () => {
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const result = await confirmDecision({ decisionId: proposed.decisionId, consent: false });
+      assert.equal(result.status, "blocked");
+      assert.equal(result.code, "consent_required");
+    },
+  ],
+  [
+    "a proposal older than the window expires",
+    async () => {
+      const id = "expired-decision";
+      await appendFile(
+        join(DATA, "decisions.jsonl"),
+        `${JSON.stringify({
+          type: "pending",
+          id,
+          chatId: CHAT,
+          at: NOW - DECISION_WINDOW_MS - 5_000,
+          turnId: "turn_ok",
+          turnAt: NOW - DECISION_WINDOW_MS - 65_000,
+          turnOk: true,
+          evidence: "turn",
+          quote: quote(),
+        })}\n`,
+        "utf8",
+      );
+      const result = await confirmDecision({ decisionId: id, consent: true });
+      assert.equal(result.status, "blocked");
+      assert.equal(result.code, "expired_decision");
+    },
+  ],
+  [
+    "the event log carries the server's view of the loop",
+    async () => {
+      const events = await readEvents();
+      const ids = new Set(events.map((event) => event.id));
+      assert.equal(ids.size, events.length, "event ids are unique");
+
+      const lock = events.find((event) => event.name === "lock_quote" && event.turnId === "turn_ok");
+      assert.ok(lock, "a lock was recorded with its turn");
+      assert.equal(lock.turnOk, true);
+      assert.ok(typeof lock.decisionMs === "number" && lock.decisionMs > 0);
+
+      const bind = events.find((event) => event.name === "bind_cover");
+      assert.ok(bind, "the bind was recorded");
+      assert.match(bind.reference, /^CC-\d{4}-[A-Z0-9]{6}$/);
+
+      const refused = events.filter((event) => event.name === "lock_blocked");
+      assert.ok(refused.some((event) => event.code === "price_mismatch"));
+      assert.ok(refused.some((event) => event.code === "unverified_turn"));
+
+      assert.equal(summarise(events).locksFromUnverifiedTurns, 0, "no lock came from a failed turn");
+    },
+  ],
+];
+
+export async function run() {
+  let failed = 0;
+  const width = Math.max(...CASES.map(([name]) => name.length));
+
+  console.log("decision check");
+
+  try {
+    for (const [index, [name, check]] of CASES.entries()) {
+      try {
+        await check();
+        console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+      } catch (error) {
+        failed += 1;
+        console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+        console.log(`        ${error.message}`);
+      }
+    }
+  } finally {
+    await rm(DATA, { recursive: true, force: true });
+  }
+
+  console.log(`\n${CASES.length - failed}/${CASES.length} decision rules held`);
+  return { failed, total: CASES.length };
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href) {
+  const { failed } = await run();
+  process.exit(failed === 0 ? 0 : 1);
+}

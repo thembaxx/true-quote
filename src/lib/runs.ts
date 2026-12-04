@@ -34,12 +34,15 @@ export interface TurnRecord {
   errorCount: number;
   /** The rate-table rows the turn carried, so a lock can be checked later. */
   rows: RateRow[];
+  /** True when the reply was cut short, so its figures are not evidence of anything. */
+  aborted?: boolean;
 }
 
 /** The chunk shape the journal reads, kept structural so it does not track the SDK types. */
 export interface RunChunk {
   type: string;
   messageId?: string;
+  finishReason?: string;
   toolCallId?: string;
   toolName?: string;
   output?: unknown;
@@ -51,6 +54,7 @@ interface Evidence {
   spec: Spec | null;
   parts: CheckPart[];
   toolNames: Map<string, string>;
+  aborted: boolean;
 }
 
 /** Rebuilds the spec and tool results from the chunks the browser already received. */
@@ -82,6 +86,13 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
       if (name) evidence.parts.push({ type: `tool-${name}`, output: chunk.output });
       return;
     }
+    case "error":
+      // A cut-short reply is not evidence, even if the cards it managed to emit look fine.
+      evidence.aborted = true;
+      return;
+    case "finish":
+      if (chunk.finishReason === "error") evidence.aborted = true;
+      return;
   }
 }
 
@@ -93,12 +104,13 @@ function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | 
     turnId: evidence.turnId,
     chatId,
     at,
-    ok: report.ok,
+    ok: report.ok && !evidence.aborted,
     figures: report.figures,
     traced: report.traced,
     calls: report.calls,
-    errorCount: report.errors.length,
+    errorCount: report.errors.length + (evidence.aborted ? 1 : 0),
     rows: [...grounding.rows.values()],
+    aborted: evidence.aborted,
   };
 }
 
@@ -161,7 +173,13 @@ export async function openRunJournal(chatId: string): Promise<RunJournal> {
   await writeFile(file, "", "utf8");
   await rm(doneFile(chatId), { force: true });
 
-  const evidence: Evidence = { turnId: null, spec: null, parts: [], toolNames: new Map() };
+  const evidence: Evidence = {
+    turnId: null,
+    spec: null,
+    parts: [],
+    toolNames: new Map(),
+    aborted: false,
+  };
   let queue: Promise<void> = Promise.resolve();
 
   return {

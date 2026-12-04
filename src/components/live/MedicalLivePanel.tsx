@@ -27,9 +27,11 @@ const BUDGET_MAX = 10000;
 export function MedicalLivePanel({
   initial,
   profile,
+  turnId,
 }: {
   initial: MedicalLiveInput;
   profile: Profile;
+  turnId?: string | null;
 }) {
   const [age, setAge] = useState(clamp(initial.mainMemberAge, AGE_MIN, AGE_MAX));
   const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
@@ -121,6 +123,8 @@ export function MedicalLivePanel({
               provider={selected.scheme}
               name={selected.plan}
               monthlyZar={selected.monthlyPremiumZar}
+              inputs={{ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }}
+              turnId={turnId}
             />
           </div>
         </>

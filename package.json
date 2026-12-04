@@ -12,6 +12,7 @@
     "check:grounding": "node scripts/grounding-check.mjs",
     "check:engines": "node scripts/engine-check.mjs",
     "check:impossible": "node scripts/impossible-check.mjs",
+    "check:decisions": "node scripts/decision-check.mjs",
     "signals": "node scripts/signals.mjs"
   },
   "dependencies": {

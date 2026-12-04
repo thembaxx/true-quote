@@ -3,7 +3,7 @@
 import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
-import { useBlockedLock } from "@/components/verify-context";
+import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
 import { FinePrintCallout } from "./FinePrintCallout";
 
@@ -43,47 +43,49 @@ export function AnnualCostCard({
 }) {
   const { openQuote } = useQuote();
   const blocked = useBlockedLock(productId);
+  const turnId = useTurnId();
   const featured = rank === undefined || rank === 1;
 
   return (
     <article
-      className={`group relative flex h-full flex-col gap-4 rounded-xl border bg-surface p-5 transition-[border-color,box-shadow,translate,scale] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:active]:scale-[0.995] ${
-        featured ? "border-accent/30 hover:border-accent/50" : "border-line hover:border-accent/40"
+      className={`group relative flex h-full flex-col gap-4 overflow-hidden rounded-lg border bg-surface p-5 transition-[border-color,box-shadow,translate,scale] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:active]:scale-[0.995] ${
+        featured ? "border-accent/40 hover:border-accent/60" : "border-line hover:border-accent/40"
       }`}
     >
+      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-            {CATEGORY_LABEL[category]}
-          </p>
-          <h3 className="mt-1 text-title font-semibold text-ink">{name}</h3>
-          <p className="mt-0.5 text-meta text-ink-subtle">{provider}</p>
+          <p className="eyebrow text-ink-subtle">{CATEGORY_LABEL[category]}</p>
+          <h3 className="mt-1.5 font-serif text-heading text-ink">{name}</h3>
+          <p className="mt-0.5 text-meta text-ink-muted">{provider}</p>
         </div>
         {badge && (
-          <span className="mt-0.5 flex shrink-0 items-center gap-1.5 text-caption font-semibold text-accent">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+          <span className="eyebrow mt-0.5 shrink-0 border border-accent/35 bg-accent-soft px-1.5 py-0.5 text-accent">
             {badge}
           </span>
         )}
       </header>
 
-      <p className="text-figure font-semibold tabular-nums text-ink">
+      <p className="figure text-figure text-ink">
         {formatZar(annualTotalZar)}
-        <span className="ml-1.5 text-meta font-normal tracking-normal text-ink-subtle">/ year</span>
+        <span className="eyebrow ml-2 font-normal tracking-[0.12em] text-ink-subtle">/ year</span>
       </p>
 
-      <dl className="grid gap-1.5 text-meta">
-        <div className="flex items-baseline justify-between gap-3">
+      <dl className="grid gap-2 text-meta">
+        <div className="flex items-baseline gap-2">
           <dt className="text-ink-muted">Twelve months of premiums</dt>
-          <dd className="tabular-nums text-ink">{formatZar(annualPremiumZar)}</dd>
+          <span aria-hidden className="leader" />
+          <dd className="figure text-ink">{formatZar(annualPremiumZar)}</dd>
         </div>
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-2">
           <dt className="text-ink-muted">Expected out of pocket</dt>
-          <dd className="tabular-nums text-ink">{formatZar(annualShortfallZar)}</dd>
+          <span aria-hidden className="leader" />
+          <dd className="figure text-ink">{formatZar(annualShortfallZar)}</dd>
         </div>
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline gap-2">
           <dt className="text-ink-muted">Per month</dt>
-          <dd className="tabular-nums text-ink">{formatZar(monthlyPremiumZar)}</dd>
+          <span aria-hidden className="leader" />
+          <dd className="figure text-ink">{formatZar(monthlyPremiumZar)}</dd>
         </div>
       </dl>
 
@@ -107,7 +109,12 @@ export function AnnualCostCard({
       <PressButton
         variant={featured ? "primary" : "outline"}
         disabled={blocked}
-        onClick={() => openQuote({ productId, category, provider, name, monthlyZar: monthlyPremiumZar })}
+        onClick={() =>
+          openQuote(
+            { productId, category, provider, name, monthlyZar: monthlyPremiumZar },
+            turnId ? { kind: "turn", turnId } : undefined,
+          )
+        }
         className="mt-auto after:absolute after:inset-0 after:content-['']"
       >
         <Lock aria-hidden className="size-4" />

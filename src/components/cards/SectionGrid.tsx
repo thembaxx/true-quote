@@ -34,8 +34,8 @@ export function SectionGrid({
   return (
     <section aria-label={title} className="flex w-full flex-col gap-4">
       <header className="px-1">
-        <h2 className="text-heading font-semibold text-ink">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-meta text-ink-subtle">{subtitle}</p>}
+        <h2 className="font-serif text-heading text-ink">{title}</h2>
+        {subtitle && <p className="mt-1 text-meta text-ink-muted">{subtitle}</p>}
       </header>
 
       {items.length === 0 ? (
@@ -43,7 +43,7 @@ export function SectionGrid({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: EMPTY_STATE_DELAY_S, duration: 0.35, ease: EASE }}
-          className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line bg-muted/30 p-5"
+          className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-line bg-muted/40 p-5"
         >
           <span
             aria-hidden

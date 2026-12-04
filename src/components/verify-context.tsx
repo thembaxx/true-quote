@@ -1,12 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { track } from "@/lib/client-events";
+import { createContext, useContext, type ReactNode } from "react";
 
 interface VerificationScope {
   /** Product ids whose figures failed the rate table check on this turn. */
   blocked: ReadonlySet<string>;
-  /** The turn this scope belongs to, used to make blocked-lock events idempotent. */
+  /** The assistant message this scope belongs to, which is the turn a lock cites. */
   turnId: string | null;
 }
 
@@ -31,22 +30,12 @@ export function VerifiedScope({
   );
 }
 
-/** True when this product's figure did not trace to a rate table. */
+/** True when this figure did not trace to a rate table. The server refuses the lock too. */
 export function useBlockedLock(productId: string): boolean {
-  const { blocked, turnId } = useContext(VerificationContext);
-  const isBlocked = blocked.has(productId);
+  return useContext(VerificationContext).blocked.has(productId);
+}
 
-  // A disabled button cannot fire, so the attempt is recorded when the card is
-  // rendered blocked. The id is deterministic, so remounts do not inflate it.
-  useEffect(() => {
-    if (!isBlocked) return;
-    track({
-      id: `blocked:${turnId ?? "detached"}:${productId}`,
-      name: "lock_blocked",
-      productId,
-      turnId: turnId ?? undefined,
-    });
-  }, [isBlocked, productId, turnId]);
-
-  return isBlocked;
+/** The turn this card came from, cited when a quote is proposed. */
+export function useTurnId(): string | null {
+  return useContext(VerificationContext).turnId;
 }

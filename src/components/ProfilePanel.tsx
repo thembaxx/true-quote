@@ -31,7 +31,7 @@ export function ProfilePanel({
       >
         <span className="flex min-w-0 items-center gap-2">
           <FadersHorizontal className="size-4 shrink-0 text-accent" aria-hidden />
-          <span className="shrink-0 text-control font-medium text-ink">Your details</span>
+          <span className="eyebrow shrink-0 text-ink">Your details</span>
           <span className="truncate text-meta text-ink-subtle">{profileSummary(profile)}</span>
         </span>
         <motion.span

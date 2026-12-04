@@ -37,7 +37,13 @@ const PRODUCT_LABEL: Record<InsuranceProduct, string> = {
 };
 
 /** Recomputes premiums as the sum insured, age and budget change. */
-export function InsuranceLivePanel({ initial }: { initial: InsuranceLiveInput }) {
+export function InsuranceLivePanel({
+  initial,
+  turnId,
+}: {
+  initial: InsuranceLiveInput;
+  turnId?: string | null;
+}) {
   const range = SUM_INSURED_RANGE[initial.product];
   const [sumInsured, setSumInsured] = useState(
     clamp(initial.sumInsuredZar, range.min, range.max),
@@ -125,6 +131,13 @@ export function InsuranceLivePanel({ initial }: { initial: InsuranceLiveInput })
               provider={selected.provider}
               name={selected.plan}
               monthlyZar={selected.monthlyPremiumZar}
+              inputs={{
+                product: initial.product,
+                sumInsuredZar: sumInsured,
+                ageYears: age,
+                maxMonthlyBudgetZar: budget,
+              }}
+              turnId={turnId}
             />
           </div>
         </>

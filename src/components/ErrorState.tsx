@@ -22,22 +22,23 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: EASE }}
-      className="flex flex-col gap-4 rounded-xl border border-warn/30 bg-warn/[0.05] p-5"
+      className="flex flex-col gap-4 rounded-lg border border-warn/40 bg-warn-soft/70 p-5"
     >
       <span
         aria-hidden
-        className="grid size-10 place-items-center rounded-full bg-warn/10 text-warn"
+        className="grid size-9 place-items-center border border-warn/50 text-warn"
       >
-        <WarningCircle className="size-5" />
+        <WarningCircle className="size-4" />
       </span>
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-title font-semibold text-ink">That comparison stopped midway</p>
+        <p className="eyebrow text-warn">Run interrupted</p>
+        <p className="font-serif text-heading text-ink">That comparison stopped midway</p>
         <p className="max-w-[46ch] text-meta text-ink-muted">{message}</p>
       </div>
 
       <PressButton
-        variant="outline"
+        variant="secondary"
         onClick={onRetry}
         disabled={retrying}
         className="self-start"

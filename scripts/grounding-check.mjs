@@ -221,6 +221,47 @@ function buildAnnual(overrides = []) {
   };
 }
 
+/** One card repeated over the state array, the shape the catalog prompt teaches the model. */
+function repeatSpec(overrides = []) {
+  const options = PARTS.filter((part) => part.type === "tool-searchMedicalPlans").flatMap(
+    (part) => part.output.options,
+  );
+
+  return {
+    root: "main",
+    elements: {
+      main: {
+        type: "SectionGrid",
+        props: { title: "Matching Plans", subtitle: "Sorted by monthly premium cheapest first", columns: 3 },
+        repeat: { statePath: "/options", key: "productId" },
+        children: ["card"],
+      },
+      card: {
+        type: "ProductComparisonCard",
+        props: {
+          productId: { $item: "planId" },
+          category: "medical",
+          provider: { $item: "scheme" },
+          name: { $item: "plan" },
+          monthlyZar: { $item: "monthlyPremiumZar" },
+          highlight: { $item: "highlight" },
+          finePrintCatch: { $item: "finePrintCatch" },
+          rank: { $item: "rank" },
+          badge: { $item: "badge" },
+        },
+      },
+    },
+    state: {
+      options: options.map((row, index) => ({
+        ...row,
+        ...overrides[index],
+        rank: index + 1,
+        badge: index === 0 ? "Best match" : undefined,
+      })),
+    },
+  };
+}
+
 const CASES = [
   {
     name: "grounded turn passes",
@@ -296,6 +337,35 @@ const CASES = [
       return spec;
     })(),
     expect: { ok: true, codes: ["unsorted_grid"] },
+  },
+  {
+    name: "a repeated list is traced item by item",
+    spec: repeatSpec(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a repeated list cannot invent a price",
+    spec: repeatSpec([{ monthlyPremiumZar: 2190 }]),
+    expect: { ok: false, codes: ["price_mismatch"] },
+  },
+  {
+    name: "a repeat over data the rate table cannot read",
+    spec: {
+      root: "main",
+      elements: {
+        main: {
+          type: "SectionGrid",
+          props: { title: "Matching Plans", columns: 3 },
+          repeat: { statePath: "/options", key: "productId" },
+          children: ["card"],
+        },
+        card: {
+          type: "ProductComparisonCard",
+          props: { productId: { $item: "productId" }, monthlyZar: { $item: "monthlyZar" } },
+        },
+      },
+    },
+    expect: { ok: false, codes: ["untraceable_layout"] },
   },
   {
     name: "prose with no tool calls",

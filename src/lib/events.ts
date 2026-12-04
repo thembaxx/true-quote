@@ -1,18 +1,13 @@
 export type EventName = "turn_end" | "lock_quote" | "lock_blocked" | "bind_cover";
 
-export const EVENT_NAMES: readonly EventName[] = [
-  "turn_end",
-  "lock_quote",
-  "lock_blocked",
-  "bind_cover",
-];
-
 export interface AppEvent {
   id: string;
   name: EventName;
   at: number;
   turnId?: string;
   turnOk?: boolean;
+  /** Why a lock was refused, when the server refused it. */
+  code?: string;
   figures?: number;
   traced?: number;
   calls?: number;

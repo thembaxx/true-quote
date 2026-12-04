@@ -62,14 +62,21 @@ export function LiveTuner({ message, profile }: { message: UIMessage; profile: P
   return (
     <section aria-label="Live comparison" className="flex flex-col gap-4 border-t border-line pt-6">
       <div>
-        <h2 className="text-title font-semibold text-ink">Adjust the numbers</h2>
-        <p className="mt-0.5 text-meta text-ink-subtle">
+        <p className="eyebrow text-ink-subtle">Live comparison</p>
+        <h2 className="mt-1.5 font-serif text-heading text-ink">Adjust the numbers</h2>
+        <p className="mt-1 text-meta text-ink-muted">
           Recalculated on this device from the same rate tables.
         </p>
       </div>
-      {input.kind === "medical" && <MedicalLivePanel initial={input.value} profile={profile} />}
-      {input.kind === "insurance" && <InsuranceLivePanel initial={input.value} />}
-      {input.kind === "credit" && <CreditLivePanel initial={input.value} profile={profile} />}
+      {input.kind === "medical" && (
+        <MedicalLivePanel initial={input.value} profile={profile} turnId={message.id} />
+      )}
+      {input.kind === "insurance" && (
+        <InsuranceLivePanel initial={input.value} turnId={message.id} />
+      )}
+      {input.kind === "credit" && (
+        <CreditLivePanel initial={input.value} profile={profile} turnId={message.id} />
+      )}
     </section>
   );
 }

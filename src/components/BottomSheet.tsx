@@ -40,7 +40,9 @@ export function BottomSheet({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    panelRef.current?.querySelector<HTMLElement>("button")?.focus();
+    // Focus the sheet itself, not its first button: the focus ring belongs to the keyboard,
+    // not to a sheet that opened by tap.
+    panelRef.current?.focus();
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
@@ -68,6 +70,7 @@ export function BottomSheet({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-labelledby={labelledBy}
         style={{ y: dragY }}
         drag="y"
@@ -81,7 +84,7 @@ export function BottomSheet({
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: EXIT }}
         transition={SPRING}
-        className="relative w-full max-w-md rounded-t-2xl border border-line bg-surface px-6 pb-6 pt-0 text-ink shadow-xl sm:rounded-2xl sm:pt-6"
+        className="relative w-full max-w-md rounded-t-xl border border-line bg-surface px-6 pb-6 pt-0 text-ink shadow-2xl outline-none sm:rounded-xl sm:pt-6"
       >
         <div
           aria-hidden

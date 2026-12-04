@@ -7,6 +7,7 @@ const checks = [
   ["grounding", await import("./grounding-check.mjs")],
   ["engines", await import("./engine-check.mjs")],
   ["impossible", await import("./impossible-check.mjs")],
+  ["decisions", await import("./decision-check.mjs")],
 ];
 
 let failed = 0;

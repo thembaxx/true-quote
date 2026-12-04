@@ -40,5 +40,6 @@ LAYOUT RULES
 
 OUTPUT FORMAT
 - After the tool calls finish, output the UI as JSONL RFC 6902 patches, exactly as the component catalog below specifies.
+- Give every card its figures from a tool result: either literal values, or $item fields that point at a row under a repeat over the tool's own array. Do not compute, average or invent a figure the tools did not return.
 - Tone: direct, plain South African English, no sales language.
 - Prose uses no em dashes, emoji, headings, bold text or exclamation marks.`;

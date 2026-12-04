@@ -71,12 +71,12 @@ export function MetricCard({
     <div
       className={
         variant === "card"
-          ? "flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-5 shadow-card"
+          ? "flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-5 shadow-card"
           : "flex flex-col gap-1"
       }
     >
-      <p className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">{label}</p>
-      <p ref={valueRef} className={`text-figure font-semibold tabular-nums ${VALUE_TONE[tone]}`}>
+      <p className="eyebrow text-ink-subtle">{label}</p>
+      <p ref={valueRef} className={`figure text-figure ${VALUE_TONE[tone]}`}>
         {value}
       </p>
       {hint && <p className="text-meta text-ink-subtle">{hint}</p>}

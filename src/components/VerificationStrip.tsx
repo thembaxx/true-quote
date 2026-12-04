@@ -20,29 +20,35 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
   const headline = ok ? "Every figure traces to a rate table." : "This comparison is unverified.";
   const detail = ok
     ? `${plural(traced, "figure")} checked against ${plural(calls, "tool result")}.`
-    : `${plural(errors.length, "figure")} do not match the rate tables. Do not lock a quote until they do.`;
+    : `${plural(errors.length, "figure")} ${errors.length === 1 ? "does not match" : "do not match"} the rate tables. Do not lock a quote until they do.`;
 
   return (
     <aside
       aria-label="Rate table check"
-      className={`flex flex-col gap-2 rounded-lg border p-3 ${
-        clean ? "border-line bg-muted/40" : "border-warn/40 bg-warn/5"
+      className={`flex flex-col gap-2.5 border p-3 ${
+        clean ? "border-accent/30 bg-accent-soft/70" : "border-warn/40 bg-warn-soft/80"
       }`}
     >
-      <p className="flex items-start gap-2 text-meta">
-        <Icon
-          weight="fill"
+      <div className="flex items-start gap-2.5">
+        <span
           aria-hidden
-          className={`mt-0.5 size-4 shrink-0 ${clean ? "text-accent" : "text-warn"}`}
-        />
-        <span>
-          <span className="font-semibold text-ink">{headline}</span>{" "}
-          <span className="text-ink-muted">{detail}</span>
+          className={`grid size-7 shrink-0 place-items-center border ${
+            clean ? "border-accent/40 text-accent" : "border-warn/50 text-warn"
+          }`}
+        >
+          <Icon className="size-4" />
         </span>
-      </p>
+        <div className="flex flex-col gap-1">
+          <p className={`eyebrow ${clean ? "text-accent" : "text-warn"}`}>Rate table check</p>
+          <p className="text-meta">
+            <span className="font-semibold text-ink">{headline}</span>{" "}
+            <span className="text-ink-muted">{detail}</span>
+          </p>
+        </div>
+      </div>
 
       {listed.length > 0 && (
-        <ul className="ml-6 flex list-disc flex-col gap-0.5 text-caption text-ink-subtle">
+        <ul className="ml-9 flex list-disc flex-col gap-0.5 text-caption text-ink-muted">
           {listed.map((finding) => (
             <li key={`${finding.element}-${finding.code}-${finding.message}`}>{finding.message}</li>
           ))}
