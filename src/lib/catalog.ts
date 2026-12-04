@@ -18,7 +18,7 @@ export const uiCatalog = defineCatalog(schema, {
       }),
       slots: ["default"],
       description:
-        "Layout wrapper for comparisons. Wrap every group of ProductComparisonCard, MetricCard or ScenarioSimulatorCard in one SectionGrid. columns: 1 to 3.",
+        "Layout wrapper for comparisons. Wrap every group of AnnualCostCard, ProductComparisonCard, MetricCard or ScenarioSimulatorCard in one SectionGrid. columns: 1 to 3.",
     },
     MetricCard: {
       props: z.object({
@@ -44,6 +44,24 @@ export const uiCatalog = defineCatalog(schema, {
       }),
       description:
         "One offer from a search tool result. Field map: productId = planId (medical, insurance) or offerId (credit); provider = scheme (medical), provider (insurance) or lender (credit); name = plan (medical, insurance) or product (credit); monthlyZar = monthlyPremiumZar (medical, insurance) or monthlyTotalZar (credit); highlight = highlight when present. finePrintCatch is REQUIRED and is shown as an amber callout. Lock Quote is built in.",
+    },
+    AnnualCostCard: {
+      props: z.object({
+        productId: z.string().max(80),
+        category: z.enum(["medical", "insurance", "credit"]),
+        provider: z.string().max(60),
+        name: z.string().max(80),
+        monthlyPremiumZar: zarAmount,
+        annualPremiumZar: zarAmount,
+        annualShortfallZar: zarAmount,
+        annualTotalZar: zarAmount,
+        highlight: z.string().max(120).optional(),
+        finePrintCatch: z.string().max(300),
+        rank: z.number().int().min(1).optional(),
+        badge: z.string().max(24).optional(),
+      }),
+      description:
+        "One plan priced over twelve months from planMedicalYear. Field map: productId = planId, provider = scheme, name = plan, monthlyPremiumZar = monthlyPremiumZar, annualPremiumZar = annualPremiumZar, annualShortfallZar = annualShortfallZar, annualTotalZar = annualTotalZar. annualTotalZar is the hero figure. finePrintCatch is REQUIRED and shown as an amber callout. Lock Quote is built in and locks monthlyPremiumZar.",
     },
     ScenarioSimulatorCard: {
       props: z.object({

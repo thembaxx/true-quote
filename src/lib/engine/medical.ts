@@ -5,7 +5,7 @@ import {
   type MedicalPlan,
   type MedicalScenario,
 } from "@/lib/data/medical-schemes";
-import { round2 } from "./money";
+import { formatZar, round2 } from "./money";
 
 /** Assumption: premiums scale by age band. Real schemes price by age bracket. */
 export function ageLoading(age: number): number {
@@ -111,3 +111,80 @@ export function annualShortfall(plan: MedicalPlan, mix: EventMix = DEFAULT_EVENT
   const chronic = eventShare(plan, "chronic_medication", mix.chronicMonthlyZar) * 12;
   return round2(gp + specialist + chronic);
 }
+/** One plan priced over twelve months, before the budget filter. */
+export interface MedicalYearCost {
+  planId: string;
+  scheme: string;
+  plan: string;
+  tier: MedicalPlan["tier"];
+  monthlyPremiumZar: number;
+  annualPremiumZar: number;
+  annualShortfallZar: number;
+  annualTotalZar: number;
+  highlight: string;
+  finePrintCatch: string;
+}
+
+export interface MedicalYearOption extends MedicalYearCost {
+  withinBudget: boolean;
+}
+
+/** Twelve months of premiums plus the expected out-of-pocket gap for the event mix. */
+export function medicalYear(
+  plan: MedicalPlan,
+  mainMemberAge: number,
+  children: number,
+  mix: EventMix = DEFAULT_EVENT_MIX,
+): MedicalYearCost {
+  const monthlyPremiumZar = monthlyPremium(plan, mainMemberAge, children);
+  const annualPremiumZar = round2(monthlyPremiumZar * 12);
+  const annualShortfallZar = annualShortfall(plan, mix);
+  return {
+    planId: plan.id,
+    scheme: plan.scheme,
+    plan: plan.plan,
+    tier: plan.tier,
+    monthlyPremiumZar,
+    annualPremiumZar,
+    annualShortfallZar,
+    annualTotalZar: round2(annualPremiumZar + annualShortfallZar),
+    highlight: plan.highlight,
+    finePrintCatch: plan.finePrintCatch,
+  };
+}
+
+/** Every plan priced for a year of care, cheapest annual total first. */
+export function searchMedicalYear(input: {
+  mainMemberAge: number;
+  children: number;
+  maxMonthlyBudgetZar?: number;
+  gpVisitsPerYear?: number;
+  specialistVisitsPerYear?: number;
+  chronicMonthlyZar?: number;
+}): { options: MedicalYearOption[]; mix: EventMix; assumptions: string[] } {
+  const mix: EventMix = {
+    gpVisitsPerYear: input.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear,
+    specialistVisitsPerYear: input.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear,
+    chronicMonthlyZar: input.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar,
+  };
+
+  const options = MEDICAL_PLANS.map((plan) => {
+    const cost = medicalYear(plan, input.mainMemberAge, input.children, mix);
+    return {
+      ...cost,
+      withinBudget:
+        input.maxMonthlyBudgetZar === undefined || cost.monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+    };
+  }).sort((a, b) => a.annualTotalZar - b.annualTotalZar);
+
+  return {
+    options,
+    mix,
+    assumptions: [
+      `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
+      "Premiums are indicative 2025 rates for a main member aged 35-54, with age loading applied: under 35 x0.85, 55+ x1.3.",
+      "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
+    ],
+  };
+}
+

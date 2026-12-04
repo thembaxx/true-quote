@@ -1,0 +1,137 @@
+import { searchMedicalYear, type MedicalYearOption } from "./medical";
+import { searchInsurance, type InsuranceQuote } from "./insurance";
+import { searchCredit, type CreditOptionResult } from "./credit";
+import { round2 } from "./money";
+import type { InsuranceProduct } from "@/lib/data/insurance-plans";
+
+/** One priced line in the household total. Field names match ProductComparisonCard props. */
+export interface HouseholdPart {
+  category: "medical" | "insurance" | "credit";
+  productId: string;
+  provider: string;
+  name: string;
+  /** What this line costs every month. */
+  monthlyZar: number;
+  /** What this line costs over twelve months, including its own once-off and care costs. */
+  annualZar: number;
+  finePrintCatch: string;
+}
+
+export interface HouseholdInput {
+  mainMemberAge: number;
+  children: number;
+  monthlyBudgetZar: number;
+  gpVisitsPerYear?: number;
+  specialistVisitsPerYear?: number;
+  chronicMonthlyZar?: number;
+  insurance?: { product: InsuranceProduct; sumInsuredZar: number; ageYears: number };
+  loan?: { principalZar: number; termMonths: number };
+}
+
+export interface HouseholdResult {
+  parts: HouseholdPart[];
+  /** Sum of the cheapest option in each requested category. */
+  monthlyTotalZar: number;
+  annualTotalZar: number;
+  withinBudget: boolean;
+  budgetGapZar: number;
+  caveats: string[];
+}
+
+function medicalPart(option: MedicalYearOption): HouseholdPart {
+  return {
+    category: "medical",
+    productId: option.planId,
+    provider: option.scheme,
+    name: option.plan,
+    monthlyZar: option.monthlyPremiumZar,
+    annualZar: option.annualTotalZar,
+    finePrintCatch: option.finePrintCatch,
+  };
+}
+
+function insurancePart(quote: InsuranceQuote): HouseholdPart {
+  return {
+    category: "insurance",
+    productId: quote.planId,
+    provider: quote.provider,
+    name: quote.plan,
+    monthlyZar: quote.monthlyPremiumZar,
+    // No claims gap is modelled for insurance, so a year is twelve premiums.
+    annualZar: round2(quote.monthlyPremiumZar * 12),
+    finePrintCatch: quote.finePrintCatch,
+  };
+}
+
+function creditPart(option: CreditOptionResult): HouseholdPart {
+  return {
+    category: "credit",
+    productId: option.offerId,
+    provider: option.lender,
+    name: option.product,
+    monthlyZar: option.monthlyTotalZar,
+    // A year of repayments plus the once-off initiation fee.
+    annualZar: round2(option.monthlyTotalZar * 12 + option.initiationFeeZar),
+    finePrintCatch: option.finePrintCatch,
+  };
+}
+
+/**
+ * One total for a household across medical aid, insurance and credit. Each line is
+ * the cheapest option a search tool returned, so the total is as honest as the
+ * tables behind it and nothing more.
+ */
+export function householdTotal(input: HouseholdInput): HouseholdResult {
+  const parts: HouseholdPart[] = [];
+  const caveats: string[] = [];
+
+  const medical = searchMedicalYear({
+    mainMemberAge: input.mainMemberAge,
+    children: input.children,
+    gpVisitsPerYear: input.gpVisitsPerYear,
+    specialistVisitsPerYear: input.specialistVisitsPerYear,
+    chronicMonthlyZar: input.chronicMonthlyZar,
+  }).options[0];
+
+  if (medical) {
+    parts.push(medicalPart(medical));
+  } else {
+    caveats.push("No medical plan matched this household, so the total omits medical aid.");
+  }
+
+  if (input.insurance) {
+    const quote = searchInsurance(input.insurance).quotes[0];
+    if (quote) {
+      parts.push(insurancePart(quote));
+    } else {
+      caveats.push("No insurance quote matched, so the total omits insurance.");
+    }
+  }
+
+  if (input.loan) {
+    const option = searchCredit(input.loan).options[0];
+    if (option) {
+      parts.push(creditPart(option));
+    } else {
+      caveats.push("No loan offer matched, so the total omits credit.");
+    }
+  }
+
+  const monthlyTotalZar = round2(parts.reduce((sum, part) => sum + part.monthlyZar, 0));
+  const annualTotalZar = round2(parts.reduce((sum, part) => sum + part.annualZar, 0));
+  const budgetGapZar = round2(input.monthlyBudgetZar - monthlyTotalZar);
+
+  return {
+    parts,
+    monthlyTotalZar,
+    annualTotalZar,
+    withinBudget: budgetGapZar >= 0,
+    budgetGapZar,
+    caveats: [
+      "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",
+      "The annual total adds each line's own twelve months: medical aid includes the expected care gap, credit includes the initiation fee, and insurance assumes no claims.",
+      "Three indicative figures added together are still indicative. Final premiums require underwriting and an affordability check.",
+      ...caveats,
+    ],
+  };
+}

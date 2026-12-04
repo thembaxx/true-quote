@@ -15,6 +15,8 @@ import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { friendlyError } from "@/lib/errors";
+import { track } from "@/lib/client-events";
+import { readEvidence } from "@/lib/decision";
 
 const transport = new DefaultChatTransport({ api: "/api/generate-ui" });
 
@@ -25,7 +27,21 @@ export default function Home() {
   const [retrying, setRetrying] = useState(false);
 
   const busy = status === "submitted" || status === "streaming";
-  const openQuote = useCallback((q: LockedQuote) => setQuote(q), []);
+  // Locking is the decision this app exists to measure: time from evidence to decision.
+  const openQuote = useCallback((q: LockedQuote) => {
+    const evidence = readEvidence();
+    track({
+      id: `lock:${q.category}:${q.productId}:${Date.now()}`,
+      name: "lock_quote",
+      productId: q.productId,
+      category: q.category,
+      monthlyZar: q.monthlyZar,
+      turnId: evidence?.turnId,
+      turnOk: evidence?.ok,
+      decisionMs: evidence ? Date.now() - evidence.at : undefined,
+    });
+    setQuote(q);
+  }, []);
   const closeQuote = useCallback(() => setQuote(null), []);
 
   // The composer is pinned to the bottom, so this only needs to move focus there.

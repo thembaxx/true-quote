@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Lock } from "@phosphor-icons/react";
+import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
+import { useBlockedLock } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
 import { FinePrintCallout } from "./FinePrintCallout";
 
@@ -34,6 +35,7 @@ export function ProductComparisonCard({
   badge?: string;
 }) {
   const { openQuote } = useQuote();
+  const blocked = useBlockedLock(productId);
   const featured = rank === undefined || rank === 1;
 
   return (
@@ -72,9 +74,17 @@ export function ProductComparisonCard({
 
       <FinePrintCallout text={finePrintCatch} />
 
+      {blocked && (
+        <p className="flex gap-2 text-meta text-warn">
+          <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" weight="fill" />
+          <span>The rate table does not back this figure, so the quote cannot be locked.</span>
+        </p>
+      )}
+
       {/* The ::after overlay makes the whole card a hit target for this one action. */}
       <PressButton
         variant={featured ? "primary" : "outline"}
+        disabled={blocked}
         onClick={() => openQuote({ productId, category, provider, name, monthlyZar })}
         className="mt-auto after:absolute after:inset-0 after:content-['']"
       >

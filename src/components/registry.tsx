@@ -3,6 +3,7 @@ import { uiCatalog } from "@/lib/catalog";
 import { SectionGrid } from "@/components/cards/SectionGrid";
 import { MetricCard } from "@/components/cards/MetricCard";
 import { ProductComparisonCard } from "@/components/cards/ProductComparisonCard";
+import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { ActionButton } from "@/components/cards/ActionButton";
 
@@ -14,6 +15,7 @@ export const { registry } = defineRegistry(uiCatalog, {
     ),
     MetricCard: ({ props }) => <MetricCard {...props} />,
     ProductComparisonCard: ({ props }) => <ProductComparisonCard {...props} />,
+    AnnualCostCard: ({ props }) => <AnnualCostCard {...props} />,
     ScenarioSimulatorCard: ({ props }) => <ScenarioSimulatorCard {...props} />,
     ActionButton: ({ props }) => <ActionButton {...props} />,
   },

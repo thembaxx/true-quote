@@ -7,15 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:grounding": "node scripts/grounding-check.mjs"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "node scripts/check-all.mjs",
+    "check:grounding": "node scripts/grounding-check.mjs",
+    "check:engines": "node scripts/engine-check.mjs",
+    "check:impossible": "node scripts/impossible-check.mjs",
+    "signals": "node scripts/signals.mjs"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.131",
-    "@ai-sdk/react": "^4.0.194",
+    "@ai-sdk/google": "^4.0.132",
+    "@ai-sdk/react": "^4.0.195",
     "@json-render/core": "^0.23.2",
     "@json-render/react": "^0.23.2",
     "@phosphor-icons/react": "^2.1.10",
-    "ai": "^7.0.189",
+    "ai": "^7.1.0",
     "motion": "^14.14.0",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -23,13 +28,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^26.6.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tailwindcss": "4.3.5",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

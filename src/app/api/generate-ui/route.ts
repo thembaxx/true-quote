@@ -24,12 +24,16 @@ export async function POST(req: Request): Promise<Response> {
 
   const { messages }: { messages: UIMessage[] } = await req.json();
 
+  // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
+  // keys created after the cut-over), so the ID is overridable from the environment.
+  const modelId = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+
   const result = streamText({
-    model: google("gemini-2.5-flash"),
+    model: google(modelId),
     system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}`,
     messages: await convertToModelMessages(messages),
     tools,
-    stopWhen: stepCountIs(5),
+    stopWhen: stepCountIs(8),
   });
 
   const uiStream = toUIMessageStream({ stream: result.fullStream, tools });

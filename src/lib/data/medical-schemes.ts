@@ -112,10 +112,10 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     tier: "hospital-only",
     adultMonthlyZar: 1690,
     childMonthlyZar: 520,
-    cover: { gp: 0, specialist: 0, dayClinic: 70, hospital: 100, chronicMeds: 100 },
+    cover: { gp: 0, specialist: 0, dayClinic: 70, hospital: 100, chronicMeds: 70 },
     highlight: "Lowest premium with full hospital cover.",
     finePrintCatch:
-      "No day-to-day benefit: GP and specialist visits are paid in full by you, and day-clinic cover pays 70% of the scheme rate.",
+      "No day-to-day benefit: GP and specialist visits are paid in full by you, day-clinic cover pays 70% of the scheme rate, and chronic medication is covered at 70%.",
   },
   {
     id: "bestmed-beat1",

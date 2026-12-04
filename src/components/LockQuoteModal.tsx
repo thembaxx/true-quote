@@ -1,11 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CheckCircle, DownloadSimple, PhoneX, X } from "@phosphor-icons/react";
+import { CheckCircle, DownloadSimple, PhoneX, SealCheck, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { BottomSheet } from "@/components/BottomSheet";
 import type { LockedQuote } from "@/components/quote-context";
+import { track } from "@/lib/client-events";
+import { readEvidence } from "@/lib/decision";
 import { formatZar } from "@/lib/engine/money";
+import { PressButton } from "@/components/ui/PressButton";
 
 const CATEGORY_LABEL = {
   medical: "Medical aid",
@@ -15,17 +18,38 @@ const CATEGORY_LABEL = {
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
-function buildSummary(q: LockedQuote): string {
+interface BoundCover {
+  reference: string;
+  at: string;
+}
+
+function buildSummary(q: LockedQuote, bound: BoundCover | null): string {
   return [
     "ClearCompare SA: quote summary",
     `Category: ${CATEGORY_LABEL[q.category]}`,
     `Provider: ${q.provider}`,
     `Product: ${q.name}`,
     `Indicative monthly amount: ${formatZar(q.monthlyZar)}`,
+    ...(bound
+      ? ["", `Policy reference: ${bound.reference}`, `Cover bound: ${bound.at.slice(0, 10)}`]
+      : []),
     "",
     "Indicative only. Final terms come from the provider and the application process.",
     `Generated: ${new Date().toISOString().slice(0, 10)}`,
   ].join("\n");
+}
+
+function bindReference(): string {
+  const random = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "0");
+  return `CC-${new Date().getFullYear()}-${random}`;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-ZA", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export function LockQuoteModal({
@@ -38,15 +62,33 @@ export function LockQuoteModal({
   const titleId = useId();
   const [consent, setConsent] = useState(false);
   const [requested, setRequested] = useState(false);
+  const [bound, setBound] = useState<BoundCover | null>(null);
 
   const download = () => {
-    const blob = new Blob([buildSummary(quote)], { type: "text/plain" });
+    const blob = new Blob([buildSummary(quote, bound)], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `clearcompare-${quote.productId}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const bind = () => {
+    if (!consent || bound) return;
+    const evidence = readEvidence();
+    const cover = { reference: bindReference(), at: new Date().toISOString() };
+    setBound(cover);
+    track({
+      id: `bind:${cover.reference}`,
+      name: "bind_cover",
+      productId: quote.productId,
+      category: quote.category,
+      monthlyZar: quote.monthlyZar,
+      reference: cover.reference,
+      turnId: evidence?.turnId,
+      decisionMs: evidence ? Date.now() - evidence.at : undefined,
+    });
   };
 
   return (
@@ -106,11 +148,11 @@ export function LockQuoteModal({
         </label>
         <button
           type="button"
-          disabled={!consent}
+          disabled={!consent || Boolean(bound)}
           onClick={() => setRequested(true)}
           className="mt-3 min-h-11 w-full rounded-lg bg-accent px-4 text-control font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {requested ? "Callback requested" : "Request one callback"}
+          {requested || bound ? "Callback requested" : "Request one callback"}
         </button>
 
         <AnimatePresence initial={false}>
@@ -130,6 +172,51 @@ export function LockQuoteModal({
           )}
         </AnimatePresence>
       </div>
+
+      <section
+        aria-label="Bind cover"
+        className="mt-3 rounded-lg border border-line p-4"
+      >
+        <p className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+          Bind cover
+        </p>
+
+        {bound ? (
+          <div className="mt-2">
+            <p role="status" className="flex items-center gap-2 text-control font-semibold text-ink">
+              <SealCheck weight="fill" aria-hidden className="size-4 text-accent" />
+              Cover bound
+            </p>
+            <p className="mt-1 text-meta text-ink-muted">
+              Policy reference <span className="font-semibold tabular-nums text-ink">{bound.reference}</span>,
+              effective {formatDate(bound.at)}.
+            </p>
+            <p className="mt-2 text-meta text-ink-subtle">
+              Binding records your decision against this quote. Underwriting and final acceptance still sit with the provider.
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="mt-1 text-meta text-ink-muted">
+              Bind the quote to a policy reference in this session. Underwriting and final acceptance still sit with the provider.
+            </p>
+            <PressButton
+              onClick={bind}
+              disabled={!consent}
+              fullWidth
+              className="mt-3"
+            >
+              <SealCheck aria-hidden className="size-4" />
+              Bind cover
+            </PressButton>
+            {!consent && (
+              <p className="mt-2 text-meta text-ink-subtle">
+                Binding needs the same consent as a callback.
+              </p>
+            )}
+          </>
+        )}
+      </section>
     </BottomSheet>
   );
 }

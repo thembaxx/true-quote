@@ -19,13 +19,16 @@ export type FindingCode =
   | "untraced_figure"
   | "unknown_simulation"
   | "unsorted_grid"
-  | "rank_mismatch";
+  | "rank_mismatch"
+  | "arithmetic_mismatch";
 
 export interface Finding {
   code: FindingCode;
   severity: Severity;
   /** Spec element key, so a caller can mark the exact card. */
   element: string;
+  /** Product this finding refers to, when it refers to one. */
+  productId?: string;
   message: string;
 }
 
@@ -231,7 +234,7 @@ export function verifySpec(
   };
 
   /** Counts one figure and reports it when no tool result carries that number. */
-  const checkFigure = (element: string, label: string, value: number): boolean => {
+  const checkFigure = (element: string, label: string, value: number, productId?: string): boolean => {
     figures += 1;
     if (grounding.amounts.has(cents(value))) {
       traced += 1;
@@ -241,6 +244,7 @@ export function verifySpec(
       code: "untraced_figure",
       severity: "error",
       element,
+      ...(productId ? { productId } : {}),
       message: `${label} of ${rand(value)} is not in any tool result.`
     });
     return false;
@@ -255,12 +259,16 @@ export function verifySpec(
         code: "unknown_product",
         severity: "error",
         element: key,
+        ...(productId ? { productId } : {}),
         message: `Product "${productId || "(none)"}" is not in any tool result.`
       });
       return;
     }
 
-    const price = isDynamic(props.monthlyZar) ? null : asNumber(props.monthlyZar);
+    const price = isDynamic(props.monthlyZar)
+      ? null
+      : (asNumber(props.monthlyZar) ??
+        (isDynamic(props.monthlyPremiumZar) ? null : asNumber(props.monthlyPremiumZar)));
     if (price !== null) {
       figures += 1;
       if (cents(price) === cents(row.monthlyZar)) traced += 1;
@@ -269,6 +277,7 @@ export function verifySpec(
           code: "price_mismatch",
           severity: "error",
           element: key,
+          productId,
           message: `${row.name} shows ${rand(price)} but the rate table row says ${rand(row.monthlyZar)}.`
         });
       }
@@ -280,6 +289,7 @@ export function verifySpec(
         code: "provider_mismatch",
         severity: "error",
         element: key,
+        productId,
         message: `Provider "${String(props.provider ?? "(none)")}" does not match the source row, ${row.provider}.`
       });
     }
@@ -290,6 +300,7 @@ export function verifySpec(
         code: "name_mismatch",
         severity: "error",
         element: key,
+        productId,
         message: `Plan name "${String(name ?? "(none)")}" does not match the source row, ${row.name}.`
       });
     }
@@ -300,9 +311,49 @@ export function verifySpec(
           code: "fine_print_mismatch",
           severity: "error",
           element: key,
+          productId,
           message: "Fine print does not match the rate table row.",
         });
       }
+    }
+  };
+
+  /** A plan priced over twelve months: the three annual figures plus the arithmetic between them. */
+  const checkAnnual = (key: string, props: Record<string, unknown>): void => {
+    const productId = typeof props.productId === "string" ? props.productId : "";
+
+    for (const [prop, label] of [
+      ["annualPremiumZar", "Annual premiums"],
+      ["annualShortfallZar", "Annual out of pocket"],
+      ["annualTotalZar", "Annual total"],
+    ] as const) {
+      const value = isDynamic(props[prop]) ? null : asNumber(props[prop]);
+      if (value !== null) checkFigure(key, label, value, productId);
+    }
+
+    const monthly = isDynamic(props.monthlyPremiumZar) ? null : asNumber(props.monthlyPremiumZar);
+    const premium = isDynamic(props.annualPremiumZar) ? null : asNumber(props.annualPremiumZar);
+    const shortfall = isDynamic(props.annualShortfallZar) ? null : asNumber(props.annualShortfallZar);
+    const total = isDynamic(props.annualTotalZar) ? null : asNumber(props.annualTotalZar);
+
+    if (monthly !== null && premium !== null && cents(premium) !== cents(monthly * 12)) {
+      record({
+        code: "arithmetic_mismatch",
+        severity: "error",
+        element: key,
+        productId,
+        message: `Twelve months at ${rand(monthly)} is ${rand(monthly * 12)}, not ${rand(premium)}.`,
+      });
+    }
+
+    if (premium !== null && shortfall !== null && total !== null && cents(total) !== cents(premium + shortfall)) {
+      record({
+        code: "arithmetic_mismatch",
+        severity: "error",
+        element: key,
+        productId,
+        message: `${rand(premium)} plus ${rand(shortfall)} is ${rand(premium + shortfall)}, not ${rand(total)}.`,
+      });
     }
   };
 
@@ -338,23 +389,39 @@ export function verifySpec(
   };
 
   const checkGrid = (key: string, children: string[]): void => {
-    const priced: { price: number; rank: number | null; category: string }[] = [];
+    const priced: { price: number; rank: number | null; category: string; type: string }[] = [];
 
     for (const childKey of children) {
       const child = elements[childKey];
-      if (!child || (child.type !== "ProductComparisonCard" && child.type !== "ActionButton")) continue;
+      if (
+        !child ||
+        (child.type !== "ProductComparisonCard" &&
+          child.type !== "ActionButton" &&
+          child.type !== "AnnualCostCard")
+      ) {
+        continue;
+      }
       const props = isRecord(child.props) ? child.props : {};
-      const price = isDynamic(props.monthlyZar) ? null : asNumber(props.monthlyZar);
+      const price =
+        child.type === "AnnualCostCard"
+          ? isDynamic(props.annualTotalZar)
+            ? null
+            : asNumber(props.annualTotalZar)
+          : isDynamic(props.monthlyZar)
+            ? null
+            : asNumber(props.monthlyZar);
       if (price === null) continue;
       priced.push({
         price,
         rank: asNumber(props.rank),
         category: typeof props.category === "string" ? props.category : "",
+        type: child.type,
       });
     }
 
-    // A grid that mixes categories is ordered by judgement, not by price.
+    // A grid that mixes categories or price bases is ordered by judgement, not by price.
     if (priced.length < 2 || new Set(priced.map((row) => row.category)).size !== 1) return;
+    if (new Set(priced.map((row) => row.type)).size !== 1) return;
 
     const unsorted = priced.some((row, index) => index > 0 && row.price < priced[index - 1].price - 0.005);
     if (unsorted) {
@@ -382,7 +449,14 @@ export function verifySpec(
     if (!element || typeof element.type !== "string") continue;
     const props = isRecord(element.props) ? element.props : {};
 
-    if (element.type === "ProductComparisonCard" || element.type === "ActionButton") checkOffer(key, props);
+    if (
+      element.type === "ProductComparisonCard" ||
+      element.type === "ActionButton" ||
+      element.type === "AnnualCostCard"
+    ) {
+      checkOffer(key, props);
+    }
+    if (element.type === "AnnualCostCard") checkAnnual(key, props);
     else if (element.type === "MetricCard") checkMetric(key, props);
     else if (element.type === "ScenarioSimulatorCard") checkSimulation(key, props);
     else if (element.type === "SectionGrid") checkGrid(key, element.children ?? []);

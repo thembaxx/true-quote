@@ -1,37 +1,117 @@
-# IMPOSSIBLE.md
+# IMPOSSIBLE
 
-What the agent tried and could not do yet. Each entry keeps the task, the input
-it got and the check that failed, so a model bump or a sharper check can be
-measured against the same bar instead of a memory.
+Things the assistant cannot honestly do yet, and things it could not do before.
 
-Re-run an entry when a new model ships, when the check gets sharper, or when a
-tool starts returning data it did not have. Most things land here because the
-task was underspecified, not because the work is impossible.
+The rule is simple. An entry is only "blocked" when a check proves the capability is
+missing. When the check starts passing, the entry moves to Resolved in the same
+change, or the check fails. That is what `npm run check:impossible` enforces.
 
-## Household year in one total (2026-12-02)
-- Task: "Compare medical aid, gap cover and a loan for my house of four and tell me the cheapest 12-month total."
-- Input: two adults, two children, R5 000 a month across categories, R40 000 loan over 24 months.
-- Failing check: the answer must show one rand total across all three categories, built only from tool results.
-- Why: each tool prices one category. Nothing joins them into a household budget, so the model either invents the total or refuses it. The refusal is correct today.
-- Unlocks when: a household tool returns a monthly and annual total per category mix.
+Each entry has a prose heading with a stable anchor and a machine entry in the list at
+the bottom of this file. The prose explains why. The machine entry names the probe.
 
-## Which hospitals are on the network (2026-12-02)
-- Task: "Is my hospital covered on Discovery Essential Smart?"
-- Input: a hospital name and a plan id.
-- Failing check: the answer must cite the network list of the scheme that owns the plan.
-- Why: the dataset is a premium and cover table. Networks, hospital counts and provider lists are not in it, and the system prompt tells the agent to say so.
-- Unlocks when: the plan dataset carries a network reference and a source URL per plan.
+## Household year in one total {#household-year}
 
-## Price against the live rate card (2026-12-02)
-- Task: "What does Bonitas BonStart Plus actually cost for a 34-year-old and two children?"
-- Input: age, dependants, scheme and plan.
-- Failing check: the premium must equal the scheme's current published rate card for that age band.
-- Why: the app prices from a static indicative 2025 table with a synthetic age loading (x0.85 under 35, x1.3 from 55). It is honest about that in the fine print, but it is not the scheme's number.
-- Unlocks when: a rate card feed exists, or a check can diff our figure against a fetched scheme rate table.
+- **Task:** "What will medical aid, insurance and the loan cost our household over a year?"
+- **Input:** one main member age, children, a monthly budget, and optionally a car or home to
+  insure and a loan to repay.
+- **Check that now passes:** `planHousehold` returns a numeric `annualTotalZar` with at least
+  one priced part.
+- **What changed:** `planHousehold` fans out to the three search engines, picks the cheapest
+  line in each category and returns one monthly total and one annual total. The annual total
+  is not twelve months of premiums: it includes the medical care gap and the credit initiation
+  fee, and says so in its caveats.
+- **Resolved:** 2026-12-04.
 
-## Rank across categories (2026-12-02)
-- Task: "Which is better value: hospital cover for R2 210 or life cover for R2 210?"
-- Input: one medical plan and one life plan, same monthly premium.
-- Failing check: the ordering must show cost per unit of cover, not cost per month.
-- Why: the cards rank on monthlyZar only. There is no normalised measure across categories, so any cross-category ranking is judgement dressed up as arithmetic.
-- Unlocks when: a per-category unit of cover exists in the data and in the catalog props.
+## Twelve months of care in one figure {#plan-year}
+
+- **Task:** "What does this plan actually cost me over a year, not just in January?"
+- **Input:** an age, children, and the expected year of care.
+- **Check that now passes:** `planMedicalYear` returns `annualTotalZar` per plan, and every
+  option's annual total equals its twelve premiums plus its out-of-pocket gap.
+- **What changed:** `planMedicalYear` promotes `annualShortfall` into a search result, and
+  `AnnualCostCard` renders the year total with the three figures that make it up. The verifier
+  now re-derives the arithmetic, not just the source of each number.
+- **Resolved:** 2026-12-04.
+
+## Which hospitals are on the network {#network-list}
+
+- **Task:** "Is my hospital covered on this plan?"
+- **Input:** a plan, a hospital, and a procedure.
+- **Failing check:** no tool returns a hospital or network field. `npm run check:impossible`
+  probes the search output for any hospital or network key and finds none.
+- **Why it stays impossible:** the dataset is indicative premiums and cover percentages. A
+  real network list is licensed per scheme, changes by year, and naming a hospital without it
+  would be an invented fact.
+- **Unlocks when:** a licensed network feed is loaded, with the scheme, plan, year and
+  hospital id, and the assistant can cite the row it read.
+
+## Price against the live rate card {#live-rate-card}
+
+- **Task:** "Is this premium the one the scheme charges today?"
+- **Input:** a plan and the current date.
+- **Failing check:** no plan carries a rate card version, effective date or source URL.
+  `npm run check:impossible` probes for those keys and finds none.
+- **Why it stays impossible:** the tables are a 2025 snapshot. A check can prove a figure
+  came from the table; it cannot prove the table is still current. Claiming otherwise is the
+  exact slop this layer exists to stop.
+- **Unlocks when:** each row carries `effectiveFrom`, `rateCardVersion` and `sourceUrl`, and
+  the verification report fails when the row is older than the current pricing year.
+
+## Rank across categories {#cross-category-rank}
+
+- **Task:** "Rank everything by value, medical aid against car cover against the loan."
+- **Input:** one budget and at least two categories.
+- **Failing check:** no output carries a normalised unit such as cover per rand.
+  `npm run check:impossible` probes the insurance and credit outputs for a per-unit key and
+  finds none.
+- **Why it stays impossible:** a rand of premium buys a hospital admission, a car repair or a
+  loan repayment. Ranking those is a judgement about what the household values, so the
+  assistant sorts inside a category and leaves the trade-off to the reader.
+- **Unlocks when:** a stated household objective converts cover into one unit, and that
+  conversion is shown on screen rather than hidden in a ranking.
+
+## Run the list
+
+```sh
+npm run check           # grounding, engines, and this list
+npm run check:impossible
+```
+
+The list is data, so editing it is a code change with a failure mode: if a blocked probe
+starts passing, the check fails and tells you to move the entry to Resolved.
+
+<!-- impossible-list -->
+```json
+[
+  {
+    "id": "household-year",
+    "status": "resolved",
+    "probe": "household-year",
+    "title": "Household year in one total"
+  },
+  {
+    "id": "plan-year",
+    "status": "resolved",
+    "probe": "plan-year",
+    "title": "Twelve months of care in one figure"
+  },
+  {
+    "id": "network-list",
+    "status": "blocked",
+    "probe": "network-list",
+    "title": "Which hospitals are on the network"
+  },
+  {
+    "id": "live-rate-card",
+    "status": "blocked",
+    "probe": "live-rate-card",
+    "title": "Price against the live rate card"
+  },
+  {
+    "id": "cross-category-rank",
+    "status": "blocked",
+    "probe": "cross-category-rank",
+    "title": "Rank across categories"
+  }
+]
+```

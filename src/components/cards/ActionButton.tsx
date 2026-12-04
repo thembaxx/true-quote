@@ -1,7 +1,8 @@
 "use client";
 
-import { Lock } from "@phosphor-icons/react";
+import { Lock, WarningCircle } from "@phosphor-icons/react";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
+import { useBlockedLock } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
 
 export function ActionButton({
@@ -22,16 +23,22 @@ export function ActionButton({
   variant?: "primary" | "secondary";
 }) {
   const { openQuote } = useQuote();
+  const blocked = useBlockedLock(productId);
 
   return (
     <PressButton
       variant={variant}
+      disabled={blocked}
       onClick={() =>
         openQuote({ productId, category, provider, name: productName, monthlyZar })
       }
     >
-      <Lock aria-hidden className="size-4" />
-      {label}
+      {blocked ? (
+        <WarningCircle aria-hidden className="size-4" weight="fill" />
+      ) : (
+        <Lock aria-hidden className="size-4" />
+      )}
+      {blocked ? "Unverified, cannot lock" : label}
     </PressButton>
   );
 }

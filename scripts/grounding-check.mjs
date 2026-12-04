@@ -1,7 +1,11 @@
 // Replays recorded tool results through the grounding check.
 // Run with `npm run check:grounding`. Zero dependencies, no model, no network.
 
-import { verifySpec } from "../src/lib/verify/grounding.ts";
+import "./lib/alias-hooks.mjs";
+import { pathToFileURL } from "node:url";
+
+// Dynamic, because static imports are linked before the alias hooks run.
+const { verifySpec } = await import("../src/lib/verify/grounding.ts");
 
 const MEDICAL_CALL = {
   type: "tool-searchMedicalPlans",
@@ -64,10 +68,48 @@ const SIMULATE_CALL = {
   },
 };
 
+const YEAR_CALL = {
+  type: "tool-planMedicalYear",
+  output: {
+    inputs: { mainMemberAge: 40, children: 1 },
+    options: [
+      {
+        planId: "medihelp-medmove",
+        scheme: "Medihelp",
+        plan: "MedMove",
+        tier: "hospital-only",
+        monthlyPremiumZar: 2210,
+        annualPremiumZar: 26520,
+        annualShortfallZar: 21200,
+        annualTotalZar: 47720,
+        withinBudget: true,
+        highlight: "Lowest premium with full hospital cover.",
+        finePrintCatch: MEDICAL_CALL.output.options[0].finePrintCatch,
+      },
+      {
+        planId: "bonitas-bonstart-plus",
+        scheme: "Bonitas",
+        plan: "BonStart Plus",
+        tier: "hospital-only",
+        monthlyPremiumZar: 2650,
+        annualPremiumZar: 31800,
+        annualShortfallZar: 24600,
+        annualTotalZar: 56400,
+        withinBudget: true,
+        highlight: "Strong in-hospital cover with a lower monthly premium.",
+        finePrintCatch: MEDICAL_CALL.output.options[1].finePrintCatch,
+      },
+    ],
+    mix: { gpVisitsPerYear: 4, specialistVisitsPerYear: 2, chronicMonthlyZar: 1250 },
+    assumptions: ["Twelve months of premiums plus out-of-pocket for a typical year of care."],
+  },
+};
+
 const PARTS = [
   { type: "text", text: "Cheapest hospital plans for you and one child." },
   MEDICAL_CALL,
   SIMULATE_CALL,
+  YEAR_CALL,
 ];
 
 const CARDS = [
@@ -146,6 +188,39 @@ function build(cards = CARDS, extra = {}) {
   };
 }
 
+/** Builds an AnnualCostCard grid from the planMedicalYear fixture. */
+function buildAnnual(overrides = []) {
+  const cards = YEAR_CALL.output.options.map((row, index) => ({
+    productId: row.planId,
+    category: "medical",
+    provider: row.scheme,
+    name: row.plan,
+    monthlyPremiumZar: row.monthlyPremiumZar,
+    annualPremiumZar: row.annualPremiumZar,
+    annualShortfallZar: row.annualShortfallZar,
+    annualTotalZar: row.annualTotalZar,
+    highlight: row.highlight,
+    finePrintCatch: row.finePrintCatch,
+    rank: index + 1,
+    badge: index === 0 ? "Best annual total" : undefined,
+    ...overrides[index],
+  }));
+
+  return {
+    root: "annual-grid",
+    elements: {
+      "annual-grid": {
+        type: "SectionGrid",
+        props: { title: "Cost of a year", subtitle: "Cheapest annual total first", columns: 2 },
+        children: cards.map((_, index) => `annual-${index}`),
+      },
+      ...Object.fromEntries(
+        cards.map((props, index) => [`annual-${index}`, { type: "AnnualCostCard", props }]),
+      ),
+    },
+  };
+}
+
 const CASES = [
   {
     name: "grounded turn passes",
@@ -203,6 +278,26 @@ const CASES = [
     expect: { ok: false, codes: ["rank_mismatch"] },
   },
   {
+    name: "annual cost card passes",
+    spec: buildAnnual(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "annual total does not add up",
+    // 31800 is real, but it is Bonitas's premium, not MedMove's annual total.
+    spec: buildAnnual([{ annualTotalZar: 31800 }]),
+    expect: { ok: false, codes: ["arithmetic_mismatch"] },
+  },
+  {
+    name: "annual grid out of order",
+    spec: (() => {
+      const spec = buildAnnual();
+      spec.elements["annual-grid"].children = ["annual-1", "annual-0"];
+      return spec;
+    })(),
+    expect: { ok: true, codes: ["unsorted_grid"] },
+  },
+  {
     name: "prose with no tool calls",
     spec: null,
     parts: [{ type: "text", text: "Tell me your age and I will compare." }],
@@ -210,32 +305,39 @@ const CASES = [
   },
 ];
 
-let failed = 0;
-const width = Math.max(...CASES.map((test) => test.name.length));
+export function run() {
+  let failed = 0;
+  const width = Math.max(...CASES.map((test) => test.name.length));
 
-console.log("grounding check");
+  console.log("grounding check");
 
-for (const [index, test] of CASES.entries()) {
-  const report = verifySpec(test.spec, test.parts ?? PARTS);
-  const codes = [...report.errors, ...report.warnings].map((finding) => finding.code).sort();
-  const expected = [...test.expect.codes].sort();
-  const ok = report.ok === test.expect.ok && JSON.stringify(codes) === JSON.stringify(expected);
+  for (const [index, test] of CASES.entries()) {
+    const report = verifySpec(test.spec, test.parts ?? PARTS);
+    const codes = [...report.errors, ...report.warnings].map((finding) => finding.code).sort();
+    const expected = [...test.expect.codes].sort();
+    const ok = report.ok === test.expect.ok && JSON.stringify(codes) === JSON.stringify(expected);
 
-  if (!ok) failed += 1;
+    if (!ok) failed += 1;
 
-  const seen = codes.length > 0 ? codes.join(",") : "clean";
-  console.log(
-    `  ${ok ? "pass" : "FAIL"}  ${String(index + 1).padStart(2)}. ${test.name.padEnd(width)}  ${seen}`,
-  );
+    const seen = codes.length > 0 ? codes.join(",") : "clean";
+    console.log(
+      `  ${ok ? "pass" : "FAIL"}  ${String(index + 1).padStart(2)}. ${test.name.padEnd(width)}  ${seen}`,
+    );
 
-  if (!ok) {
-    console.log(`        expected ok=${test.expect.ok} codes=[${expected.join(",")}]`);
-    console.log(`        got      ok=${report.ok} codes=[${codes.join(",")}]`);
-    for (const finding of [...report.errors, ...report.warnings]) {
-      console.log(`        ${finding.message}`);
+    if (!ok) {
+      console.log(`        expected ok=${test.expect.ok} codes=[${expected.join(",")}]`);
+      console.log(`        got      ok=${report.ok} codes=[${codes.join(",")}]`);
+      for (const finding of [...report.errors, ...report.warnings]) {
+        console.log(`        ${finding.message}`);
+      }
     }
   }
+
+  console.log(`\n${CASES.length - failed}/${CASES.length} cases passed`);
+  return { failed, total: CASES.length };
 }
 
-console.log(`\n${CASES.length - failed}/${CASES.length} cases passed`);
-process.exit(failed === 0 ? 0 : 1);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const { failed } = run();
+  process.exit(failed === 0 ? 0 : 1);
+}

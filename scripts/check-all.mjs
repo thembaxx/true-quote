@@ -1,0 +1,24 @@
+// Runs every check in order and exits non-zero if any of them fails.
+// Run with `npm run check`. No model, no network, no build.
+
+import "./lib/alias-hooks.mjs";
+
+const checks = [
+  ["grounding", await import("./grounding-check.mjs")],
+  ["engines", await import("./engine-check.mjs")],
+  ["impossible", await import("./impossible-check.mjs")],
+];
+
+let failed = 0;
+let total = 0;
+
+for (const [name, check] of checks) {
+  console.log("");
+  const result = await check.run();
+  console.log(`  [${name}]`);
+  failed += result.failed;
+  total += result.total;
+}
+
+console.log(`\n${checks.length} checks, ${total} cases, ${failed} failing`);
+process.exit(failed === 0 ? 0 : 1);

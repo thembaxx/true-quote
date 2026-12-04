@@ -1,11 +1,14 @@
 import { tool } from "ai";
 import { z } from "zod";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
-import { searchMedical, outOfPocket, annualShortfall } from "@/lib/engine/medical";
+import { searchMedical, outOfPocket, annualShortfall, searchMedicalYear } from "@/lib/engine/medical";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchCredit } from "@/lib/engine/credit";
+import { householdTotal } from "@/lib/engine/household";
 
 const PLAN_IDS = MEDICAL_PLANS.map((p) => p.id) as [string, ...string[]];
+
+const INSURANCE_PRODUCTS = ["car", "building", "contents", "life"] as const;
 
 const medicalSchema = z.object({
   mainMemberAge: z.number().int().min(18).max(100).describe("Age of the main member in years"),
@@ -18,7 +21,7 @@ const medicalSchema = z.object({
 });
 
 const insuranceSchema = z.object({
-  product: z.enum(["car", "building", "contents", "life"]).describe("Insurance product type"),
+  product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
   sumInsuredZar: z
     .number()
     .min(1000)
@@ -39,6 +42,64 @@ const simulateSchema = z.object({
   scenario: z
     .enum(["gp_visit", "specialist", "day_surgery", "hospital_admission", "chronic_medication"])
     .describe("Healthcare scenario to simulate"),
+});
+
+const yearSchema = z.object({
+  mainMemberAge: z.number().int().min(18).max(100).describe("Age of the main member in years"),
+  children: z.number().int().min(0).max(10).describe("Number of child dependants"),
+  maxMonthlyBudgetZar: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Optional monthly premium ceiling in ZAR"),
+  gpVisitsPerYear: z.number().int().min(0).max(24).optional().describe("GP visits in a year, default 4"),
+  specialistVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(12)
+    .optional()
+    .describe("Specialist visits in a year, default 2"),
+  chronicMonthlyZar: z
+    .number()
+    .min(0)
+    .max(100_000)
+    .optional()
+    .describe("What the household spends on chronic medication each month, in ZAR"),
+});
+
+const householdSchema = z.object({
+  mainMemberAge: z.number().int().min(18).max(100).describe("Age of the main member in years"),
+  children: z.number().int().min(0).max(10).describe("Number of child dependants"),
+  monthlyBudgetZar: z
+    .number()
+    .min(0)
+    .max(1_000_000)
+    .describe("What the household can spend in total each month, in ZAR"),
+  gpVisitsPerYear: z.number().int().min(0).max(24).optional().describe("GP visits in a year, default 4"),
+  specialistVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(12)
+    .optional()
+    .describe("Specialist visits in a year, default 2"),
+  chronicMonthlyZar: z.number().min(0).max(100_000).optional().describe("Monthly chronic medication spend in ZAR"),
+  insurance: z
+    .object({
+      product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
+      sumInsuredZar: z.number().min(1000).max(100_000_000).describe("Sum insured in ZAR"),
+      ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
+    })
+    .optional()
+    .describe("Include insurance in the total when the household carries a short-term or life policy"),
+  loan: z
+    .object({
+      principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
+      termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
+    })
+    .optional()
+    .describe("Include a personal loan in the total when the household is borrowing"),
 });
 
 export const searchMedicalPlans = tool({
@@ -79,9 +140,25 @@ export const simulateOutOfPocket = tool({
   },
 });
 
+export const planMedicalYear = tool({
+  description:
+    "Price every medical plan over twelve months: annual premiums, the expected out-of-pocket gap for a year of care, and the annual total, sorted cheapest annual total first.",
+  inputSchema: yearSchema,
+  execute: async (input) => ({ inputs: input, ...searchMedicalYear(input) }),
+});
+
+export const planHousehold = tool({
+  description:
+    "Total what a household would pay each month and over a year across medical aid, insurance and a personal loan in one answer. Returns the cheapest option in every requested category, the combined totals and the budget gap.",
+  inputSchema: householdSchema,
+  execute: async (input) => ({ inputs: input, ...householdTotal(input) }),
+});
+
 export const tools = {
   searchMedicalPlans,
   searchInsuranceQuotes,
   calculateCreditOptions,
   simulateOutOfPocket,
+  planMedicalYear,
+  planHousehold,
 };
