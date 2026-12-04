@@ -5,37 +5,19 @@ import { searchMedical, outOfPocket, annualShortfall, searchMedicalYear } from "
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchCredit } from "@/lib/engine/credit";
 import { householdTotal } from "@/lib/engine/household";
+import {
+  INSURANCE_PRODUCTS,
+  PLAN_IDS,
+  creditSearchSchema,
+  insuranceSearchSchema,
+  medicalSearchSchema,
+} from "@/lib/inputs";
 
-const PLAN_IDS = MEDICAL_PLANS.map((p) => p.id) as [string, ...string[]];
-
-const INSURANCE_PRODUCTS = ["car", "building", "contents", "life"] as const;
-
-const medicalSchema = z.object({
-  mainMemberAge: z.number().int().min(18).max(100).describe("Age of the main member in years"),
-  children: z.number().int().min(0).max(10).describe("Number of child dependants"),
-  maxMonthlyBudgetZar: z
-    .number()
-    .min(0)
-    .optional()
-    .describe("Optional monthly premium ceiling in ZAR"),
-});
-
-const insuranceSchema = z.object({
-  product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
-  sumInsuredZar: z
-    .number()
-    .min(1000)
-    .max(100_000_000)
-    .describe("Sum insured (car value, rebuild cost, contents value or life cover) in ZAR"),
-  ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
-  maxMonthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
-});
-
-const creditSchema = z.object({
-  principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
-  termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
-  monthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
-});
+// The decision endpoint re-derives quotes from these same schemas, so the tool
+// inputs and the lock check cannot drift apart.
+const medicalSchema = medicalSearchSchema;
+const insuranceSchema = insuranceSearchSchema;
+const creditSchema = creditSearchSchema;
 
 const simulateSchema = z.object({
   planId: z.enum(PLAN_IDS).describe("Medical plan id from searchMedicalPlans results"),

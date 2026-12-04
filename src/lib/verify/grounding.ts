@@ -104,7 +104,8 @@ function readFigures(text: string): number[] {
   return figures;
 }
 
-interface RateRow {
+/** One comparable offer, as a tool result carried it. */
+export interface RateRow {
   productId: string;
   provider: string;
   name: string;
@@ -200,7 +201,8 @@ function collect(node: unknown, grounding: Grounding, depth: number): void {
   for (const value of Object.values(node)) collect(value, grounding, depth + 1);
 }
 
-function readGrounding(parts: readonly CheckPart[]): Grounding {
+/** The rate rows and figures a set of tool results backs. */
+export function readGrounding(parts: readonly CheckPart[]): Grounding {
   const grounding: Grounding = { rows: new Map(), simulations: [], amounts: new Set(), calls: 0 };
 
   for (const part of parts) {

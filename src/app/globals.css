@@ -11,7 +11,7 @@
   --color-accent: #047857;
   --color-on-accent: #ffffff;
   --color-warn: #b45309;
-  --font-sans: var(--font-plus-jakarta);
+  --font-sans: var(--font-goeist-sans);
 
   /*
    * Type scale: one size per role, no free-floating px values in components.
@@ -54,7 +54,7 @@
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
