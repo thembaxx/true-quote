@@ -5,7 +5,7 @@ export function FinePrintCallout({ text }: { text: string }) {
   return (
     <div
       role="note"
-      className="flex flex-col gap-1 border-l-2 border-warn/60 bg-warn-soft/70 py-2.5 pl-3 pr-2"
+      className="flex flex-col gap-1 rounded-r-[6px] border-l-2 border-warn/60 bg-warn-soft/60 py-2.5 pl-3 pr-2.5"
     >
       <span className="eyebrow flex items-center gap-1.5 text-warn">
         <Warning aria-hidden className="size-3.5 shrink-0" />

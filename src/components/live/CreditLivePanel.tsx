@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { searchCredit } from "@/lib/engine/credit";
 import { formatZar } from "@/lib/engine/money";
 import { MetricCard } from "@/components/cards/MetricCard";
@@ -44,6 +44,7 @@ export function CreditLivePanel({
     clamp(initial.monthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectionId = useId();
 
   const { options } = useMemo(
     () =>
@@ -103,6 +104,7 @@ export function CreditLivePanel({
               amount={formatZar(option.monthlyTotalZar)}
               amountNote={`${option.annualRatePct}% a year`}
               selected={option.offerId === selected?.offerId}
+              selectionId={selectionId}
               onSelect={() => setSelectedId(option.offerId)}
             />
           ))}

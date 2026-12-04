@@ -15,6 +15,8 @@ const FADE = { duration: 0.18, ease: "easeOut" } as const;
 const EXIT = { duration: 0.22, ease: [0.32, 0.72, 0, 1] } as const;
 const DISMISS_OFFSET_PX = 120;
 const DISMISS_VELOCITY_PX_S = 500;
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Modal sheet that rises from the bottom edge on phones and centres on larger screens.
@@ -36,14 +38,55 @@ export function BottomSheet({
   const dragControls = useDragControls();
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const bodyOverflow = document.body.style.overflow;
+    const bodyPadding = document.body.style.paddingRight;
+    // Keep the page from jumping sideways when a desktop scrollbar disappears under the sheet.
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = "hidden";
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+
     // Focus the sheet itself, not its first button: the focus ring belongs to the keyboard,
     // not to a sheet that opened by tap.
     panelRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !panelRef.current) return;
+
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ).filter((element) => element.isConnected && element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panelRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || active === panelRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = bodyOverflow;
+      document.body.style.paddingRight = bodyPadding;
+      previous?.focus();
+    };
   }, [onClose]);
 
   const handleDragEnd = (_: PointerEvent, info: PanInfo) => {
@@ -64,7 +107,7 @@ export function BottomSheet({
         aria-hidden
         onClick={onClose}
         style={{ opacity: scrimOpacity }}
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
       />
       <motion.div
         ref={panelRef}
@@ -84,14 +127,14 @@ export function BottomSheet({
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: EXIT }}
         transition={SPRING}
-        className="relative w-full max-w-md rounded-t-xl border border-line bg-surface px-6 pb-6 pt-0 text-ink shadow-2xl outline-none sm:rounded-xl sm:pt-6"
+        className="relative max-h-[92dvh] w-full max-w-md touch-pan-y overflow-y-auto overscroll-contain rounded-t-sheet border border-line bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-0 text-ink shadow-[0_-28px_70px_-32px_rgb(23_22_15/0.55)] outline-none sm:max-h-[min(88dvh,780px)] sm:rounded-sheet sm:px-6 sm:pb-6 sm:pt-6"
       >
         <div
           aria-hidden
-          onPointerDown={(e) => dragControls.start(e)}
-          className="mx-auto mb-1 flex h-11 w-full touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
+          onPointerDown={(event) => dragControls.start(event)}
+          className="group/handle sticky top-0 z-10 -mx-5 mb-1 flex h-11 w-[calc(100%+2.5rem)] touch-none cursor-grab items-center justify-center bg-surface/95 backdrop-blur-sm active:cursor-grabbing sm:hidden"
         >
-          <span className="h-1.5 w-10 rounded-full bg-line" />
+          <span className="h-1.5 w-10 rounded-full bg-line transition-[width,background-color] duration-200 ease-ui group-hover/handle:w-12 group-hover/handle:bg-ink-subtle/60" />
         </div>
         {children}
       </motion.div>

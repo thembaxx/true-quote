@@ -1,7 +1,17 @@
 "use client";
 
-import { useId, useState } from "react";
-import { CheckCircle, DownloadSimple, PhoneX, SealCheck, X } from "@phosphor-icons/react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  Check,
+  CheckCircle,
+  CircleNotch,
+  Copy,
+  DownloadSimple,
+  PhoneCall,
+  PhoneX,
+  SealCheck,
+  X,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { BottomSheet } from "@/components/BottomSheet";
 import type { LockedQuote } from "@/components/quote-context";
@@ -63,6 +73,15 @@ export function LockQuoteModal({
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [binding, setBinding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    };
+  }, []);
 
   const download = () => {
     const blob = new Blob([buildSummary(quote, bound)], { type: "text/plain" });
@@ -72,6 +91,19 @@ export function LockQuoteModal({
     a.download = `clearcompare-${quote.productId}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    setDownloaded(true);
+  };
+
+  const copyReference = async () => {
+    if (!bound) return;
+    try {
+      await navigator.clipboard.writeText(bound.reference);
+      setCopied(true);
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const bind = async () => {
@@ -105,6 +137,8 @@ export function LockQuoteModal({
         reference: payload.reference,
         at: new Date(typeof payload.at === "number" ? payload.at : Date.now()).toISOString(),
       });
+      // The bind button leaves the DOM, so hand focus back to the sheet rather than lose it.
+      (document.querySelector('[role="dialog"]') as HTMLElement | null)?.focus();
     } catch {
       setError("The server could not be reached, so nothing was bound.");
     } finally {
@@ -116,7 +150,10 @@ export function LockQuoteModal({
     <BottomSheet labelledBy={titleId} onClose={onClose}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow text-accent">Lock quote</p>
+          <p className="eyebrow flex items-center gap-2 text-accent">
+            <span aria-hidden className="h-px w-3 bg-accent/50" />
+            Lock quote &middot; {CATEGORY_LABEL[quote.category]}
+          </p>
           <h2 id={titleId} className="mt-1.5 font-serif text-heading text-ink">
             {quote.name}
           </h2>
@@ -126,53 +163,99 @@ export function LockQuoteModal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-[transform,color] duration-150 ease-ui hover:text-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-[background-color,color,transform] duration-150 ease-ui hover:bg-muted hover:text-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <X className="size-5" aria-hidden />
         </button>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line/80 pb-4">
         <p className="figure text-figure text-ink">{formatZar(quote.monthlyZar)}</p>
-        <p className="eyebrow text-ink-subtle">/ month · indicative</p>
+        <p className="eyebrow text-ink-subtle">/ month &middot; indicative</p>
+        <button
+          type="button"
+          onClick={download}
+          className="-ml-1 inline-flex min-h-8 items-center gap-1.5 rounded-control px-1.5 text-meta text-ink-muted transition-colors duration-150 ease-ui hover:bg-accent/[0.05] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="relative grid size-4 place-items-center" aria-hidden>
+            <motion.span
+              animate={{ opacity: downloaded ? 0 : 1, scale: downloaded ? 0.5 : 1 }}
+              transition={{ duration: 0.16 }}
+              className="absolute"
+            >
+              <DownloadSimple className="size-4" />
+            </motion.span>
+            <motion.span
+              animate={{ opacity: downloaded ? 1 : 0, scale: downloaded ? 1 : 0.5 }}
+              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+              className="absolute"
+            >
+              <Check className="size-4" weight="bold" />
+            </motion.span>
+          </span>
+          {downloaded ? "Summary downloaded" : "Download summary"}
+        </button>
+        <span role="status" className="sr-only">
+          {downloaded ? "Summary downloaded" : ""}
+        </span>
       </div>
 
-      <button
-        type="button"
-        onClick={download}
-        className="mt-3 inline-flex min-h-9 items-center gap-1.5 text-meta text-ink-muted underline decoration-line decoration-1 underline-offset-4 transition-colors duration-150 ease-ui hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        <DownloadSimple className="size-4" aria-hidden />
-        Download summary
-      </button>
-
-      <div className="mt-6 border border-line bg-muted/50 p-4">
+      <div className="mt-4 rounded-card border border-line bg-muted/50 p-4">
         <p className="flex items-center gap-2 text-control font-medium text-ink">
           <PhoneX className="size-4 shrink-0 text-accent" aria-hidden />
           No phone number needed. We share nothing without your consent.
         </p>
-        <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 text-meta text-ink-muted">
+
+        <label className="group/consent mt-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-control py-1 text-meta text-ink-muted focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent">
           <input
             type="checkbox"
             checked={consent}
-            onChange={(e) => {
-              setConsent(e.target.checked);
+            onChange={(event) => {
+              setConsent(event.target.checked);
               setRequested(false);
             }}
-            className="mt-1 size-4 shrink-0 accent-accent"
+            className="peer sr-only"
           />
+          <motion.span
+            aria-hidden
+            animate={{ backgroundColor: consent ? "var(--color-accent)" : "var(--color-surface)" }}
+            transition={{ duration: 0.15 }}
+            className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-[5px] border transition-colors duration-150 group-hover/consent:border-ink-subtle/70 ${
+              consent ? "border-accent text-on-accent" : "border-line text-transparent"
+            }`}
+          >
+            <svg viewBox="0 0 20 20" fill="none" className="size-3.5">
+              <motion.path
+                d="M4.5 10.4l3.3 3.3 7.7-7.5"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={false}
+                animate={{ pathLength: consent ? 1 : 0 }}
+                transition={{ duration: 0.2, ease: EASE }}
+              />
+            </svg>
+          </motion.span>
           <span>
             Send me one callback from a licensed FSP or NCR-registered credit provider. I can withdraw consent at any time.
           </span>
         </label>
-        <button
-          type="button"
-          disabled={!consent || Boolean(bound)}
+
+        <PressButton
+          variant={requested ? "secondary" : "outline"}
+          disabled={!consent}
           onClick={() => setRequested(true)}
-          className="mt-3 min-h-11 w-full rounded-md bg-accent px-4 text-control font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          fullWidth
+          className="mt-3"
         >
-          {requested || bound ? "Callback requested" : "Request one callback"}
-        </button>
+          {requested ? (
+            <CheckCircle weight="fill" aria-hidden className="size-4 text-accent" />
+          ) : (
+            <PhoneCall aria-hidden className="size-4" />
+          )}
+          {requested ? "Callback requested" : "Request one callback"}
+        </PressButton>
 
         <AnimatePresence initial={false}>
           {requested && (
@@ -181,7 +264,7 @@ export function LockQuoteModal({
               role="status"
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE }}
               className="mt-3 flex items-start gap-2 text-meta text-accent"
             >
@@ -192,49 +275,121 @@ export function LockQuoteModal({
         </AnimatePresence>
       </div>
 
-      <section aria-label="Bind cover" className="mt-3 border border-line p-4">
+      <section aria-label="Bind cover" className="mt-3 rounded-card border border-line p-4">
         <p className="eyebrow text-ink-subtle">Bind cover</p>
 
-        {bound ? (
-          <div className="mt-2">
-            <p role="status" className="flex items-center gap-2 text-control font-semibold text-ink">
-              <SealCheck weight="fill" aria-hidden className="size-4 text-accent" />
-              Cover bound
-            </p>
-            <p className="mt-1 text-meta text-ink-muted">
-              Policy reference <span className="figure text-control tracking-[0.04em] text-ink">{bound.reference}</span>,
-              effective {formatDate(bound.at)}.
-            </p>
-            <p className="mt-2 text-meta text-ink-subtle">
-              Binding records your decision against this quote. Underwriting and final acceptance still sit with the provider.
-            </p>
-          </div>
-        ) : (
-          <>
-            <p className="mt-1 text-meta text-ink-muted">
-              Bind the quote to a policy reference the server issues for this decision. Underwriting and final acceptance still sit with the provider.
-            </p>
-            <PressButton
-              onClick={bind}
-              disabled={!consent || binding}
-              fullWidth
-              className="mt-3"
+        <AnimatePresence mode="wait" initial={false}>
+          {bound ? (
+            <motion.div
+              key="bound"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.24, ease: EASE }}
+              className="mt-2"
             >
-              <SealCheck aria-hidden className="size-4" />
-              {binding ? "Binding" : "Bind cover"}
-            </PressButton>
-            {error && (
-              <p role="alert" className="mt-2 text-meta text-warn">
-                {error}
-              </p>
-            )}
-            {!consent && (
+              <div className="flex items-center gap-3">
+                <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+                  <motion.span
+                    initial={{ scale: 0.6, rotate: -14, opacity: 0 }}
+                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 440, damping: 24, delay: 0.05 }}
+                  >
+                    <SealCheck weight="fill" aria-hidden className="size-5" />
+                  </motion.span>
+                  <motion.span
+                    aria-hidden
+                    initial={{ scale: 1, opacity: 0.5 }}
+                    animate={{ scale: 1.9, opacity: 0 }}
+                    transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
+                    className="absolute inset-0 rounded-full border border-accent/50"
+                  />
+                </span>
+                <div>
+                  <p role="status" className="text-control font-semibold text-ink">
+                    Cover bound
+                  </p>
+                  <p className="text-meta text-ink-muted">Reference issued {formatDate(bound.at)}.</p>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-control border border-line bg-surface/70 px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="eyebrow text-ink-subtle">Policy reference</p>
+                  <p className="figure mt-0.5 truncate text-control tracking-[0.04em] text-ink">
+                    {bound.reference}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void copyReference()}
+                  aria-label={copied ? "Policy reference copied" : "Copy policy reference"}
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-caption text-ink-muted transition-[border-color,color,background-color] duration-150 ease-ui hover:border-accent/40 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="relative grid size-3.5 place-items-center" aria-hidden>
+                    <motion.span
+                      animate={{ opacity: copied ? 0 : 1, scale: copied ? 0.5 : 1 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute"
+                    >
+                      <Copy className="size-3.5" />
+                    </motion.span>
+                    <motion.span
+                      animate={{ opacity: copied ? 1 : 0, scale: copied ? 1 : 0.5 }}
+                      transition={{ type: "spring", stiffness: 520, damping: 26 }}
+                      className="absolute"
+                    >
+                      <Check className="size-3.5" weight="bold" />
+                    </motion.span>
+                  </span>
+                  {copied ? "Copied" : "Copy"}
+                </button>
+                <span role="status" className="sr-only">
+                  {copied ? "Policy reference copied" : ""}
+                </span>
+              </div>
+
               <p className="mt-2 text-meta text-ink-subtle">
-                Binding needs the same consent as a callback.
+                Binding records your decision against this quote. Underwriting and final acceptance still sit with the provider.
               </p>
-            )}
-          </>
-        )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="unbound"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+            >
+              <p className="mt-1 text-meta text-ink-muted">
+                Bind the quote to a policy reference the server issues for this decision. Underwriting and final acceptance still sit with the provider.
+              </p>
+              <PressButton
+                onClick={bind}
+                disabled={!consent || binding}
+                fullWidth
+                className="mt-3"
+              >
+                {binding ? (
+                  <CircleNotch aria-hidden className="size-4 motion-safe:animate-spin" />
+                ) : (
+                  <SealCheck aria-hidden className="size-4" />
+                )}
+                {binding ? "Binding" : "Bind cover"}
+              </PressButton>
+              {error && (
+                <p role="alert" className="mt-2 text-meta text-warn">
+                  {error}
+                </p>
+              )}
+              {!consent && (
+                <p className="mt-2 text-meta text-ink-subtle">
+                  Binding needs the same consent as a callback.
+                </p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
     </BottomSheet>
   );

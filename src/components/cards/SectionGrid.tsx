@@ -4,20 +4,17 @@ import { Children, type ReactNode } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 
-const COLUMN_CLASS: Record<number, string> = {
-  1: "grid-cols-1",
-  2: "grid-cols-1 md:grid-cols-2",
-  3: "grid-cols-1 md:grid-cols-2 xl:grid-cols-3",
-};
-
-const STAGGER_S = 0.06;
-const MAX_STAGGER_STEPS = 6;
-const EASE = [0.32, 0.72, 0, 1] as const;
-
 /** Holds the empty state back so a grid that is still streaming never flashes "nothing here". */
 const EMPTY_STATE_DELAY_S = 1.1;
 
-/** Grid of comparison cards. Cards rise in one after another as the stream delivers them. */
+/**
+ * Grid of comparison cards.
+ *
+ * The cards go straight into the grid, without a wrapper around each one: a repeated
+ * $item children is one React element that renders several cards, so wrapping "each
+ * child" would stack every card inside a single grid cell. The rise-in stagger lives in
+ * CSS on the grid's direct children instead.
+ */
 export function SectionGrid({
   title,
   subtitle,
@@ -30,24 +27,33 @@ export function SectionGrid({
   children?: ReactNode;
 }) {
   const items = Children.toArray(children);
+  const heading = title.trim();
 
   return (
-    <section aria-label={title} className="flex w-full flex-col gap-4">
-      <header className="px-1">
-        <h2 className="font-serif text-heading text-ink">{title}</h2>
-        {subtitle && <p className="mt-1 text-meta text-ink-muted">{subtitle}</p>}
-      </header>
+    <section
+      aria-label={heading || undefined}
+      className="section-grid flex w-full scroll-mt-24 flex-col gap-4"
+    >
+      {heading && (
+        <header className="px-1">
+          <h2 className="flex items-center gap-2.5 font-serif text-heading text-ink">
+            <span aria-hidden className="h-px w-3 shrink-0 bg-accent/45" />
+            {title}
+          </h2>
+          {subtitle && <p className="mt-1.5 pl-[1.375rem] text-meta text-ink-muted">{subtitle}</p>}
+        </header>
+      )}
 
       {items.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: EMPTY_STATE_DELAY_S, duration: 0.35, ease: EASE }}
-          className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-line bg-muted/40 p-5"
+          transition={{ delay: EMPTY_STATE_DELAY_S, duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+          className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line bg-muted/40 p-5"
         >
           <span
             aria-hidden
-            className="grid size-10 place-items-center rounded-full bg-accent/10 text-accent"
+            className="grid size-10 place-items-center rounded-control bg-accent/10 text-accent"
           >
             <MagnifyingGlass className="size-5" />
           </span>
@@ -59,22 +65,8 @@ export function SectionGrid({
           </div>
         </motion.div>
       ) : (
-        <div className={`grid gap-4 ${COLUMN_CLASS[columns] ?? COLUMN_CLASS[1]}`}>
-          {Children.map(items, (child, i) => (
-            <motion.div
-              className="h-full"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 320,
-                damping: 34,
-                delay: Math.min(i, MAX_STAGGER_STEPS) * STAGGER_S,
-              }}
-            >
-              {child}
-            </motion.div>
-          ))}
+        <div className="result-grid" data-columns={columns}>
+          {children}
         </div>
       )}
     </section>

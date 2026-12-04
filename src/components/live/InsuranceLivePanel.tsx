@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { insuranceAnnual, searchInsurance } from "@/lib/engine/insurance";
 import { INSURANCE_PLANS, type InsuranceProduct } from "@/lib/data/insurance-plans";
 import { formatZar } from "@/lib/engine/money";
@@ -53,6 +53,7 @@ export function InsuranceLivePanel({
     clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectionId = useId();
 
   const { quotes } = useMemo(
     () =>
@@ -101,6 +102,7 @@ export function InsuranceLivePanel({
             amount={formatZar(quote.monthlyPremiumZar)}
             amountNote={`excess ${formatZar(quote.excessZar)}`}
             selected={quote.planId === selected?.planId}
+            selectionId={selectionId}
             onSelect={() => setSelectedId(quote.planId)}
           />
         ))}

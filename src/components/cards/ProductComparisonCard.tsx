@@ -5,6 +5,7 @@ import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
+import { resetSpotlight, trackSpotlight } from "@/components/ui/spotlight";
 import { FinePrintCallout } from "./FinePrintCallout";
 
 const CATEGORY_LABEL: Record<QuoteCategory, string> = {
@@ -41,27 +42,33 @@ export function ProductComparisonCard({
 
   return (
     <article
-      className={`group relative flex h-full flex-col gap-4 overflow-hidden rounded-lg border bg-surface p-5 transition-[border-color,box-shadow,translate,scale] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:active]:scale-[0.995] ${
+      onPointerMove={trackSpotlight}
+      onPointerLeave={resetSpotlight}
+      className={`card-lift group relative flex h-full flex-col gap-4 overflow-hidden rounded-card border bg-surface p-5 transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
         featured ? "border-accent/40 hover:border-accent/60" : "border-line hover:border-accent/40"
       }`}
     >
       {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="eyebrow text-ink-subtle">{CATEGORY_LABEL[category]}</p>
+          <p className="eyebrow flex items-center gap-1.5 text-ink-subtle">
+            <span aria-hidden className="size-1 rounded-full bg-accent/60" />
+            {CATEGORY_LABEL[category]}
+          </p>
           <h3 className="mt-1.5 font-serif text-heading text-ink">{name}</h3>
           <p className="mt-0.5 text-meta text-ink-muted">{provider}</p>
         </div>
         {badge && (
-          <span className="eyebrow mt-0.5 shrink-0 border border-accent/35 bg-accent-soft px-1.5 py-0.5 text-accent">
+          <span className="eyebrow mt-0.5 flex shrink-0 items-center gap-1 rounded-[3px] border border-accent/35 bg-accent-soft px-1.5 py-1 text-accent">
+            <span aria-hidden className="size-1 rounded-full bg-accent" />
             {badge}
           </span>
         )}
       </header>
 
-      <p className="figure text-figure text-ink">
+      <p className="figure flex flex-wrap items-baseline gap-x-2 whitespace-nowrap text-figure text-ink">
         {formatZar(monthlyZar)}
-        <span className="eyebrow ml-2 font-normal tracking-[0.12em] text-ink-subtle">/ month</span>
+        <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ month</span>
       </p>
 
       {highlight && (
@@ -92,7 +99,10 @@ export function ProductComparisonCard({
         }
         className="mt-auto after:absolute after:inset-0 after:content-['']"
       >
-        <Lock aria-hidden className="size-4" />
+        <Lock
+          aria-hidden
+          className="size-4 transition-transform duration-200 ease-ui group-hover:-rotate-6"
+        />
         Lock Quote
       </PressButton>
     </article>

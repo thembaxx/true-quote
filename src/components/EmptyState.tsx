@@ -20,15 +20,18 @@ export function EmptyState({ onStart }: { onStart: () => void }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: EASE }}
-      className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 shadow-card sm:p-6"
+      className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
     >
       <div className="flex items-start gap-3.5">
-        <span
+        <motion.span
           aria-hidden
-          className="grid size-11 shrink-0 place-items-center border border-accent/40 bg-accent-soft text-accent"
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.06, type: "spring", stiffness: 360, damping: 26 }}
+          className="grid size-11 shrink-0 place-items-center rounded-control border border-accent/40 bg-accent-soft text-accent"
         >
           <Receipt className="size-5" />
-        </span>
+        </motion.span>
         <div className="flex flex-col gap-1.5">
           <p className="eyebrow text-ink-subtle">How it works</p>
           <h2 className="font-serif text-heading text-ink">Start with one sentence</h2>
@@ -38,19 +41,28 @@ export function EmptyState({ onStart }: { onStart: () => void }) {
         </div>
       </div>
 
-      <ul className="grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
-        {PROMISES.map(({ label, hint }) => (
+      <ul className="grid gap-4 border-t border-line pt-4 sm:grid-cols-3 sm:gap-5">
+        {PROMISES.map(({ label, hint }, index) => (
           <li key={label} className="flex flex-col gap-1.5">
-            <span className="eyebrow text-ink-subtle">{label}</span>
+            <span className="flex items-baseline gap-1.5">
+              <span className="font-mono text-[0.625rem] leading-none text-ink-subtle/55">
+                0{index + 1}
+              </span>
+              <span className="eyebrow text-ink-subtle">{label}</span>
+            </span>
             <span className="text-meta text-ink-muted">{hint}</span>
           </li>
         ))}
       </ul>
 
-      <PressButton variant="outline" onClick={onStart} className="self-start">
-        <PencilSimpleLine aria-hidden className="size-4" />
-        Describe what you need
-      </PressButton>
+      {/* The composer is already at hand on a phone; the duplicate call to action only
+          crowds the card and competes with it. */}
+      <div className="hidden sm:block">
+        <PressButton variant="outline" onClick={onStart}>
+          <PencilSimpleLine aria-hidden className="size-4" />
+          Describe what you need
+        </PressButton>
+      </div>
     </motion.section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { annualShortfall, DEFAULT_EVENT_MIX, eventShare, searchMedical } from "@/lib/engine/medical";
 import { formatZar } from "@/lib/engine/money";
@@ -39,6 +39,7 @@ export function MedicalLivePanel({
     clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectionId = useId();
 
   const { options } = useMemo(
     () => searchMedical({ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }),
@@ -82,6 +83,7 @@ export function MedicalLivePanel({
             amount={formatZar(option.monthlyPremiumZar)}
             amountNote="a month"
             selected={option.planId === selected?.planId}
+            selectionId={selectionId}
             onSelect={() => setSelectedId(option.planId)}
           />
         ))}

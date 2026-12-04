@@ -26,7 +26,7 @@ export function ScenarioSimulatorCard({
   caveat: string;
 }) {
   return (
-    <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+    <article className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
       <header>
         <p className="text-meta font-medium text-ink-subtle">{scenario}</p>
         <h3 className="mt-0.5 text-title font-semibold text-ink">{plan}</h3>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
+import Link from "next/link";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ShieldCheck } from "@phosphor-icons/react";
+import { ShieldCheck, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { EmptyState } from "@/components/EmptyState";
@@ -96,6 +97,19 @@ export default function Home() {
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const shouldScroll = useRef(false);
+
+  // The header settles into a slimmer bar once the page moves, so the content gets the room.
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 10;
+      setScrolled((current) => (current === next ? current : next));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns.
@@ -176,6 +190,30 @@ export default function Home() {
     document.getElementById("intent")?.focus();
   }, []);
 
+  // Sending from the top of a long page should reveal the answer instead of leaving the
+  // user to discover that the conversation continued below the fold.
+  const submitIntent = useCallback(
+    (text: string) => {
+      shouldScroll.current = true;
+      void sendMessage({ text: composeIntent(text, profile) });
+    },
+    [profile, sendMessage],
+  );
+
+  useEffect(() => {
+    if (!shouldScroll.current) return;
+    const frame = requestAnimationFrame(() => {
+      const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
+      const latest = turns[turns.length - 1];
+      if (latest) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        latest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
+      shouldScroll.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [messages]);
+
   // Re-runs the last turn instead of asking the user to retype their intent.
   const retry = useCallback(async () => {
     setRetrying(true);
@@ -192,27 +230,74 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <QuoteProvider onOpen={openQuote}>
-        <div className="flex min-h-dvh flex-col bg-canvas text-ink">
-          <header className="sticky top-0 z-30 border-b border-ink/15 bg-canvas/90 backdrop-blur-sm">
-            <div className="mx-auto flex w-full max-w-3xl flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
-              <p className="flex items-baseline gap-2">
-                <span className="font-serif text-heading text-ink">ClearCompare</span>
-                <span className="eyebrow border border-ink/25 px-1 py-0.5 text-ink-subtle">SA</span>
-              </p>
+        <a className="skip-link" href="#main">
+          Skip to the comparison
+        </a>
+        <div className="flex min-h-dvh flex-col text-ink">
+          <header
+            className={`sticky top-0 z-30 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ease-ui ${
+              scrolled
+                ? "border-ink/15 bg-canvas/88 shadow-[0_14px_34px_-32px_rgb(23_22_15/0.5)]"
+                : "border-ink/10 bg-canvas/70"
+            }`}
+          >
+            <div
+              className={`mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 transition-[padding] duration-300 ease-ui sm:px-6 ${
+                scrolled ? "py-2.5" : "py-3.5"
+              }`}
+            >
+              <Link
+                href="/"
+                aria-label="ClearCompare SA home"
+                className="group/brand flex items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              >
+                <span
+                  aria-hidden
+                  className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[9px] bg-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(23_22_15/0.25)]"
+                >
+                  <span className="flex flex-col gap-[3px]">
+                    <span className="brand-mark-line block h-px w-3 rounded-full bg-on-accent/85" />
+                    <span className="brand-mark-line block h-px w-4 rounded-full bg-on-accent/85" />
+                    <span className="brand-mark-line block h-px w-2.5 rounded-full bg-on-accent/85" />
+                  </span>
+                  <span className="absolute bottom-1.5 right-1.5 size-1 rounded-full bg-on-accent/80" />
+                </span>
+                <span className="flex items-baseline gap-2">
+                  <span className="font-serif text-heading tracking-[-0.01em] text-ink">ClearCompare</span>
+                  <span className="eyebrow rounded-[3px] border border-ink/20 px-1 py-0.5 text-ink-subtle">
+                    SA
+                  </span>
+                </span>
+              </Link>
               <p className="eyebrow flex items-center gap-1.5 text-ink-subtle">
                 <ShieldCheck className="size-3.5 shrink-0 text-accent" aria-hidden />
-                POPIA protected &middot; zero call-centre spam
+                <span className="sm:hidden">
+                  POPIA<span className="sr-only"> protected</span>
+                </span>
+                <span className="hidden sm:inline">POPIA protected &middot; zero call-centre spam</span>
               </p>
             </div>
           </header>
 
-          <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pb-6 pt-6 sm:px-6">
-            <div className="flex flex-col gap-3 border-b border-ink/15 pb-6">
-              <p className="eyebrow text-ink-subtle">Medical aid &middot; Car cover &middot; Personal credit</p>
-              <h1 className="max-w-[22ch] text-balance font-serif text-display text-ink sm:text-display-lg">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 pb-10 pt-8 outline-none sm:px-6 sm:pt-10"
+          >
+            <div className="flex flex-col gap-3.5 border-b border-ink/10 pb-8">
+              <p className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-subtle">
+                <span>Medical aid</span>
+                <span className="flex items-center gap-2 before:size-[3.5px] before:shrink-0 before:rounded-full before:bg-ink-subtle/55 before:content-['']">
+                  Car cover
+                </span>
+                <span className="flex items-center gap-2 before:size-[3.5px] before:shrink-0 before:rounded-full before:bg-ink-subtle/55 before:content-['']">
+                  Personal credit
+                </span>
+              </p>
+              <h1 className="max-w-[20ch] text-balance font-serif text-display text-ink sm:text-display-lg">
                 Every price here has a receipt.
               </h1>
-              <p className="max-w-[50ch] text-body text-ink-muted">
+              <p className="max-w-[52ch] text-pretty text-body text-ink-muted">
                 Say what you need in one sentence. Each figure arrives with the rate-table row behind it and the catch underneath.
               </p>
             </div>
@@ -224,13 +309,17 @@ export default function Home() {
                 m.role === "user" ? (
                   <motion.div
                     key={m.id}
+                    data-user-turn
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="flex flex-col items-end gap-1.5"
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="flex scroll-mt-24 flex-col items-end gap-2"
                   >
-                    <span className="eyebrow text-ink-subtle">You asked</span>
-                    <p className="max-w-[85%] border-l-2 border-accent/50 bg-surface px-4 py-3 text-body text-ink shadow-card">
+                    <span className="eyebrow flex items-center gap-1.5 text-ink-subtle">
+                      <span className="size-1 rounded-full bg-accent/70" aria-hidden />
+                      You asked
+                    </span>
+                    <p className="max-w-[85%] whitespace-pre-line rounded-card rounded-tr-[4px] border border-line/90 bg-surface px-4 py-3.5 text-pretty text-body text-ink shadow-card">
                       {m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}
                     </p>
                   </motion.div>
@@ -246,20 +335,40 @@ export default function Home() {
               {messages.length === 0 && !error && <EmptyState onStart={start} />}
               {status === "submitted" && <ResultSkeleton />}
               {error && <ErrorState message={friendlyError(error)} onRetry={retry} retrying={retrying} />}
-              {lockError && (
-                <p role="alert" className="rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-body text-ink">
-                  {lockError}
-                </p>
-              )}
             </section>
           </main>
 
-          <div className="sticky bottom-0 border-t border-ink/15 bg-canvas/95 px-4 pb-4 pt-3 backdrop-blur-sm sm:px-6">
-            <div className="mx-auto w-full max-w-3xl">
+          <div className="sticky bottom-0 z-20 border-t border-ink/10 bg-canvas/88 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-composer backdrop-blur-md sm:px-6">
+            <div className="mx-auto w-full max-w-4xl">
+              <AnimatePresence initial={false}>
+                {lockError && (
+                  <motion.div
+                    key="lock-error"
+                    role="alert"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="mb-2 flex items-start gap-2 rounded-control border border-warn/35 bg-warn/10 px-3 py-2 text-meta text-ink"
+                  >
+                    <WarningCircle className="mt-px size-4 shrink-0 text-warn" aria-hidden />
+                    <span className="flex-1 text-pretty">{lockError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setLockError(null)}
+                      aria-label="Dismiss lock message"
+                      className="-mr-1 grid size-6 shrink-0 place-items-center rounded-[4px] text-ink-subtle transition-colors duration-150 ease-ui hover:bg-warn/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                    >
+                      <X className="size-3.5" aria-hidden />
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               <IntentBar
                 busy={busy}
                 streaming={status === "streaming"}
-                onSubmit={(text) => sendMessage({ text: composeIntent(text, profile) })}
+                showStarters={messages.length === 0}
+                onSubmit={submitIntent}
               />
             </div>
           </div>

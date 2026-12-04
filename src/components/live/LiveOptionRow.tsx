@@ -1,5 +1,8 @@
 "use client";
 
+import { Check } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+
 /** One selectable option in the live comparison list. */
 export function LiveOptionRow({
   title,
@@ -7,6 +10,7 @@ export function LiveOptionRow({
   amount,
   amountNote,
   selected,
+  selectionId,
   onSelect,
 }: {
   title: string;
@@ -14,6 +18,8 @@ export function LiveOptionRow({
   amount: string;
   amountNote?: string;
   selected: boolean;
+  /** Shared by every row in one list so the selection can travel between them. */
+  selectionId: string;
   onSelect: () => void;
 }) {
   return (
@@ -21,15 +27,38 @@ export function LiveOptionRow({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors duration-150 ease-ui focus-visible:outline-2 focus-visible:outline-accent ${
-        selected ? "border-accent/40 bg-accent/[0.04]" : "border-line bg-surface hover:border-accent/40"
-      }`}
+      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-control border border-line bg-surface p-3 text-left transition-[border-color,background-color] duration-150 ease-ui hover:border-accent/40 hover:bg-accent/[0.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.997]"
     >
-      <span className="min-w-0">
-        <span className="block truncate text-control font-medium text-ink">{title}</span>
-        <span className="block truncate text-caption text-ink-muted">{subtitle}</span>
+      {selected && (
+        <motion.span
+          aria-hidden
+          layoutId={selectionId}
+          transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.6 }}
+          className="pointer-events-none absolute inset-0 rounded-control bg-accent/[0.055] ring-1 ring-inset ring-accent/35"
+        />
+      )}
+
+      <span className="relative flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden
+          className={`grid size-4 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+            selected ? "border-accent bg-accent text-on-accent" : "border-line text-transparent"
+          }`}
+        >
+          <motion.span
+            animate={{ scale: selected ? 1 : 0.4, opacity: selected ? 1 : 0 }}
+            transition={{ type: "spring", stiffness: 520, damping: 28 }}
+          >
+            <Check weight="bold" className="size-2.5" />
+          </motion.span>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-control font-medium text-ink">{title}</span>
+          <span className="block truncate text-caption text-ink-muted">{subtitle}</span>
+        </span>
       </span>
-      <span className="shrink-0 text-right">
+
+      <span className="relative shrink-0 text-right">
         <span className="figure block text-control text-ink">{amount}</span>
         {amountNote && <span className="eyebrow block text-ink-subtle">{amountNote}</span>}
       </span>

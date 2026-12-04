@@ -21,6 +21,8 @@
     "@json-render/core": "^0.23.2",
     "@json-render/react": "^0.23.2",
     "@phosphor-icons/react": "^2.1.10",
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/react": "^0.1.0-beta.24",
     "ai": "^7.1.0",
     "goeist": "^0.1.0",
     "motion": "^14.14.0",
@@ -34,10 +36,10 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.5",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

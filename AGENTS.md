@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## ui-sdk
+
+This project uses [ui-sdk](https://ui-sdk.dev) for components and behaviors.
+
+Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`.
+
+To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
+
+The default styles are imported once, in `src/app/globals.css`: `@ui-sdk/core/layer.css` above Tailwind's `@import "tailwindcss"`, and `@ui-sdk/core/web.css` in `layer(components)` below it. Keep that order so Tailwind's base styles don't reset ui-sdk and utilities still win.

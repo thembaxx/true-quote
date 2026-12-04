@@ -71,7 +71,7 @@ export function MetricCard({
     <div
       className={
         variant === "card"
-          ? "flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-5 shadow-card"
+          ? "flex flex-col gap-1.5 rounded-card border border-line bg-surface p-5 shadow-card"
           : "flex flex-col gap-1"
       }
     >

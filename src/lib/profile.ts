@@ -53,5 +53,5 @@ export function profileSummary(profile: Profile): string {
   if (profile.chronicMonthlyZar > 0) {
     parts.push(`${formatZar(profile.chronicMonthlyZar)} chronic medication`);
   }
-  return parts.length ? parts.join(", ") : "none set";
+  return parts.length ? parts.join(", ") : "None set";
 }

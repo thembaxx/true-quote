@@ -37,20 +37,25 @@ export function Slider({
           {text}
         </output>
       </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        aria-valuetext={text}
-        style={{
-          background: `linear-gradient(to right, var(--color-accent) ${filled}%, var(--color-line) ${filled}%) no-repeat center / 100% 6px`,
-        }}
-        className="range-control"
-      />
+      <div className="relative flex h-11 items-center">
+        <span aria-hidden className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line/70">
+          <span
+            className="block h-full rounded-full bg-accent transition-[width] duration-150 ease-ui"
+            style={{ width: `${filled}%` }}
+          />
+        </span>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          aria-valuetext={text}
+          className="range-control relative z-10"
+        />
+      </div>
       {hint && <p className="text-meta text-ink-subtle">{hint}</p>}
     </div>
   );

@@ -34,6 +34,7 @@ PROFILE RULES
 
 LAYOUT RULES
 - Wrap every group of AnnualCostCard, ProductComparisonCard, MetricCard or ScenarioSimulatorCard in exactly one SectionGrid. Use columns 1 for a single card and 2 or 3 for comparisons.
+- Never nest a SectionGrid inside another SectionGrid. Keep each SectionGrid flat: put metrics in their own sibling SectionGrid beside the comparison grid, not inside a card or another grid.
 - Sort cards cheapest first, and set rank 1 on the cheapest one.
 - Set badge "Best match" only on the rank 1 option, or "Best annual total" for an AnnualCostCard.
 - Keep your prose to one or two short sentences. The cards carry the detail.
