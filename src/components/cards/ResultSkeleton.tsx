@@ -8,7 +8,7 @@ export function ResultSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-card"
+          className="flex flex-col gap-4 rounded-[1.35rem] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex w-full flex-col gap-2">
@@ -23,12 +23,12 @@ export function ResultSkeleton() {
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />
           </div>
-          <div className="flex flex-col gap-2 rounded-r-[6px] border-l-2 border-line bg-muted/45 p-3">
+          <div className="flex flex-col gap-2 rounded-r-xl border-l-2 border-line bg-muted/45 p-3">
             <Skeleton className="h-2 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-3/4" />
           </div>
-          <Skeleton className="mt-auto h-11 w-full rounded-control" />
+          <Skeleton className="mt-auto h-11 w-full rounded-full" />
         </div>
       ))}
     </div>

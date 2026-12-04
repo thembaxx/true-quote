@@ -1,68 +1,119 @@
 "use client";
 
-import { PencilSimpleLine, Receipt } from "@phosphor-icons/react";
+import {
+  ArrowUpRight,
+  Bank,
+  CarProfile,
+  FirstAid,
+  LockSimple,
+  PhoneSlash,
+} from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { PressButton } from "@/components/ui/PressButton";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
-const PROMISES = [
-  { label: "Side by side", hint: "Prices from the same rate tables, cheapest first." },
-  { label: "Fine print first", hint: "The catch under each price, not buried in a PDF." },
-  { label: "No call centre", hint: "One callback, and only if you tick the box." },
+const STARTERS = [
+  {
+    icon: FirstAid,
+    label: "Medical aid",
+    title: "Family of three",
+    meta: "Two children · R3 500 a month",
+    prompt:
+      "Compare medical aid for a 40-year-old with two children. Budget R3 500 a month.",
+  },
+  {
+    icon: CarProfile,
+    label: "Car cover",
+    title: "A R380 000 car",
+    meta: "Age 31 · comprehensive cover",
+    prompt:
+      "Compare car insurance for a R380 000 car in Cape Town. I am 31 and want comprehensive cover.",
+  },
+  {
+    icon: Bank,
+    label: "Personal loan",
+    title: "R50 000 over 36 months",
+    meta: "The instalment and the real cost",
+    prompt: "Compare personal loans for R50 000 over 36 months. Show the real cost of credit.",
+  },
 ] as const;
 
-/** First run: the results area still has nothing in it, so it explains itself and points at the composer. */
-export function EmptyState({ onStart }: { onStart: () => void }) {
+/** First run: three real questions the engines can price, plus the promise behind the product. */
+export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
   return (
     <motion.section
-      aria-label="Getting started"
-      initial={{ opacity: 0, y: 10 }}
+      aria-labelledby="start-heading"
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: EASE }}
-      className="flex flex-col gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
+      className="w-full"
     >
-      <div className="flex items-start gap-3.5">
-        <motion.span
-          aria-hidden
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.06, type: "spring", stiffness: 360, damping: 26 }}
-          className="grid size-11 shrink-0 place-items-center rounded-control border border-accent/40 bg-accent-soft text-accent"
-        >
-          <Receipt className="size-5" />
-        </motion.span>
-        <div className="flex flex-col gap-1.5">
-          <p className="eyebrow text-ink-subtle">How it works</p>
-          <h2 className="font-serif text-heading text-ink">Start with one sentence</h2>
-          <p className="max-w-[46ch] text-meta text-ink-muted">
-            Who is covered, what you drive, or what you need to borrow. The comparison builds here while it streams in.
-          </p>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2
+            id="start-heading"
+            className="text-[1.35rem] font-semibold tracking-[-0.035em] text-ink"
+          >
+            Start with a real question.
+          </h2>
         </div>
+        <p className="hidden max-w-[230px] text-right text-[0.8rem] leading-relaxed text-ink-muted sm:block">
+          Or type your own in the box below.
+        </p>
       </div>
 
-      <ul className="grid gap-4 border-t border-line pt-4 sm:grid-cols-3 sm:gap-5">
-        {PROMISES.map(({ label, hint }, index) => (
-          <li key={label} className="flex flex-col gap-1.5">
-            <span className="flex items-baseline gap-1.5">
-              <span className="font-mono text-[0.625rem] leading-none text-ink-subtle/55">
-                0{index + 1}
+      <div className="mask-fade-x -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+        {STARTERS.map((starter, index) => {
+          const Icon = starter.icon;
+          return (
+            <motion.button
+              key={starter.label}
+              type="button"
+              onClick={() => onPick(starter.prompt)}
+              aria-label={`${starter.label}: ${starter.title}. ${starter.meta}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: 0.06 + index * 0.05, ease: EASE }}
+              whileTap={{ scale: 0.99 }}
+              className="group flex min-h-[120px] min-w-[84%] snap-start flex-col justify-between gap-4 rounded-[1.25rem] border border-line bg-surface p-4 text-left min-[380px]:min-h-[138px] sm:min-w-0 transition-[transform,border-color,box-shadow] duration-200 ease-ui hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span className="flex items-center justify-between">
+                <span className="grid size-9 place-items-center rounded-[0.7rem] bg-accent-soft text-accent">
+                  <Icon className="size-4" weight="duotone" aria-hidden />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-4 text-ink-muted transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                />
               </span>
-              <span className="eyebrow text-ink-subtle">{label}</span>
-            </span>
-            <span className="text-meta text-ink-muted">{hint}</span>
-          </li>
-        ))}
-      </ul>
-
-      {/* The composer is already at hand on a phone; the duplicate call to action only
-          crowds the card and competes with it. */}
-      <div className="hidden sm:block">
-        <PressButton variant="outline" onClick={onStart}>
-          <PencilSimpleLine aria-hidden className="size-4" />
-          Describe what you need
-        </PressButton>
+              <span className="block">
+                <span className="block font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ink-muted">
+                  {starter.label}
+                </span>
+                <span className="mt-1 block text-[1.02rem] font-semibold leading-snug tracking-[-0.025em] text-ink">
+                  {starter.title}
+                </span>
+                <span className="mt-1 hidden text-[0.8rem] text-ink-muted min-[380px]:block">{starter.meta}</span>
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
+
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[0.8rem] text-ink-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <LockSimple aria-hidden className="size-3.5 text-verify" />
+          No account
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <PhoneSlash aria-hidden className="size-3.5 text-verify" />
+          No phone number to compare
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="size-1.5 rounded-full bg-verify" />
+          One callback, only if you ask
+        </span>
+      </p>
     </motion.section>
   );
 }

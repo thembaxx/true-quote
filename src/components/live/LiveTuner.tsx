@@ -55,7 +55,15 @@ function readInput(message: UIMessage): LiveInput | null {
 }
 
 /** Sliders that recompute a comparison locally, using the same engine the tools use. */
-export function LiveTuner({ message, profile }: { message: UIMessage; profile: Profile }) {
+export function LiveTuner({
+  message,
+  profile,
+  verified = true,
+}: {
+  message: UIMessage;
+  profile: Profile;
+  verified?: boolean;
+}) {
   const input = useMemo(() => readInput(message), [message]);
   if (!input) return null;
 
@@ -63,19 +71,19 @@ export function LiveTuner({ message, profile }: { message: UIMessage; profile: P
     <section aria-label="Live comparison" className="flex flex-col gap-4 border-t border-line pt-6">
       <div>
         <p className="eyebrow text-ink-subtle">Live comparison</p>
-        <h2 className="mt-1.5 font-serif text-heading text-ink">Adjust the numbers</h2>
-        <p className="mt-1 text-meta text-ink-muted">
+        <h2 className="mt-1.5 text-[1.35rem] font-semibold tracking-[-0.035em] text-ink">Adjust the numbers</h2>
+        <p className="mt-1 text-control text-ink-muted">
           Recalculated on this device from the same rate tables.
         </p>
       </div>
       {input.kind === "medical" && (
-        <MedicalLivePanel initial={input.value} profile={profile} turnId={message.id} />
+        <MedicalLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
       )}
       {input.kind === "insurance" && (
-        <InsuranceLivePanel initial={input.value} turnId={message.id} />
+        <InsuranceLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
       {input.kind === "credit" && (
-        <CreditLivePanel initial={input.value} profile={profile} turnId={message.id} />
+        <CreditLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
       )}
     </section>
   );

@@ -27,14 +27,14 @@ export function LiveOptionRow({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-control border border-line bg-surface p-3 text-left transition-[border-color,background-color] duration-150 ease-ui hover:border-accent/40 hover:bg-accent/[0.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.997]"
+      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border border-line bg-surface p-3 text-left transition-[border-color,background-color] duration-150 ease-ui hover:border-accent/40 hover:bg-accent/[0.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.997]"
     >
       {selected && (
         <motion.span
           aria-hidden
           layoutId={selectionId}
           transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.6 }}
-          className="pointer-events-none absolute inset-0 rounded-control bg-accent/[0.055] ring-1 ring-inset ring-accent/35"
+          className="pointer-events-none absolute inset-0 rounded-xl bg-accent/[0.055] ring-1 ring-inset ring-accent/35"
         />
       )}
 
@@ -54,7 +54,7 @@ export function LiveOptionRow({
         </span>
         <span className="min-w-0">
           <span className="block truncate text-control font-medium text-ink">{title}</span>
-          <span className="block truncate text-caption text-ink-muted">{subtitle}</span>
+          <span className="block truncate text-meta text-ink-muted">{subtitle}</span>
         </span>
       </span>
 

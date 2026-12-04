@@ -33,10 +33,12 @@ export function CreditLivePanel({
   initial,
   profile,
   turnId,
+  verified = true,
 }: {
   initial: CreditLiveInput;
   profile: Profile;
   turnId?: string | null;
+  verified?: boolean;
 }) {
   const [principal, setPrincipal] = useState(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
   const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
@@ -142,6 +144,7 @@ export function CreditLivePanel({
               monthlyZar={selected.monthlyTotalZar}
               inputs={{ principalZar: principal, termMonths: term, monthlyBudgetZar: budget }}
               turnId={turnId}
+              disabled={!verified}
             />
           </div>
         </>

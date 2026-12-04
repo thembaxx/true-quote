@@ -40,9 +40,11 @@ const PRODUCT_LABEL: Record<InsuranceProduct, string> = {
 export function InsuranceLivePanel({
   initial,
   turnId,
+  verified = true,
 }: {
   initial: InsuranceLiveInput;
   turnId?: string | null;
+  verified?: boolean;
 }) {
   const range = SUM_INSURED_RANGE[initial.product];
   const [sumInsured, setSumInsured] = useState(
@@ -140,6 +142,7 @@ export function InsuranceLivePanel({
                 maxMonthlyBudgetZar: budget,
               }}
               turnId={turnId}
+              disabled={!verified}
             />
           </div>
         </>

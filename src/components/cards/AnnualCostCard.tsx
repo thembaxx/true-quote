@@ -51,22 +51,22 @@ export function AnnualCostCard({
     <article
       onPointerMove={trackSpotlight}
       onPointerLeave={resetSpotlight}
-      className={`card-lift group relative flex h-full flex-col gap-4 overflow-hidden rounded-card border bg-surface p-5 transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
-        featured ? "border-accent/40 hover:border-accent/60" : "border-line hover:border-accent/40"
+      className={`card-lift group relative flex h-full flex-col gap-4 overflow-hidden rounded-[1.35rem] border bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)] transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
+        featured ? "border-accent/30 hover:border-accent/50" : "border-line hover:border-accent/35"
       }`}
     >
-      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
+      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-accent/80" />}
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow flex items-center gap-1.5 text-ink-subtle">
             <span aria-hidden className="size-1 rounded-full bg-accent/60" />
             {CATEGORY_LABEL[category]}
           </p>
-          <h3 className="mt-1.5 font-serif text-heading text-ink">{name}</h3>
-          <p className="mt-0.5 text-meta text-ink-muted">{provider}</p>
+          <h3 className="mt-1.5 text-[1.25rem] font-semibold tracking-[-0.035em] text-ink">{name}</h3>
+          <p className="mt-0.5 text-control text-ink-muted">{provider}</p>
         </div>
         {badge && (
-          <span className="eyebrow mt-0.5 flex shrink-0 items-center gap-1 rounded-[3px] border border-accent/35 bg-accent-soft px-1.5 py-1 text-accent">
+          <span className="eyebrow mt-0.5 flex shrink-0 items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2 py-1 text-accent">
             <span aria-hidden className="size-1 rounded-full bg-accent" />
             {badge}
           </span>
@@ -78,7 +78,7 @@ export function AnnualCostCard({
         <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ year</span>
       </p>
 
-      <dl className="grid gap-2 text-meta">
+      <dl className="grid gap-2 text-control">
         <div className="flex items-baseline gap-2">
           <dt className="text-ink-muted">Twelve months of premiums</dt>
           <span aria-hidden className="leader" />
@@ -106,7 +106,7 @@ export function AnnualCostCard({
       <FinePrintCallout text={finePrintCatch} />
 
       {blocked && (
-        <p className="flex gap-2 text-meta text-warn">
+        <p className="flex gap-2 text-control text-warn">
           <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" weight="fill" />
           <span>The rate table does not back this year total, so the quote cannot be locked.</span>
         </p>

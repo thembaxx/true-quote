@@ -68,7 +68,7 @@ export function IntentBar({
       <form
         onSubmit={handleForm}
         aria-busy={busy}
-        className="group/composer relative flex items-end gap-1.5 rounded-card border border-line bg-surface p-1.5 shadow-card transition-[border-color,box-shadow] duration-200 ease-ui focus-within:border-accent/55 focus-within:shadow-[0_0_0_3px_rgb(14_91_66/0.07),0_14px_30px_-28px_rgb(23_22_15/0.45)]"
+        className="group/composer relative flex items-end gap-1.5 rounded-[1.35rem] border border-line bg-surface p-2 shadow-card transition-[border-color,box-shadow] duration-200 ease-ui focus-within:border-accent/55 focus-within:shadow-[0_0_0_4px_rgb(28_92_255/0.08),0_16px_34px_-30px_rgb(23_22_15/0.45)]"
       >
         <label htmlFor="intent" className="sr-only">
           Describe what you need to compare
@@ -80,10 +80,10 @@ export function IntentBar({
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="e.g. Medical aid for my family"
+          placeholder="Medical aid, car, loan"
           autoComplete="off"
           enterKeyHint="send"
-          className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle/90"
+          className="composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-muted"
         />
         <motion.button
           type="submit"
@@ -91,7 +91,7 @@ export function IntentBar({
           aria-label={busy ? "Comparing" : "Send request"}
           whileTap={busy ? undefined : PRESS}
           transition={{ type: "spring", stiffness: 420, damping: 28, mass: 0.45 }}
-          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-[background-color,color,opacity] duration-150 ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-150 ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             busy
               ? "cursor-progress bg-accent/90 text-on-accent"
               : canSend
@@ -129,7 +129,7 @@ export function IntentBar({
       <div
         role="status"
         aria-live="polite"
-        className="flex min-h-0 items-center gap-2 text-caption text-ink-muted sm:min-h-5"
+        className="flex min-h-0 items-center gap-2 px-1 text-caption text-ink-muted sm:min-h-5"
       >
         <AnimatePresence mode="wait" initial={false}>
           {streaming ? (
@@ -168,7 +168,6 @@ export function IntentBar({
               transition={{ duration: 0.16 }}
               className="hidden items-center gap-1.5 sm:flex"
             >
-              <span className="size-1.5 rounded-full bg-accent/50" aria-hidden />
               Enter to compare
               <span className="mx-0.5 text-ink-subtle/60" aria-hidden>·</span>
               Shift + Enter for a new line
@@ -195,7 +194,7 @@ export function IntentBar({
                   disabled={busy}
                   onClick={() => submit(chip.prompt)}
                   whileTap={PRESS}
-                  className="eyebrow min-h-10 shrink-0 snap-start rounded-control border border-line bg-surface/70 px-3.5 py-2 text-ink transition-[background-color,border-color,color,scale] duration-150 ease-ui hover:border-accent/40 hover:bg-accent-soft/50 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
+                  className="eyebrow min-h-10 shrink-0 snap-start rounded-full border border-line bg-surface/70 px-3.5 py-2 text-ink transition-[background-color,border-color,color,scale] duration-150 ease-ui hover:border-accent/40 hover:bg-accent-soft/50 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {chip.label}
                 </motion.button>

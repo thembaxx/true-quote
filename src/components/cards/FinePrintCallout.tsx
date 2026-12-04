@@ -1,4 +1,5 @@
 import { Warning } from "@phosphor-icons/react";
+import { keepMoneyTogether } from "@/lib/keep-money";
 
 /** Amber callout that surfaces the fine print behind a headline figure. */
 export function FinePrintCallout({ text }: { text: string }) {
@@ -11,7 +12,7 @@ export function FinePrintCallout({ text }: { text: string }) {
         <Warning aria-hidden className="size-3.5 shrink-0" />
         The catch
       </span>
-      <p className="text-meta text-ink-muted">{text}</p>
+      <p className="text-body text-ink-muted">{keepMoneyTogether(text)}</p>
     </div>
   );
 }

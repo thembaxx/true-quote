@@ -6,7 +6,7 @@ import { animate, useReducedMotion } from "motion/react";
 type Tone = "emerald" | "amber" | "neutral";
 
 const VALUE_TONE: Record<Tone, string> = {
-  emerald: "text-accent",
+  emerald: "text-verify",
   amber: "text-warn",
   neutral: "text-ink",
 };
@@ -71,7 +71,7 @@ export function MetricCard({
     <div
       className={
         variant === "card"
-          ? "flex flex-col gap-1.5 rounded-card border border-line bg-surface p-5 shadow-card"
+          ? "flex flex-col gap-1.5 rounded-[1.35rem] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)]"
           : "flex flex-col gap-1"
       }
     >
@@ -79,7 +79,7 @@ export function MetricCard({
       <p ref={valueRef} className={`figure text-figure ${VALUE_TONE[tone]}`}>
         {value}
       </p>
-      {hint && <p className="text-meta text-ink-subtle">{hint}</p>}
+      {hint && <p className="text-control text-ink-subtle">{hint}</p>}
     </div>
   );
 }

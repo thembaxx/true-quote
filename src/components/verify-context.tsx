@@ -32,7 +32,8 @@ export function VerifiedScope({
 
 /** True when this figure did not trace to a rate table. The server refuses the lock too. */
 export function useBlockedLock(productId: string): boolean {
-  return useContext(VerificationContext).blocked.has(productId);
+  const { blocked } = useContext(VerificationContext);
+  return blocked.has("*") || blocked.has(productId);
 }
 
 /** The turn this card came from, cited when a quote is proposed. */

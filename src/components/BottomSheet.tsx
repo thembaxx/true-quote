@@ -127,7 +127,7 @@ export function BottomSheet({
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: EXIT }}
         transition={SPRING}
-        className="relative max-h-[92dvh] w-full max-w-md touch-pan-y overflow-y-auto overscroll-contain rounded-t-sheet border border-line bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-0 text-ink shadow-[0_-28px_70px_-32px_rgb(23_22_15/0.55)] outline-none sm:max-h-[min(88dvh,780px)] sm:rounded-sheet sm:px-6 sm:pb-6 sm:pt-6"
+        className="relative max-h-[92dvh] w-full max-w-lg touch-pan-y overflow-y-auto overscroll-contain rounded-t-sheet border border-line bg-surface px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-0 text-ink shadow-[0_-28px_70px_-32px_rgb(23_22_15/0.55)] outline-none sm:max-h-[min(88dvh,780px)] sm:rounded-sheet sm:px-6 sm:pb-6 sm:pt-6"
       >
         <div
           aria-hidden

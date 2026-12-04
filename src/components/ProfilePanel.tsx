@@ -24,13 +24,16 @@ export function ProfilePanel({
   const set = (patch: Partial<Profile>) => onChange({ ...profile, ...patch });
 
   return (
-    <section aria-label="Your details" className="flex flex-col">
+    <section
+      aria-label="Your details"
+      className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface/65"
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="profile-fields"
-        className="group/details flex min-h-12 w-full items-center justify-between gap-3 rounded-control border-b border-line text-left transition-colors duration-150 ease-ui hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group/details flex min-h-12 w-full items-center justify-between gap-3 px-3.5 text-left transition-colors duration-150 ease-ui hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <span
@@ -39,8 +42,8 @@ export function ProfilePanel({
           >
             <FadersHorizontal className="size-3.5" />
           </span>
-          <span className="eyebrow shrink-0 text-ink">Your details</span>
-          <span className="truncate text-meta text-ink-subtle">{profileSummary(profile)}</span>
+          <span className="shrink-0 text-control font-semibold text-ink">Your details</span>
+          <span className="truncate text-caption text-ink-muted">{profileSummary(profile)}</span>
         </span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
@@ -62,7 +65,7 @@ export function ProfilePanel({
             transition={{ duration: 0.24, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="flex flex-col gap-5 border-b border-line py-5">
+            <div className="flex flex-col gap-5 border-t border-line px-4 py-5">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="profile-location" className="text-meta text-ink-muted">
                   Location

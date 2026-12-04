@@ -12,7 +12,13 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 /** Shows whether the figures on screen came from a tool result, once the turn has finished. */
 export function VerificationStrip({ report }: { report: VerificationReport }) {
   const { ok, figures, traced, calls, errors, warnings } = report;
-  const listed = [...errors, ...warnings].slice(0, MAX_LISTED);
+  const unique = [
+    ...new Map(
+      [...errors, ...warnings].map((finding) => [`${finding.code}\u0000${finding.message}`, finding]),
+    ).values(),
+  ];
+  const listed = unique.slice(0, MAX_LISTED);
+  const hidden = unique.length - listed.length;
 
   if (figures === 0 && listed.length === 0) return null;
 
@@ -28,8 +34,8 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: EASE }}
-      className={`relative flex flex-col gap-2.5 overflow-hidden rounded-card border p-3.5 ${
-        clean ? "border-accent/30 bg-accent-soft/60" : "border-warn/40 bg-warn-soft/70"
+      className={`relative flex flex-col gap-2.5 overflow-hidden rounded-2xl border p-3.5 ${
+        clean ? "border-verify/30 bg-verify-soft/60" : "border-warn/40 bg-warn-soft/70"
       }`}
     >
       <motion.span
@@ -38,7 +44,7 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
         animate={{ scaleX: 1 }}
         transition={{ duration: 0.5, ease: EASE, delay: 0.1 }}
         className={`absolute inset-x-0 top-0 h-[2px] origin-left ${
-          clean ? "bg-accent/45" : "bg-warn/55"
+          clean ? "bg-verify/50" : "bg-warn/55"
         }`}
       />
 
@@ -46,7 +52,7 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
         <span
           aria-hidden
           className={`grid size-7 shrink-0 place-items-center rounded-control border ${
-            clean ? "border-accent/40 text-accent" : "border-warn/50 text-warn"
+            clean ? "border-verify/40 text-verify" : "border-warn/50 text-warn"
           }`}
         >
           {clean ? (
@@ -69,8 +75,8 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
           )}
         </span>
         <div className="flex flex-col gap-1">
-          <p className={`eyebrow ${clean ? "text-accent" : "text-warn"}`}>Rate table check</p>
-          <p className="text-meta">
+          <p className={`eyebrow ${clean ? "text-verify" : "text-warn"}`}>Rate table check</p>
+          <p className="text-control">
             <span className="font-semibold text-ink">{headline}</span>{" "}
             <span className="text-ink-muted">{detail}</span>
           </p>
@@ -78,7 +84,7 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
       </div>
 
       {listed.length > 0 && (
-        <ul className="ml-9 flex list-disc flex-col gap-0.5 text-caption text-ink-muted">
+        <ul className="ml-9 flex list-disc flex-col gap-0.5 text-meta text-ink-muted">
           {listed.map((finding, index) => (
             <motion.li
               key={`${finding.element}-${finding.code}-${finding.message}`}
@@ -89,9 +95,7 @@ export function VerificationStrip({ report }: { report: VerificationReport }) {
               {finding.message}
             </motion.li>
           ))}
-          {errors.length + warnings.length > MAX_LISTED && (
-            <li>{`${errors.length + warnings.length - MAX_LISTED} more not shown`}</li>
-          )}
+          {hidden > 0 && <li>{`${hidden} more not shown`}</li>}
         </ul>
       )}
     </motion.aside>

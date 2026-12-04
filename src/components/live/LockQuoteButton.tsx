@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock } from "@phosphor-icons/react";
+import { Lock, WarningCircle } from "@phosphor-icons/react";
 import { PressButton } from "@/components/ui/PressButton";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 
@@ -13,6 +13,7 @@ export function LockQuoteButton({
   monthlyZar,
   inputs,
   turnId,
+  disabled = false,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -22,12 +23,14 @@ export function LockQuoteButton({
   /** The slider values behind this figure, so the server can re-derive it. */
   inputs: Record<string, unknown>;
   turnId?: string | null;
+  disabled?: boolean;
 }) {
   const { openQuote } = useQuote();
 
   return (
     <PressButton
       variant="outline"
+      disabled={disabled}
       onClick={() =>
         openQuote(
           { productId, category, provider, name, monthlyZar },
@@ -35,8 +38,12 @@ export function LockQuoteButton({
         )
       }
     >
-      <Lock className="size-4" aria-hidden />
-      Lock this quote
+      {disabled ? (
+        <WarningCircle className="size-4" weight="fill" aria-hidden />
+      ) : (
+        <Lock className="size-4" aria-hidden />
+      )}
+      {disabled ? "Unverified, cannot lock" : "Lock this quote"}
     </PressButton>
   );
 }

@@ -33,7 +33,7 @@ interface BoundCover {
 
 function buildSummary(q: LockedQuote, bound: BoundCover | null): string {
   return [
-    "ClearCompare SA: quote summary",
+    "True Quote: quote summary",
     `Category: ${CATEGORY_LABEL[q.category]}`,
     `Provider: ${q.provider}`,
     `Product: ${q.name}`,
@@ -88,7 +88,7 @@ export function LockQuoteModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `clearcompare-${quote.productId}.txt`;
+    a.download = `truequote-${quote.productId}.txt`;
     a.click();
     URL.revokeObjectURL(url);
     setDownloaded(true);
@@ -154,10 +154,10 @@ export function LockQuoteModal({
             <span aria-hidden className="h-px w-3 bg-accent/50" />
             Lock quote &middot; {CATEGORY_LABEL[quote.category]}
           </p>
-          <h2 id={titleId} className="mt-1.5 font-serif text-heading text-ink">
+          <h2 id={titleId} className="mt-1.5 text-[1.4rem] font-semibold tracking-[-0.035em] text-ink">
             {quote.name}
           </h2>
-          <p className="mt-0.5 text-meta text-ink-muted">{quote.provider}</p>
+          <p className="mt-0.5 text-control text-ink-muted">{quote.provider}</p>
         </div>
         <button
           type="button"
@@ -175,7 +175,7 @@ export function LockQuoteModal({
         <button
           type="button"
           onClick={download}
-          className="-ml-1 inline-flex min-h-8 items-center gap-1.5 rounded-control px-1.5 text-meta text-ink-muted transition-colors duration-150 ease-ui hover:bg-accent/[0.05] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-control text-ink-muted transition-colors duration-150 ease-ui hover:bg-accent/[0.05] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="relative grid size-4 place-items-center" aria-hidden>
             <motion.span
@@ -200,13 +200,13 @@ export function LockQuoteModal({
         </span>
       </div>
 
-      <div className="mt-4 rounded-card border border-line bg-muted/50 p-4">
+      <div className="mt-4 rounded-2xl border border-line bg-canvas-deep/50 p-4">
         <p className="flex items-center gap-2 text-control font-medium text-ink">
           <PhoneX className="size-4 shrink-0 text-accent" aria-hidden />
           No phone number needed. We share nothing without your consent.
         </p>
 
-        <label className="group/consent mt-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-control py-1 text-meta text-ink-muted focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent">
+        <label className="group/consent mt-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl py-1 text-control leading-relaxed text-ink-muted focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent">
           <input
             type="checkbox"
             checked={consent}
@@ -266,7 +266,7 @@ export function LockQuoteModal({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="mt-3 flex items-start gap-2 text-meta text-accent"
+              className="mt-3 flex items-start gap-2 text-control text-verify"
             >
               <CheckCircle weight="fill" aria-hidden className="mt-px size-4 shrink-0" />
               Consent recorded for one callback. No further contact unless you ask.
@@ -275,7 +275,7 @@ export function LockQuoteModal({
         </AnimatePresence>
       </div>
 
-      <section aria-label="Bind cover" className="mt-3 rounded-card border border-line p-4">
+      <section aria-label="Bind cover" className="mt-3 rounded-2xl border border-line p-4">
         <p className="eyebrow text-ink-subtle">Bind cover</p>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -309,7 +309,7 @@ export function LockQuoteModal({
                   <p role="status" className="text-control font-semibold text-ink">
                     Cover bound
                   </p>
-                  <p className="text-meta text-ink-muted">Reference issued {formatDate(bound.at)}.</p>
+                  <p className="text-control text-ink-muted">Reference issued {formatDate(bound.at)}.</p>
                 </div>
               </div>
 
@@ -324,7 +324,7 @@ export function LockQuoteModal({
                   type="button"
                   onClick={() => void copyReference()}
                   aria-label={copied ? "Policy reference copied" : "Copy policy reference"}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-caption text-ink-muted transition-[border-color,color,background-color] duration-150 ease-ui hover:border-accent/40 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-meta text-ink-muted transition-[border-color,color,background-color] duration-150 ease-ui hover:border-accent/40 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="relative grid size-3.5 place-items-center" aria-hidden>
                     <motion.span
@@ -349,7 +349,7 @@ export function LockQuoteModal({
                 </span>
               </div>
 
-              <p className="mt-2 text-meta text-ink-subtle">
+              <p className="mt-2 text-control text-ink-subtle">
                 Binding records your decision against this quote. Underwriting and final acceptance still sit with the provider.
               </p>
             </motion.div>
@@ -361,7 +361,7 @@ export function LockQuoteModal({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
             >
-              <p className="mt-1 text-meta text-ink-muted">
+              <p className="mt-1 text-control text-ink-muted">
                 Bind the quote to a policy reference the server issues for this decision. Underwriting and final acceptance still sit with the provider.
               </p>
               <PressButton
@@ -378,12 +378,12 @@ export function LockQuoteModal({
                 {binding ? "Binding" : "Bind cover"}
               </PressButton>
               {error && (
-                <p role="alert" className="mt-2 text-meta text-warn">
+                <p role="alert" className="mt-2 text-control text-warn">
                   {error}
                 </p>
               )}
               {!consent && (
-                <p className="mt-2 text-meta text-ink-subtle">
+                <p className="mt-2 text-control text-ink-subtle">
                   Binding needs the same consent as a callback.
                 </p>
               )}

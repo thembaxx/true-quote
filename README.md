@@ -1,4 +1,4 @@
-# ClearCompare SA
+# True Quote
 
 Intent-driven comparison for South African medical aid, short-term and life insurance,
 and personal credit. You type what you need, the assistant calls the money engines, and

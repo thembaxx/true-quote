@@ -6,9 +6,11 @@ import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationStrip } from "@/components/VerificationStrip";
+import { StreamingScope } from "@/components/streaming-context";
 import { VerifiedScope } from "@/components/verify-context";
 import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
+import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
 /** One assistant turn: optional prose plus the generative UI spec streamed for it. */
@@ -29,8 +31,11 @@ export function AssistantReply({
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
   const report = spec && !streaming ? verifySpec(spec, message.parts) : null;
 
-  // Only products with a failing finding are blocked, never a whole category.
+  // The server refuses a turn that fails the check, so the UI must not leave a
+  // valid-looking card live. Warnings can stay scoped to their product; errors
+  // block every lock on the turn.
   const blocked = new Set<string>();
+  if (report && !report.ok) blocked.add("*");
   for (const error of report?.errors ?? []) {
     if (error.productId) blocked.add(error.productId);
   }
@@ -39,16 +44,20 @@ export function AssistantReply({
   // renders the finding, so a reload or a second tab cannot rewrite the record.
   return (
     <article className="flex flex-col gap-4">
-      {text && <p className="max-w-[62ch] text-body text-pretty text-ink/90">{text}</p>}
+      {text && (
+        <p className="max-w-[62ch] text-body text-pretty text-ink/90">{keepMoneyTogether(text)}</p>
+      )}
       {spec && checkable && (
         <VerifiedScope blocked={blocked} turnId={message.id}>
-          <JSONUIProvider registry={registry} initialState={spec.state}>
-            <Renderer spec={spec} registry={registry} loading={streaming} />
-          </JSONUIProvider>
+          <StreamingScope streaming={streaming}>
+            <JSONUIProvider registry={registry} initialState={spec.state}>
+              <Renderer spec={spec} registry={registry} loading={streaming} />
+            </JSONUIProvider>
+          </StreamingScope>
         </VerifiedScope>
       )}
       {report && <VerificationStrip report={report} />}
-      <LiveTuner message={message} profile={profile} />
+      <LiveTuner message={message} profile={profile} verified={report ? report.ok : true} />
       {(!spec || !checkable) && streaming && <ResultSkeleton />}
     </article>
   );

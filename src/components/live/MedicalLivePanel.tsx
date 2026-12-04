@@ -28,10 +28,12 @@ export function MedicalLivePanel({
   initial,
   profile,
   turnId,
+  verified = true,
 }: {
   initial: MedicalLiveInput;
   profile: Profile;
   turnId?: string | null;
+  verified?: boolean;
 }) {
   const [age, setAge] = useState(clamp(initial.mainMemberAge, AGE_MIN, AGE_MAX));
   const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
@@ -127,6 +129,7 @@ export function MedicalLivePanel({
               monthlyZar={selected.monthlyPremiumZar}
               inputs={{ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }}
               turnId={turnId}
+              disabled={!verified}
             />
           </div>
         </>

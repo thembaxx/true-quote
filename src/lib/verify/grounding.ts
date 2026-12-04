@@ -425,7 +425,9 @@ export function verifySpec(
         severity: "error",
         element: key,
         ...(productId ? { productId } : {}),
-        message: `Product "${productId || "(none)"}" is not in any tool result.`
+        message: productId
+          ? `Product "${productId}" is not in any tool result.`
+          : "A product card has no rate-table reference, so its figures cannot be checked."
       });
       return;
     }
