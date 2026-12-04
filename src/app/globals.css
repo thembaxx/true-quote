@@ -13,6 +13,38 @@
   --color-warn: #b45309;
   --font-sans: var(--font-plus-jakarta);
 
+  /*
+   * Type scale: one size per role, no free-floating px values in components.
+   * caption 12 · meta 13 · control 14 · body 15 · field 16 · title 16 ·
+   * heading 18 · figure 28 · display 28/34.
+   */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+  --text-control: 0.875rem;
+  --text-control--line-height: 1.2;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  /* 16px on purpose: iOS Safari zooms the page when a smaller field takes focus. */
+  --text-field: 1rem;
+  --text-field--line-height: 1.4;
+  --text-title: 1rem;
+  --text-title--line-height: 1.35;
+  --text-title--letter-spacing: -0.011em;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.014em;
+  --text-figure: 1.75rem;
+  --text-figure--line-height: 2rem;
+  --text-figure--letter-spacing: -0.02em;
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.025em;
+  --text-display-lg: 2.125rem;
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: -0.028em;
+
   --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 1px rgb(24 24 27 / 0.03);
   --shadow-raised: 0 8px 24px -16px rgb(24 24 27 / 0.28);
   --shadow-composer: 0 -8px 24px -24px rgb(24 24 27 / 0.35);
@@ -24,6 +56,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
 

@@ -38,42 +38,45 @@ export function ProductComparisonCard({
 
   return (
     <article
-      className={`flex h-full flex-col gap-3 rounded-xl border bg-surface p-4 shadow-card ${
-        featured ? "border-accent/30" : "border-line"
+      className={`group relative flex h-full flex-col gap-4 rounded-xl border bg-surface p-5 transition-[border-color,box-shadow,translate,scale] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:active]:scale-[0.995] ${
+        featured ? "border-accent/30 hover:border-accent/50" : "border-line hover:border-accent/40"
       }`}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-ink-subtle">{CATEGORY_LABEL[category]}</p>
-          <h3 className="mt-0.5 break-words text-base font-semibold text-ink">{name}</h3>
-          <p className="text-sm text-ink-subtle">{provider}</p>
+          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+            {CATEGORY_LABEL[category]}
+          </p>
+          <h3 className="mt-1 text-title font-semibold text-ink">{name}</h3>
+          <p className="mt-0.5 text-meta text-ink-subtle">{provider}</p>
         </div>
         {badge && (
-          <span className="mt-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent">
+          <span className="mt-0.5 flex shrink-0 items-center gap-1.5 text-caption font-semibold text-accent">
             <span className="size-1.5 rounded-full bg-accent" aria-hidden />
             {badge}
           </span>
         )}
       </header>
 
-      <p className="text-[28px] font-semibold leading-8 tracking-tight tabular-nums text-ink">
+      <p className="text-figure font-semibold tabular-nums text-ink">
         {formatZar(monthlyZar)}
-        <span className="ml-1.5 text-sm font-normal tracking-normal text-ink-subtle">/ month</span>
+        <span className="ml-1.5 text-meta font-normal tracking-normal text-ink-subtle">/ month</span>
       </p>
 
       {highlight && (
-        <p className="flex gap-2 text-sm leading-relaxed text-ink-muted">
-          <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-accent" />
+        <p className="flex gap-2 text-body text-ink-muted">
+          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
           <span>{highlight}</span>
         </p>
       )}
 
       <FinePrintCallout text={finePrintCatch} />
 
+      {/* The ::after overlay makes the whole card a hit target for this one action. */}
       <PressButton
         variant={featured ? "primary" : "outline"}
         onClick={() => openQuote({ productId, category, provider, name, monthlyZar })}
-        className="mt-auto"
+        className="mt-auto after:absolute after:inset-0 after:content-['']"
       >
         <Lock aria-hidden className="size-4" />
         Lock Quote

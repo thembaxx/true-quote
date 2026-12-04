@@ -117,7 +117,7 @@ export function InsuranceLivePanel({ initial }: { initial: InsuranceLiveInput })
               hint="Twelve times the monthly premium at this sum insured."
             />
           </div>
-          <p className="text-sm leading-relaxed text-ink-muted">{plan.highlight}</p>
+          <p className="text-body text-ink-muted">{plan.highlight}</p>
           <div className="border-t border-line pt-4">
             <LockQuoteButton
               productId={selected.planId}

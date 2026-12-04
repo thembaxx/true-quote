@@ -62,8 +62,8 @@ export function LiveTuner({ message, profile }: { message: UIMessage; profile: P
   return (
     <section aria-label="Live comparison" className="flex flex-col gap-4 border-t border-line pt-6">
       <div>
-        <h2 className="text-base font-semibold text-ink">Adjust the numbers</h2>
-        <p className="text-sm text-ink-subtle">
+        <h2 className="text-title font-semibold text-ink">Adjust the numbers</h2>
+        <p className="mt-0.5 text-meta text-ink-subtle">
           Recalculated on this device from the same rate tables.
         </p>
       </div>

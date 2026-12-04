@@ -29,7 +29,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
       type={type}
       whileTap={{ scaleX: 0.96, scaleY: 0.92 }}
       transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.5 }}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-control font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {children}

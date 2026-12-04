@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { X, DownloadSimple, PhoneX } from "@phosphor-icons/react";
+import { CheckCircle, DownloadSimple, PhoneX, X } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
 import { BottomSheet } from "@/components/BottomSheet";
 import type { LockedQuote } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
@@ -11,6 +12,8 @@ const CATEGORY_LABEL = {
   insurance: "Insurance",
   credit: "Personal credit",
 } as const;
+
+const EASE = [0.32, 0.72, 0, 1] as const;
 
 function buildSummary(q: LockedQuote): string {
   return [
@@ -50,11 +53,11 @@ export function LockQuoteModal({
     <BottomSheet labelledBy={titleId} onClose={onClose}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-accent">Lock quote</p>
-          <h2 id={titleId} className="mt-1 text-lg font-semibold">
+          <p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent">Lock quote</p>
+          <h2 id={titleId} className="mt-1 text-heading font-semibold text-ink">
             {quote.name}
           </h2>
-          <p className="text-sm text-ink-subtle">{quote.provider}</p>
+          <p className="mt-0.5 text-meta text-ink-subtle">{quote.provider}</p>
         </div>
         <button
           type="button"
@@ -66,9 +69,9 @@ export function LockQuoteModal({
         </button>
       </div>
 
-      <p className="mt-4 text-[28px] font-semibold leading-8 tracking-tight tabular-nums">
+      <p className="mt-5 text-figure font-semibold tabular-nums text-ink">
         {formatZar(quote.monthlyZar)}
-        <span className="ml-1.5 text-sm font-normal tracking-normal text-ink-muted">
+        <span className="ml-1.5 text-meta font-normal tracking-normal text-ink-muted">
           / month, indicative
         </span>
       </p>
@@ -76,18 +79,18 @@ export function LockQuoteModal({
       <button
         type="button"
         onClick={download}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-muted px-4 text-sm font-semibold transition-[transform,border-color] duration-150 ease-ui hover:border-accent/60 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent"
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-muted px-4 text-control font-semibold transition-[transform,border-color] duration-150 ease-ui hover:border-accent/60 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent"
       >
         <DownloadSimple className="size-4" aria-hidden />
         Download summary
       </button>
 
       <div className="mt-6 rounded-lg border border-line bg-muted/40 p-4">
-        <p className="flex items-center gap-2 text-sm font-medium">
-          <PhoneX className="size-4 text-accent" aria-hidden />
+        <p className="flex items-center gap-2 text-control font-medium text-ink">
+          <PhoneX className="size-4 shrink-0 text-accent" aria-hidden />
           No phone number needed. We share nothing without your consent.
         </p>
-        <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink-muted">
+        <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 text-meta text-ink-muted">
           <input
             type="checkbox"
             checked={consent}
@@ -95,7 +98,7 @@ export function LockQuoteModal({
               setConsent(e.target.checked);
               setRequested(false);
             }}
-            className="mt-1 size-4 accent-accent"
+            className="mt-1 size-4 shrink-0 accent-accent"
           />
           <span>
             Send me one callback from a licensed FSP or NCR-registered credit provider. I can withdraw consent at any time.
@@ -105,15 +108,27 @@ export function LockQuoteModal({
           type="button"
           disabled={!consent}
           onClick={() => setRequested(true)}
-          className="mt-3 min-h-11 w-full rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-3 min-h-11 w-full rounded-lg bg-accent px-4 text-control font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Request one callback
+          {requested ? "Callback requested" : "Request one callback"}
         </button>
-        {requested && (
-          <p role="status" className="mt-3 text-sm text-accent">
-            Consent recorded for one callback. No further contact unless you ask.
-          </p>
-        )}
+
+        <AnimatePresence initial={false}>
+          {requested && (
+            <motion.p
+              key="done"
+              role="status"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE }}
+              className="mt-3 flex items-start gap-2 text-meta text-accent"
+            >
+              <CheckCircle weight="fill" aria-hidden className="mt-px size-4 shrink-0" />
+              Consent recorded for one callback. No further contact unless you ask.
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </BottomSheet>
   );

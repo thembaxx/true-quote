@@ -88,7 +88,7 @@ export function CreditLivePanel({
       </div>
 
       {options.length === 0 ? (
-        <p className="text-sm text-ink-muted">
+        <p className="text-body text-ink-muted">
           No offer in this dataset covers that amount over that term. Try a smaller loan or a longer term.
         </p>
       ) : (
@@ -125,7 +125,7 @@ export function CreditLivePanel({
             />
           </div>
           {profile.selfEmployed && (
-            <p className="text-sm leading-relaxed text-ink-muted">
+            <p className="text-body text-ink-muted">
               Self-employed income is assessed on bank statements and tax returns, and some lenders price that risk differently.
             </p>
           )}

@@ -31,8 +31,8 @@ export function ProfilePanel({
       >
         <span className="flex min-w-0 items-center gap-2">
           <FadersHorizontal className="size-4 shrink-0 text-accent" aria-hidden />
-          <span className="shrink-0 text-sm font-medium text-ink">Your details</span>
-          <span className="truncate text-sm text-ink-subtle">{profileSummary(profile)}</span>
+          <span className="shrink-0 text-control font-medium text-ink">Your details</span>
+          <span className="truncate text-meta text-ink-subtle">{profileSummary(profile)}</span>
         </span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
@@ -55,14 +55,14 @@ export function ProfilePanel({
           >
             <div className="flex flex-col gap-4 border-b border-line py-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="profile-location" className="text-[13px] text-ink-muted">
+                <label htmlFor="profile-location" className="text-meta text-ink-muted">
                   Location
                 </label>
                 <select
                   id="profile-location"
                   value={profile.location}
                   onChange={(event) => set({ location: event.target.value })}
-                  className="min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-ink transition-colors focus:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                  className="min-h-11 rounded-lg border border-line bg-surface px-3 text-field text-ink transition-colors focus:border-accent focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <option value="">Not set</option>
                   {PROVINCES.map((province) => (
@@ -71,12 +71,12 @@ export function ProfilePanel({
                     </option>
                   ))}
                 </select>
-                <p className="text-xs leading-relaxed text-ink-subtle">
+                <p className="text-meta text-ink-subtle">
                   Used for hospital and provider network notes. It does not change premiums.
                 </p>
               </div>
 
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-muted">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-control text-ink-muted">
                 <input
                   type="checkbox"
                   checked={profile.selfEmployed}

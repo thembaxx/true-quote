@@ -1,0 +1,241 @@
+// Replays recorded tool results through the grounding check.
+// Run with `npm run check:grounding`. Zero dependencies, no model, no network.
+
+import { verifySpec } from "../src/lib/verify/grounding.ts";
+
+const MEDICAL_CALL = {
+  type: "tool-searchMedicalPlans",
+  output: {
+    inputs: { mainMemberAge: 40, children: 1 },
+    options: [
+      {
+        planId: "medihelp-medmove",
+        scheme: "Medihelp",
+        plan: "MedMove",
+        tier: "hospital-only",
+        monthlyPremiumZar: 2210,
+        withinBudget: true,
+        highlight: "Lowest premium with full hospital cover.",
+        finePrintCatch:
+          "No day-to-day benefit: GP and specialist visits are paid in full by you, and day-clinic cover pays 70% of the scheme rate.",
+      },
+      {
+        planId: "bonitas-bonstart-plus",
+        scheme: "Bonitas",
+        plan: "BonStart Plus",
+        tier: "hospital-only",
+        monthlyPremiumZar: 2650,
+        withinBudget: true,
+        highlight: "Strong in-hospital cover with a lower monthly premium.",
+        finePrintCatch:
+          "Hospital-focused: R0 day-to-day benefit. GP and specialist visits are paid in full by you, and day-clinic cover pays 80% of the scheme rate.",
+      },
+      {
+        planId: "discovery-essential-smart",
+        scheme: "Discovery Health",
+        plan: "Essential Smart",
+        tier: "saver",
+        monthlyPremiumZar: 2870,
+        withinBudget: false,
+        highlight: "Partial day-to-day cover with wellness-linked benefits.",
+        finePrintCatch:
+          "GP and specialist cover is partial, so the balance is yours. Wellness-linked benefits depend on engagement and the scheme's current rules.",
+      },
+    ],
+    assumptions: ["Premiums are indicative 2025 rates for a main member aged 35-54."],
+  },
+};
+
+const SIMULATE_CALL = {
+  type: "tool-simulateOutOfPocket",
+  output: {
+    planId: "medihelp-medmove",
+    plan: "Medihelp MedMove",
+    scenario: "GP visit",
+    typicalCostZar: 750,
+    medicalAidPaysZar: 0,
+    outOfPocketZar: 750,
+    outOfPocketSharePct: 100,
+    finePrintCatch:
+      "No day-to-day benefit: GP and specialist visits are paid in full by you, and day-clinic cover pays 70% of the scheme rate.",
+    coPaymentZar: 750,
+    annualShortfallZar: 21200,
+    caveat: "Simulation uses typical benchmark costs, not a quote for your specific treatment.",
+  },
+};
+
+const PARTS = [
+  { type: "text", text: "Cheapest hospital plans for you and one child." },
+  MEDICAL_CALL,
+  SIMULATE_CALL,
+];
+
+const CARDS = [
+  {
+    productId: "medihelp-medmove",
+    category: "medical",
+    provider: "Medihelp",
+    name: "MedMove",
+    monthlyZar: 2210,
+    highlight: "Lowest premium with full hospital cover.",
+    finePrintCatch: MEDICAL_CALL.output.options[0].finePrintCatch,
+    rank: 1,
+    badge: "Best match",
+  },
+  {
+    productId: "bonitas-bonstart-plus",
+    category: "medical",
+    provider: "Bonitas",
+    name: "BonStart Plus",
+    monthlyZar: 2650,
+    finePrintCatch: MEDICAL_CALL.output.options[1].finePrintCatch,
+    rank: 2,
+  },
+  {
+    productId: "discovery-essential-smart",
+    category: "medical",
+    provider: "Discovery Health",
+    name: "Essential Smart",
+    monthlyZar: 2870,
+    finePrintCatch: MEDICAL_CALL.output.options[2].finePrintCatch,
+    rank: 3,
+  },
+];
+
+/** Builds a spec from card overrides, the way the route would assemble one. */
+function build(cards = CARDS, extra = {}) {
+  const patched = cards.map((card, i) => ({ ...CARDS[i], ...card }));
+
+  return {
+    root: "grid-1",
+    elements: {
+      "grid-1": {
+        type: "SectionGrid",
+        props: { title: "Medical aid", subtitle: "Cheapest first", columns: 3 },
+        children: patched.map((_, i) => `card-${i}`),
+      },
+      ...Object.fromEntries(
+        patched.map((props, i) => [`card-${i}`, { type: "ProductComparisonCard", props }]),
+      ),
+      "grid-2": {
+        type: "SectionGrid",
+        props: { title: "What a GP visit costs on MedMove", columns: 1 },
+        children: ["sim-1", "metric-1", "metric-2"],
+      },
+      "sim-1": {
+        type: "ScenarioSimulatorCard",
+        props: {
+          plan: "Medihelp MedMove",
+          scenario: "GP visit",
+          typicalCostZar: 750,
+          medicalAidPaysZar: 0,
+          outOfPocketZar: 750,
+          caveat: "Simulation uses typical benchmark costs.",
+        },
+      },
+      "metric-1": {
+        type: "MetricCard",
+        props: { label: "Co-payment", value: "R750", hint: "Benchmark GP visit.", tone: "amber" },
+      },
+      "metric-2": {
+        type: "MetricCard",
+        props: { label: "Annual gap", value: "R21 200", hint: "Four GP visits, two specialist visits and chronic medication." },
+      },
+      ...extra,
+    },
+  };
+}
+
+const CASES = [
+  {
+    name: "grounded turn passes",
+    spec: build(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "price drifts from the rate table",
+    spec: build([{ monthlyZar: 2190 }]),
+    expect: { ok: false, codes: ["price_mismatch"] },
+  },
+  {
+    name: "plan that no tool returned",
+    spec: build([{ productId: "discovery-classic-saver", name: "Classic Saver" }]),
+    expect: { ok: false, codes: ["unknown_product"] },
+  },
+  {
+    name: "fine print softened",
+    spec: build([
+      {
+        finePrintCatch:
+          "No day-to-day benefit: GP and specialist visits are paid in full by you, and day-clinic cover pays 100% of the scheme rate.",
+      },
+    ]),
+    expect: { ok: false, codes: ["fine_print_mismatch"] },
+  },
+  {
+    name: "provider renamed",
+    spec: build([{ provider: "Discovery" }]),
+    expect: { ok: false, codes: ["provider_mismatch"] },
+  },
+  {
+    name: "metric invents a number",
+    spec: {
+      ...build(),
+      elements: {
+        ...build().elements,
+        "metric-1": { type: "MetricCard", props: { label: "Co-payment", value: "R999" } },
+      },
+    },
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "cards out of order",
+    spec: (() => {
+      const spec = build();
+      spec.elements["grid-1"].children = ["card-1", "card-0", "card-2"];
+      return spec;
+    })(),
+    expect: { ok: true, codes: ["unsorted_grid"] },
+  },
+  {
+    name: "badge on the wrong card",
+    spec: build([{ rank: 2 }, { rank: 1, badge: "Best match" }, { rank: 3 }]),
+    expect: { ok: false, codes: ["rank_mismatch"] },
+  },
+  {
+    name: "prose with no tool calls",
+    spec: null,
+    parts: [{ type: "text", text: "Tell me your age and I will compare." }],
+    expect: { ok: true, codes: [] },
+  },
+];
+
+let failed = 0;
+const width = Math.max(...CASES.map((test) => test.name.length));
+
+console.log("grounding check");
+
+for (const [index, test] of CASES.entries()) {
+  const report = verifySpec(test.spec, test.parts ?? PARTS);
+  const codes = [...report.errors, ...report.warnings].map((finding) => finding.code).sort();
+  const expected = [...test.expect.codes].sort();
+  const ok = report.ok === test.expect.ok && JSON.stringify(codes) === JSON.stringify(expected);
+
+  if (!ok) failed += 1;
+
+  const seen = codes.length > 0 ? codes.join(",") : "clean";
+  console.log(
+    `  ${ok ? "pass" : "FAIL"}  ${String(index + 1).padStart(2)}. ${test.name.padEnd(width)}  ${seen}`,
+  );
+
+  if (!ok) {
+    console.log(`        expected ok=${test.expect.ok} codes=[${expected.join(",")}]`);
+    console.log(`        got      ok=${report.ok} codes=[${codes.join(",")}]`);
+    for (const finding of [...report.errors, ...report.warnings]) {
+      console.log(`        ${finding.message}`);
+    }
+  }
+}
+
+console.log(`\n${CASES.length - failed}/${CASES.length} cases passed`);
+process.exit(failed === 0 ? 0 : 1);

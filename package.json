@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:grounding": "node scripts/grounding-check.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.131",

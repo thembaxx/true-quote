@@ -30,10 +30,10 @@ export function Slider({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-[13px] text-ink-muted">
+        <label htmlFor={id} className="text-meta text-ink-muted">
           {label}
         </label>
-        <output htmlFor={id} className="text-sm font-semibold tabular-nums text-ink">
+        <output htmlFor={id} className="text-control font-semibold tabular-nums text-ink">
           {text}
         </output>
       </div>
@@ -51,7 +51,7 @@ export function Slider({
         }}
         className="range-control"
       />
-      {hint && <p className="text-xs leading-relaxed text-ink-subtle">{hint}</p>}
+      {hint && <p className="text-meta text-ink-subtle">{hint}</p>}
     </div>
   );
 }

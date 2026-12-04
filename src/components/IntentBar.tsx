@@ -52,7 +52,7 @@ export function IntentBar({
           onChange={(e) => setValue(e.target.value)}
           placeholder="e.g. Cheapest medical aid for me and two kids"
           autoComplete="off"
-          className="min-h-11 flex-1 bg-transparent px-2 text-[15px] text-ink placeholder:text-ink-subtle focus:outline-none"
+          className="min-h-11 flex-1 bg-transparent px-2 text-field text-ink placeholder:text-ink-subtle focus:outline-none"
         />
         <motion.button
           type="submit"
@@ -75,7 +75,7 @@ export function IntentBar({
         </div>
       )}
 
-      <div role="status" aria-live="polite" className="flex min-h-5 items-center gap-2 text-xs text-ink-muted">
+      <div role="status" aria-live="polite" className="flex min-h-5 items-center gap-2 text-caption text-ink-muted">
         {streaming ? (
           <>
             <span className="relative flex size-2" aria-hidden>
@@ -97,7 +97,7 @@ export function IntentBar({
             disabled={busy}
             onClick={() => submit(chip.prompt)}
             whileTap={PRESS}
-            className="min-h-11 shrink-0 snap-start rounded-lg border border-transparent bg-muted px-4 text-sm text-ink transition-colors duration-150 ease-ui hover:bg-accent/10 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
+            className="min-h-11 shrink-0 snap-start rounded-lg border border-transparent bg-muted px-4 text-control text-ink transition-colors duration-150 ease-ui hover:bg-accent/10 hover:text-accent disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-accent"
           >
             {chip.label}
           </motion.button>
