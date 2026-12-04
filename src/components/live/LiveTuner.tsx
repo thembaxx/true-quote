@@ -1,0 +1,75 @@
+"use client";
+
+import { useMemo } from "react";
+import { isToolUIPart, type UIMessage } from "ai";
+import { z } from "zod";
+import type { Profile } from "@/lib/profile";
+import { MedicalLivePanel, type MedicalLiveInput } from "./MedicalLivePanel";
+import { InsuranceLivePanel, type InsuranceLiveInput } from "./InsuranceLivePanel";
+import { CreditLivePanel, type CreditLiveInput } from "./CreditLivePanel";
+
+const medicalInput = z.object({
+  mainMemberAge: z.number(),
+  children: z.number(),
+  maxMonthlyBudgetZar: z.number().optional(),
+});
+
+const insuranceInput = z.object({
+  product: z.enum(["car", "building", "contents", "life"]),
+  sumInsuredZar: z.number(),
+  ageYears: z.number(),
+  maxMonthlyBudgetZar: z.number().optional(),
+});
+
+const creditInput = z.object({
+  principalZar: z.number(),
+  termMonths: z.number(),
+  monthlyBudgetZar: z.number().optional(),
+});
+
+type LiveInput =
+  | { kind: "medical"; value: MedicalLiveInput }
+  | { kind: "insurance"; value: InsuranceLiveInput }
+  | { kind: "credit"; value: CreditLiveInput };
+
+/** Reads the inputs of a tool call in this turn. The live panel recomputes from them on the device. */
+function readInput(message: UIMessage): LiveInput | null {
+  for (const part of message.parts) {
+    if (!isToolUIPart(part)) continue;
+    const input = part.input;
+
+    if (part.type === "tool-searchMedicalPlans") {
+      const parsed = medicalInput.safeParse(input);
+      if (parsed.success) return { kind: "medical", value: parsed.data };
+    }
+    if (part.type === "tool-searchInsuranceQuotes") {
+      const parsed = insuranceInput.safeParse(input);
+      if (parsed.success) return { kind: "insurance", value: parsed.data };
+    }
+    if (part.type === "tool-calculateCreditOptions") {
+      const parsed = creditInput.safeParse(input);
+      if (parsed.success) return { kind: "credit", value: parsed.data };
+    }
+  }
+  return null;
+}
+
+/** Sliders that recompute a comparison locally, using the same engine the tools use. */
+export function LiveTuner({ message, profile }: { message: UIMessage; profile: Profile }) {
+  const input = useMemo(() => readInput(message), [message]);
+  if (!input) return null;
+
+  return (
+    <section aria-label="Live comparison" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
+      <div>
+        <h2 className="text-base font-semibold text-ink">Adjust the numbers</h2>
+        <p className="text-sm text-ink-subtle">
+          Recalculated on this device from the same rate tables.
+        </p>
+      </div>
+      {input.kind === "medical" && <MedicalLivePanel initial={input.value} profile={profile} />}
+      {input.kind === "insurance" && <InsuranceLivePanel initial={input.value} />}
+      {input.kind === "credit" && <CreditLivePanel initial={input.value} profile={profile} />}
+    </section>
+  );
+}

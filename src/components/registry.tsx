@@ -1,0 +1,20 @@
+import { defineRegistry } from "@json-render/react";
+import { uiCatalog } from "@/lib/catalog";
+import { SectionGrid } from "@/components/cards/SectionGrid";
+import { MetricCard } from "@/components/cards/MetricCard";
+import { ProductComparisonCard } from "@/components/cards/ProductComparisonCard";
+import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
+import { ActionButton } from "@/components/cards/ActionButton";
+
+/** Maps every catalog component to its React card. */
+export const { registry } = defineRegistry(uiCatalog, {
+  components: {
+    SectionGrid: ({ props, children }) => (
+      <SectionGrid {...props}>{children}</SectionGrid>
+    ),
+    MetricCard: ({ props }) => <MetricCard {...props} />,
+    ProductComparisonCard: ({ props }) => <ProductComparisonCard {...props} />,
+    ScenarioSimulatorCard: ({ props }) => <ScenarioSimulatorCard {...props} />,
+    ActionButton: ({ props }) => <ActionButton {...props} />,
+  },
+});

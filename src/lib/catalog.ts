@@ -1,0 +1,75 @@
+import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+import { z } from "zod";
+
+const zarAmount = z.number().min(0).max(100_000_000);
+
+/**
+ * Generative UI catalog. Every prop maps 1:1 to a field returned by a tool in
+ * src/lib/tools.ts, so the model copies values instead of computing them.
+ */
+export const uiCatalog = defineCatalog(schema, {
+  components: {
+    SectionGrid: {
+      props: z.object({
+        title: z.string().max(80),
+        subtitle: z.string().max(200).optional(),
+        columns: z.number().int().min(1).max(3),
+      }),
+      slots: ["default"],
+      description:
+        "Layout wrapper for comparisons. Wrap every group of ProductComparisonCard, MetricCard or ScenarioSimulatorCard in one SectionGrid. columns: 1 to 3.",
+    },
+    MetricCard: {
+      props: z.object({
+        label: z.string().max(60),
+        value: z.string().max(40),
+        hint: z.string().max(160).optional(),
+        tone: z.enum(["emerald", "amber", "neutral"]).optional(),
+      }),
+      description:
+        "A single headline figure, such as a cheapest premium, a co-payment, an annual gap or a total cost. value is pre-formatted text such as 'R2 040 / month'.",
+    },
+    ProductComparisonCard: {
+      props: z.object({
+        productId: z.string().max(80),
+        category: z.enum(["medical", "insurance", "credit"]),
+        provider: z.string().max(60),
+        name: z.string().max(80),
+        monthlyZar: zarAmount,
+        highlight: z.string().max(120).optional(),
+        finePrintCatch: z.string().max(300),
+        rank: z.number().int().min(1).optional(),
+        badge: z.string().max(24).optional(),
+      }),
+      description:
+        "One offer from a search tool result. Field map: productId = planId (medical, insurance) or offerId (credit); provider = scheme (medical), provider (insurance) or lender (credit); name = plan (medical, insurance) or product (credit); monthlyZar = monthlyPremiumZar (medical, insurance) or monthlyTotalZar (credit); highlight = highlight when present. finePrintCatch is REQUIRED and is shown as an amber callout. Lock Quote is built in.",
+    },
+    ScenarioSimulatorCard: {
+      props: z.object({
+        plan: z.string().max(120),
+        scenario: z.string().max(80),
+        typicalCostZar: zarAmount,
+        medicalAidPaysZar: zarAmount,
+        outOfPocketZar: zarAmount,
+        caveat: z.string().max(300),
+      }),
+      description:
+        "Out-of-pocket result from simulateOutOfPocket. plan = plan, scenario = scenario, caveat = caveat (copy as returned; it states the figures are benchmarks).",
+    },
+    ActionButton: {
+      props: z.object({
+        label: z.string().max(40),
+        category: z.enum(["medical", "insurance", "credit"]),
+        productId: z.string().max(80),
+        productName: z.string().max(120),
+        provider: z.string().max(60),
+        monthlyZar: zarAmount,
+        variant: z.enum(["primary", "secondary"]).optional(),
+      }),
+      description:
+        "Call-to-action that opens the Lock Quote modal for one product. Use only with values from a tool result.",
+    },
+  },
+  actions: {},
+});

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearCompare SA screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --muted: #f4f4f5;
+    --line: #e4e4e7;
+    --ink: #18181b;
+    --ink-muted: #52525b;
+    --ink-subtle: #71717a;
+    --accent: #047857;
+    --on-accent: #ffffff;
+    --warn: #b45309;
+    --warn-surface: #fffbeb;
+    --warn-line: #f3d9a4;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--canvas); color: var(--ink); }
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 24px;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button, input, select { font: inherit; color: inherit; }
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+    gap: 32px;
+    align-items: start;
+  }
+  .slot { display: flex; flex-direction: column; gap: 10px; }
+  .slot-label { font-size: 13px; font-weight: 500; color: var(--ink-subtle); }
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    min-height: 720px;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .mark {
+    width: 26px; height: 26px; border-radius: 7px; background: var(--accent);
+    color: var(--on-accent); display: grid; place-items: center; font-size: 14px; font-weight: 800;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border: 1px solid var(--line); background: var(--surface);
+    border-radius: 10px; display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn:focus-visible, .btn:focus-visible, .chip:focus-visible, input:focus-visible, select:focus-visible, .link:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .body { padding: 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .popia {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent);
+  }
+  h2.title { font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+  .lede { font-size: 14px; color: var(--ink-muted); }
+  .intent {
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .intent:focus-within { border-color: var(--accent); }
+  .intent textarea {
+    border: 0; resize: none; min-height: 64px; padding: 8px; outline: none; background: transparent;
+    font: inherit; font-size: 15px; line-height: 1.45; width: 100%;
+  }
+  .intent-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hint { font-size: 13px; color: var(--ink-subtle); }
+  .btn {
+    min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: #036549; }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--muted); color: var(--ink-muted); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .chip:hover { color: var(--ink); border-color: #d4d4d8; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .dot.pulse { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  .skeleton {
+    height: 84px; border-radius: var(--radius); border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--muted) 25%, var(--line) 50%, var(--muted) 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s linear infinite;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .dot.pulse, .skeleton { animation: none; } }
+  .card {
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .kicker { font-size: 13px; color: var(--ink-subtle); font-weight: 500; }
+  .card h3 { font-size: 17px; font-weight: 700; line-height: 1.3; }
+  .price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 14px; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
+  .over { font-size: 13px; color: var(--warn); font-weight: 600; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .facts div { display: flex; flex-direction: column; }
+  .facts dt { font-size: 13px; color: var(--ink-subtle); }
+  .facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .callout {
+    display: flex; gap: 10px; padding: 12px; border-radius: 10px;
+    background: var(--warn-surface); border: 1px solid var(--warn-line); font-size: 13px; line-height: 1.45;
+  }
+  .callout svg { flex: none; color: var(--warn); margin-top: 1px; }
+  .callout strong { color: var(--ink); }
+  .section-label { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .row span:first-child { color: var(--ink-muted); }
+  .row span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .row:last-child { border-bottom: 0; }
+  .range { width: 100%; accent-color: var(--accent); }
+  .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-muted); }
+  .field-head { display: flex; justify-content: space-between; font-size: 14px; }
+  .field-head output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  select.input {
+    min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 12px; font-size: 15px;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tab {
+    flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--ink-subtle); font-weight: 600; cursor: pointer;
+    border-bottom: 2px solid transparent; font-size: 14px;
+  }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .sheet-wrap { position: absolute; inset: 0; background: rgba(24, 24, 27, .4); display: flex; align-items: flex-end; }
+  .sheet {
+    width: 100%; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-muted); }
+  .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+  .note { font-size: 14px; color: var(--accent); font-weight: 600; }
+  .link { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; min-height: 44px; }
+</style>
+</head>
+<body>
+
+<main class="screens">
+
+  <!-- Intent entry -->
+  <section class="slot" aria-label="Intent entry">
+    <p class="slot-label">Intent entry</p>
+    <div class="phone">
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">C</span>ClearCompare SA</div>
+        <button class="icon-btn" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </header>
+      <div class="body">
+        <p class="popia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/></svg>
+          POPIA Protected • Zero Call-Center Spam
+        </p>
+        <div>
+          <h2 class="title">Compare medical aid, insurance and loans side by side.</h2>
+        </div>
+        <label class="intent">
+          <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Describe what you need</span>
+          <textarea rows="3" placeholder="Describe what you need, e.g. medical aid for me and one child under R3,000 a month"></textarea>
+          <span class="intent-foot">
+            <span class="hint">Plain language works.</span>
+            <button class="btn btn-primary" type="button">Compare</button>
+          </span>
+        </label>
+        <button class="btn" type="button" style="align-self:flex-start;gap:8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.5" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2.5" fill="currentColor" stroke="none"/></svg>
+          Your details
+        </button>
+        <div class="chips" role="list">
+          <button class="chip" role="listitem" type="button">Medical Aid</button>
+          <button class="chip" role="listitem" type="button">Car Insurance</button>
+          <button class="chip" role="listitem" type="button">Personal Credit</button>
+          <button class="chip" role="listitem" type="button">Scheme vs. Scheme</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Assembling -->
+  <section class="slot" aria-label="Assembling state">
+    <p class="slot-label">Assembling</p>
+    <div class="phone">
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">C</span>ClearCompare SA</div>
+        <button class="icon-btn" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </header>
+      <div class="body">
+        <div class="card" style="gap:8px">
+          <p class="kicker">Your request</p>
+          <p>Medical aid for me and one child under R3,000 a month</p>
+        </div>
+        <p class="status"><span class="dot pulse" aria-hidden="true"></span>Comparing live. Results appear as they arrive.</p>
+        <div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div>
+        <p class="hint">Checking medical schemes, insurers and credit lenders.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="slot" aria-label="Comparison">
+    <p class="slot-label">Comparison</p>
+    <div class="phone">
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">C</span>ClearCompare SA</div>
+        <button class="link" type="button">Edit request</button>
+      </header>
+      <div class="body">
+        <div class="card" style="gap:12px">
+          <div>
+            <p class="section-label">Adjust the numbers</p>
+            <p class="hint">Recalculated on this device from the same rate tables.</p>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="age">Main member age</label>
+              <output id="age-out" for="age">40</output>
+            </div>
+            <input id="age" class="range" type="range" min="18" max="80" value="40">
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="children">Children</label>
+              <output id="children-out" for="children">1 child</output>
+            </div>
+            <input id="children" class="range" type="range" min="0" max="10" value="1">
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="budget">Monthly budget</label>
+              <output id="budget-out" for="budget">R3,000</output>
+            </div>
+            <input id="budget" class="range" type="range" min="1500" max="5000" step="50" value="3000">
+          </div>
+          <div class="facts">
+            <div><dt>Co-payment</dt><dd>R750</dd></div>
+            <div><dt>Annual gap</dt><dd>R6,200</dd></div>
+            <div><dt>Monthly premium</dt><dd>R2,650</dd></div>
+            <div><dt>Network hospitals</dt><dd>Not yet available</dd></div>
+          </div>
+          <p class="hint">Co-payment is your share of a R750 GP visit. The annual gap assumes 4 GP visits, 2 specialist visits and 12 months of chronic medication at R1,250.</p>
+        </div>
+
+        <h2 class="section-label">Ranked for your request</h2>
+
+        <article class="card" data-price="2650">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Medical aid · Bonitas</p>
+              <h3>BonStart Plus</h3>
+            </div>
+          </div>
+          <p class="price">R2,650 <small>/ month</small></p>
+          <p class="over" hidden></p>
+          <dl class="facts">
+            <div><dt>Hospital cover</dt><dd>100%</dd></div>
+            <div><dt>Chronic medication</dt><dd>100%</dd></div>
+            <div><dt>GP visit cover</dt><dd>0%</dd></div>
+            <div><dt>Day clinic cover</dt><dd>80%</dd></div>
+          </dl>
+          <p class="callout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></svg>
+            <span><strong>Fine print:</strong> hospital-focused. GP and specialist visits are paid in full by you.</span>
+          </p>
+          <button class="btn btn-primary" type="button">Lock quote</button>
+        </article>
+
+        <article class="card" data-price="627">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Car insurance · OUTsurance</p>
+              <h3>Comprehensive car cover</h3>
+            </div>
+          </div>
+          <p class="price">R627 <small>/ month</small></p>
+          <p class="over" hidden></p>
+          <dl class="facts">
+            <div><dt>Excess per claim</dt><dd>R2,500</dd></div>
+            <div><dt>Vehicle value</dt><dd>R350,000</dd></div>
+          </dl>
+          <p class="callout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></svg>
+            <span><strong>Fine print:</strong> premium is R21.50 per R1,000 of vehicle value a year, divided by 12. Rate rises after age 60.</span>
+          </p>
+          <button class="btn btn-primary" type="button">Lock quote</button>
+        </article>
+
+        <article class="card" data-price="2613">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Personal loan · Nedbank</p>
+              <h3>R50,000 over 24 months</h3>
+            </div>
+          </div>
+          <p class="price">R2,613 <small>/ month, all fees in</small></p>
+          <p class="over" hidden></p>
+          <dl class="facts">
+            <div><dt>Interest rate</dt><dd>18.75% a year</dd></div>
+            <div><dt>Total repayable</dt><dd>R63,928</dd></div>
+          </dl>
+          <p class="callout">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></svg>
+            <span><strong>Fine print:</strong> credit life insurance is added to the monthly repayment and is optional.</span>
+          </p>
+          <button class="btn btn-primary" type="button">Lock quote</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cost simulator -->
+  <section class="slot" aria-label="Cost simulator">
+    <p class="slot-label">Cost simulator</p>
+    <div class="phone">
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">C</span>ClearCompare SA</div>
+        <button class="icon-btn" aria-label="Close simulator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="body">
+        <div class="tabs" role="tablist" aria-label="Simulator product">
+          <button class="tab" role="tab" aria-selected="true" type="button">Medical aid</button>
+          <button class="tab" role="tab" aria-selected="false" type="button">Car</button>
+          <button class="tab" role="tab" aria-selected="false" type="button">Loan</button>
+        </div>
+
+        <div id="panel-medical" role="tabpanel">
+          <div class="field">
+            <label for="scenario">Benefit to simulate</label>
+            <select id="scenario" class="input">
+              <option value="gp">GP visit</option>
+              <option value="specialist">Specialist consultation</option>
+              <option value="day">Day surgery</option>
+              <option value="hospital">Hospital admission (3 nights)</option>
+              <option value="chronic">Chronic medication (per month)</option>
+            </select>
+          </div>
+          <p class="kicker" style="margin-top:12px">You pay on a BonStart Plus claim</p>
+          <p class="price" id="oop">R750</p>
+          <div style="margin-top:12px">
+            <div class="row"><span>GP visit</span><span>R750</span></div>
+            <div class="row"><span>Specialist consultation</span><span>R1,600</span></div>
+            <div class="row"><span>Day surgery (scheme pays 80%)</span><span>R4,400</span></div>
+            <div class="row"><span>Hospital admission (scheme pays 100%)</span><span>R0</span></div>
+            <div class="row"><span>Chronic medication (scheme pays 100%)</span><span>R0</span></div>
+          </div>
+          <p class="hint" style="margin-top:12px">Typical costs are the engine's benchmarks, not quotes. The scheme rate and network decide the final amount.</p>
+        </div>
+
+        <div id="panel-car" role="tabpanel" hidden>
+          <div class="field">
+            <div class="field-head"><label for="vehicle">Vehicle value</label><output id="vehicle-out">R350,000</output></div>
+            <input id="vehicle" class="range" type="range" min="150000" max="600000" step="50000" value="350000">
+          </div>
+          <p class="price" id="car-price" style="margin-top:16px">R627 <small>/ month</small></p>
+          <p class="hint" style="margin-top:8px">R21.50 per R1,000 of vehicle value a year, divided by 12. Minimum R180 a month.</p>
+        </div>
+
+        <div id="panel-loan" role="tabpanel" hidden>
+          <div class="field">
+            <div class="field-head"><label for="term">Term</label><output id="term-out">24 months</output></div>
+            <input id="term" class="range" type="range" min="24" max="36" step="6" value="24">
+          </div>
+          <p class="price" id="loan-price" style="margin-top:16px">R2,613 <small>/ month</small></p>
+          <div style="margin-top:12px">
+            <div class="row"><span>Interest rate</span><span>18.75% a year</span></div>
+            <div class="row"><span>Initiation fee (once, included)</span><span>R1,207.50</span></div>
+            <div class="row"><span>Monthly service fee</span><span>R69</span></div>
+            <div class="row"><span>Credit life (optional)</span><span>R30 / month</span></div>
+            <div class="row"><span>Total repayable</span><span id="loan-total">R63,928</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote lock -->
+  <section class="slot" aria-label="Quote lock">
+    <p class="slot-label">Quote lock</p>
+    <div class="phone">
+      <header class="topbar">
+        <div class="brand"><span class="mark" aria-hidden="true">C</span>ClearCompare SA</div>
+      </header>
+      <div class="body" style="opacity:.4" aria-hidden="true">
+        <h2 class="title">Compare medical aid, insurance and loans side by side.</h2>
+        <div class="card"><p class="price">R2,650 <small>/ month</small></p><h3>BonStart Plus</h3></div>
+      </div>
+      <div class="sheet-wrap">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+          <div class="sheet-head">
+            <div>
+              <p class="kicker">Lock quote</p>
+              <h2 class="title" id="lock-title" style="font-size:20px">BonStart Plus</h2>
+              <p class="hint">Bonitas</p>
+            </div>
+            <button class="icon-btn" aria-label="Close" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div>
+            <div class="row"><span>Main member premium</span><span>R2,040</span></div>
+            <div class="row"><span>One child premium</span><span>R610</span></div>
+            <div class="row"><span>Total, indicative</span><span>R2,650 / month</span></div>
+            <div class="row"><span>Hospital cover</span><span>100%</span></div>
+          </div>
+          <p class="hint">Premiums are indicative 2025 rates for a main member aged 35 to 54. The scheme rate card, network and underwriting set the final price.</p>
+          <button class="btn" type="button">Download summary</button>
+          <label class="check">
+            <input type="checkbox" id="consent">
+            <span>Send me one callback from a licensed FSP or NCR-registered credit provider. I can withdraw consent at any time.</span>
+          </label>
+          <button class="btn btn-primary" type="button" id="request" disabled>Request one callback</button>
+          <p class="note" id="lock-note" role="status" hidden>Consent recorded for one callback. No further contact unless you ask.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const fmt = (n) => 'R' + Math.round(n).toLocaleString('en-ZA');
+
+  // Budget: flags cards whose monthly price is above the chosen budget.
+  const budget = document.getElementById('budget');
+  const budgetOut = document.getElementById('budget-out');
+  const priced = document.querySelectorAll('[data-price]');
+  function renderBudget() {
+    const b = Number(budget.value);
+    budgetOut.textContent = fmt(b);
+    priced.forEach((card) => {
+      const over = Number(card.dataset.price) - b;
+      const note = card.querySelector('.over');
+      note.hidden = over <= 0;
+      note.textContent = 'Over budget by ' + fmt(over) + ' a month';
+    });
+  }
+  budget.addEventListener('input', renderBudget);
+  renderBudget();
+
+  // Live panel: age and children readouts.
+  const age = document.getElementById('age');
+  const ageOut = document.getElementById('age-out');
+  age.addEventListener('input', () => { ageOut.textContent = age.value; });
+  const children = document.getElementById('children');
+  const childrenOut = document.getElementById('children-out');
+  children.addEventListener('input', () => {
+    const n = Number(children.value);
+    childrenOut.textContent = n === 1 ? '1 child' : n + ' children';
+  });
+
+  // Medical simulator: scheme pays the cover share, member pays the rest.
+  const BONSTART = {
+    gp: { cost: 750, cover: 0 },
+    specialist: { cost: 1600, cover: 0 },
+    day: { cost: 22000, cover: 80 },
+    hospital: { cost: 95000, cover: 100 },
+    chronic: { cost: 1250, cover: 100 },
+  };
+  const scenario = document.getElementById('scenario');
+  const oop = document.getElementById('oop');
+  scenario.addEventListener('change', () => {
+    const s = BONSTART[scenario.value];
+    oop.textContent = fmt(s.cost * (100 - s.cover) / 100);
+  });
+
+  // Car: rate per R1,000 of vehicle value a year, monthly floor R180.
+  const vehicle = document.getElementById('vehicle');
+  const vehicleOut = document.getElementById('vehicle-out');
+  const carPrice = document.getElementById('car-price');
+  vehicle.addEventListener('input', () => {
+    const v = Number(vehicle.value);
+    vehicleOut.textContent = fmt(v);
+    const monthly = Math.max(180, v * 21.5 / 1000 / 12);
+    carPrice.innerHTML = fmt(monthly) + ' <small>/ month</small>';
+  });
+
+  // Loan: R50,000 at 18.75% with engine totals per term.
+  const LOAN = {
+    24: { monthly: 2613, total: 'R63,928' },
+    30: { monthly: 2199, total: "R67,191" },
+    36: { monthly: 1925, total: "R70,525" },
+  };
+  const term = document.getElementById('term');
+  const termOut = document.getElementById('term-out');
+  const loanPrice = document.getElementById('loan-price');
+  const loanTotal = document.getElementById('loan-total');
+  term.addEventListener('input', () => {
+    const t = Number(term.value);
+    termOut.textContent = t + ' months';
+    loanPrice.innerHTML = fmt(LOAN[t].monthly) + ' <small>/ month</small>';
+    loanTotal.textContent = LOAN[t].total;
+  });
+
+  // Tabs for the simulator.
+  const tabs = document.querySelectorAll('[role="tab"]');
+  const panels = { 0: 'panel-medical', 1: 'panel-car', 2: 'panel-loan' };
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => {
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+    Object.entries(panels).forEach(([k, id]) => { document.getElementById(id).hidden = Number(k) !== i; });
+  }));
+
+  // Quote lock: consent gates the callback request.
+  const consent = document.getElementById('consent');
+  const request = document.getElementById('request');
+  const note = document.getElementById('lock-note');
+  consent.addEventListener('change', () => { request.disabled = !consent.checked; });
+  request.addEventListener('click', () => { note.hidden = false; request.disabled = true; });
+</script>
+</body>
+</html>

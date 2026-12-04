@@ -1,0 +1,17 @@
+"use client";
+
+import { motion } from "motion/react";
+
+/** Adapted from easyui.site "Skeleton" (motion/react, light tokens only). */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden className={`relative overflow-hidden rounded-md bg-line/70 ${className}`}>
+      <motion.span
+        className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.65),transparent)]"
+        initial={{ x: "-100%" }}
+        animate={{ x: "100%" }}
+        transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.2 }}
+      />
+    </div>
+  );
+}
