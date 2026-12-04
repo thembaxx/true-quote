@@ -102,27 +102,31 @@ export function InsuranceLivePanel({ initial }: { initial: InsuranceLiveInput })
 
       {plan && selected && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
             <MetricCard
+              variant="row"
               label="Excess per claim"
               value={formatZar(selected.excessZar)}
               hint="What you pay towards each claim."
               tone="amber"
             />
             <MetricCard
+              variant="row"
               label="A year of cover"
               value={formatZar(insuranceAnnual(plan, sumInsured, age))}
               hint="Twelve times the monthly premium at this sum insured."
             />
           </div>
-          <p className="text-sm text-ink-muted">{plan.highlight}</p>
-          <LockQuoteButton
-            productId={selected.planId}
-            category="insurance"
-            provider={selected.provider}
-            name={selected.plan}
-            monthlyZar={selected.monthlyPremiumZar}
-          />
+          <p className="text-sm leading-relaxed text-ink-muted">{plan.highlight}</p>
+          <div className="border-t border-line pt-4">
+            <LockQuoteButton
+              productId={selected.planId}
+              category="insurance"
+              provider={selected.provider}
+              name={selected.plan}
+              monthlyZar={selected.monthlyPremiumZar}
+            />
+          </div>
         </>
       )}
     </div>

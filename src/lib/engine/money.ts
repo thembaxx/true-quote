@@ -8,11 +8,7 @@ export function amortizedPayment(principal: number, annualRatePct: number, month
   return round2((principal * r) / (1 - Math.pow(1 + r, -months)));
 }
 
-/** Formats a number as South African rand, e.g. R 2 040. */
+/** Formats a number as South African rand, e.g. R2 500. */
 export function formatZar(amount: number): string {
-  return new Intl.NumberFormat("en-ZA", {
-    style: "currency",
-    currency: "ZAR",
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return `R${new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 0 }).format(amount)}`;
 }

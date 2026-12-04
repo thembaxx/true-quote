@@ -21,8 +21,8 @@ export function LiveOptionRow({
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-        selected ? "border-accent bg-accent/5" : "border-line bg-surface hover:border-accent/50"
+      className={`flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors duration-150 ease-ui focus-visible:outline-2 focus-visible:outline-accent ${
+        selected ? "border-accent/40 bg-accent/[0.04]" : "border-line bg-surface hover:border-accent/40"
       }`}
     >
       <span className="min-w-0">

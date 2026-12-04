@@ -2,7 +2,7 @@ import { PERSONAL_INSURANCE_PLANS } from "./insurance-plans-personal";
 
 /**
  * Indicative South African short-term and life insurance dataset.
- * ratePerMille = annual premium per R1,000 of sum insured (before minimum premium
+ * ratePerMille = annual premium per R1 000 of sum insured (before minimum premium
  * and age surcharge). Rates are illustrative; real quotes depend on risk profile.
  */
 
@@ -32,8 +32,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 180,
     excessZar: 2500,
     over60SurchargePct: 10,
-    highlight: "R21.50 per R1,000 of vehicle value a year, excess R2,500.",
-    finePrintCatch: "Excess of R2,500 applies to each claim, and the rate rises for young drivers.",
+    highlight: "R21.50 per R1 000 of vehicle value a year, excess R2 500.",
+    finePrintCatch: "Excess of R2 500 applies to each claim, and the rate rises for young drivers.",
   },
   {
     id: "king-price-car",
@@ -44,8 +44,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 170,
     excessZar: 3000,
     over60SurchargePct: 8,
-    highlight: "R19.00 per R1,000 of vehicle value a year, excess R3,000.",
-    finePrintCatch: "Higher excess of R3,000. Tracking may be required for cover on high-value vehicles.",
+    highlight: "R19.00 per R1 000 of vehicle value a year, excess R3 000.",
+    finePrintCatch: "Higher excess of R3 000. Tracking may be required for cover on high-value vehicles.",
   },
   {
     id: "santam-car",
@@ -56,7 +56,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 200,
     excessZar: 2000,
     over60SurchargePct: 10,
-    highlight: "Lowest car excess at R2,000.",
+    highlight: "Lowest car excess at R2 000.",
     finePrintCatch: "Highest premium in this group. Cover limits apply to accessories and aftermarket fittings.",
   },
   {
@@ -68,8 +68,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 150,
     excessZar: 3500,
     over60SurchargePct: 5,
-    highlight: "Lowest car rate at R17.00 per R1,000 of vehicle value a year.",
-    finePrintCatch: "Highest excess of R3,500. Cover is third-party-plus for some vehicle values.",
+    highlight: "Lowest car rate at R17.00 per R1 000 of vehicle value a year.",
+    finePrintCatch: "Highest excess of R3 500. Cover is third-party-plus for some vehicle values.",
   },
   {
     id: "outsurance-home",
@@ -80,7 +80,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 120,
     excessZar: 1500,
     over60SurchargePct: 0,
-    highlight: "R2.40 per R1,000 of building value a year, the lowest home rate.",
+    highlight: "R2.40 per R1 000 of building value a year, the lowest home rate.",
     finePrintCatch: "Building must be rebuilt to the sum insured. Underinsurance reduces payouts.",
   },
   {
@@ -92,7 +92,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 110,
     excessZar: 2000,
     over60SurchargePct: 0,
-    highlight: "R2.80 per R1,000 of building value a year.",
+    highlight: "R2.80 per R1 000 of building value a year.",
     finePrintCatch: "Security discounts require a compliant alarm and armed response.",
   },
   {

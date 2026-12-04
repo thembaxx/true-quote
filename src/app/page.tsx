@@ -29,23 +29,37 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       <QuoteProvider onOpen={openQuote}>
         <div className="flex min-h-dvh flex-col bg-canvas text-ink">
-          <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pb-6 pt-8 sm:px-6">
-            <header className="flex flex-col gap-4">
-              <p className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted">
+          <header className="sticky top-0 z-30 border-b border-line bg-canvas">
+            <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
+              <p className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ink">
+                <span
+                  aria-hidden
+                  className="grid size-6 place-items-center rounded-md bg-accent text-xs font-bold text-on-accent"
+                >
+                  C
+                </span>
+                ClearCompare SA
+              </p>
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <ShieldCheck className="size-4 text-accent" aria-hidden />
                 POPIA Protected &bull; Zero Call-Center Spam
               </p>
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            </div>
+          </header>
+
+          <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pb-6 pt-6 sm:px-6">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-[28px] font-semibold leading-[1.15] tracking-tight text-balance text-ink sm:text-[34px]">
                 Compare medical aid, insurance and loans side by side.
               </h1>
-              <p className="text-sm text-ink-muted">
+              <p className="max-w-[46ch] text-sm leading-relaxed text-ink-muted">
                 Describe what you need in plain language. Each figure traces back to a rate table.
               </p>
-            </header>
+            </div>
 
             <ProfilePanel profile={profile} onChange={setProfile} />
-  
-            <section aria-label="Comparison results" className="flex flex-col gap-10">
+
+            <section aria-label="Comparison results" className="flex flex-col gap-8">
               {messages.map((m, i) =>
                 m.role === "user" ? (
                   <motion.p
@@ -75,7 +89,7 @@ export default function Home() {
             </section>
           </main>
   
-          <div className="sticky bottom-0 border-t border-line bg-canvas px-4 pb-4 pt-3 sm:px-6">
+          <div className="sticky bottom-0 border-t border-line bg-canvas px-4 pb-4 pt-3 shadow-composer sm:px-6">
             <div className="mx-auto w-full max-w-3xl">
               <IntentBar
                 busy={busy}

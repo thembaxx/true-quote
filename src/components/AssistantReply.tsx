@@ -22,7 +22,7 @@ export function AssistantReply({
 
   return (
     <article className="flex flex-col gap-4">
-      {text && <p className="text-base leading-relaxed text-ink/90">{text}</p>}
+      {text && <p className="text-[15px] leading-relaxed text-ink/90">{text}</p>}
       {spec && <Renderer spec={spec} registry={registry} loading={streaming} />}
       <LiveTuner message={message} profile={profile} />
       {!spec && streaming && <ResultSkeleton />}

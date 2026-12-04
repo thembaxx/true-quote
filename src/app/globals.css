@@ -12,6 +12,11 @@
   --color-on-accent: #ffffff;
   --color-warn: #b45309;
   --font-sans: var(--font-plus-jakarta);
+
+  --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 1px rgb(24 24 27 / 0.03);
+  --shadow-raised: 0 8px 24px -16px rgb(24 24 27 / 0.28);
+  --shadow-composer: 0 -8px 24px -24px rgb(24 24 27 / 0.35);
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 body {
@@ -19,6 +24,57 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+/* One slider treatment across the app: a 6px track with a 20px thumb. */
+.range-control {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+.range-control::-webkit-slider-runnable-track {
+  height: 6px;
+  background: transparent;
+}
+.range-control::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.3);
+  transition: transform 140ms var(--ease-ui);
+}
+.range-control:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.range-control::-moz-range-track {
+  height: 6px;
+  background: transparent;
+}
+.range-control::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 2px rgb(24 24 27 / 0.3);
+}
+.range-control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 999px;
 }
 
 @media (prefers-reduced-motion: reduce) {

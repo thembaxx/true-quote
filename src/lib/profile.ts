@@ -44,3 +44,14 @@ export function composeIntent(text: string, profile: Profile): string {
   const context = profileContext(profile);
   return context ? `${text}\n\n${context}` : text;
 }
+
+/** Short summary shown while the detail fields are closed. */
+export function profileSummary(profile: Profile): string {
+  const parts: string[] = [];
+  if (profile.location) parts.push(profile.location);
+  if (profile.selfEmployed) parts.push("self-employed");
+  if (profile.chronicMonthlyZar > 0) {
+    parts.push(`${formatZar(profile.chronicMonthlyZar)} chronic medication`);
+  }
+  return parts.length ? parts.join(", ") : "none set";
+}

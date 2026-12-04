@@ -11,7 +11,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 80,
     excessZar: 1000,
     over60SurchargePct: 0,
-    highlight: "R5.00 per R1,000 of contents value a year, excess R1,000.",
+    highlight: "R5.00 per R1 000 of contents value a year, excess R1 000.",
     finePrintCatch: "Single-item limits apply. Valuables need to be scheduled separately.",
   },
   {
@@ -35,7 +35,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 150,
     excessZar: 0,
     over60SurchargePct: 35,
-    highlight: "R4.00 per R1,000 of cover a year, with a 35% surcharge over 60.",
+    highlight: "R4.00 per R1 000 of cover a year, with a 35% surcharge over 60.",
     finePrintCatch: "Cover ends at the chosen term. Premiums rise sharply after age 60.",
   },
   {
@@ -47,7 +47,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 140,
     excessZar: 0,
     over60SurchargePct: 40,
-    highlight: "Lowest life rate at R3.60 per R1,000 of cover a year.",
+    highlight: "Lowest life rate at R3.60 per R1 000 of cover a year.",
     finePrintCatch: "Underwriting may require medical questions. Non-disclosure can void a claim.",
   },
   {
@@ -59,7 +59,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 160,
     excessZar: 0,
     over60SurchargePct: 30,
-    highlight: "R4.60 per R1,000 of cover a year.",
+    highlight: "R4.60 per R1 000 of cover a year.",
     finePrintCatch: "Highest rate in this group. Cover increases are subject to underwriting.",
   },
 ];

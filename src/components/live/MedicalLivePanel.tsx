@@ -87,14 +87,16 @@ export function MedicalLivePanel({
 
       {plan && selected && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
             <MetricCard
+              variant="row"
               label="Co-payment"
               value={formatZar(eventShare(plan, "gp_visit"))}
               hint="Your share of a R750 GP visit at the scheme rate."
               tone="amber"
             />
             <MetricCard
+              variant="row"
               label="Annual gap"
               value={formatZar(
                 annualShortfall(plan, {
@@ -107,17 +109,20 @@ export function MedicalLivePanel({
             />
           </div>
           <MetricCard
+            variant="row"
             label="Network hospitals"
             value="Not yet available"
             hint="Networks change often and differ by province. Check the scheme's own hospital list."
           />
-          <LockQuoteButton
-            productId={selected.planId}
-            category="medical"
-            provider={selected.scheme}
-            name={selected.plan}
-            monthlyZar={selected.monthlyPremiumZar}
-          />
+          <div className="border-t border-line pt-4">
+            <LockQuoteButton
+              productId={selected.planId}
+              category="medical"
+              provider={selected.scheme}
+              name={selected.plan}
+              monthlyZar={selected.monthlyPremiumZar}
+            />
+          </div>
         </>
       )}
     </div>

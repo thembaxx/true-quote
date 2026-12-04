@@ -60,27 +60,29 @@ export function LockQuoteModal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-[transform,color] duration-150 ease-out hover:text-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-[transform,color] duration-150 ease-ui hover:text-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-accent"
         >
           <X className="size-5" aria-hidden />
         </button>
       </div>
 
-      <p className="mt-4 text-2xl font-semibold tabular-nums">
+      <p className="mt-4 text-[28px] font-semibold leading-8 tracking-tight tabular-nums">
         {formatZar(quote.monthlyZar)}
-        <span className="text-sm font-normal text-ink-muted"> / month, indicative</span>
+        <span className="ml-1.5 text-sm font-normal tracking-normal text-ink-muted">
+          / month, indicative
+        </span>
       </p>
 
       <button
         type="button"
         onClick={download}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-muted px-4 text-sm font-semibold transition-[transform,border-color] duration-150 ease-out hover:border-accent/60 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-accent"
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-muted px-4 text-sm font-semibold transition-[transform,border-color] duration-150 ease-ui hover:border-accent/60 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent"
       >
         <DownloadSimple className="size-4" aria-hidden />
         Download summary
       </button>
 
-      <div className="mt-6 rounded-xl border border-line p-4">
+      <div className="mt-6 rounded-lg border border-line bg-muted/40 p-4">
         <p className="flex items-center gap-2 text-sm font-medium">
           <PhoneX className="size-4 text-accent" aria-hidden />
           No phone number needed. We share nothing without your consent.
@@ -103,7 +105,7 @@ export function LockQuoteModal({
           type="button"
           disabled={!consent}
           onClick={() => setRequested(true)}
-          className="mt-3 min-h-11 w-full rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-out enabled:hover:opacity-90 enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-3 min-h-11 w-full rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent transition-[transform,opacity] duration-150 ease-ui enabled:hover:opacity-90 enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Request one callback
         </button>

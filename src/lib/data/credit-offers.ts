@@ -38,7 +38,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     minPrincipalZar: 1000,
     maxPrincipalZar: 50000,
     maxTermMonths: 60,
-    highlight: "Loans from R1,000 to R50,000 over up to 60 months.",
+    highlight: "Loans from R1 000 to R50 000 over up to 60 months.",
     finePrintCatch: "Rate depends on your credit profile. Smaller loans carry the full initiation fee.",
   },
   {
@@ -51,7 +51,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     minPrincipalZar: 2000,
     maxPrincipalZar: 100000,
     maxTermMonths: 72,
-    highlight: "Loans from R2,000 to R100,000 over up to 72 months.",
+    highlight: "Loans from R2 000 to R100 000 over up to 72 months.",
     finePrintCatch: "A longer term lowers the instalment but increases total interest paid.",
   },
   {
@@ -77,7 +77,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     minPrincipalZar: 5000,
     maxPrincipalZar: 250000,
     maxTermMonths: 72,
-    highlight: "Lowest initiation fee in this group at R1,150.",
-    finePrintCatch: "Rate is subject to affordability. Loans under R5,000 are not offered.",
+    highlight: "Lowest initiation fee in this group at R1 150.",
+    finePrintCatch: "Rate is subject to affordability. Loans under R5 000 are not offered.",
   },
 ];

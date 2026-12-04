@@ -125,11 +125,11 @@
   .facts dt { font-size: 13px; color: var(--ink-subtle); }
   .facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   .callout {
-    display: flex; gap: 10px; padding: 12px; border-radius: 10px;
-    background: var(--warn-surface); border: 1px solid var(--warn-line); font-size: 13px; line-height: 1.45;
+    display: flex; gap: 10px; padding: 8px 10px; border-left: 2px solid rgba(180, 83, 9, .5);
+    background: rgba(180, 83, 9, .05); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.45; color: var(--ink-muted);
   }
   .callout svg { flex: none; color: var(--warn); margin-top: 1px; }
-  .callout strong { color: var(--ink); }
+  .callout strong { color: var(--warn); }
   .section-label { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
   .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .row span:first-child { color: var(--ink-muted); }
@@ -184,7 +184,7 @@
         </div>
         <label class="intent">
           <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Describe what you need</span>
-          <textarea rows="3" placeholder="Describe what you need, e.g. medical aid for me and one child under R3,000 a month"></textarea>
+          <textarea rows="3" placeholder="Describe what you need, e.g. medical aid for me and one child under R3 000 a month"></textarea>
           <span class="intent-foot">
             <span class="hint">Plain language works.</span>
             <button class="btn btn-primary" type="button">Compare</button>
@@ -217,7 +217,7 @@
       <div class="body">
         <div class="card" style="gap:8px">
           <p class="kicker">Your request</p>
-          <p>Medical aid for me and one child under R3,000 a month</p>
+          <p>Medical aid for me and one child under R3 000 a month</p>
         </div>
         <p class="status"><span class="dot pulse" aria-hidden="true"></span>Comparing live. Results appear as they arrive.</p>
         <div class="skeleton" aria-hidden="true"></div>
@@ -258,17 +258,17 @@
           <div class="field">
             <div class="field-head">
               <label for="budget">Monthly budget</label>
-              <output id="budget-out" for="budget">R3,000</output>
+              <output id="budget-out" for="budget">R3 000</output>
             </div>
             <input id="budget" class="range" type="range" min="1500" max="5000" step="50" value="3000">
           </div>
           <div class="facts">
             <div><dt>Co-payment</dt><dd>R750</dd></div>
-            <div><dt>Annual gap</dt><dd>R6,200</dd></div>
-            <div><dt>Monthly premium</dt><dd>R2,650</dd></div>
+            <div><dt>Annual gap</dt><dd>R6 200</dd></div>
+            <div><dt>Monthly premium</dt><dd>R2 650</dd></div>
             <div><dt>Network hospitals</dt><dd>Not yet available</dd></div>
           </div>
-          <p class="hint">Co-payment is your share of a R750 GP visit. The annual gap assumes 4 GP visits, 2 specialist visits and 12 months of chronic medication at R1,250.</p>
+          <p class="hint">Co-payment is your share of a R750 GP visit. The annual gap assumes 4 GP visits, 2 specialist visits and 12 months of chronic medication at R1 250.</p>
         </div>
 
         <h2 class="section-label">Ranked for your request</h2>
@@ -280,7 +280,7 @@
               <h3>BonStart Plus</h3>
             </div>
           </div>
-          <p class="price">R2,650 <small>/ month</small></p>
+          <p class="price">R2 650 <small>/ month</small></p>
           <p class="over" hidden></p>
           <dl class="facts">
             <div><dt>Hospital cover</dt><dd>100%</dd></div>
@@ -305,12 +305,12 @@
           <p class="price">R627 <small>/ month</small></p>
           <p class="over" hidden></p>
           <dl class="facts">
-            <div><dt>Excess per claim</dt><dd>R2,500</dd></div>
-            <div><dt>Vehicle value</dt><dd>R350,000</dd></div>
+            <div><dt>Excess per claim</dt><dd>R2 500</dd></div>
+            <div><dt>Vehicle value</dt><dd>R350 000</dd></div>
           </dl>
           <p class="callout">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></svg>
-            <span><strong>Fine print:</strong> premium is R21.50 per R1,000 of vehicle value a year, divided by 12. Rate rises after age 60.</span>
+            <span><strong>Fine print:</strong> premium is R21.50 per R1 000 of vehicle value a year, divided by 12. Rate rises after age 60.</span>
           </p>
           <button class="btn btn-primary" type="button">Lock quote</button>
         </article>
@@ -319,14 +319,14 @@
           <div class="card-head">
             <div>
               <p class="kicker">Personal loan · Nedbank</p>
-              <h3>R50,000 over 24 months</h3>
+              <h3>R50 000 over 24 months</h3>
             </div>
           </div>
-          <p class="price">R2,613 <small>/ month, all fees in</small></p>
+          <p class="price">R2 613 <small>/ month, all fees in</small></p>
           <p class="over" hidden></p>
           <dl class="facts">
             <div><dt>Interest rate</dt><dd>18.75% a year</dd></div>
-            <div><dt>Total repayable</dt><dd>R63,928</dd></div>
+            <div><dt>Total repayable</dt><dd>R63 928</dd></div>
           </dl>
           <p class="callout">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"/></svg>
@@ -370,8 +370,8 @@
           <p class="price" id="oop">R750</p>
           <div style="margin-top:12px">
             <div class="row"><span>GP visit</span><span>R750</span></div>
-            <div class="row"><span>Specialist consultation</span><span>R1,600</span></div>
-            <div class="row"><span>Day surgery (scheme pays 80%)</span><span>R4,400</span></div>
+            <div class="row"><span>Specialist consultation</span><span>R1 600</span></div>
+            <div class="row"><span>Day surgery (scheme pays 80%)</span><span>R4 400</span></div>
             <div class="row"><span>Hospital admission (scheme pays 100%)</span><span>R0</span></div>
             <div class="row"><span>Chronic medication (scheme pays 100%)</span><span>R0</span></div>
           </div>
@@ -380,11 +380,11 @@
 
         <div id="panel-car" role="tabpanel" hidden>
           <div class="field">
-            <div class="field-head"><label for="vehicle">Vehicle value</label><output id="vehicle-out">R350,000</output></div>
+            <div class="field-head"><label for="vehicle">Vehicle value</label><output id="vehicle-out">R350 000</output></div>
             <input id="vehicle" class="range" type="range" min="150000" max="600000" step="50000" value="350000">
           </div>
           <p class="price" id="car-price" style="margin-top:16px">R627 <small>/ month</small></p>
-          <p class="hint" style="margin-top:8px">R21.50 per R1,000 of vehicle value a year, divided by 12. Minimum R180 a month.</p>
+          <p class="hint" style="margin-top:8px">R21.50 per R1 000 of vehicle value a year, divided by 12. Minimum R180 a month.</p>
         </div>
 
         <div id="panel-loan" role="tabpanel" hidden>
@@ -392,13 +392,13 @@
             <div class="field-head"><label for="term">Term</label><output id="term-out">24 months</output></div>
             <input id="term" class="range" type="range" min="24" max="36" step="6" value="24">
           </div>
-          <p class="price" id="loan-price" style="margin-top:16px">R2,613 <small>/ month</small></p>
+          <p class="price" id="loan-price" style="margin-top:16px">R2 613 <small>/ month</small></p>
           <div style="margin-top:12px">
             <div class="row"><span>Interest rate</span><span>18.75% a year</span></div>
-            <div class="row"><span>Initiation fee (once, included)</span><span>R1,207.50</span></div>
+            <div class="row"><span>Initiation fee (once, included)</span><span>R1 207.50</span></div>
             <div class="row"><span>Monthly service fee</span><span>R69</span></div>
             <div class="row"><span>Credit life (optional)</span><span>R30 / month</span></div>
-            <div class="row"><span>Total repayable</span><span id="loan-total">R63,928</span></div>
+            <div class="row"><span>Total repayable</span><span id="loan-total">R63 928</span></div>
           </div>
         </div>
       </div>
@@ -414,7 +414,7 @@
       </header>
       <div class="body" style="opacity:.4" aria-hidden="true">
         <h2 class="title">Compare medical aid, insurance and loans side by side.</h2>
-        <div class="card"><p class="price">R2,650 <small>/ month</small></p><h3>BonStart Plus</h3></div>
+        <div class="card"><p class="price">R2 650 <small>/ month</small></p><h3>BonStart Plus</h3></div>
       </div>
       <div class="sheet-wrap">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lock-title">
@@ -429,9 +429,9 @@
             </button>
           </div>
           <div>
-            <div class="row"><span>Main member premium</span><span>R2,040</span></div>
+            <div class="row"><span>Main member premium</span><span>R2 040</span></div>
             <div class="row"><span>One child premium</span><span>R610</span></div>
-            <div class="row"><span>Total, indicative</span><span>R2,650 / month</span></div>
+            <div class="row"><span>Total, indicative</span><span>R2 650 / month</span></div>
             <div class="row"><span>Hospital cover</span><span>100%</span></div>
           </div>
           <p class="hint">Premiums are indicative 2025 rates for a main member aged 35 to 54. The scheme rate card, network and underwriting set the final price.</p>
@@ -495,7 +495,7 @@
     oop.textContent = fmt(s.cost * (100 - s.cover) / 100);
   });
 
-  // Car: rate per R1,000 of vehicle value a year, monthly floor R180.
+  // Car: rate per R1 000 of vehicle value a year, monthly floor R180.
   const vehicle = document.getElementById('vehicle');
   const vehicleOut = document.getElementById('vehicle-out');
   const carPrice = document.getElementById('car-price');
@@ -506,11 +506,11 @@
     carPrice.innerHTML = fmt(monthly) + ' <small>/ month</small>';
   });
 
-  // Loan: R50,000 at 18.75% with engine totals per term.
+  // Loan: R50 000 at 18.75% with engine totals per term.
   const LOAN = {
-    24: { monthly: 2613, total: 'R63,928' },
-    30: { monthly: 2199, total: "R67,191" },
-    36: { monthly: 1925, total: "R70,525" },
+    24: { monthly: 2613, total: 'R63 928' },
+    30: { monthly: 2199, total: "R67 191" },
+    36: { monthly: 1925, total: "R70 525" },
   };
   const term = document.getElementById('term');
   const termOut = document.getElementById('term-out');

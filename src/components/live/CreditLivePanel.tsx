@@ -109,31 +109,35 @@ export function CreditLivePanel({
 
       {selected && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
             <MetricCard
+              variant="row"
               label="Interest and fees"
               value={formatZar(selected.totalCostZar)}
               hint={`${formatZar(selected.monthlyServiceFeeZar)} service fee and ${formatZar(selected.monthlyCreditLifeZar)} credit life a month.`}
               tone="amber"
             />
             <MetricCard
+              variant="row"
               label="Total repayable"
               value={formatZar(selected.totalCostZar + principal)}
               hint={`${formatZar(selected.monthlyTotalZar)} a month over ${formatTerm(term)}, plus a ${formatZar(selected.initiationFeeZar)} initiation fee.`}
             />
           </div>
           {profile.selfEmployed && (
-            <p className="text-sm text-ink-muted">
+            <p className="text-sm leading-relaxed text-ink-muted">
               Self-employed income is assessed on bank statements and tax returns, and some lenders price that risk differently.
             </p>
           )}
-          <LockQuoteButton
-            productId={selected.offerId}
-            category="credit"
-            provider={selected.lender}
-            name={selected.product}
-            monthlyZar={selected.monthlyTotalZar}
-          />
+          <div className="border-t border-line pt-4">
+            <LockQuoteButton
+              productId={selected.offerId}
+              category="credit"
+              provider={selected.lender}
+              name={selected.product}
+              monthlyZar={selected.monthlyTotalZar}
+            />
+          </div>
         </>
       )}
     </div>
