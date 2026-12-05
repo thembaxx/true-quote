@@ -2,10 +2,12 @@
 // Run with `npm run signals`, or `npm run signals -- --reset` to clear it.
 
 import "./lib/alias-hooks.mjs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const { summarise } = await import("../src/lib/events.ts");
 const { clearEvents, readEvents } = await import("../src/lib/event-store.ts");
+const { dataDir } = await import("../src/lib/data-dir.ts");
 
 const pct = (value) => `${(value * 100).toFixed(1)}%`;
 const duration = (ms) =>
@@ -21,7 +23,7 @@ export async function run() {
   const events = await readEvents();
   const signals = summarise(events);
 
-  console.log("signals from .data/clearcompare.db");
+  console.log(`signals from ${join(dataDir(), "clearcompare.db")}`);
 
   if (signals.turns === 0) {
     console.log("  No turns recorded yet. Ask one question in the app, then run npm run signals.");

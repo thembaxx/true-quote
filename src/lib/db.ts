@@ -1,6 +1,7 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { ensureDataDir } from "@/lib/data-dir";
 import type { AppEvent } from "@/lib/events";
 
 /**
@@ -44,14 +45,11 @@ const SCHEMA = `
 
 let database: DatabaseSync | null = null;
 
-const dataDir = (): string => process.env.DATA_DIR ?? join(process.cwd(), ".data");
-
 /** Opens the store once per process, creating the schema and importing any old journals. */
 export function store(): DatabaseSync {
   if (database) return database;
 
-  const dir = dataDir();
-  mkdirSync(dir, { recursive: true });
+  const dir = ensureDataDir();
   const opened = new DatabaseSync(join(dir, "clearcompare.db"));
   opened.exec("PRAGMA journal_mode = WAL");
   opened.exec("PRAGMA synchronous = NORMAL");

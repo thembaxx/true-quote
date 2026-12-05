@@ -55,9 +55,20 @@ export async function POST(req: Request): Promise<Response> {
 
   // The browser and the journal read the same frames. The run is recorded even if the
   // tab closes halfway, and the log is what the resume endpoint replays and what the
-  // decision endpoint checks a lock against.
-  const journal = await openRunJournal(body.id);
-  const [toBrowser, toJournal] = pipeJsonRender(uiStream).tee();
+  // decision endpoint checks a lock against. A host whose disk is read-only still gets
+  // its answer: without a journal the turn is not on record, so a lock against it is
+  // refused rather than checked against nothing.
+  const journal = await openRunJournal(body.id).catch((error: unknown) => {
+    console.error("run journal unavailable", error);
+    return null;
+  });
+
+  const rendered = pipeJsonRender(uiStream);
+  if (!journal) {
+    return createUIMessageStreamResponse({ stream: rendered });
+  }
+
+  const [toBrowser, toJournal] = rendered.tee();
   const recording = journalRun(journal, toJournal as ReadableStream<RunChunk>);
   after(async () => {
     try {

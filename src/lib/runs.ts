@@ -2,12 +2,12 @@ import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
+import { dataDir } from "@/lib/data-dir";
 import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
 
-/** Local journals. Streams stay JSONL frames on disk; turns and events live in the store. */
-const DATA = process.env.DATA_DIR ?? join(process.cwd(), ".data");
-const STREAMS = join(DATA, "streams");
+/** Journals. Streams stay JSONL frames on disk; turns and events live in the store. */
+const streamsDir = (): string => join(dataDir(), "streams");
 
 /** Ids become file names and URL parameters, so only a conservative alphabet is allowed. */
 export function isSafeId(value: unknown): value is string {
@@ -15,11 +15,11 @@ export function isSafeId(value: unknown): value is string {
 }
 
 export function streamFile(chatId: string): string {
-  return join(STREAMS, `${chatId}.sse`);
+  return join(streamsDir(), `${chatId}.sse`);
 }
 
 function doneFile(chatId: string): string {
-  return join(STREAMS, `${chatId}.done`);
+  return join(streamsDir(), `${chatId}.done`);
 }
 
 /** One finished assistant turn, as the server saw it. */
@@ -166,7 +166,7 @@ export interface RunJournal {
 
 /** Opens the replay log for a chat and clears whatever the previous turn left there. */
 export async function openRunJournal(chatId: string): Promise<RunJournal> {
-  await mkdir(STREAMS, { recursive: true });
+  await mkdir(streamsDir(), { recursive: true });
   const file = streamFile(chatId);
   await writeFile(file, "", "utf8");
   await rm(doneFile(chatId), { force: true });

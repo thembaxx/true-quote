@@ -32,10 +32,31 @@ npm run typecheck   # native TypeScript 7
 npm run lint        # typescript-eslint on the 6.0 API
 ```
 
+### Deploying
+
+The app is a stock Next.js build on Node 22.13 or later (`node:sqlite` needs no flag from
+that version; `engines` in `package.json` records it). Install with `npm ci`: the npm
+lockfile is the only one, so no platform has to guess between managers.
+
+Set `GOOGLE_GENERATIVE_AI_API_KEY` in the host's environment. `.env.example` lists it and
+the two optional overrides.
+
+The store and the journals are files, which is the one thing to plan for:
+
+- **A writable, persistent `DATA_DIR`** (a mounted volume, or any machine you own) keeps
+  the whole loop: a turn recorded by one request can be locked by the next.
+- **No `DATA_DIR` on a serverless host** falls back to the temp directory, which is per
+  instance. Comparisons still answer, and a lock that lands on another instance is refused
+  as an unknown turn instead of being checked against nothing. That is a safe refusal, not
+  a working deploy, so set `DATA_DIR` for anything real.
+
+Read-only hosts are handled: if the journal cannot be opened the answer still streams, and
+a turn with no journal cannot lock. The failure is logged, not hidden.
+
 ## The loop
 
 1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results and
-   journals every frame to `.data/streams/<chatId>.sse`.
+   journals every frame to `$DATA_DIR/streams/<chatId>.sse` (`.data` unless set).
 2. **Check.** When the stream ends, the server rebuilds the spec from the journal and
    `verifySpec` re-derives every figure from the tool results in that turn. A turn that
    fails is still shown, with the failing cards named and their Lock Quote buttons

@@ -2,8 +2,15 @@ import { readFile } from "node:fs/promises";
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { isSafeId, streamFile, streamIsDone } from "@/lib/runs";
 
+export const maxDuration = 60;
+
+/**
+ * How long a reconnect tails the journal. A route cannot outlive its platform limit, and
+ * a stream cut off at the limit is an error rather than an end, so this waits just under
+ * the 60 second budget above; a reload before the run ends still replays what exists.
+ */
 const POLL_MS = 100;
-const MAX_WAIT_MS = 75_000;
+const MAX_WAIT_MS = 55_000;
 
 /**
  * The resume endpoint `useChat({ resume: true })` reconnects to. It replays the frames

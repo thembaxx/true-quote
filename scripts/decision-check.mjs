@@ -9,7 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// The journals read DATA_DIR once, when they load, so the checks get their own directory.
+// The store resolves DATA_DIR lazily, so it is set before the first import that opens a
+// journal or the store, and the checks get their own throwaway directory.
 const DATA = await mkdtemp(join(tmpdir(), "clearcompare-decisions-"));
 process.env.DATA_DIR = DATA;
 
