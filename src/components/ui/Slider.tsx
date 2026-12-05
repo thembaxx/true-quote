@@ -2,7 +2,11 @@
 
 import { useId } from "react";
 
-/** Native range input with a visible value, styled as one thin track with a single accent thumb. */
+/**
+ * Native range input, styled as one thin track with an accent thumb (the
+ * track CSS lives in globals.css under .range-control). Keyboard, touch and
+ * assistive behaviour stay native; the value renders above in mono.
+ */
 export function Slider({
   label,
   value,
@@ -25,24 +29,22 @@ export function Slider({
   const id = useId();
   const hintId = useId();
   const text = format(value);
-  const span = Math.max(max - min, 1);
-  const filled = Math.min(Math.max((value - min) / span, 0), 1) * 100;
 
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-control text-ink-muted">
+        <label htmlFor={id} className="text-footnote text-ink-muted">
           {label}
         </label>
-        <output htmlFor={id} className="text-control font-semibold tabular-nums text-ink">
+        <output htmlFor={id} className="figure text-footnote font-medium text-ink">
           {text}
         </output>
       </div>
       <div className="relative flex h-11 items-center">
         <span aria-hidden className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line/70">
           <span
-            className="block h-full rounded-full bg-accent transition-[width] duration-150 ease-ui"
-            style={{ width: `${filled}%` }}
+            className="block h-full rounded-full bg-accent-fill transition-[width] duration-short ease-ui"
+            style={{ width: `${Math.min(Math.max(((value - min) / Math.max(max - min, 1)) * 100, 0), 100)}%` }}
           />
         </span>
         <input
@@ -59,7 +61,7 @@ export function Slider({
         />
       </div>
       {hint && (
-        <p id={hintId} className="text-control text-ink-subtle">
+        <p id={hintId} className="text-footnote text-ink-subtle">
           {hint}
         </p>
       )}
