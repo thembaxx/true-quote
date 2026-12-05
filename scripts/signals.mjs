@@ -2,40 +2,18 @@
 // Run with `npm run signals`, or `npm run signals -- --reset` to clear it.
 
 import "./lib/alias-hooks.mjs";
-import { readFile, rm } from "node:fs/promises";
-import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const { summarise } = await import("../src/lib/events.ts");
-
-const FILE = join(process.cwd(), ".data", "events.jsonl");
+const { clearEvents, readEvents } = await import("../src/lib/event-store.ts");
 
 const pct = (value) => `${(value * 100).toFixed(1)}%`;
 const duration = (ms) =>
   ms === null ? "not measured yet" : ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
 
-async function readEvents() {
-  try {
-    const raw = await readFile(FILE, "utf8");
-    return raw
-      .split("\n")
-      .flatMap((line) => {
-        if (!line.trim()) return [];
-        try {
-          return [JSON.parse(line)];
-        } catch {
-          return [];
-        }
-      });
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
-}
-
 export async function run() {
   if (process.argv.includes("--reset")) {
-    await rm(FILE, { force: true });
+    await clearEvents();
     console.log("signals log cleared");
     return { failed: 0, total: 0 };
   }
@@ -43,7 +21,7 @@ export async function run() {
   const events = await readEvents();
   const signals = summarise(events);
 
-  console.log("signals from .data/events.jsonl");
+  console.log("signals from .data/clearcompare.db");
 
   if (signals.turns === 0) {
     console.log("  No turns recorded yet. Ask one question in the app, then run npm run signals.");

@@ -1,17 +1,14 @@
-import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
+import { insertEvent, store } from "@/lib/db";
 import { searchCredit } from "@/lib/engine/credit";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchMedical } from "@/lib/engine/medical";
+import type { AppEvent } from "@/lib/events";
 import { recordEvent } from "@/lib/event-store";
 import { creditSearchSchema, insuranceSearchSchema, medicalSearchSchema } from "@/lib/inputs";
 import { waitForTurn, type TurnRecord } from "@/lib/runs";
 import type { RateRow } from "@/lib/verify/grounding";
-
-/** Local, append-only decision log. A demo has no warehouse, and a JSONL file is honest. */
-const DATA = process.env.DATA_DIR ?? join(process.cwd(), ".data");
-const DECISIONS_FILE = join(DATA, "decisions.jsonl");
 
 /** A proposed quote must be confirmed inside this window, or the figures are stale. */
 export const DECISION_WINDOW_MS = 10 * 60_000;
@@ -109,28 +106,34 @@ const normalise = (text: string): string => text.trim().replace(/\s+/g, " ").toL
 
 const rand = (amount: number): string => `R${amount.toLocaleString("en-ZA")}`;
 
-async function appendDecision(record: DecisionRecord): Promise<void> {
-  await mkdir(DATA, { recursive: true });
-  await appendFile(DECISIONS_FILE, `${JSON.stringify(record)}\n`, "utf8");
+/**
+ * Writes one decision. Exported because the checks stage records through the same path
+ * the app uses, including the expired proposal that exercises the window.
+ */
+export async function appendDecision(record: DecisionRecord): Promise<void> {
+  insertDecision(store(), record);
+}
+
+/** The whole decision log, oldest first. Exported so the checks can read what was stored. */
+export function readDecisionsFrom(db: DatabaseSync): DecisionRecord[] {
+  const rows = db.prepare("SELECT body FROM decisions ORDER BY at, rowid").all() as { body: string }[];
+  return rows.map((row) => JSON.parse(row.body) as DecisionRecord);
 }
 
 export async function readDecisions(): Promise<DecisionRecord[]> {
-  try {
-    const raw = await readFile(DECISIONS_FILE, "utf8");
-    return raw
-      .split("\n")
-      .flatMap((line) => {
-        if (!line.trim()) return [];
-        try {
-          return [JSON.parse(line) as DecisionRecord];
-        } catch {
-          return [];
-        }
-      });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
+  return readDecisionsFrom(store());
+}
+
+function insertDecision(db: DatabaseSync, record: DecisionRecord): void {
+  db.prepare(
+    "INSERT OR REPLACE INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+  ).run(
+    record.id,
+    record.type,
+    record.at,
+    record.type === "bound" ? record.reference : null,
+    JSON.stringify(record),
+  );
 }
 
 /** Rows the live panel is showing right now, recomputed on the server from the same tables. */
@@ -268,9 +271,7 @@ export async function proposeDecision(request: {
     evidence: request.live ? "live" : "turn",
     quote: canonical,
   };
-  await appendDecision(pending);
-
-  await recordEvent({
+  const lockEvent: AppEvent = {
     id: `lock:${pending.id}`,
     name: "lock_quote",
     at,
@@ -284,7 +285,20 @@ export async function proposeDecision(request: {
     category: canonical.category,
     monthlyZar: canonical.monthlyZar,
     decisionMs: pending.turnAt ? at - pending.turnAt : undefined,
-  });
+  };
+
+  // The proposal and the lock event are one write: a log that counted a lock the
+  // decision table never stored would overstate the loop.
+  const db = store();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    insertDecision(db, pending);
+    insertEvent(db, lockEvent);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 
   return {
     status: "proposed",
@@ -301,63 +315,109 @@ export async function proposeDecision(request: {
   };
 }
 
+type ConfirmOutcome =
+  | { status: "bound"; reference: string; at: number; decisionMs: number | null }
+  | { status: "blocked"; code: BlockCode; message: string; pending: PendingRecord | null };
+
+/**
+ * Reads the pending row, checks the window and writes the bind inside one transaction.
+ * Two taps on the same quote cannot both issue a reference: the second one sees the row
+ * the first committed and returns it.
+ */
+function decideConfirm(
+  db: DatabaseSync,
+  decisionId: string,
+  consent: boolean,
+  at: number,
+): ConfirmOutcome {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const pendingRow = db
+      .prepare("SELECT body FROM decisions WHERE id = ? AND type = 'pending'")
+      .get(decisionId) as { body: string } | undefined;
+    const pending = pendingRow ? (JSON.parse(pendingRow.body) as PendingRecord) : null;
+
+    let outcome: ConfirmOutcome;
+    if (!pending) {
+      outcome = {
+        status: "blocked",
+        code: "unknown_decision",
+        message: "That quote is no longer in play. Ask for the comparison again.",
+        pending: null,
+      };
+    } else {
+      // Confirming twice returns the reference that already exists rather than a second one.
+      const boundRow = db
+        .prepare("SELECT body FROM decisions WHERE id = ? AND type = 'bound'")
+        .get(decisionId) as { body: string } | undefined;
+      const bound = boundRow ? (JSON.parse(boundRow.body) as BoundRecord) : null;
+      const decisionMs = pending.turnAt ? at - pending.turnAt : null;
+
+      if (bound) {
+        outcome = {
+          status: "bound",
+          reference: bound.reference,
+          at: bound.at,
+          decisionMs: pending.turnAt ? bound.at - pending.turnAt : null,
+        };
+      } else if (!consent) {
+        outcome = {
+          status: "blocked",
+          code: "consent_required",
+          message: "Binding cover needs the same consent as a callback.",
+          pending,
+        };
+      } else if (at - pending.at > DECISION_WINDOW_MS) {
+        outcome = {
+          status: "blocked",
+          code: "expired_decision",
+          message: "That quote is more than ten minutes old. Ask again so the figures are current.",
+          pending,
+        };
+      } else {
+        const reference = referenceFor();
+        insertDecision(db, { type: "bound", id: pending.id, at, consent: true, reference });
+        insertEvent(db, {
+          id: `bind:${reference}`,
+          name: "bind_cover",
+          at,
+          turnId: pending.turnId ?? undefined,
+          turnOk: pending.turnOk ?? undefined,
+          productId: pending.quote.productId,
+          category: pending.quote.category,
+          monthlyZar: pending.quote.monthlyZar,
+          reference,
+          decisionMs: decisionMs ?? undefined,
+        });
+        outcome = { status: "bound", reference, at, decisionMs };
+      }
+    }
+
+    db.exec("COMMIT");
+    return outcome;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 /** Records the human decision. The reference is issued here, never by the browser. */
 export async function confirmDecision(input: {
   decisionId: string;
   consent: boolean;
 }): Promise<ConfirmResult> {
   const at = Date.now();
-  const records = await readDecisions();
-  const pending = records.find(
-    (record): record is PendingRecord => record.type === "pending" && record.id === input.decisionId,
-  );
-  if (!pending) {
-    return blocked("unknown_decision", "That quote is no longer in play. Ask for the comparison again.", { at });
-  }
+  const outcome = decideConfirm(store(), input.decisionId, input.consent, at);
 
-  // Confirming twice returns the reference that already exists rather than a second one.
-  const bound = records.find(
-    (record): record is BoundRecord => record.type === "bound" && record.id === pending.id,
-  );
-  if (bound) {
-    return {
-      status: "bound",
-      reference: bound.reference,
-      at: bound.at,
-      decisionMs: pending.turnAt ? bound.at - pending.turnAt : null,
-    };
-  }
-  if (!input.consent) {
-    return blocked("consent_required", "Binding cover needs the same consent as a callback.", {
+  if (outcome.status === "blocked") {
+    return blocked(outcome.code, outcome.message, {
       at,
-      turnId: pending.turnId,
-      turnOk: pending.turnOk,
-      turnAt: pending.turnAt,
-      quote: pending.quote,
+      turnId: outcome.pending?.turnId,
+      turnOk: outcome.pending?.turnOk,
+      turnAt: outcome.pending?.turnAt,
+      quote: outcome.pending?.quote,
     });
   }
-  if (at - pending.at > DECISION_WINDOW_MS) {
-    return blocked(
-      "expired_decision",
-      "That quote is more than ten minutes old. Ask again so the figures are current.",
-      { at, turnId: pending.turnId, turnOk: pending.turnOk, turnAt: pending.turnAt, quote: pending.quote },
-    );
-  }
 
-  const reference = referenceFor();
-  await appendDecision({ type: "bound", id: pending.id, at, consent: true, reference });
-  await recordEvent({
-    id: `bind:${reference}`,
-    name: "bind_cover",
-    at,
-    turnId: pending.turnId ?? undefined,
-    turnOk: pending.turnOk ?? undefined,
-    productId: pending.quote.productId,
-    category: pending.quote.category,
-    monthlyZar: pending.quote.monthlyZar,
-    reference,
-    decisionMs: pending.turnAt ? at - pending.turnAt : undefined,
-  });
-
-  return { status: "bound", reference, at, decisionMs: pending.turnAt ? at - pending.turnAt : null };
+  return { status: "bound", reference: outcome.reference, at: outcome.at, decisionMs: outcome.decisionMs };
 }

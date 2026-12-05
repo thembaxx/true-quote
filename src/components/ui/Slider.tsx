@@ -23,6 +23,7 @@ export function Slider({
   hint?: string;
 }) {
   const id = useId();
+  const hintId = useId();
   const text = format(value);
   const span = Math.max(max - min, 1);
   const filled = Math.min(Math.max((value - min) / span, 0), 1) * 100;
@@ -53,10 +54,15 @@ export function Slider({
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
           aria-valuetext={text}
+          aria-describedby={hint ? hintId : undefined}
           className="range-control relative z-10"
         />
       </div>
-      {hint && <p className="text-control text-ink-subtle">{hint}</p>}
+      {hint && (
+        <p id={hintId} className="text-control text-ink-subtle">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

@@ -58,8 +58,9 @@ still has a recorded turn to check against.
 npm run check              # everything below, in order
 npm run check:grounding    # 15 replay cases through the verifier
 npm run check:engines      # 9 money invariants on the live engines
+npm run check:properties   # 7 properties over 250 generated cases each
 npm run check:impossible   # 5 IMPOSSIBLE.md entries match the code
-npm run check:decisions    # 14 rules of the lock/bind loop
+npm run check:decisions    # 17 rules of the lock/bind loop
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
@@ -90,13 +91,13 @@ probe; a `resolved` entry must still pass it. The day a blocked probe starts pas
 ## Signals
 
 ```sh
-npm run signals            # read .data/events.jsonl
+npm run signals            # read .data/clearcompare.db
 npm run signals -- --reset # clear the local log
 ```
 
 The server records each step of the loop as it happens and the three signals are computed
-from one append-only JSONL file (gitignored). No browser beacon writes to it, so a client
-cannot move a counter:
+from one SQLite file (gitignored, `node:sqlite`, so no dependency). No browser beacon
+writes to it, so a client cannot move a counter:
 
 | Signal | Definition | What it tells you |
 | --- | --- | --- |
@@ -107,6 +108,11 @@ cannot move a counter:
 Ids are deterministic (`turn:<messageId>`, `blocked:<turnId>:<productId>`), so replays and
 remounts do not inflate the counters.
 
+A turn and the event that counts it are one transaction, and so are a proposal with its
+`lock_quote` and a bind with its `bind_cover`. A half-written pair is rolled back rather
+than leaving a counter that claims a lock no decision table holds. The store imports the
+old `.data/*.jsonl` journals once, on first open, so existing history carries over.
+
 ## Layout
 
 | Path | Role |
@@ -116,6 +122,7 @@ remounts do not inflate the counters.
 | `src/lib/catalog.ts` | json-render catalog, one prop per tool field |
 | `src/components/cards` | The cards, including `AnnualCostCard` |
 | `src/lib/verify/grounding.ts` | The verifier, import-free so it runs anywhere |
+| `src/lib/db.ts` | The store: one SQLite file, a transaction per commitment |
 | `src/lib/runs.ts` | The run journal: frames, the recorded turn, resume |
 | `src/lib/decisions.ts` | Proposal and confirmation of a lock, server-side |
 | `src/app/api/decision` | Proposes and confirms a quote from the journal |

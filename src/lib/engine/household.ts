@@ -1,8 +1,11 @@
-import { searchMedicalYear, type MedicalYearOption } from "./medical";
+import { searchMedicalYear } from "./medical";
 import { searchInsurance, type InsuranceQuote } from "./insurance";
 import { searchCredit, type CreditOptionResult } from "./credit";
-import { round2 } from "./money";
+import { toCents, toZar } from "./money";
+import type { MedicalYearOption } from "./medical";
 import type { InsuranceProduct } from "@/lib/data/insurance-plans";
+
+const MONTHS_PER_YEAR = 12;
 
 /** One priced line in the household total. Field names match ProductComparisonCard props. */
 export interface HouseholdPart {
@@ -58,7 +61,7 @@ function insurancePart(quote: InsuranceQuote): HouseholdPart {
     name: quote.plan,
     monthlyZar: quote.monthlyPremiumZar,
     // No claims gap is modelled for insurance, so a year is twelve premiums.
-    annualZar: round2(quote.monthlyPremiumZar * 12),
+    annualZar: toZar(toCents(quote.monthlyPremiumZar) * MONTHS_PER_YEAR),
     finePrintCatch: quote.finePrintCatch,
   };
 }
@@ -71,7 +74,7 @@ function creditPart(option: CreditOptionResult): HouseholdPart {
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
     // A year of repayments plus the once-off initiation fee.
-    annualZar: round2(option.monthlyTotalZar * 12 + option.initiationFeeZar),
+    annualZar: toZar(toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar)),
     finePrintCatch: option.finePrintCatch,
   };
 }
@@ -117,16 +120,16 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     }
   }
 
-  const monthlyTotalZar = round2(parts.reduce((sum, part) => sum + part.monthlyZar, 0));
-  const annualTotalZar = round2(parts.reduce((sum, part) => sum + part.annualZar, 0));
-  const budgetGapZar = round2(input.monthlyBudgetZar - monthlyTotalZar);
+  const monthlyTotalCents = parts.reduce((sum, part) => sum + toCents(part.monthlyZar), 0);
+  const annualTotalCents = parts.reduce((sum, part) => sum + toCents(part.annualZar), 0);
+  const budgetGapCents = toCents(input.monthlyBudgetZar) - monthlyTotalCents;
 
   return {
     parts,
-    monthlyTotalZar,
-    annualTotalZar,
-    withinBudget: budgetGapZar >= 0,
-    budgetGapZar,
+    monthlyTotalZar: toZar(monthlyTotalCents),
+    annualTotalZar: toZar(annualTotalCents),
+    withinBudget: budgetGapCents >= 0,
+    budgetGapZar: toZar(budgetGapCents),
     caveats: [
       "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",
       "The annual total adds each line's own twelve months: medical aid includes the expected care gap, credit includes the initiation fee, and insurance assumes no claims.",

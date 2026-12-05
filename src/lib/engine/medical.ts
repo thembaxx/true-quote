@@ -5,7 +5,7 @@ import {
   type MedicalPlan,
   type MedicalScenario,
 } from "@/lib/data/medical-schemes";
-import { formatZar, round2 } from "./money";
+import { formatZar, pctOfCents, round2, toCents, toZar } from "./money";
 
 /** Assumption: premiums scale by age band. Real schemes price by age bracket. */
 export function ageLoading(age: number): number {
@@ -14,8 +14,14 @@ export function ageLoading(age: number): number {
   return 1.3;
 }
 
+/** One adult premium after age loading, plus every child, in cents. */
+export function monthlyPremiumCents(plan: MedicalPlan, mainMemberAge: number, children: number): number {
+  const adult = Math.round(toCents(plan.adultMonthlyZar) * ageLoading(mainMemberAge));
+  return adult + toCents(plan.childMonthlyZar) * children;
+}
+
 export function monthlyPremium(plan: MedicalPlan, mainMemberAge: number, children: number): number {
-  return round2(plan.adultMonthlyZar * ageLoading(mainMemberAge) + plan.childMonthlyZar * children);
+  return toZar(monthlyPremiumCents(plan, mainMemberAge, children));
 }
 
 export interface MedicalOption {
@@ -67,18 +73,19 @@ const COVER_KEY: Record<MedicalScenario, keyof CoverPct> = {
 };
 
 export function outOfPocket(plan: MedicalPlan, scenario: MedicalScenario) {
-  const { typicalCostZar, label } = { ...SCENARIOS[scenario] };
+  const { typicalCostZar, label } = SCENARIOS[scenario];
   const pct = plan.cover[COVER_KEY[scenario]];
-  const medicalAidPaysZar = round2((typicalCostZar * pct) / 100);
-  const outOfPocketZar = round2(typicalCostZar - medicalAidPaysZar);
+  const typicalCostCents = toCents(typicalCostZar);
+  const medicalAidPaysCents = pctOfCents(typicalCostCents, pct);
+  const outOfPocketCents = typicalCostCents - medicalAidPaysCents;
   return {
     planId: plan.id,
     plan: `${plan.scheme} ${plan.plan}`,
     scenario: label,
     typicalCostZar,
-    medicalAidPaysZar,
-    outOfPocketZar,
-    outOfPocketSharePct: round2((outOfPocketZar / typicalCostZar) * 100),
+    medicalAidPaysZar: toZar(medicalAidPaysCents),
+    outOfPocketZar: toZar(outOfPocketCents),
+    outOfPocketSharePct: round2((outOfPocketCents / typicalCostCents) * 100),
     finePrintCatch: plan.finePrintCatch,
   };
 }
@@ -97,20 +104,31 @@ export const DEFAULT_EVENT_MIX: EventMix = {
   chronicMonthlyZar: SCENARIOS.chronic_medication.typicalCostZar,
 };
 
+/** What the member pays for one event, the balance above the scheme rate, in cents. */
+export function eventShareCents(plan: MedicalPlan, scenario: MedicalScenario, costZar?: number): number {
+  const costCents = toCents(costZar ?? SCENARIOS[scenario].typicalCostZar);
+  const pct = plan.cover[COVER_KEY[scenario]];
+  return costCents - pctOfCents(costCents, pct);
+}
+
 /** What the member pays for one event, the balance above the scheme rate. */
 export function eventShare(plan: MedicalPlan, scenario: MedicalScenario, costZar?: number): number {
-  const cost = costZar ?? SCENARIOS[scenario].typicalCostZar;
-  const pct = plan.cover[COVER_KEY[scenario]];
-  return round2(cost * (1 - pct / 100));
+  return toZar(eventShareCents(plan, scenario, costZar));
+}
+
+/** Expected out-of-pocket over a year for a mix of events, in cents. */
+export function annualShortfallCents(plan: MedicalPlan, mix: EventMix = DEFAULT_EVENT_MIX): number {
+  const gp = eventShareCents(plan, "gp_visit") * mix.gpVisitsPerYear;
+  const specialist = eventShareCents(plan, "specialist") * mix.specialistVisitsPerYear;
+  const chronic = eventShareCents(plan, "chronic_medication", mix.chronicMonthlyZar) * 12;
+  return gp + specialist + chronic;
 }
 
 /** Expected out-of-pocket over a year for a mix of events. */
 export function annualShortfall(plan: MedicalPlan, mix: EventMix = DEFAULT_EVENT_MIX): number {
-  const gp = eventShare(plan, "gp_visit") * mix.gpVisitsPerYear;
-  const specialist = eventShare(plan, "specialist") * mix.specialistVisitsPerYear;
-  const chronic = eventShare(plan, "chronic_medication", mix.chronicMonthlyZar) * 12;
-  return round2(gp + specialist + chronic);
+  return toZar(annualShortfallCents(plan, mix));
 }
+
 /** One plan priced over twelve months, before the budget filter. */
 export interface MedicalYearCost {
   planId: string;
@@ -136,18 +154,18 @@ export function medicalYear(
   children: number,
   mix: EventMix = DEFAULT_EVENT_MIX,
 ): MedicalYearCost {
-  const monthlyPremiumZar = monthlyPremium(plan, mainMemberAge, children);
-  const annualPremiumZar = round2(monthlyPremiumZar * 12);
-  const annualShortfallZar = annualShortfall(plan, mix);
+  const monthlyCents = monthlyPremiumCents(plan, mainMemberAge, children);
+  const annualPremiumCents = monthlyCents * 12;
+  const careGapCents = annualShortfallCents(plan, mix);
   return {
     planId: plan.id,
     scheme: plan.scheme,
     plan: plan.plan,
     tier: plan.tier,
-    monthlyPremiumZar,
-    annualPremiumZar,
-    annualShortfallZar,
-    annualTotalZar: round2(annualPremiumZar + annualShortfallZar),
+    monthlyPremiumZar: toZar(monthlyCents),
+    annualPremiumZar: toZar(annualPremiumCents),
+    annualShortfallZar: toZar(careGapCents),
+    annualTotalZar: toZar(annualPremiumCents + careGapCents),
     highlight: plan.highlight,
     finePrintCatch: plan.finePrintCatch,
   };
@@ -187,4 +205,3 @@ export function searchMedicalYear(input: {
     ],
   };
 }
-

@@ -5,7 +5,7 @@ import {
   NCA_SERVICE_FEE_CAP_ZAR,
   type CreditOffer,
 } from "@/lib/data/credit-offers";
-import { amortizedPayment, round2 } from "./money";
+import { amortizedPaymentCents, pctOfCents, toCents, toZar } from "./money";
 
 export interface CreditOptionResult {
   offerId: string;
@@ -23,23 +23,25 @@ export interface CreditOptionResult {
 }
 
 export function creditOption(offer: CreditOffer, principal: number, termMonths: number) {
-  const monthlyInstalmentZar = amortizedPayment(principal, offer.annualRatePct, termMonths);
-  const initiationFeeZar = round2(Math.min(offer.initiationFeeZar, NCA_INITIATION_CAP_ZAR));
-  const monthlyServiceFeeZar = round2(Math.min(offer.serviceFeeZar, NCA_SERVICE_FEE_CAP_ZAR));
-  const monthlyCreditLifeZar = round2((principal * CREDIT_LIFE_MONTHLY_PCT) / 100);
-  const monthlyTotalZar = round2(monthlyInstalmentZar + monthlyServiceFeeZar + monthlyCreditLifeZar);
-  const totalRepayable = monthlyTotalZar * termMonths + initiationFeeZar;
+  const principalCents = toCents(principal);
+  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths);
+  // The NCA caps are a ceiling on the quoted fee, applied before anything is summed.
+  const initiationCents = Math.min(toCents(offer.initiationFeeZar), toCents(NCA_INITIATION_CAP_ZAR));
+  const serviceCents = Math.min(toCents(offer.serviceFeeZar), toCents(NCA_SERVICE_FEE_CAP_ZAR));
+  const creditLifeCents = pctOfCents(principalCents, CREDIT_LIFE_MONTHLY_PCT);
+  const monthlyTotalCents = instalmentCents + serviceCents + creditLifeCents;
+  const totalRepayableCents = monthlyTotalCents * termMonths + initiationCents;
   return {
     offerId: offer.id,
     lender: offer.lender,
     product: offer.product,
     annualRatePct: offer.annualRatePct,
-    monthlyInstalmentZar,
-    monthlyServiceFeeZar,
-    monthlyCreditLifeZar,
-    monthlyTotalZar,
-    initiationFeeZar,
-    totalCostZar: round2(totalRepayable - principal),
+    monthlyInstalmentZar: toZar(instalmentCents),
+    monthlyServiceFeeZar: toZar(serviceCents),
+    monthlyCreditLifeZar: toZar(creditLifeCents),
+    monthlyTotalZar: toZar(monthlyTotalCents),
+    initiationFeeZar: toZar(initiationCents),
+    totalCostZar: toZar(totalRepayableCents - principalCents),
     finePrintCatch: offer.finePrintCatch,
   };
 }
@@ -63,7 +65,7 @@ export function searchCredit(input: {
         withinBudget: input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
       };
     })
-    .sort((a, b) => a.totalCostZar - b.totalCostZar);
+    .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
 
   return {
     options,

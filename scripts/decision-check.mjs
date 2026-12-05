@@ -3,7 +3,8 @@
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { appendFile, mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -12,10 +13,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const DATA = await mkdtemp(join(tmpdir(), "clearcompare-decisions-"));
 process.env.DATA_DIR = DATA;
 
-const { recordTurn } = await import("../src/lib/runs.ts");
-const { DECISION_WINDOW_MS, confirmDecision, proposeDecision } = await import(
-  "../src/lib/decisions.ts"
-);
+const { openRunJournal, readTurnsFrom, recordTurn } = await import("../src/lib/runs.ts");
+const { DECISION_WINDOW_MS, appendDecision, confirmDecision, proposeDecision, readDecisionsFrom } =
+  await import("../src/lib/decisions.ts");
+const { closeStore, store } = await import("../src/lib/db.ts");
 const { readEvents } = await import("../src/lib/event-store.ts");
 const { summarise } = await import("../src/lib/events.ts");
 const { searchCredit } = await import("../src/lib/engine/credit.ts");
@@ -23,6 +24,22 @@ const { searchMedical } = await import("../src/lib/engine/medical.ts");
 
 const CHAT = "checkchat";
 const NOW = Date.now();
+const STORE = join(DATA, "clearcompare.db");
+
+/** Makes one kind of event fail on insert, from a second connection, like a full disk. */
+function failEvent(trigger, name) {
+  const db = new DatabaseSync(STORE);
+  db.exec(
+    `CREATE TRIGGER ${trigger} BEFORE INSERT ON events WHEN NEW.name = '${name}' BEGIN SELECT RAISE(ABORT, 'refused'); END`,
+  );
+  db.close();
+}
+
+function allowEvent(trigger) {
+  const db = new DatabaseSync(STORE);
+  db.exec(`DROP TRIGGER IF EXISTS ${trigger}`);
+  db.close();
+}
 
 // A row the rate table could have produced, used for the turn-shaped checks.
 const ROWS = [
@@ -236,21 +253,17 @@ const CASES = [
     "a proposal older than the window expires",
     async () => {
       const id = "expired-decision";
-      await appendFile(
-        join(DATA, "decisions.jsonl"),
-        `${JSON.stringify({
-          type: "pending",
-          id,
-          chatId: CHAT,
-          at: NOW - DECISION_WINDOW_MS - 5_000,
-          turnId: "turn_ok",
-          turnAt: NOW - DECISION_WINDOW_MS - 65_000,
-          turnOk: true,
-          evidence: "turn",
-          quote: quote(),
-        })}\n`,
-        "utf8",
-      );
+      await appendDecision({
+        type: "pending",
+        id,
+        chatId: CHAT,
+        at: NOW - DECISION_WINDOW_MS - 5_000,
+        turnId: "turn_ok",
+        turnAt: NOW - DECISION_WINDOW_MS - 65_000,
+        turnOk: true,
+        evidence: "turn",
+        quote: quote(),
+      });
       const result = await confirmDecision({ decisionId: id, consent: true });
       assert.equal(result.status, "blocked");
       assert.equal(result.code, "expired_decision");
@@ -279,6 +292,67 @@ const CASES = [
       assert.equal(summarise(events).locksFromUnverifiedTurns, 0, "no lock came from a failed turn");
     },
   ],
+  [
+    "a failed write leaves neither the decision nor its event",
+    async () => {
+      // The proposal and its lock event are one transaction. When the second insert
+      // fails, the first must go with it, or the log would count a lock nothing stored.
+      const decisions = readDecisionsFrom(store()).length;
+      const events = (await readEvents()).length;
+      failEvent("refuse_lock", "lock_quote");
+      try {
+        await assert.rejects(propose({ turnId: "turn_ok" }));
+      } finally {
+        allowEvent("refuse_lock");
+      }
+      assert.equal(readDecisionsFrom(store()).length, decisions, "no proposal survived the rollback");
+      assert.equal((await readEvents()).length, events, "no lock event survived the rollback");
+    },
+  ],
+  [
+    "a failed bind leaves neither the reference nor its event",
+    async () => {
+      // Same commitment on the other side of the pause: a reference without its event
+      // would be a policy the audit trail cannot explain.
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const decisions = readDecisionsFrom(store()).length;
+      const events = (await readEvents()).length;
+      failEvent("refuse_bind", "bind_cover");
+      try {
+        await assert.rejects(confirmDecision({ decisionId: proposed.decisionId, consent: true }));
+      } finally {
+        allowEvent("refuse_bind");
+      }
+      assert.equal(readDecisionsFrom(store()).length, decisions, "no bound row survived the rollback");
+      assert.equal((await readEvents()).length, events, "no bind event survived the rollback");
+
+      // The proposal is still confirmable afterwards, with one reference and one event.
+      const bound = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
+      assert.equal(bound.status, "bound");
+      assert.equal(readDecisionsFrom(store()).length, decisions + 1);
+    },
+  ],
+  [
+    "a failed turn journal leaves neither the turn nor its event",
+    async () => {
+      // The third commitment, through the same door a real stream uses: a turn that the
+      // event log did not count must not exist, and an uncounted turn must not exist.
+      const turns = readTurnsFrom(store()).length;
+      const events = (await readEvents()).length;
+      const journal = await openRunJournal("txcheck");
+      failEvent("refuse_turn", "turn_end");
+      try {
+        await journal.push({ type: "start", messageId: "turn_tx" });
+        await assert.rejects(journal.end());
+      } finally {
+        allowEvent("refuse_turn");
+        await journal.abort();
+      }
+      assert.equal(readTurnsFrom(store()).length, turns, "no turn row survived the rollback");
+      assert.equal((await readEvents()).length, events, "no turn event survived the rollback");
+    },
+  ],
 ];
 
 export async function run() {
@@ -299,6 +373,7 @@ export async function run() {
       }
     }
   } finally {
+    closeStore();
     await rm(DATA, { recursive: true, force: true });
   }
 

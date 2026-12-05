@@ -1,16 +1,25 @@
 import { INSURANCE_PLANS, type InsurancePlan, type InsuranceProduct } from "@/lib/data/insurance-plans";
-import { round2 } from "./money";
+import { toCents, toZar } from "./money";
+
+const MONTHS_PER_YEAR = 12;
+
+/** Indicative monthly premium for one plan, in cents. */
+export function insuranceMonthlyCents(plan: InsurancePlan, sumInsuredZar: number, ageYears: number): number {
+  // The rate card is an annual rate per R1 000 of cover, so it is converted once here and
+  // the minimum premium and age surcharge are applied on the monthly figure.
+  const annualPremiumCents = (toCents(sumInsuredZar) * plan.ratePerMille) / 1000;
+  const baseCents = Math.max(toCents(plan.minMonthlyZar), annualPremiumCents / MONTHS_PER_YEAR);
+  const surcharge = ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
+  return Math.round(baseCents * surcharge);
+}
 
 export function insuranceMonthly(plan: InsurancePlan, sumInsuredZar: number, ageYears: number): number {
-  const annualPremium = (sumInsuredZar * plan.ratePerMille) / 1000;
-  const base = Math.max(plan.minMonthlyZar, annualPremium / 12);
-  const surcharge = ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
-  return round2(base * surcharge);
+  return toZar(insuranceMonthlyCents(plan, sumInsuredZar, ageYears));
 }
 
 /** Annual premium implied by the monthly figure. */
 export function insuranceAnnual(plan: InsurancePlan, sumInsuredZar: number, ageYears: number): number {
-  return round2(insuranceMonthly(plan, sumInsuredZar, ageYears) * 12);
+  return toZar(insuranceMonthlyCents(plan, sumInsuredZar, ageYears) * MONTHS_PER_YEAR);
 }
 
 export interface InsuranceQuote {

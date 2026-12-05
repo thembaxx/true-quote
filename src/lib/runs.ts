@@ -1,13 +1,13 @@
 import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
-import { recordEvent } from "@/lib/event-store";
+import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
 
-/** Local, append-only journals. A demo has no warehouse, and JSONL files are honest. */
+/** Local journals. Streams stay JSONL frames on disk; turns and events live in the store. */
 const DATA = process.env.DATA_DIR ?? join(process.cwd(), ".data");
 const STREAMS = join(DATA, "streams");
-const TURNS_FILE = join(DATA, "turns.jsonl");
 
 /** Ids become file names and URL parameters, so only a conservative alphabet is allowed. */
 export function isSafeId(value: unknown): value is string {
@@ -114,36 +114,34 @@ function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | 
   };
 }
 
+export function insertTurn(db: DatabaseSync, turn: TurnRecord): void {
+  db.prepare("INSERT OR REPLACE INTO turns (turn_id, chat_id, at, body) VALUES (?, ?, ?, ?)").run(
+    turn.turnId,
+    turn.chatId,
+    turn.at,
+    JSON.stringify(turn),
+  );
+}
+
+/** Records a finished turn on its own, for a caller that has no event to commit with it. */
 export async function recordTurn(turn: TurnRecord): Promise<void> {
-  await mkdir(DATA, { recursive: true });
-  await appendFile(TURNS_FILE, `${JSON.stringify(turn)}\n`, "utf8");
+  insertTurn(store(), turn);
+}
+
+/** Every turn, oldest first. Exported so the checks can assert on the journal itself. */
+export function readTurnsFrom(db: DatabaseSync): TurnRecord[] {
+  const rows = db.prepare("SELECT body FROM turns ORDER BY at, rowid").all() as { body: string }[];
+  return rows.map((row) => JSON.parse(row.body) as TurnRecord);
 }
 
 export async function readTurns(): Promise<TurnRecord[]> {
-  try {
-    const raw = await readFile(TURNS_FILE, "utf8");
-    return raw
-      .split("\n")
-      .flatMap((line) => {
-        if (!line.trim()) return [];
-        try {
-          return [JSON.parse(line) as TurnRecord];
-        } catch {
-          return [];
-        }
-      });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
+  return readTurnsFrom(store());
 }
 
+/** The indexed lookup a lock waits on, instead of a scan of every turn ever recorded. */
 export async function readTurn(turnId: string): Promise<TurnRecord | null> {
-  const turns = await readTurns();
-  for (let index = turns.length - 1; index >= 0; index -= 1) {
-    if (turns[index].turnId === turnId) return turns[index];
-  }
-  return null;
+  const row = store().prepare("SELECT body FROM turns WHERE turn_id = ?").get(turnId) as { body: string } | undefined;
+  return row ? (JSON.parse(row.body) as TurnRecord) : null;
 }
 
 /**
@@ -197,18 +195,29 @@ export async function openRunJournal(chatId: string): Promise<RunJournal> {
 
       const turn = turnFrom(chatId, evidence, Date.now());
       if (!turn) return null;
-      await recordTurn(turn);
-      await recordEvent({
-        id: `turn:${turn.turnId}`,
-        name: "turn_end",
-        at: turn.at,
-        turnId: turn.turnId,
-        turnOk: turn.ok,
-        figures: turn.figures,
-        traced: turn.traced,
-        calls: turn.calls,
-        errorCount: turn.errorCount,
-      });
+
+      // The turn and the event that counts it are one commitment: a log that counts a
+      // turn the journal never stored would overstate the loop, so both rows or neither.
+      const db = store();
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        insertTurn(db, turn);
+        insertEvent(db, {
+          id: `turn:${turn.turnId}`,
+          name: "turn_end",
+          at: turn.at,
+          turnId: turn.turnId,
+          turnOk: turn.ok,
+          figures: turn.figures,
+          traced: turn.traced,
+          calls: turn.calls,
+          errorCount: turn.errorCount,
+        });
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
       return turn;
     },
     async abort() {

@@ -85,7 +85,15 @@ export function SectionGrid({
           </div>
         </motion.div>
       ) : (
-        <div className="result-grid" data-columns={columns}>
+        // On a phone this grid is a horizontal scroller with no focusable cards in it, so
+        // it takes focus itself: arrow keys then scroll it, where a pointer would swipe.
+        <div
+          className="result-grid rounded-[1.35rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          data-columns={columns}
+          tabIndex={0}
+          role="group"
+          aria-label={heading || "Comparison options"}
+        >
           {children}
         </div>
       )}
