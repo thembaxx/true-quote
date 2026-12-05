@@ -4,20 +4,25 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useChat } from "@ai-sdk/react";
 import Link from "next/link";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { buildSpecFromParts } from "@json-render/react";
 import { ArrowUpRight, Plus, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { Brand, Tru } from "@/components/brand";
+import { ComparisonSummaryBar } from "@/components/ComparisonSummaryBar";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { IntentBar } from "@/components/IntentBar";
 import { LockQuoteModal } from "@/components/LockQuoteModal";
 import { QuoteProvider, type LockEvidence, type LockedQuote } from "@/components/quote-context";
-import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
+import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
+import { hasTunableInput } from "@/components/live/LiveTuner";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { readTurnSummary } from "@/lib/turn-summary";
+import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
 const CHAT_KEY = "truequote.chat";
 const LEGACY_CHAT_KEY = "clearcompare.chat";
@@ -156,6 +161,28 @@ export default function Home() {
 
   const busy = status === "submitted" || status === "streaming";
 
+  // The annual view is chrome, not model output, so it is derived from the latest turn's
+  // tool results and only shown once that turn's cards pass the same check as the cards.
+  // A failed or half-streamed turn keeps the previous schedule off screen.
+  const annualSummary = useMemo(() => {
+    if (status !== "ready") return null;
+    const latest = [...messages].reverse().find((message) => message.role === "assistant");
+    if (!latest) return null;
+
+    const spec = buildSpecFromParts(latest.parts);
+    if (!spec || !specIsCheckable(spec)) return null;
+    const report = verifySpec(spec, latest.parts);
+    if (!report.ok || report.figures === 0) return null;
+
+    return readTurnSummary(latest);
+  }, [messages, status]);
+
+  const liveAvailable = useMemo(() => {
+    if (status !== "ready") return false;
+    const latest = [...messages].reverse().find((message) => message.role === "assistant");
+    return latest ? hasTunableInput(latest) : false;
+  }, [messages, status]);
+
   // Locking is the decision this app exists to measure: time from evidence to decision.
   // The pause is a server round trip, so a figure the rate table does not back is refused
   // here and stays refused no matter what the page sends.
@@ -212,6 +239,10 @@ export default function Home() {
           monthlyZar:
             typeof canonical.monthlyZar === "number" ? canonical.monthlyZar : candidate.monthlyZar,
           decisionId: payload.decisionId,
+          finePrintCatch: candidate.finePrintCatch,
+          inputs: candidate.inputs,
+          riskLabel: candidate.riskLabel,
+          riskZar: candidate.riskZar,
         });
       } catch {
         setLockError("The server could not be reached, so nothing was locked.");
@@ -353,26 +384,40 @@ export default function Home() {
             className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 outline-none sm:px-6 sm:pt-8 ${
               messages.length === 0
                 ? "pb-12 sm:pb-16 xl:justify-center xl:pb-20"
-                : "pb-32 sm:pb-36"
+                : annualSummary
+                  ? "pb-60 sm:pb-64"
+                  : "pb-32 sm:pb-36"
             }`}
           >
             {messages.length === 0 ? (
-              <div className="flex flex-col items-center text-center">
-                <div className="relative">
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-4 bottom-2 top-4 -z-10 rounded-full bg-accent/10 blur-2xl"
-                  />
-                  <Tru className="size-20 sm:size-24" bob />
+              <div className="flex flex-col">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
+                  <span className="eyebrow flex items-center gap-1.5 text-ink-subtle">
+                    <span aria-hidden className="size-1.5 rounded-full bg-verify" />
+                    Quote desk · South Africa
+                  </span>
+                  <span className="font-mono text-caption text-ink-subtle">
+                    2025 tables · no broker
+                  </span>
                 </div>
-                <p className="mt-4 text-meta text-ink-muted">Hi, I&apos;m Tru — your quote agent.</p>
-                <h1 className="mt-2 max-w-[20ch] text-balance text-[clamp(2.35rem,5.6vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-ink">
-                  What are we{" "}
-                  <span className="block sm:inline">comparing?</span>
-                </h1>
-                <p className="mt-3 max-w-[520px] text-pretty text-body text-ink-muted">
-                  One sentence is enough. I&apos;ll bring the rate tables, the catch and the receipt.
-                </p>
+
+                <div className="mt-10 flex flex-col items-center text-center sm:mt-14">
+                  <div className="relative">
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-4 bottom-2 top-4 -z-10 rounded-full bg-accent/10 blur-2xl"
+                    />
+                    <Tru className="size-16 sm:size-20" bob />
+                  </div>
+                  <p className="mt-4 text-meta text-ink-muted">Hi, I&apos;m Tru — your quote agent.</p>
+                  <h1 className="mt-2 max-w-[20ch] text-balance text-[clamp(2.35rem,5.6vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-ink">
+                    What are we{" "}
+                    <span className="block sm:inline">comparing?</span>
+                  </h1>
+                  <p className="mt-3 max-w-[520px] text-pretty text-body text-ink-muted">
+                    One sentence is enough. I&apos;ll bring the rate tables, the catch and the receipt.
+                  </p>
+                </div>
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
@@ -447,13 +492,16 @@ export default function Home() {
                   </motion.div>
                 ),
               )}
-              {status === "submitted" && <ResultSkeleton />}
+              {status === "submitted" && <UnderwritingAuditFeed message={null} />}
               {error && <ErrorState message={friendlyError(error)} onRetry={retry} retrying={retrying} />}
             </section>
           </main>
 
           <div className="sticky bottom-0 z-20 border-t border-line/80 bg-canvas px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
             <div className="mx-auto w-full max-w-3xl">
+              {annualSummary && (
+                <ComparisonSummaryBar summary={annualSummary} live={liveAvailable} />
+              )}
               <AnimatePresence initial={false}>
                 {lockError && (
                   <motion.div
@@ -485,7 +533,7 @@ export default function Home() {
                 onSubmit={submitIntent}
               />
               <p className="mt-2 text-center text-caption text-ink-subtle">
-                Indicative 2025 rates. Final underwriting and affordability checks still apply.
+                Prepared from indicative 2025 rate tables. Final terms need underwriting; credit needs an NCA affordability assessment.
               </p>
             </div>
           </div>

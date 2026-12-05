@@ -4,6 +4,7 @@ import type { UIMessage } from "ai";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
+import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationStrip } from "@/components/VerificationStrip";
 import { StreamingScope } from "@/components/streaming-context";
@@ -47,6 +48,9 @@ export function AssistantReply({
       {text && (
         <p className="max-w-[62ch] text-body text-pretty text-ink/90">{keepMoneyTogether(text)}</p>
       )}
+      {/* While the turn is still being priced, show the rate-table work instead of a spinner. A
+          spec that cannot be checked falls back to the skeleton so it is never shown as a quote. */}
+      {streaming && !spec && <UnderwritingAuditFeed message={message} />}
       {spec && checkable && (
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
@@ -58,7 +62,7 @@ export function AssistantReply({
       )}
       {report && <VerificationStrip report={report} />}
       <LiveTuner message={message} profile={profile} verified={report ? report.ok : true} />
-      {(!spec || !checkable) && streaming && <ResultSkeleton />}
+      {streaming && spec && !checkable && <ResultSkeleton />}
     </article>
   );
 }

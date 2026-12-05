@@ -28,7 +28,7 @@ export const uiCatalog = defineCatalog(schema, {
         tone: z.enum(["emerald", "amber", "neutral"]).optional(),
       }),
       description:
-        "A single headline figure, such as a cheapest premium, a co-payment, an annual gap or a total cost. value is pre-formatted text such as 'R2 040 / month'.",
+        "A single headline figure, such as a cheapest premium, an expected co-payment, an expected annual gap or a total cost. value is pre-formatted text such as 'R2 040 / month'.",
     },
     ProductComparisonCard: {
       props: z.object({

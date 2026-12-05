@@ -12,6 +12,9 @@ export function LockQuoteButton({
   name,
   monthlyZar,
   inputs,
+  finePrintCatch,
+  riskLabel,
+  riskZar,
   turnId,
   disabled = false,
 }: {
@@ -22,6 +25,10 @@ export function LockQuoteButton({
   monthlyZar: number;
   /** The slider values behind this figure, so the server can re-derive it. */
   inputs: Record<string, unknown>;
+  /** The visible material terms, carried into the PDF schedule. */
+  finePrintCatch?: string;
+  riskLabel?: string;
+  riskZar?: number;
   turnId?: string | null;
   disabled?: boolean;
 }) {
@@ -33,7 +40,17 @@ export function LockQuoteButton({
       disabled={disabled}
       onClick={() =>
         openQuote(
-          { productId, category, provider, name, monthlyZar },
+          {
+            productId,
+            category,
+            provider,
+            name,
+            monthlyZar,
+            finePrintCatch,
+            inputs,
+            riskLabel,
+            riskZar,
+          },
           { kind: "live", category, inputs, turnId },
         )
       }

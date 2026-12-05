@@ -32,9 +32,9 @@ export function ScenarioSimulatorCard({
         <h3 className="mt-0.5 text-title font-semibold text-ink">{plan}</h3>
       </header>
       <dl className="grid grid-cols-3 gap-3">
-        <Figure label="Typical cost" value={typicalCostZar} tone="text-ink" />
+        <Figure label="Benchmark cost" value={typicalCostZar} tone="text-ink" />
         <Figure label="Scheme pays" value={medicalAidPaysZar} tone="text-accent" />
-        <Figure label="You pay" value={outOfPocketZar} tone="text-warn" />
+        <Figure label="Your share" value={outOfPocketZar} tone="text-warn" />
       </dl>
       <FinePrintCallout text={caveat} />
     </article>

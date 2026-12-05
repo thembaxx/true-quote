@@ -3,13 +3,15 @@
 import { useId, useMemo, useState } from "react";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { annualShortfall, DEFAULT_EVENT_MIX, eventShare, searchMedical } from "@/lib/engine/medical";
-import { formatZar } from "@/lib/engine/money";
+import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { MetricCard } from "@/components/cards/MetricCard";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
 import type { Profile } from "@/lib/profile";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
+import { RiskBalance } from "./RiskBalance";
+import { WhatIfControls } from "./WhatIfControls";
 
 export interface MedicalLiveInput {
   mainMemberAge: number;
@@ -53,9 +55,34 @@ export function MedicalLivePanel({
   const userChronicZar = profile.chronicMonthlyZar > 0;
   const chronicZar = userChronicZar ? profile.chronicMonthlyZar : DEFAULT_EVENT_MIX.chronicMonthlyZar;
 
+  const annualPremiumZar = selected ? toZar(toCents(selected.monthlyPremiumZar) * 12) : 0;
+  const annualCareZar = plan
+    ? annualShortfall(plan, {
+        gpVisitsPerYear: 4,
+        specialistVisitsPerYear: 2,
+        chronicMonthlyZar: chronicZar,
+      })
+    : 0;
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <WhatIfControls
+        summary={
+          plan && selected ? (
+            <>
+              <span className="font-medium text-ink">
+                {selected.scheme} {selected.plan}
+              </span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
+              <span className="text-ink-subtle">/mo</span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-warn">{formatZar(annualCareZar)}</span>
+              <span className="text-ink-subtle"> a year out-of-pocket</span>
+            </>
+          ) : null
+        }
+      >
         <Slider label="Main member age" value={age} min={AGE_MIN} max={AGE_MAX} onChange={setAge} />
         <Slider
           label="Children"
@@ -74,7 +101,16 @@ export function MedicalLivePanel({
           onChange={setBudget}
           format={formatZar}
         />
-      </div>
+      </WhatIfControls>
+
+      {plan && selected && (
+        <RiskBalance
+          title="Premium vs out-of-pocket"
+          left={{ label: "Annual premium", amountZar: annualPremiumZar }}
+          right={{ label: "Expected out-of-pocket, year", amountZar: annualCareZar }}
+          caption={`Assumes 4 GP visits, 2 specialist visits and ${formatZar(chronicZar)} of chronic medication a month. The premium is payable whether or not you claim.`}
+        />
+      )}
 
       <div className="flex flex-col gap-2">
         {options.map((option) => (
@@ -96,30 +132,18 @@ export function MedicalLivePanel({
           <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
             <MetricCard
               variant="row"
-              label="Co-payment"
+              label="Expected co-payment"
               value={formatZar(eventShare(plan, "gp_visit"))}
               hint="Your share of a R750 GP visit at the scheme rate."
               tone="amber"
             />
             <MetricCard
               variant="row"
-              label="Annual gap"
-              value={formatZar(
-                annualShortfall(plan, {
-                  gpVisitsPerYear: 4,
-                  specialistVisitsPerYear: 2,
-                  chronicMonthlyZar: chronicZar,
-                }),
-              )}
-              hint={`Assumes 4 GP visits, 2 specialist visits and 12 months of chronic medication at ${formatZar(chronicZar)}${userChronicZar ? "" : " a month, the benchmark figure"}.`}
+              label="Network hospitals"
+              value="Not yet available"
+              hint="Networks change often and differ by province. Check the scheme's own hospital list."
             />
           </div>
-          <MetricCard
-            variant="row"
-            label="Network hospitals"
-            value="Not yet available"
-            hint="Networks change often and differ by province. Check the scheme's own hospital list."
-          />
           <div className="border-t border-line pt-4">
             <LockQuoteButton
               productId={selected.planId}
@@ -128,6 +152,9 @@ export function MedicalLivePanel({
               name={selected.plan}
               monthlyZar={selected.monthlyPremiumZar}
               inputs={{ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }}
+              finePrintCatch={selected.finePrintCatch}
+              riskLabel="Expected out-of-pocket, year"
+              riskZar={annualCareZar}
               turnId={turnId}
               disabled={!verified}
             />

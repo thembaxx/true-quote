@@ -54,6 +54,11 @@ function readInput(message: UIMessage): LiveInput | null {
   return null;
 }
 
+/** True when this turn has inputs the live panels can recompute from. */
+export function hasTunableInput(message: UIMessage): boolean {
+  return readInput(message) !== null;
+}
+
 /** Sliders that recompute a comparison locally, using the same engine the tools use. */
 export function LiveTuner({
   message,
@@ -68,12 +73,16 @@ export function LiveTuner({
   if (!input) return null;
 
   return (
-    <section aria-label="Live comparison" className="flex flex-col gap-4 border-t border-line pt-6">
+    <section
+      id="what-if"
+      aria-label="What if"
+      className="flex scroll-mt-24 flex-col gap-4 border-t border-line pt-6"
+    >
       <div>
-        <p className="eyebrow text-ink-subtle">Live comparison</p>
-        <h2 className="mt-1.5 text-[1.35rem] font-semibold tracking-[-0.035em] text-ink">Adjust the numbers</h2>
+        <p className="eyebrow text-ink-subtle">What if</p>
+        <h2 className="mt-1.5 text-[1.35rem] font-semibold tracking-[-0.035em] text-ink">Move one number.</h2>
         <p className="mt-1 text-control text-ink-muted">
-          Recalculated on this device from the same rate tables.
+          The premium and the catch rebalance on this device, from the same rate tables.
         </p>
       </div>
       {input.kind === "medical" && (

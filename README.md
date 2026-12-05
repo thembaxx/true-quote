@@ -79,6 +79,8 @@ still has a recorded turn to check against.
 npm run check              # everything below, in order
 npm run check:grounding    # 15 replay cases through the verifier
 npm run check:engines      # 9 money invariants on the live engines
+npm run check:summary      # 8 annual-summary rules on the live derivation
+npm run check:pdf          # 3 PDF-schedule rules on the generated document
 npm run check:properties   # 7 properties over 250 generated cases each
 npm run check:impossible   # 5 IMPOSSIBLE.md entries match the code
 npm run check:decisions    # 17 rules of the lock/bind loop
@@ -98,6 +100,14 @@ character-for-character for fine print.
 premiums plus the care gap; household totals equal the sum of their parts; the household
 picks the cheapest annual plan; credit fees stay inside the NCA caps even when a lender
 quotes above them.
+
+**Summary.** The annual bar annualises a monthly premium by twelve, copies a plan year and
+a household total unchanged, names the baseline behind every saving, and stays off screen
+when the turn priced nothing or failed the check.
+
+**PDF schedule.** The client-side schedule keeps the quote's material terms, source row,
+decision id, live inputs and risk figure. The check reopens the generated document and
+finds those strings in it, so the export cannot quietly drift from the sheet.
 
 **Decisions.** A proposal is a logged UUID with a ten-minute window, and a confirmation
 must name it and carry consent. The browser never supplies the turn id, the reference or

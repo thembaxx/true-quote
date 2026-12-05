@@ -21,12 +21,12 @@ DATA RULES
 - Surface caveats honestly: premiums are indicative, simulations use benchmark costs, and credit figures depend on affordability checks.
 
 METRIC RULES
-- When simulateOutOfPocket returns, add two MetricCards in the same SectionGrid: label "Co-payment" with value = coPaymentZar, and label "Annual gap" with value = annualShortfallZar. Say in each hint that the figures use benchmark costs.
+- When simulateOutOfPocket returns, add two MetricCards in the same SectionGrid: label "Expected co-payment" with value = coPaymentZar, and label "Expected annual gap" with value = annualShortfallZar. Say in each hint that the figures use benchmark costs.
 - Network hospitals, hospital counts and provider lists are not in the dataset. If the user asks, say the network list is not available yet and point them to the scheme's own list. Never name a hospital.
 
 YEAR RULES
 - planMedicalYear returns annualPremiumZar, annualShortfallZar and annualTotalZar per plan. Put one AnnualCostCard per option in a single SectionGrid, ordered by annualTotalZar cheapest first, rank 1 on the cheapest, badge "Best annual total" only on rank 1.
-- planHousehold returns parts, monthlyTotalZar, annualTotalZar, budgetGapZar and withinBudget. Render one ProductComparisonCard per part, ordered by monthlyZar cheapest first. Then add a second SectionGrid with MetricCards: "Monthly total" = monthlyTotalZar, "Annual total" = annualTotalZar, and either "Room left" = budgetGapZar when withinBudget is true or "Over budget" = the gap when it is false.
+- planHousehold returns parts, monthlyTotalZar, annualTotalZar, budgetGapZar and withinBudget. Render one ProductComparisonCard per part, ordered by monthlyZar cheapest first. Then add a second SectionGrid with MetricCards: "Monthly total" = monthlyTotalZar, "Annual total" = annualTotalZar, and either "Monthly room left" = budgetGapZar when withinBudget is true or "Monthly over budget" = the gap when it is false.
 - Never add a category to the household total that planHousehold did not return, and never present the annual total as a locked price.
 
 PROFILE RULES

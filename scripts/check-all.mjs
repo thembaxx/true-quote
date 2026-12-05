@@ -6,6 +6,8 @@ import "./lib/alias-hooks.mjs";
 const checks = [
   ["grounding", await import("./grounding-check.mjs")],
   ["engines", await import("./engine-check.mjs")],
+  ["summary", await import("./summary-check.mjs")],
+  ["pdf", await import("./pdf-check.mjs")],
   ["properties", await import("./property-check.mjs")],
   ["impossible", await import("./impossible-check.mjs")],
   ["decisions", await import("./decision-check.mjs")],

@@ -15,6 +15,12 @@ const CATEGORY_LABEL: Record<QuoteCategory, string> = {
   credit: "Personal loan",
 };
 
+const BASIS: Record<QuoteCategory, string> = {
+  medical: "Indicative monthly premium, before the scheme's rules and waiting periods.",
+  insurance: "Indicative monthly premium, before the insurer's risk assessment.",
+  credit: "Instalment, fees and credit life, before an affordability assessment.",
+};
+
 export function ProductComparisonCard({
   productId,
   category,
@@ -71,6 +77,7 @@ export function ProductComparisonCard({
         {formatZar(monthlyZar)}
         <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ month</span>
       </p>
+      <p className="text-caption text-ink-subtle">{BASIS[category]}</p>
 
       {highlight && (
         <p className="flex gap-2 text-body text-ink-muted">
@@ -94,7 +101,7 @@ export function ProductComparisonCard({
         disabled={blocked}
         onClick={() =>
           openQuote(
-            { productId, category, provider, name, monthlyZar },
+            { productId, category, provider, name, monthlyZar, finePrintCatch },
             turnId ? { kind: "turn", turnId } : undefined,
           )
         }

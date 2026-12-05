@@ -95,6 +95,7 @@ body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   font-feature-settings: "ss01" 1, "cv11" 1;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -155,6 +156,14 @@ p {
   font-size: clamp(2.1rem, 10.5vw, 5.6rem);
   line-height: 0.96;
   letter-spacing: -0.06em;
+  font-weight: 600;
+}
+
+/* The split hero gives the headline a narrower column, so it gets its own ramp. */
+.display-hero-split {
+  font-size: clamp(2.2rem, 5.4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
   font-weight: 600;
 }
 
@@ -309,6 +318,28 @@ p {
   .tru-bob,
   .tru-eyes {
     animation: none;
+  }
+}
+
+/* A hairline sweep across the rate-check card while a tool is still working. */
+@keyframes audit-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(440%);
+  }
+}
+
+.audit-sweep {
+  animation: audit-sweep 1.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-sweep {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
   }
 }
 

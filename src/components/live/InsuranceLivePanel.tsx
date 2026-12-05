@@ -4,11 +4,12 @@ import { useId, useMemo, useState } from "react";
 import { insuranceAnnual, searchInsurance } from "@/lib/engine/insurance";
 import { INSURANCE_PLANS, type InsuranceProduct } from "@/lib/data/insurance-plans";
 import { formatZar } from "@/lib/engine/money";
-import { MetricCard } from "@/components/cards/MetricCard";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
+import { RiskBalance } from "./RiskBalance";
+import { WhatIfControls } from "./WhatIfControls";
 
 export interface InsuranceLiveInput {
   product: InsuranceProduct;
@@ -70,10 +71,27 @@ export function InsuranceLivePanel({
 
   const selected = quotes.find((quote) => quote.planId === selectedId) ?? quotes[0];
   const plan = INSURANCE_PLANS.find((item) => item.id === selected?.planId);
+  const annualPremiumZar = plan ? insuranceAnnual(plan, sumInsured, age) : 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <WhatIfControls
+        summary={
+          plan && selected ? (
+            <>
+              <span className="font-medium text-ink">
+                {selected.provider} {selected.plan}
+              </span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
+              <span className="text-ink-subtle">/mo</span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-warn">{formatZar(selected.excessZar)}</span>
+              <span className="text-ink-subtle"> excess</span>
+            </>
+          ) : null
+        }
+      >
         <Slider
           label={`${PRODUCT_LABEL[initial.product]} value`}
           value={sumInsured}
@@ -93,7 +111,17 @@ export function InsuranceLivePanel({
           onChange={setBudget}
           format={formatZar}
         />
-      </div>
+      </WhatIfControls>
+
+      {plan && selected && (
+        <RiskBalance
+          title="Premium vs excess"
+          mode="compare"
+          left={{ label: "Annual premium", amountZar: annualPremiumZar }}
+          right={{ label: "Excess per claim", amountZar: selected.excessZar }}
+          caption="The premium buys the cover. The excess is what you pay on each claim, so it is not part of a yearly total."
+        />
+      )}
 
       <div className="flex flex-col gap-2">
         {quotes.map((quote) => (
@@ -112,21 +140,6 @@ export function InsuranceLivePanel({
 
       {plan && selected && (
         <>
-          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-            <MetricCard
-              variant="row"
-              label="Excess per claim"
-              value={formatZar(selected.excessZar)}
-              hint="What you pay towards each claim."
-              tone="amber"
-            />
-            <MetricCard
-              variant="row"
-              label="A year of cover"
-              value={formatZar(insuranceAnnual(plan, sumInsured, age))}
-              hint="Twelve times the monthly premium at this sum insured."
-            />
-          </div>
           <p className="text-body text-ink-muted">{plan.highlight}</p>
           <div className="border-t border-line pt-4">
             <LockQuoteButton
@@ -141,6 +154,9 @@ export function InsuranceLivePanel({
                 ageYears: age,
                 maxMonthlyBudgetZar: budget,
               }}
+              finePrintCatch={selected.finePrintCatch}
+              riskLabel="Excess per claim"
+              riskZar={selected.excessZar}
               turnId={turnId}
               disabled={!verified}
             />

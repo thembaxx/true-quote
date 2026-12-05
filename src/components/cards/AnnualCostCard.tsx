@@ -75,26 +75,29 @@ export function AnnualCostCard({
 
       <p className="figure flex flex-wrap items-baseline gap-x-2 whitespace-nowrap text-figure text-ink">
         {formatZar(annualTotalZar)}
-        <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ year</span>
+        <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ year &middot; indicative</span>
       </p>
 
       <dl className="grid gap-2 text-control">
         <div className="flex items-baseline gap-2">
-          <dt className="text-ink-muted">Twelve months of premiums</dt>
+          <dt className="text-ink-muted">Premiums, twelve months</dt>
           <span aria-hidden className="leader" />
           <dd className="figure text-ink">{formatZar(annualPremiumZar)}</dd>
         </div>
         <div className="flex items-baseline gap-2">
-          <dt className="text-ink-muted">Expected out of pocket</dt>
+          <dt className="text-ink-muted">Expected out-of-pocket care</dt>
           <span aria-hidden className="leader" />
           <dd className="figure text-ink">{formatZar(annualShortfallZar)}</dd>
         </div>
         <div className="flex items-baseline gap-2">
-          <dt className="text-ink-muted">Per month</dt>
+          <dt className="text-ink-muted">Monthly premium</dt>
           <span aria-hidden className="leader" />
           <dd className="figure text-ink">{formatZar(monthlyPremiumZar)}</dd>
         </div>
       </dl>
+      <p className="text-caption text-ink-subtle">
+        Annual total is the first two lines added together. It is not a bound quote.
+      </p>
 
       {highlight && (
         <p className="flex gap-2 text-body text-ink-muted">
@@ -118,7 +121,16 @@ export function AnnualCostCard({
         disabled={blocked}
         onClick={() =>
           openQuote(
-            { productId, category, provider, name, monthlyZar: monthlyPremiumZar },
+            {
+              productId,
+              category,
+              provider,
+              name,
+              monthlyZar: monthlyPremiumZar,
+              finePrintCatch,
+              riskLabel: "Expected out-of-pocket care",
+              riskZar: annualShortfallZar,
+            },
             turnId ? { kind: "turn", turnId } : undefined,
           )
         }

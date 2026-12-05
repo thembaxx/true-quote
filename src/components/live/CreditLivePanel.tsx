@@ -2,13 +2,14 @@
 
 import { useId, useMemo, useState } from "react";
 import { searchCredit } from "@/lib/engine/credit";
-import { formatZar } from "@/lib/engine/money";
-import { MetricCard } from "@/components/cards/MetricCard";
+import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
 import type { Profile } from "@/lib/profile";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
+import { RiskBalance } from "./RiskBalance";
+import { WhatIfControls } from "./WhatIfControls";
 
 export interface CreditLiveInput {
   principalZar: number;
@@ -59,10 +60,29 @@ export function CreditLivePanel({
   );
 
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
+  const totalRepayableZar = selected
+    ? toZar(toCents(principal) + toCents(selected.totalCostZar))
+    : 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <WhatIfControls
+        summary={
+          selected ? (
+            <>
+              <span className="font-medium text-ink">
+                {selected.lender} {selected.product}
+              </span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-ink">{formatZar(selected.monthlyTotalZar)}</span>
+              <span className="text-ink-subtle">/mo</span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-warn">{formatZar(selected.totalCostZar)}</span>
+              <span className="text-ink-subtle"> cost of credit</span>
+            </>
+          ) : null
+        }
+      >
         <Slider
           label="Loan amount"
           value={principal}
@@ -90,7 +110,16 @@ export function CreditLivePanel({
           onChange={setBudget}
           format={formatZar}
         />
-      </div>
+      </WhatIfControls>
+
+      {selected && (
+        <RiskBalance
+          title="Principal vs cost of credit"
+          left={{ label: "Principal", amountZar: principal }}
+          right={{ label: "Cost of credit", amountZar: selected.totalCostZar }}
+          caption={`${formatZar(totalRepayableZar)} repayable over ${formatTerm(term)}. Cost of credit is interest, NCA-capped fees and credit life.`}
+        />
+      )}
 
       {options.length === 0 ? (
         <p className="text-body text-ink-muted">
@@ -115,21 +144,26 @@ export function CreditLivePanel({
 
       {selected && (
         <>
-          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-            <MetricCard
-              variant="row"
-              label="Interest and fees"
-              value={formatZar(selected.totalCostZar)}
-              hint={`${formatZar(selected.monthlyServiceFeeZar)} service fee and ${formatZar(selected.monthlyCreditLifeZar)} credit life a month.`}
-              tone="amber"
-            />
-            <MetricCard
-              variant="row"
-              label="Total repayable"
-              value={formatZar(selected.totalCostZar + principal)}
-              hint={`${formatZar(selected.monthlyTotalZar)} a month over ${formatTerm(term)}, plus a ${formatZar(selected.initiationFeeZar)} initiation fee.`}
-            />
-          </div>
+          <dl className="grid grid-cols-3 gap-2 rounded-[0.9rem] border border-line/70 bg-muted/20 px-3 py-2.5 text-caption">
+            <div>
+              <dt className="text-ink-subtle">Service fee</dt>
+              <dd className="figure mt-0.5 text-ink">
+                {formatZar(selected.monthlyServiceFeeZar)}
+                <span className="text-ink-subtle">/mo</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-subtle">Credit life</dt>
+              <dd className="figure mt-0.5 text-ink">
+                {formatZar(selected.monthlyCreditLifeZar)}
+                <span className="text-ink-subtle">/mo</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-subtle">Initiation</dt>
+              <dd className="figure mt-0.5 text-ink">{formatZar(selected.initiationFeeZar)}</dd>
+            </div>
+          </dl>
           {profile.selfEmployed && (
             <p className="text-body text-ink-muted">
               Self-employed income is assessed on bank statements and tax returns, and some lenders price that risk differently.
@@ -143,6 +177,9 @@ export function CreditLivePanel({
               name={selected.product}
               monthlyZar={selected.monthlyTotalZar}
               inputs={{ principalZar: principal, termMonths: term, monthlyBudgetZar: budget }}
+              finePrintCatch={selected.finePrintCatch}
+              riskLabel="Cost of credit, over the term"
+              riskZar={selected.totalCostZar}
               turnId={turnId}
               disabled={!verified}
             />

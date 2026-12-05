@@ -13,6 +13,13 @@ export interface LockedQuote {
   monthlyZar: number;
   /** Issued by the decision endpoint; the sheet needs it to confirm the decision. */
   decisionId?: string;
+  /** The visible material terms, carried into the PDF schedule. */
+  finePrintCatch?: string;
+  /** The live-panel inputs behind the figure, for the schedule's basis table. */
+  inputs?: Record<string, unknown>;
+  /** The other half of the live balance, when the source figure has one. */
+  riskLabel?: string;
+  riskZar?: number;
 }
 
 /**

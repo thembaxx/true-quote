@@ -10,6 +10,7 @@ import {
   PhoneCall,
   PhoneX,
   SealCheck,
+  WarningCircle,
   X,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -29,22 +30,6 @@ const EASE = [0.32, 0.72, 0, 1] as const;
 interface BoundCover {
   reference: string;
   at: string;
-}
-
-function buildSummary(q: LockedQuote, bound: BoundCover | null): string {
-  return [
-    "True Quote: quote summary",
-    `Category: ${CATEGORY_LABEL[q.category]}`,
-    `Provider: ${q.provider}`,
-    `Product: ${q.name}`,
-    `Indicative monthly amount: ${formatZar(q.monthlyZar)}`,
-    ...(bound
-      ? ["", `Policy reference: ${bound.reference}`, `Cover bound: ${bound.at.slice(0, 10)}`]
-      : []),
-    "",
-    "Indicative only. Final terms come from the provider and the application process.",
-    `Generated: ${new Date().toISOString().slice(0, 10)}`,
-  ].join("\n");
 }
 
 function formatDate(iso: string): string {
@@ -74,32 +59,30 @@ export function LockQuoteModal({
   const [binding, setBinding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const blobTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
-      if (blobTimer.current) clearTimeout(blobTimer.current);
     };
   }, []);
 
-  const download = () => {
-    const blob = new Blob([buildSummary(quote, bound)], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `truequote-${quote.productId}.txt`;
-    a.rel = "noopener";
-    // Safari only starts the download for an anchor in the document, and revoking the URL
-    // in the same tick can cancel it outright there. Both are what makes the receipt save.
-    document.body.append(a);
-    a.click();
-    a.remove();
-    if (blobTimer.current) clearTimeout(blobTimer.current);
-    blobTimer.current = setTimeout(() => URL.revokeObjectURL(url), 2000);
-    setDownloaded(true);
+  const download = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
+      await downloadQuoteSchedule({ quote, bound });
+      setDownloaded(true);
+    } catch {
+      setDownloadError("The PDF schedule could not be generated on this device. Try again.");
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const copyReference = async () => {
@@ -182,31 +165,59 @@ export function LockQuoteModal({
         <p className="eyebrow text-ink-subtle">/ month &middot; indicative</p>
         <button
           type="button"
-          onClick={download}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-control text-ink-muted transition-colors duration-150 ease-ui hover:bg-accent/[0.05] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+          onClick={() => void download()}
+          disabled={downloading}
+          aria-busy={downloading}
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-control text-ink-muted transition-colors duration-150 ease-ui hover:bg-accent/[0.05] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-progress disabled:opacity-70"
         >
           <span className="relative grid size-4 place-items-center" aria-hidden>
             <motion.span
-              animate={{ opacity: downloaded ? 0 : 1, scale: downloaded ? 0.5 : 1 }}
+              animate={{ opacity: downloaded || downloading ? 0 : 1, scale: downloaded ? 0.5 : 1 }}
               transition={{ duration: 0.16 }}
               className="absolute"
             >
               <DownloadSimple className="size-4" />
             </motion.span>
             <motion.span
-              animate={{ opacity: downloaded ? 1 : 0, scale: downloaded ? 1 : 0.5 }}
+              animate={{ opacity: downloaded && !downloading ? 1 : 0, scale: downloaded ? 1 : 0.5 }}
               transition={{ type: "spring", stiffness: 500, damping: 28 }}
               className="absolute"
             >
               <Check className="size-4" weight="bold" />
             </motion.span>
+            <motion.span
+              animate={{ opacity: downloading ? 1 : 0, rotate: downloading ? 360 : 0 }}
+              transition={
+                downloading
+                  ? { rotate: { repeat: Infinity, duration: 0.9, ease: "linear" } }
+                  : { duration: 0.16 }
+              }
+              className="absolute"
+            >
+              <CircleNotch className="size-4" weight="bold" />
+            </motion.span>
           </span>
-          {downloaded ? "Summary downloaded" : "Download summary"}
+          {downloading
+            ? "Preparing schedule"
+            : downloaded
+              ? "Download updated schedule"
+              : "Download PDF schedule"}
         </button>
         <span role="status" className="sr-only">
-          {downloaded ? "Summary downloaded" : ""}
+          {downloading
+            ? "Preparing PDF schedule"
+            : downloaded
+              ? "PDF schedule downloaded"
+              : ""}
         </span>
       </div>
+
+      {downloadError && (
+        <p role="alert" className="mt-2 flex items-start gap-1.5 text-caption text-warn">
+          <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
+          <span>{downloadError}</span>
+        </p>
+      )}
 
       <div className="mt-4 rounded-2xl border border-line bg-canvas-deep/50 p-4">
         <p className="flex items-center gap-2 text-control font-medium text-ink">

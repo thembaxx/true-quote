@@ -9,8 +9,26 @@ import {
   PhoneSlash,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { searchMedical } from "@/lib/engine/medical";
+import { searchInsurance } from "@/lib/engine/insurance";
+import { searchCredit } from "@/lib/engine/credit";
+import { formatZar } from "@/lib/engine/money";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
+
+const medicalFrom = searchMedical({
+  mainMemberAge: 40,
+  children: 2,
+  maxMonthlyBudgetZar: 3_500,
+}).options[0];
+
+const carFrom = searchInsurance({
+  product: "car",
+  sumInsuredZar: 380_000,
+  ageYears: 31,
+}).quotes[0];
+
+const creditFrom = searchCredit({ principalZar: 50_000, termMonths: 36 }).options[0];
 
 const STARTERS = [
   {
@@ -18,6 +36,7 @@ const STARTERS = [
     label: "Medical aid",
     title: "Family of three",
     meta: "Two children · R3 500 a month",
+    price: medicalFrom?.monthlyPremiumZar ?? 0,
     prompt:
       "Compare medical aid for a 40-year-old with two children. Budget R3 500 a month.",
   },
@@ -25,7 +44,8 @@ const STARTERS = [
     icon: CarProfile,
     label: "Car cover",
     title: "A R380 000 car",
-    meta: "Age 31 · comprehensive cover",
+    meta: "Age 31 · car cover",
+    price: carFrom?.monthlyPremiumZar ?? 0,
     prompt:
       "Compare car insurance for a R380 000 car in Cape Town. I am 31 and want comprehensive cover.",
   },
@@ -34,6 +54,7 @@ const STARTERS = [
     label: "Personal loan",
     title: "R50 000 over 36 months",
     meta: "The instalment and the real cost",
+    price: creditFrom?.monthlyTotalZar ?? 0,
     prompt: "Compare personal loans for R50 000 over 36 months. Show the real cost of credit.",
   },
 ] as const;
@@ -70,12 +91,11 @@ export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
               key={starter.label}
               type="button"
               onClick={() => onPick(starter.prompt)}
-              aria-label={`${starter.label}: ${starter.title}. ${starter.meta}`}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: 0.06 + index * 0.05, ease: EASE }}
               whileTap={{ scale: 0.99 }}
-              className="group flex min-h-[120px] min-w-[84%] snap-start flex-col justify-between gap-4 rounded-[1.25rem] border border-line bg-surface p-4 text-left min-[380px]:min-h-[138px] sm:min-w-0 transition-[transform,border-color,box-shadow] duration-200 ease-ui hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group flex min-h-[150px] min-w-[84%] snap-start flex-col justify-between gap-4 rounded-[1.25rem] border border-line bg-surface p-4 text-left min-[380px]:min-h-[172px] sm:min-w-0 transition-[transform,border-color,box-shadow] duration-200 ease-ui hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="flex items-center justify-between">
                 <span className="grid size-9 place-items-center rounded-[0.7rem] bg-accent-soft text-accent">
@@ -93,7 +113,14 @@ export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
                 <span className="mt-1 block text-[1.02rem] font-semibold leading-snug tracking-[-0.025em] text-ink">
                   {starter.title}
                 </span>
-                <span className="mt-1 hidden text-[0.8rem] text-ink-muted min-[380px]:block">{starter.meta}</span>
+                <span className="mt-1.5 flex items-baseline gap-1">
+                  <span className="text-caption text-ink-subtle">from</span>
+                  <span className="figure text-[1.02rem] text-ink">{formatZar(starter.price)}</span>
+                  <span className="text-caption text-ink-subtle">a month</span>
+                </span>
+                <span className="mt-1 hidden text-[0.8rem] text-ink-muted min-[380px]:block">
+                  {starter.meta}
+                </span>
               </span>
             </motion.button>
           );
