@@ -2,22 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
-import Link from "next/link";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
-import { ArrowUpRight, Plus, WarningCircle, X } from "@phosphor-icons/react";
+import { WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
-import { Brand, Tru } from "@/components/brand";
-import { ComparisonSummaryBar } from "@/components/ComparisonSummaryBar";
+import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { IntentBar } from "@/components/IntentBar";
-import { LockQuoteModal } from "@/components/LockQuoteModal";
+import { LockQuoteSheet } from "@/components/LockQuoteSheet";
+import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { QuoteProvider, type LockEvidence, type LockedQuote } from "@/components/quote-context";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
-import { hasTunableInput } from "@/components/live/LiveTuner";
-import { ProfilePanel } from "@/components/ProfilePanel";
+import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
 import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -128,7 +126,7 @@ export default function Home() {
   // keeps the server HTML and the first client render identical; the run resumes from the
   // journal, and this only has to restore the turns that already finished.
   const initialMessages = useMemo(() => (chatId ? readMessages(chatId) : []), [chatId]);
-  const { messages, sendMessage, status, error, clearError, regenerate } = useChat({
+  const { messages, sendMessage, status, error, clearError, regenerate, stop } = useChat({
     id: chatId ?? CHAT_PLACEHOLDER,
     messages: initialMessages,
     transport,
@@ -138,26 +136,26 @@ export default function Home() {
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [whatIfOpen, setWhatIfOpen] = useState(false);
   const shouldScroll = useRef(false);
 
-  // The header settles into a slimmer bar once the page moves, so the content gets the room.
-  useEffect(() => {
-    const onScroll = () => {
-      const next = window.scrollY > 10;
-      setScrolled((current) => (current === next ? current : next));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   // A half-streamed reply must never be saved as though it were the whole answer, so the
-  // transcript is only written between turns.
+  // transcript is only written between turns, and a stopped reply is left out entirely.
   useEffect(() => {
     if (!chatId || status === "streaming" || status === "error") return;
-    saveMessages(chatId, messages);
-  }, [chatId, messages, status]);
+    const omitted = new Set(haltedIds);
+    messages.forEach((message, index) => {
+      if (message.role === "assistant" && haltedIds.has(message.id)) {
+        const question = messages[index - 1];
+        if (question?.role === "user") omitted.add(question.id);
+      }
+    });
+    saveMessages(
+      chatId,
+      messages.filter((message) => !omitted.has(message.id)),
+    );
+  }, [chatId, messages, status, haltedIds]);
 
   const busy = status === "submitted" || status === "streaming";
 
@@ -177,11 +175,39 @@ export default function Home() {
     return readTurnSummary(latest);
   }, [messages, status]);
 
+  const latestAssistant = useMemo(
+    () => [...messages].reverse().find((message) => message.role === "assistant") ?? null,
+    [messages],
+  );
+
+  const latestSpec = useMemo(
+    () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
+    [latestAssistant],
+  );
+
+  // A turn begins with an empty assistant message before its first part arrives. The
+  // status is still `ready` for that gap, so the working card is driven by the empty
+  // message as well as by `submitted`.
+  const awaitingFirstPart = Boolean(latestAssistant && latestAssistant.parts.length === 0);
+  const latestHalted = Boolean(latestAssistant && haltedIds.has(latestAssistant.id));
+  const showWorking =
+    !error &&
+    !latestHalted &&
+    !latestSpec &&
+    (status === "submitted" || (status === "ready" && awaitingFirstPart));
+
   const liveAvailable = useMemo(() => {
-    if (status !== "ready") return false;
-    const latest = [...messages].reverse().find((message) => message.role === "assistant");
-    return latest ? hasTunableInput(latest) : false;
-  }, [messages, status]);
+    if (status !== "ready" || !latestAssistant) return false;
+    return hasTunableInput(latestAssistant);
+  }, [latestAssistant, status]);
+
+  const whatIfVerified = useMemo(() => {
+    if (status !== "ready" || !latestAssistant) return false;
+    const spec = buildSpecFromParts(latestAssistant.parts);
+    return Boolean(spec && specIsCheckable(spec) && verifySpec(spec, latestAssistant.parts).ok);
+  }, [latestAssistant, status]);
+
+  const whatIfMessage = liveAvailable ? latestAssistant : null;
 
   // Locking is the decision this app exists to measure: time from evidence to decision.
   // The pause is a server round trip, so a figure the rate table does not back is refused
@@ -268,6 +294,7 @@ export default function Home() {
   const submitIntent = useCallback(
     (text: string) => {
       shouldScroll.current = true;
+      setWhatIfOpen(false);
       void sendMessage({ text: composeIntent(text, profile) });
     },
     [profile, sendMessage],
@@ -297,6 +324,7 @@ export default function Home() {
       // Nothing else to clear.
     }
     shouldScroll.current = true;
+    setWhatIfOpen(false);
     void sendMessage({ text: composeIntent(prompt, profile) });
   }, [chatId, profile, sendMessage]);
 
@@ -317,6 +345,14 @@ export default function Home() {
   // Re-runs the last turn instead of asking the user to retype their intent.
   const retry = useCallback(async () => {
     setRetrying(true);
+    if (latestAssistant) {
+      setHaltedIds((previous) => {
+        const next = new Set(previous);
+        next.delete(latestAssistant.id);
+        return next;
+      });
+    }
+    setWhatIfOpen(false);
     try {
       clearError();
       await regenerate();
@@ -325,222 +361,229 @@ export default function Home() {
     } finally {
       setRetrying(false);
     }
-  }, [clearError, regenerate]);
+  }, [clearError, latestAssistant, regenerate]);
+
+  const halt = useCallback(() => {
+    const latest = messages[messages.length - 1];
+    if (latest?.role === "assistant") {
+      setHaltedIds((previous) => {
+        const next = new Set(previous);
+        next.add(latest.id);
+        return next;
+      });
+    }
+    void stop();
+  }, [messages, stop]);
+
+  const openWhatIf = useCallback(() => {
+    if (!whatIfMessage) return;
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      document.getElementById("what-if-" + whatIfMessage.id)?.scrollIntoView({ block: "start" });
+      return;
+    }
+    setWhatIfOpen(true);
+  }, [whatIfMessage]);
+
+  const jumpToLatest = useCallback(() => {
+    const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
+    turns[turns.length - 1]?.scrollIntoView({ block: "start" });
+  }, []);
+
+  const hasMessages = messages.length > 0;
+  const [showPinned, setShowPinned] = useState(false);
+  useEffect(() => {
+    if (!annualSummary) return;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setShowPinned((previous) => {
+        if (!previous && y > 160) return true;
+        if (previous && y < 96) return false;
+        return previous;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [annualSummary]);
+  const bottomPadding = hasMessages
+    ? annualSummary
+      ? "pb-60"
+      : "pb-44"
+    : "";
+  const mainClass =
+    "mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-5 outline-none sm:px-6 sm:pt-7 " +
+    bottomPadding +
+    (hasMessages ? "" : " justify-start");
 
   return (
     <MotionConfig reducedMotion="user">
       <QuoteProvider onOpen={openQuote}>
-        <a className="skip-link" href="#main">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
+        >
           Skip to the comparison
         </a>
-        <div className="flex min-h-dvh flex-col text-ink">
-          <header
-            className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ease-ui ${
-              scrolled
-                ? "border-line bg-canvas shadow-[0_12px_30px_-30px_rgb(23_22_15/0.35)]"
-                : "border-transparent bg-canvas"
-            }`}
-          >
-            <div
-              className={`mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 transition-[padding] duration-300 ease-ui sm:px-6 ${
-                scrolled ? "py-2.5" : "py-3"
-              }`}
-            >
-              <Link
-                href="/"
-                aria-label="True Quote home"
-                className="group/brand flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              >
-                <Brand />
-              </Link>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="mr-1 hidden items-center gap-1.5 text-caption text-ink-muted md:inline-flex">
-                  <span aria-hidden className="size-1.5 rounded-full bg-verify" />
-                  2025 rate tables
-                </span>
-                <button
-                  type="button"
-                  onClick={newComparison}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-control font-semibold text-ink transition-[border-color,background-color] duration-150 ease-ui hover:border-ink/25 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Plus aria-hidden className="size-3.5" weight="bold" />
-                  <span className="hidden sm:inline">New comparison</span>
-                  <span className="sm:hidden">New</span>
-                </button>
-                <Link
-                  href="/"
-                  className="hidden min-h-11 items-center gap-1.5 rounded-full px-3 text-control font-medium text-ink-muted transition-colors duration-150 hover:text-ink md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  Back to site
-                  <ArrowUpRight aria-hidden className="size-3.5" />
-                </Link>
-              </div>
-            </div>
-          </header>
 
-          <main
-            id="main"
-            tabIndex={-1}
-            className={`mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 outline-none sm:px-6 sm:pt-8 ${
-              messages.length === 0
-                ? "pb-12 sm:pb-16 xl:justify-center xl:pb-20"
-                : annualSummary
-                  ? "pb-60 sm:pb-64"
-                  : "pb-32 sm:pb-36"
-            }`}
-          >
-            {messages.length === 0 ? (
-              <div className="flex flex-col">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
-                  <span className="eyebrow flex items-center gap-1.5 text-ink-subtle">
-                    <span aria-hidden className="size-1.5 rounded-full bg-verify" />
-                    Quote desk · South Africa
-                  </span>
-                  <span className="font-mono text-caption text-ink-subtle">
-                    2025 tables · no broker
-                  </span>
-                </div>
+        <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+          <DeskHeader
+            profile={profile}
+            onProfileChange={setProfile}
+            onNewComparison={newComparison}
+          />
 
-                <div className="mt-10 flex flex-col items-center text-center sm:mt-14">
-                  <div className="relative">
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-4 bottom-2 top-4 -z-10 rounded-full bg-accent/10 blur-2xl"
-                    />
-                    <Tru className="size-16 sm:size-20" bob />
-                  </div>
-                  <p className="mt-4 text-meta text-ink-muted">Hi, I&apos;m Tru — your quote agent.</p>
-                  <h1 className="mt-2 max-w-[20ch] text-balance text-[clamp(2.35rem,5.6vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-ink">
-                    What are we{" "}
-                    <span className="block sm:inline">comparing?</span>
-                  </h1>
-                  <p className="mt-3 max-w-[520px] text-pretty text-body text-ink-muted">
-                    One sentence is enough. I&apos;ll bring the rate tables, the catch and the receipt.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line pb-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-muted">
-                    <Tru className="size-9" />
-                  </span>
-                  <div>
-                    <p className="eyebrow text-ink-subtle">Tru</p>
-                    <h1 className="mt-1 text-[1.35rem] font-semibold tracking-[-0.03em] text-ink">
-                      Your comparison
-                    </h1>
-                  </div>
-                </div>
-                <div className="flex w-full items-center gap-3 sm:w-auto">
-                  <span className="hidden text-caption text-ink-muted lg:inline">2025 indicative rates</span>
-                  <div className="w-full sm:w-[330px]">
-                    <ProfilePanel profile={profile} onChange={setProfile} />
-                  </div>
-                </div>
-              </div>
+          <main id="main" tabIndex={-1} className={mainClass}>
+            {!hasMessages && (
+              <EmptyState
+                onPick={submitIntent}
+                composer={
+                  <IntentBar
+                    busy={busy}
+                    streaming={status === "streaming"}
+                    onSubmit={submitIntent}
+                    onStop={halt}
+                    dock="inline"
+                  />
+                }
+              />
             )}
 
-            {messages.length === 0 && (
-              <div className="mx-auto mt-4 w-full max-w-[900px] sm:mt-6">
-                <EmptyState onPick={submitIntent} />
-              </div>
-            )}
-
-            <section aria-label="Comparison results" className="mt-7 flex flex-col gap-8">
-              {messages.map((m, i) =>
-                m.role === "user" ? (
+            <section aria-label="Comparison results" className="flex flex-col gap-5 sm:gap-7">
+              {messages.map((message, index) => {
+                const isLatest = index === messages.length - 1;
+                if (message.role === "user") {
+                  const text = message.parts
+                    .map((part) => (part.type === "text" ? part.text : ""))
+                    .join("");
+                  return (
+                    <motion.div
+                      key={message.id}
+                      data-user-turn
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="flex scroll-mt-20 justify-end"
+                    >
+                      <p className="max-w-[min(92%,42rem)] whitespace-pre-line rounded-[1.2rem] rounded-br-md bg-muted px-4 py-2.5 text-pretty text-body leading-relaxed text-ink">
+                        {keepMoneyTogether(text)}
+                      </p>
+                    </motion.div>
+                  );
+                }
+                return (
                   <motion.div
-                    key={m.id}
-                    data-user-turn
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, ease: "easeOut" }}
-                    className="flex scroll-mt-24 flex-col items-end gap-2"
-                  >
-                    <span className="eyebrow flex items-center gap-1.5 text-ink-subtle">
-                      <span className="size-1 rounded-full bg-accent/70" aria-hidden />
-                      You asked
-                    </span>
-                    <p className="max-w-[82%] whitespace-pre-line rounded-[1.25rem] rounded-tr-md bg-accent px-4 py-3 text-pretty text-body text-white shadow-[0_1px_2px_rgb(22_21_15/0.08)]">
-                      {keepMoneyTogether(
-                        m.parts.map((p) => (p.type === "text" ? p.text : "")).join(""),
-                      )}
-                    </p>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={m.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    key={message.id}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.26, ease: "easeOut" }}
-                    className="flex items-start gap-3"
+                    className="min-w-0"
                   >
-                    <span
-                      aria-hidden
-                      className="mt-1 hidden size-8 shrink-0 place-items-center rounded-full border border-line bg-surface sm:grid"
-                    >
-                      <Tru className="size-7" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <AssistantReply
-                        message={m}
-                        streaming={status === "streaming" && i === messages.length - 1}
-                        profile={profile}
-                      />
-                    </div>
+                    <AssistantReply
+                      message={message}
+                      streaming={status === "streaming" && isLatest}
+                      profile={profile}
+                      halted={haltedIds.has(message.id)}
+                      onRetry={isLatest ? retry : undefined}
+                      retrying={isLatest ? retrying : false}
+                    />
                   </motion.div>
-                ),
+                );
+              })}
+
+              {showWorking && <UnderwritingAuditFeed message={null} />}
+              {status === "ready" && latestHalted && (
+                <p
+                  role="status"
+                  className="rounded-input border border-line bg-muted/50 px-3.5 py-2.5 text-footnote text-ink-muted"
+                >
+                  Stopped before the check finished. Nothing from this turn can be locked.
+                </p>
               )}
-              {status === "submitted" && <UnderwritingAuditFeed message={null} />}
-              {error && <ErrorState message={friendlyError(error)} onRetry={retry} retrying={retrying} />}
+              {error && (
+                <ErrorState
+                  message={friendlyError(error)}
+                  onRetry={retry}
+                  retrying={retrying}
+                  onStartOver={newComparison}
+                />
+              )}
             </section>
           </main>
 
-          <div className="sticky bottom-0 z-20 border-t border-line/80 bg-canvas px-4 pb-[max(0.9rem,env(safe-area-inset-bottom))] pt-4 sm:px-6">
-            <div className="mx-auto w-full max-w-3xl">
-              {annualSummary && (
-                <ComparisonSummaryBar summary={annualSummary} live={liveAvailable} />
-              )}
-              <AnimatePresence initial={false}>
-                {lockError && (
-                  <motion.div
-                    key="lock-error"
-                    role="alert"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.18, ease: "easeOut" }}
-                    className="mb-2 flex items-start gap-2 rounded-control border border-warn/35 bg-warn/10 px-3 py-2 text-meta text-ink"
-                  >
-                    <WarningCircle className="mt-px size-4 shrink-0 text-warn" aria-hidden />
-                    <span className="flex-1 text-pretty">{lockError}</span>
-                    <button
-                      type="button"
-                      onClick={() => setLockError(null)}
-                      aria-label="Dismiss lock message"
-                      className="-mr-1 grid size-6 shrink-0 place-items-center rounded-[4px] text-ink-subtle transition-colors duration-150 ease-ui hover:bg-warn/20 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          {hasMessages && (
+            <div className="sticky bottom-0 z-20 border-t border-line/80 bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+                <AnimatePresence initial={false}>
+                  {annualSummary && showPinned && (
+                    <motion.div
+                      key="pinned-verdict"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
                     >
-                      <X className="size-3.5" aria-hidden />
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <IntentBar
-                busy={busy}
-                streaming={status === "streaming"}
-                showStarters={false}
-                onSubmit={submitIntent}
-              />
-              <p className="mt-2 text-center text-caption text-ink-subtle">
-                Prepared from indicative 2025 rate tables. Final terms need underwriting; credit needs an NCA affordability assessment.
-              </p>
+                      <PinnedVerdict
+                        summary={annualSummary}
+                        onWhatIf={liveAvailable ? openWhatIf : undefined}
+                        onJump={jumpToLatest}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="mx-auto w-full max-w-3xl pt-2.5">
+                  <AnimatePresence initial={false}>
+                    {lockError && (
+                      <motion.div
+                        key="lock-error"
+                        role="alert"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="mb-2 flex items-start gap-2 rounded-input border border-warn/35 bg-warn-soft/70 px-3 py-2.5 text-footnote text-ink"
+                      >
+                        <WarningCircle
+                          className="mt-px size-4 shrink-0 text-warn"
+                          aria-hidden
+                          weight="fill"
+                        />
+                        <span className="flex-1 text-pretty">{lockError}</span>
+                        <button
+                          type="button"
+                          onClick={() => setLockError(null)}
+                          aria-label="Dismiss lock message"
+                          className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-warn/15 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <X className="size-3.5" aria-hidden />
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <IntentBar
+                    busy={busy}
+                    streaming={status === "streaming"}
+                    onSubmit={submitIntent}
+                    onStop={halt}
+                    dock="docked"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
-        <AnimatePresence>
-          {quote && <LockQuoteModal key={quote.productId} quote={quote} onClose={closeQuote} />}
-        </AnimatePresence>
+
+        <WhatIfSheet
+          message={whatIfMessage}
+          profile={profile}
+          verified={whatIfVerified}
+          open={whatIfOpen}
+          onClose={() => setWhatIfOpen(false)}
+        />
+
+        {quote && (
+          <LockQuoteSheet key={quote.decisionId ?? quote.productId} quote={quote} open onClose={closeQuote} />
+        )}
       </QuoteProvider>
     </MotionConfig>
   );

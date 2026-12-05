@@ -2,8 +2,10 @@
 
 import { useMemo } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
+import { SlidersHorizontal } from "@phosphor-icons/react";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
+import { Sheet } from "@/components/ui/Sheet";
 import { MedicalLivePanel, type MedicalLiveInput } from "./MedicalLivePanel";
 import { InsuranceLivePanel, type InsuranceLiveInput } from "./InsuranceLivePanel";
 import { CreditLivePanel, type CreditLiveInput } from "./CreditLivePanel";
@@ -59,32 +61,19 @@ export function hasTunableInput(message: UIMessage): boolean {
   return readInput(message) !== null;
 }
 
-/** Sliders that recompute a comparison locally, using the same engine the tools use. */
-export function LiveTuner({
+function Panel({
+  input,
   message,
   profile,
-  verified = true,
+  verified,
 }: {
+  input: LiveInput;
   message: UIMessage;
   profile: Profile;
-  verified?: boolean;
+  verified: boolean;
 }) {
-  const input = useMemo(() => readInput(message), [message]);
-  if (!input) return null;
-
   return (
-    <section
-      id="what-if"
-      aria-label="What if"
-      className="flex scroll-mt-24 flex-col gap-4 border-t border-line pt-6"
-    >
-      <div>
-        <p className="eyebrow text-ink-subtle">What if</p>
-        <h2 className="mt-1.5 text-[1.35rem] font-semibold tracking-[-0.035em] text-ink">Move one number.</h2>
-        <p className="mt-1 text-control text-ink-muted">
-          The premium and the catch rebalance on this device, from the same rate tables.
-        </p>
-      </div>
+    <>
       {input.kind === "medical" && (
         <MedicalLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
       )}
@@ -94,6 +83,80 @@ export function LiveTuner({
       {input.kind === "credit" && (
         <CreditLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
       )}
+    </>
+  );
+}
+
+/**
+ * What-if controls. Inline on a desktop, where there is room to keep the
+ * answer and the sliders in view; a tall sheet on a phone, opened from the
+ * pinned verdict or the composer.
+ */
+export function LiveTuner({
+  message,
+  profile,
+  verified = true,
+  variant = "inline",
+}: {
+  message: UIMessage;
+  profile: Profile;
+  verified?: boolean;
+  variant?: "inline" | "sheet";
+}) {
+  const input = useMemo(() => readInput(message), [message]);
+  if (!input) return null;
+
+  if (variant === "sheet") {
+    return <Panel input={input} message={message} profile={profile} verified={verified} />;
+  }
+
+  return (
+    <section
+      id={`what-if-${message.id}`}
+      aria-label="What if"
+      className="hidden scroll-mt-20 flex-col gap-3 border-t border-line pt-5 md:flex"
+    >
+      <div className="flex items-start gap-2.5">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+          <SlidersHorizontal className="size-4" />
+        </span>
+        <div>
+          <h2 className="text-title-3 font-semibold text-ink">What if?</h2>
+          <p className="mt-0.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
+            Move one number. The premium and the catch rebalance on this device, from the same rate tables.
+          </p>
+        </div>
+      </div>
+      <Panel input={input} message={message} profile={profile} verified={verified} />
     </section>
+  );
+}
+
+/** The phone version: the same live panel, in a tall sheet. */
+export function WhatIfSheet({
+  message,
+  profile,
+  verified,
+  open,
+  onClose,
+}: {
+  message: UIMessage | null;
+  profile: Profile;
+  verified: boolean;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title="What if?" snap="tall">
+      <div className="flex flex-col gap-4 pb-2">
+        <p className="text-body leading-relaxed text-ink-muted">
+          Move one number. The figures recompute on this device from the same rate tables. Nothing is sent back
+          to the model.
+        </p>
+        {message ? (
+          <LiveTuner message={message} profile={profile} verified={verified} variant="sheet" />
+        ) : null}
+      </div>
+    </Sheet>
   );
 }

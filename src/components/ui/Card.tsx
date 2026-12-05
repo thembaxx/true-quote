@@ -11,16 +11,19 @@ export function Card({
   as: Tag = "div",
   style,
   "data-surface": dataSurface,
+  "data-card-row": dataCardRow,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "article" | "section" | "li";
   style?: CSSProperties;
   "data-surface"?: string;
+  "data-card-row"?: string;
 }) {
   return (
     <Tag
       data-surface={dataSurface ?? "card"}
+      data-card-row={dataCardRow}
       style={style}
       className={`rounded-card border border-line bg-surface shadow-rest ${className}`}
     >

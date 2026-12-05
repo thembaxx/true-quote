@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogBackdrop,
@@ -60,12 +61,13 @@ export function Sheet({
         <motion.div
           aria-hidden
           style={{ opacity: scrimOpacity }}
-          className="absolute inset-0 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-short ease-inout group-data-[starting-style]:opacity-0 group-data-[ending-style]:opacity-0"
+          className="absolute inset-0 bg-ink/45 transition-opacity duration-short ease-inout group-data-[starting-style]:opacity-0 group-data-[ending-style]:opacity-0"
         />
       </DialogBackdrop>
       <DialogContent
         initialFocus="content"
-        className="fixed inset-x-0 bottom-0 z-50 outline-none outline-transparent mx-auto flex w-full max-w-lg flex-col sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4"
+        style={{ outline: "none" }}
+        className="fixed inset-x-0 bottom-0 z-50 outline-none outline-transparent mx-auto flex w-full max-w-[600px] flex-col sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4"
         data-snap={snap}
       >
         <motion.div
@@ -95,8 +97,18 @@ export function Sheet({
             className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
             data-sheet-scroll=""
           >
-            <DialogTitle className="sr-only">{title}</DialogTitle>
-            {children}
+            <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-2.5 sm:-mx-6 sm:px-6">
+              <DialogTitle className="text-title-3 font-semibold text-ink">{title}</DialogTitle>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
+            <div className="pt-4">{children}</div>
           </div>
         </motion.div>
       </DialogContent>

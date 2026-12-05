@@ -183,3 +183,6 @@ if (failures.length === 0) {
 
 process.exitCode = failures.length === 0 ? 0 : 1;
 export const result = { total, failed: failures.length, passed };
+export async function run() {
+  return result;
+}

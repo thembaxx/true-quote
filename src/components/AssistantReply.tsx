@@ -6,23 +6,31 @@ import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { LiveTuner } from "@/components/live/LiveTuner";
-import { VerificationStrip } from "@/components/VerificationStrip";
+import { VerificationPill } from "@/components/VerificationStrip";
 import { StreamingScope } from "@/components/streaming-context";
 import { VerifiedScope } from "@/components/verify-context";
 import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
+import { ease } from "@/lib/motion";
+import { motion } from "motion/react";
 
-/** One assistant turn: optional prose plus the generative UI spec streamed for it. */
+/** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
   message,
   streaming,
   profile,
+  halted = false,
+  onRetry,
+  retrying = false,
 }: {
   message: UIMessage;
   streaming: boolean;
   profile: Profile;
+  halted?: boolean;
+  onRetry?: () => void;
+  retrying?: boolean;
 }) {
   const text = readableText(getTextFromParts(message.parts));
   const spec = buildSpecFromParts(message.parts);
@@ -36,21 +44,28 @@ export function AssistantReply({
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
   const blocked = new Set<string>();
+  if (halted) blocked.add("*");
   if (report && !report.ok) blocked.add("*");
   for (const error of report?.errors ?? []) {
     if (error.productId) blocked.add(error.productId);
   }
 
-  // The server records this turn and its timing from the same stream; the browser only
-  // renders the finding, so a reload or a second tab cannot rewrite the record.
   return (
-    <article className="flex flex-col gap-4">
+    <article className="flex flex-col gap-3">
       {text && (
-        <p className="max-w-[62ch] text-body text-pretty text-ink/90">{keepMoneyTogether(text)}</p>
+        <motion.p
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: ease.out }}
+          className="max-w-[62ch] text-pretty text-body leading-relaxed text-ink"
+        >
+          {keepMoneyTogether(text)}
+        </motion.p>
       )}
-      {/* While the turn is still being priced, show the rate-table work instead of a spinner. A
-          spec that cannot be checked falls back to the skeleton so it is never shown as a quote. */}
-      {streaming && !spec && <UnderwritingAuditFeed message={message} />}
+
+      {/* Real tool calls while the turn is priced; one measured line once it settles. */}
+      <UnderwritingAuditFeed message={message} streaming={streaming} />
+
       {spec && checkable && (
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
@@ -60,8 +75,15 @@ export function AssistantReply({
           </StreamingScope>
         </VerifiedScope>
       )}
-      {report && <VerificationStrip report={report} />}
-      <LiveTuner message={message} profile={profile} verified={report ? report.ok : true} />
+
+      {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
+      <div id={"what-if-" + message.id} className="scroll-mt-20">
+        <LiveTuner
+          message={message}
+          profile={profile}
+          verified={!halted && (report ? report.ok : true)}
+        />
+      </div>
       {streaming && spec && !checkable && <ResultSkeleton />}
     </article>
   );

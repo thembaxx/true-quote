@@ -14,6 +14,7 @@ export function Receipt({
   reference,
   issuedAt,
   stamped = true,
+  sample = false,
   note,
 }: {
   reference: string;
@@ -21,6 +22,8 @@ export function Receipt({
   issuedAt: string;
   /** Animate the seal stamp. Off for static, server-rendered uses. */
   stamped?: boolean;
+  /** A paper example, not a record the server issued. */
+  sample?: boolean;
   note?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -70,15 +73,19 @@ export function Receipt({
         </span>
         <div>
           <p role="status" className="text-callout font-semibold text-ink">
-            Quote record saved
+            {sample ? "Quote record preview" : "Quote record saved"}
           </p>
-          <p className="text-callout text-ink-muted">Reference issued {date}.</p>
+          <p className="text-callout text-ink-muted">
+            {sample ? "Sample date" : "Reference issued"} {date}.
+          </p>
         </div>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 rounded-control border border-line bg-canvas-deep/40 px-3 py-2.5">
         <div className="min-w-0">
-          <p className="font-mono text-micro uppercase text-ink-subtle">Quote reference</p>
+          <p className="font-mono text-micro uppercase text-ink-subtle">
+            {sample ? "Sample reference" : "Quote reference"}
+          </p>
           <p className="figure mt-0.5 truncate text-callout tracking-[0.04em] text-ink">
             {reference}
           </p>
@@ -86,7 +93,15 @@ export function Receipt({
         <button
           type="button"
           onClick={() => void copy()}
-          aria-label={copied ? "Quote reference copied" : "Copy quote reference"}
+          aria-label={
+            copied
+              ? sample
+                ? "Sample reference copied"
+                : "Quote reference copied"
+              : sample
+                ? "Copy sample reference"
+                : "Copy quote reference"
+          }
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-footnote text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {copied ? (

@@ -53,7 +53,7 @@ export function Callout({
           {label ?? style.label}
         </span>
       </div>
-      <p className={`text-footnote text-pretty ${style.text}`}>{keepMoneyTogether(children as string)}</p>
+      <p className={`text-callout text-pretty ${style.text}`}>{keepMoneyTogether(children as string)}</p>
     </div>
   );
 }
