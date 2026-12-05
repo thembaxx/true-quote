@@ -79,9 +79,9 @@ export function InsuranceLivePanel({
         summary={
           plan && selected ? (
             <>
-              <span className="font-medium text-ink">
-                {selected.provider} {selected.plan}
-              </span>
+              <span className="font-medium text-ink">{selected.provider}</span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink">{selected.plan}</span>
               <span className="text-ink-subtle"> · </span>
               <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
               <span className="text-ink-subtle">/mo</span>

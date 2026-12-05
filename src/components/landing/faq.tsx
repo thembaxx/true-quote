@@ -1,130 +1,54 @@
-"use client";
-
-import { useId, useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Plus } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 const QUESTIONS = [
   {
-    question: "Is this a real quote?",
-    answer:
-      "It is a real comparison of indicative 2025 rates, not a bound policy or a credit offer. Final terms come from the provider after underwriting, a credit check or an affordability assessment. The app labels every figure as indicative and shows the table it came from.",
+    q: "Is this a quote or an estimate?",
+    a: "An indicative comparison from 2025 rate tables. A locked quote is a dated record of what you saw, not a bound policy. The provider still underwrites it, and credit still needs an affordability assessment.",
   },
   {
-    question: "What does “checked” actually mean?",
-    answer:
-      "Every figure is re-derived from the tool result that produced it. If a premium drifts, a fee is omitted or a catch is softened, the card is marked unverified and cannot be locked. The server runs the same check again before it issues a quote reference.",
+    q: "Where do the figures come from?",
+    a: "Typed engines price every option from the app's own rate tables. The model arranges the cards but never does the arithmetic. A finished turn is re-derived before a lock is offered, and the server repeats the check before it issues a reference.",
   },
   {
-    question: "Do I have to give my phone number?",
-    answer:
-      "No. You can compare options and download a summary without one. A callback needs your explicit consent, and it happens once. We don't sell your number to a panel of brokers.",
+    q: "Do I have to give a phone number?",
+    a: "No. Comparison never asks for a phone number or an account. A callback is a separate, off-by-default choice inside the lock sheet, and you can turn it off before saving.",
   },
   {
-    question: "Which products can it compare?",
-    answer:
-      "Medical aid, car cover, building and contents cover, term life, personal loans, and a combined household year. The rate tables cover 13 providers and are clearly labelled as indicative snapshots.",
+    q: "What is the catch on a card?",
+    a: "The clause that changes the decision: a day-to-day gap, an excess, a waiting period or the real cost of credit. It sits under the price in full, not behind a PDF link. The verifier compares it to the rate row character for character.",
   },
   {
-    question: "Why South Africa?",
-    answer:
-      "Because the fine print here is specific. Scheme rates, prescribed minimum benefits, network hospitals, excess structures and NCA fee caps all change the answer. A generic comparison engine would miss the parts that decide the cost.",
-  },
-  {
-    question: "What happens when I lock a quote?",
-    answer:
-      "You get a dated summary with the option, the monthly figure, the catch and the assumptions behind it. Locking does not bind cover or approve credit. It records the exact comparison you saw, so the provider conversation starts from the same page.",
+    q: "Can I change one number without starting over?",
+    a: "Yes. A finished comparison has a what-if panel on desktop and a sheet on a phone. Move the age, the children, the budget or the term; the premium and the catch recompute on your device from the same tables.",
   },
 ];
 
+/** Five questions, answered plainly. Native disclosure, so it works without JavaScript. */
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0);
-  const baseId = useId();
-  const reduce = useReducedMotion();
-
   return (
-    <section id="questions" className="scroll-mt-20 bg-surface py-20 sm:py-28">
-      <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-24">
-          <div>
-            <h2 className="display-section max-w-[390px] text-ink">Straight answers.</h2>
-            <p className="mt-6 max-w-[360px] text-body leading-relaxed text-ink-muted">
-              The parts people usually have to ask a broker. If your question is not here, ask Tru
-              directly. It will say when it does not know.
-            </p>
-            <Link
-              href="/quote"
-              className="group mt-7 inline-flex min-h-11 items-center gap-2 text-control font-semibold text-ink underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-            >
-              Ask in the app
-              <ArrowUpRight
-                className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                weight="bold"
-                aria-hidden
-              />
-            </Link>
-          </div>
+    <section id="questions" className="scroll-mt-24 border-t border-line py-14 sm:py-20">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
+        <div>
+          <p className="font-mono text-micro uppercase text-accent">Questions</p>
+          <h2 className="mt-2 text-title-1 font-semibold text-ink">The things worth asking.</h2>
+          <p className="mt-3 max-w-[38ch] text-body leading-relaxed text-ink-muted">
+            No sales script. If a question is not here, ask it at the desk in one sentence.
+          </p>
+        </div>
 
-          <div className="border-t border-line">
-            {QUESTIONS.map((item, index) => {
-              const isOpen = open === index;
-              const buttonId = baseId + "-q-" + index;
-              const panelId = baseId + "-a-" + index;
-
-              return (
-                <div key={item.question} className="border-b border-line">
-                  <h3>
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpen(isOpen ? null : index)}
-                      className="group flex w-full items-start justify-between gap-6 py-5 text-left"
-                    >
-                      <span className="text-[1.05rem] font-semibold tracking-[-0.015em] text-ink transition-colors group-hover:text-accent">
-                        {item.question}
-                      </span>
-                      <span
-                        className={
-                          "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-300 " +
-                          (isOpen
-                            ? "rotate-45 border-accent/45 bg-accent-soft text-accent"
-                            : "border-line text-ink-muted group-hover:border-ink/25 group-hover:text-ink")
-                        }
-                      >
-                        <Plus className="size-3.5" weight="bold" aria-hidden />
-                      </span>
-                    </button>
-                  </h3>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        key="answer"
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={buttonId}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{
-                          height: { duration: reduce ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] },
-                          opacity: { duration: reduce ? 0 : 0.2 },
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-[620px] pb-6 pr-10 text-body leading-[1.75] text-ink-muted">
-                          {item.answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+        <div className="border-t border-line">
+          {QUESTIONS.map((item) => (
+            <details key={item.q} className="group border-b border-line">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-callout font-semibold text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <CaretDown
+                  aria-hidden
+                  className="size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui group-open:rotate-180"
+                />
+              </summary>
+              <p className="max-w-[66ch] pb-5 pr-8 text-body leading-relaxed text-ink-muted">{item.a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>

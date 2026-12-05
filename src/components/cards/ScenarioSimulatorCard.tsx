@@ -1,15 +1,11 @@
+"use client";
+
+import { Card } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
+import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
-import { FinePrintCallout } from "./FinePrintCallout";
 
-function Figure({ label, value, tone }: { label: string; value: number; tone: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-meta text-ink-subtle">{label}</dt>
-      <dd className={`figure text-[1.05rem] ${tone}`}>{formatZar(value)}</dd>
-    </div>
-  );
-}
-
+/** What a single health event would cost the household, with the benchmark stated. */
 export function ScenarioSimulatorCard({
   plan,
   scenario,
@@ -25,18 +21,31 @@ export function ScenarioSimulatorCard({
   outOfPocketZar: number;
   caveat: string;
 }) {
+  const rows = [
+    { label: "Benchmark cost", value: formatZar(typicalCostZar), tone: "ink" as const },
+    { label: "Scheme pays", value: formatZar(medicalAidPaysZar), tone: "verify" as const },
+    { label: "Your share", value: formatZar(outOfPocketZar), tone: "warn" as const },
+  ];
+
   return (
-    <article className="flex flex-col gap-4 rounded-[1.35rem] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)]">
+    <Card as="article" className="flex h-full flex-col gap-4 p-5">
       <header>
-        <p className="text-control font-medium text-ink-subtle">{scenario}</p>
-        <h3 className="mt-0.5 text-title font-semibold text-ink">{plan}</h3>
+        <p className="font-mono text-micro uppercase text-ink-subtle">{scenario}</p>
+        <h3 className="mt-1.5 text-title-3 font-semibold text-ink">{plan}</h3>
       </header>
-      <dl className="grid grid-cols-3 gap-3">
-        <Figure label="Benchmark cost" value={typicalCostZar} tone="text-ink" />
-        <Figure label="Scheme pays" value={medicalAidPaysZar} tone="text-accent" />
-        <Figure label="Your share" value={outOfPocketZar} tone="text-warn" />
+
+      <dl className="grid grid-cols-3 gap-2 border-y border-line py-3">
+        {rows.map((row) => (
+          <div key={row.label} className="flex min-w-0 flex-col gap-1">
+            <dt className="text-caption text-ink-muted">{row.label}</dt>
+            <dd>
+              <Figure value={row.value} size="row" tone={row.tone} />
+            </dd>
+          </div>
+        ))}
       </dl>
-      <FinePrintCallout text={caveat} />
-    </article>
+
+      <Callout tone="catch">{caveat}</Callout>
+    </Card>
   );
 }

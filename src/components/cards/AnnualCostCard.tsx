@@ -4,14 +4,11 @@ import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { PressButton } from "@/components/ui/PressButton";
-import { FinePrintCallout } from "./FinePrintCallout";
-
-const CATEGORY_LABEL: Record<QuoteCategory, string> = {
-  medical: "Medical aid",
-  insurance: "Insurance",
-  credit: "Personal loan",
-};
+import { Button } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
+import { Card } from "@/components/ui/Card";
+import { Figure } from "@/components/ui/Figure";
+import { Pill } from "@/components/ui/Pill";
 
 /** One plan over twelve months: premiums plus the year's expected out-of-pocket gap. */
 export function AnnualCostCard({
@@ -45,36 +42,39 @@ export function AnnualCostCard({
   const blocked = useBlockedLock(productId);
   const turnId = useTurnId();
   const featured = rank === undefined || rank === 1;
+  const total = Math.max(annualPremiumZar + annualShortfallZar, 1);
+  const premiumShare = Math.round((annualPremiumZar / total) * 100);
 
   return (
-    <article
-      className={`group relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)] transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
-        featured ? "border-accent/40" : "border-line hover:border-accent/35"
+    <Card
+      as="article"
+      className={`group relative flex h-full flex-col gap-3.5 overflow-hidden p-5 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/40 hover:shadow-lift has-[:focus-visible]:border-accent/70${
+        featured ? " border-accent/35" : ""
       }`}
     >
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-1.5 text-ink-subtle">
-            <span aria-hidden className="size-1 rounded-full bg-accent/60" />
-            {CATEGORY_LABEL[category]}
-          </p>
-          <h3 className="mt-1.5 text-[1.25rem] font-semibold tracking-[-0.035em] text-ink">{name}</h3>
-          <p className="mt-0.5 text-control text-ink-muted">{provider}</p>
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-micro uppercase text-ink-subtle">{provider}</p>
+          <h3 className="mt-1.5 line-clamp-2 text-title-3 font-semibold text-ink">{name}</h3>
         </div>
-        {badge && (
-          <span className="eyebrow mt-0.5 flex shrink-0 items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2 py-1 text-accent">
-            <span aria-hidden className="size-1 rounded-full bg-accent" />
-            {badge}
-          </span>
+        {(featured || badge) && (
+          <Pill tone="accent" dot>
+            {badge ?? "Best annual cost"}
+          </Pill>
         )}
       </header>
 
-      <p className="figure flex flex-wrap items-baseline gap-x-2 whitespace-nowrap text-figure text-ink">
-        {formatZar(annualTotalZar)}
-        <span className="eyebrow font-normal tracking-[0.12em] text-ink-subtle">/ year &middot; indicative</span>
+      <Figure value={formatZar(annualTotalZar)} size="figure" post="/ year · indicative" />
+
+      <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
+        <span className="h-full bg-accent-fill" style={{ width: `${premiumShare}%` }} />
+        <span className="h-full bg-warn" style={{ width: `${100 - premiumShare}%` }} />
+      </div>
+      <p className="text-caption text-ink-subtle">
+        Accent is premiums ({premiumShare}%). Warm is expected out-of-pocket care, benchmarked, not a bill.
       </p>
 
-      <dl className="grid gap-2 text-control">
+      <dl className="grid gap-2 text-callout">
         <div className="flex items-baseline gap-2">
           <dt className="text-ink-muted">Premiums, twelve months</dt>
           <span aria-hidden className="leader" />
@@ -96,48 +96,44 @@ export function AnnualCostCard({
       </p>
 
       {highlight && (
-        <p className="flex gap-2 text-body text-ink-muted">
+        <p className="flex gap-2 text-callout leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
           <span>{highlight}</span>
         </p>
       )}
 
-      <FinePrintCallout text={finePrintCatch} />
+      <Callout tone="catch">{finePrintCatch}</Callout>
 
-      {blocked && (
-        <p className="flex gap-2 text-control text-warn">
-          <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" weight="fill" />
+      {blocked ? (
+        <p className="mt-auto flex items-start gap-2 rounded-input border border-warn/25 bg-warn-soft/60 px-3 py-2.5 text-footnote text-ink">
+          <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
           <span>The rate table does not back this year total, so the quote cannot be locked.</span>
         </p>
+      ) : (
+        <Button
+          variant={featured ? "primary" : "secondary"}
+          fullWidth
+          icon={<Lock aria-hidden className="size-4" />}
+          onClick={() =>
+            openQuote(
+              {
+                productId,
+                category,
+                provider,
+                name,
+                monthlyZar: monthlyPremiumZar,
+                finePrintCatch,
+                riskLabel: "Expected out-of-pocket care",
+                riskZar: annualShortfallZar,
+              },
+              turnId ? { kind: "turn", turnId } : undefined,
+            )
+          }
+          className="mt-auto after:absolute after:inset-0 after:content-['']"
+        >
+          Lock quote
+        </Button>
       )}
-
-      {/* The ::after overlay makes the whole card a hit target for this one action. */}
-      <PressButton
-        variant={featured ? "primary" : "outline"}
-        disabled={blocked}
-        onClick={() =>
-          openQuote(
-            {
-              productId,
-              category,
-              provider,
-              name,
-              monthlyZar: monthlyPremiumZar,
-              finePrintCatch,
-              riskLabel: "Expected out-of-pocket care",
-              riskZar: annualShortfallZar,
-            },
-            turnId ? { kind: "turn", turnId } : undefined,
-          )
-        }
-        className="mt-auto after:absolute after:inset-0 after:content-['']"
-      >
-        <Lock
-          aria-hidden
-          className="size-4 transition-transform duration-200 ease-ui group-hover:-rotate-6"
-        />
-        Lock Quote
-      </PressButton>
-    </article>
+    </Card>
   );
 }

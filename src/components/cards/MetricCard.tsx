@@ -1,30 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { animate, useReducedMotion } from "motion/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { Card } from "@/components/ui/Card";
+import { Figure } from "@/components/ui/Figure";
+import { Pill } from "@/components/ui/Pill";
 
-type Tone = "emerald" | "amber" | "neutral";
+const TONE = {
+  emerald: "verify",
+  amber: "warn",
+  neutral: "ink",
+} as const;
 
-const VALUE_TONE: Record<Tone, string> = {
-  emerald: "text-verify",
-  amber: "text-warn",
-  neutral: "text-ink",
-};
-
-const NUMBER = /^(\D*?)([\d,]+(?:\.\d+)?)(\D*)$/;
-
-/** Splits a value such as "R2 613.36" into prefix, number, suffix so the number can tween. */
-function parse(text: string) {
-  const m = NUMBER.exec(text);
-  if (!m) return null;
-  const digits = m[2].split(".")[1] ?? "";
-  return { pre: m[1], n: Number(m[2].replace(/,/g, "")), post: m[3], decimals: digits.length };
-}
-
-function format(n: number, decimals: number) {
-  return n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-}
-
+/** A single headline figure with its label and hint. Colour never carries meaning alone. */
 export function MetricCard({
   label,
   value,
@@ -35,51 +22,37 @@ export function MetricCard({
   label: string;
   value: string;
   hint?: string;
-  tone?: Tone;
+  tone?: "emerald" | "amber" | "neutral";
   variant?: "card" | "row";
 }) {
-  const valueRef = useRef<HTMLParagraphElement>(null);
-  const previous = useRef(value);
-  const reduced = useReducedMotion();
+  const toneName = TONE[tone];
 
-  // Tween the figure when the value changes, e.g. while a result streams in.
-  useEffect(() => {
-    const el = valueRef.current;
-    if (!el) return;
-    const from = parse(previous.current);
-    const to = parse(value);
-    previous.current = value;
-    const sameShape = from && to && from.pre === to.pre && from.post === to.post;
-    if (!sameShape || from.n === to.n || reduced) {
-      el.textContent = value;
-      return;
-    }
-    const controls = animate(from.n, to.n, {
-      duration: 0.45,
-      ease: "easeOut",
-      onUpdate: (n) => {
-        el.textContent = to.pre + format(n, to.decimals) + to.post;
-      },
-      onComplete: () => {
-        el.textContent = value;
-      },
-    });
-    return () => controls.stop();
-  }, [value, reduced]);
+  if (variant === "row") {
+    return (
+      <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-0">
+        <span className="text-footnote text-ink-muted">{label}</span>
+        <Figure value={value} size="row" tone={toneName} />
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={
-        variant === "card"
-          ? "flex flex-col gap-1.5 rounded-[1.35rem] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)]"
-          : "flex flex-col gap-1"
-      }
-    >
-      <p className="eyebrow text-ink-subtle">{label}</p>
-      <p ref={valueRef} className={`figure text-figure ${VALUE_TONE[tone]}`}>
-        {value}
-      </p>
-      {hint && <p className="text-control text-ink-subtle">{hint}</p>}
-    </div>
+    <Card as="article" className="flex h-full flex-col gap-2 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-mono text-micro uppercase text-ink-subtle">{label}</p>
+        {tone !== "neutral" && (
+          <Pill tone={tone === "emerald" ? "verify" : "catch"}>
+            {tone === "emerald" ? "Checked" : "Watch"}
+          </Pill>
+        )}
+      </div>
+      <Figure value={value} size="figure" tone={toneName} />
+      {hint && (
+        <p className="mt-auto flex items-start gap-1.5 text-footnote leading-relaxed text-ink-muted">
+          <ArrowUpRight aria-hidden className="mt-0.5 size-3.5 shrink-0 text-ink-subtle" />
+          {hint}
+        </p>
+      )}
+    </Card>
   );
 }

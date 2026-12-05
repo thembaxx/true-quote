@@ -11,6 +11,7 @@ const checks = [
   ["properties", await import("./property-check.mjs")],
   ["impossible", await import("./impossible-check.mjs")],
   ["decisions", await import("./decision-check.mjs")],
+  ["contrast", await import("./contrast-check.mjs")],
 ];
 
 let failed = 0;

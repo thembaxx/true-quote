@@ -1,10 +1,11 @@
 "use client";
 
-import { Lock, WarningCircle } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { PressButton } from "@/components/ui/PressButton";
+import { Button } from "@/components/ui/Button";
 
+/** An inline call to action that opens the same lock sheet as a product card. */
 export function ActionButton({
   label,
   category,
@@ -27,9 +28,11 @@ export function ActionButton({
   const turnId = useTurnId();
 
   return (
-    <PressButton
+    <Button
       variant={variant}
+      fullWidth
       disabled={blocked}
+      icon={<ArrowUpRight aria-hidden className="size-4" />}
       onClick={() =>
         openQuote(
           { productId, category, provider, name: productName, monthlyZar },
@@ -37,12 +40,7 @@ export function ActionButton({
         )
       }
     >
-      {blocked ? (
-        <WarningCircle aria-hidden className="size-4" weight="fill" />
-      ) : (
-        <Lock aria-hidden className="size-4" />
-      )}
-      {blocked ? "Unverified, cannot lock" : label}
-    </PressButton>
+      {blocked ? "The rate table does not back this quote" : label}
+    </Button>
   );
 }

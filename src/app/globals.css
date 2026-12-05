@@ -10,18 +10,31 @@
   }
 }
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
-  /* Warm porcelain, ink and cobalt. One accent carries every action. */
+  /* ---- Colour: light is the default theme -------------------------------
+   * Semantic tokens only; components never reference a hex value.
+   * Dark overrides live in the [data-theme="dark"] block below.
+   * --color-accent is accent-as-foreground; --color-accent-fill is
+   * accent-as-background. They are the same cobalt in light.
+   * -------------------------------------------------------------------- */
   --color-canvas: #f8f7f3;
   --color-canvas-deep: #eeece6;
   --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
   --color-muted: #f0ece3;
   --color-line: #e5ded1;
   --color-line-strong: #d6cdbd;
+  /* Meaningful boundaries: input borders, selected indicators, table rules.
+   * Clears 3:1 against canvas and surface (WCAG 1.4.11). Decorative hairlines
+   * use --color-line / --color-line-strong. */
+  --color-edge: #8a8068;
   --color-ink: #16150f;
   --color-ink-muted: #5f5a4f;
   --color-ink-subtle: #726c5e;
   --color-accent: #1c5cff;
+  --color-accent-fill: #1c5cff;
   --color-accent-deep: #0c3ed6;
   --color-accent-soft: #e9efff;
   --color-on-accent: #ffffff;
@@ -35,18 +48,53 @@
   --font-serif: var(--font-goeist-serif);
   --font-mono: var(--font-goeist-mono);
 
-  /*
-   * One size per role. caption 12 · meta 13 · control 14 · body 16 · field 16 ·
-   * title 17 · heading 20 · figure 30 · display 40 · display-lg 60 · hero 104.
-   */
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.5;
+  /* ---- Type ramp ---------------------------------------------------------
+   * One size per role. Reading copy never drops below 17px; the smallest
+   * token (--text-micro) is for eyebrows, timestamps and reference codes
+   * only, never for a sentence the user is expected to read.
+   * Fluid sizes reach their upper bound at 1280px.
+   * -------------------------------------------------------------------- */
+  --text-large-title: clamp(2.125rem, 1.5rem + 3.125vw, 4rem);
+  --text-large-title--line-height: 1;
+  --text-large-title--letter-spacing: -0.045em;
+  --text-title-1: clamp(1.625rem, 1.333rem + 1.458vw, 2.5rem);
+  --text-title-1--line-height: 1.08;
+  --text-title-1--letter-spacing: -0.035em;
+  --text-title-2: clamp(1.3125rem, 1.167rem + 0.729vw, 1.75rem);
+  --text-title-2--line-height: 1.15;
+  --text-title-2--letter-spacing: -0.028em;
+  --text-title-3: 1.1875rem;
+  --text-title-3--line-height: 1.25;
+  --text-title-3--letter-spacing: -0.02em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-body--letter-spacing: -0.011em;
+  --text-callout: 1rem;
+  --text-callout--line-height: 1.45;
+  --text-callout--letter-spacing: -0.006em;
+  --text-footnote: 0.9375rem;
+  --text-footnote--line-height: 1.4;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.35;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0.08em;
+  --text-figure-hero: clamp(2.25rem, 1.917rem + 1.667vw, 3.25rem);
+  --text-figure-hero--line-height: 1;
+  --text-figure-hero--letter-spacing: -0.04em;
+  --text-figure: clamp(1.75rem, 1.625rem + 0.625vw, 2.125rem);
+  --text-figure--line-height: 1.05;
+  --text-figure--letter-spacing: -0.035em;
+  --text-figure-row: 1.0625rem;
+  --text-figure-row--line-height: 1.2;
+  --text-figure-row--letter-spacing: -0.02em;
+
+  /* Legacy ramp. Used by components that have not migrated yet; delete at
+   * integration once no component references them. */
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.5;
   --text-control: 0.875rem;
   --text-control--line-height: 1.2;
-  --text-body: 1rem;
-  --text-body--line-height: 1.65;
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.6;
   /* 16px on purpose: iOS Safari zooms the page when a smaller field takes focus. */
@@ -58,9 +106,6 @@
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.25;
   --text-heading--letter-spacing: -0.025em;
-  --text-figure: 1.875rem;
-  --text-figure--line-height: 1.1;
-  --text-figure--letter-spacing: -0.035em;
   --text-eyebrow: 0.6875rem;
   --text-eyebrow--line-height: 1.2;
   --text-eyebrow--letter-spacing: 0.12em;
@@ -74,15 +119,124 @@
   --text-hero--line-height: 0.9;
   --text-hero--letter-spacing: -0.06em;
 
+  /* ---- Shape ------------------------------------------------------------ */
   --radius-control: 0.75rem;
+  --radius-input: 1rem;
   --radius-card: 1.25rem;
   --radius-sheet: 1.75rem;
 
+  /* ---- Space ------------------------------------------------------------ */
+  --spacing-gutter: 1.25rem;
+  --spacing-gutter-md: 1.5rem;
+  --spacing-gutter-lg: 2rem;
+  --spacing-card: 1.25rem;
+  --spacing-card-md: 1.5rem;
+  --spacing-section: 4rem;
+  --spacing-section-md: 6rem;
+  --spacing-section-lg: 8rem;
+
+  /* ---- Elevation ----------------------------------------------------------
+   * Three levels, all warm and faint. Dark mode swaps shadows for surface
+   * steps and a 1px top highlight (see the dark block).
+   * -------------------------------------------------------------------- */
+  --shadow-rest: 0 1px 2px rgb(22 21 15 / 0.04);
+  --shadow-lift: 0 12px 32px -16px rgb(22 21 15 / 0.12);
+  --shadow-overlay: 0 24px 64px -24px rgb(22 21 15 / 0.4);
+  /* Legacy names, kept until every component uses the new ones. */
   --shadow-card: 0 1px 2px rgb(22 21 15 / 0.04), 0 18px 40px -30px rgb(22 21 15 / 0.24);
-  --shadow-raised: 0 2px 4px rgb(22 21 15 / 0.04), 0 30px 64px -34px rgb(22 21 15 / 0.32);
   --shadow-float: 0 30px 70px -38px rgb(28 92 255 / 0.32), 0 10px 28px -18px rgb(22 21 15 / 0.22);
-  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---- Motion (CSS side; the JS side lives in src/lib/motion.ts) -------- */
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-micro: 120ms;
+  --duration-short: 200ms;
+  --duration-medium: 320ms;
+  --duration-long: 480ms;
+}
+
+/* Card radius breathes one step on tablet and up. */
+@media (min-width: 48rem) {
+  :root {
+    --radius-card: 1.5rem;
+  }
+}
+
+/* ---- Dark: "ink paper". Warm near-black, never an inversion. Surfaces
+ * step up in lightness instead of casting shadows. Accent as foreground is
+ * a lighter cobalt for contrast; accent as fill stays saturated. ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #11110e;
+  --color-canvas-deep: #0b0b09;
+  --color-surface: #1a1915;
+  --color-surface-raised: #22211c;
+  --color-muted: #24231e;
+  --color-line: #2c2a24;
+  --color-line-strong: #3a382f;
+  --color-edge: #756d5c;
+  --color-ink: #f4f1e8;
+  --color-ink-muted: #b9b3a4;
+  --color-ink-subtle: #9a9485;
+  --color-accent: #7ba2ff;
+  --color-accent-fill: #1c5cff;
+  --color-accent-deep: #a9c2ff;
+  --color-accent-soft: #17233f;
+  --color-on-accent: #ffffff;
+  --color-warn: #f0a66b;
+  --color-warn-soft: #2e1f14;
+  --color-verify: #4fd1a1;
+  --color-verify-soft: #12261e;
+  --color-sun: #f3c96e;
+
+  --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow-overlay: 0 24px 64px -24px rgb(0 0 0 / 0.6);
+  --shadow-card: none;
+  --shadow-float: none;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* ---- Increased contrast -------------------------------------------------
+ * Hairlines gain weight, secondary text inks up, and soft surfaces get a
+ * visible border of their semantic colour. ------------------------------- */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: color-mix(in srgb, var(--color-ink) 40%, transparent);
+    --color-line-strong: color-mix(in srgb, var(--color-ink) 60%, transparent);
+    --color-edge: color-mix(in srgb, var(--color-ink) 70%, transparent);
+    --color-ink-muted: var(--color-ink);
+    --color-ink-subtle: var(--color-ink);
+  }
+
+  [data-theme="dark"] {
+    --color-line: color-mix(in srgb, var(--color-ink) 40%, transparent);
+    --color-line-strong: color-mix(in srgb, var(--color-ink) 60%, transparent);
+    --color-edge: color-mix(in srgb, var(--color-ink) 70%, transparent);
+    --color-ink-muted: var(--color-ink);
+    --color-ink-subtle: var(--color-ink);
+  }
+}
+
+/* ---- Forced colours -----------------------------------------------------
+ * System palettes win. Keep structure readable: real borders, Highlight for
+ * selection and focus, and semantic states that never rely on colour alone
+ * (their icons and text labels stay). ----------------------------------- */
+@media (forced-colors: active) {
+  .card-surface,
+  [data-surface="card"] {
+    border: 1px solid CanvasText;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
 }
 
 html {
@@ -135,22 +289,22 @@ p {
   translate: 0 -180%;
   border-radius: 999px;
   background: var(--color-ink);
-  color: var(--color-surface);
+  color: var(--color-canvas);
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   padding: 0.65rem 1.1rem;
-  font-size: var(--text-control);
+  font-size: var(--text-footnote);
   font-weight: 600;
-  transition: translate 180ms var(--ease-ui);
+  transition: translate var(--duration-short) var(--ease-ui);
 }
 .skip-link:focus-visible {
   translate: 0 0;
-  outline: 2px solid var(--color-surface);
+  outline: 2px solid var(--color-canvas);
   outline-offset: -4px;
 }
 
-/* ---- Type ---- */
+/* ---- Type helpers (legacy classes, still referenced by live components) ---- */
 
 .display-hero {
   font-size: clamp(2.1rem, 10.5vw, 5.6rem);
@@ -232,6 +386,10 @@ p {
     var(--color-surface);
 }
 
+[data-theme="dark"] .paper {
+  background: var(--color-surface);
+}
+
 .mask-fade-x {
   mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
   -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
@@ -251,7 +409,11 @@ p {
   -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
 }
 
-/* ---- Motion ---- */
+/* ---- Motion -------------------------------------------------------------
+ * Ambient motion is rationed: Tru bobs only on the empty state and the
+ * landing hero. Nothing loops in results. Reduced motion collapses every
+ * animation to its settled value.
+ * -------------------------------------------------------------------- */
 
 @keyframes tru-bob {
   0%,
@@ -285,36 +447,74 @@ p {
   animation: tru-blink 7.2s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .tru-bob,
-  .tru-eyes {
-    animation: none;
-  }
-}
-
-/* A hairline sweep across the rate-check card while a tool is still working. */
-@keyframes audit-sweep {
+@keyframes result-rise {
   from {
-    transform: translateX(-110%);
+    opacity: 0;
+    transform: translateY(12px) scale(0.995);
   }
   to {
-    transform: translateX(440%);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
-.audit-sweep {
-  animation: audit-sweep 1.9s ease-in-out infinite;
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .audit-sweep {
-    animation: none;
-    width: 100%;
-    opacity: 0.5;
+@keyframes drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-5deg);
   }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-3.4deg);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(2.6deg);
+  }
+}
+
+.stage-in {
+  animation: stage-in var(--duration-long) var(--ease-ui) both;
+}
+
+.stage-delay-1 {
+  animation-delay: 70ms;
+}
+.stage-delay-2 {
+  animation-delay: 140ms;
+}
+.stage-delay-3 {
+  animation-delay: 220ms;
+}
+.stage-delay-4 {
+  animation-delay: 300ms;
+}
+.stage-delay-5 {
+  animation-delay: 390ms;
+}
+
+.drift-a {
+  animation: drift-a 9s ease-in-out infinite;
+}
+
+.drift-b {
+  animation: drift-b 11s ease-in-out infinite;
 }
 
 /* ---- The comparison grid ---- */
@@ -329,14 +529,14 @@ p {
   gap: 1rem;
 }
 
-@media (min-width: 768px) {
+@container (min-width: 42.01rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1280px) {
+@container (min-width: 56rem) {
   .result-grid[data-columns="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -364,45 +564,28 @@ p {
   grid-column: 1 / -1;
 }
 
-.section-grid .section-grid > header > h2 {
-  font-size: var(--text-title);
+.section-grid .section-grid > header h2 {
+  font-size: var(--text-title-3);
   line-height: 1.35;
 }
 
 .result-grid > * {
-  animation: result-rise 480ms var(--ease-ui) both;
+  animation: result-rise var(--duration-medium) var(--ease-ui) both;
 }
 .result-grid > .section-grid {
   animation: none;
 }
 .result-grid > *:nth-child(2) {
-  animation-delay: 55ms;
+  animation-delay: 40ms;
 }
 .result-grid > *:nth-child(3) {
-  animation-delay: 110ms;
+  animation-delay: 80ms;
 }
 .result-grid > *:nth-child(4) {
-  animation-delay: 165ms;
+  animation-delay: 120ms;
 }
 .result-grid > *:nth-child(n + 5) {
-  animation-delay: 220ms;
-}
-
-@keyframes result-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.995);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .result-grid > * {
-    animation: none;
-  }
+  animation-delay: 160ms;
 }
 
 /* On phones, a comparison grid becomes a swipeable row of wide cards,
@@ -418,7 +601,7 @@ p {
 
   .result-grid[data-columns="2"] > *,
   .result-grid[data-columns="3"] > * {
-    flex: 0 0 84%;
+    flex: 0 0 86%;
     scroll-snap-align: start;
   }
 
@@ -445,34 +628,34 @@ p {
 .range-control::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 20px;
-  width: 20px;
-  margin-top: -7px;
+  height: 22px;
+  width: 22px;
+  margin-top: -8px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
-  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 0 rgb(28 92 255 / 0.14);
-  transition: transform 160ms var(--ease-ui), box-shadow 160ms var(--ease-ui);
+  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 0 color-mix(in srgb, var(--color-accent-fill) 14%, transparent);
+  transition: transform var(--duration-short) var(--ease-ui), box-shadow var(--duration-short) var(--ease-ui);
 }
 .range-control:hover::-webkit-slider-thumb {
-  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 6px rgb(28 92 255 / 0.1);
+  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 6px color-mix(in srgb, var(--color-accent-fill) 10%, transparent);
 }
 .range-control:active::-webkit-slider-thumb {
   transform: scale(1.14);
-  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 9px rgb(28 92 255 / 0.12);
+  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 9px color-mix(in srgb, var(--color-accent-fill) 12%, transparent);
 }
 .range-control:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 6px rgb(28 92 255 / 0.16);
+  box-shadow: 0 1px 2px rgb(22 21 15 / 0.25), 0 0 0 6px color-mix(in srgb, var(--color-accent-fill) 16%, transparent);
 }
 .range-control::-moz-range-track {
   height: 6px;
   background: transparent;
 }
 .range-control::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
+  height: 20px;
+  width: 20px;
   border-radius: 999px;
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
   box-shadow: 0 1px 2px rgb(22 21 15 / 0.25);
 }
@@ -482,88 +665,21 @@ p {
   border-radius: 999px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ---- Entrance and ambient motion ---- */
-
-@keyframes stage-in {
+/* A hairline sweep across the rate-check card while a tool is still working. */
+@keyframes audit-sweep {
   from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    filter: blur(5px);
+    transform: translateX(-110%);
   }
   to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    filter: blur(0);
+    transform: translateX(440%);
   }
 }
 
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-5deg);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0) rotate(-3.4deg);
-  }
+.audit-sweep {
+  animation: audit-sweep 1.9s ease-in-out infinite;
 }
 
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(4deg);
-  }
-  50% {
-    transform: translate3d(0, 10px, 0) rotate(2.6deg);
-  }
-}
-
-.stage-in {
-  animation: stage-in 900ms var(--ease-ui) both;
-}
-
-.stage-delay-1 {
-  animation-delay: 70ms;
-}
-.stage-delay-2 {
-  animation-delay: 140ms;
-}
-.stage-delay-3 {
-  animation-delay: 220ms;
-}
-.stage-delay-4 {
-  animation-delay: 300ms;
-}
-.stage-delay-5 {
-  animation-delay: 390ms;
-}
-
-.drift-a {
-  animation: drift-a 9s ease-in-out infinite;
-}
-
-.drift-b {
-  animation: drift-b 11s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-in,
-  .drift-a,
-  .drift-b {
-    animation: none;
-  }
-}
-
-
-/* ---- Landing app preview ---- */
+/* ---- Entrance choreography for the landing preview ---- */
 
 .preview-tabs-indicator {
   left: 0;
@@ -571,9 +687,9 @@ p {
   transform: translateX(var(--active-tab-left, 0px));
   opacity: 0;
   transition:
-    transform 360ms var(--ease-ui),
-    width 360ms var(--ease-ui),
-    opacity 120ms linear;
+    transform var(--duration-medium) var(--ease-ui),
+    width var(--duration-medium) var(--ease-ui),
+    opacity var(--duration-micro) linear;
 }
 
 .preview-tabs-indicator[data-visible] {
@@ -581,15 +697,8 @@ p {
 }
 
 .preview-panel[data-selected] .preview-panel-in {
-  animation: stage-in 480ms var(--ease-ui) both;
+  animation: stage-in var(--duration-medium) var(--ease-ui) both;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .preview-panel[data-selected] .preview-panel-in {
-    animation: none;
-  }
-}
-
 
 /* ---- Receipt stamp ---- */
 
@@ -615,19 +724,37 @@ p {
 .barcode {
   background-image: repeating-linear-gradient(
     90deg,
-    #16150f 0 1px,
+    var(--color-ink) 0 1px,
     transparent 1px 3px,
-    #16150f 3px 5px,
+    var(--color-ink) 3px 5px,
     transparent 5px 6px,
-    #16150f 6px 7px,
+    var(--color-ink) 6px 7px,
     transparent 7px 10px,
-    #16150f 10px 13px,
+    var(--color-ink) 10px 13px,
     transparent 13px 14px
   );
 }
 
+/* ---- Reduced motion: the settled state, immediately -------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .receipt-stamp.is-stamped {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .audit-sweep {
+    width: 100%;
+    opacity: 0.5;
+  }
+
+  .result-grid > * {
     animation: none;
   }
 }

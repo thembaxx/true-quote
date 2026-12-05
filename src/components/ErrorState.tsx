@@ -2,7 +2,7 @@
 
 import { ArrowClockwise, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { PressButton } from "@/components/ui/PressButton";
+import { Button } from "@/components/ui/Button";
 
 const EASE = [0.32, 0.72, 0, 1] as const;
 
@@ -11,10 +11,12 @@ export function ErrorState({
   message,
   onRetry,
   retrying,
+  onStartOver,
 }: {
   message: string;
   onRetry: () => void;
   retrying: boolean;
+  onStartOver?: () => void;
 }) {
   return (
     <motion.div
@@ -37,18 +39,21 @@ export function ErrorState({
         <p className="max-w-[46ch] text-body text-ink-muted">{message}</p>
       </div>
 
-      <PressButton
-        variant="secondary"
-        onClick={onRetry}
-        disabled={retrying}
-        className="self-start"
-      >
-        <ArrowClockwise
-          aria-hidden
-          className={retrying ? "size-4 motion-safe:animate-spin" : "size-4"}
-        />
-        {retrying ? "Retrying" : "Try again"}
-      </PressButton>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button
+          onClick={onRetry}
+          loading={retrying}
+          icon={<ArrowClockwise aria-hidden className="size-4" />}
+          className="min-w-[8.5rem]"
+        >
+          {retrying ? "Retrying" : "Try again"}
+        </Button>
+        {onStartOver && (
+          <Button variant="secondary" onClick={onStartOver}>
+            Start over
+          </Button>
+        )}
+      </div>
     </motion.div>
   );
 }

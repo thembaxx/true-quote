@@ -221,7 +221,7 @@ function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; 
             severity: "error",
             element: key,
             message:
-              "This list repeats over data the rate table cannot read, so its cards cannot be traced. Ask for the comparison again.",
+              "This list repeats over data the rate table cannot read, so its cards cannot be traced.",
           });
           return key;
         }
@@ -680,7 +680,7 @@ export function verifySpec(
         severity: "error",
         element: key,
         message:
-          "This card takes its values from state, so the rate table cannot trace them. Ask for the comparison again.",
+          "This card resolves its own values, so the rate table cannot trace them.",
       });
       continue;
     }
