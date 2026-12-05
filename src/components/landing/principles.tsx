@@ -1,5 +1,3 @@
-import { CheckCircle, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-
 const RULES = [
   {
     title: "No lead auctions",
@@ -25,8 +23,7 @@ export function Principles() {
       <div className="relative mx-auto max-w-[1220px] px-5 sm:px-8">
         <div className="grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <p className="eyebrow text-[#8fabff]">The rules</p>
-            <h2 className="display-section mt-5 max-w-[480px]">
+            <h2 className="display-section max-w-[480px]">
               Built for the way cover is sold here.
             </h2>
             <p className="mt-6 max-w-[430px] text-body leading-[1.7] text-[#c4bdae]">
@@ -55,16 +52,10 @@ export function Principles() {
             ))}
 
             <div className="sm:col-span-2">
-              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-5 text-[0.8rem] text-[#b0a99b]">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="size-4 text-[#8fabff]" weight="fill" aria-hidden />
-                  Not the insurer. Not the lender. The check in between.
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle className="size-4 text-[#8fabff]" weight="fill" aria-hidden />
-                  Rates labelled. Assumptions visible.
-                </span>
-              </div>
+              <p className="border-t border-white/15 pt-5 text-[0.85rem] leading-relaxed text-[#b0a99b]">
+                Not the insurer. Not the lender. The check in between. Rates stay labelled and
+                assumptions stay visible.
+              </p>
             </div>
           </div>
         </div>

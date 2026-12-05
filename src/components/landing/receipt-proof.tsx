@@ -35,8 +35,7 @@ export function ReceiptProof({ proof }: { proof: Proof }) {
     <section id="receipt" className="scroll-mt-20 bg-surface py-20 sm:py-28">
       <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
         <div className="mx-auto max-w-[750px] text-center">
-          <p className="eyebrow text-accent">The receipt</p>
-          <h2 className="display-section mt-5 text-ink">
+          <h2 className="display-section text-ink">
             A price is only useful if you can see where it came from.
           </h2>
           <p className="lede mx-auto mt-6 max-w-[620px]">
@@ -189,11 +188,16 @@ export function ReceiptProof({ proof }: { proof: Proof }) {
           </div>
         </div>
 
-        <ul className="mt-12 grid gap-8 sm:grid-cols-3 sm:gap-6">
+        <ul className="mt-12 divide-y divide-line border-y border-line">
           {ASSURANCES.map((item) => (
-            <li key={item.title} className="border-t border-line pt-4">
-              <h3 className="text-[1.05rem] font-semibold tracking-[-0.015em] text-ink">{item.title}</h3>
-              <p className="mt-2 text-body leading-relaxed text-ink-muted">{item.body}</p>
+            <li
+              key={item.title}
+              className="grid gap-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-8"
+            >
+              <h3 className="text-[1.02rem] font-semibold tracking-[-0.015em] text-ink">
+                {item.title}
+              </h3>
+              <p className="max-w-[620px] text-body leading-relaxed text-ink-muted">{item.body}</p>
             </li>
           ))}
         </ul>

@@ -42,6 +42,7 @@ const ROWS = [
     provider: cheapestMedical.scheme,
     name: cheapestMedical.plan,
     amount: cheapestMedical.monthlyPremiumZar,
+    catchLine: cheapestMedical.finePrintCatch,
     note: "Main member 40, two children · hospital plan",
     detail: `${medical.length} plans`,
     href: "/quote?q=" + encodeURIComponent(CATEGORY_PROMPTS.medical),
@@ -52,6 +53,7 @@ const ROWS = [
     provider: cheapestCar.provider,
     name: cheapestCar.plan,
     amount: cheapestCar.monthlyPremiumZar,
+    catchLine: cheapestCar.finePrintCatch,
     note: `R380 000 cover · excess ${formatZar(cheapestCar.excessZar)}`,
     detail: `${car.length} quotes`,
     href: "/quote?q=" + encodeURIComponent(CATEGORY_PROMPTS.car),
@@ -62,6 +64,7 @@ const ROWS = [
     provider: cheapestCredit.lender,
     name: cheapestCredit.product,
     amount: cheapestCredit.monthlyTotalZar,
+    catchLine: cheapestCredit.finePrintCatch,
     note: "R50 000 over 36 months",
     detail: `Cost of credit ${formatZar(cheapestCredit.totalCostZar)}`,
     href: "/quote?q=" + encodeURIComponent(CATEGORY_PROMPTS.credit),
@@ -95,6 +98,21 @@ export function RateBoard() {
           >
             <span className="flex items-baseline justify-between gap-3">
               <span className="eyebrow text-ink-subtle">{row.label}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-subtle">
+                {row.detail}
+              </span>
+            </span>
+
+            <span className="text-control font-semibold text-ink">
+              {row.provider} {row.name}
+            </span>
+
+            <span className="block rounded-sm bg-warn-soft/70 px-2 py-1.5 text-caption leading-relaxed text-warn">
+              <span className="font-semibold">Catch:</span> {row.catchLine}
+            </span>
+
+            <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <span className="text-caption text-ink-muted">{row.note}</span>
               <span className="flex items-baseline gap-1">
                 <span className="figure text-[1.05rem] text-ink">{formatZar(row.amount)}</span>
                 <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
@@ -105,17 +123,6 @@ export function RateBoard() {
                   className="ml-0.5 size-3.5 text-ink-subtle transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                   weight="bold"
                 />
-              </span>
-            </span>
-
-            <span className="text-control font-semibold text-ink">
-              {row.provider} {row.name}
-            </span>
-
-            <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <span className="text-caption text-ink-muted">{row.note}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink-subtle">
-                {row.detail}
               </span>
             </span>
           </Link>

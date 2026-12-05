@@ -37,8 +37,8 @@ export function SiteHeader() {
           href="/quote"
           className="group inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-control font-semibold text-ink shadow-[0_1px_2px_rgb(22_21_15/0.04)] transition-[border-color,background-color,transform] duration-200 hover:-translate-y-px hover:border-ink/25 hover:bg-surface"
         >
-          <span className="sm:hidden">Open app</span>
-          <span className="hidden sm:inline">Open the app</span>
+          <span className="sm:hidden">Compare</span>
+          <span className="hidden sm:inline">Compare quotes</span>
           <ArrowUpRight
             aria-hidden
             className="size-4 text-ink-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"

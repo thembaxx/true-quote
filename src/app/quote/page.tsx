@@ -335,10 +335,10 @@ export default function Home() {
         </a>
         <div className="flex min-h-dvh flex-col text-ink">
           <header
-            className={`sticky top-0 z-30 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 ease-ui ${
+            className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 ease-ui ${
               scrolled
-                ? "border-line bg-canvas/92 shadow-[0_12px_30px_-30px_rgb(23_22_15/0.35)]"
-                : "border-transparent bg-canvas/75"
+                ? "border-line bg-canvas shadow-[0_12px_30px_-30px_rgb(23_22_15/0.35)]"
+                : "border-transparent bg-canvas"
             }`}
           >
             <div

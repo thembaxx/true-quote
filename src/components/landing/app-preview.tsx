@@ -128,29 +128,21 @@ export function AppPreview({ threads }: { threads: PreviewThread[] }) {
       <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-[0.86fr_1.14fr] lg:gap-20">
           <div className="max-w-[490px]">
-            <p className="eyebrow text-accent">How it works</p>
-            <h2 className="display-section mt-5 text-ink">
-              It answers like a person. It cites like an auditor.
+            <h2 className="display-section text-ink">
+              A question in. A priced answer out.
             </h2>
             <p className="lede mt-6">
               No forty-field form. Say what you need, watch the options arrive, then change one
               number and see the whole comparison move.
             </p>
 
-            <ol className="mt-9 space-y-6">
-              {FEATURES.map((feature, index) => (
-                <li key={feature.title} className="flex gap-4">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full border border-accent/20 bg-white/70 font-mono text-[0.7rem] font-medium text-accent">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3 className="text-[1.05rem] font-semibold tracking-[-0.015em] text-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-1.5 text-body leading-relaxed text-ink-muted">
-                      {feature.body}
-                    </p>
-                  </div>
+            <ol className="mt-9 divide-y divide-line border-y border-line">
+              {FEATURES.map((feature) => (
+                <li key={feature.title} className="grid gap-1 py-4 sm:grid-cols-[10rem_1fr] sm:gap-5">
+                  <h3 className="text-[1.02rem] font-semibold tracking-[-0.015em] text-ink">
+                    {feature.title}
+                  </h3>
+                  <p className="text-body leading-relaxed text-ink-muted">{feature.body}</p>
                 </li>
               ))}
             </ol>
@@ -159,7 +151,7 @@ export function AppPreview({ threads }: { threads: PreviewThread[] }) {
               href="/quote"
               className="group mt-9 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-control font-semibold text-white transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-black"
             >
-              Start a real comparison
+              Start a live comparison
               <ArrowRight
                 aria-hidden
                 className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"

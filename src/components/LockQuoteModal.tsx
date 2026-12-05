@@ -98,7 +98,7 @@ export function LockQuoteModal({
   };
 
   const bind = async () => {
-    if (!consent || bound || binding) return;
+    if (bound || binding) return;
     if (!quote.decisionId) {
       setError("This quote was not proposed to the server, so it cannot be bound. Lock it again.");
       return;
@@ -294,8 +294,8 @@ export function LockQuoteModal({
         </AnimatePresence>
       </div>
 
-      <section aria-label="Bind cover" className="mt-3 rounded-2xl border border-line p-4">
-        <p className="eyebrow text-ink-subtle">Bind cover</p>
+      <section aria-label="Save quote record" className="mt-3 rounded-2xl border border-line p-4">
+        <p className="eyebrow text-ink-subtle">Save quote record</p>
 
         <AnimatePresence mode="wait" initial={false}>
           {bound ? (
@@ -326,7 +326,7 @@ export function LockQuoteModal({
                 </span>
                 <div>
                   <p role="status" className="text-control font-semibold text-ink">
-                    Cover bound
+                    Quote record saved
                   </p>
                   <p className="text-control text-ink-muted">Reference issued {formatDate(bound.at)}.</p>
                 </div>
@@ -334,7 +334,7 @@ export function LockQuoteModal({
 
               <div className="mt-3 flex items-center justify-between gap-3 rounded-control border border-line bg-surface/70 px-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="eyebrow text-ink-subtle">Policy reference</p>
+                  <p className="eyebrow text-ink-subtle">Quote reference</p>
                   <p className="figure mt-0.5 truncate text-control tracking-[0.04em] text-ink">
                     {bound.reference}
                   </p>
@@ -369,7 +369,7 @@ export function LockQuoteModal({
               </div>
 
               <p className="mt-2 text-control text-ink-subtle">
-                Binding records your decision against this quote. Underwriting and final acceptance still sit with the provider.
+                This records the comparison you saw. Underwriting and final acceptance still sit with the provider.
               </p>
             </motion.div>
           ) : (
@@ -381,11 +381,11 @@ export function LockQuoteModal({
               transition={{ duration: 0.16 }}
             >
               <p className="mt-1 text-control text-ink-muted">
-                Bind the quote to a policy reference the server issues for this decision. Underwriting and final acceptance still sit with the provider.
+                Save a dated summary with a quote reference. No contact details are needed. Underwriting and final acceptance still sit with the provider.
               </p>
               <PressButton
                 onClick={bind}
-                disabled={!consent || binding}
+                disabled={binding}
                 fullWidth
                 className="mt-3"
               >
@@ -394,16 +394,11 @@ export function LockQuoteModal({
                 ) : (
                   <SealCheck aria-hidden className="size-4" />
                 )}
-                {binding ? "Binding" : "Bind cover"}
+                {binding ? "Saving record" : "Save dated summary"}
               </PressButton>
               {error && (
                 <p role="alert" className="mt-2 text-control text-warn">
                   {error}
-                </p>
-              )}
-              {!consent && (
-                <p className="mt-2 text-control text-ink-subtle">
-                  Binding needs the same consent as a callback.
                 </p>
               )}
             </motion.div>

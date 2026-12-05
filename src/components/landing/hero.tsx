@@ -10,7 +10,9 @@ export function Hero() {
         <div className="mx-auto w-full max-w-[660px] lg:mx-0">
           <div className="stage-in flex items-center gap-3">
             <Tru className="size-12 sm:size-14" bob />
-            <p className="eyebrow text-ink-muted">Your quote agent for South Africa</p>
+            <span className="max-w-[19ch] text-control font-medium leading-snug text-ink-muted">
+              South African quotes, checked against the rate table.
+            </span>
           </div>
 
           <h1 className="stage-in stage-delay-1 display-hero-split mt-6 text-balance text-ink">

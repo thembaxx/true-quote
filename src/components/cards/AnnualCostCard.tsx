@@ -5,7 +5,6 @@ import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { PressButton } from "@/components/ui/PressButton";
-import { resetSpotlight, trackSpotlight } from "@/components/ui/spotlight";
 import { FinePrintCallout } from "./FinePrintCallout";
 
 const CATEGORY_LABEL: Record<QuoteCategory, string> = {
@@ -49,13 +48,10 @@ export function AnnualCostCard({
 
   return (
     <article
-      onPointerMove={trackSpotlight}
-      onPointerLeave={resetSpotlight}
-      className={`card-lift group relative flex h-full flex-col gap-4 overflow-hidden rounded-[1.35rem] border bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)] transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
-        featured ? "border-accent/30 hover:border-accent/50" : "border-line hover:border-accent/35"
+      className={`group relative flex h-full flex-col gap-4 overflow-hidden rounded-2xl border bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)] transition-[border-color,box-shadow,translate] duration-200 ease-ui hover:-translate-y-px hover:shadow-raised has-[:focus-visible]:border-accent/70 has-[:focus-visible]:shadow-raised ${
+        featured ? "border-accent/40" : "border-line hover:border-accent/35"
       }`}
     >
-      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-accent/80" />}
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow flex items-center gap-1.5 text-ink-subtle">

@@ -14,7 +14,7 @@ export function WhatIfControls({
   children: ReactNode;
 }) {
   return (
-    <div className="md:sticky md:top-[4.0625rem] md:z-10 md:-mx-1 md:rounded-[1rem] md:border md:border-line/70 md:bg-canvas/95 md:px-3 md:py-3 md:shadow-[0_12px_28px_-30px_rgb(22_21_15/0.5)] md:backdrop-blur-sm">
+    <div className="md:sticky md:top-[4.0625rem] md:z-10 md:-mx-1 md:rounded-[1rem] md:border md:border-line/70 md:bg-canvas md:px-3 md:py-3 md:shadow-[0_12px_28px_-30px_rgb(22_21_15/0.5)]">
       {summary && (
         <div className="mb-3 border-b border-line/60 pb-2.5 text-caption text-ink-muted">
           {summary}
