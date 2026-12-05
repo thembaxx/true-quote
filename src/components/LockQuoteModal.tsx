@@ -76,10 +76,12 @@ export function LockQuoteModal({
   const [downloaded, setDownloaded] = useState(false);
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blobTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
+      if (blobTimer.current) clearTimeout(blobTimer.current);
     };
   }, []);
 
@@ -89,8 +91,14 @@ export function LockQuoteModal({
     const a = document.createElement("a");
     a.href = url;
     a.download = `truequote-${quote.productId}.txt`;
+    a.rel = "noopener";
+    // Safari only starts the download for an anchor in the document, and revoking the URL
+    // in the same tick can cancel it outright there. Both are what makes the receipt save.
+    document.body.append(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    if (blobTimer.current) clearTimeout(blobTimer.current);
+    blobTimer.current = setTimeout(() => URL.revokeObjectURL(url), 2000);
     setDownloaded(true);
   };
 
