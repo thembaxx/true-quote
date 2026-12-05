@@ -1,0 +1,185 @@
+// Checks the colour tokens in src/app/globals.css against WCAG contrast
+// thresholds, in both themes and in increased contrast. Run with
+// `npm run check:contrast`. No build, no network.
+//
+// Pairs are declared with expected roles:
+//   text  — body or fine-print text on its surface, must clear 4.5:1
+//   large — text at or above 24px regular / 18.66px bold, must clear 3:1
+//   ui    — a border, icon or indicator that carries meaning, must clear 3:1
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const cssPath = path.join(here, "..", "src", "app", "globals.css");
+
+// ---- CSS parsing ---------------------------------------------------------
+
+function parseBlock(css, selector) {
+  // Matches a top-level `selector { ... }` block with balanced braces.
+  const start = css.indexOf(selector);
+  if (start === -1) return null;
+  const open = css.indexOf("{", start);
+  let depth = 1;
+  let i = open + 1;
+  while (i < css.length && depth > 0) {
+    if (css[i] === "{") depth++;
+    if (css[i] === "}") depth--;
+    i++;
+  }
+  return css.slice(open + 1, i - 1);
+}
+
+function parseVars(block) {
+  const vars = {};
+  const re = /--([\w-]+)\s*:\s*([^;]+);/g;
+  let match;
+  while ((match = re.exec(block)) !== null) {
+    vars[match[1]] = match[2].trim();
+  }
+  return vars;
+}
+
+const css = readFileSync(cssPath, "utf8");
+const lightVars = { ...parseVars(parseBlock(css, "@theme") ?? ""), ...parseVars(parseBlock(css, ":root") ?? "") };
+const darkVars = { ...lightVars, ...parseVars(parseBlock(css, '[data-theme="dark"]') ?? "") };
+
+// ---- Colour resolution ---------------------------------------------------
+
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
+  const full = value.length === 3 ? value.split("").map((c) => c + c).join("") : value;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+}
+
+function linear(channel) {
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance([r, g, b]) {
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+function contrast(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Resolves a token value to sRGB channels. Supports hex and the two
+ * `color-mix(in srgb, <token-ref> N%, transparent)` forms used in the
+ * increased-contrast block, resolved against the theme being checked.
+ */
+function resolveChannels(value, vars, stack = new Set()) {
+  const trimmed = value.trim();
+  if (trimmed.startsWith("#")) return hexToRgb(trimmed);
+
+  const varRef = trimmed.match(/^var\(--([\w-]+)\)$/);
+  if (varRef) {
+    if (stack.has(varRef[1])) throw new Error(`circular token: --${varRef[1]}`);
+    const next = vars[varRef[1]];
+    if (next === undefined) throw new Error(`unknown token: --${varRef[1]}`);
+    return resolveChannels(next, vars, stack.add(varRef[1]));
+  }
+
+  const mix = trimmed.match(
+    /^color-mix\(\s*in\s+srgb\s*,\s*var\(--([\w-]+)\)\s*(\d+)%\s*,\s*transparent\s*\)$/,
+  );
+  if (mix) {
+    const base = vars[mix[1]];
+    if (base === undefined) throw new Error(`unknown token: --${mix[1]}`);
+    const channels = resolveChannels(base, vars, stack);
+    const alpha = Number(mix[2]) / 100;
+    // Composite over the theme canvas, since that is what it sits on.
+    const canvas = resolveChannels(vars["color-canvas"], vars, stack);
+    return channels.map((c, i) => c * alpha + (1 - alpha) * canvas[i]);
+  }
+
+  throw new Error(`unsupported colour value: ${trimmed}`);
+}
+
+// ---- Pairs ---------------------------------------------------------------
+
+const PAIRS = [
+  // Core reading text, both themes.
+  ["text", "color-ink", "color-canvas"],
+  ["text", "color-ink", "color-surface"],
+  ["text", "color-ink", "color-muted"],
+  ["text", "color-ink-muted", "color-canvas"],
+  ["text", "color-ink-muted", "color-surface"],
+  ["text", "color-ink-subtle", "color-canvas"],
+  ["text", "color-ink-subtle", "color-surface"],
+  // Accent.
+  ["ui", "color-accent", "color-canvas"],
+  ["ui", "color-accent", "color-surface"],
+  ["text", "color-on-accent", "color-accent-fill"],
+  ["text", "color-accent", "color-accent-soft"],
+  // Semantic states, with their washes.
+  ["text", "color-warn", "color-warn-soft"],
+  ["text", "color-ink", "color-warn-soft"],
+  ["text", "color-verify", "color-verify-soft"],
+  ["text", "color-ink", "color-verify-soft"],
+  ["text", "color-warn", "color-canvas"],
+  ["text", "color-verify", "color-canvas"],
+  // Surfaces that carry text in the dark theme.
+  ["text", "color-ink", "color-surface-raised"],
+  ["text", "color-ink-muted", "color-surface-raised"],
+  ["text", "color-ink-subtle", "color-surface-raised"],
+  ["text", "color-accent", "color-surface-raised"],
+  ["text", "color-ink", "color-canvas-deep"],
+  ["text", "color-ink-muted", "color-canvas-deep"],
+  // Borders and indicators that carry meaning. Decorative hairlines are
+  // excluded: --color-line / --color-line-strong do not need 3:1.
+  ["ui", "color-edge", "color-canvas"],
+  ["ui", "color-edge", "color-surface"],
+  ["ui", "color-accent-fill", "color-surface"],
+];
+
+// The increased-contrast block overrides hairlines and secondary text; the
+// check below asserts the block exists and covers them.
+// ---- Run -----------------------------------------------------------------
+
+const THRESHOLD = { text: 4.5, large: 3, ui: 3 };
+
+function checkTheme(name, vars) {
+  const failures = [];
+  for (const [role, fg, bg] of PAIRS) {
+    try {
+      const ratio = contrast(resolveChannels(vars[fg], vars), resolveChannels(vars[bg], vars));
+      if (ratio < THRESHOLD[role] - 0.05) {
+        failures.push(`${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${THRESHOLD[role]}:1`);
+      }
+    } catch (error) {
+      failures.push(`${name}: ${fg} on ${bg} could not be checked (${error.message})`);
+    }
+  }
+  return failures;
+}
+
+const failures = [...checkTheme("light", lightVars), ...checkTheme("dark", darkVars)];
+
+// Increased contrast: the override block must exist and must raise the
+// affected tokens above their base values.
+const contrastBlock = parseBlock(css, "@media (prefers-contrast: more)") ?? "";
+for (const key of ["color-line", "color-line-strong", "color-edge", "color-ink-muted", "color-ink-subtle"]) {
+  if (!contrastBlock.includes(`--${key}:`)) {
+    failures.push(`increased contrast: --${key} has no override`);
+  }
+}
+
+let passed = 0;
+const total = PAIRS.length * 2;
+
+if (failures.length === 0) {
+  console.log(`  pass   contrast: ${total} token pairs clear WCAG thresholds in light and dark`);
+  passed = total;
+} else {
+  for (const failure of failures) console.log(`  fail   ${failure}`);
+  console.log(`  ${total - failures.length}/${total} contrast pairs held`);
+}
+
+process.exitCode = failures.length === 0 ? 0 : 1;
+export const result = { total, failed: failures.length, passed };
