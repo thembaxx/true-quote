@@ -484,7 +484,7 @@ export default function Home() {
                 showStarters={false}
                 onSubmit={submitIntent}
               />
-              <p className="mt-2 text-center text-[0.72rem] text-ink-subtle">
+              <p className="mt-2 text-center text-caption text-ink-subtle">
                 Indicative 2025 rates. Final underwriting and affordability checks still apply.
               </p>
             </div>

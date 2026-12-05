@@ -109,7 +109,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 border-t border-line-strong/50 pt-6">
-          <p className="max-w-[1040px] text-control leading-[1.7] text-ink-muted">
+          <p className="max-w-[30rem] text-control leading-[1.7] text-ink-muted">
             True Quote compares indicative 2025 rate tables. It is not a financial services provider,
             insurer or credit provider. Figures are not an offer of cover or credit. Final premiums and
             rates depend on the provider’s underwriting, your credit profile and an affordability

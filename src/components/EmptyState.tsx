@@ -62,7 +62,7 @@ export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
         </p>
       </div>
 
-      <div className="mask-fade-x -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+      <div className="mask-fade-x mask-fade-x-until-sm -mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
         {STARTERS.map((starter, index) => {
           const Icon = starter.icon;
           return (
@@ -87,7 +87,7 @@ export function EmptyState({ onPick }: { onPick: (prompt: string) => void }) {
                 />
               </span>
               <span className="block">
-                <span className="block font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ink-muted">
+                <span className="block font-mono text-caption uppercase tracking-[0.1em] text-ink-muted">
                   {starter.label}
                 </span>
                 <span className="mt-1 block text-[1.02rem] font-semibold leading-snug tracking-[-0.025em] text-ink">

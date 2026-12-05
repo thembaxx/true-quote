@@ -72,7 +72,7 @@ export function PromptLauncher({
             autoComplete="off"
             enterKeyHint="send"
             maxLength={600}
-            className="composer-field min-h-14 min-w-0 flex-1 bg-transparent px-2 text-field text-ink outline-none placeholder:text-ink-muted/80 sm:px-3"
+            className="composer-field min-h-14 min-w-0 flex-1 bg-transparent px-2 text-field text-ink outline-none placeholder:text-ink-muted sm:px-3"
           />
           <motion.button
             type="submit"

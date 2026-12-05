@@ -254,6 +254,15 @@ p {
   -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
 }
 
+/* The sideways fade only earns its place while a row actually overflows. At the width
+   where the row wraps or turns into a grid, it shades the last card's edge instead. */
+@media (min-width: 40rem) {
+  .mask-fade-x-until-sm {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
 .mask-fade-b {
   mask-image: linear-gradient(to bottom, black 78%, transparent);
   -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
