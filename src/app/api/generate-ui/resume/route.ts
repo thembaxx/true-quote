@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { open } from "node:fs/promises";
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { isSafeId, streamFile, streamIsDone } from "@/lib/runs";
 
@@ -17,18 +17,25 @@ const MAX_WAIT_MS = 55_000;
  * the server already wrote for this chat and then tails the run to its end, so a page
  * reload mid-answer loses nothing. A finished run returns 204 and the client restores
  * from its own saved messages.
+ *
+ * The file is opened once and read from the last offset, so a reconnect costs the bytes
+ * that arrived since the last poll rather than the whole answer every 100 ms.
  */
 export async function GET(request: Request): Promise<Response> {
   const chatId = new URL(request.url).searchParams.get("id");
   if (!isSafeId(chatId)) return new Response(null, { status: 400 });
 
   const file = streamFile(chatId);
+  let handle;
   try {
-    await readFile(file);
+    handle = await open(file, "r");
   } catch {
     return new Response(null, { status: 204 });
   }
-  if (await streamIsDone(chatId)) return new Response(null, { status: 204 });
+  if (await streamIsDone(chatId)) {
+    await handle.close();
+    return new Response(null, { status: 204 });
+  }
 
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -43,25 +50,38 @@ export async function GET(request: Request): Promise<Response> {
         }
       };
 
-      while (!request.signal.aborted) {
-        try {
-          const buffer = await readFile(file);
-          if (buffer.byteLength > offset) {
-            controller.enqueue(new Uint8Array(buffer.subarray(offset)));
-            offset = buffer.byteLength;
+      try {
+        while (!request.signal.aborted) {
+          try {
+            const { size } = await handle.stat();
+            const length = size - offset;
+            if (length > 0) {
+              const buffer = new Uint8Array(length);
+              const { bytesRead } = await handle.read(buffer, 0, length, offset);
+              if (bytesRead > 0) {
+                controller.enqueue(buffer.subarray(0, bytesRead));
+                offset += bytesRead;
+              }
+            }
+          } catch {
+            close();
+            return;
           }
-        } catch {
-          close();
-          return;
-        }
 
-        if ((await streamIsDone(chatId)) || Date.now() > deadline) {
-          close();
-          return;
+          if (offset > 0 && (await streamIsDone(chatId))) {
+            close();
+            return;
+          }
+          if (Date.now() > deadline) {
+            close();
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, POLL_MS));
         }
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+        close();
+      } finally {
+        await handle.close().catch(() => {});
       }
-      close();
     },
   });
 

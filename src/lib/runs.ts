@@ -1,4 +1,4 @@
-import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
@@ -8,6 +8,13 @@ import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/v
 
 /** Journals. Streams stay JSONL frames on disk; turns and events live in the store. */
 const streamsDir = (): string => join(dataDir(), "streams");
+
+/**
+ * How many bytes of frames travel in one write. Small enough that a reconnecting browser
+ * sees fresh frames promptly, large enough that a 2 000 frame answer is a few dozen writes
+ * instead of 2 000 open/close pairs.
+ */
+const FLUSH_BYTES = 16 * 1024;
 
 /** Ids become file names and URL parameters, so only a conservative alphabet is allowed. */
 export function isSafeId(value: unknown): value is string {
@@ -134,10 +141,6 @@ export function readTurnsFrom(db: DatabaseSync): TurnRecord[] {
   return rows.map((row) => JSON.parse(row.body) as TurnRecord);
 }
 
-export async function readTurns(): Promise<TurnRecord[]> {
-  return readTurnsFrom(store());
-}
-
 /** The indexed lookup a lock waits on, instead of a scan of every turn ever recorded. */
 export async function readTurn(turnId: string): Promise<TurnRecord | null> {
   const row = store().prepare("SELECT body FROM turns WHERE turn_id = ?").get(turnId) as { body: string } | undefined;
@@ -178,19 +181,38 @@ export async function openRunJournal(chatId: string): Promise<RunJournal> {
     toolNames: new Map(),
     aborted: false,
   };
-  let queue: Promise<void> = Promise.resolve();
+
+  // A stream of small frames is one file, not one file open per frame. Frames collect in
+  // `buffer` and reach the handle in one write per FLUSH_BYTES, which keeps the journal off
+  // the critical path: the browser never waits for the disk, and the file keeps the exact
+  // byte order a reader replays. The buffer is bounded, so backpressure survives.
+  const handle = await open(file, "w");
+  let buffer = "";
+  let writing: Promise<void> = Promise.resolve();
+  let closed = false;
+
+  const flush = (): Promise<void> => {
+    if (buffer === "") return writing;
+    const payload = buffer;
+    buffer = "";
+    writing = writing.then(async () => {
+      await handle.write(payload, null, "utf8");
+    });
+    return writing;
+  };
 
   return {
     chatId,
     push(chunk) {
       apply(chunk, evidence);
-      const frame = `data: ${JSON.stringify(chunk)}\n\n`;
-      queue = queue.then(() => appendFile(file, frame, "utf8"));
-      return queue;
+      buffer += `data: ${JSON.stringify(chunk)}\n\n`;
+      return buffer.length >= FLUSH_BYTES ? flush() : writing;
     },
     async end() {
-      await queue;
-      await appendFile(file, "data: [DONE]\n\n", "utf8");
+      await flush();
+      await handle.write("data: [DONE]\n\n", null, "utf8");
+      closed = true;
+      await handle.close();
       await writeFile(doneFile(chatId), "", "utf8");
 
       const turn = turnFrom(chatId, evidence, Date.now());
@@ -221,7 +243,13 @@ export async function openRunJournal(chatId: string): Promise<RunJournal> {
       return turn;
     },
     async abort() {
-      await queue.catch(() => {});
+      // Nothing buffered is worth keeping, and the handle must not outlive the run.
+      buffer = "";
+      await writing.catch(() => {});
+      if (!closed) {
+        closed = true;
+        await handle.close().catch(() => {});
+      }
       await rm(file, { force: true }).catch(() => {});
       await rm(doneFile(chatId), { force: true }).catch(() => {});
     },

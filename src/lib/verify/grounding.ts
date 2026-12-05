@@ -15,6 +15,7 @@ export type FindingCode =
   | "price_mismatch"
   | "provider_mismatch"
   | "name_mismatch"
+  | "category_mismatch"
   | "fine_print_mismatch"
   | "untraced_figure"
   | "unknown_simulation"
@@ -22,6 +23,12 @@ export type FindingCode =
   | "rank_mismatch"
   | "arithmetic_mismatch"
   | "untraceable_layout";
+
+/** The three rate tables a card can be priced from, as the tool that returned it knows it. */
+export type Category = "medical" | "insurance" | "credit";
+
+export const isCategory = (value: unknown): value is Category =>
+  value === "medical" || value === "insurance" || value === "credit";
 
 export interface Finding {
   code: FindingCode;
@@ -69,6 +76,15 @@ export interface CheckSpec {
 }
 
 const MAX_DEPTH = 8;
+
+/**
+ * Ceilings on what one spec may expand to. The model supplies both the repeat source and
+ * the state array behind it, so without a bound a single bad patch could make the check
+ * allocate without limit. Hitting a ceiling is reported as an error, so nothing in that
+ * turn can lock: refusing is safe, guessing is not.
+ */
+const MAX_REPEAT_ITEMS = 200;
+const MAX_COPIES = 2000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -155,10 +171,27 @@ function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; 
   /** Children of a repeat nobody can read are rendered by nobody, so they are not swept in. */
   const claimed = new Set<string>();
   let copies = 0;
+  let tooWide = false;
+
+  const tooMany = (key: string): void => {
+    if (tooWide) return;
+    tooWide = true;
+    findings.push({
+      code: "untraceable_layout",
+      severity: "error",
+      element: key,
+      message:
+        "This comparison repeats into more cards than the check will read, so the surplus cannot be traced. Ask for a smaller comparison.",
+    });
+  };
 
   const copy = (sourceKey: string, scope: ItemScope | null, depth: number): string | null => {
     const source = spec.elements[sourceKey];
     if (!source || typeof source.type !== "string" || depth > MAX_DEPTH || visiting.has(sourceKey)) {
+      return null;
+    }
+    if (copies > MAX_COPIES) {
+      tooMany(sourceKey);
       return null;
     }
 
@@ -194,7 +227,8 @@ function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; 
         }
 
         const expanded: string[] = [];
-        items.forEach((item, index) => {
+        if (items.length > MAX_REPEAT_ITEMS) tooMany(key);
+        items.slice(0, MAX_REPEAT_ITEMS).forEach((item, index) => {
           for (const childKey of children) {
             const child = copy(childKey, { item, index }, depth + 1);
             if (child) expanded.push(child);
@@ -270,6 +304,16 @@ export interface RateRow {
   name: string;
   monthlyZar: number;
   finePrintCatch: string;
+  /** The rate table it came from, so a card cannot relabel a premium as a loan instalment. */
+  category?: Category;
+}
+
+/** Which table a tool reads, so a row knows its own category even when it does not say. */
+function categoryOfTool(partType: string): Category | undefined {
+  if (/medical/i.test(partType)) return "medical";
+  if (/insurance/i.test(partType)) return "insurance";
+  if (/credit/i.test(partType)) return "credit";
+  return undefined;
 }
 
 interface SimulationRow {
@@ -280,7 +324,7 @@ interface SimulationRow {
 }
 
 /** Reads one offer row from any search tool, whatever its category calls its fields. */
-function readRow(item: Record<string, unknown>): RateRow | null {
+function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | null {
   const productId =
     typeof item.productId === "string"
       ? item.productId
@@ -309,12 +353,14 @@ function readRow(item: Record<string, unknown>): RateRow | null {
     asNumber(item.monthlyZar) ?? asNumber(item.monthlyPremiumZar) ?? asNumber(item.monthlyTotalZar);
 
   if (!productId || !provider || !name || monthlyZar === null) return null;
+  const category = isCategory(item.category) ? item.category : fallback;
   return {
     productId,
     provider,
     name,
     monthlyZar,
     finePrintCatch: typeof item.finePrintCatch === "string" ? item.finePrintCatch : "",
+    ...(category ? { category } : {}),
   };
 }
 
@@ -338,7 +384,7 @@ interface Grounding {
   calls: number;
 }
 
-function collect(node: unknown, grounding: Grounding, depth: number): void {
+function collect(node: unknown, grounding: Grounding, depth: number, fallback?: Category): void {
   if (depth > MAX_DEPTH || node === null || node === undefined) return;
 
   if (typeof node === "number") {
@@ -346,18 +392,18 @@ function collect(node: unknown, grounding: Grounding, depth: number): void {
     return;
   }
   if (Array.isArray(node)) {
-    for (const item of node) collect(item, grounding, depth + 1);
+    for (const item of node) collect(item, grounding, depth + 1, fallback);
     return;
   }
   if (!isRecord(node)) return;
 
-  const row = readRow(node);
+  const row = readRow(node, fallback);
   if (row && !grounding.rows.has(row.productId)) grounding.rows.set(row.productId, row);
 
   const simulation = readSimulation(node);
   if (simulation) grounding.simulations.push(simulation);
 
-  for (const value of Object.values(node)) collect(value, grounding, depth + 1);
+  for (const value of Object.values(node)) collect(value, grounding, depth + 1, fallback);
 }
 
 /** The rate rows and figures a set of tool results backs. */
@@ -369,7 +415,7 @@ export function readGrounding(parts: readonly CheckPart[]): Grounding {
     const output = part.output ?? part.result;
     if (output === undefined || output === null) continue;
     grounding.calls += 1;
-    collect(output, grounding, 0);
+    collect(output, grounding, 0, categoryOfTool(part.type));
   }
 
   return grounding;
@@ -469,6 +515,18 @@ export function verifySpec(
         element: key,
         productId,
         message: `Plan name "${String(name ?? "(none)")}" does not match the source row, ${row.name}.`
+      });
+    }
+
+    // The card's category is what the decision log counts and what a panel re-derives from,
+    // so a medical premium labelled as a loan instalment is a real error, not a style choice.
+    if (isCategory(props.category) && row.category && row.category !== props.category) {
+      record({
+        code: "category_mismatch",
+        severity: "error",
+        element: key,
+        productId,
+        message: `This card is labelled ${props.category}, but the rate table row is ${row.category}.`
       });
     }
 

@@ -34,7 +34,3 @@ export const creditSearchSchema = z.object({
   termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
   monthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
 });
-
-export type MedicalSearchInput = z.infer<typeof medicalSearchSchema>;
-export type InsuranceSearchInput = z.infer<typeof insuranceSearchSchema>;
-export type CreditSearchInput = z.infer<typeof creditSearchSchema>;

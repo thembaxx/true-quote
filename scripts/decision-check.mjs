@@ -42,7 +42,8 @@ function allowEvent(trigger) {
   db.close();
 }
 
-// A row the rate table could have produced, used for the turn-shaped checks.
+// A row the rate table could have produced, used for the turn-shaped checks. Real turns
+// carry the category their tool reads, which is what stops a card relabelling a table.
 const ROWS = [
   {
     productId: "check-plan",
@@ -50,6 +51,7 @@ const ROWS = [
     name: "Check Plan",
     monthlyZar: 1234.56,
     finePrintCatch: "First year excludes one condition.",
+    category: "medical",
   },
 ];
 
@@ -143,6 +145,12 @@ const CASES = [
     "a turn that failed the check cannot be locked",
     async () => {
       await refuses({ turnId: "turn_bad" }, "unverified_turn");
+    },
+  ],
+  [
+    "a quote cannot be locked under another table's category",
+    async () => {
+      await refuses({ turnId: "turn_ok", quote: quote({ category: "credit" }) }, "category_mismatch");
     },
   ],
   [

@@ -63,6 +63,7 @@ export type BlockCode =
   | "price_mismatch"
   | "provider_mismatch"
   | "name_mismatch"
+  | "category_mismatch"
   | "unknown_decision"
   | "expired_decision"
   | "consent_required";
@@ -120,10 +121,6 @@ export function readDecisionsFrom(db: DatabaseSync): DecisionRecord[] {
   return rows.map((row) => JSON.parse(row.body) as DecisionRecord);
 }
 
-export async function readDecisions(): Promise<DecisionRecord[]> {
-  return readDecisionsFrom(store());
-}
-
 function insertDecision(db: DatabaseSync, record: DecisionRecord): void {
   db.prepare(
     "INSERT OR REPLACE INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
@@ -145,6 +142,7 @@ function liveRows(live: LiveInput): RateRow[] {
       name: option.plan,
       monthlyZar: option.monthlyPremiumZar,
       finePrintCatch: option.finePrintCatch,
+      category: live.category,
     }));
   }
   if (live.category === "insurance") {
@@ -154,6 +152,7 @@ function liveRows(live: LiveInput): RateRow[] {
       name: quote.plan,
       monthlyZar: quote.monthlyPremiumZar,
       finePrintCatch: quote.finePrintCatch,
+      category: live.category,
     }));
   }
   return searchCredit(live.inputs).options.map((option) => ({
@@ -162,6 +161,7 @@ function liveRows(live: LiveInput): RateRow[] {
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
     finePrintCatch: option.finePrintCatch,
+    category: live.category,
   }));
 }
 
@@ -249,6 +249,13 @@ export async function proposeDecision(request: {
     return blocked(
       "name_mismatch",
       `The rate table calls this product ${row.name}, not ${quote.name}.`,
+      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+    );
+  }
+  if (row.category && row.category !== quote.category) {
+    return blocked(
+      "category_mismatch",
+      `That product is priced from the ${row.category} table, not ${quote.category}.`,
       { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
     );
   }

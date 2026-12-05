@@ -368,6 +368,29 @@ const CASES = [
     expect: { ok: false, codes: ["untraceable_layout"] },
   },
   {
+    name: "a card cannot relabel the rate table",
+    // The figures are real; only the table the card claims to come from is wrong.
+    spec: build([{ category: "credit" }]),
+    expect: { ok: false, codes: ["category_mismatch"] },
+  },
+  {
+    name: "a repeat wider than the check reads is refused",
+    // 10 000 cards, all real rows: the check reads a bounded prefix and refuses the rest
+    // instead of expanding the whole list. Cards past the ceiling are on screen unchecked,
+    // so the turn is an error and nothing in it can lock.
+    spec: (() => {
+      const spec = repeatSpec();
+      const base = spec.state.options;
+      const sorted = [...base].sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
+      spec.state.options = Array.from({ length: 10_000 }, (_, index) => ({
+        ...sorted[index % sorted.length],
+        rank: 1,
+      }));
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["unsorted_grid", "untraceable_layout"] },
+  },
+  {
     name: "prose with no tool calls",
     spec: null,
     parts: [{ type: "text", text: "Tell me your age and I will compare." }],
