@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
-import { WarningCircle, X } from "@phosphor-icons/react";
+import { CaretDown, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { DeskHeader, type DeskPanel } from "@/components/DeskHeader";
@@ -635,6 +635,20 @@ export default function Home() {
                     can be locked. Final terms need underwriting; credit needs an NCA affordability
                     assessment. A callback is optional and never required to compare.
                   </p>
+                  <details className="group/workings mt-2 sm:hidden">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-caption font-semibold text-ink-muted [&::-webkit-details-marker]:hidden">
+                      How this figure is built
+                      <CaretDown
+                        aria-hidden
+                        className="size-3.5 transition-transform duration-short group-open/workings:rotate-180"
+                      />
+                    </summary>
+                    <p className="pb-1 text-callout leading-relaxed text-ink-muted">
+                      Typed engines price every option from the 2025 rate tables. The model arranges
+                      the cards but never does the arithmetic, and each figure is re-derived from the
+                      tool result before a quote can be locked.
+                    </p>
+                  </details>
                 </footer>
               )}
                 </section>

@@ -86,7 +86,7 @@ export function DeskPageHeader({
         </Link>
       </div>
 
-      <details className="group/workings w-full">
+      <details className="group/workings hidden w-full sm:block">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-caption font-semibold text-ink-muted [&::-webkit-details-marker]:hidden">
           How this figure is built
           <CaretDown

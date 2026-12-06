@@ -222,7 +222,14 @@ export function IntentBar({
         )}
       </form>
 
-      <p className="text-center text-caption leading-relaxed text-ink-subtle">
+      <p
+        className={
+          "text-center text-caption leading-relaxed text-ink-subtle" +
+          // On a phone the composer sits over the page, so the same caveat lives
+          // in the results footer instead of costing height above it.
+          (dock === "docked" ? " hidden sm:block" : "")
+        }
+      >
         {dock === "docked"
           ? "Indicative 2025 rate tables · final terms need underwriting"
           : "One sentence is enough. Final terms need underwriting; credit needs an NCA affordability assessment."}

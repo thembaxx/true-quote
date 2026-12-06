@@ -230,7 +230,7 @@ export function SectionGrid({
     >
       {wrapsGrid ? (
         (heading || subtitle) && (
-          <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <header className="hidden flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex">
             <div className="min-w-0">
               {heading && (
                 <h2 className="text-balance text-title-3 font-semibold text-ink">
@@ -251,13 +251,13 @@ export function SectionGrid({
           </header>
         )
       ) : (
-      <header className="flex flex-col items-start gap-2 border-b border-line/70 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-x-4">
+      <header className="flex items-start justify-between gap-3 border-b border-line/70 pb-3 sm:items-end sm:gap-x-4">
           <div className="min-w-0">
-            <p className="font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle">
+            <p className="hidden font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle sm:block">
               Compare quotes
             </p>
             {heading && (
-              <h2 className="mt-1 text-balance text-title-3 font-semibold text-ink">
+              <h2 className="text-balance text-title-3 font-semibold text-ink sm:mt-1">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
