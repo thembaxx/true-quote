@@ -108,7 +108,7 @@ export function EmptyState({
               <span className="flex w-full items-center justify-between gap-3">
                 <span className="font-mono text-micro uppercase text-ink-subtle">{starter.label}</span>
                 <span className="inline-flex items-center gap-1 text-caption font-semibold text-ink-muted transition-colors duration-short group-hover:text-accent">
-                  Compare this
+                  <span className="hidden lg:inline">Compare this</span>
                   <ArrowUpRight aria-hidden className="size-3.5" weight="bold" />
                 </span>
               </span>
@@ -118,10 +118,10 @@ export function EmptyState({
                 <span className="figure text-figure text-ink">{starter.price}</span>
                 <span className="font-mono text-micro uppercase text-ink-subtle">/ month</span>
               </span>
-              <span className="mt-3 text-callout leading-relaxed text-warn">
-                {starter.catchLine}
+              <span className="mt-3 flex flex-col gap-1">
+                <span className="font-mono text-micro uppercase text-warn">The catch</span>
+                <span className="text-callout leading-relaxed text-ink">{starter.catchLine}</span>
               </span>
-
             </motion.button>
           ))}
         </div>

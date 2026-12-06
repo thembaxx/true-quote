@@ -18,7 +18,7 @@ export function SiteFooter() {
           <div>
             <Brand />
             <p className="mt-3 max-w-[38ch] text-footnote leading-relaxed text-ink-muted">
-              One sentence in, a checked comparison out. No broker is contacted.
+              One sentence in, a checked comparison out. No broker is contacted unless you ask for a callback.
             </p>
             <p className="mt-3 flex items-center gap-1.5 text-caption text-ink-subtle">
               <span aria-hidden className="size-1.5 rounded-full bg-verify" />

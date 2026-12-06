@@ -223,7 +223,9 @@ export function IntentBar({
       </form>
 
       <p className="text-center text-caption leading-relaxed text-ink-subtle">
-        Prepared from indicative 2025 rate tables. Final terms need underwriting; credit needs an NCA affordability assessment.
+        {dock === "docked"
+          ? "Indicative 2025 rate tables · final terms need underwriting"
+          : "Prepared from indicative 2025 rate tables. Final terms need underwriting; credit needs an NCA affordability assessment."}
       </p>
     </div>
   );

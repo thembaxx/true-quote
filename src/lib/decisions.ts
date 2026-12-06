@@ -52,6 +52,8 @@ interface BoundRecord {
   at: number;
   consent: true;
   reference: string;
+  /** Optional on records written before callbacks were stored. */
+  callbackRequested?: boolean;
 }
 
 type DecisionRecord = PendingRecord | BoundRecord;
@@ -96,6 +98,8 @@ export interface Bound {
   reference: string;
   at: number;
   decisionMs: number | null;
+  /** Whether the saved decision includes a request for one callback. */
+  callbackRequested: boolean;
 }
 
 export type ProposeResult = Proposed | Blocked;
@@ -323,7 +327,13 @@ export async function proposeDecision(request: {
 }
 
 type ConfirmOutcome =
-  | { status: "bound"; reference: string; at: number; decisionMs: number | null }
+  | {
+      status: "bound";
+      reference: string;
+      at: number;
+      decisionMs: number | null;
+      callbackRequested: boolean;
+    }
   | { status: "blocked"; code: BlockCode; message: string; pending: PendingRecord | null };
 
 /**
@@ -335,6 +345,7 @@ function decideConfirm(
   db: DatabaseSync,
   decisionId: string,
   consent: boolean,
+  callbackRequested: boolean,
   at: number,
 ): ConfirmOutcome {
   db.exec("BEGIN IMMEDIATE");
@@ -366,6 +377,7 @@ function decideConfirm(
           reference: bound.reference,
           at: bound.at,
           decisionMs: pending.turnAt ? bound.at - pending.turnAt : null,
+          callbackRequested: bound.callbackRequested === true,
         };
       } else if (!consent) {
         outcome = {
@@ -383,7 +395,14 @@ function decideConfirm(
         };
       } else {
         const reference = referenceFor();
-        insertDecision(db, { type: "bound", id: pending.id, at, consent: true, reference });
+        insertDecision(db, {
+          type: "bound",
+          id: pending.id,
+          at,
+          consent: true,
+          reference,
+          callbackRequested,
+        });
         insertEvent(db, {
           id: `bind:${reference}`,
           name: "bind_cover",
@@ -395,8 +414,9 @@ function decideConfirm(
           monthlyZar: pending.quote.monthlyZar,
           reference,
           decisionMs: decisionMs ?? undefined,
+          callbackRequested,
         });
-        outcome = { status: "bound", reference, at, decisionMs };
+        outcome = { status: "bound", reference, at, decisionMs, callbackRequested };
       }
     }
 
@@ -412,9 +432,16 @@ function decideConfirm(
 export async function confirmDecision(input: {
   decisionId: string;
   consent: boolean;
+  callbackRequested?: boolean;
 }): Promise<ConfirmResult> {
   const at = Date.now();
-  const outcome = decideConfirm(store(), input.decisionId, input.consent, at);
+  const outcome = decideConfirm(
+    store(),
+    input.decisionId,
+    input.consent,
+    input.callbackRequested === true,
+    at,
+  );
 
   if (outcome.status === "blocked") {
     return blocked(outcome.code, outcome.message, {
@@ -426,5 +453,11 @@ export async function confirmDecision(input: {
     });
   }
 
-  return { status: "bound", reference: outcome.reference, at: outcome.at, decisionMs: outcome.decisionMs };
+  return {
+    status: "bound",
+    reference: outcome.reference,
+    at: outcome.at,
+    decisionMs: outcome.decisionMs,
+    callbackRequested: outcome.callbackRequested,
+  };
 }

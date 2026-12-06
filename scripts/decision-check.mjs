@@ -241,6 +241,38 @@ const CASES = [
     },
   ],
   [
+    "a callback request is stored with the bound decision",
+    async () => {
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const bound = await confirmDecision({
+        decisionId: proposed.decisionId,
+        consent: true,
+        callbackRequested: true,
+      });
+      assert.equal(bound.status, "bound");
+      assert.equal(bound.callbackRequested, true);
+
+      const stored = readDecisionsFrom(store()).find(
+        (record) => record.type === "bound" && record.id === proposed.decisionId,
+      );
+      assert.equal(stored?.callbackRequested, true);
+
+      // A second tap cannot retroactively add or remove the callback choice.
+      const again = await confirmDecision({
+        decisionId: proposed.decisionId,
+        consent: true,
+        callbackRequested: false,
+      });
+      assert.equal(again.status, "bound");
+      assert.equal(again.callbackRequested, true);
+
+      const events = await readEvents();
+      const bind = events.find((event) => event.id === `bind:${bound.reference}`);
+      assert.equal(bind?.callbackRequested, true);
+    },
+  ],
+  [
     "a decision the server never recorded cannot be confirmed",
     async () => {
       const result = await confirmDecision({ decisionId: "no-such-decision", consent: true });

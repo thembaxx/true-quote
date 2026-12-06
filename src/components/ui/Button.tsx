@@ -25,12 +25,11 @@ const VARIANT: Record<ButtonVariant, string> = {
 };
 
 /**
- * Sizes. The visual heights differ but the hit target never drops below
- * 44px: `sm` keeps its full-height tap box via negative margins on tight
- * layouts (hitSlop is handled by the parent row).
+ * Sizes. The visual heights differ but the hit target never drops below 44px:
+ * `sm` is a full 44px control, not a smaller visual box with negative margins.
  */
 const SIZE: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-3.5 gap-1.5 text-footnote",
+  sm: "min-h-11 px-3.5 gap-1.5 text-footnote",
   md: "min-h-12 px-5 gap-2 text-callout",
 };
 
@@ -45,7 +44,8 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
 
 /**
  * The one button. Squashes to 0.97 on press and settles with spring.snappy.
- * A loading button keeps its width: the label is replaced, not removed.
+ * A loading button keeps its label and adds a spinner, so its width and
+ * accessible name stay stable while the work is pending.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "primary", size = "md", fullWidth = false, loading = false, icon, className = "", children, type = "button", disabled, ...props },
@@ -68,9 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ) : (
         icon
       )}
-      {children != null && children !== false && (
-        <span className={loading ? "sr-only" : undefined}>{children}</span>
-      )}
+      {children != null && children !== false && <span>{children}</span>}
     </motion.button>
   );
 });

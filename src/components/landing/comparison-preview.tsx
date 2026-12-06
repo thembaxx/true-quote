@@ -26,9 +26,9 @@ interface PreviewCard {
 }
 
 const OPTIONS = [
-  { value: "medical" as const, label: "Medical aid" },
-  { value: "car" as const, label: "Car cover" },
-  { value: "credit" as const, label: "Personal loan" },
+  { value: "medical" as const, label: "Medical" },
+  { value: "car" as const, label: "Car" },
+  { value: "credit" as const, label: "Loan" },
 ];
 
 function build(key: PreviewKey): PreviewCard[] {
@@ -98,7 +98,7 @@ export function ComparisonPreview() {
   return (
     <section id="comparison" className="scroll-mt-24 border-t border-line py-14 sm:py-20">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-14">
-        <div className="max-w-[480px] lg:pt-5">
+        <div className="min-w-0 max-w-[480px] lg:sticky lg:top-24 lg:pt-5">
           <p className="font-mono text-micro uppercase text-accent">A real comparison</p>
           <h2 className="mt-2 text-balance text-title-1 font-semibold text-ink">
             The catch is not in the fine print. It is the card.

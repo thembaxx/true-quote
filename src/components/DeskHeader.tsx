@@ -154,7 +154,7 @@ export function DeskHeader({
             </Link>
 
             <p className="mt-2 border-t border-line px-1 pt-3 text-caption text-ink-subtle">
-              Indicative 2025 rate tables. No broker is contacted.
+              Indicative 2025 rate tables. No broker unless you ask for a callback.
             </p>
           </div>
         )}

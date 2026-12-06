@@ -17,6 +17,8 @@ export interface AppEvent {
   monthlyZar?: number;
   decisionMs?: number;
   reference?: string;
+  /** Whether the person asked for one callback when they saved the record. */
+  callbackRequested?: boolean;
 }
 
 export interface Signals {

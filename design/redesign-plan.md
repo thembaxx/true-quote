@@ -1,8 +1,39 @@
 # True Quote — redesign plan (2026)
 
-Status: proposal, ready to implement. Nothing in this document has been built yet.
+Status: implemented on `main` (August 2026). This document is the design record and the
+source of truth for follow-up work; the sections below describe the shipped interface.
 Scope: visual system, layout, interaction and motion for the landing page (`/`) and the
 quote desk (`/quote`). It is a redesign, not a product rewrite.
+
+### Implementation notes
+
+- The comparison, pricing, verifier, storage keys and API routes are unchanged. Visual
+  evidence lives in `design/redesign-2026/`.
+- The catch is set at 16px (`--text-callout`), not 15px. It is the product, so it gets the
+  body size; secondary notes stay at 15px.
+- The table keeps the phone layout as labelled stacked rows rather than a horizontally
+  scrolling table with a pinned column. Every row shows plan, price, the catch and the
+  blocked reason without sideways scrolling; the real `<table>` is retained for desktop
+  and assistive technology.
+- The three-column result grid starts at a 56rem container, because the 5xl reading column
+  is the largest result surface. At 80rem the extra space would leave the table view too
+  wide for comfortable line lengths.
+- The callback choice is recorded only when the dated summary is saved. The switch is
+  disabled after binding and the sheet reports the stored value returned by the server; the
+  receipt note repeats the outcome before the fold.
+- The lock sheet remounts on every open, so callback consent and a saved receipt never leak
+  from one quote to the next.
+- Share uses `navigator.share` where available and falls back to copying the quote text.
+- The pinned verdict is shown whenever a finished, verified summary exists, not only after
+  scrolling. It expands upward so the 56px bar never changes height. At 320px the bar uses a
+  short label ("Cheapest premium", "Cheapest annual care"); the expanded panel keeps the
+  full label.
+- A one-column product section with three or more tiles still joins the three-column layout
+  at 56rem, and its phone deck uses the same 86% cards. Pagination counts the rendered cards,
+  not the repeated-list wrapper, so a five-plan answer shows five dots.
+- The empty desk uses the full 5xl reading surface so the three starter cards are not
+  squeezed by the composer's 3xl column. At 320px the starter action is an arrow; the label
+  would force a second line at that width.
 
 Supersedes the visual direction in `design/true-quote-agent-prompt.md`. That brief's
 "Product truth — do not break" section still applies in full and is repeated below.
@@ -169,7 +200,7 @@ upper bounds are reached at 1280px.
 | `--text-title-3` | 19px | 1.25 | -0.02em | 600 | Card plan name |
 | `--text-body` | 17px | 1.55 | -0.011em | 400 | Reading copy (minimum) |
 | `--text-callout` | 16px | 1.45 | -0.006em | 400 | Composer input, catch text on phones |
-| `--text-footnote` | 15px | 1.4 | 0 | 400/600 | Secondary rows, catch text |
+| `--text-footnote` | 15px | 1.4 | 0 | 400/600 | Secondary rows, table cadence |
 | `--text-caption` | 13px | 1.35 | 0 | 400/600 | Basis lines, table headers |
 | `--text-micro` | 12px | 1.3 | 0.08em | 500 mono | Eyebrows, timestamps only |
 | `--text-figure-hero` | 36 → 52px | 1.0 | -0.04em | 500 mono | Lock sheet, pinned verdict |
@@ -178,8 +209,8 @@ upper bounds are reached at 1280px.
 
 Rules:
 
-- **The fine print is the product.** The catch renders at `--text-footnote` (15px) in
-  `--color-ink`, never in a muted tone, never below 13px. `--text-micro` is never used for
+- **The fine print is the product.** The catch renders at `--text-callout` (16px) in
+  `--color-ink`, never in a muted tone, never below 15px. `--text-micro` is never used for
   a sentence the user is expected to read.
 - **Every rand figure is mono with `font-variant-numeric: tabular-nums`.** Rand amounts
   keep their non-breaking spaces (`keepMoneyTogether` stays).
@@ -394,11 +425,11 @@ header chip reads "Details · None set" until something is set, then summarises.
   When the grid holds two or more product cards, the header also carries a `Segmented`
   control: **Cards | Table**.
 - Cards view on phones (< 640px in the container): horizontal scroll-snap, each card 86%
-  wide, 16px gap, pagination dots below (derived from scroll position with
-  `IntersectionObserver`, not a timer). Cards take `tabIndex={0}` on the scroller as today
-  for keyboard users.
-- Cards view at ≥ 640px: 2 columns; ≥ 1280px: 3 columns. Container queries stay, so a
-  narrow column on desktop behaves like a phone.
+  wide, 16px gap, pagination dots below (derived from the scroller's scroll position, not a
+  timer). This applies to repeated one-column lists as well as generated 2/3-column
+  sections. Cards take `tabIndex={0}` on the scroller as today for keyboard users.
+- Cards view at ≥ 640px: 2 columns; ≥ 896px: 3 columns when the section holds three or more
+  cards. Container queries stay, so a narrow column on desktop behaves like a phone.
 - Empty state: `MagnifyingGlass` duotone, one sentence, and a "Widen the budget" action
   that focuses the composer.
 - Streaming skeleton: two card-shaped skeletons with the same vertical rhythm as a real
@@ -409,11 +440,12 @@ header chip reads "Details · None set" until something is set, then summarises.
 - Built from the same children: `SectionGrid` reads the props of its direct
   `ProductComparisonCard` / `AnnualCostCard` children and renders rows. No catalog change,
   no model change, no new figures.
-- Columns: Plan (sticky left, 44% width on phones), `/ month` (or `/ year`), then
-  `Catch`. On phones the table scrolls horizontally with the first column pinned; on
-  desktop all columns fit.
+- Columns: Plan (sticky left on desktop), `/ month` (or `/ year`), then `Catch`. On
+  phones each row becomes a labelled stack (plan and price first, then "The catch") instead
+  of a sideways-scrolling table. On desktop all columns fit.
 - Numbers are right-aligned mono tabular. The rank-1 row has an accent left border and a
-  "Best match" pill in the plan cell. Catch text wraps, 15px, never truncated.
+  "Best match" pill in the plan cell. Catch text wraps, 16px, never truncated. Alternate
+  rows carry a quiet wash so the eye stays on one line.
 - A row is a button: tapping opens the Lock sheet for that product, exactly as the card's
   button does. The blocked state from `useBlockedLock` disables the row and shows the
   reason inline.
@@ -426,15 +458,17 @@ header chip reads "Details · None set" until something is set, then summarises.
 
 1. Provider (footnote, `--color-ink-muted`) with rank pill on the right ("Best match" in
    accent-soft; no pill on unranked cards).
-2. Plan name, `--text-title-3`, two lines maximum.
+2. Plan name, `--text-title-3`, two lines maximum. If the badge and name cannot share a
+   narrow header, the badge wraps below rather than truncating the name.
 3. Price: `--text-figure` mono, `/ month` in footnote muted on the same baseline.
 4. Highlight line with a `Check` icon, 16px, `--color-ink-muted`.
-5. **The catch**: `Callout tone="catch"`, 15px ink text, `Warning` fill icon, label "The
+5. **The catch**: `Callout tone="catch"`, 16px ink text, `Warning` fill icon, label "The
    catch". Always visible, never collapsed, never behind a tap.
 6. Basis line: 13px `--color-ink-subtle`, one sentence ("Indicative monthly premium,
    before the scheme's rules and waiting periods.").
 7. Lock quote button: 48px, full width, `primary` for rank 1 and `secondary` otherwise,
-   `Lock` regular icon. Whole card remains the hit target via the `::after` overlay.
+   `Lock` regular icon. The whole card is a pointer hit target; the button keeps the
+   keyboard action, a unique accessible name and stops the event from opening twice.
 8. Blocked state: the button is disabled and replaced by a catch-toned line with
    `WarningCircle` and the reason. Not colour alone.
 
@@ -483,13 +517,14 @@ default because it blocks a decision.
 
 `ComparisonSummaryBar.tsx` → `PinnedVerdict.tsx`; `live/*`.
 
-- Pinned above the docked composer, collapsed by default to one row: label (caption),
-  figure (`--text-figure` mono), cadence, a "What if" button (when `liveAvailable`) and a
-  chevron. Expanded: note line (saving or over-budget, with its baseline), count, source,
-  basis, and the "final terms need underwriting" line.
-- Height is fixed per state (56px collapsed, auto expanded) and animates via the sheet-like
-  clip reveal, so the composer does not jump.
-- The `sr-only` announcement of the full summary stays.
+- Shown above the docked composer whenever a finished, verified summary exists. Collapsed
+  to one 56px row: label (caption), figure (`--text-figure` mono), cadence, a "What if"
+  button (when `liveAvailable`) and a chevron. Expanded upward: note line (saving or
+  over-budget, with its baseline), count, source, basis, and the final-terms line.
+- The bar height never changes. The panel is positioned above it and scrolls internally,
+  so the composer does not jump. Escape closes it.
+- The `sr-only` announcement of the full summary is a persistent `aria-live` region, so
+  the annual view is announced when a what-if changes it.
 - **What-if on phones**: the `SlidersHorizontal` button in the composer or the "What if"
   button in the pinned verdict opens the tuner in a `Sheet` (`tall` snap). Inside: the
   sliders, the live summary line, the premium-vs-out-of-pocket balance, the option rows
@@ -514,14 +549,15 @@ One sheet, one primary action at a time, in three bands:
 2. **Save the record.** Primary button "Save dated summary" (server `confirm`). While
    pending: `CircleNotch` + "Saving record". On success the band turns into the receipt:
    `SealCheck` with the `spring.bouncy` stamp, "Quote record saved", reference in mono with
-   a Copy button, date, and two secondary actions: "Download PDF schedule" and
-   "Share" (`navigator.share` when available). The barcode and stamp motif from the landing
+   a Copy button, date, and two secondary actions: "Download schedule" and
+   "Share" (`navigator.share` when available, clipboard copy as the fallback). The barcode and stamp motif from the landing
    proof is reused here, so the receipt is the same object in both places.
-3. **Callback (optional, off by default).** A row with a `Switch`: "Request one callback
-   from a licensed FSP or NCR-registered credit provider". Turning it on reveals the
-   consent sentence and a secondary "Request callback" button; the request is recorded with
-   the decision. Turning it off clears the request. The line "No phone number needed. We
-   share nothing without your consent." sits above the switch.
+3. **Callback (optional, off by default).** A row with a `Switch`: "I want one
+   callback", defaulting to off. The consent sentence stays visible before the switch so the
+   consequence is readable before the choice; the request is recorded only when the dated
+   summary is saved, in the same decision transaction. After binding the switch becomes a
+   static receipt of the stored choice (requested or not requested), and the receipt note
+   repeats it. No phone number is needed to compare or to lock.
 4. Footer: "Underwriting and final acceptance still sit with the provider." 13px.
 
 Errors (lock refused, network) render as a catch `Callout` with `role="alert"` inside the
@@ -613,7 +649,7 @@ Files: `src/components/ui/*` (new `Button`, `Sheet`, `Segmented`, `Callout`, `Fi
    functional change.
 
 Done when: every existing screen renders through the new primitives with identical
-behaviour; `LockQuoteModal` opens, traps focus, drags and restores focus.
+behaviour; `LockQuoteSheet` opens, traps focus, drags and restores focus.
 
 ### Phase 2 — Quote desk shell and empty state
 

@@ -17,6 +17,7 @@ import { QuoteProvider, type LockEvidence, type LockedQuote } from "@/components
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
 import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
+import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { readTurnSummary } from "@/lib/turn-summary";
@@ -133,12 +134,25 @@ export default function Home() {
     resume: true,
   });
   const [quote, setQuote] = useState<LockedQuote | null>(null);
+  const [lockSession, setLockSession] = useState(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [online, setOnline] = useState(true);
   const shouldScroll = useRef(false);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
@@ -158,6 +172,9 @@ export default function Home() {
   }, [chatId, messages, status, haltedIds]);
 
   const busy = status === "submitted" || status === "streaming";
+  const connectionLost =
+    !online ||
+    (error instanceof Error && /fetch|network|connection|offline/i.test(error.message));
 
   // The annual view is chrome, not model output, so it is derived from the latest turn's
   // tool results and only shown once that turn's cards pass the same check as the cards.
@@ -257,6 +274,7 @@ export default function Home() {
 
         const canonical = (payload.quote ?? {}) as Partial<LockedQuote>;
         setLockError(null);
+        setLockSession((value) => value + 1);
         setQuote({
           productId: candidate.productId,
           category: candidate.category,
@@ -390,27 +408,14 @@ export default function Home() {
   }, []);
 
   const hasMessages = messages.length > 0;
-  const [showPinned, setShowPinned] = useState(false);
-  useEffect(() => {
-    if (!annualSummary) return;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setShowPinned((previous) => {
-        if (!previous && y > 160) return true;
-        if (previous && y < 96) return false;
-        return previous;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [annualSummary]);
   const bottomPadding = hasMessages
     ? annualSummary
-      ? "pb-60"
-      : "pb-44"
+      ? "pb-48"
+      : "pb-40"
     : "";
   const mainClass =
-    "mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-5 outline-none sm:px-6 sm:pt-7 " +
+    "mx-auto flex w-full flex-1 flex-col px-4 pt-5 outline-none sm:px-6 sm:pt-7 " +
+    "max-w-5xl " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
 
@@ -448,6 +453,9 @@ export default function Home() {
             )}
 
             <section aria-label="Comparison results" className="flex flex-col gap-5 sm:gap-7">
+              {hasMessages && (
+                <h1 className="sr-only">Compare medical aid, car cover and personal loans</h1>
+              )}
               {messages.map((message, index) => {
                 const isLatest = index === messages.length - 1;
                 if (message.role === "user") {
@@ -504,7 +512,18 @@ export default function Home() {
                   onRetry={retry}
                   retrying={retrying}
                   onStartOver={newComparison}
+                  offline={connectionLost}
                 />
+              )}
+
+              {hasMessages && (
+                <footer className="mt-1 border-t border-line pt-4 text-caption leading-relaxed text-ink-subtle">
+                  <p>
+                    Figures come from indicative 2025 rate tables and are re-derived before a quote
+                    can be locked. Final terms need underwriting; credit needs an NCA affordability
+                    assessment. A callback is optional and never required to compare.
+                  </p>
+                </footer>
               )}
             </section>
           </main>
@@ -512,13 +531,17 @@ export default function Home() {
           {hasMessages && (
             <div className="sticky bottom-0 z-20 border-t border-line/80 bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+                <p className="sr-only" role="status" aria-live="polite">
+                  {annualSummary
+                    ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
+                    : ""}
+                </p>
                 <AnimatePresence initial={false}>
-                  {annualSummary && showPinned && (
+                  {annualSummary && (
                     <motion.div
                       key="pinned-verdict"
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
                       transition={{ duration: 0.18, ease: "easeOut" }}
                     >
                       <PinnedVerdict
@@ -566,6 +589,8 @@ export default function Home() {
                     onSubmit={submitIntent}
                     onStop={halt}
                     dock="docked"
+                    whatIfAvailable={liveAvailable && !annualSummary}
+                    onWhatIf={openWhatIf}
                   />
                 </div>
               </div>
@@ -582,7 +607,12 @@ export default function Home() {
         />
 
         {quote && (
-          <LockQuoteSheet key={quote.decisionId ?? quote.productId} quote={quote} open onClose={closeQuote} />
+          <LockQuoteSheet
+        key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
+        quote={quote}
+        open
+        onClose={closeQuote}
+      />
         )}
       </QuoteProvider>
     </MotionConfig>

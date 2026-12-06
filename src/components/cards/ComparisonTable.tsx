@@ -108,7 +108,7 @@ function TableRow({
   return (
     <tr
       onClick={blocked ? undefined : onOpen}
-      className={`group border-b border-line last:border-0 transition-colors duration-short hover:bg-muted/50 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:px-4 max-sm:py-3.5 ${
+      className={`group border-b border-line odd:bg-muted/20 last:border-0 transition-colors duration-short hover:bg-muted/50 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:px-4 max-sm:py-3.5 ${
         best ? "border-l-2 border-l-accent" : ""
       } ${blocked ? "cursor-not-allowed" : "cursor-pointer"}`}
     >
@@ -155,6 +155,9 @@ function TableRow({
         </span>
       </td>
       <td className="px-4 py-3.5 align-top max-sm:col-span-2 max-sm:px-0 max-sm:pt-2.5">
+        <span className="mb-1 hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
+          The catch
+        </span>
         <span className="text-callout leading-relaxed text-ink">{item.finePrintCatch}</span>
         {blocked && (
           <span className="mt-1.5 flex items-start gap-1.5 text-caption text-warn">
@@ -165,7 +168,7 @@ function TableRow({
       </td>
       <td className="px-2 py-3.5 text-right align-top max-sm:hidden">
         {!blocked && (
-          <span aria-hidden className="inline-grid size-9 place-items-center rounded-full text-ink-subtle transition-colors group-hover:text-accent">
+          <span aria-hidden className="inline-grid size-11 place-items-center rounded-full text-ink-subtle transition-colors group-hover:text-accent">
             <Lock className="size-4" />
           </span>
         )}

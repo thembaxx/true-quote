@@ -14,6 +14,7 @@ export function Toggle({
   label,
   description,
   trailing,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -21,12 +22,15 @@ export function Toggle({
   description?: ReactNode;
   /** Content revealed to the right of the label, e.g. a status word. */
   trailing?: ReactNode;
+  /** A recorded decision is final; the switch stays readable but cannot change. */
+  disabled?: boolean;
 }) {
   const descriptionId = useId();
 
   return (
     <label
-      className="group/toggle flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
+      className={"group/toggle flex min-h-11 w-full items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent " +
+        (disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer")}
       // ::after extends the hit target over the whole row.
       data-toggle=""
     >
@@ -41,7 +45,10 @@ export function Toggle({
       {trailing && <span className="shrink-0 text-footnote text-ink-muted">{trailing}</span>}
       <Switch
         checked={checked}
-        onCheckedChange={(next) => onChange(Boolean(next))}
+        disabled={disabled}
+        onCheckedChange={(next) => {
+          if (!disabled) onChange(Boolean(next));
+        }}
         aria-describedby={description ? descriptionId : undefined}
         className={`relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors duration-micro ease-ui ${
           checked

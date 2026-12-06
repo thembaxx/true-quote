@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 
 /**
  * The one card surface: white in light, a lightness step in dark, hairline
@@ -10,6 +10,7 @@ export function Card({
   className = "",
   as: Tag = "div",
   style,
+  onClick,
   "data-surface": dataSurface,
   "data-card-row": dataCardRow,
 }: {
@@ -17,6 +18,8 @@ export function Card({
   className?: string;
   as?: "div" | "article" | "section" | "li";
   style?: CSSProperties;
+  /** Pointer-only convenience; a visible button or link stays the keyboard action. */
+  onClick?: MouseEventHandler<HTMLElement>;
   "data-surface"?: string;
   "data-card-row"?: string;
 }) {
@@ -25,6 +28,7 @@ export function Card({
       data-surface={dataSurface ?? "card"}
       data-card-row={dataCardRow}
       style={style}
+      onClick={onClick}
       className={`rounded-card border border-line bg-surface shadow-rest ${className}`}
     >
       {children}

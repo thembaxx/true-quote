@@ -87,7 +87,7 @@ export function Figure({
         {value}
       </span>
       {post && (
-        <span className="font-mono text-micro uppercase text-ink-subtle">{post}</span>
+        <span className="font-sans text-footnote text-ink-muted">{post}</span>
       )}
     </span>
   );

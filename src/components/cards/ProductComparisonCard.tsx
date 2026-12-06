@@ -59,17 +59,26 @@ export function ProductComparisonCard({
         finePrintCatch,
         rank,
       })}
-      className={`group relative flex h-full flex-col gap-3.5 overflow-hidden p-5 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/40 hover:shadow-lift has-[:focus-visible]:border-accent/70${
+      onClick={
+        previewHref || blocked
+          ? undefined
+          : () =>
+              openQuote(
+                { productId, category, provider, name, monthlyZar, finePrintCatch },
+                turnId ? { kind: "turn", turnId } : undefined,
+              )
+      }
+      className={`group relative flex h-full flex-col gap-3.5 overflow-hidden p-4 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/40 hover:shadow-lift has-[:focus-visible]:border-accent/70 min-[360px]:p-5${
         featured ? " border-accent/35" : ""
-      }`}
+      } ${previewHref || blocked ? "" : "cursor-pointer"}`}
     >
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <div className="min-w-[7rem] flex-1">
           <p className="text-footnote font-medium text-ink-muted">{provider}</p>
           <h3 className="mt-1 line-clamp-2 text-title-3 font-semibold text-ink">{name}</h3>
         </div>
         {(featured || badge) && (
-          <Pill tone="accent" dot>
+          <Pill tone="accent" dot className="ml-auto">
             {badge ?? "Best match"}
           </Pill>
         )}
@@ -96,7 +105,7 @@ export function ProductComparisonCard({
       ) : previewHref ? (
         <a
           href={previewHref}
-          className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start rounded-control text-footnote font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-short hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent after:absolute after:inset-0 after:content-['']"
+          className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start rounded-control text-footnote font-semibold text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-short hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           See this quote
           <ArrowUpRight aria-hidden className="size-3.5" weight="bold" />
@@ -106,13 +115,15 @@ export function ProductComparisonCard({
           variant={featured ? "primary" : "secondary"}
           fullWidth
           icon={<Lock aria-hidden className="size-4" />}
-          onClick={() =>
+          aria-label={`Lock quote for ${provider} ${name}`}
+          onClick={(event) => {
+            event.stopPropagation();
             openQuote(
               { productId, category, provider, name, monthlyZar, finePrintCatch },
               turnId ? { kind: "turn", turnId } : undefined,
-            )
-          }
-          className="mt-auto after:absolute after:inset-0 after:content-['']"
+            );
+          }}
+          className="mt-auto"
         >
           Lock quote
         </Button>

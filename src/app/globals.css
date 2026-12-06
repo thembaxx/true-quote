@@ -203,8 +203,9 @@
 }
 
 /* ---- Increased contrast -------------------------------------------------
- * Hairlines gain weight, secondary text inks up, and soft surfaces get a
- * visible border of their semantic colour. ------------------------------- */
+ * Hairlines gain weight and secondary text inks up. Soft surfaces keep the
+ * colour and border they already have; nothing here relies on subtlety alone.
+ * --------------------------------------------------------------------- */
 @media (prefers-contrast: more) {
   :root {
     --color-line: color-mix(in srgb, var(--color-ink) 40%, transparent);
@@ -229,8 +230,12 @@
  * (their icons and text labels stay). ----------------------------------- */
 @media (forced-colors: active) {
   .card-surface,
-  [data-surface="card"] {
-    border: 1px solid CanvasText;
+  [data-surface="card"],
+  [role="alert"],
+  table,
+  th,
+  td {
+    border-color: CanvasText;
   }
 
   :focus-visible {
@@ -438,16 +443,18 @@ p {
 }
 
 .tru-bob {
-  animation: tru-bob 6.4s ease-in-out infinite;
+  /* A greeting, not a loop: settle after a few breaths so the page can rest. */
+  animation: tru-bob 4.8s ease-in-out 2;
+  transform-origin: center bottom;
 }
 
 .tru-eyes {
   transform-box: fill-box;
   transform-origin: center;
-  animation: tru-blink 7.2s ease-in-out infinite;
+  animation: tru-blink 7.2s ease-in-out 2;
 }
 
-@keyframes result-rise {
+@keyframes result-arrive {
   from {
     opacity: 0;
     transform: translateY(12px) scale(0.995);
@@ -469,52 +476,8 @@ p {
   }
 }
 
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-5deg);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0) rotate(-3.4deg);
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(4deg);
-  }
-  50% {
-    transform: translate3d(0, 10px, 0) rotate(2.6deg);
-  }
-}
-
 .stage-in {
   animation: stage-in var(--duration-long) var(--ease-ui) both;
-}
-
-.stage-delay-1 {
-  animation-delay: 70ms;
-}
-.stage-delay-2 {
-  animation-delay: 140ms;
-}
-.stage-delay-3 {
-  animation-delay: 220ms;
-}
-.stage-delay-4 {
-  animation-delay: 300ms;
-}
-.stage-delay-5 {
-  animation-delay: 390ms;
-}
-
-.drift-a {
-  animation: drift-a 9s ease-in-out infinite;
-}
-
-.drift-b {
-  animation: drift-b 11s ease-in-out infinite;
 }
 
 /* ---- The comparison grid ---- */
@@ -529,7 +492,7 @@ p {
   gap: 1rem;
 }
 
-@container (min-width: 42.01rem) {
+@container (min-width: 40.01rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -542,16 +505,25 @@ p {
   }
 }
 
-@container (max-width: 42rem) {
+@container (max-width: 40rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@container (min-width: 42.01rem) {
+@container (min-width: 40.01rem) {
   .result-grid[data-columns="1"]:has(> :nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A one-column section with three or more tiles still earns the third column
+   once the reading surface is wide enough; the two-up fallback above must not
+   win the cascade at 56rem. */
+@container (min-width: 56rem) {
+  .result-grid[data-columns="1"]:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -570,7 +542,7 @@ p {
 }
 
 .result-grid > * {
-  animation: result-rise var(--duration-medium) var(--ease-ui) both;
+  animation: result-arrive var(--duration-medium) var(--ease-ui) both;
 }
 .result-grid > .section-grid {
   animation: none;
@@ -590,9 +562,10 @@ p {
 
 /* On phones, a comparison grid becomes a swipeable row of wide cards,
    so one option stays visible and the next peeks in. */
-@container (max-width: 34rem) {
+@container (max-width: 40rem) {
   .result-grid[data-columns="2"],
-  .result-grid[data-columns="3"] {
+  .result-grid[data-columns="3"],
+  .result-grid[data-columns="1"]:has(> [data-card-row]) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -600,7 +573,8 @@ p {
   }
 
   .result-grid[data-columns="2"] > *,
-  .result-grid[data-columns="3"] > * {
+  .result-grid[data-columns="3"] > *,
+  .result-grid[data-columns="1"] > [data-card-row] {
     flex: 0 0 86%;
     scroll-snap-align: start;
   }
@@ -665,40 +639,7 @@ p {
   border-radius: 999px;
 }
 
-/* A hairline sweep across the rate-check card while a tool is still working. */
-@keyframes audit-sweep {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(440%);
-  }
-}
-
-.audit-sweep {
-  animation: audit-sweep 1.9s ease-in-out infinite;
-}
-
 /* ---- Entrance choreography for the landing preview ---- */
-
-.preview-tabs-indicator {
-  left: 0;
-  width: var(--active-tab-width, 0px);
-  transform: translateX(var(--active-tab-left, 0px));
-  opacity: 0;
-  transition:
-    transform var(--duration-medium) var(--ease-ui),
-    width var(--duration-medium) var(--ease-ui),
-    opacity var(--duration-micro) linear;
-}
-
-.preview-tabs-indicator[data-visible] {
-  opacity: 1;
-}
-
-.preview-panel[data-selected] .preview-panel-in {
-  animation: stage-in var(--duration-medium) var(--ease-ui) both;
-}
 
 /* ---- Receipt stamp ---- */
 
@@ -747,11 +688,6 @@ p {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .audit-sweep {
-    width: 100%;
-    opacity: 0.5;
   }
 
   .result-grid > * {

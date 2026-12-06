@@ -72,8 +72,8 @@ export function VerificationPill({
         className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-verify/30 bg-verify-soft/60 px-3 text-footnote text-ink transition-colors duration-short hover:border-verify/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <SealCheck aria-hidden className="size-4 text-verify" weight="fill" />
-        <span>
-          <span className="font-semibold">{plural(traced, "figure")}</span>
+        <span className="text-left">
+          <span className="font-semibold">Checked</span> {plural(traced, "figure")}
           <span className="text-ink-muted"> · {plural(calls, "table")}</span>
         </span>
         {warnings.length > 0 && <Pill tone="catch">{warnings.length} note</Pill>}

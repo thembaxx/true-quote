@@ -40,14 +40,23 @@ function readCardProps(child: ReactNode): Record<string, unknown> | null {
 function readTableItem(child: ReactNode): TableItem | null {
   const props = readCardProps(child);
   if (!props) return null;
-  if (typeof props.productId !== "string" || typeof props.monthlyZar !== "number") return null;
+  // Annual cards publish a monthly premium and an annual total; a standard
+  // product card publishes only the monthly figure. The table can read both
+  // without inventing a number.
+  const monthlyZar =
+    typeof props.monthlyZar === "number"
+      ? props.monthlyZar
+      : typeof props.monthlyPremiumZar === "number"
+        ? props.monthlyPremiumZar
+        : null;
+  if (typeof props.productId !== "string" || monthlyZar === null) return null;
   if (typeof props.finePrintCatch !== "string") return null;
   return {
     productId: props.productId,
     category: props.category as TableItem["category"],
     provider: String(props.provider),
     name: String(props.name),
-    monthlyZar: props.monthlyZar,
+    monthlyZar,
     finePrintCatch: props.finePrintCatch,
     rank: typeof props.rank === "number" ? props.rank : undefined,
     annualTotalZar: typeof props.annualTotalZar === "number" ? props.annualTotalZar : undefined,
@@ -153,6 +162,10 @@ export function SectionGrid({
     });
     return () => observer.disconnect();
   }, [repeatSection, view]);
+  // A repeated list arrives as one wrapper; the real card count lives in the DOM.
+  // Both the phone pagination dots and the live position use the published cards,
+  // not the wrapper, so five options still read as five.
+  const cardCount = repeatSection ? domRows.length : items.length;
   const table = tableReady ? (tableItems as TableItem[]) : domRows.length >= 2 ? domRows : null;
   const showTable = view === "table" && table !== null;
 
@@ -205,10 +218,10 @@ export function SectionGrid({
     >
       {(heading || table) && (
         <header className="flex flex-wrap items-end justify-between gap-3 px-1 max-sm:flex-col max-sm:items-start">
-          <div className="min-w-0 max-[359px]:hidden">
+          <div className="min-w-0">
             {heading && (
               <h2 className="text-balance text-title-2 font-semibold text-ink">
-                <span className="line-clamp-2 sm:hidden">{displayMain || displayHeading}</span>
+                <span className="text-title-3 min-[360px]:text-title-2 sm:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden sm:inline">{displayHeading}</span>
               </h2>
             )}
@@ -296,22 +309,27 @@ export function SectionGrid({
             onScroll={(event) => {
               const el = event.currentTarget;
               const step = el.clientWidth * 0.86 + 16;
-              setActive(Math.max(0, Math.min(items.length - 1, Math.round(el.scrollLeft / step))));
+              setActive(Math.max(0, Math.min(cardCount - 1, Math.round(el.scrollLeft / step))));
             }}
           >
             {items}
           </div>
-          {!showTable && items.length > 1 && (
-            <div aria-hidden className="flex items-center justify-center gap-1.5 sm:hidden">
-              {items.map((item, index) => (
-                <motion.span
-                  key={index}
-                  animate={{ opacity: index === active ? 1 : 0.35, scaleX: index === active ? 1.8 : 1 }}
-                  transition={spring.snappy}
-                  className="h-1.5 w-1.5 rounded-full bg-ink"
-                />
-              ))}
-            </div>
+          {!showTable && cardCount > 1 && (
+            <>
+              <div aria-hidden className="hidden items-center justify-center gap-1.5 max-[40rem]:flex">
+                {Array.from({ length: cardCount }, (_, index) => (
+                  <motion.span
+                    key={index}
+                    animate={{ opacity: index === active ? 1 : 0.35, scaleX: index === active ? 1.8 : 1 }}
+                    transition={spring.snappy}
+                    className="h-1.5 w-1.5 rounded-full bg-ink"
+                  />
+                ))}
+              </div>
+              <p className="sr-only" role="status" aria-live="polite">
+                Option {Math.min(active + 1, cardCount)} of {cardCount}
+              </p>
+            </>
           )}
           {showTable && table && <ComparisonTable items={table} />}
         </>
