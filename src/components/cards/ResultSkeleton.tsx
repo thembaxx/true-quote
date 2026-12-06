@@ -8,27 +8,32 @@ export function ResultSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="flex flex-col gap-4 rounded-[1.35rem] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(22_21_15/0.04)]"
+          className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="flex w-full flex-col gap-2">
+            <div className="flex w-full flex-col gap-2.5">
               <Skeleton className="h-2.5 w-24" />
               <Skeleton className="h-4 w-3/5" />
-              <Skeleton className="h-2.5 w-2/5" />
             </div>
-            <Skeleton className="h-5 w-20 shrink-0" />
+            <Skeleton className="h-4 w-16 shrink-0" />
           </div>
-          <Skeleton className="h-7 w-2/5" />
+          <div className="flex items-baseline gap-2.5 border-t border-line pt-4">
+            <Skeleton className="h-8 w-32" />
+            <Skeleton className="h-2.5 w-12" />
+          </div>
           <div className="flex flex-col gap-2">
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />
           </div>
-          <div className="flex flex-col gap-2 rounded-input border border-line bg-muted/45 p-3">
+          <div className="flex flex-col gap-2 border-l-2 border-line pl-4">
             <Skeleton className="h-2 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-3/4" />
           </div>
-          <Skeleton className="mt-auto h-11 w-full rounded-full" />
+          <div className="mt-auto flex items-center justify-between border-t border-line pt-3">
+            <Skeleton className="h-2.5 w-20" />
+            <Skeleton className="h-9 w-28 rounded-control" />
+          </div>
         </div>
       ))}
     </div>

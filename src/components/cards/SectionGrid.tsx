@@ -225,62 +225,32 @@ export function SectionGrid({
       className={
         wrapsGrid
           ? "section-grid flex w-full scroll-mt-24 flex-col gap-3"
-          : "section-grid flex w-full scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-canvas-deep/35 p-3.5 shadow-rest sm:p-5"
+          : "section-grid flex w-full scroll-mt-24 flex-col gap-5"
       }
     >
       {wrapsGrid ? (
         (heading || subtitle) && (
-          <header className="hidden flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:flex">
-            <div className="min-w-0">
-              {heading && (
-                <h2 className="text-balance text-title-3 font-semibold text-ink">
-                  {displayHeading}
-                </h2>
-              )}
-              {subtitle && (
-                <p className="mt-1 max-w-[62ch] text-callout leading-relaxed text-ink-muted">
-                  {subtitle}
-                </p>
-              )}
-            </div>
-            {cardCount > 0 && (
-              <span className="shrink-0 font-mono text-micro uppercase tracking-[0.1em] text-ink-subtle">
-                {cardCount} shown
-              </span>
+          <header className="hidden flex-col gap-1 sm:flex">
+            {heading && (
+              <h2 className="text-balance font-serif text-[1.625rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+                {displayHeading}
+              </h2>
+            )}
+            {subtitle && (
+              <p className="max-w-[62ch] text-footnote leading-relaxed text-ink-muted">
+                {subtitle}
+              </p>
             )}
           </header>
         )
       ) : (
-      <header className="flex items-start justify-between gap-3 border-b border-line/70 pb-3 sm:items-end sm:gap-x-4">
-          <div className="min-w-0">
-            <p className="hidden font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle sm:block">
-              Compare quotes
-            </p>
-            {heading && (
-              <h2 className="text-balance text-title-3 font-semibold text-ink sm:mt-1">
-                <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
-                <span className="hidden min-[360px]:inline">{displayHeading}</span>
-              </h2>
-            )}
-            {displayMeta && (
-              <p
-                className={
-                  "mt-1 text-callout leading-relaxed text-ink-muted " +
-                  (subtitle ? "hidden max-[359px]:block" : "sm:hidden")
-                }
-              >
-                {displayMeta}
-              </p>
-            )}
-            {subtitle && (
-              <p className="mt-1 hidden max-w-[62ch] text-callout leading-relaxed text-ink-muted sm:block">
-                {subtitle}
-              </p>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line pb-4 sm:items-end sm:gap-x-6">
+          <p className="col-start-1 row-start-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+            The comparison
+          </p>
+          <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-3 sm:row-span-2 sm:self-end">
             {cardCount > 0 && (
-              <span className="hidden font-mono text-micro uppercase tracking-[0.1em] text-ink-subtle sm:inline">
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle sm:inline">
                 {cardCount} shown
               </span>
             )}
@@ -294,6 +264,29 @@ export function SectionGrid({
                   { value: "table", label: "Table" },
                 ]}
               />
+            )}
+          </div>
+          <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1">
+            {heading && (
+              <h2 className="text-balance font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+                <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
+                <span className="hidden min-[360px]:inline">{displayHeading}</span>
+              </h2>
+            )}
+            {displayMeta && (
+              <p
+                className={
+                  "mt-1 text-caption leading-relaxed text-ink-muted " +
+                  (subtitle ? "hidden max-[359px]:block" : "")
+                }
+              >
+                {displayMeta}
+              </p>
+            )}
+            {subtitle && (
+              <p className="mt-1.5 max-w-[62ch] text-footnote leading-relaxed text-ink-muted">
+                {subtitle}
+              </p>
             )}
           </div>
         </header>

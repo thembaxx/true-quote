@@ -3,7 +3,6 @@
 import { ArrowUp, Lock, ShieldCheck } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
-import { Pill } from "@/components/ui/Pill";
 import { formatZar } from "@/lib/engine/money";
 import type { TurnSummary } from "@/lib/turn-summary";
 
@@ -16,14 +15,12 @@ import type { TurnSummary } from "@/lib/turn-summary";
  */
 export function QuoteRecordRail({
   summary,
-  reference,
   verified,
   locked,
   onLock,
   onRevise,
 }: {
   summary: TurnSummary;
-  reference?: string;
   verified: boolean;
   locked: boolean;
   onLock: () => void;
@@ -34,67 +31,76 @@ export function QuoteRecordRail({
   return (
     <section
       aria-labelledby="record-heading"
-      className="desk-up flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-lift"
+      className="desk-up flex flex-col xl:border-l xl:border-line xl:pl-7"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+      <header className="flex items-center justify-between gap-3 border-t-2 border-ink pt-3">
         <h2
           id="record-heading"
-          className="font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle"
+          className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle"
         >
           Quote record
         </h2>
-        <Pill tone={verified ? "verify" : "neutral"} dot>
+        <span
+          className={
+            "inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] " +
+            (verified ? "text-verify" : "text-warn")
+          }
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
           {verified ? "Checked" : "Unverified"}
-        </Pill>
+        </span>
       </header>
 
-      <div className="flex flex-col gap-3 px-4 pb-4 pt-3.5">
-        <div>
-          <p className="font-mono text-micro uppercase tracking-[0.12em] text-accent">
-            Lowest priced
-          </p>
-          {cheapest ? (
-            <>
-              <h3 className="mt-1.5 font-serif text-[1.35rem] font-semibold leading-tight text-ink">
-                {cheapest.provider}
-              </h3>
-              <p className="text-callout text-ink-muted">{cheapest.name}</p>
-            </>
-          ) : (
-            <h3 className="mt-1.5 font-serif text-[1.35rem] font-semibold leading-tight text-ink">
-              {summary.headlineLabel}
+      <div className="flex flex-col pt-5">
+        {cheapest ? (
+          <>
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+              Lowest priced
+            </p>
+            <h3 className="mt-2 font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.02em] text-ink">
+              {cheapest.provider}
             </h3>
-          )}
-          <p className="mt-1.5 font-mono text-caption text-ink-subtle">
-            {locked && reference ? reference : "Not locked · indicative"}
-          </p>
-        </div>
+            <p className="mt-0.5 text-[0.9375rem] leading-snug text-ink-muted">{cheapest.name}</p>
+          </>
+        ) : (
+          <h3 className="font-serif text-[1.625rem] font-medium leading-tight text-ink">
+            {summary.headlineLabel}
+          </h3>
+        )}
+
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
+          {locked ? "Locked · indicative" : "Not locked · indicative"}
+        </p>
 
         {cheapest && (
-          <div className="flex items-end justify-between gap-3 border-y border-line py-3">
-            <div className="min-w-0">
-              <p className="text-caption text-ink-muted">Indicative, monthly</p>
-              <p className="mt-0.5 text-caption text-ink-subtle">
-                {cheapest.category === "credit" ? "instalment and fees" : "premium before scheme rules"}
-              </p>
-            </div>
-            <CountUp
-              value={cheapest.monthlyZar}
-              format={formatZar}
-              className="figure shrink-0 text-[1.75rem] font-semibold leading-none text-ink"
-            />
+          <div className="mt-5 flex items-baseline justify-between gap-3 border-y border-line py-3">
+            <span className="text-caption text-ink-muted">Monthly</span>
+            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+              <CountUp
+                value={cheapest.monthlyZar}
+                format={formatZar}
+                className="font-serif text-[2.125rem] font-medium leading-none tracking-[-0.03em] tabular-nums text-ink"
+              />
+              <span className="text-caption text-ink-muted">/ mo</span>
+            </span>
           </div>
         )}
 
-        <dl className="flex flex-col gap-2 text-callout">
+        {cheapest && (
+          <p className="mt-2 text-caption leading-relaxed text-ink-subtle">
+            {cheapest.category === "credit"
+              ? "Instalment and fees, indicative."
+              : "Premium before scheme rules, indicative."}
+          </p>
+        )}
+
+        <dl className="mt-4 flex flex-col gap-2.5 border-b border-line pb-4 text-caption">
           <Line label="Average" value={formatZar(summary.averageZar)} note={`${summary.count} priced`} />
           <Line label="Rate table" value={summary.source} />
-          {summary.note && (
-            <Line label={summary.note.label} value={formatZar(summary.note.zar)} />
-          )}
+          {summary.note && <Line label={summary.note.label} value={formatZar(summary.note.zar)} />}
         </dl>
 
-        <div className="flex flex-col gap-2 border-t border-line pt-3.5">
+        <div className="mt-5 flex flex-col gap-1">
           <Button
             onClick={onLock}
             fullWidth
@@ -110,17 +116,17 @@ export function QuoteRecordRail({
           >
             {locked ? "Locked · open record" : "Lock this quote"}
           </Button>
-          <Button
-            variant="secondary"
-            fullWidth
+          <button
+            type="button"
             onClick={onRevise}
-            icon={<ArrowUp aria-hidden className="size-4" weight="bold" />}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
+            <ArrowUp aria-hidden className="size-3.5" weight="bold" />
             Ask for a change
-          </Button>
+          </button>
         </div>
 
-        <p className="flex items-start gap-1.5 text-caption leading-relaxed text-ink-subtle">
+        <p className="mt-2 flex items-start gap-1.5 border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
           <ShieldCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
           <span>Indicative only. Underwriting sits with the provider.</span>
         </p>
@@ -131,14 +137,13 @@ export function QuoteRecordRail({
 
 function Line({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex items-baseline gap-2">
+    <div className="flex min-w-0 items-baseline gap-2">
       <dt className="shrink-0 text-ink-muted">{label}</dt>
-      <span aria-hidden className="leader" />
-      <dd className="figure shrink-0 text-right text-ink">
+      <span aria-hidden className="leader min-w-3" />
+      <dd className="min-w-0 break-words text-right text-ink">
         {value}
         {note && <span className="ml-1 font-sans text-[0.6875rem] text-ink-subtle">{note}</span>}
       </dd>
     </div>
   );
 }
-

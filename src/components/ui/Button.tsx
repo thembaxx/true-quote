@@ -15,7 +15,7 @@ export type ButtonSize = "sm" | "md";
  */
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(23_22_15/0.18)] enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-subtle disabled:shadow-none",
+    "bg-accent-fill text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-subtle",
   secondary:
     "border border-edge bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-subtle",
   ghost:
@@ -60,7 +60,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       whileTap={blocked ? undefined : press}
       transition={spring.snappy}
-      className={`relative inline-flex select-none items-center justify-center rounded-full font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`relative inline-flex select-none items-center justify-center rounded-control font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {loading ? (

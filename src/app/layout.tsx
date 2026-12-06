@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { GoeistSans } from "goeist/font/sans";
+import { GoeistMono } from "goeist/font/mono";
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/fraunces/full-italic.css";
 import "./globals.css";
@@ -43,8 +45,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f3ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#11110e" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f2e9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f110d" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -61,7 +63,11 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("truequote.theme");if(t!=="
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-ZA" suppressHydrationWarning className="h-full antialiased">
+    <html
+      lang="en-ZA"
+      suppressHydrationWarning
+      className={`${GoeistSans.variable} ${GoeistMono.variable} h-full antialiased`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

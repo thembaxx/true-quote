@@ -31,23 +31,23 @@ export function ComparisonTable({ items }: { items: TableItem[] }) {
   const move = (index: number) => rows.current[index]?.focus();
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-rest max-sm:overflow-visible">
-      <table className="w-full min-w-[620px] table-fixed border-collapse text-left max-sm:block max-sm:min-w-0">
+    <div className="overflow-x-auto border-y border-line max-sm:overflow-visible">
+      <table className="w-full table-fixed border-collapse text-left max-sm:block">
         <caption className="sr-only">
           Comparison options. Price, fine print and lock action for each option.
         </caption>
         <thead className="max-sm:sr-only">
           <tr className="border-b border-line">
-            <th scope="col" className="w-[28%] sticky left-0 z-10 bg-surface px-4 py-3 text-left font-mono text-micro uppercase text-ink-subtle">
+            <th scope="col" className="w-[26%] py-3 pr-4 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
               Plan
             </th>
-            <th scope="col" className="w-[12%] px-4 py-3 text-right font-mono text-micro uppercase text-ink-subtle">
+            <th scope="col" className="w-[12%] px-3 py-3 text-right font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
               {annual ? "/ year" : "/ month"}
             </th>
-            <th scope="col" className="w-[56%] px-4 py-3 text-left font-mono text-micro uppercase text-ink-subtle">
+            <th scope="col" className="w-[55%] px-3 py-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
               The catch
             </th>
-            <th scope="col" className="w-11 px-2 py-3">
+            <th scope="col" className="w-10 py-3 pl-2">
               <span className="sr-only">Lock</span>
             </th>
           </tr>
@@ -107,11 +107,11 @@ function TableRow({
   return (
     <tr
       onClick={blocked ? undefined : onOpen}
-      className={`group border-b border-line odd:bg-muted/20 last:border-0 transition-colors duration-short hover:bg-muted/50 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:px-4 max-sm:py-3.5 ${
-        best ? "border-l-2 border-l-accent" : ""
-      } ${blocked ? "cursor-not-allowed" : "cursor-pointer"}`}
+      className={`group border-b border-line transition-colors duration-short last:border-0 hover:bg-muted/45 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:py-4 ${
+        blocked ? "cursor-not-allowed" : "cursor-pointer"
+      }`}
     >
-      <th scope="row" className="sticky left-0 z-10 bg-surface px-4 py-3.5 text-left align-top group-hover:bg-muted/50 max-sm:static max-sm:col-auto max-sm:bg-transparent max-sm:p-0">
+      <th scope="row" className="py-4 pr-4 text-left align-top max-sm:static max-sm:col-auto max-sm:p-0">
         <button
           ref={register}
           type="button"
@@ -133,35 +133,40 @@ function TableRow({
           }}
           className="flex w-full flex-col items-start gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed"
         >
-          <span className="flex min-w-0 flex-col items-start gap-1">
-            <span className="text-footnote text-ink-muted">{item.provider}</span>
-            <span className="font-serif text-[1.05rem] font-semibold leading-snug text-ink">{item.name}</span>
+          <span className="flex min-w-0 flex-col items-start gap-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
+              {item.provider}
+            </span>
+            <span className="font-serif text-[1.125rem] font-medium leading-snug tracking-[-0.01em] text-ink">
+              {item.name}
+            </span>
             {best && (
-              <span className="inline-flex shrink-0 items-center rounded-full bg-accent-fill px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.06em] text-on-accent">
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-verify">
+                <span aria-hidden className="size-1 rounded-full bg-current" />
                 Best match
               </span>
             )}
           </span>
         </button>
       </th>
-      <td className="px-4 py-3.5 text-right align-top max-sm:px-0 max-sm:py-0">
+      <td className="px-3 py-4 text-right align-top max-sm:px-0 max-sm:py-0">
         <span className="flex items-start justify-end gap-2">
           <span className="flex flex-col items-end">
             <span className="hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
               {annual ? "/ year" : "/ month"}
             </span>
-            <span className="figure text-figure-row text-ink">
+            <span className="font-serif text-[1.25rem] font-medium tabular-nums leading-none text-ink">
               {formatZar(annual ? (item.annualTotalZar ?? item.monthlyZar) : item.monthlyZar)}
             </span>
           </span>
           <CaretRight aria-hidden className="mt-5 size-4 shrink-0 text-ink-subtle sm:hidden" />
         </span>
       </td>
-      <td className="px-4 py-3.5 align-top max-sm:col-span-2 max-sm:px-0 max-sm:pt-2.5">
+      <td className="px-3 py-4 align-top max-sm:col-span-2 max-sm:px-0 max-sm:pt-2.5">
         <span className="mb-1 hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
           The catch
         </span>
-        <span className="text-callout leading-relaxed text-ink">{item.finePrintCatch}</span>
+        <span className="text-[1rem] leading-[1.55] text-ink">{item.finePrintCatch}</span>
         {blocked && (
           <span className="mt-1.5 flex items-start gap-1.5 text-caption text-warn">
             <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" weight="fill" />
@@ -169,9 +174,9 @@ function TableRow({
           </span>
         )}
       </td>
-      <td className="px-2 py-3.5 text-right align-top max-sm:hidden">
+      <td className="py-4 pl-2 text-right align-top max-sm:hidden">
         {!blocked && (
-          <span aria-hidden className="inline-grid size-11 place-items-center rounded-full text-ink-subtle transition-colors group-hover:text-accent">
+          <span aria-hidden className="inline-grid size-11 place-items-center rounded-control text-ink-subtle transition-colors group-hover:bg-accent-soft group-hover:text-accent">
             <Lock className="size-4" />
           </span>
         )}

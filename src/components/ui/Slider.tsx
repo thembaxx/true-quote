@@ -32,11 +32,14 @@ export function Slider({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-footnote text-ink-muted">
+      <div className="flex flex-col gap-0.5">
+        <label
+          htmlFor={id}
+          className="font-mono text-[11px] uppercase leading-tight tracking-[0.1em] text-ink-subtle"
+        >
           {label}
         </label>
-        <output htmlFor={id} className="figure text-footnote font-medium text-ink">
+        <output htmlFor={id} className="figure text-[1.125rem] font-semibold leading-tight text-ink">
           {text}
         </output>
       </div>

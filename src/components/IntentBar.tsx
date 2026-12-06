@@ -23,8 +23,9 @@ const getCompact = () => window.matchMedia(COMPACT_QUERY).matches;
 
 /**
  * One composer, two positions. Inline under the empty-state question, docked
- * above the thumb once a comparison exists. While a run is in flight the send
- * button becomes a stop control, because a spinner is not an action.
+ * to the bottom of the viewport once a comparison exists. While a run is in
+ * flight the send button becomes a stop control, because a spinner is not an
+ * action.
  */
 export function IntentBar({
   busy,
@@ -44,7 +45,9 @@ export function IntentBar({
   onWhatIf?: () => void;
 }) {
   const [value, setValue] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
+  // A docked composer is a follow-up, not the page's first question. Start it
+  // as a quiet bar so the first comparison card can meet the reader above it.
+  const [collapsed, setCollapsed] = useState(dock === "docked");
   const [compactOpen, setCompactOpen] = useState(false);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -122,118 +125,123 @@ export function IntentBar({
       : "Checking rate tables"
     : value.trim()
       ? "Enter to send · Shift + Enter for a new line"
-      : dock === "docked"
-        ? ""
-        : "One sentence is enough.";
+      : "";
+
+  const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
+  const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   if (showCollapsed) {
     return (
-      <div className="flex flex-col gap-1.5">
-        <motion.button
-          type="button"
-          onClick={expand}
-          initial={{ opacity: 0, y: 8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={spring.gentle}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-full border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <span className="inline-flex items-center gap-2 text-ink-muted">
-            <ArrowUp aria-hidden className="size-4" weight="bold" />
-            Ask a follow-up
-          </span>
-          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-accent-fill text-on-accent">
-            <ArrowUp className="size-4" weight="bold" />
-          </span>
-        </motion.button>
-        <p className="text-center text-caption text-ink-subtle">
-          Indicative 2025 rate tables · final terms need underwriting
-        </p>
+      <div className={shell}>
+        <div className={width}>
+          <motion.button
+            type="button"
+            onClick={expand}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={spring.gentle}
+            className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span className="inline-flex items-center gap-2 text-ink-muted">
+              <ArrowUp aria-hidden className="size-4" weight="bold" />
+              Ask a follow-up
+            </span>
+            <span aria-hidden className="grid size-8 place-items-center rounded-[3px] bg-accent-fill text-on-accent">
+              <ArrowUp className="size-4" weight="bold" />
+            </span>
+          </motion.button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
-      {dock === "docked" && (
-        <p role="status" aria-live="polite" className="h-5 px-1 text-center text-caption text-ink-subtle">
-          {status}
+    <div className={shell}>
+      <div className={`${width} flex flex-col gap-1`}>
+        {dock === "docked" && (status || busy) && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="h-5 px-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle"
+          >
+            {status}
+          </p>
+        )}
+
+        <form
+          onSubmit={handleForm}
+          aria-busy={busy}
+          className="group/composer relative flex items-end gap-1 rounded-control border border-edge bg-surface-raised p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+        >
+          <label htmlFor="intent" className="sr-only">
+            Describe what you need to compare
+          </label>
+
+          {whatIfAvailable && onWhatIf && (
+            <button
+              type="button"
+              onClick={onWhatIf}
+              aria-label="Open what-if controls"
+              title="What if"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-[3px] text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <SlidersHorizontal aria-hidden className="size-4" />
+            </button>
+          )}
+
+          <textarea
+            ref={fieldRef}
+            id="intent"
+            rows={1}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={compact ? "Medical aid, car or loan…" : "Medical aid, car cover or a loan…"}
+            autoComplete="off"
+            enterKeyHint="send"
+            className="composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
+          />
+
+          {busy ? (
+            <motion.button
+              type="button"
+              onClick={onStop}
+              aria-label="Stop this comparison"
+              whileTap={onStop ? press : undefined}
+              transition={spring.snappy}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-[3px] bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Stop aria-hidden className="size-3.5" weight="fill" />
+            </motion.button>
+          ) : (
+            <motion.button
+              type="submit"
+              disabled={!value.trim()}
+              aria-label="Send request"
+              whileTap={value.trim() ? press : undefined}
+              transition={spring.snappy}
+              className={`inline-flex size-11 shrink-0 items-center justify-center rounded-[3px] transition-[background-color,color] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                value.trim()
+                  ? "bg-accent-fill text-on-accent hover:brightness-110"
+                  : "bg-muted text-ink-subtle"
+              }`}
+            >
+              <ArrowUp aria-hidden className="size-4" weight="bold" />
+            </motion.button>
+          )}
+        </form>
+
+        <p
+          className={
+            "px-1 text-caption leading-relaxed text-ink-subtle" +
+            (dock === "docked" ? " hidden sm:block" : "")
+          }
+        >
+          {dock === "docked"
+            ? "Indicative 2025 rate tables · final terms need underwriting"
+            : "One sentence is enough. Final terms need underwriting; credit needs an NCA affordability assessment."}
         </p>
-      )}
-
-      <form
-        onSubmit={handleForm}
-        aria-busy={busy}
-        className="group/composer relative flex items-end gap-1.5 rounded-[1.35rem] border-[1.5px] border-line bg-surface-raised p-2 shadow-lift transition-[border-color,box-shadow,transform] duration-medium ease-ui focus-within:-translate-y-0.5 focus-within:border-accent focus-within:shadow-[0_0_0_5px_color-mix(in_srgb,var(--color-accent)_12%,transparent),var(--shadow-lift)]"
-      >
-        <label htmlFor="intent" className="sr-only">
-          Describe what you need to compare
-        </label>
-
-        {whatIfAvailable && onWhatIf && (
-          <button
-            type="button"
-            onClick={onWhatIf}
-            aria-label="Open what-if controls"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
-          >
-            <SlidersHorizontal aria-hidden className="size-4" />
-          </button>
-        )}
-
-        <textarea
-          ref={fieldRef}
-          id="intent"
-          rows={1}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={compact ? "Medical aid, car or loan…" : "Medical aid, car cover or a loan…"}
-          autoComplete="off"
-          enterKeyHint="send"
-          className="max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
-        />
-
-        {busy ? (
-          <motion.button
-            type="button"
-            onClick={onStop}
-            aria-label="Stop this comparison"
-            whileTap={onStop ? press : undefined}
-            transition={spring.snappy}
-            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-[opacity,transform] duration-short hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <Stop aria-hidden className="size-4" weight="fill" />
-          </motion.button>
-        ) : (
-          <motion.button
-            type="submit"
-            disabled={!value.trim()}
-            aria-label="Send request"
-            whileTap={value.trim() ? press : undefined}
-            transition={spring.snappy}
-            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              value.trim()
-                ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
-                : "bg-muted text-ink-subtle"
-            }`}
-          >
-            <ArrowUp aria-hidden className="size-4" weight="bold" />
-          </motion.button>
-        )}
-      </form>
-
-      <p
-        className={
-          "text-center text-caption leading-relaxed text-ink-subtle" +
-          // On a phone the composer sits over the page, so the same caveat lives
-          // in the results footer instead of costing height above it.
-          (dock === "docked" ? " hidden sm:block" : "")
-        }
-      >
-        {dock === "docked"
-          ? "Indicative 2025 rate tables · final terms need underwriting"
-          : "One sentence is enough. Final terms need underwriting; credit needs an NCA affordability assessment."}
-      </p>
+      </div>
     </div>
   );
 }

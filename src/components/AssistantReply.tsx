@@ -21,6 +21,7 @@ import { motion } from "motion/react";
 export function AssistantReply({
   message,
   streaming,
+  working = false,
   profile,
   halted = false,
   onRetry,
@@ -28,6 +29,8 @@ export function AssistantReply({
 }: {
   message: UIMessage;
   streaming: boolean;
+  /** A turn still being submitted or run: it must not read as checked. */
+  working?: boolean;
   profile: Profile;
   halted?: boolean;
   onRetry?: () => void;
@@ -44,6 +47,9 @@ export function AssistantReply({
   // The server refuses a turn that fails the check, so the UI must not leave a
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
+  const pending = working || streaming;
+  const checked = Boolean(report?.ok) && !pending;
+  const failedCheck = Boolean(halted || (report && !report.ok));
   const blocked = new Set<string>();
   if (halted) blocked.add("*");
   if (report && !report.ok) blocked.add("*");
@@ -52,19 +58,42 @@ export function AssistantReply({
   }
 
   return (
-    <article className="flex flex-col gap-4">
-      <div className="flex items-center gap-2.5 text-caption text-ink-muted">
-        <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-accent-fill text-on-accent">
-          <Check aria-hidden className="size-4" weight="bold" />
+    <article className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+          True Quote
         </span>
-        <span className="font-semibold text-ink">True Quote</span>
-        <span aria-hidden className="text-ink-subtle">·</span>
-        <span>
-          {streaming
-            ? "pricing the options"
+        <span aria-hidden className="h-3 w-px bg-line-strong" />
+        <span
+          aria-live="polite"
+          className={
+            "inline-flex items-center gap-1.5 text-caption " +
+            (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
+          }
+        >
+          {checked ? (
+            <Check aria-hidden className="size-3.5" weight="bold" />
+          ) : (
+            <span
+              aria-hidden
+              className={
+                failedCheck
+                  ? "size-1.5 rounded-full bg-warn"
+                  : "size-1.5 animate-pulse rounded-full bg-accent"
+              }
+            />
+          )}
+          {pending
+            ? streaming
+              ? "Pricing the options"
+              : "Working"
             : halted
-              ? "stopped before the check finished"
-              : "checked against the rate table"}
+              ? "Stopped before the check finished"
+              : report && !report.ok
+                ? "This turn did not pass the check"
+                : checked
+                  ? "Checked against the rate table"
+                  : "Answer only · no quote to lock"}
         </span>
       </div>
 

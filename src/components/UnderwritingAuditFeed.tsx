@@ -75,13 +75,13 @@ export function UnderwritingAuditFeed({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: ease.out }}
-      className="w-full overflow-hidden rounded-card border border-line bg-surface shadow-rest"
+      className="w-full overflow-hidden border-y border-line bg-canvas-deep/25"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {summary}
       </p>
 
-      <header className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+      <header className="flex items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {active ? (
             <Dots tone="verify" className="mt-0.5 shrink-0" />
@@ -118,7 +118,7 @@ export function UnderwritingAuditFeed({
         <motion.ol
           key="calls"
           initial={false}
-          className="flex flex-col divide-y divide-line/70"
+          className="flex flex-col divide-y divide-line/60"
         >
           {calls.length === 0 ? (
             <li className="flex items-start gap-3 px-4 py-3.5">
@@ -156,7 +156,7 @@ export function UnderwritingAuditFeed({
         </motion.ol>
       </AnimatePresence>
 
-      <footer className="flex items-start gap-1.5 border-t border-line/70 px-4 py-2.5 text-caption text-ink-subtle">
+      <footer className="flex items-start gap-1.5 border-t border-line/60 px-4 py-2.5 text-caption text-ink-subtle">
         {failed ? (
           <>
             <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0 text-warn" weight="fill" />

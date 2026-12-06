@@ -19,35 +19,35 @@
    * a single forest accent and a restrained rust for the catch. Dark is a warm
    * near-black, never a washed inversion.
    * -------------------------------------------------------------------- */
-  --color-canvas: #f6f3ea;
-  --color-canvas-deep: #efeade;
-  --color-surface: #fffdf7;
-  --color-surface-raised: #fffdf7;
-  --color-muted: #eeeadc;
-  --color-line: #dcd6c4;
-  --color-line-strong: #c9c2ae;
+  --color-canvas: #f5f2e9;
+  --color-canvas-deep: #ece8dc;
+  --color-surface: #fcfaf3;
+  --color-surface-raised: #fffef9;
+  --color-muted: #ede9de;
+  --color-line: #dcd6c5;
+  --color-line-strong: #c8c1ad;
   /* Meaningful boundaries: input borders, selected indicators, table rules.
    * Clears 3:1 against canvas and surface (WCAG 1.4.11). Decorative hairlines
    * use --color-line / --color-line-strong. */
-  --color-edge: #756c58;
-  --color-ink: #1a1a15;
-  --color-ink-muted: #625f52;
+  --color-edge: #6e6755;
+  --color-ink: #16150f;
+  --color-ink-muted: #5c584a;
   /* 4.85:1 on canvas-deep, so micro labels clear AA on every paper tone. */
-  --color-ink-subtle: #6a6555;
-  --color-accent: #1f6f4a;
-  --color-accent-fill: #1f6f4a;
-  --color-accent-deep: #145236;
-  --color-accent-soft: #e3efe7;
-  --color-on-accent: #ffffff;
-  --color-warn: #a4501a;
-  --color-warn-soft: #f7e9dd;
-  --color-verify: #1f6f4a;
-  --color-verify-soft: #e3efe7;
-  --color-sun: #e5bd6e;
+  --color-ink-subtle: #6b6656;
+  --color-accent: #1b5b3c;
+  --color-accent-fill: #1b5b3c;
+  --color-accent-deep: #0f3d27;
+  --color-accent-soft: #e5ede2;
+  --color-on-accent: #fffef9;
+  --color-warn: #8a3d16;
+  --color-warn-soft: #f6e8db;
+  --color-verify: #1b5b3c;
+  --color-verify-soft: #e5ede2;
+  --color-sun: #dfb670;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-goeist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-mono: var(--font-goeist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* ---- Type ramp ---------------------------------------------------------
    * One size per role. Reading copy never drops below 17px; the smallest
@@ -55,21 +55,21 @@
    * only, never for a sentence the user is expected to read.
    * Fluid sizes reach their upper bound at 1280px.
    * -------------------------------------------------------------------- */
-  --text-large-title: clamp(2.5rem, 1.7rem + 4vw, 4.875rem);
-  --text-large-title--line-height: 1.02;
-  --text-large-title--letter-spacing: -0.022em;
-  --text-title-1: clamp(1.875rem, 1.45rem + 1.95vw, 3rem);
-  --text-title-1--line-height: 1.06;
-  --text-title-1--letter-spacing: -0.02em;
-  --text-title-2: clamp(1.4375rem, 1.25rem + 0.85vw, 2rem);
-  --text-title-2--line-height: 1.12;
-  --text-title-2--letter-spacing: -0.018em;
-  --text-title-3: 1.25rem;
-  --text-title-3--line-height: 1.24;
-  --text-title-3--letter-spacing: -0.012em;
+  --text-large-title: clamp(2.75rem, 1.9rem + 4.2vw, 5.25rem);
+  --text-large-title--line-height: 0.98;
+  --text-large-title--letter-spacing: -0.035em;
+  --text-title-1: clamp(2rem, 1.55rem + 2.1vw, 3.25rem);
+  --text-title-1--line-height: 1.02;
+  --text-title-1--letter-spacing: -0.03em;
+  --text-title-2: clamp(1.5rem, 1.32rem + 0.85vw, 2.125rem);
+  --text-title-2--line-height: 1.08;
+  --text-title-2--letter-spacing: -0.025em;
+  --text-title-3: 1.3125rem;
+  --text-title-3--line-height: 1.2;
+  --text-title-3--letter-spacing: -0.02em;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.55;
-  --text-body--letter-spacing: -0.011em;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.008em;
   --text-callout: 1rem;
   --text-callout--line-height: 1.45;
   --text-callout--letter-spacing: -0.006em;
@@ -80,12 +80,12 @@
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.3;
   --text-micro--letter-spacing: 0.08em;
-  --text-figure-hero: clamp(2.5rem, 2rem + 2.2vw, 3.75rem);
-  --text-figure-hero--line-height: 0.98;
-  --text-figure-hero--letter-spacing: -0.025em;
-  --text-figure: clamp(1.95rem, 1.7rem + 1.05vw, 2.6rem);
-  --text-figure--line-height: 1;
-  --text-figure--letter-spacing: -0.02em;
+  --text-figure-hero: clamp(2.75rem, 2.1rem + 2.4vw, 4rem);
+  --text-figure-hero--line-height: 0.9;
+  --text-figure-hero--letter-spacing: -0.035em;
+  --text-figure: clamp(2rem, 1.75rem + 1vw, 2.65rem);
+  --text-figure--line-height: 0.95;
+  --text-figure--letter-spacing: -0.03em;
   --text-figure-row: 1.0625rem;
   --text-figure-row--line-height: 1.2;
   --text-figure-row--letter-spacing: -0.02em;
@@ -121,10 +121,10 @@
   --text-hero--letter-spacing: -0.06em;
 
   /* ---- Shape ------------------------------------------------------------ */
-  --radius-control: 0.75rem;
-  --radius-input: 1rem;
-  --radius-card: 1.125rem;
-  --radius-sheet: 1.625rem;
+  --radius-control: 0.4375rem;
+  --radius-input: 0.4375rem;
+  --radius-card: 0.5rem;
+  --radius-sheet: 1rem;
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-gutter: 1.25rem;
@@ -132,17 +132,17 @@
   --spacing-gutter-lg: 2rem;
   --spacing-card: 1.25rem;
   --spacing-card-md: 1.5rem;
-  --spacing-section: 4rem;
-  --spacing-section-md: 6rem;
-  --spacing-section-lg: 8rem;
+  --spacing-section: 4.5rem;
+  --spacing-section-md: 6.5rem;
+  --spacing-section-lg: 9rem;
 
   /* ---- Elevation ----------------------------------------------------------
    * Three levels, all warm and faint. Dark mode swaps shadows for surface
    * steps and a 1px top highlight (see the dark block).
    * -------------------------------------------------------------------- */
-  --shadow-rest: 0 1px 2px rgb(58 51 31 / 0.04), 0 8px 24px -18px rgb(58 51 31 / 0.14);
-  --shadow-lift: 0 1px 2px rgb(58 51 31 / 0.05), 0 18px 44px -22px rgb(58 51 31 / 0.24);
-  --shadow-overlay: 0 28px 80px -28px rgb(32 27 16 / 0.44);
+  --shadow-rest: 0 1px 1px rgb(45 40 25 / 0.03);
+  --shadow-lift: 0 1px 2px rgb(45 40 25 / 0.05), 0 18px 44px -30px rgb(45 40 25 / 0.28);
+  --shadow-overlay: 0 32px 90px -32px rgb(28 24 13 / 0.5);
   /* Legacy names, kept until every component uses the new ones. */
   --shadow-card: 0 1px 2px rgb(58 51 31 / 0.04), 0 18px 40px -30px rgb(58 51 31 / 0.26);
   --shadow-float: 0 30px 70px -38px rgb(31 111 74 / 0.28), 0 10px 28px -18px rgb(26 26 21 / 0.2);
@@ -163,27 +163,27 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #11110e;
-  --color-canvas-deep: #0b0b09;
-  --color-surface: #1a1a15;
-  --color-surface-raised: #201f19;
-  --color-muted: #25241d;
-  --color-line: #2e2d25;
-  --color-line-strong: #403e32;
-  --color-edge: #857d68;
-  --color-ink: #f1eee2;
-  --color-ink-muted: #b3ae9e;
-  --color-ink-subtle: #a09d8c;
-  --color-accent: #5fd49a;
-  --color-accent-fill: #5fd49a;
-  --color-accent-deep: #8be9b8;
-  --color-accent-soft: #173326;
-  --color-on-accent: #0b140f;
-  --color-warn: #f0a35e;
-  --color-warn-soft: #332314;
-  --color-verify: #5fd49a;
-  --color-verify-soft: #14291f;
-  --color-sun: #e5bd6e;
+  --color-canvas: #0f110d;
+  --color-canvas-deep: #0a0c08;
+  --color-surface: #151812;
+  --color-surface-raised: #1a1d16;
+  --color-muted: #23261d;
+  --color-line: #2b2f25;
+  --color-line-strong: #3b4033;
+  --color-edge: #8a8573;
+  --color-ink: #f2efe3;
+  --color-ink-muted: #b8b3a3;
+  --color-ink-subtle: #a5a192;
+  --color-accent: #94c9a6;
+  --color-accent-fill: #94c9a6;
+  --color-accent-deep: #b9dfc6;
+  --color-accent-soft: #16281d;
+  --color-on-accent: #0b1810;
+  --color-warn: #eba26f;
+  --color-warn-soft: #2e2116;
+  --color-verify: #94c9a6;
+  --color-verify-soft: #15281d;
+  --color-sun: #e2c084;
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px -26px rgb(0 0 0 / 0.7);
@@ -259,9 +259,10 @@ h1,
 h2,
 h3 {
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 500;
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -270,7 +271,8 @@ h3 {
 .font-display {
   font-family: var(--font-serif);
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  letter-spacing: -0.03em;
 }
 
 p {
@@ -320,35 +322,35 @@ p {
   font-size: var(--text-large-title);
   line-height: var(--text-large-title--line-height);
   letter-spacing: var(--text-large-title--letter-spacing);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* The split hero gives the headline a narrower column, so it gets its own ramp. */
 .display-hero-split {
   font-size: clamp(2.4rem, 5.4vw, 4.75rem);
   line-height: 1.01;
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-weight: 500;
 }
 
 .display-section {
   font-size: var(--text-title-1);
   line-height: var(--text-title-1--line-height);
   letter-spacing: var(--text-title-1--letter-spacing);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .display-cta {
   font-size: clamp(2rem, 4.5vw, 3.25rem);
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .display-quiet {
   font-size: var(--text-title-2);
   line-height: var(--text-title-2--line-height);
   letter-spacing: var(--text-title-2--letter-spacing);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .lede {
@@ -362,7 +364,7 @@ p {
   font-family: var(--font-mono);
   font-size: var(--text-eyebrow);
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -379,10 +381,11 @@ p {
  * Tabular figures keep every compared rand on the same optical column. */
 .figure {
   font-family: var(--font-serif);
-  font-weight: 600;
+  font-weight: 500;
   font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   word-spacing: normal;
 }
 
@@ -590,6 +593,13 @@ p {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .result-grid[data-columns="2"]::-webkit-scrollbar,
+  .result-grid[data-columns="3"]::-webkit-scrollbar,
+  .result-grid[data-columns="1"]:has(> [data-card-row])::-webkit-scrollbar {
+    display: none;
   }
 
   .result-grid[data-columns="2"] > *,
@@ -698,10 +708,10 @@ p {
 
 /* ---- Editorial landing motion ------------------------------------------ */
 
-@keyframes rise-in {
+@keyframes stage-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 108%, 0);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -709,85 +719,22 @@ p {
   }
 }
 
-@keyframes orb-drift {
-  from {
-    transform: translate3d(-3%, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(4%, 3%, 0) scale(1.08);
-  }
+.stage-in {
+  animation: stage-in 0.72s var(--ease-ui) both;
 }
 
-.hero-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
+/* Dotted leaders in the receipt and the table, so figures line up without a box. */
+.leader {
+  flex: 1 1 auto;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--color-line-strong);
+  transform: translateY(-0.2em);
 }
 
-.hero-word > span {
-  display: inline-block;
-  transform: translate3d(0, 108%, 0);
-  animation: rise-in 0.9s var(--ease-ui) both;
-  animation-delay: calc(var(--word) * 75ms + 80ms);
-}
-
-.hero-orb {
-  position: absolute;
-  z-index: -1;
-  inset-inline: 50%;
-  top: -9rem;
-  width: min(34rem, 86vw);
-  aspect-ratio: 1;
-  margin-inline-start: calc(min(34rem, 86vw) / -2);
-  border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 42%, transparent), transparent 68%);
-  filter: blur(84px);
-  opacity: 0.28;
-  pointer-events: none;
-  animation: orb-drift 16s ease-in-out infinite alternate;
-}
-
-.hero-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-line-strong) 18%, var(--color-line-strong) 82%, transparent);
-}
-
-/* Scroll-linked reveals are progressive: without animation-timeline the
- * content simply sits in its finished state. */
-@keyframes view-rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .view-reveal {
-    animation: view-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 2% entry 42%;
-  }
-}
-
-/* Hover lift only where a pointer can hover; touch never gets stuck open. */
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift {
-    transition:
-      transform 0.35s var(--ease-ui),
-      border-color 0.25s var(--ease-ui),
-      box-shadow 0.3s var(--ease-ui);
-  }
-  .hover-lift:hover {
-    transform: translateY(-3px);
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-lift);
-  }
+.receipt-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* A soft paper edge, used by the landing receipt. */
@@ -832,24 +779,16 @@ p {
   }
 
   .result-grid > *,
-  .hero-word > span,
-  .hero-orb,
-  .view-reveal {
+  .stage-in {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
   }
-
-  .hero-word > span {
-    transform: none !important;
-  }
 }
 
-/* ---- Desk motion, taken from the reference build -----------------------
- * Cards pop in on a stagger, the pointer leaves a soft accent glow, figures
- * count to their value, and a disclosure opens by animating its grid row from
- * 0fr to 1fr so the height is measured by the browser. All of it settles: no
- * loop except the empty-state orb.
+/* ---- Desk motion ------------------------------------------------------
+ * Cards rise on a stagger and figures settle in place. Everything finishes;
+ * no loop survives the first read.
  * -------------------------------------------------------------------- */
 
 @keyframes desk-pop {
@@ -874,34 +813,6 @@ p {
 .desk-up {
   animation: desk-up 0.7s var(--ease-ui) both;
   animation-delay: calc(var(--i, 0) * 80ms);
-}
-
-/* The glow paints under the card's own content but over its surface. */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-
-.spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 0%),
-    color-mix(in srgb, var(--color-accent) 12%, transparent),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.3s var(--ease-ui);
-  pointer-events: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .spotlight:hover::after {
-    opacity: 1;
-  }
 }
 
 .reveal {

@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
-import { SlidersHorizontal } from "@phosphor-icons/react";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
 import { Sheet } from "@/components/ui/Sheet";
@@ -114,15 +113,17 @@ export function LiveTuner({
     <section
       id={`what-if-${message.id}`}
       aria-label="What if"
-      className="hidden scroll-mt-20 flex-col gap-3 border-t border-line pt-5 md:flex"
+      className="hidden scroll-mt-20 flex-col gap-5 border-t border-line pt-6 md:flex"
     >
-      <div className="flex items-start gap-2.5">
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-          <SlidersHorizontal className="size-4" />
-        </span>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-title-3 font-semibold text-ink">What if?</h2>
-          <p className="mt-0.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+            The live panel
+          </p>
+          <h2 className="mt-2 font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.02em] text-ink">
+            What if?
+          </h2>
+          <p className="mt-1.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
             Move one number. The premium and the catch rebalance on this device, from the same rate tables.
           </p>
         </div>
