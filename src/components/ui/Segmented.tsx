@@ -36,16 +36,16 @@ export function Segmented<V extends string>({
       onValueChange={(next) => {
         if (next !== null) onValueChange(next as V);
       }}
-      className={`inline-flex min-h-12 items-center gap-0.5 rounded-full border border-line bg-muted p-0.5 ${className}`}
+      className={`inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-muted p-0.5 ${className}`}
     >
       <SegmentedControlIndicator
-        className="absolute -z-10 rounded-full bg-surface opacity-0 shadow-rest transition-[top,left,width,height] duration-short ease-inout data-[activation-direction=none]:transition-none data-[visible]:opacity-100"
+        className="absolute -z-10 rounded-[3px] bg-surface opacity-0 shadow-rest transition-[top,left,width,height] duration-short ease-inout data-[activation-direction=none]:transition-none data-[visible]:opacity-100"
       />
       {options.map((option) => (
         <SegmentedControlItem
           key={option.value}
           value={option.value}
-          className="inline-flex min-h-11 items-center justify-center rounded-full px-3.5 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-ui data-checked:bg-transparent data-checked:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center justify-center rounded-[3px] px-3.5 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-ui data-checked:bg-transparent data-checked:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {option.label}
         </SegmentedControlItem>

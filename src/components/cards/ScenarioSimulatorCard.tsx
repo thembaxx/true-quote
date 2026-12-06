@@ -24,20 +24,29 @@ export function ScenarioSimulatorCard({
   const rows = [
     { label: "Benchmark cost", value: formatZar(typicalCostZar), tone: "ink" as const },
     { label: "Scheme pays", value: formatZar(medicalAidPaysZar), tone: "verify" as const },
-    { label: "Your share", value: formatZar(outOfPocketZar), tone: "warn" as const },
+    {
+      label: "Your share",
+      value: formatZar(outOfPocketZar),
+      tone: outOfPocketZar > 0 ? ("warn" as const) : ("verify" as const),
+    },
   ];
 
   return (
-    <Card as="article" className="flex h-full flex-col gap-4 p-5">
+    <Card as="article" className="flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6">
       <header>
-        <p className="font-mono text-micro uppercase text-ink-subtle">{scenario}</p>
-        <h3 className="mt-1.5 text-title-3 font-semibold text-ink">{plan}</h3>
+        <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+          {scenario}
+        </p>
+        <h3 className="mt-2 font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+          {plan}
+        </h3>
       </header>
 
-      <dl className="grid grid-cols-3 gap-2 border-y border-line py-3">
+      <dl className="flex flex-col gap-2 border-y border-line py-3 text-callout">
         {rows.map((row) => (
-          <div key={row.label} className="flex min-w-0 flex-col gap-1">
-            <dt className="text-caption text-ink-muted">{row.label}</dt>
+          <div key={row.label} className="flex items-baseline gap-2">
+            <dt className="text-ink-muted">{row.label}</dt>
+            <span aria-hidden className="leader" />
             <dd>
               <Figure value={row.value} size="row" tone={row.tone} />
             </dd>

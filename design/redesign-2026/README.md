@@ -110,6 +110,20 @@ impossible  5/5 entries
 decisions  19/19 rules
 ```
 
+## Final pass — decisions that define the look
+
+**Direction.** A quiet ledger, not a dashboard: warm chalk paper, near-black ink, one deep forest accent, one rust catch. Almost no shadow; hairline rules do the work. Fraunces for display, Goeist for body and UI, Goeist Mono for labels and figures. Radii stay in the 6–8px range; the receipt is the one 16px sheet.
+
+**Landing.** The hero is a two-column specimen: the sentence and input on the left, a live rate-table receipt on the right. The receipt is the proof — provider, premium, the catch, the source slug, the checked seal — not an illustration. Below it, three trust lines and a hairline; then the real comparison cards, the ledger and receipt, five questions, and a single deep-green close. No orb, gradient, mint flood, spotlight, or decorative motion.
+
+**Quote desk.** No sidebar. The user's sentence is a left-ruled turn; the answer is a grid of real cards. The receipt rail appears only at xl; below that, the same figures live in the cards and the pinned verdict. Cards lead with the premium and then the catch; the catch is 16px and every figure carries a source. On phones, product cards become a scroll-snapped deck with dots and an `Option n of m` count, and the footer actions are full-width. The desk's composer starts as a 48px docked bar showing the cheapest verified figure, `What if` and the follow-up field; it expands on focus or an upward scroll and stays full while a turn streams. At xl it occupies the results column, never the receipt rail.
+
+**Touch and type.** Every interactive target measures at least 44px on both pages: theme switch, appearance and Cards/Table segments, hero chips, footer links, card actions, and the dock. The 390 hero stacks its Compare button below the field instead of clipping the placeholder; the eyebrow keeps phrase groups unbroken with nowrap. Body and display copy are 16–40px; labels are 10–11px mono; fine print is 13px and passes AA. All 52 token pairs clear the contrast check in both themes.
+
+**Responsive checks.** 1440, 768, 390 and 320 were reviewed. At 320 the deck, table and receipt keep their reading order without horizontal scroll; the phone header drops the theme switch below 380 and keeps the desk CTA. The 1440 landing stays a single first screen through the trust strip; the quote rail remains fully visible above the dock.
+
+**What this is not.** It is not a marketplace with photography, a chat transcript, or a dashboard of widgets. The product is the receipt: a sentence in, a checked arrangement out, with the catch on the first card. The visual system is deliberately quieter than the average Mobbin SaaS page; the proof is the data, not the decoration.
+
 ## Caveats
 
 - Output is nondeterministic. Figures, plan order and the number of cards can change between runs even when every check passes. The screenshots show one accepted generation; the verifier, not the image, decides whether a lock is allowed.

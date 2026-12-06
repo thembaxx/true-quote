@@ -98,26 +98,22 @@ export function PinnedVerdict({
         )}
       </AnimatePresence>
 
-      <div className="flex h-14 items-center gap-2 rounded-card border border-line bg-surface-raised pl-3.5 pr-1.5">
+      <div className="flex min-h-11 items-center gap-3">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="flex min-h-11 min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 rounded-control py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="min-w-0">
-            <span className="block truncate text-caption text-ink-muted">
-              <span className="min-[360px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
-              <span className="hidden min-[360px]:inline">{summary.headlineLabel}</span>
-            </span>
-            <span className="mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="figure text-[1.375rem] font-semibold leading-none text-ink">
-                {formatZar(summary.headlineZar)}
-              </span>
-              <span className="text-caption text-ink-muted">{summary.cadence}</span>
-            </span>
+          <span className="truncate text-caption text-ink-muted">
+            <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
+            <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
           </span>
+          <span className="figure text-[1.0625rem] font-semibold leading-none text-ink">
+            {formatZar(summary.headlineZar)}
+          </span>
+          <span className="text-caption text-ink-muted">{summary.cadence}</span>
           <CaretDown
             aria-hidden
             className={"size-3.5 shrink-0 text-ink-subtle transition-transform duration-short " + (open ? "rotate-180" : "")}
@@ -128,9 +124,9 @@ export function PinnedVerdict({
           <button
             type="button"
             onClick={onWhatIf}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-edge px-3 text-footnote font-semibold text-ink transition-colors duration-short hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <SlidersHorizontal aria-hidden className="size-4 text-ink-muted" />
+            <SlidersHorizontal aria-hidden className="size-4" />
             What if
           </button>
         )}

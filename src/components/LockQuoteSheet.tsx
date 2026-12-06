@@ -166,15 +166,17 @@ export function LockQuoteSheet({
         {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
 
         {quote.riskLabel && typeof quote.riskZar === "number" && quote.riskZar > 0 && (
-          <div className="flex items-baseline justify-between gap-4 rounded-input border border-line px-3.5 py-3">
+          <div className="flex items-baseline justify-between gap-4 border-y border-line py-3">
             <span className="text-footnote text-ink-muted">{quote.riskLabel}</span>
             <span className="figure text-callout text-warn">{formatZar(quote.riskZar)}</span>
           </div>
         )}
 
-        <section aria-labelledby="save-record" className="flex flex-col gap-2.5 rounded-card border border-line bg-canvas-deep/30 p-3">
+        <section aria-labelledby="save-record" className="flex flex-col gap-3 border-t border-line pt-5">
           <div>
-            <h3 id="save-record" className="text-title-3 font-semibold text-ink">Save a dated summary</h3>
+            <h3 id="save-record" className="font-serif text-[1.3125rem] font-medium tracking-[-0.02em] text-ink">
+              Save a dated summary
+            </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
               {bound
                 ? callbackRecorded
@@ -217,11 +219,13 @@ export function LockQuoteSheet({
           )}
         </section>
 
-        <section aria-labelledby="callback" className="flex flex-col gap-2.5 rounded-card border border-line p-3">
+        <section aria-labelledby="callback" className="flex flex-col gap-3 border-t border-line pt-5">
           <div className="flex items-start gap-2.5">
             <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
             <div>
-              <h3 id="callback" className="text-title-3 font-semibold text-ink">One callback, only if you ask</h3>
+              <h3 id="callback" className="font-serif text-[1.3125rem] font-medium tracking-[-0.02em] text-ink">
+                One callback, only if you ask
+              </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
                 {bound
                   ? "This choice is stored with the dated summary and cannot be changed after saving."

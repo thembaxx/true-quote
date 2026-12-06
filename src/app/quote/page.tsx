@@ -9,10 +9,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { DeskHeader, type DeskPanel } from "@/components/DeskHeader";
 import { DeskPageHeader } from "@/components/desk/DeskPageHeader";
-import { DeskRail } from "@/components/desk/DeskRail";
 import { QuoteRecordRail } from "@/components/desk/QuoteRecordRail";
-import { StatRow } from "@/components/desk/StatRow";
-import { Spotlight } from "@/components/Spotlight";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { IntentBar } from "@/components/IntentBar";
@@ -334,19 +331,6 @@ export default function Home() {
     window.location.replace("/quote");
   }, []);
 
-  const jumpToQuotes = useCallback(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-  }, []);
-
-  const jumpToReceipt = useCallback(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("record")?.scrollIntoView({
-      block: "start",
-      behavior: reduced ? "auto" : "smooth",
-    });
-  }, []);
-
   // Asking for a change is a new sentence, so it goes back to the composer rather
   // than inventing a revision flow the engines cannot price.
   const askForChange = useCallback(() => {
@@ -477,7 +461,7 @@ export default function Home() {
       : "pb-40"
     : "";
   const mainClass =
-    "mx-auto flex w-full flex-1 flex-col px-4 pt-4 outline-none sm:px-6 sm:pt-5 " +
+    "mx-auto flex w-full flex-1 flex-col px-5 pb-10 pt-8 outline-none sm:px-8 sm:pt-10 lg:px-10 " +
     "max-w-[86rem] " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
@@ -499,19 +483,7 @@ export default function Home() {
           Skip to the comparison
         </a>
 
-        <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-          <DeskRail
-            profile={profile}
-            hasMessages={hasMessages}
-            optionCount={annualSummary?.count}
-            onNewComparison={newComparison}
-            onOpenProfile={() => setDeskPanel("details")}
-            onOpenWhatIf={liveAvailable ? openWhatIf : undefined}
-            onJumpToQuotes={jumpToQuotes}
-            onJumpToReceipt={jumpToReceipt}
-          />
-          <Spotlight />
-
+        <div className="flex min-h-dvh flex-col bg-canvas text-ink">
           <div className="flex min-h-dvh min-w-0 flex-col">
             <DeskHeader
               profile={profile}
@@ -552,16 +524,11 @@ export default function Home() {
               <div
                 className={
                   hasMessages
-                    ? "mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21.5rem]"
+                    ? "mt-6 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]"
                     : ""
                 }
               >
                 <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-                  {hasMessages && annualSummary && (
-                    <div className="hidden xl:block">
-                      <StatRow summary={annualSummary} />
-                    </div>
-                  )}
                 <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-5 sm:gap-6">
               {messages.map((message, index) => {
                 const isLatest = index === messages.length - 1;
@@ -578,11 +545,11 @@ export default function Home() {
                       transition={{ duration: 0.22, ease: "easeOut" }}
                       className="w-full scroll-mt-24"
                     >
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-l-2 border-line pl-3">
-                        <span className="font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle">
-                          Request
-                        </span>
-                        <p className="min-w-0 flex-1 whitespace-pre-line text-pretty text-footnote leading-relaxed text-ink-muted">
+                      <div className="border-l border-line-strong pl-4">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                          You asked
+                        </p>
+                        <p className="mt-1.5 max-w-[72ch] whitespace-pre-line text-pretty text-[1.0625rem] leading-relaxed text-ink">
                           {keepMoneyTogether(text)}
                         </p>
                       </div>
@@ -600,6 +567,7 @@ export default function Home() {
                     <AssistantReply
                       message={message}
                       streaming={status === "streaming" && isLatest}
+                      working={isLatest && status !== "ready"}
                       profile={profile}
                       halted={haltedIds.has(message.id)}
                       onRetry={isLatest ? retry : undefined}
@@ -656,7 +624,7 @@ export default function Home() {
 
                 {hasMessages && annualSummary && (
                   <aside id="record" className="hidden min-w-0 scroll-mt-6 xl:block xl:self-stretch">
-                    <div className="sticky top-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
+                    <div className="sticky top-24 max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain">
                       <QuoteRecordRail
                         summary={annualSummary}
                         verified
@@ -671,14 +639,15 @@ export default function Home() {
             </main>
 
           {hasMessages && (
-            <div className="sticky bottom-0 z-20 border-t border-line bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
-              <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+            <div className="sticky bottom-0 z-20 border-t border-line bg-canvas/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl xl:border-t-0 xl:bg-transparent xl:pt-0 xl:backdrop-blur-none">
+              <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-10">
                 <p className="sr-only" role="status" aria-live="polite">
                   {annualSummary
                     ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
                     : ""}
                 </p>
-                <div className="mx-auto w-full max-w-3xl">
+                <div className="mx-auto grid w-full max-w-[52rem] xl:mx-0 xl:max-w-none xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+                  <div className="min-w-0 xl:border-t xl:border-line xl:bg-canvas/92 xl:pt-2 xl:backdrop-blur-xl">
                   <AnimatePresence initial={false}>
                     {annualSummary && (
                       <motion.div
@@ -696,9 +665,8 @@ export default function Home() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
 
-                <div className="mx-auto w-full max-w-3xl pt-2">
+                  <div className="flex flex-col pt-2">
                   <AnimatePresence initial={false}>
                     {lockError && (
                       <motion.div
@@ -737,6 +705,9 @@ export default function Home() {
                     whatIfAvailable={liveAvailable && !annualSummary}
                     onWhatIf={openWhatIf}
                   />
+                  </div>
+                  </div>
+                  <div aria-hidden className="hidden xl:block" />
                 </div>
               </div>
             </div>

@@ -9,15 +9,6 @@ import { Callout } from "@/components/ui/Callout";
 import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
 
-function initialsOf(provider: string): string {
-  return provider
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 /** One plan over twelve months: premiums plus the year's expected out-of-pocket gap. */
 export function AnnualCostCard({
   productId,
@@ -71,7 +62,6 @@ export function AnnualCostCard({
   return (
     <Card
       as="article"
-      data-spotlight=""
       data-card-row={JSON.stringify({
         productId,
         category,
@@ -83,56 +73,58 @@ export function AnnualCostCard({
         annualTotalZar,
       })}
       onClick={blocked ? undefined : open}
-      className={`spotlight group relative flex h-full flex-col gap-3.5 overflow-hidden rounded-card border p-4 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/50 hover:shadow-lift has-[:focus-visible]:border-accent/70 sm:p-5${
-        featured ? " border-accent/40" : ""
+      className={`desk-pop group relative flex h-full flex-col overflow-hidden rounded-card border bg-surface p-5 transition-[border-color,box-shadow] duration-short ease-ui hover:border-edge hover:shadow-lift has-[:focus-visible]:border-accent sm:p-6 ${
+        featured ? "border-accent/35" : "border-line"
       } ${blocked ? "" : "cursor-pointer"}`}
     >
-      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
-
-      <header className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className={`grid size-9 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] font-semibold tracking-[0.02em] ${
-            featured
-              ? "bg-accent-fill text-on-accent"
-              : "border border-line bg-muted text-ink-muted"
-          }`}
-        >
-          {initialsOf(provider) || "TQ"}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-footnote font-semibold text-ink">{provider}</p>
-          <h3 className="mt-0.5 line-clamp-2 font-serif text-[1.15rem] font-semibold leading-[1.2] text-ink">
-            {name}
-          </h3>
-        </div>
-        {(featured || badge) && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-micro font-semibold uppercase tracking-[0.06em] text-accent">
-            <SealCheck aria-hidden className="size-3" weight="fill" />
-            {badge ?? "Lowest year"}
+      <header className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+          {provider}
+        </p>
+        {featured ? (
+          <span
+            aria-label={badge ?? "Best annual total"}
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-verify"
+          >
+            <SealCheck aria-hidden className="size-3.5" weight="fill" />
+            <span aria-hidden>Best</span>
           </span>
-        )}
+        ) : rank ? (
+          <span aria-hidden className="font-mono text-[11px] tracking-[0.08em] text-ink-subtle">
+            {String(rank).padStart(2, "0")}
+          </span>
+        ) : null}
       </header>
+      <h3 className="mt-2 font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+        {name}
+      </h3>
 
-      <Figure value={formatZar(annualTotalZar)} size="figure" post="/ year · indicative" />
-
-      <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
-        <span className="h-full bg-accent-fill" style={{ width: `${premiumShare}%` }} />
-        <span className="h-full bg-warn" style={{ width: `${100 - premiumShare}%` }} />
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-4">
+        <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+          / year · indicative
+        </span>
       </div>
-      <p className="text-caption text-ink-subtle">
-        Premiums are {premiumShare}% of the annual total; expected out-of-pocket care is{" "}
-        {100 - premiumShare}%. Benchmarked, not a bill.
-      </p>
 
-      <dl className="grid gap-2 text-callout">
+      <div className="mt-4">
+        <div aria-hidden className="flex h-0.5 overflow-hidden bg-warn-soft">
+          <span className="h-full bg-accent-fill" style={{ width: `${premiumShare}%` }} />
+          <span className="h-full bg-warn" style={{ width: `${100 - premiumShare}%` }} />
+        </div>
+        <p className="mt-2 text-caption leading-relaxed text-ink-subtle">
+          Premiums are {premiumShare}% of the annual total; expected out-of-pocket care is{" "}
+          {100 - premiumShare}%. Benchmarked, not a bill.
+        </p>
+      </div>
+
+      <dl className="mt-5 grid gap-2 border-t border-line pt-3.5 text-callout">
         <div className="flex items-baseline gap-2">
-          <dt className="text-ink-muted">Premiums, twelve months</dt>
+          <dt className="text-ink-muted">Annual premiums</dt>
           <span aria-hidden className="leader" />
           <dd className="figure text-ink">{formatZar(annualPremiumZar)}</dd>
         </div>
         <div className="flex items-baseline gap-2">
-          <dt className="text-ink-muted">Expected out-of-pocket care</dt>
+          <dt className="text-ink-muted">Out-of-pocket</dt>
           <span aria-hidden className="leader" />
           <dd className="figure text-ink">{formatZar(annualShortfallZar)}</dd>
         </div>
@@ -142,46 +134,40 @@ export function AnnualCostCard({
           <dd className="figure text-ink">{formatZar(monthlyPremiumZar)}</dd>
         </div>
       </dl>
-      <p className="text-caption text-ink-subtle">
+      <p className="mt-2 text-caption leading-relaxed text-ink-subtle">
         Annual total is the first two lines added together. It is not a bound quote.
       </p>
 
       {highlight && (
-        <p className="flex gap-2 text-callout leading-relaxed text-ink-muted">
+        <p className="mt-4 flex gap-2 text-callout leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
           <span>{highlight}</span>
         </p>
       )}
 
-      <Callout tone="catch">{finePrintCatch}</Callout>
+      <div className="mt-4">
+        <Callout tone="catch">{finePrintCatch}</Callout>
+      </div>
 
       {blocked ? (
-        <p className="mt-auto flex items-start gap-2 rounded-input border border-warn/25 bg-warn-soft/60 px-3 py-2.5 text-footnote text-ink">
+        <p className="mt-auto flex items-start gap-2 border-t border-warn/25 pt-3 text-footnote text-ink">
           <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
           <span>The rate table does not back this annual total, so the quote cannot be locked.</span>
         </p>
       ) : (
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-micro font-semibold uppercase tracking-[0.06em] ${
-              featured ? "bg-accent-soft text-accent" : "border border-line bg-muted text-ink-muted"
-            }`}
-          >
-            <span aria-hidden className="size-1 rounded-full bg-current" />
-            {featured ? "Recommended" : "Priced"}
-          </span>
+        <footer className="mt-auto flex flex-col border-t border-line pt-3">
           <Button
             size="sm"
-            variant={featured ? "primary" : "secondary"}
+            variant="secondary"
             icon={<Lock aria-hidden className="size-3.5" />}
             aria-label={`Lock annual quote for ${provider} ${name}`}
             onClick={(event) => {
               event.stopPropagation();
               open();
             }}
-            className="px-3 text-caption"
+            className="w-full px-3 text-caption"
           >
-            Lock
+            Lock quote
           </Button>
         </footer>
       )}
