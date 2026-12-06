@@ -3,6 +3,9 @@
 import type { UIMessage } from "ai";
 import { Check } from "@phosphor-icons/react";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
+import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
+import { InlineResult } from "@/components/InlineResult";
+import { readInlineSummary } from "@/lib/inline-result";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
@@ -14,8 +17,6 @@ import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
-import { ease } from "@/lib/motion";
-import { motion } from "motion/react";
 
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
@@ -43,12 +44,20 @@ export function AssistantReply({
   const checkable = specIsCheckable(spec);
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
   const report = spec && !streaming ? verifySpec(spec, message.parts) : null;
+  const inline = spec && checkable ? readInlineSummary(spec) : null;
+  const showInline = Boolean(inline && report?.ok);
+  // A projected comparison still needs its full deck. A single offer, a prose
+  // answer or a scenario is already complete above, so its card would repeat it.
+  const showDeck = Boolean(
+    spec && checkable && (!showInline || (inline?.best && inline.count > 1)),
+  );
+  const deckId = `options-${message.id}`;
 
   // The server refuses a turn that fails the check, so the UI must not leave a
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
   const pending = working || streaming;
-  const checked = Boolean(report?.ok) && !pending;
+  const checked = Boolean(report?.ok && report.figures > 0) && !pending;
   const failedCheck = Boolean(halted || (report && !report.ok));
   const blocked = new Set<string>();
   if (halted) blocked.add("*");
@@ -56,6 +65,13 @@ export function AssistantReply({
   for (const error of report?.errors ?? []) {
     if (error.productId) blocked.add(error.productId);
   }
+
+  const showAll = () => {
+    const deck = document.getElementById(deckId);
+    if (!deck) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    deck.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
 
   return (
     <article className="flex flex-col gap-5">
@@ -97,29 +113,51 @@ export function AssistantReply({
         </span>
       </div>
 
-      {text && (
-        <motion.p
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: ease.out }}
-          className="max-w-[62ch] text-pretty text-body leading-relaxed text-ink"
-        >
-          {keepMoneyTogether(text)}
-        </motion.p>
-      )}
-
       {/* Real tool calls while the turn is priced; one measured line once it settles. */}
       <UnderwritingAuditFeed message={message} streaming={streaming} />
 
-      {spec && checkable && (
-        <VerifiedScope blocked={blocked} turnId={message.id}>
-          <StreamingScope streaming={streaming}>
-            <JSONUIProvider registry={registry} initialState={spec.state}>
-              <Renderer spec={spec} registry={registry} loading={streaming} />
-            </JSONUIProvider>
-          </StreamingScope>
-        </VerifiedScope>
-      )}
+      <VerifiedScope blocked={blocked} turnId={message.id}>
+        <StreamingScope streaming={streaming}>
+          {text ? (
+            <AIResponse
+              content={keepMoneyTogether(text)}
+              status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+              className="min-w-0"
+              onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+            >
+              <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1.0625rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
+              {showInline && inline && (
+                <InlineResult summary={inline} deckId={deckId} onShowAll={showAll} />
+              )}
+              <AIResponseActions className="!pt-0" />
+            </AIResponse>
+          ) : (
+            showInline && inline && (
+              <InlineResult summary={inline} deckId={deckId} onShowAll={showAll} />
+            )
+          )}
+
+          {showDeck && spec && (
+            <div id={deckId} className="scroll-mt-24">
+              {showInline && inline && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                    {inline.count > 1 ? "The options" : "Full workings"}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                    {inline.count > 0
+                      ? `${inline.count} verified ${inline.count === 1 ? "option" : "options"}`
+                      : "Checked workings"}
+                  </p>
+                </div>
+              )}
+              <JSONUIProvider registry={registry} initialState={spec.state}>
+                <Renderer spec={spec} registry={registry} loading={streaming} />
+              </JSONUIProvider>
+            </div>
+          )}
+        </StreamingScope>
+      </VerifiedScope>
 
       {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
       <div id={"what-if-" + message.id} className="scroll-mt-20">
