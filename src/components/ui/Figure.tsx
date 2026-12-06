@@ -34,7 +34,7 @@ function format(n: number, decimals: number): string {
 }
 
 /**
- * A rand figure: Goeist Mono, tabular, on one line. Tweens only when the
+ * A rand figure: Fraunces, tabular, on one line. Tweens only when the
  * value's shape stays the same and the number actually changes, so a
  * streaming arrival slides instead of snapping, and a different currency
  * shape never cross-fades numbers.
@@ -83,7 +83,7 @@ export function Figure({
 
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-2 whitespace-nowrap ${className}`}>
-      <span ref={valueRef} className={`figure font-medium ${SIZE[size]} ${TONE[tone]}`}>
+      <span ref={valueRef} className={`figure font-semibold ${SIZE[size]} ${TONE[tone]}`}>
         {value}
       </span>
       {post && (

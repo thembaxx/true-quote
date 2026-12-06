@@ -19,6 +19,18 @@ export interface SummaryNote {
   tone: SummaryTone;
 }
 
+/** The cheapest offer in a view, in the same shape a card locks with. */
+export interface SummaryOption {
+  productId: string;
+  category: "medical" | "insurance" | "credit";
+  provider: string;
+  name: string;
+  monthlyZar: number;
+  finePrintCatch: string;
+  riskLabel?: string;
+  riskZar?: number;
+}
+
 export interface TurnSummary {
   category: SummaryCategory;
   /** What the headline figure is, in schedule language. */
@@ -28,6 +40,12 @@ export interface TurnSummary {
   cadence: string;
   /** "4 plans priced". */
   countLabel: string;
+  /** How many offers the headline figure is drawn from. */
+  count: number;
+  /** Mean of the same figures the headline is drawn from, in their own unit. */
+  averageZar: number;
+  /** The cheapest offer, ready to lock. Absent when the view mixes products. */
+  cheapest?: SummaryOption;
   /** What the headline includes, so it cannot be read as more than it is. */
   basis: string;
   source: string;
@@ -71,16 +89,42 @@ function countLabel(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many} priced`;
 }
 
+function averageOf(values: number[]): number {
+  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+}
+
+/** Reads the offer behind a three-figure row, keeping every figure the rate table returned. */
+function offer(
+  row: Record<string, unknown>,
+  category: SummaryOption["category"],
+  idKey: string,
+  providerKey: string,
+  nameKey: string,
+  monthlyKey: string,
+): SummaryOption | undefined {
+  const productId = stringAt(row, idKey);
+  const provider = stringAt(row, providerKey);
+  const name = stringAt(row, nameKey);
+  const monthlyZar = numberAt(row, monthlyKey);
+  const finePrintCatch = stringAt(row, "finePrintCatch");
+  if (!productId || !provider || !name || monthlyZar === null || !finePrintCatch) return undefined;
+  return { productId, category, provider, name, monthlyZar, finePrintCatch };
+}
+
 function fromMedicalYear(output: unknown): TurnSummary | null {
-  const totals = asArray(isRecord(output) ? output.options : null)
-    .map((option) => numberAt(option, "annualTotalZar"))
-    .filter(isNumber);
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const totals = rows.map((option) => numberAt(option, "annualTotalZar")).filter(isNumber);
 
   if (totals.length === 0) return null;
 
   const cheapest = Math.min(...totals);
   const dearest = Math.max(...totals);
   const spread = dearest - cheapest;
+  const cheapestRow = rows.find((option) => numberAt(option, "annualTotalZar") === cheapest);
+  const cheapestOffer = cheapestRow
+    ? offer(cheapestRow, "medical", "planId", "scheme", "plan", "monthlyPremiumZar")
+    : undefined;
+  const riskZar = cheapestRow ? numberAt(cheapestRow, "annualShortfallZar") : null;
 
   return {
     category: "medical",
@@ -88,6 +132,18 @@ function fromMedicalYear(output: unknown): TurnSummary | null {
     headlineZar: cheapest,
     cadence: "a year",
     countLabel: countLabel(totals.length, "plan", "plans"),
+    count: totals.length,
+    averageZar: averageOf(totals),
+    ...(cheapestOffer
+      ? {
+          cheapest: {
+            ...cheapestOffer,
+            ...(riskZar !== null
+              ? { riskLabel: "Expected out-of-pocket care", riskZar }
+              : {}),
+          },
+        }
+      : {}),
     basis: "Twelve premiums plus the expected out-of-pocket year.",
     source: "2025 medical rate table",
     ...(spread > 0
@@ -125,6 +181,8 @@ function fromHousehold(output: unknown): TurnSummary | null {
     headlineZar: annual,
     cadence: "a year",
     countLabel: countLabel(lines, "line", "lines"),
+    count: lines,
+    averageZar: annual,
     basis: budget
       ? `Cheapest line in each category, measured against ${formatZar(budget)} a month.`
       : "Cheapest line in each category, added together.",
@@ -134,15 +192,22 @@ function fromHousehold(output: unknown): TurnSummary | null {
 }
 
 function fromMedicalSearch(output: unknown): TurnSummary | null {
-  const monthly = asArray(isRecord(output) ? output.options : null)
-    .map((option) => numberAt(option, "monthlyPremiumZar"))
-    .filter(isNumber);
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const monthly = rows.map((option) => numberAt(option, "monthlyPremiumZar")).filter(isNumber);
 
   if (monthly.length === 0) return null;
 
   const cheapest = Math.min(...monthly) * 12;
   const dearest = Math.max(...monthly) * 12;
   const spread = dearest - cheapest;
+  const cheapestOffer = offer(
+    rows.find((row) => numberAt(row, "monthlyPremiumZar") === Math.min(...monthly)) ?? {},
+    "medical",
+    "planId",
+    "scheme",
+    "plan",
+    "monthlyPremiumZar",
+  );
 
   return {
     category: "medical",
@@ -150,6 +215,9 @@ function fromMedicalSearch(output: unknown): TurnSummary | null {
     headlineZar: cheapest,
     cadence: "a year",
     countLabel: countLabel(monthly.length, "plan", "plans"),
+    count: monthly.length,
+    averageZar: averageOf(monthly) * 12,
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. The year's out-of-pocket care gap is priced separately.",
     source: "2025 medical rate table",
     ...(spread > 0
@@ -165,15 +233,22 @@ function fromMedicalSearch(output: unknown): TurnSummary | null {
 }
 
 function fromInsuranceSearch(output: unknown): TurnSummary | null {
-  const monthly = asArray(isRecord(output) ? output.quotes : null)
-    .map((quote) => numberAt(quote, "monthlyPremiumZar"))
-    .filter(isNumber);
+  const rows = asArray(isRecord(output) ? output.quotes : null).filter(isRecord);
+  const monthly = rows.map((quote) => numberAt(quote, "monthlyPremiumZar")).filter(isNumber);
 
   if (monthly.length === 0) return null;
 
   const cheapest = Math.min(...monthly) * 12;
   const dearest = Math.max(...monthly) * 12;
   const spread = dearest - cheapest;
+  const cheapestOffer = offer(
+    rows.find((row) => numberAt(row, "monthlyPremiumZar") === Math.min(...monthly)) ?? {},
+    "insurance",
+    "planId",
+    "provider",
+    "plan",
+    "monthlyPremiumZar",
+  );
 
   return {
     category: "insurance",
@@ -181,6 +256,9 @@ function fromInsuranceSearch(output: unknown): TurnSummary | null {
     headlineZar: cheapest,
     cadence: "a year",
     countLabel: countLabel(monthly.length, "quote", "quotes"),
+    count: monthly.length,
+    averageZar: averageOf(monthly) * 12,
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. Excess and exclusions are on each card.",
     source: "2025 insurance rate table",
     ...(spread > 0
@@ -196,9 +274,8 @@ function fromInsuranceSearch(output: unknown): TurnSummary | null {
 }
 
 function fromCredit(output: unknown): TurnSummary | null {
-  const costs = asArray(isRecord(output) ? output.options : null)
-    .map((option) => numberAt(option, "totalCostZar"))
-    .filter(isNumber);
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const costs = rows.map((option) => numberAt(option, "totalCostZar")).filter(isNumber);
 
   if (costs.length === 0) return null;
 
@@ -206,6 +283,14 @@ function fromCredit(output: unknown): TurnSummary | null {
   const dearest = Math.max(...costs);
   const spread = dearest - cheapest;
   const term = numberAt(inputsOf(output), "termMonths");
+  const cheapestOffer = offer(
+    rows.find((row) => numberAt(row, "totalCostZar") === cheapest) ?? {},
+    "credit",
+    "offerId",
+    "lender",
+    "product",
+    "monthlyTotalZar",
+  );
 
   return {
     category: "credit",
@@ -213,6 +298,9 @@ function fromCredit(output: unknown): TurnSummary | null {
     headlineZar: cheapest,
     cadence: term ? `over ${term} months` : "over the term",
     countLabel: countLabel(costs.length, "offer", "offers"),
+    count: costs.length,
+    averageZar: averageOf(costs),
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Interest, NCA-capped fees and credit life, before an affordability assessment.",
     source: "2025 personal loan table",
     ...(spread > 0
@@ -241,6 +329,8 @@ function fromScenario(output: unknown): TurnSummary | null {
     headlineZar: annual,
     cadence: "a year",
     countLabel: plan ? `Benchmark for ${plan}` : "One benchmark event",
+    count: 1,
+    averageZar: annual,
     basis: "Benchmark costs, not a quote for specific treatment.",
     source: "2025 medical benchmark",
     ...(outOfPocket !== null && outOfPocket > 0

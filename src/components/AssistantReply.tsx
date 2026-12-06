@@ -1,6 +1,7 @@
 "use client";
 
 import type { UIMessage } from "ai";
+import { Check } from "@phosphor-icons/react";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
@@ -51,7 +52,22 @@ export function AssistantReply({
   }
 
   return (
-    <article className="flex flex-col gap-3">
+    <article className="flex flex-col gap-4">
+      <div className="flex items-center gap-2.5 text-caption text-ink-muted">
+        <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-accent-fill text-on-accent">
+          <Check aria-hidden className="size-4" weight="bold" />
+        </span>
+        <span className="font-semibold text-ink">True Quote</span>
+        <span aria-hidden className="text-ink-subtle">·</span>
+        <span>
+          {streaming
+            ? "pricing the options"
+            : halted
+              ? "stopped before the check finished"
+              : "checked against the rate table"}
+        </span>
+      </div>
+
       {text && (
         <motion.p
           initial={{ opacity: 0, y: 4 }}

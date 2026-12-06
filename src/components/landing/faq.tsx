@@ -1,4 +1,4 @@
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { Plus } from "@phosphor-icons/react/dist/ssr";
 
 const QUESTIONS = [
   {
@@ -26,29 +26,36 @@ const QUESTIONS = [
 /** Five questions, answered plainly. Native disclosure, so it works without JavaScript. */
 export function Faq() {
   return (
-    <section id="questions" className="scroll-mt-24 border-t border-line py-14 sm:py-20">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
-        <div>
-          <p className="font-mono text-micro uppercase text-accent">Questions</p>
-          <h2 className="mt-2 text-title-1 font-semibold text-ink">The things worth asking.</h2>
-          <p className="mt-3 max-w-[38ch] text-body leading-relaxed text-ink-muted">
-            No sales script. If a question is not here, ask it at the desk in one sentence.
-          </p>
-        </div>
+    <section id="questions" className="scroll-mt-24 border-t border-line py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+          <div>
+            <p className="font-mono text-micro uppercase tracking-[0.14em] text-accent">
+              Questions
+            </p>
+            <h2 className="mt-3 max-w-[12ch] text-title-1 font-semibold text-ink">
+              The things worth <em className="italic text-accent">asking.</em>
+            </h2>
+            <p className="mt-4 max-w-[38ch] text-body leading-relaxed text-ink-muted">
+              No sales script. If a question is not here, ask it at the desk in one sentence.
+            </p>
+          </div>
 
-        <div className="border-t border-line">
-          {QUESTIONS.map((item) => (
-            <details key={item.q} className="group border-b border-line">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-callout font-semibold text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-                {item.q}
-                <CaretDown
-                  aria-hidden
-                  className="size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui group-open:rotate-180"
-                />
-              </summary>
-              <p className="max-w-[66ch] pb-5 pr-8 text-body leading-relaxed text-ink-muted">{item.a}</p>
-            </details>
-          ))}
+          <div className="border-t border-line">
+            {QUESTIONS.map((item) => (
+              <details key={item.q} className="group border-b border-line">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-left text-[1.0625rem] font-semibold leading-snug text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-ink-muted transition-[transform,background-color,border-color,color] duration-medium ease-ui group-open:rotate-45 group-open:border-accent/40 group-open:bg-accent-soft group-open:text-accent">
+                    <Plus aria-hidden className="size-4" />
+                  </span>
+                </summary>
+                <p className="max-w-[66ch] pb-6 pr-10 text-body leading-relaxed text-ink-muted">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>

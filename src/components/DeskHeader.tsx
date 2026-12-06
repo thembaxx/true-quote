@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -19,32 +18,36 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useTheme, type ThemeMode } from "@/lib/theme";
 import { profileSummary, type Profile } from "@/lib/profile";
 
-type Panel = "menu" | "details";
+export type DeskPanel = "menu" | "details";
 
 /**
- * The quote desk header: 44px, the brand left, details and more right.
- * Everything that used to compete for the first tap lives in one sheet.
+ * The phone chrome. The rail carries the brand, the actions and the theme on
+ * a wide screen, so this bar only exists where the rail does not.
  */
 export function DeskHeader({
   profile,
   onProfileChange,
   onNewComparison,
+  hasMessages = false,
+  panel,
+  onPanelChange,
 }: {
   profile: Profile;
   onProfileChange: (next: Profile) => void;
   onNewComparison: () => void;
+  hasMessages?: boolean;
+  panel: DeskPanel | null;
+  onPanelChange: (panel: DeskPanel | null) => void;
 }) {
-  const [panel, setPanel] = useState<Panel | null>(null);
   const { mode, setMode } = useTheme();
   const summary = profileSummary(profile);
   const isSet = summary !== "None set";
-
-  const close = () => setPanel(null);
+  const close = () => onPanelChange(null);
 
   return (
-    <>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas">
-        <div className="mx-auto flex h-11 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <div className="lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-[58px] w-full items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
             aria-label="True Quote home"
@@ -54,9 +57,20 @@ export function DeskHeader({
           </Link>
 
           <div className="flex items-center gap-1">
+            {hasMessages && (
+              <button
+                type="button"
+                onClick={onNewComparison}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-footnote font-semibold text-ink transition-[border-color,background-color,transform] duration-short hover:border-accent/50 hover:bg-accent-soft active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4"
+              >
+                <Plus aria-hidden className="size-4 text-accent" weight="bold" />
+                <span className="hidden sm:inline">New</span>
+                <span className="sr-only sm:hidden">New comparison</span>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setPanel("details")}
+              onClick={() => onPanelChange("details")}
               aria-label={isSet ? "Your details: " + summary : "Add your details"}
               className="hidden min-h-11 max-w-[46vw] items-center gap-1.5 rounded-full px-2.5 text-footnote text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[380px]:inline-flex"
             >
@@ -66,7 +80,7 @@ export function DeskHeader({
             </button>
             <button
               type="button"
-              onClick={() => setPanel("menu")}
+              onClick={() => onPanelChange("menu")}
               aria-label="More options"
               aria-haspopup="dialog"
               className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -112,7 +126,7 @@ export function DeskHeader({
 
             <button
               type="button"
-              onClick={() => setPanel("details")}
+              onClick={() => onPanelChange("details")}
               className="flex min-h-14 w-full items-center gap-3 rounded-input px-3 text-left transition-colors duration-short hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
             >
               <span aria-hidden className="grid size-9 place-items-center rounded-full bg-muted text-ink-muted">
@@ -163,7 +177,7 @@ export function DeskHeader({
           <div className="flex flex-col gap-5 pb-2">
             <button
               type="button"
-              onClick={() => setPanel("menu")}
+              onClick={() => onPanelChange("menu")}
               className="inline-flex min-h-11 items-center gap-1 self-start rounded-full pr-3 text-footnote font-semibold text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <CaretLeft aria-hidden className="size-4" />
@@ -179,6 +193,6 @@ export function DeskHeader({
           </div>
         )}
       </Sheet>
-    </>
+    </div>
   );
 }

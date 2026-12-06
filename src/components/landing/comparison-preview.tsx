@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, SealCheck } from "@phosphor-icons/react";
-import { Brand, Tru } from "@/components/brand";
 import { ProductComparisonCard } from "@/components/cards/ProductComparisonCard";
 import { Segmented } from "@/components/ui/Segmented";
 import { VerifiedScope } from "@/components/verify-context";
@@ -26,8 +25,8 @@ interface PreviewCard {
 }
 
 const OPTIONS = [
-  { value: "medical" as const, label: "Medical" },
-  { value: "car" as const, label: "Car" },
+  { value: "medical" as const, label: "Medical aid" },
+  { value: "car" as const, label: "Car cover" },
   { value: "credit" as const, label: "Loan" },
 ];
 
@@ -74,41 +73,29 @@ const PROMPT: Record<PreviewKey, string> = {
   credit: CATEGORY_PROMPTS.credit,
 };
 
-const USER: Record<PreviewKey, string> = {
-  medical: "Medical aid for me and two kids. Around R3 500 a month.",
-  car: "Insure a R380 000 car. I'm 31 in Cape Town.",
-  credit: "R50 000 over 36 months. What does it really cost?",
-};
-
-const ANSWER: Record<PreviewKey, string> = {
-  medical: "Two plans fit. Read the day-to-day gap before the price sells you.",
-  car: "Cheaper is not automatically better: the excess moves more than the premium.",
-  credit: "The instalment is not the whole story. Fees and credit life sit on top.",
-};
-
-/**
- * One real comparison, rendered with the same card components as the desk.
- * The switch changes the question, not a screenshot.
- */
+/** One real comparison, rendered with the same cards as the desk. */
 export function ComparisonPreview() {
   const [key, setKey] = useState<PreviewKey>("medical");
   const cards = useMemo(() => build(key), [key]);
   const thread = PREVIEW_THREADS.find((item) => item.id === key);
 
   return (
-    <section id="comparison" className="scroll-mt-24 border-t border-line py-14 sm:py-20">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-14">
-        <div className="min-w-0 max-w-[480px] lg:sticky lg:top-24 lg:pt-5">
-          <p className="font-mono text-micro uppercase text-accent">A real comparison</p>
-          <h2 className="mt-2 text-balance text-title-1 font-semibold text-ink">
-            The catch is not in the fine print. It is the card.
-          </h2>
-          <p className="mt-3 text-pretty text-body leading-relaxed text-ink-muted">
-            Every option carries its premium, the clause that changes the decision, and a source line.
-            Switch the question and the cards come from the same engines the desk uses.
-          </p>
-
-          <div className="mt-5">
+    <section id="comparison" className="scroll-mt-24 border-t border-line py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="max-w-[720px]">
+            <p className="font-mono text-micro uppercase tracking-[0.14em] text-accent">
+              A real comparison
+            </p>
+            <h2 className="mt-3 text-balance text-title-1 font-semibold text-ink">
+              The catch, on <em className="italic text-accent">the card.</em>
+            </h2>
+            <p className="mt-4 max-w-[62ch] text-pretty text-body leading-relaxed text-ink-muted">
+              Not after the PDF, not under a tooltip. Each card opens with the premium, then the
+              clause that changes the decision — drawn from the same engines as the desk.
+            </p>
+          </div>
+          <div className="overflow-x-auto pb-1">
             <Segmented<PreviewKey>
               value={key}
               onValueChange={setKey}
@@ -116,67 +103,43 @@ export function ComparisonPreview() {
               options={OPTIONS}
             />
           </div>
-
-          <p className="mt-4 max-w-[46ch] text-footnote leading-relaxed text-ink-subtle">
-            The figures are indicative 2025 rate rows for the example question. They are re-derived
-            on the device and again on the server before any quote can be locked.
-          </p>
-
-          <Link
-            href={`/quote?q=${encodeURIComponent(PROMPT[key])}`}
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent-fill px-5 text-callout font-semibold text-on-accent shadow-rest transition-[filter] duration-short hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Run this comparison
-            <ArrowUpRight aria-hidden className="size-4" weight="bold" />
-          </Link>
         </div>
 
-        <div className="mx-auto w-full max-w-[440px] rounded-[2rem] border border-line bg-canvas-deep/50 p-2 shadow-lift lg:mt-5">
-          <div className="mx-auto w-full max-w-[400px] overflow-hidden rounded-[1.4rem] border border-line bg-canvas">
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <Brand />
-              </div>
-              <span className="rounded-full border border-line bg-muted px-2.5 py-1 font-mono text-micro uppercase text-ink-subtle">
-                Example
-              </span>
+        <VerifiedScope blocked={new Set()} turnId="landing-preview">
+          <StreamingScope streaming={false}>
+            <div key={key} className="mt-8 grid gap-4 md:grid-cols-2">
+              {cards.map((card, index) => (
+                <ProductComparisonCard
+                  key={card.productId}
+                  {...card}
+                  rank={index + 1}
+                  compact
+                  previewHref={`/quote?q=${encodeURIComponent(PROMPT[key])}`}
+                />
+              ))}
             </div>
+          </StreamingScope>
+        </VerifiedScope>
 
-            <div className="flex flex-col gap-4 px-4 py-5">
-              <div className="flex justify-end">
-                <p className="max-w-[86%] rounded-[1.15rem] rounded-br-sm bg-muted px-3.5 py-2.5 text-callout leading-relaxed text-ink">
-                  {USER[key]}
-                </p>
-              </div>
-
-              <div className="flex items-start gap-2.5">
-                <Tru className="mt-0.5 size-8 shrink-0" />
-                <p className="max-w-[58ch] text-callout leading-relaxed text-ink">{ANSWER[key]}</p>
-              </div>
-
-              <VerifiedScope blocked={new Set()} turnId="landing-preview">
-                <StreamingScope streaming={false}>
-                  <div className="flex flex-col gap-3">
-                    {cards.map((card, index) => (
-                      <ProductComparisonCard
-                        key={card.productId}
-                        {...card}
-                        rank={index + 1}
-                        previewHref={`/quote?q=${encodeURIComponent(PROMPT[key])}`}
-                      />
-                    ))}
-                  </div>
-                </StreamingScope>
-              </VerifiedScope>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-verify/30 bg-verify-soft/60 px-3 text-footnote text-ink">
-                  <SealCheck aria-hidden className="size-4 text-verify" weight="fill" />
-                  Checked · {thread?.trace ?? "re-derived from the rate table"}
-                </span>
-              </div>
-            </div>
-          </div>
+        <div className="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex max-w-[62ch] items-start gap-2 text-caption leading-relaxed text-ink-muted">
+            <SealCheck aria-hidden className="mt-px size-4 shrink-0 text-verify" weight="fill" />
+            <span>
+              {thread?.trace ?? "Every figure is re-derived from the 2025 rate table."} Figures
+              shown are for the example question.
+            </span>
+          </p>
+          <Link
+            href={`/quote?q=${encodeURIComponent(PROMPT[key])}`}
+            className="group inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-accent-fill px-5 text-footnote font-semibold text-on-accent shadow-rest transition-[filter,transform] duration-short hover:-translate-y-0.5 hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:self-auto"
+          >
+            Run this comparison
+            <ArrowUpRight
+              aria-hidden
+              className="size-4 transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              weight="bold"
+            />
+          </Link>
         </div>
       </div>
     </section>

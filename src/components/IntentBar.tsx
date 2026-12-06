@@ -163,7 +163,7 @@ export function IntentBar({
       <form
         onSubmit={handleForm}
         aria-busy={busy}
-        className="group/composer relative flex items-end gap-1.5 rounded-input border border-line-strong bg-surface-raised p-2.5 shadow-lift transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_10%,transparent),var(--shadow-lift)]"
+        className="group/composer relative flex items-end gap-1.5 rounded-[1.35rem] border-[1.5px] border-line bg-surface-raised p-2 shadow-lift transition-[border-color,box-shadow,transform] duration-medium ease-ui focus-within:-translate-y-0.5 focus-within:border-accent focus-within:shadow-[0_0_0_5px_color-mix(in_srgb,var(--color-accent)_12%,transparent),var(--shadow-lift)]"
       >
         <label htmlFor="intent" className="sr-only">
           Describe what you need to compare
@@ -187,10 +187,10 @@ export function IntentBar({
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Medical aid, car, loan"
+          placeholder={compact ? "Medical aid, car or loan…" : "Medical aid, car cover or a loan…"}
           autoComplete="off"
           enterKeyHint="send"
-          className="max-h-32 min-h-12 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
+          className="max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
         />
 
         {busy ? (
@@ -200,7 +200,7 @@ export function IntentBar({
             aria-label="Stop this comparison"
             whileTap={onStop ? press : undefined}
             transition={spring.snappy}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-colors duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-[opacity,transform] duration-short hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Stop aria-hidden className="size-4" weight="fill" />
           </motion.button>
@@ -211,7 +211,7 @@ export function IntentBar({
             aria-label="Send request"
             whileTap={value.trim() ? press : undefined}
             transition={spring.snappy}
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               value.trim()
                 ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
                 : "bg-muted text-ink-subtle"
@@ -225,7 +225,7 @@ export function IntentBar({
       <p className="text-center text-caption leading-relaxed text-ink-subtle">
         {dock === "docked"
           ? "Indicative 2025 rate tables · final terms need underwriting"
-          : "Prepared from indicative 2025 rate tables. Final terms need underwriting; credit needs an NCA affordability assessment."}
+          : "One sentence is enough. Final terms need underwriting; credit needs an NCA affordability assessment."}
       </p>
     </div>
   );

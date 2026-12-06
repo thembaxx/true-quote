@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { GoeistMono } from "goeist/font/mono";
-import { GoeistSans } from "goeist/font/sans";
-import { GoeistSerif } from "goeist/font/serif";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,6 +13,11 @@ export const metadata: Metadata = {
   description:
     "Compare South African medical aid, car cover and personal loans in one conversation. Every figure carries the rate-table line and the catch behind it.",
   applicationName: "True Quote",
+  appleWebApp: {
+    capable: true,
+    title: "True Quote",
+    statusBarStyle: "black-translucent",
+  },
   keywords: [
     "medical aid comparison South Africa",
     "car insurance comparison",
@@ -39,7 +43,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f7f3" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ea" },
     { media: "(prefers-color-scheme: dark)", color: "#11110e" },
   ],
   colorScheme: "light dark",
@@ -57,11 +61,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("truequote.theme");if(t!=="
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en-ZA"
-      suppressHydrationWarning
-      className={`${GoeistSans.variable} ${GoeistSerif.variable} ${GoeistMono.variable} h-full antialiased`}
-    >
+    <html lang="en-ZA" suppressHydrationWarning className="h-full antialiased">
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

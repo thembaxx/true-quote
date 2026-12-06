@@ -1,37 +1,27 @@
 "use client";
 
 import { useId } from "react";
+import Image from "next/image";
 
 const SURFACE = "#fffefb";
 
-/** Rounded square app mark: a speech bubble with a check inside. */
+/** The app mark: a checked receipt on a violet tile. */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden
-      className={"shrink-0 text-accent " + className}
-    >
-      <rect width="40" height="40" rx="11" fill="currentColor" />
-      <path
-        d="M20 8.5c6.9 0 12 4.6 12 10.4 0 5.8-5.1 10.4-12 10.4-1.3 0-2.6-.2-3.8-.5l-4.9 3.4c-.8.5-1.8-.2-1.6-1.1l1-4.1c-1.7-1.9-2.7-4.4-2.7-7.1 0-5.8 5.1-10.4 12-10.4Z"
-        fill={SURFACE}
-      />
-      <path
-        d="m15.2 18.8 3.1 3.1 6.5-6.6"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Image
+      src="/logo-512.png"
+      alt=""
+      width={32}
+      height={32}
+      preload
+      className={"shrink-0 rounded-[0.55rem] " + className}
+    />
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={"font-semibold tracking-[-0.035em] " + className}>
+    <span className={"font-serif font-semibold tracking-[-0.02em] " + className}>
       True&nbsp;Quote
     </span>
   );
@@ -91,8 +81,8 @@ export function Tru({
           <stop offset="1" stopColor="#B8A17C" stopOpacity="0.34" />
         </linearGradient>
         <linearGradient id={id + "-seal"} x1="126" y1="108" x2="154" y2="140" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#3D79FF" />
-          <stop offset="1" stopColor="#124BDD" />
+          <stop stopColor="#2E8A5E" />
+          <stop offset="1" stopColor="#15533A" />
         </linearGradient>
         <filter id={id + "-blur"} x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="6" />

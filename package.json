@@ -25,6 +25,7 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.132",
     "@ai-sdk/react": "^4.0.195",
+    "@fontsource-variable/fraunces": "^5.3.0",
     "@json-render/core": "^0.23.2",
     "@json-render/react": "^0.23.2",
     "@phosphor-icons/react": "^2.1.10",

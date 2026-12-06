@@ -106,7 +106,20 @@ export function SectionGrid({
   const displayMeta = keepWhole(headingMeta);
   const [view, setView] = useState<View>("cards");
   const scroller = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  // A section that only holds another section is a group, not a panel: it must
+  // not draw a second frame around the one its child already draws.
+  const [wrapsGrid, setWrapsGrid] = useState(false);
+  useIsomorphicLayoutEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const update = () => setWrapsGrid(Boolean(node.querySelector(".section-grid")));
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(node, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const tableItems = items.map(readTableItem);
   const tableReady = items.length >= 2 && tableItems.every((item): item is TableItem => item !== null);
@@ -182,9 +195,6 @@ export function SectionGrid({
       subtitle: subtitle ?? nestedProps.subtitle,
     });
   }
-  // A single-card section reads better narrow. A section that only wraps another
-  // grid keeps the full width so the inner grid's columns have room.
-  const cardSection = items.length > 0 && items.every((item) => readCardProps(item) !== null);
 
   if (malformed) {
     return (
@@ -210,19 +220,46 @@ export function SectionGrid({
 
   return (
     <section
+      ref={sectionRef}
       aria-label={heading || undefined}
       className={
-        "section-grid mx-auto flex w-full scroll-mt-20 flex-col gap-4 " +
-        (columns === 1 && cardSection ? "max-w-3xl" : "")
+        wrapsGrid
+          ? "section-grid flex w-full scroll-mt-24 flex-col gap-3"
+          : "section-grid flex w-full scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-canvas-deep/35 p-3.5 shadow-rest sm:p-5"
       }
     >
-      {(heading || table) && (
-        <header className="flex flex-wrap items-end justify-between gap-3 px-1 max-sm:flex-col max-sm:items-start">
+      {wrapsGrid ? (
+        (heading || subtitle) && (
+          <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <div className="min-w-0">
+              {heading && (
+                <h2 className="text-balance text-title-3 font-semibold text-ink">
+                  {displayHeading}
+                </h2>
+              )}
+              {subtitle && (
+                <p className="mt-1 max-w-[62ch] text-callout leading-relaxed text-ink-muted">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+            {cardCount > 0 && (
+              <span className="shrink-0 font-mono text-micro uppercase tracking-[0.1em] text-ink-subtle">
+                {cardCount} shown
+              </span>
+            )}
+          </header>
+        )
+      ) : (
+      <header className="flex flex-col items-start gap-2 border-b border-line/70 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-x-4">
           <div className="min-w-0">
+            <p className="font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle">
+              Compare quotes
+            </p>
             {heading && (
-              <h2 className="text-balance text-title-2 font-semibold text-ink">
-                <span className="text-title-3 min-[360px]:text-title-2 sm:hidden">{displayMain || displayHeading}</span>
-                <span className="hidden sm:inline">{displayHeading}</span>
+              <h2 className="mt-1 text-balance text-title-3 font-semibold text-ink">
+                <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
+                <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
             )}
             {displayMeta && (
@@ -241,17 +278,24 @@ export function SectionGrid({
               </p>
             )}
           </div>
-          {table && (
-            <Segmented<View>
-              value={view}
-              onValueChange={setView}
-              label={`View ${heading || "comparison"}`}
-              options={[
-                { value: "cards", label: "Cards" },
-                { value: "table", label: "Table" },
-              ]}
-            />
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {cardCount > 0 && (
+              <span className="hidden font-mono text-micro uppercase tracking-[0.1em] text-ink-subtle sm:inline">
+                {cardCount} shown
+              </span>
+            )}
+            {table && (
+              <Segmented<View>
+                value={view}
+                onValueChange={setView}
+                label={`View ${heading || "comparison"}`}
+                options={[
+                  { value: "cards", label: "Cards" },
+                  { value: "table", label: "Table" },
+                ]}
+              />
+            )}
+          </div>
         </header>
       )}
 
@@ -300,7 +344,7 @@ export function SectionGrid({
               the source the table reads while the what-if controls change it. */}
           <div
             ref={scroller}
-            className="result-grid rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             style={showTable ? { display: "none" } : undefined}
             data-columns={columns}
             tabIndex={0}

@@ -7,7 +7,12 @@ import { buildSpecFromParts } from "@json-render/react";
 import { WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
-import { DeskHeader } from "@/components/DeskHeader";
+import { DeskHeader, type DeskPanel } from "@/components/DeskHeader";
+import { DeskPageHeader } from "@/components/desk/DeskPageHeader";
+import { DeskRail } from "@/components/desk/DeskRail";
+import { QuoteRecordRail } from "@/components/desk/QuoteRecordRail";
+import { StatRow } from "@/components/desk/StatRow";
+import { Spotlight } from "@/components/Spotlight";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { IntentBar } from "@/components/IntentBar";
@@ -20,8 +25,17 @@ import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { readTurnSummary } from "@/lib/turn-summary";
+import { readTurnSummary, type SummaryCategory } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
+
+/** What the desk calls each priced view in its title. */
+const SUMMARY_TITLE: Record<SummaryCategory, string> = {
+  medical: "Medical aid",
+  insurance: "Car cover",
+  credit: "Personal loan",
+  household: "Household plan",
+  scenario: "Care benchmark",
+};
 
 const CHAT_KEY = "truequote.chat";
 const LEGACY_CHAT_KEY = "clearcompare.chat";
@@ -140,6 +154,8 @@ export default function Home() {
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [deskPanel, setDeskPanel] = useState<DeskPanel | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [online, setOnline] = useState(true);
   const shouldScroll = useRef(false);
 
@@ -201,6 +217,7 @@ export default function Home() {
     () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
     [latestAssistant],
   );
+
 
   // A turn begins with an empty assistant message before its first part arrives. The
   // status is still `ready` for that gap, so the working card is driven by the empty
@@ -296,6 +313,16 @@ export default function Home() {
   );
   const closeQuote = useCallback(() => setQuote(null), []);
 
+  // The record rail locks the cheapest offer from the same verified summary the
+  // stats read; the server re-derives it, so this is a shortcut, not a bypass.
+  const lockCheapest = useCallback(() => {
+    if (!annualSummary?.cheapest) return;
+    void openQuote(
+      annualSummary.cheapest,
+      latestAssistant ? { kind: "turn", turnId: latestAssistant.id } : undefined,
+    );
+  }, [annualSummary, latestAssistant, openQuote]);
+
   const newComparison = useCallback(() => {
     try {
       window.sessionStorage.removeItem(CHAT_KEY);
@@ -306,6 +333,42 @@ export default function Home() {
     }
     window.location.replace("/quote");
   }, []);
+
+  const jumpToQuotes = useCallback(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  }, []);
+
+  const jumpToReceipt = useCallback(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("record")?.scrollIntoView({
+      block: "start",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, []);
+
+  // Asking for a change is a new sentence, so it goes back to the composer rather
+  // than inventing a revision flow the engines cannot price.
+  const askForChange = useCallback(() => {
+    const field = document.getElementById("intent");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    if (field instanceof HTMLTextAreaElement) field.focus({ preventScroll: true });
+  }, []);
+
+  const exportSchedule = useCallback(async () => {
+    if (!quote || exporting) return;
+    setExporting(true);
+    setLockError(null);
+    try {
+      const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
+      await downloadQuoteSchedule({ quote, bound: null });
+    } catch {
+      setLockError("The PDF schedule could not be generated on this device. Try again.");
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, quote]);
 
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
@@ -414,10 +477,17 @@ export default function Home() {
       : "pb-40"
     : "";
   const mainClass =
-    "mx-auto flex w-full flex-1 flex-col px-4 pt-5 outline-none sm:px-6 sm:pt-7 " +
-    "max-w-5xl " +
+    "mx-auto flex w-full flex-1 flex-col px-4 pt-4 outline-none sm:px-6 sm:pt-5 " +
+    "max-w-[86rem] " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
+
+  const deskTitle = annualSummary ? SUMMARY_TITLE[annualSummary.category] : "Your comparison";
+  const deskStatus: "checked" | "working" | "draft" = annualSummary
+    ? "checked"
+    : busy
+      ? "working"
+      : "draft";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -429,16 +499,32 @@ export default function Home() {
           Skip to the comparison
         </a>
 
-        <div className="flex min-h-dvh flex-col bg-canvas text-ink">
-          <DeskHeader
+        <div className="min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+          <DeskRail
             profile={profile}
-            onProfileChange={setProfile}
+            hasMessages={hasMessages}
+            optionCount={annualSummary?.count}
             onNewComparison={newComparison}
+            onOpenProfile={() => setDeskPanel("details")}
+            onOpenWhatIf={liveAvailable ? openWhatIf : undefined}
+            onJumpToQuotes={jumpToQuotes}
+            onJumpToReceipt={jumpToReceipt}
           />
+          <Spotlight />
 
-          <main id="main" tabIndex={-1} className={mainClass}>
-            {!hasMessages && (
-              <EmptyState
+          <div className="flex min-h-dvh min-w-0 flex-col">
+            <DeskHeader
+              profile={profile}
+              onProfileChange={setProfile}
+              onNewComparison={newComparison}
+              hasMessages={hasMessages}
+              panel={deskPanel}
+              onPanelChange={setDeskPanel}
+            />
+
+            <main id="main" tabIndex={-1} className={mainClass}>
+              {!hasMessages && (
+                <EmptyState
                 onPick={submitIntent}
                 composer={
                   <IntentBar
@@ -450,12 +536,33 @@ export default function Home() {
                   />
                 }
               />
-            )}
-
-            <section aria-label="Comparison results" className="flex flex-col gap-5 sm:gap-7">
-              {hasMessages && (
-                <h1 className="sr-only">Compare medical aid, car cover and personal loans</h1>
               )}
+
+              {hasMessages && (
+                <DeskPageHeader
+                  title={deskTitle}
+                  reference={quote ? "Recorded" : annualSummary ? "Compared" : "Draft"}
+                  status={deskStatus}
+                  canExport={Boolean(quote)}
+                  exporting={exporting}
+                  onExport={() => void exportSchedule()}
+                />
+              )}
+
+              <div
+                className={
+                  hasMessages
+                    ? "mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21.5rem]"
+                    : ""
+                }
+              >
+                <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+                  {hasMessages && annualSummary && (
+                    <div className="hidden xl:block">
+                      <StatRow summary={annualSummary} />
+                    </div>
+                  )}
+                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-5 sm:gap-6">
               {messages.map((message, index) => {
                 const isLatest = index === messages.length - 1;
                 if (message.role === "user") {
@@ -469,11 +576,16 @@ export default function Home() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.22, ease: "easeOut" }}
-                      className="flex scroll-mt-20 justify-end"
+                      className="w-full scroll-mt-24"
                     >
-                      <p className="max-w-[min(92%,42rem)] whitespace-pre-line rounded-[1.2rem] rounded-br-md bg-muted px-4 py-2.5 text-pretty text-body leading-relaxed text-ink">
-                        {keepMoneyTogether(text)}
-                      </p>
+                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-l-2 border-line pl-3">
+                        <span className="font-mono text-micro uppercase tracking-[0.14em] text-ink-subtle">
+                          Request
+                        </span>
+                        <p className="min-w-0 flex-1 whitespace-pre-line text-pretty text-footnote leading-relaxed text-ink-muted">
+                          {keepMoneyTogether(text)}
+                        </p>
+                      </div>
                     </motion.div>
                   );
                 }
@@ -525,35 +637,54 @@ export default function Home() {
                   </p>
                 </footer>
               )}
-            </section>
-          </main>
+                </section>
+                </div>
+
+                {hasMessages && annualSummary && (
+                  <aside id="record" className="hidden min-w-0 scroll-mt-6 xl:block xl:self-stretch">
+                    <div className="sticky top-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
+                      <QuoteRecordRail
+                        summary={annualSummary}
+                        verified
+                        locked={Boolean(quote)}
+                        onLock={lockCheapest}
+                        onRevise={askForChange}
+                      />
+                    </div>
+                  </aside>
+                )}
+              </div>
+            </main>
 
           {hasMessages && (
-            <div className="sticky bottom-0 z-20 border-t border-line/80 bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="sticky bottom-0 z-20 border-t border-line bg-canvas pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
               <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
                 <p className="sr-only" role="status" aria-live="polite">
                   {annualSummary
                     ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
                     : ""}
                 </p>
-                <AnimatePresence initial={false}>
-                  {annualSummary && (
-                    <motion.div
-                      key="pinned-verdict"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                    >
-                      <PinnedVerdict
-                        summary={annualSummary}
-                        onWhatIf={liveAvailable ? openWhatIf : undefined}
-                        onJump={jumpToLatest}
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div className="mx-auto w-full max-w-3xl">
+                  <AnimatePresence initial={false}>
+                    {annualSummary && (
+                      <motion.div
+                        key="pinned-verdict"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="xl:hidden"
+                      >
+                        <PinnedVerdict
+                          summary={annualSummary}
+                          onWhatIf={liveAvailable ? openWhatIf : undefined}
+                          onJump={jumpToLatest}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
 
-                <div className="mx-auto w-full max-w-3xl pt-2.5">
+                <div className="mx-auto w-full max-w-3xl pt-2">
                   <AnimatePresence initial={false}>
                     {lockError && (
                       <motion.div
@@ -596,6 +727,7 @@ export default function Home() {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         <WhatIfSheet

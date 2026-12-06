@@ -53,7 +53,7 @@ export function PinnedVerdict({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18, ease: ease.out }}
-            className="absolute inset-x-0 bottom-full max-h-[min(58dvh,30rem)] overflow-y-auto border-t border-line bg-surface-raised px-4 pb-4 pt-3 shadow-[0_-10px_30px_rgb(0_0_0/0.08)] sm:px-5"
+            className="absolute inset-x-0 bottom-[calc(100%+0.5rem)] max-h-[min(58dvh,30rem)] overflow-y-auto rounded-card border border-line bg-surface-raised px-4 pb-4 pt-3 shadow-lift sm:px-5"
           >
             <dl className="flex flex-col gap-2.5 text-footnote">
               <div className="flex items-start justify-between gap-4">
@@ -98,7 +98,7 @@ export function PinnedVerdict({
         )}
       </AnimatePresence>
 
-      <div className="flex h-14 items-center gap-2 border-t border-line bg-surface-raised pl-3.5 pr-1.5 shadow-[0_-1px_0_rgb(0_0_0/0.02)]">
+      <div className="flex h-14 items-center gap-2 rounded-card border border-line bg-surface-raised pl-3.5 pr-1.5">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}

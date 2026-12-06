@@ -5,7 +5,6 @@ import { CaretRight, Lock, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { Pill } from "@/components/ui/Pill";
 
 export interface TableItem {
   productId: string;
@@ -136,8 +135,12 @@ function TableRow({
         >
           <span className="flex min-w-0 flex-col items-start gap-1">
             <span className="text-footnote text-ink-muted">{item.provider}</span>
-            <span className="text-callout font-semibold leading-snug text-ink">{item.name}</span>
-            {best && <Pill tone="accent">Best match</Pill>}
+            <span className="font-serif text-[1.05rem] font-semibold leading-snug text-ink">{item.name}</span>
+            {best && (
+              <span className="inline-flex shrink-0 items-center rounded-full bg-accent-fill px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.06em] text-on-accent">
+                Best match
+              </span>
+            )}
           </span>
         </button>
       </th>

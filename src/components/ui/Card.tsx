@@ -13,6 +13,7 @@ export function Card({
   onClick,
   "data-surface": dataSurface,
   "data-card-row": dataCardRow,
+  "data-spotlight": dataSpotlight,
 }: {
   children: ReactNode;
   className?: string;
@@ -22,11 +23,14 @@ export function Card({
   onClick?: MouseEventHandler<HTMLElement>;
   "data-surface"?: string;
   "data-card-row"?: string;
+  /** Opts the surface into the pointer-tracked glow. */
+  "data-spotlight"?: string;
 }) {
   return (
     <Tag
       data-surface={dataSurface ?? "card"}
       data-card-row={dataCardRow}
+      data-spotlight={dataSpotlight}
       style={style}
       onClick={onClick}
       className={`rounded-card border border-line bg-surface shadow-rest ${className}`}

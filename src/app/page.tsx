@@ -3,6 +3,7 @@ import { Hero } from "@/components/landing/hero";
 import { ComparisonPreview } from "@/components/landing/comparison-preview";
 import { ReceiptProof } from "@/components/landing/receipt-proof";
 import { Faq } from "@/components/landing/faq";
+import { ClosingCta } from "@/components/landing/closing-cta";
 import { SiteHeader } from "@/components/landing/site-header";
 import { SiteFooter } from "@/components/landing/site-footer";
 
@@ -27,6 +28,7 @@ export default function Home() {
         <ComparisonPreview />
         <ReceiptProof />
         <Faq />
+        <ClosingCta />
       </main>
       <SiteFooter />
     </div>

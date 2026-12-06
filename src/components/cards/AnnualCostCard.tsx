@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
+import { Check, Lock, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
@@ -8,7 +8,15 @@ import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
-import { Pill } from "@/components/ui/Pill";
+
+function initialsOf(provider: string): string {
+  return provider
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 /** One plan over twelve months: premiums plus the year's expected out-of-pocket gap. */
 export function AnnualCostCard({
@@ -63,6 +71,7 @@ export function AnnualCostCard({
   return (
     <Card
       as="article"
+      data-spotlight=""
       data-card-row={JSON.stringify({
         productId,
         category,
@@ -74,19 +83,34 @@ export function AnnualCostCard({
         annualTotalZar,
       })}
       onClick={blocked ? undefined : open}
-      className={`group relative flex h-full flex-col gap-3.5 overflow-hidden p-5 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/40 hover:shadow-lift has-[:focus-visible]:border-accent/70${
-        featured ? " border-accent/35" : ""
+      className={`spotlight group relative flex h-full flex-col gap-3.5 overflow-hidden rounded-card border p-4 transition-[border-color,box-shadow] duration-short ease-ui hover:border-accent/50 hover:shadow-lift has-[:focus-visible]:border-accent/70 sm:p-5${
+        featured ? " border-accent/40" : ""
       } ${blocked ? "" : "cursor-pointer"}`}
     >
-      <header className="flex items-start justify-between gap-3">
+      {featured && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-accent" />}
+
+      <header className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className={`grid size-9 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] font-semibold tracking-[0.02em] ${
+            featured
+              ? "bg-accent-fill text-on-accent"
+              : "border border-line bg-muted text-ink-muted"
+          }`}
+        >
+          {initialsOf(provider) || "TQ"}
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-micro uppercase text-ink-subtle">{provider}</p>
-          <h3 className="mt-1.5 line-clamp-2 text-title-3 font-semibold text-ink">{name}</h3>
+          <p className="text-footnote font-semibold text-ink">{provider}</p>
+          <h3 className="mt-0.5 line-clamp-2 font-serif text-[1.15rem] font-semibold leading-[1.2] text-ink">
+            {name}
+          </h3>
         </div>
         {(featured || badge) && (
-          <Pill tone="accent" dot>
-            {badge ?? "Best annual cost"}
-          </Pill>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-micro font-semibold uppercase tracking-[0.06em] text-accent">
+            <SealCheck aria-hidden className="size-3" weight="fill" />
+            {badge ?? "Lowest year"}
+          </span>
         )}
       </header>
 
@@ -137,19 +161,29 @@ export function AnnualCostCard({
           <span>The rate table does not back this annual total, so the quote cannot be locked.</span>
         </p>
       ) : (
-        <Button
-          variant={featured ? "primary" : "secondary"}
-          fullWidth
-          icon={<Lock aria-hidden className="size-4" />}
-          aria-label={`Lock annual quote for ${provider} ${name}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            open();
-          }}
-          className="mt-auto"
-        >
-          Lock quote
-        </Button>
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-micro font-semibold uppercase tracking-[0.06em] ${
+              featured ? "bg-accent-soft text-accent" : "border border-line bg-muted text-ink-muted"
+            }`}
+          >
+            <span aria-hidden className="size-1 rounded-full bg-current" />
+            {featured ? "Recommended" : "Priced"}
+          </span>
+          <Button
+            size="sm"
+            variant={featured ? "primary" : "secondary"}
+            icon={<Lock aria-hidden className="size-3.5" />}
+            aria-label={`Lock annual quote for ${provider} ${name}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              open();
+            }}
+            className="px-3 text-caption"
+          >
+            Lock
+          </Button>
+        </footer>
       )}
     </Card>
   );
