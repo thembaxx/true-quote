@@ -72,6 +72,21 @@ The table is a different scan of the same verified data. At phone widths it deli
 | `quote-annual-table-1440-dark.png` | 1440 | Annual summary as a table, dark |
 | `quote-whatif-390-light.png` | 390 | Scenario sheet over a verified summary |
 
+## Assistant answer — EasyUI and verified inline results
+
+The answer surface now uses the EasyUI **AI Response** shell, **Animated Number** and **Animated Tabs**, re-themed to the ledger tokens rather than imported as a second visual system. The shell contributes the response rhythm, copy/regenerate affordances and live status; the app keeps its own hairline rules, type scale and 44px targets.
+
+Above the full workings, a compact verified result answers the turn:
+
+- **Projection, not a second source of truth.** `readInlineSummary` reads the same spec cards that `verifySpec` has already checked. It expands repeated `SectionGrid` rows from the spec state, resolves `$item` and `$state`, and copies only verified fields. The model never supplies an inline number.
+- **Choice is explicit.** Rank 1 is shown when the model ranked the grid; otherwise the cheapest comparable monthly price (or annual total when every row has one). The copy says which basis was used.
+- **The catch travels with the figure.** Provider, name, price, catch, source and Lock Quote are the same fields as the full card. A blocked row cannot be locked from the compact answer either.
+- **The deck is still the record.** A product answer keeps the full card deck below for comparison and the workings. A prose or scenario answer is complete in the compact answer, so its single card is not repeated.
+- **Typography rules apply to data.** A sentence used as a metric is set as prose, not as a 44px display figure. A long answer never becomes a giant number.
+- **Motion is restrained.** The number morphs when it changes, the tab indicator moves, and the deck scrolls into view. All of it is disabled or shortened under `prefers-reduced-motion`.
+
+Sources: `src/components/easyui/`, `src/components/AssistantReply.tsx`, `src/components/InlineResult.tsx`, `src/lib/inline-result.ts`.
+
 ## Quote desk — lock and callback
 
 | File | Viewport | State |
@@ -108,6 +123,9 @@ pdf         3/3 rules
 properties  7/7 over 250 cases each
 impossible  5/5 entries
 decisions  19/19 rules
+inline     13/13 rules
+
+9 checks, 133 cases, 0 failing
 ```
 
 ## Final pass — decisions that define the look

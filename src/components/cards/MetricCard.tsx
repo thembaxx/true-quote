@@ -24,12 +24,19 @@ export function MetricCard({
   variant?: "card" | "row";
 }) {
   const toneName = TONE[tone];
+  // Some turns use a metric to carry a short sentence. Set that as prose rather
+  // than a display figure, so a paragraph never becomes a 44px number.
+  const isFigure = value.length <= 48 && !/[.!?]\s/.test(value);
 
   if (variant === "row") {
     return (
       <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-0">
         <span className="text-footnote text-ink-muted">{label}</span>
-        <Figure value={value} size="row" tone={toneName} />
+        {isFigure ? (
+          <Figure value={value} size="row" tone={toneName} />
+        ) : (
+          <span className="max-w-[34ch] text-right text-footnote leading-snug text-ink">{value}</span>
+        )}
       </div>
     );
   }
@@ -52,7 +59,11 @@ export function MetricCard({
           </span>
         )}
       </div>
-      <Figure value={value} size="figure" tone={toneName} />
+      {isFigure ? (
+        <Figure value={value} size="figure" tone={toneName} />
+      ) : (
+        <p className="text-pretty text-body leading-relaxed text-ink">{value}</p>
+      )}
       {hint && (
         <p className="mt-auto border-t border-line pt-3 text-footnote leading-relaxed text-ink-muted">
           {hint}

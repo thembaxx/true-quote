@@ -19,6 +19,7 @@
     "check:properties": "node scripts/property-check.mjs",
     "check:impossible": "node scripts/impossible-check.mjs",
     "check:decisions": "node scripts/decision-check.mjs",
+    "check:inline": "node scripts/inline-check.mjs",
     "signals": "node scripts/signals.mjs",
     "check:contrast": "node scripts/contrast-check.mjs"
   },
