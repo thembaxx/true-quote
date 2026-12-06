@@ -32,7 +32,8 @@
   --color-edge: #756c58;
   --color-ink: #1a1a15;
   --color-ink-muted: #625f52;
-  --color-ink-subtle: #6f6b5c;
+  /* 4.85:1 on canvas-deep, so micro labels clear AA on every paper tone. */
+  --color-ink-subtle: #6a6555;
   --color-accent: #1f6f4a;
   --color-accent-fill: #1f6f4a;
   --color-accent-deep: #145236;

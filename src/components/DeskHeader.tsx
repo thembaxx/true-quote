@@ -61,7 +61,7 @@ export function DeskHeader({
               <button
                 type="button"
                 onClick={onNewComparison}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-footnote font-semibold text-ink transition-[border-color,background-color,transform] duration-short hover:border-accent/50 hover:bg-accent-soft active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 text-footnote font-semibold text-ink transition-[border-color,background-color,transform] duration-short hover:border-accent/50 hover:bg-accent-soft active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4"
               >
                 <Plus aria-hidden className="size-4 text-accent" weight="bold" />
                 <span className="hidden sm:inline">New</span>
@@ -83,7 +83,7 @@ export function DeskHeader({
               onClick={() => onPanelChange("menu")}
               aria-label="More options"
               aria-haspopup="dialog"
-              className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span aria-hidden className="flex items-center gap-0.5">
                 <span className="size-1 rounded-full bg-current" />

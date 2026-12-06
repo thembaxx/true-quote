@@ -77,13 +77,10 @@ export function EmptyState({
     >
       <div aria-hidden className="hero-orb" />
       <div className="flex flex-col items-center pb-10 pt-8 text-center sm:pb-14 sm:pt-14 lg:pt-16">
-        <p className="font-mono text-micro uppercase tracking-[0.16em] text-accent">
-          The quote desk
-        </p>
         <h1
           id="start-heading"
           aria-label="What are we comparing?"
-          className="mt-4 max-w-[16ch] text-balance text-[clamp(2.4rem,6.2vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-ink"
+          className="max-w-[16ch] text-balance text-[clamp(2.4rem,6.2vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-ink"
         >
           <span className="hero-word">
             <span style={{ "--word": 0 } as CSSProperties}>What</span>
@@ -161,11 +158,11 @@ export function EmptyState({
                 <span className="figure text-[1.65rem] text-ink">{starter.price}</span>
                 <span className="font-mono text-micro uppercase text-ink-subtle">/ month</span>
               </span>
-              <span className="mt-4 w-full rounded-r-[8px] border-l-[2px] border-warn bg-warn-soft/60 px-2.5 py-2">
-                <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-warn">
+              <span className="mt-4 w-full rounded-input border border-warn/20 bg-warn-soft/70 px-3 py-2.5">
+                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-warn">
                   The catch
                 </span>
-                <span className="mt-1 line-clamp-2 block text-[0.8125rem] leading-snug text-ink">
+                <span className="mt-1 block text-[0.8125rem] leading-snug text-ink">
                   {starter.catchLine}
                 </span>
               </span>

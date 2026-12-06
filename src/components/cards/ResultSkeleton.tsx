@@ -23,7 +23,7 @@ export function ResultSkeleton() {
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />
           </div>
-          <div className="flex flex-col gap-2 rounded-r-xl border-l-2 border-line bg-muted/45 p-3">
+          <div className="flex flex-col gap-2 rounded-input border border-line bg-muted/45 p-3">
             <Skeleton className="h-2 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-3/4" />
