@@ -2,7 +2,12 @@
 
 import { useId, useMemo, useState } from "react";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
-import { annualShortfall, DEFAULT_EVENT_MIX, eventShare, searchMedical } from "@/lib/engine/medical";
+import {
+  annualShortfall,
+  DEFAULT_EVENT_MIX,
+  eventShare,
+  searchMedical,
+} from "@/lib/engine/medical";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { MetricCard } from "@/components/cards/MetricCard";
 import { Slider } from "@/components/ui/Slider";
@@ -53,7 +58,9 @@ export function MedicalLivePanel({
   const selected = options.find((option) => option.planId === selectedId) ?? options[0];
   const plan = MEDICAL_PLANS.find((item) => item.id === selected?.planId);
   const userChronicZar = profile.chronicMonthlyZar > 0;
-  const chronicZar = userChronicZar ? profile.chronicMonthlyZar : DEFAULT_EVENT_MIX.chronicMonthlyZar;
+  const chronicZar = userChronicZar
+    ? profile.chronicMonthlyZar
+    : DEFAULT_EVENT_MIX.chronicMonthlyZar;
 
   const annualPremiumZar = selected ? toZar(toCents(selected.monthlyPremiumZar) * 12) : 0;
   const annualCareZar = plan

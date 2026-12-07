@@ -46,7 +46,9 @@ export function LiveOptionRow({
         <span
           aria-hidden
           className={`grid size-4.5 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
-            selected ? "border-accent-fill bg-accent-fill text-on-accent" : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
+            selected
+              ? "border-accent-fill bg-accent-fill text-on-accent"
+              : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
           }`}
         >
           <motion.span

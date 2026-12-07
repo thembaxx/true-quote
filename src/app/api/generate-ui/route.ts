@@ -11,11 +11,7 @@ import { after } from "next/server";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
 import { cannotBePricedWithTools, declinedDetails } from "@/lib/intake";
-import {
-  missingRequiredDetails,
-  requirementsForTools,
-  toolsForText,
-} from "@/lib/requirements";
+import { missingRequiredDetails, requirementsForTools, toolsForText } from "@/lib/requirements";
 import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -31,9 +27,7 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  const body = (await req.json().catch(() => null)) as
-    | { id?: unknown; messages?: unknown }
-    | null;
+  const body = (await req.json().catch(() => null)) as { id?: unknown; messages?: unknown } | null;
   if (!isSafeId(body?.id)) {
     return Response.json({ error: "A chat id is required." }, { status: 400 });
   }

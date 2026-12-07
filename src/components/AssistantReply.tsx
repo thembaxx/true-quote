@@ -109,88 +109,88 @@ export function AssistantReply({
 
   return (
     <OfferDetailProvider>
-    <article className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={statusKey}
-            aria-live="polite"
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={spring.snappy}
-            className={
-              "inline-flex items-center gap-1.5 text-caption font-medium " +
-              (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
-            }
-          >
-            {checked ? (
-              <motion.span
-                initial={{ scale: 0.6 }}
-                animate={{ scale: 1 }}
-                transition={spring.bouncy}
-                className="inline-flex"
-              >
-                <Check aria-hidden className="size-3.5" weight="bold" />
-              </motion.span>
-            ) : failedCheck ? (
-              <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-            ) : (
-              <Dots tone={awaitingDetails ? "accent" : "verify"} />
-            )}
-            {statusText}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-
-      {/* Real tool calls while the turn is priced; one measured line once it settles. */}
-      <UnderwritingAuditFeed message={message} streaming={streaming} />
-
-      <VerifiedScope blocked={blocked} turnId={message.id}>
-        <StreamingScope streaming={streaming}>
-          {text ? (
-            <AIResponse
-              content={keepMoneyTogether(text)}
-              status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-              className="min-w-0"
-              onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+      <article className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={statusKey}
+              aria-live="polite"
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={spring.snappy}
+              className={
+                "inline-flex items-center gap-1.5 text-caption font-medium " +
+                (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
+              }
             >
-              <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
-              {showInline && inline && <InlineResult summary={inline} />}
-              <AIResponseActions className="!pt-0" />
-            </AIResponse>
-          ) : (
-            showInline && inline && <InlineResult summary={inline} />
-          )}
+              {checked ? (
+                <motion.span
+                  initial={{ scale: 0.6 }}
+                  animate={{ scale: 1 }}
+                  transition={spring.bouncy}
+                  className="inline-flex"
+                >
+                  <Check aria-hidden className="size-3.5" weight="bold" />
+                </motion.span>
+              ) : failedCheck ? (
+                <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+              ) : (
+                <Dots tone={awaitingDetails ? "accent" : "verify"} />
+              )}
+              {statusText}
+            </motion.span>
+          </AnimatePresence>
+        </div>
 
-          {showDeck && spec && (
-            <div id={deckId} className="scroll-mt-24">
-              <IntakeProvider
-                chatId={intake.chatId}
-                messageId={message.id}
-                onSubmit={intake.onSubmit}
-                onDecline={intake.onDecline}
+        {/* Real tool calls while the turn is priced; one measured line once it settles. */}
+        <UnderwritingAuditFeed message={message} streaming={streaming} />
+
+        <VerifiedScope blocked={blocked} turnId={message.id}>
+          <StreamingScope streaming={streaming}>
+            {text ? (
+              <AIResponse
+                content={keepMoneyTogether(text)}
+                status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                className="min-w-0"
+                onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
               >
-                <JSONUIProvider registry={registry} initialState={spec.state}>
-                  <Renderer spec={spec} registry={registry} loading={streaming} />
-                </JSONUIProvider>
-              </IntakeProvider>
-            </div>
-          )}
-        </StreamingScope>
-        <OfferDetailSheet />
-      </VerifiedScope>
+                <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
+                {showInline && inline && <InlineResult summary={inline} />}
+                <AIResponseActions className="!pt-0" />
+              </AIResponse>
+            ) : (
+              showInline && inline && <InlineResult summary={inline} />
+            )}
 
-      {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
-      <div id={"what-if-" + message.id} className="scroll-mt-20">
-        <LiveTuner
-          message={message}
-          profile={profile}
-          verified={!halted && (report ? report.ok : true)}
-        />
-      </div>
-      {streaming && spec && !checkable && <ResultSkeleton />}
-    </article>
+            {showDeck && spec && (
+              <div id={deckId} className="scroll-mt-24">
+                <IntakeProvider
+                  chatId={intake.chatId}
+                  messageId={message.id}
+                  onSubmit={intake.onSubmit}
+                  onDecline={intake.onDecline}
+                >
+                  <JSONUIProvider registry={registry} initialState={spec.state}>
+                    <Renderer spec={spec} registry={registry} loading={streaming} />
+                  </JSONUIProvider>
+                </IntakeProvider>
+              </div>
+            )}
+          </StreamingScope>
+          <OfferDetailSheet />
+        </VerifiedScope>
+
+        {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
+        <div id={"what-if-" + message.id} className="scroll-mt-20">
+          <LiveTuner
+            message={message}
+            profile={profile}
+            verified={!halted && (report ? report.ok : true)}
+          />
+        </div>
+        {streaming && spec && !checkable && <ResultSkeleton />}
+      </article>
     </OfferDetailProvider>
   );
 }

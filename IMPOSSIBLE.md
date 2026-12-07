@@ -81,6 +81,7 @@ The list is data, so editing it is a code change with a failure mode: if a block
 starts passing, the check fails and tells you to move the entry to Resolved.
 
 <!-- impossible-list -->
+
 ```json
 [
   {

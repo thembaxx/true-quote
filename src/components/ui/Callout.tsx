@@ -4,7 +4,10 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 
 export type CalloutTone = "catch" | "verified" | "info";
 
-const TONE: Record<CalloutTone, { surface: string; text: string; icon?: ReactNode; label: string }> = {
+const TONE: Record<
+  CalloutTone,
+  { surface: string; text: string; icon?: ReactNode; label: string }
+> = {
   catch: {
     surface: "border-l-2 border-warn/40 pl-3",
     text: "text-ink",
@@ -50,10 +53,7 @@ export function Callout({
     tone === "catch" ? "text-warn" : tone === "verified" ? "text-verify" : "text-accent";
 
   return (
-    <div
-      role="note"
-      className={`flex flex-col gap-1.5 ${style.surface} ${className}`}
-    >
+    <div role="note" className={`flex flex-col gap-1.5 ${style.surface} ${className}`}>
       <span
         className={`flex items-center gap-1.5 text-caption font-semibold leading-none ${labelTone}`}
       >

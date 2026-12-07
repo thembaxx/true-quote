@@ -152,7 +152,9 @@ const CASES = [
   [
     "a metric-only answer has no lockable product",
     () => {
-      const summary = readInlineSummary(spec(metric(), metric({ label: "Expected annual gap", value: "R10 700" })));
+      const summary = readInlineSummary(
+        spec(metric(), metric({ label: "Expected annual gap", value: "R10 700" })),
+      );
       assert.equal(summary?.best, null);
       assert.equal(summary?.count, 0);
       assert.equal(summary?.metrics.length, 2);
@@ -175,7 +177,11 @@ const CASES = [
       const repeated = {
         root: "main",
         elements: {
-          main: { type: "SectionGrid", props: { title: "Options", columns: 1 }, children: ["grid"] },
+          main: {
+            type: "SectionGrid",
+            props: { title: "Options", columns: 1 },
+            children: ["grid"],
+          },
           grid: {
             type: "SectionGrid",
             props: { title: "", columns: 3 },
@@ -197,8 +203,22 @@ const CASES = [
         },
         state: {
           plans: [
-            { productId: "med-1", provider: "Medihelp", name: "MedMove", monthlyZar: 2730, finePrintCatch: "Catch one", rank: 1 },
-            { productId: "med-2", provider: "Bonitas", name: "BonStart Plus", monthlyZar: 3260, finePrintCatch: "Catch two", rank: 2 },
+            {
+              productId: "med-1",
+              provider: "Medihelp",
+              name: "MedMove",
+              monthlyZar: 2730,
+              finePrintCatch: "Catch one",
+              rank: 1,
+            },
+            {
+              productId: "med-2",
+              provider: "Bonitas",
+              name: "BonStart Plus",
+              monthlyZar: 3260,
+              finePrintCatch: "Catch two",
+              rank: 2,
+            },
           ],
         },
       };
@@ -230,7 +250,8 @@ const CASES = [
       const summary = readInlineSummary(
         spec(
           metric({
-            value: "A waiting period is a set time during which you pay but cannot yet claim benefits.",
+            value:
+              "A waiting period is a set time during which you pay but cannot yet claim benefits.",
           }),
         ),
       );
@@ -242,7 +263,8 @@ const CASES = [
   [
     "the catch is copied character for character, including long text",
     () => {
-      const catchText = "A long catch with R2 040 in it, waiting periods and a 20% co-payment on specialists.";
+      const catchText =
+        "A long catch with R2 040 in it, waiting periods and a 20% co-payment on specialists.";
       const summary = readInlineSummary(spec(offer({ finePrintCatch: catchText })));
       assert.equal(summary?.best?.finePrintCatch, catchText);
     },

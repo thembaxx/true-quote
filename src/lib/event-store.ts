@@ -11,7 +11,9 @@ export async function recordEvent(event: AppEvent): Promise<void> {
 }
 
 export async function readEvents(): Promise<AppEvent[]> {
-  const rows = store().prepare("SELECT body FROM events ORDER BY at, rowid").all() as { body: string }[];
+  const rows = store().prepare("SELECT body FROM events ORDER BY at, rowid").all() as {
+    body: string;
+  }[];
   return rows.map((row) => JSON.parse(row.body) as AppEvent);
 }
 

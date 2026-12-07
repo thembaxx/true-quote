@@ -1,7 +1,12 @@
 import { tool } from "ai";
 import { z } from "zod";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
-import { searchMedical, outOfPocket, annualShortfall, searchMedicalYear } from "@/lib/engine/medical";
+import {
+  searchMedical,
+  outOfPocket,
+  annualShortfall,
+  searchMedicalYear,
+} from "@/lib/engine/medical";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchCredit } from "@/lib/engine/credit";
 import { householdTotal } from "@/lib/engine/household";
@@ -36,7 +41,13 @@ const yearSchema = z
       .min(0)
       .optional()
       .describe("Optional monthly premium ceiling in ZAR"),
-    gpVisitsPerYear: z.number().int().min(0).max(24).optional().describe("GP visits in a year, default 4"),
+    gpVisitsPerYear: z
+      .number()
+      .int()
+      .min(0)
+      .max(24)
+      .optional()
+      .describe("GP visits in a year, default 4"),
     specialistVisitsPerYear: z
       .number()
       .int()
@@ -61,7 +72,13 @@ const householdSchema = z
       .min(0)
       .max(1_000_000)
       .describe("What the household can spend in total each month, in ZAR"),
-    gpVisitsPerYear: z.number().int().min(0).max(24).optional().describe("GP visits in a year, default 4"),
+    gpVisitsPerYear: z
+      .number()
+      .int()
+      .min(0)
+      .max(24)
+      .optional()
+      .describe("GP visits in a year, default 4"),
     specialistVisitsPerYear: z
       .number()
       .int()
@@ -69,7 +86,12 @@ const householdSchema = z
       .max(12)
       .optional()
       .describe("Specialist visits in a year, default 2"),
-    chronicMonthlyZar: z.number().min(0).max(100_000).optional().describe("Monthly chronic medication spend in ZAR"),
+    chronicMonthlyZar: z
+      .number()
+      .min(0)
+      .max(100_000)
+      .optional()
+      .describe("Monthly chronic medication spend in ZAR"),
     insurance: z
       .object({
         product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
@@ -77,7 +99,9 @@ const householdSchema = z
         ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
       })
       .optional()
-      .describe("Include insurance in the total when the household carries a short-term or life policy"),
+      .describe(
+        "Include insurance in the total when the household carries a short-term or life policy",
+      ),
     loan: z
       .object({
         principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),

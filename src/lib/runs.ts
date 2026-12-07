@@ -69,7 +69,11 @@ interface Evidence {
 function apply(chunk: RunChunk, evidence: Evidence): void {
   switch (chunk.type) {
     case "start":
-      if (evidence.turnId === null && typeof chunk.messageId === "string" && chunk.messageId !== "") {
+      if (
+        evidence.turnId === null &&
+        typeof chunk.messageId === "string" &&
+        chunk.messageId !== ""
+      ) {
         evidence.turnId = chunk.messageId.slice(0, 200);
       }
       return;
@@ -90,7 +94,8 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
       }
       return;
     case "tool-output-available": {
-      const name = typeof chunk.toolCallId === "string" ? evidence.toolNames.get(chunk.toolCallId) : undefined;
+      const name =
+        typeof chunk.toolCallId === "string" ? evidence.toolNames.get(chunk.toolCallId) : undefined;
       if (name) evidence.parts.push({ type: `tool-${name}`, output: chunk.output });
       return;
     }
@@ -144,7 +149,9 @@ export function readTurnsFrom(db: DatabaseSync): TurnRecord[] {
 
 /** The indexed lookup a lock waits on, instead of a scan of every turn ever recorded. */
 export async function readTurn(turnId: string): Promise<TurnRecord | null> {
-  const row = store().prepare("SELECT body FROM turns WHERE turn_id = ?").get(turnId) as { body: string } | undefined;
+  const row = store().prepare("SELECT body FROM turns WHERE turn_id = ?").get(turnId) as
+    | { body: string }
+    | undefined;
   return row ? (JSON.parse(row.body) as TurnRecord) : null;
 }
 
@@ -187,8 +194,6 @@ export async function openRunJournal(
   const file = streamFile(chatId);
   await writeFile(file, "", "utf8");
   await rm(doneFile(chatId), { force: true });
-
-
 
   const evidence: Evidence = {
     turnId: null,
@@ -273,7 +278,10 @@ export async function openRunJournal(
 }
 
 /** Drains the journal branch of the teed UI stream. Resolves when the turn is recorded. */
-export async function journalRun(journal: RunJournal, stream: ReadableStream<RunChunk>): Promise<void> {
+export async function journalRun(
+  journal: RunJournal,
+  stream: ReadableStream<RunChunk>,
+): Promise<void> {
   const reader = stream.getReader();
   try {
     while (true) {

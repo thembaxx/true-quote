@@ -34,7 +34,9 @@ export function MetricCard({
         {isFigure ? (
           <Figure value={value} size="row" tone={toneName} />
         ) : (
-          <span className="max-w-[34ch] text-right text-footnote leading-snug text-ink">{value}</span>
+          <span className="max-w-[34ch] text-right text-footnote leading-snug text-ink">
+            {value}
+          </span>
         )}
       </div>
     );
@@ -46,9 +48,7 @@ export function MetricCard({
       className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-card sm:p-card-md"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-caption font-medium leading-none text-ink-subtle">
-          {label}
-        </p>
+        <p className="text-caption font-medium leading-none text-ink-subtle">{label}</p>
         {tone !== "neutral" && (
           <span
             className={

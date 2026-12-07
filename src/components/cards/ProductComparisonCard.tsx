@@ -109,9 +109,7 @@ export function ProductComparisonCard({
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-4">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(monthlyZar)} size="figure" className="text-ink" />
-          <span className="text-caption text-ink-subtle">
-            / month
-          </span>
+          <span className="text-caption text-ink-subtle">/ month</span>
         </div>
         <ArrowUpRight
           aria-hidden

@@ -45,10 +45,7 @@ export function OfferDetailProvider({ children }: { children: ReactNode }) {
   const [offer, setOffer] = useState<OfferDetail | null>(null);
   const openOffer = useCallback((next: OfferDetail) => setOffer(next), []);
   const closeOffer = useCallback(() => setOffer(null), []);
-  const value = useMemo(
-    () => ({ offer, openOffer, closeOffer }),
-    [offer, openOffer, closeOffer],
-  );
+  const value = useMemo(() => ({ offer, openOffer, closeOffer }), [offer, openOffer, closeOffer]);
   return <OfferDetailContext value={value}>{children}</OfferDetailContext>;
 }
 

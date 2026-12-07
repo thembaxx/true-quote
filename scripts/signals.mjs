@@ -11,7 +11,11 @@ const { dataDir } = await import("../src/lib/data-dir.ts");
 
 const pct = (value) => `${(value * 100).toFixed(1)}%`;
 const duration = (ms) =>
-  ms === null ? "not measured yet" : ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
+  ms === null
+    ? "not measured yet"
+    : ms < 1000
+      ? `${Math.round(ms)}ms`
+      : `${(ms / 1000).toFixed(1)}s`;
 
 export async function run() {
   if (process.argv.includes("--reset")) {

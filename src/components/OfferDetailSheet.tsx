@@ -66,11 +66,7 @@ export function OfferDetailSheet() {
   };
 
   return (
-    <Sheet
-      open={Boolean(offer)}
-      onClose={closeOffer}
-      title={offer ? offer.name : "Offer details"}
-    >
+    <Sheet open={Boolean(offer)} onClose={closeOffer} title={offer ? offer.name : "Offer details"}>
       {offer && (
         <motion.div
           key={offer.productId}
@@ -92,9 +88,7 @@ export function OfferDetailSheet() {
 
           <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
             <Figure value={formatZar(hero)} size="figure" className="text-ink" />
-            <span className="text-caption text-ink-subtle">
-              / {annual ? "year" : "month"}
-            </span>
+            <span className="text-caption text-ink-subtle">/ {annual ? "year" : "month"}</span>
           </div>
 
           {rows.length > 0 && (
@@ -132,16 +126,18 @@ export function OfferDetailSheet() {
             <div className="flex flex-col gap-1 text-caption leading-relaxed text-ink-muted">
               {offer.basis && <p>{offer.basis}</p>}
               {offer.source && (
-                <p className="text-caption text-ink-subtle">
-                  Source: {offer.source}
-                </p>
+                <p className="text-caption text-ink-subtle">Source: {offer.source}</p>
               )}
             </div>
           )}
 
           {blocked ? (
             <p className="flex items-start gap-2 rounded-[10px] border border-warn/30 bg-warn-soft/40 px-3.5 py-2.5 text-footnote text-ink">
-              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+              <WarningCircle
+                aria-hidden
+                className="mt-0.5 size-4 shrink-0 text-warn"
+                weight="fill"
+              />
               <span>The rate table does not back this figure, so it cannot be locked.</span>
             </p>
           ) : (

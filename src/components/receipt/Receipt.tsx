@@ -29,9 +29,12 @@ export function Receipt({
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (copiedTimer.current) clearTimeout(copiedTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    },
+    [],
+  );
 
   const copy = async () => {
     try {
@@ -77,9 +80,7 @@ export function Receipt({
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
           </p>
-          <p className="figure mt-0.5 truncate font-mono text-callout text-ink">
-            {reference}
-          </p>
+          <p className="figure mt-0.5 truncate font-mono text-callout text-ink">{reference}</p>
         </div>
         <motion.button
           type="button"

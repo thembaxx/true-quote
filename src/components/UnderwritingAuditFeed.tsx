@@ -167,7 +167,11 @@ export function UnderwritingAuditFeed({
 
           {failed && (
             <footer className="flex items-start gap-1.5 border-t border-line/60 px-4 py-2.5 text-caption text-ink-subtle">
-              <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0 text-warn" weight="fill" />
+              <WarningCircle
+                aria-hidden
+                className="mt-px size-3.5 shrink-0 text-warn"
+                weight="fill"
+              />
               <span>This check did not finish. Nothing from it is shown as a quote.</span>
             </footer>
           )}

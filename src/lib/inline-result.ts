@@ -182,7 +182,10 @@ export function readInlineSummary(spec: Spec | null | undefined): InlineSummary 
       const offer = readOffer(props);
       if (!offer) return;
       const existing = offers.get(offer.productId);
-      if (!existing || (offer.annualTotalZar !== undefined && existing.annualTotalZar === undefined)) {
+      if (
+        !existing ||
+        (offer.annualTotalZar !== undefined && existing.annualTotalZar === undefined)
+      ) {
         offers.set(offer.productId, offer);
       }
       return;
@@ -213,7 +216,13 @@ export function readInlineSummary(spec: Spec | null | undefined): InlineSummary 
       const outOfPocketZar = asNumber(props.outOfPocketZar);
       const plan = asString(props.plan);
       const name = asString(props.scenario);
-      if (typicalCostZar !== null && medicalAidPaysZar !== null && outOfPocketZar !== null && plan && name) {
+      if (
+        typicalCostZar !== null &&
+        medicalAidPaysZar !== null &&
+        outOfPocketZar !== null &&
+        plan &&
+        name
+      ) {
         scenario = {
           plan,
           scenario: name,

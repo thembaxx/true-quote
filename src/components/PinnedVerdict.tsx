@@ -45,11 +45,7 @@ export function PinnedVerdict({
           <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
           <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
         </span>
-        <Figure
-          value={formatZar(summary.headlineZar)}
-          size="row"
-          className="shrink-0 text-ink"
-        />
+        <Figure value={formatZar(summary.headlineZar)} size="row" className="shrink-0 text-ink" />
         <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
         <ArrowUpRight
           aria-hidden

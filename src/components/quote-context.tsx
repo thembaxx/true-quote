@@ -29,7 +29,12 @@ export interface LockedQuote {
  */
 export type LockEvidence =
   | { kind: "turn"; turnId: string }
-  | { kind: "live"; category: QuoteCategory; inputs: Record<string, unknown>; turnId?: string | null };
+  | {
+      kind: "live";
+      category: QuoteCategory;
+      inputs: Record<string, unknown>;
+      turnId?: string | null;
+    };
 
 interface QuoteContextValue {
   openQuote: (quote: LockedQuote, evidence?: LockEvidence) => void;
@@ -84,9 +89,7 @@ export function IntakeProvider({
   children: ReactNode;
 }) {
   return (
-    <IntakeContext value={{ chatId, messageId, onSubmit, onDecline }}>
-      {children}
-    </IntakeContext>
+    <IntakeContext value={{ chatId, messageId, onSubmit, onDecline }}>{children}</IntakeContext>
   );
 }
 

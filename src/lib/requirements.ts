@@ -1,11 +1,5 @@
 import { z } from "zod";
-import {
-  FIELD_IDS,
-  FIELDS,
-  declinedDetails,
-  type FieldId,
-  type ToolName,
-} from "@/lib/intake";
+import { FIELD_IDS, FIELDS, declinedDetails, type FieldId, type ToolName } from "@/lib/intake";
 import { tools } from "@/lib/tools";
 import { providerQuoteFields } from "@/lib/providers";
 

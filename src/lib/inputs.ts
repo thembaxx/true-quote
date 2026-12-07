@@ -47,7 +47,10 @@ export interface MedicalMemberInput {
  * Cross-field rule: when a count and its ages are both sent they must agree, so a card
  * never shows a household the engine did not price.
  */
-export function validateMedicalMembers(value: MedicalMemberInput, ctx: z.core.$RefinementCtx): void {
+export function validateMedicalMembers(
+  value: MedicalMemberInput,
+  ctx: z.core.$RefinementCtx,
+): void {
   if (
     value.adults !== undefined &&
     value.additionalAdultAges !== undefined &&
@@ -87,7 +90,11 @@ export const insuranceSearchSchema = z.object({
     .max(100_000_000)
     .describe("Sum insured (car value, rebuild cost, contents value or life cover) in ZAR"),
   ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
-  maxMonthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
+  maxMonthlyBudgetZar: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Optional monthly budget ceiling in ZAR"),
 });
 
 export const creditSearchSchema = z.object({

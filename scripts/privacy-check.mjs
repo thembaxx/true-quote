@@ -9,7 +9,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const { incomeRedactions, redactText } = await import("../src/lib/redact.ts");
 
 const has = (values, expected) =>
-  assert.ok(values.includes(expected), `expected ${JSON.stringify(expected)} in ${JSON.stringify(values)}`);
+  assert.ok(
+    values.includes(expected),
+    `expected ${JSON.stringify(expected)} in ${JSON.stringify(values)}`,
+  );
 
 const CASES = [
   [
@@ -86,7 +89,10 @@ export async function run() {
   return { failed, total: CASES.length };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href) {
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
   const { failed } = await run();
   process.exit(failed === 0 ? 0 : 1);
 }

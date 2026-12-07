@@ -36,7 +36,12 @@ function pdfText(buffer) {
   const content = chunks.join("\n");
   const strings = [];
   for (const match of content.matchAll(/\((?:\\.|[^()\\])*\)\s*Tj/g)) {
-    strings.push(match[0].replace(/\)\s*Tj$/, "").slice(1).replace(/\\([()\\])/g, "$1"));
+    strings.push(
+      match[0]
+        .replace(/\)\s*Tj$/, "")
+        .slice(1)
+        .replace(/\\([()\\])/g, "$1"),
+    );
   }
   return strings.join("\n");
 }

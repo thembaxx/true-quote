@@ -16,10 +16,7 @@ const requestSchema = z.discriminatedUnion("action", [
     consent: z.boolean(),
     callbackRequested: z.boolean().optional(),
     details: z
-      .record(
-        z.string().max(40),
-        z.union([z.string().max(120), z.number(), z.boolean()]),
-      )
+      .record(z.string().max(40), z.union([z.string().max(120), z.number(), z.boolean()]))
       .optional(),
   }),
 ]);

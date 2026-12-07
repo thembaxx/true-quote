@@ -80,7 +80,9 @@ function creditPart(option: CreditOptionResult): HouseholdPart {
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
     // A year of repayments plus the once-off initiation fee.
-    annualZar: toZar(toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar)),
+    annualZar: toZar(
+      toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar),
+    ),
     finePrintCatch: option.finePrintCatch,
   };
 }

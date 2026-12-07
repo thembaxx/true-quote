@@ -69,8 +69,7 @@ function toProfile(answers: IntakeAnswers, previous: Profile): Profile {
   return {
     ...previous,
     dateOfBirth: typeof merged.dateOfBirth === "string" ? merged.dateOfBirth : "",
-    monthlyIncomeZar:
-      typeof merged.monthlyIncome === "number" ? merged.monthlyIncome : 0,
+    monthlyIncomeZar: typeof merged.monthlyIncome === "number" ? merged.monthlyIncome : 0,
     location: typeof merged.province === "string" ? merged.province : "",
     children: typeof merged.children === "number" ? merged.children : 0,
     adults: typeof merged.adults === "number" ? merged.adults : 1,
@@ -184,7 +183,10 @@ export function DeskMenu({
       <div className="flex flex-col gap-7 pb-2">
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-details" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+            <h3
+              id="menu-details"
+              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
+            >
               Your details
             </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -233,9 +235,15 @@ export function DeskMenu({
           </div>
         </section>
 
-        <section aria-labelledby="menu-theme" className="flex flex-col gap-3 border-t border-line pt-5">
+        <section
+          aria-labelledby="menu-theme"
+          className="flex flex-col gap-3 border-t border-line pt-5"
+        >
           <div>
-            <h3 id="menu-theme" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+            <h3
+              id="menu-theme"
+              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
+            >
               Appearance
             </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">

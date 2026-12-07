@@ -41,9 +41,7 @@ export function UnavailableCard({
 
       {canStill && (
         <div className="border-t border-line pt-3">
-          <p className="text-caption font-semibold text-ink-subtle">
-            What I can still do
-          </p>
+          <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
           <p className="mt-1.5 text-pretty break-words text-body leading-relaxed text-ink">
             {canStill}
           </p>
@@ -51,9 +49,7 @@ export function UnavailableCard({
       )}
 
       {nextStep && (
-        <p className="break-words text-footnote leading-relaxed text-ink-subtle">
-          {nextStep}
-        </p>
+        <p className="break-words text-footnote leading-relaxed text-ink-subtle">{nextStep}</p>
       )}
     </motion.article>
   );

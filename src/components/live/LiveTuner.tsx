@@ -74,13 +74,23 @@ function Panel({
   return (
     <>
       {input.kind === "medical" && (
-        <MedicalLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
+        <MedicalLivePanel
+          initial={input.value}
+          profile={profile}
+          turnId={message.id}
+          verified={verified}
+        />
       )}
       {input.kind === "insurance" && (
         <InsuranceLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
       {input.kind === "credit" && (
-        <CreditLivePanel initial={input.value} profile={profile} turnId={message.id} verified={verified} />
+        <CreditLivePanel
+          initial={input.value}
+          profile={profile}
+          turnId={message.id}
+          verified={verified}
+        />
       )}
     </>
   );
@@ -121,7 +131,8 @@ export function LiveTuner({
             What if?
           </h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
-            Move one number. The premium and the catch rebalance on this device, from the same rate tables.
+            Move one number. The premium and the catch rebalance on this device, from the same rate
+            tables.
           </p>
         </div>
       </div>
@@ -148,8 +159,8 @@ export function WhatIfSheet({
     <Sheet open={open} onClose={onClose} title="What if?" snap="tall">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-body leading-relaxed text-ink-muted">
-          Move one number. The figures recompute on this device from the same rate tables. Nothing is sent back
-          to the model.
+          Move one number. The figures recompute on this device from the same rate tables. Nothing
+          is sent back to the model.
         </p>
         {message ? (
           <LiveTuner message={message} profile={profile} verified={verified} variant="sheet" />

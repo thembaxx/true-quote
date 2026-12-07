@@ -63,14 +63,23 @@ function parseVars(block) {
 // Comments are stripped so a selector is compared as written, not with the
 // documentation above it attached.
 const css = readFileSync(cssPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const lightVars = { ...parseVars(parseBlock(css, "@theme") ?? ""), ...parseVars(parseBlock(css, ":root") ?? "") };
+const lightVars = {
+  ...parseVars(parseBlock(css, "@theme") ?? ""),
+  ...parseVars(parseBlock(css, ":root") ?? ""),
+};
 const darkVars = { ...lightVars, ...parseVars(parseBlock(css, '[data-theme="dark"]') ?? "") };
 
 // ---- Colour resolution ---------------------------------------------------
 
 function hexToRgb(hex) {
   const value = hex.replace("#", "");
-  const full = value.length === 3 ? value.split("").map((c) => c + c).join("") : value;
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value;
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
 }
 
@@ -173,7 +182,9 @@ function checkTheme(name, vars) {
     try {
       const ratio = contrast(resolveChannels(vars[fg], vars), resolveChannels(vars[bg], vars));
       if (ratio < THRESHOLD[role] - 0.05) {
-        failures.push(`${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${THRESHOLD[role]}:1`);
+        failures.push(
+          `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${THRESHOLD[role]}:1`,
+        );
       }
     } catch (error) {
       failures.push(`${name}: ${fg} on ${bg} could not be checked (${error.message})`);
@@ -187,7 +198,13 @@ const failures = [...checkTheme("light", lightVars), ...checkTheme("dark", darkV
 // Increased contrast: the override block must exist and must raise the
 // affected tokens above their base values.
 const contrastBlock = parseBlock(css, "@media (prefers-contrast: more)") ?? "";
-for (const key of ["color-line", "color-line-strong", "color-edge", "color-ink-muted", "color-ink-subtle"]) {
+for (const key of [
+  "color-line",
+  "color-line-strong",
+  "color-edge",
+  "color-ink-muted",
+  "color-ink-subtle",
+]) {
   if (!contrastBlock.includes(`--${key}:`)) {
     failures.push(`increased contrast: --${key} has no override`);
   }

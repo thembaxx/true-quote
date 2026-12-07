@@ -155,7 +155,8 @@ function resolveScoped(value: unknown, scope: ItemScope | null, state: unknown):
   if (isDynamic(value)) return value;
 
   const resolved: Record<string, unknown> = {};
-  for (const [key, inner] of Object.entries(value)) resolved[key] = resolveScoped(inner, scope, state);
+  for (const [key, inner] of Object.entries(value))
+    resolved[key] = resolveScoped(inner, scope, state);
   return resolved;
 }
 
@@ -164,7 +165,10 @@ function resolveScoped(value: unknown, scope: ItemScope | null, state: unknown):
  * keeps one container and gains a child per item. Each copy carries literal props, so the
  * figures inside a list can be traced like any other.
  */
-function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; findings: Finding[] } {
+function expandSpec(spec: CheckSpec): {
+  elements: Record<string, CheckElement>;
+  findings: Finding[];
+} {
   const out: Record<string, CheckElement> = {};
   const findings: Finding[] = [];
   const visiting = new Set<string>();
@@ -187,7 +191,12 @@ function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; 
 
   const copy = (sourceKey: string, scope: ItemScope | null, depth: number): string | null => {
     const source = spec.elements[sourceKey];
-    if (!source || typeof source.type !== "string" || depth > MAX_DEPTH || visiting.has(sourceKey)) {
+    if (
+      !source ||
+      typeof source.type !== "string" ||
+      depth > MAX_DEPTH ||
+      visiting.has(sourceKey)
+    ) {
       return null;
     }
     if (copies > MAX_COPIES) {
@@ -204,7 +213,9 @@ function expandSpec(spec: CheckSpec): { elements: Record<string, CheckElement>; 
     visiting.add(sourceKey);
     try {
       if (source.repeat !== undefined && source.repeat !== null) {
-        const path = isRecord(source.repeat) ? resolveScoped(source.repeat.statePath, scope, spec.state) : undefined;
+        const path = isRecord(source.repeat)
+          ? resolveScoped(source.repeat.statePath, scope, spec.state)
+          : undefined;
         const items = typeof path === "string" ? readPath(spec.state, path) : undefined;
 
         if (!Array.isArray(items)) {
@@ -445,7 +456,12 @@ export function verifySpec(
   for (const finding of expanded.findings) record(finding);
 
   /** Counts one figure and reports it when no tool result carries that number. */
-  const checkFigure = (element: string, label: string, value: number, productId?: string): boolean => {
+  const checkFigure = (
+    element: string,
+    label: string,
+    value: number,
+    productId?: string,
+  ): boolean => {
     figures += 1;
     if (grounding.amounts.has(cents(value))) {
       traced += 1;
@@ -456,7 +472,7 @@ export function verifySpec(
       severity: "error",
       element,
       ...(productId ? { productId } : {}),
-      message: `${label} of ${rand(value)} is not in any tool result.`
+      message: `${label} of ${rand(value)} is not in any tool result.`,
     });
     return false;
   };
@@ -473,7 +489,7 @@ export function verifySpec(
         ...(productId ? { productId } : {}),
         message: productId
           ? `Product "${productId}" is not in any tool result.`
-          : "A product card has no rate-table reference, so its figures cannot be checked."
+          : "A product card has no rate-table reference, so its figures cannot be checked.",
       });
       return;
     }
@@ -491,7 +507,7 @@ export function verifySpec(
           severity: "error",
           element: key,
           productId,
-          message: `${row.name} shows ${rand(price)} but the rate table row says ${rand(row.monthlyZar)}.`
+          message: `${row.name} shows ${rand(price)} but the rate table row says ${rand(row.monthlyZar)}.`,
         });
       }
     }
@@ -503,7 +519,7 @@ export function verifySpec(
         severity: "error",
         element: key,
         productId,
-        message: `Provider "${String(props.provider ?? "(none)")}" does not match the source row, ${row.provider}.`
+        message: `Provider "${String(props.provider ?? "(none)")}" does not match the source row, ${row.provider}.`,
       });
     }
 
@@ -514,7 +530,7 @@ export function verifySpec(
         severity: "error",
         element: key,
         productId,
-        message: `Plan name "${String(name ?? "(none)")}" does not match the source row, ${row.name}.`
+        message: `Plan name "${String(name ?? "(none)")}" does not match the source row, ${row.name}.`,
       });
     }
 
@@ -526,7 +542,7 @@ export function verifySpec(
         severity: "error",
         element: key,
         productId,
-        message: `This card is labelled ${props.category}, but the rate table row is ${row.category}.`
+        message: `This card is labelled ${props.category}, but the rate table row is ${row.category}.`,
       });
     }
 
@@ -558,7 +574,9 @@ export function verifySpec(
 
     const monthly = isDynamic(props.monthlyPremiumZar) ? null : asNumber(props.monthlyPremiumZar);
     const premium = isDynamic(props.annualPremiumZar) ? null : asNumber(props.annualPremiumZar);
-    const shortfall = isDynamic(props.annualShortfallZar) ? null : asNumber(props.annualShortfallZar);
+    const shortfall = isDynamic(props.annualShortfallZar)
+      ? null
+      : asNumber(props.annualShortfallZar);
     const total = isDynamic(props.annualTotalZar) ? null : asNumber(props.annualTotalZar);
 
     if (monthly !== null && premium !== null && cents(premium) !== cents(monthly * 12)) {
@@ -571,7 +589,12 @@ export function verifySpec(
       });
     }
 
-    if (premium !== null && shortfall !== null && total !== null && cents(total) !== cents(premium + shortfall)) {
+    if (
+      premium !== null &&
+      shortfall !== null &&
+      total !== null &&
+      cents(total) !== cents(premium + shortfall)
+    ) {
       record({
         code: "arithmetic_mismatch",
         severity: "error",
@@ -583,7 +606,12 @@ export function verifySpec(
   };
 
   const checkMetric = (key: string, props: Record<string, unknown>): void => {
-    const value = typeof props.value === "string" ? props.value : typeof props.value === "number" ? String(props.value) : "";
+    const value =
+      typeof props.value === "string"
+        ? props.value
+        : typeof props.value === "number"
+          ? String(props.value)
+          : "";
     for (const figure of readFigures(value)) checkFigure(key, "Figure", figure);
   };
 
@@ -648,7 +676,9 @@ export function verifySpec(
     if (priced.length < 2 || new Set(priced.map((row) => row.category)).size !== 1) return;
     if (new Set(priced.map((row) => row.type)).size !== 1) return;
 
-    const unsorted = priced.some((row, index) => index > 0 && row.price < priced[index - 1].price - 0.005);
+    const unsorted = priced.some(
+      (row, index) => index > 0 && row.price < priced[index - 1].price - 0.005,
+    );
     if (unsorted) {
       record({
         code: "unsorted_grid",
@@ -665,7 +695,7 @@ export function verifySpec(
         code: "rank_mismatch",
         severity: "error",
         element: key,
-        message: `Rank 1 is ${rand(featured.price)} but the cheapest card is ${rand(cheapest)}.`
+        message: `Rank 1 is ${rand(featured.price)} but the cheapest card is ${rand(cheapest)}.`,
       });
     }
   };
@@ -679,8 +709,7 @@ export function verifySpec(
         code: "untraceable_layout",
         severity: "error",
         element: key,
-        message:
-          "This card resolves its own values, so the rate table cannot trace them.",
+        message: "This card resolves its own values, so the rate table cannot trace them.",
       });
       continue;
     }

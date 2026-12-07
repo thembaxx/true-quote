@@ -182,17 +182,16 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "tariff",
           tag: "2025 rates",
           label: "Pricing the indicative 2025 rate tables",
-          detail:
-            sentence(
-              [
-                isNumber(input.mainMemberAge)
-                  ? `Main member aged ${Math.round(input.mainMemberAge)}`
-                  : "Reading the main member's age",
-                childPhrase(input.children),
-                isNumber(input.children) && input.children > 0 ? "each at the child rate" : null,
-              ],
-              "Reading the household's details",
-            ),
+          detail: sentence(
+            [
+              isNumber(input.mainMemberAge)
+                ? `Main member aged ${Math.round(input.mainMemberAge)}`
+                : "Reading the main member's age",
+              childPhrase(input.children),
+              isNumber(input.children) && input.children > 0 ? "each at the child rate" : null,
+            ],
+            "Reading the household's details",
+          ),
         },
         {
           id: "loading",
@@ -204,7 +203,8 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "catch",
           tag: "Fine print",
           label: "Keeping each plan's catch on the card",
-          detail: "Co-payments, waiting periods and network rules are copied from the plan, not buried in a PDF.",
+          detail:
+            "Co-payments, waiting periods and network rules are copied from the plan, not buried in a PDF.",
         },
       ];
 
@@ -228,7 +228,8 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "minimum",
           tag: "Minimum",
           label: "Applying the plan minimum and the age surcharge",
-          detail: "The minimum monthly premium wins on small cover. The over-60 surcharge starts at 61.",
+          detail:
+            "The minimum monthly premium wins on small cover. The over-60 surcharge starts at 61.",
         },
         {
           id: "exclusions",
@@ -244,22 +245,27 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "nca",
           tag: "NCA caps",
           label: "Applying the NCA fee ceilings",
-          detail: "Initiation fee capped at R1 208 and the monthly service fee at R69, whatever the lender quotes.",
+          detail:
+            "Initiation fee capped at R1 208 and the monthly service fee at R69, whatever the lender quotes.",
         },
         {
           id: "amortise",
           tag: "Credit life",
           label: "Amortising the loan",
-          detail: join([
-            money(input.principalZar) ? `${money(input.principalZar)} principal` : "Reading the principal",
-            count(input.termMonths, "month", "months"),
-          ]) + ". Credit life is 0.06% of principal a month.",
+          detail:
+            join([
+              money(input.principalZar)
+                ? `${money(input.principalZar)} principal`
+                : "Reading the principal",
+              count(input.termMonths, "month", "months"),
+            ]) + ". Credit life is 0.06% of principal a month.",
         },
         {
           id: "total",
           tag: "Cost of credit",
           label: "Totalling the real cost of credit",
-          detail: "Instalment, fees and credit life together, before an NCA affordability assessment.",
+          detail:
+            "Instalment, fees and credit life together, before an NCA affordability assessment.",
         },
       ];
 
@@ -309,13 +315,16 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "care-gap",
           tag: "Care gap",
           label: "Adding the expected out-of-pocket year",
-          detail: join([
-            isNumber(input.gpVisitsPerYear) ? `${Math.round(input.gpVisitsPerYear)} GP visits` : "Default GP visits",
-            isNumber(input.specialistVisitsPerYear)
-              ? `${Math.round(input.specialistVisitsPerYear)} specialist visits`
-              : null,
-            "chronic medication each month",
-          ]) + ".",
+          detail:
+            join([
+              isNumber(input.gpVisitsPerYear)
+                ? `${Math.round(input.gpVisitsPerYear)} GP visits`
+                : "Default GP visits",
+              isNumber(input.specialistVisitsPerYear)
+                ? `${Math.round(input.specialistVisitsPerYear)} specialist visits`
+                : null,
+              "chronic medication each month",
+            ]) + ".",
         },
         {
           id: "rank",
@@ -331,13 +340,15 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "categories",
           tag: "One total",
           label: "Pricing each category the household carries",
-          detail: "Medical aid always. Insurance and the loan are added only when they were supplied.",
+          detail:
+            "Medical aid always. Insurance and the loan are added only when they were supplied.",
         },
         {
           id: "cheapest",
           tag: "Cheapest line",
           label: "Taking the cheapest option in each category",
-          detail: "Each line is the cheapest result its own search tool returned over the 2025 tables.",
+          detail:
+            "Each line is the cheapest result its own search tool returned over the 2025 tables.",
         },
         {
           id: "sum",

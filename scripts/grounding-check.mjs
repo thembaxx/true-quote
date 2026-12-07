@@ -181,7 +181,11 @@ function build(cards = CARDS, extra = {}) {
       },
       "metric-2": {
         type: "MetricCard",
-        props: { label: "Annual gap", value: "R21 200", hint: "Four GP visits, two specialist visits and chronic medication." },
+        props: {
+          label: "Annual gap",
+          value: "R21 200",
+          hint: "Four GP visits, two specialist visits and chronic medication.",
+        },
       },
       ...extra,
     },
@@ -232,7 +236,11 @@ function repeatSpec(overrides = []) {
     elements: {
       main: {
         type: "SectionGrid",
-        props: { title: "Matching Plans", subtitle: "Sorted by monthly premium cheapest first", columns: 3 },
+        props: {
+          title: "Matching Plans",
+          subtitle: "Sorted by monthly premium cheapest first",
+          columns: 3,
+        },
         repeat: { statePath: "/options", key: "productId" },
         children: ["card"],
       },

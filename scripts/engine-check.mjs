@@ -19,17 +19,13 @@ const {
 } = await import("../src/lib/engine/medical.ts");
 const { medicalSearchSchema } = await import("../src/lib/inputs.ts");
 const { searchInsurance } = await import("../src/lib/engine/insurance.ts");
-const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } = await import(
-  "../src/lib/data/credit-offers.ts"
-);
+const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
+  await import("../src/lib/data/credit-offers.ts");
 const { creditOption, searchCredit } = await import("../src/lib/engine/credit.ts");
 const { householdTotal } = await import("../src/lib/engine/household.ts");
 
 const near = (actual, expected, label) =>
-  assert.ok(
-    Math.abs(actual - expected) <= 0.005,
-    `${label}: expected ${expected}, got ${actual}`,
-  );
+  assert.ok(Math.abs(actual - expected) <= 0.005, `${label}: expected ${expected}, got ${actual}`);
 
 const CASES = [
   [
@@ -144,7 +140,10 @@ const CASES = [
             children: 1,
             childAges: [age],
           });
-          assert.ok(premium >= previous, `${plan.id}: child age ${age} costs less than a younger child`);
+          assert.ok(
+            premium >= previous,
+            `${plan.id}: child age ${age} costs less than a younger child`,
+          );
           previous = premium;
         }
       }
@@ -348,7 +347,10 @@ export async function run() {
   return { failed, total: CASES.length };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href) {
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
   const { failed } = await run();
   process.exit(failed === 0 ? 0 : 1);
 }

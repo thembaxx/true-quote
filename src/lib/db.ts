@@ -140,7 +140,13 @@ function importJournals(db: DatabaseSync, dir: string): void {
       );
       for (const record of readLines<LegacyDecision>(join(dir, "decisions.jsonl"))) {
         if (!record?.id || !record.type || typeof record.at !== "number") continue;
-        insert.run(record.id, record.type, record.at, record.reference ?? null, JSON.stringify(record));
+        insert.run(
+          record.id,
+          record.type,
+          record.at,
+          record.reference ?? null,
+          JSON.stringify(record),
+        );
       }
     }
 

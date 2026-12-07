@@ -80,14 +80,16 @@ export function RiskBalance({
             </div>
             <div className="min-w-0 text-right">
               <p className="text-caption text-ink-muted">{right.label}</p>
-              <Figure value={formatZar(right.amountZar)} size="row" tone="warn" className="mt-0.5" />
+              <Figure
+                value={formatZar(right.amountZar)}
+                size="row"
+                tone="warn"
+                className="mt-0.5"
+              />
             </div>
           </div>
 
-          <div
-            aria-hidden
-            className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60"
-          >
+          <div aria-hidden className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60">
             <motion.span
               initial={{ width: 0 }}
               animate={{ width: `${leftPct}%` }}
@@ -109,16 +111,8 @@ export function RiskBalance({
         </>
       ) : (
         <div className="mt-3 flex flex-col gap-2.5">
-          <CompareRow
-            side={left}
-            widthPct={(left.amountZar / max) * 100}
-            tone="accent"
-          />
-          <CompareRow
-            side={right}
-            widthPct={(right.amountZar / max) * 100}
-            tone="warn"
-          />
+          <CompareRow side={left} widthPct={(left.amountZar / max) * 100} tone="accent" />
+          <CompareRow side={right} widthPct={(right.amountZar / max) * 100} tone="warn" />
         </div>
       )}
 

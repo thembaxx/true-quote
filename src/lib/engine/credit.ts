@@ -26,7 +26,10 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
   const principalCents = toCents(principal);
   const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths);
   // The NCA caps are a ceiling on the quoted fee, applied before anything is summed.
-  const initiationCents = Math.min(toCents(offer.initiationFeeZar), toCents(NCA_INITIATION_CAP_ZAR));
+  const initiationCents = Math.min(
+    toCents(offer.initiationFeeZar),
+    toCents(NCA_INITIATION_CAP_ZAR),
+  );
   const serviceCents = Math.min(toCents(offer.serviceFeeZar), toCents(NCA_SERVICE_FEE_CAP_ZAR));
   const creditLifeCents = pctOfCents(principalCents, CREDIT_LIFE_MONTHLY_PCT);
   const monthlyTotalCents = instalmentCents + serviceCents + creditLifeCents;
@@ -62,7 +65,8 @@ export function searchCredit(input: {
       const opt = creditOption(o, input.principalZar, input.termMonths);
       return {
         ...opt,
-        withinBudget: input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
+        withinBudget:
+          input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
       };
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));

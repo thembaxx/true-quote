@@ -155,14 +155,23 @@ const CASES = [
   [
     "a product the turn never priced is refused",
     async () => {
-      await refuses({ turnId: "turn_ok", quote: quote({ productId: "not-a-plan" }) }, "unknown_product");
+      await refuses(
+        { turnId: "turn_ok", quote: quote({ productId: "not-a-plan" }) },
+        "unknown_product",
+      );
     },
   ],
   [
     "the provider and the product name must match the row",
     async () => {
-      await refuses({ turnId: "turn_ok", quote: quote({ provider: "Imaginary Insurer" }) }, "provider_mismatch");
-      await refuses({ turnId: "turn_ok", quote: quote({ name: "Imaginary Plan" }) }, "name_mismatch");
+      await refuses(
+        { turnId: "turn_ok", quote: quote({ provider: "Imaginary Insurer" }) },
+        "provider_mismatch",
+      );
+      await refuses(
+        { turnId: "turn_ok", quote: quote({ name: "Imaginary Plan" }) },
+        "name_mismatch",
+      );
     },
   ],
   [
@@ -174,7 +183,10 @@ const CASES = [
   [
     "a quote cannot be locked under another table's category",
     async () => {
-      await refuses({ turnId: "turn_ok", quote: quote({ category: "credit" }) }, "category_mismatch");
+      await refuses(
+        { turnId: "turn_ok", quote: quote({ category: "credit" }) },
+        "category_mismatch",
+      );
     },
   ],
   [
@@ -341,7 +353,9 @@ const CASES = [
       const ids = new Set(events.map((event) => event.id));
       assert.equal(ids.size, events.length, "event ids are unique");
 
-      const lock = events.find((event) => event.name === "lock_quote" && event.turnId === "turn_ok");
+      const lock = events.find(
+        (event) => event.name === "lock_quote" && event.turnId === "turn_ok",
+      );
       assert.ok(lock, "a lock was recorded with its turn");
       assert.equal(lock.turnOk, true);
       assert.ok(typeof lock.decisionMs === "number" && lock.decisionMs > 0);
@@ -354,7 +368,11 @@ const CASES = [
       assert.ok(refused.some((event) => event.code === "price_mismatch"));
       assert.ok(refused.some((event) => event.code === "unverified_turn"));
 
-      assert.equal(summarise(events).locksFromUnverifiedTurns, 0, "no lock came from a failed turn");
+      assert.equal(
+        summarise(events).locksFromUnverifiedTurns,
+        0,
+        "no lock came from a failed turn",
+      );
     },
   ],
   [
@@ -370,7 +388,11 @@ const CASES = [
       } finally {
         allowEvent("refuse_lock");
       }
-      assert.equal(readDecisionsFrom(store()).length, decisions, "no proposal survived the rollback");
+      assert.equal(
+        readDecisionsFrom(store()).length,
+        decisions,
+        "no proposal survived the rollback",
+      );
       assert.equal((await readEvents()).length, events, "no lock event survived the rollback");
     },
   ],
@@ -389,7 +411,11 @@ const CASES = [
       } finally {
         allowEvent("refuse_bind");
       }
-      assert.equal(readDecisionsFrom(store()).length, decisions, "no bound row survived the rollback");
+      assert.equal(
+        readDecisionsFrom(store()).length,
+        decisions,
+        "no bound row survived the rollback",
+      );
       assert.equal((await readEvents()).length, events, "no bind event survived the rollback");
 
       // The proposal is still confirmable afterwards, with one reference and one event.
@@ -481,7 +507,10 @@ export async function run() {
   return { failed, total: CASES.length };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href) {
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
   const { failed } = await run();
   process.exit(failed === 0 ? 0 : 1);
 }

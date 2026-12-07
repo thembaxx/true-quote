@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  PencilSimple,
-  WarningCircle,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { useIntake } from "@/components/quote-context";
@@ -37,7 +31,12 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
       return text;
     }
   }
-  if (id === "monthlyIncome" || id === "chronicSpend" || id === "sumInsured" || id === "loanAmount") {
+  if (
+    id === "monthlyIncome" ||
+    id === "chronicSpend" ||
+    id === "sumInsured" ||
+    id === "loanAmount"
+  ) {
     return formatZar(Number(value));
   }
   if (id === "children") {
@@ -99,8 +98,7 @@ export function IntakeCard({
 }) {
   const { chatId, messageId, onSubmit, onDecline } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
-  const { answers, setAnswers, step, setStep, phase, setPhase, clear } =
-    useIntakeDraft(draftKey);
+  const { answers, setAnswers, step, setStep, phase, setPhase, clear } = useIntakeDraft(draftKey);
 
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
   const steps = deriveSteps(safeFields, answers);
@@ -241,9 +239,7 @@ export function IntakeCard({
                       {!FIELDS[currentId].required && " · Optional"}
                     </span>
                   )}
-                  {steps.length <= 1 && !FIELDS[currentId].required && (
-                    <span>Optional</span>
-                  )}
+                  {steps.length <= 1 && !FIELDS[currentId].required && <span>Optional</span>}
                 </div>
                 {steps.length > 1 && (
                   <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
@@ -425,8 +421,9 @@ export function IntakeCard({
         ) : null}
       </AnimatePresence>
 
-      {!submitted && phase !== null && (
-        declined ? (
+      {!submitted &&
+        phase !== null &&
+        (declined ? (
           <p role="status" className="text-caption text-ink-muted">
             Skipped. Nothing was priced.
           </p>
@@ -438,8 +435,7 @@ export function IntakeCard({
           >
             I can&apos;t share these
           </button>
-        )
-      )}
+        ))}
     </motion.section>
   );
 }

@@ -41,7 +41,9 @@ export function CreditLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
-  const [principal, setPrincipal] = useState(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
+  const [principal, setPrincipal] = useState(
+    clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX),
+  );
   const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
   const [budget, setBudget] = useState(
     clamp(initial.monthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
@@ -123,7 +125,8 @@ export function CreditLivePanel({
 
       {options.length === 0 ? (
         <p className="text-body text-ink-muted">
-          No offer in this dataset covers that amount over that term. Try a smaller loan or a longer term.
+          No offer in this dataset covers that amount over that term. Try a smaller loan or a longer
+          term.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
@@ -166,7 +169,8 @@ export function CreditLivePanel({
           </dl>
           {profile.selfEmployed && (
             <p className="text-body text-ink-muted">
-              Self-employed income is assessed on bank statements and tax returns, and some lenders price that risk differently.
+              Self-employed income is assessed on bank statements and tax returns, and some lenders
+              price that risk differently.
             </p>
           )}
           <div className="border-t border-line pt-4">

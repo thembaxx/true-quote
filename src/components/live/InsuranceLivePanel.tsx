@@ -48,9 +48,7 @@ export function InsuranceLivePanel({
   verified?: boolean;
 }) {
   const range = SUM_INSURED_RANGE[initial.product];
-  const [sumInsured, setSumInsured] = useState(
-    clamp(initial.sumInsuredZar, range.min, range.max),
-  );
+  const [sumInsured, setSumInsured] = useState(clamp(initial.sumInsuredZar, range.min, range.max));
   const [age, setAge] = useState(clamp(initial.ageYears, AGE_MIN, AGE_MAX));
   const [budget, setBudget] = useState(
     clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX),
@@ -101,7 +99,13 @@ export function InsuranceLivePanel({
           onChange={setSumInsured}
           format={formatZar}
         />
-        <Slider label="Policyholder age" value={age} min={AGE_MIN} max={AGE_MAX} onChange={setAge} />
+        <Slider
+          label="Policyholder age"
+          value={age}
+          min={AGE_MIN}
+          max={AGE_MAX}
+          onChange={setAge}
+        />
         <Slider
           label="Monthly budget"
           value={budget}

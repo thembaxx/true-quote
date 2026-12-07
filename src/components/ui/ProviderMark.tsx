@@ -45,13 +45,7 @@ function initials(name: string): string {
  * request fails the same tile shows the provider's initials instead. The
  * provider name is always adjacent as text, so the mark is decorative.
  */
-export function ProviderMark({
-  name,
-  className = "size-5",
-}: {
-  name: string;
-  className?: string;
-}) {
+export function ProviderMark({ name, className = "size-5" }: { name: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   const domain = PROVIDER_DOMAIN[name];
   const src = domain ? logoUrl(domain) : null;

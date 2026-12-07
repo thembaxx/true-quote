@@ -12,9 +12,7 @@ import { UnavailableCard } from "@/components/cards/UnavailableCard";
 /** Maps every catalog component to its React card. */
 export const { registry } = defineRegistry(uiCatalog, {
   components: {
-    SectionGrid: ({ props, children }) => (
-      <SectionGrid {...props}>{children}</SectionGrid>
-    ),
+    SectionGrid: ({ props, children }) => <SectionGrid {...props}>{children}</SectionGrid>,
     MetricCard: ({ props }) => <MetricCard {...props} />,
     ProductComparisonCard: ({ props }) => <ProductComparisonCard {...props} />,
     AnnualCostCard: ({ props }) => <AnnualCostCard {...props} />,

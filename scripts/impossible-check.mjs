@@ -40,8 +40,10 @@ const PROBES = {
   },
   "plan-year": async () => {
     const result = await tools.planMedicalYear.execute({ mainMemberAge: 40, children: 1 }, {});
-    return result.options.length > 0 &&
-      result.options.every((option) => typeof option.annualTotalZar === "number");
+    return (
+      result.options.length > 0 &&
+      result.options.every((option) => typeof option.annualTotalZar === "number")
+    );
   },
   "network-list": async () => {
     const result = await tools.searchMedicalPlans.execute({ mainMemberAge: 40, children: 1 }, {});
@@ -57,11 +59,17 @@ const PROBES = {
   },
   "cross-category-rank": async () => {
     const keys = new Set();
-    collectKeys(await tools.searchInsuranceQuotes.execute(
-      { product: "car", sumInsuredZar: 180000, ageYears: 40 },
-      {},
-    ), keys);
-    collectKeys(await tools.calculateCreditOptions.execute({ principalZar: 50000, termMonths: 24 }), keys);
+    collectKeys(
+      await tools.searchInsuranceQuotes.execute(
+        { product: "car", sumInsuredZar: 180000, ageYears: 40 },
+        {},
+      ),
+      keys,
+    );
+    collectKeys(
+      await tools.calculateCreditOptions.execute({ principalZar: 50000, termMonths: 24 }),
+      keys,
+    );
     return [...keys].some((key) => /per(unit|rand|thousand)|coverper|valueper/i.test(key));
   },
 };

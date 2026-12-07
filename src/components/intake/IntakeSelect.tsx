@@ -91,7 +91,10 @@ export function IntakeSelect({
       setOpen(false);
     } else if (
       !open &&
-      (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ")
+      (event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "Enter" ||
+        event.key === " ")
     ) {
       event.preventDefault();
       setOpen(true);

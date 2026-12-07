@@ -41,7 +41,10 @@ const RELATIVE_BASE = "https://relative.invalid";
  * Uses the same URL parser the browser uses, so obfuscation tricks
  * (case, tabs/newlines, leading spaces, backslashes) can't slip through.
  */
-export function safeHref(raw: string | null | undefined, allowed: string[] = ALLOWED_PROTOCOLS): string | null {
+export function safeHref(
+  raw: string | null | undefined,
+  allowed: string[] = ALLOWED_PROTOCOLS,
+): string | null {
   if (!raw) return null;
   const value = raw.trim();
   if (!value || /[\u0000-\u001f\u007f]/.test(value)) return null;
@@ -81,13 +84,21 @@ const isExternal = (href: string) => {
 };
 
 const safeColor = (c?: string) =>
-  c && /^(#[0-9a-f]{3,8}|(rgb|hsl|oklch)a?\([0-9.,%\s/a-z-]+\)|[a-z]{3,20})$/i.test(c.trim()) ? c.trim() : undefined;
+  c && /^(#[0-9a-f]{3,8}|(rgb|hsl|oklch)a?\([0-9.,%\s/a-z-]+\)|[a-z]{3,20})$/i.test(c.trim())
+    ? c.trim()
+    : undefined;
 
 /* ========================================================================== */
 /*  Types + context                                                           */
 /* ========================================================================== */
 
-export type AIResponseStatus = "idle" | "generating" | "streaming" | "complete" | "error" | "cancelled";
+export type AIResponseStatus =
+  | "idle"
+  | "generating"
+  | "streaming"
+  | "complete"
+  | "error"
+  | "cancelled";
 
 export interface AIResponseSource {
   id: string | number;
@@ -178,9 +189,26 @@ const PATHS = {
   alert: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8v5M12 16.5v.01",
 };
 
-function Ico({ d, className = "h-3.5 w-3.5", sw = 1.7 }: { d: string; className?: string; sw?: number }) {
+function Ico({
+  d,
+  className = "h-3.5 w-3.5",
+  sw = 1.7,
+}: {
+  d: string;
+  className?: string;
+  sw?: number;
+}) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={sw}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d={d} />
     </svg>
   );
@@ -218,7 +246,12 @@ const RE = {
 };
 
 const splitRow = (l: string) =>
-  l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((s) => s.trim());
+  l
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((s) => s.trim());
 
 function parseMarkdown(raw: string): Block[] {
   const lines = raw.replace(/\r\n?/g, "\n").split("\n");
@@ -228,7 +261,12 @@ function parseMarkdown(raw: string): Block[] {
   const startsBlock = (idx: number) => {
     const l = lines[idx];
     return (
-      RE.fence.test(l) || RE.heading.test(l) || RE.hr.test(l) || RE.ul.test(l) || RE.ol.test(l) || RE.quote.test(l) ||
+      RE.fence.test(l) ||
+      RE.heading.test(l) ||
+      RE.hr.test(l) ||
+      RE.ul.test(l) ||
+      RE.ol.test(l) ||
+      RE.quote.test(l) ||
       (l.includes("|") && idx + 1 < lines.length && RE.tableDiv.test(lines[idx + 1]))
     );
   };
@@ -250,7 +288,8 @@ function parseMarkdown(raw: string): Block[] {
       const headers = splitRow(line);
       i += 2;
       const rows: string[][] = [];
-      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) rows.push(splitRow(lines[i++]));
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim())
+        rows.push(splitRow(lines[i++]));
       out.push({ type: "table", headers, rows });
       continue;
     }
@@ -290,20 +329,25 @@ function parseMarkdown(raw: string): Block[] {
     }
 
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !(para.length && startsBlock(i))) para.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !(para.length && startsBlock(i)))
+      para.push(lines[i++]);
     out.push({ type: "paragraph", text: para.join(" ") });
   }
   return out;
 }
 
-const INLINE = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*|\[[^\]\n]+\]\([^)\s]+(?:\s+"[^"]*")?\))/g;
+const INLINE =
+  /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\s][^*\n]*\*|\[[^\]\n]+\]\([^)\s]+(?:\s+"[^"]*")?\))/g;
 
 function Link({ href, children }: { href: string | undefined; children: React.ReactNode }) {
   const safe = safeHref(href);
   if (!safe) {
     // Unsafe or unparseable → plain text, never a link
     return (
-      <span className="underline decoration-dotted decoration-line-strong underline-offset-4" title="Link blocked for your safety">
+      <span
+        className="underline decoration-dotted decoration-line-strong underline-offset-4"
+        title="Link blocked for your safety"
+      >
         {children}
       </span>
     );
@@ -314,11 +358,23 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
     <a
       href={safe}
       title={host ? `${host} — ${safe}` : safe}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow ugc", referrerPolicy: "no-referrer" as const } : {})}
+      {...(external
+        ? {
+            target: "_blank",
+            rel: "noopener noreferrer nofollow ugc",
+            referrerPolicy: "no-referrer" as const,
+          }
+        : {})}
       className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-150 [@media(hover:hover)]:hover:decoration-current ${focus} rounded-sm`}
     >
       {children}
-      {external && <Ico d={PATHS.external} className="h-[0.7em] w-[0.7em] translate-y-[0.05em] self-center text-ink-subtle" sw={2} />}
+      {external && (
+        <Ico
+          d={PATHS.external}
+          className="h-[0.7em] w-[0.7em] translate-y-[0.05em] self-center text-ink-subtle"
+          sw={2}
+        />
+      )}
     </a>
   );
 }
@@ -336,17 +392,29 @@ function renderInline(text: string): React.ReactNode[] {
     const k = m.index;
     if (t.startsWith("`")) {
       nodes.push(
-        <code key={k} className={`rounded-md px-1.5 py-0.5 font-mono text-[0.86em] text-ink ${wash} ${hair}`}>
+        <code
+          key={k}
+          className={`rounded-md px-1.5 py-0.5 font-mono text-[0.86em] text-ink ${wash} ${hair}`}
+        >
           {t.slice(1, -1)}
         </code>,
       );
     } else if (t.startsWith("**")) {
-      nodes.push(<strong key={k} className="font-semibold text-ink ">{renderInline(t.slice(2, -2))}</strong>);
+      nodes.push(
+        <strong key={k} className="font-semibold text-ink ">
+          {renderInline(t.slice(2, -2))}
+        </strong>,
+      );
     } else if (t.startsWith("*")) {
       nodes.push(<em key={k}>{renderInline(t.slice(1, -1))}</em>);
     } else {
       const parts = t.match(/^\[([^\]]+)\]\(([^)\s]+)/);
-      if (parts) nodes.push(<Link key={k} href={parts[2]}>{renderInline(parts[1])}</Link>);
+      if (parts)
+        nodes.push(
+          <Link key={k} href={parts[2]}>
+            {renderInline(parts[1])}
+          </Link>,
+        );
     }
     last = re.lastIndex;
   }
@@ -377,7 +445,12 @@ export interface CodeBlockProps {
   className?: string;
 }
 
-export const CodeBlock: React.FC<CodeBlockProps> = ({ language = "text", code, filename, className }) => {
+export const CodeBlock: React.FC<CodeBlockProps> = ({
+  language = "text",
+  code,
+  filename,
+  className,
+}) => {
   const { copied, copy } = useCopy();
   return (
     <figure className={cx("my-4 overflow-hidden rounded-xl", wash, hair, className)}>
@@ -389,7 +462,11 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language = "text", code, f
           aria-label={copied ? "Code copied" : "Copy code"}
           className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
-          <Ico d={copied ? PATHS.check : PATHS.copy} className={cx("h-3 w-3", copied && "text-verify")} sw={copied ? 2.2 : 1.7} />
+          <Ico
+            d={copied ? PATHS.check : PATHS.copy}
+            className={cx("h-3 w-3", copied && "text-verify")}
+            sw={copied ? 2.2 : 1.7}
+          />
           <span className={copied ? "text-verify" : ""}>{copied ? "Copied" : "Copy"}</span>
         </button>
       </figcaption>
@@ -425,9 +502,14 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
     <motion.span
       aria-hidden
       className="relative block h-[18px] w-[18px] shrink-0 rounded-full"
-      style={{ background: bg, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(0,0,0,0.25)" }}
+      style={{
+        background: bg,
+        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(0,0,0,0.25)",
+      }}
       animate={active && !reduce ? { rotate: 360 } : { rotate: 0 }}
-      transition={active && !reduce ? { repeat: Infinity, duration: 7, ease: "linear" } : { duration: 0.3 }}
+      transition={
+        active && !reduce ? { repeat: Infinity, duration: 7, ease: "linear" } : { duration: 0.3 }
+      }
     />
   );
 }
@@ -438,7 +520,8 @@ const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <motion.span
       className="bg-clip-text text-transparent"
       style={{
-        backgroundImage: "linear-gradient(90deg, rgb(115 115 115) 35%, rgb(212 212 212) 50%, rgb(115 115 115) 65%)",
+        backgroundImage:
+          "linear-gradient(90deg, rgb(115 115 115) 35%, rgb(212 212 212) 50%, rgb(115 115 115) 65%)",
         backgroundSize: "250% 100%",
       }}
       animate={reduce ? undefined : { backgroundPosition: ["120% 0", "-120% 0"] }}
@@ -464,11 +547,17 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
     <header className={cx("flex items-center justify-between gap-3", className)}>
       <div className="flex min-w-0 items-center gap-2.5">
         {icon ?? <Orb active={busy} accent={accentColor} />}
-        <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-ink">{title}</span>
+        <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-ink">
+          {title}
+        </span>
         {badge && <span className={`truncate text-[12px] ${muted}`}>{badge}</span>}
       </div>
 
-      <div className={`flex shrink-0 items-center gap-3 text-[12px] ${muted}`} role="status" aria-live="polite">
+      <div
+        className={`flex shrink-0 items-center gap-3 text-[12px] ${muted}`}
+        role="status"
+        aria-live="polite"
+      >
         {status === "streaming" && (
           <span className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verify" aria-hidden />
@@ -505,7 +594,11 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             key={i}
             className={`h-2.5 rounded-full bg-muted ${w}`}
             animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
-            transition={reduce ? undefined : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: "easeInOut" }}
+            transition={
+              reduce
+                ? undefined
+                : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: "easeInOut" }
+            }
           />
         ))}
       </div>
@@ -514,13 +607,22 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   if (status === "error") {
     return (
-      <div role="alert" className={`my-5 flex items-start gap-3 rounded-xl bg-warn/5 p-4 ring-1 ring-warn/20`}>
+      <div
+        role="alert"
+        className={`my-5 flex items-start gap-3 rounded-xl bg-warn/5 p-4 ring-1 ring-warn/20`}
+      >
         <Ico d={PATHS.alert} className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
           <p className="font-medium text-ink">Couldn’t finish this response</p>
-          <p className={`mt-0.5 break-words ${muted}`}>{content || "The connection dropped or the model timed out."}</p>
+          <p className={`mt-0.5 break-words ${muted}`}>
+            {content || "The connection dropped or the model timed out."}
+          </p>
           {onRegenerate && (
-            <button type="button" onClick={onRegenerate} className={`mt-2 rounded-md text-[12.5px] font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}>
+            <button
+              type="button"
+              onClick={onRegenerate}
+              className={`mt-2 rounded-md text-[12.5px] font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
+            >
               Try again
             </button>
           )}
@@ -541,35 +643,60 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx("space-y-4 py-5 text-[14.5px] leading-[1.7] tracking-[-0.003em] text-ink", className)}
+      className={cx(
+        "space-y-4 py-5 text-[14.5px] leading-[1.7] tracking-[-0.003em] text-ink",
+        className,
+      )}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;
         const caret = caretAt(idx) ? <Caret /> : null;
         const wrap = (node: React.ReactNode) => (
-          <motion.div key={key} initial={enter} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE_OUT }}>
+          <motion.div
+            key={key}
+            initial={enter}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+          >
             {node}
           </motion.div>
         );
 
         switch (b.type) {
           case "heading": {
-            const size = { 1: "text-[1.5em]", 2: "text-[1.32em]", 3: "text-[1.16em]", 4: "text-[1.03em]" }[b.level];
+            const size = {
+              1: "text-[1.5em]",
+              2: "text-[1.32em]",
+              3: "text-[1.16em]",
+              4: "text-[1.03em]",
+            }[b.level];
             return wrap(
-              <h3 className={`${size} pt-2 font-sans font-semibold leading-tight tracking-[-0.02em] text-ink`}>
+              <h3
+                className={`${size} pt-2 font-sans font-semibold leading-tight tracking-[-0.02em] text-ink`}
+              >
                 {renderInline(b.text)}
                 {caret}
               </h3>,
             );
           }
           case "paragraph":
-            return wrap(<p className="break-words">{renderInline(b.text)}{caret}</p>);
+            return wrap(
+              <p className="break-words">
+                {renderInline(b.text)}
+                {caret}
+              </p>,
+            );
           case "code":
             return wrap(<CodeBlock language={b.lang} code={b.code} />);
           case "list": {
             const Tag = b.ordered ? "ol" : "ul";
             return wrap(
-              <Tag className={cx("space-y-1.5 pl-5 marker:text-ink-subtle", b.ordered ? "list-decimal marker:tabular-nums" : "list-disc")}>
+              <Tag
+                className={cx(
+                  "space-y-1.5 pl-5 marker:text-ink-subtle",
+                  b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
+                )}
+              >
                 {b.items.map((it, j) => (
                   <li key={j} className="break-words pl-1">
                     {renderInline(it)}
@@ -595,7 +722,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
                   <thead>
                     <tr className={`${wash} text-[11.5px] font-medium ${muted}`}>
                       {b.headers.map((h, j) => (
-                        <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">{renderInline(h)}</th>
+                        <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
+                          {renderInline(h)}
+                        </th>
                       ))}
                     </tr>
                   </thead>
@@ -603,7 +732,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
                     {b.rows.map((row, r) => (
                       <tr key={r}>
                         {row.map((cell, c) => (
-                          <td key={c} className="px-3.5 py-2.5 text-ink">{renderInline(cell)}</td>
+                          <td key={c} className="px-3.5 py-2.5 text-ink">
+                            {renderInline(cell)}
+                          </td>
                         ))}
                       </tr>
                     ))}
@@ -613,7 +744,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             );
         }
       })}
-      {streaming && blocks[lastIdx]?.type !== undefined && ["code", "table", "hr"].includes(blocks[lastIdx].type) && <Caret />}
+      {streaming &&
+        blocks[lastIdx]?.type !== undefined &&
+        ["code", "table", "hr"].includes(blocks[lastIdx].type) && <Caret />}
     </div>
   );
 };
@@ -648,7 +781,10 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         aria-expanded={open}
         className={`inline-flex h-8 items-center gap-1.5 rounded-lg pr-2 text-[12.5px] text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
-        <Ico d={PATHS.chevron} className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} />
+        <Ico
+          d={PATHS.chevron}
+          className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")}
+        />
         {title}
         <span className="tabular-nums text-ink-subtle">{sources.length}</span>
       </button>
@@ -667,15 +803,25 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
               const host = href ? hostOf(href) : "";
               const inner = (
                 <>
-                  <span className="mt-px w-4 shrink-0 text-right text-[11.5px] tabular-nums text-ink-subtle">{i + 1}</span>
+                  <span className="mt-px w-4 shrink-0 text-right text-[11.5px] tabular-nums text-ink-subtle">
+                    {i + 1}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
                       <span className="truncate text-[13px] font-medium text-ink">{s.title}</span>
-                      {host && <span className="shrink-0 text-[11.5px] text-ink-subtle">{host}</span>}
+                      {host && (
+                        <span className="shrink-0 text-[11.5px] text-ink-subtle">{host}</span>
+                      )}
                     </span>
-                    {s.snippet && <span className={`mt-0.5 line-clamp-1 block text-[12px] ${muted}`}>{s.snippet}</span>}
+                    {s.snippet && (
+                      <span className={`mt-0.5 line-clamp-1 block text-[12px] ${muted}`}>
+                        {s.snippet}
+                      </span>
+                    )}
                   </span>
-                  {href && isExternal(href) && <Ico d={PATHS.external} className="mt-0.5 h-3 w-3 shrink-0 text-ink-subtle" />}
+                  {href && isExternal(href) && (
+                    <Ico d={PATHS.external} className="mt-0.5 h-3 w-3 shrink-0 text-ink-subtle" />
+                  )}
                 </>
               );
               const row = "flex items-start gap-3 rounded-xl px-2.5 py-2";
@@ -685,7 +831,13 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                     <a
                       href={href}
                       title={href}
-                      {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer nofollow ugc", referrerPolicy: "no-referrer" as const } : {})}
+                      {...(isExternal(href)
+                        ? {
+                            target: "_blank",
+                            rel: "noopener noreferrer nofollow ugc",
+                            referrerPolicy: "no-referrer" as const,
+                          }
+                        : {})}
                       className={`${row} transition-colors duration-150 [@media(hover:hover)]:hover:bg-muted/60 ${focus}`}
                     >
                       {inner}
@@ -740,7 +892,10 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
       >
         <Ico d={PATHS.tool} className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
-        <Ico d={PATHS.chevron} className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")} />
+        <Ico
+          d={PATHS.chevron}
+          className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")}
+        />
       </button>
 
       <AnimatePresence initial={false}>
@@ -753,13 +908,21 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
             className="overflow-hidden"
           >
             {tools.map((t, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 px-1 py-1.5 text-[12.5px]">
+              <li
+                key={i}
+                className="flex items-center justify-between gap-3 px-1 py-1.5 text-[12.5px]"
+              >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])} aria-hidden />
+                  <span
+                    className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])}
+                    aria-hidden
+                  />
                   <span className="truncate font-mono text-ink">{t.name}</span>
                   <span className="sr-only">{t.status ?? "success"}</span>
                 </span>
-                {t.duration && <span className="shrink-0 tabular-nums text-ink-subtle">{t.duration}</span>}
+                {t.duration && (
+                  <span className="shrink-0 tabular-nums text-ink-subtle">{t.duration}</span>
+                )}
               </li>
             ))}
           </motion.ul>
@@ -778,45 +941,63 @@ export interface AIResponseActionsProps {
 }
 
 export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className }) => {
-  const { copied, copyContent, onRegenerate, onFeedback, feedback, status } = useAIResponseContext();
+  const { copied, copyContent, onRegenerate, onFeedback, feedback, status } =
+    useAIResponseContext();
   const busy = status === "streaming" || status === "generating";
 
   return (
     <div className={cx("-ml-2 flex items-center gap-0.5 pt-3", className)}>
-      <button type="button" onClick={copyContent} className={iconBtn} aria-label={copied ? "Response copied" : "Copy response"} title="Copy">
-        <Ico d={copied ? PATHS.check : PATHS.copy} className={cx("h-[15px] w-[15px]", copied && "text-verify")} sw={copied ? 2.2 : 1.7} />
+      <button
+        type="button"
+        onClick={copyContent}
+        className={iconBtn}
+        aria-label={copied ? "Response copied" : "Copy response"}
+        title="Copy"
+      >
+        <Ico
+          d={copied ? PATHS.check : PATHS.copy}
+          className={cx("h-[15px] w-[15px]", copied && "text-verify")}
+          sw={copied ? 2.2 : 1.7}
+        />
       </button>
 
       {onRegenerate && (
-        <button type="button" onClick={onRegenerate} disabled={busy} className={`${iconBtn} disabled:pointer-events-none disabled:opacity-30`} aria-label="Regenerate response" title="Regenerate">
+        <button
+          type="button"
+          onClick={onRegenerate}
+          disabled={busy}
+          className={`${iconBtn} disabled:pointer-events-none disabled:opacity-30`}
+          aria-label="Regenerate response"
+          title="Regenerate"
+        >
           <Ico d={PATHS.retry} className={cx("h-[15px] w-[15px]", busy && "animate-spin")} />
         </button>
       )}
 
       {onFeedback && (
         <>
-      <span className="mx-1 h-4 w-px bg-line-strong" aria-hidden />
+          <span className="mx-1 h-4 w-px bg-line-strong" aria-hidden />
 
-      <button
-        type="button"
-        onClick={() => onFeedback?.("like")}
-        aria-pressed={feedback === "like"}
-        aria-label="Good response"
-        title="Good response"
-        className={cx(iconBtn, feedback === "like" && "bg-muted text-ink")}
-      >
-        <Ico d={PATHS.up} className="h-[15px] w-[15px]" />
-      </button>
-      <button
-        type="button"
-        onClick={() => onFeedback?.("dislike")}
-        aria-pressed={feedback === "dislike"}
-        aria-label="Poor response"
-        title="Poor response"
-        className={cx(iconBtn, feedback === "dislike" && "bg-muted text-ink")}
-      >
-        <Ico d={PATHS.up} className="h-[15px] w-[15px] rotate-180" />
-      </button>
+          <button
+            type="button"
+            onClick={() => onFeedback?.("like")}
+            aria-pressed={feedback === "like"}
+            aria-label="Good response"
+            title="Good response"
+            className={cx(iconBtn, feedback === "like" && "bg-muted text-ink")}
+          >
+            <Ico d={PATHS.up} className="h-[15px] w-[15px]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onFeedback?.("dislike")}
+            aria-pressed={feedback === "dislike"}
+            aria-label="Poor response"
+            title="Poor response"
+            className={cx(iconBtn, feedback === "dislike" && "bg-muted text-ink")}
+          >
+            <Ico d={PATHS.up} className="h-[15px] w-[15px] rotate-180" />
+          </button>
         </>
       )}
     </div>

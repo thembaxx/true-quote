@@ -135,7 +135,9 @@ export function ageFromDateOfBirth(dob: string | Date, today: string | Date = ne
 /* -------------------------------------------------------------------------- */
 
 function isEmpty(value: IntakeValue): boolean {
-  return value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+  return (
+    value === undefined || value === null || (typeof value === "string" && value.trim() === "")
+  );
 }
 
 function toNumber(value: IntakeValue): number | null {
@@ -220,7 +222,8 @@ function validateChildren(value: IntakeValue): IntakeError | null {
 }
 
 function validateAdults(value: IntakeValue): IntakeError | null {
-  if (isEmpty(value)) return fail("adults", "required", "Choose how many adults are on the policy.");
+  if (isEmpty(value))
+    return fail("adults", "required", "Choose how many adults are on the policy.");
   const number = toNumber(value);
   if (number === null || !Number.isInteger(number)) {
     return fail("adults", "invalid", "Enter the number of adults as a whole number.");
@@ -475,9 +478,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "money",
     required: false,
     profileKey: "chronicMonthlyZar",
-    toolMappings: [
-      { input: "chronicMonthlyZar", tools: ["planMedicalYear", "planHousehold"] },
-    ],
+    toolMappings: [{ input: "chronicMonthlyZar", tools: ["planMedicalYear", "planHousehold"] }],
     validate: validateChronicSpend,
   },
   province: {
@@ -511,9 +512,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "money",
     required: false,
     profileKey: null,
-    toolMappings: [
-      { input: "sumInsuredZar", tools: ["searchInsuranceQuotes", "planHousehold"] },
-    ],
+    toolMappings: [{ input: "sumInsuredZar", tools: ["searchInsuranceQuotes", "planHousehold"] }],
     validate: validateSumInsured,
   },
   loanAmount: {
@@ -524,9 +523,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "money",
     required: false,
     profileKey: null,
-    toolMappings: [
-      { input: "principalZar", tools: ["calculateCreditOptions", "planHousehold"] },
-    ],
+    toolMappings: [{ input: "principalZar", tools: ["calculateCreditOptions", "planHousehold"] }],
     validate: validateLoanAmount,
   },
   loanTerm: {
@@ -537,9 +534,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "stepper",
     required: false,
     profileKey: null,
-    toolMappings: [
-      { input: "termMonths", tools: ["calculateCreditOptions", "planHousehold"] },
-    ],
+    toolMappings: [{ input: "termMonths", tools: ["calculateCreditOptions", "planHousehold"] }],
     validate: validateLoanTerm,
   },
 };

@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "ignorePatterns": [
+    ".next",
+    "out",
+    "build",
+    "node_modules",
+    ".e2e",
+    "test-results",
+    ".agents",
+    ".claude",
+    ".data",
+    "design",
+    "next-env.d.ts",
+    "package-lock.json"
+  ]
+}

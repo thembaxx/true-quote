@@ -35,10 +35,8 @@ const CATEGORY: Record<LockedQuote["category"], string> = {
 };
 
 const CATEGORY_TERMS: Record<LockedQuote["category"], string> = {
-  medical:
-    "Final terms are subject to the scheme's rules, waiting periods and underwriting.",
-  insurance:
-    "Final terms are subject to the insurer's risk assessment, excess and exclusions.",
+  medical: "Final terms are subject to the scheme's rules, waiting periods and underwriting.",
+  insurance: "Final terms are subject to the insurer's risk assessment, excess and exclusions.",
   credit:
     "Final terms are subject to an NCA affordability assessment and the lender's credit approval.",
 };
@@ -279,7 +277,9 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
     amountRow(
       "Annual premium, 12 months",
       annualZar,
-      hasRisk ? "Twelve times the monthly amount." : "Premiums only. Excess and exclusions are separate.",
+      hasRisk
+        ? "Twelve times the monthly amount."
+        : "Premiums only. Excess and exclusions are separate.",
     );
   }
 

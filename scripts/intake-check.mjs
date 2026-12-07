@@ -28,9 +28,8 @@ const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { PERSONAL_INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans-personal.ts");
 const { CREDIT_OFFERS } = await import("../src/lib/data/credit-offers.ts");
 const { formatZar } = await import("../src/lib/engine/money.ts");
-const { medicalSearchSchema, insuranceSearchSchema, creditSearchSchema } = await import(
-  "../src/lib/inputs.ts"
-);
+const { medicalSearchSchema, insuranceSearchSchema, creditSearchSchema } =
+  await import("../src/lib/inputs.ts");
 const { tools } = await import("../src/lib/tools.ts");
 
 // The three search schemas live in inputs.ts. The remaining tool schemas live in
@@ -364,7 +363,9 @@ const CASES = [
     "a declined-details turn is recognised and cannot be priced",
     () => {
       assert.equal(
-        declinedDetails("I cannot share those details. Answer generally and do not price anything."),
+        declinedDetails(
+          "I cannot share those details. Answer generally and do not price anything.",
+        ),
         true,
       );
       assert.equal(declinedDetails("Compare medical aid for my family"), false);
@@ -373,7 +374,10 @@ const CASES = [
   [
     "a hospital network question is not priced with a guessed age",
     () => {
-      assert.equal(cannotBePricedWithTools("Which hospitals are covered by Bonitas BonStart Plus?"), true);
+      assert.equal(
+        cannotBePricedWithTools("Which hospitals are covered by Bonitas BonStart Plus?"),
+        true,
+      );
       assert.equal(cannotBePricedWithTools("What is a hospital plan?"), false);
       assert.equal(cannotBePricedWithTools("Compare medical aid for my family"), false);
     },
@@ -383,7 +387,9 @@ const CASES = [
     () => {
       assert.equal(cannotBePricedWithTools("Is this premium the live rate card today?"), true);
       assert.equal(
-        cannotBePricedWithTools("Rank everything by value, medical aid against car cover against the loan"),
+        cannotBePricedWithTools(
+          "Rank everything by value, medical aid against car cover against the loan",
+        ),
         true,
       );
     },
@@ -423,7 +429,10 @@ const CASES = [
       const message = composeDetailsMessage({ monthlyIncome: 10_000 });
       const incomeLines = message.split("\n").filter((line) => line.includes("monthlyIncomeZar"));
       assert.equal(incomeLines.length, 1);
-      assert.ok(incomeLines[0].includes(`maxMonthlyBudgetZar: ${formatZar(3_000)}`), incomeLines[0]);
+      assert.ok(
+        incomeLines[0].includes(`maxMonthlyBudgetZar: ${formatZar(3_000)}`),
+        incomeLines[0],
+      );
       assert.match(incomeLines[0], /budget ceiling/);
       assert.match(incomeLines[0], /never a premium/);
       const withoutCaveat = incomeLines[0].replace(/never a premium/g, "").toLowerCase();

@@ -12,12 +12,10 @@ import fc from "fast-check";
 
 const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
 const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
-const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } = await import(
-  "../src/lib/data/credit-offers.ts",
-);
-const { householdPremiumCents, monthlyPremiumCents, medicalYear, searchMedicalYear } = await import(
-  "../src/lib/engine/medical.ts"
-);
+const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
+  await import("../src/lib/data/credit-offers.ts");
+const { householdPremiumCents, monthlyPremiumCents, medicalYear, searchMedicalYear } =
+  await import("../src/lib/engine/medical.ts");
 const { insuranceMonthlyCents } = await import("../src/lib/engine/insurance.ts");
 const { creditOption } = await import("../src/lib/engine/credit.ts");
 const { householdTotal } = await import("../src/lib/engine/household.ts");
@@ -94,7 +92,10 @@ const CASES = [
             centsOf(year.annualPremiumZar) + centsOf(year.annualShortfallZar),
           );
           assert.ok(year.annualShortfallZar >= 0, "a care gap is never negative");
-          assert.ok(year.annualTotalZar >= year.annualPremiumZar, "a year costs at least its premiums");
+          assert.ok(
+            year.annualTotalZar >= year.annualPremiumZar,
+            "a year costs at least its premiums",
+          );
         }),
         { numRuns: RUNS },
       ),
@@ -175,26 +176,34 @@ const CASES = [
     "a yearly plan prices the same household as the monthly premium",
     () =>
       fc.assert(
-        fc.property(plan, age, children, additionalAdultAges, (chosen, memberAge, kids, extraAges) => {
-          const household = {
-            mainMemberAge: memberAge,
-            children: kids,
-            adults: extraAges.length + 1,
-            additionalAdultAges: extraAges,
-          };
-          assert.equal(
-            centsOf(medicalYear(chosen, memberAge, kids).monthlyPremiumZar),
-            householdPremiumCents(chosen, { mainMemberAge: memberAge, children: kids }),
-            `${chosen.plan}: the old signature drifted from the full household`,
-          );
-          const option = searchMedicalYear(household).options.find((row) => row.planId === chosen.id);
-          assert.ok(option, `${chosen.plan} missing from the yearly search`);
-          assert.equal(
-            centsOf(option.monthlyPremiumZar),
-            householdPremiumCents(chosen, household),
-            `${chosen.plan}: searchMedicalYear priced a different household`,
-          );
-        }),
+        fc.property(
+          plan,
+          age,
+          children,
+          additionalAdultAges,
+          (chosen, memberAge, kids, extraAges) => {
+            const household = {
+              mainMemberAge: memberAge,
+              children: kids,
+              adults: extraAges.length + 1,
+              additionalAdultAges: extraAges,
+            };
+            assert.equal(
+              centsOf(medicalYear(chosen, memberAge, kids).monthlyPremiumZar),
+              householdPremiumCents(chosen, { mainMemberAge: memberAge, children: kids }),
+              `${chosen.plan}: the old signature drifted from the full household`,
+            );
+            const option = searchMedicalYear(household).options.find(
+              (row) => row.planId === chosen.id,
+            );
+            assert.ok(option, `${chosen.plan} missing from the yearly search`);
+            assert.equal(
+              centsOf(option.monthlyPremiumZar),
+              householdPremiumCents(chosen, household),
+              `${chosen.plan}: searchMedicalYear priced a different household`,
+            );
+          },
+        ),
         { numRuns: RUNS },
       ),
   ],
@@ -205,7 +214,11 @@ const CASES = [
         fc.property(plan, fc.integer({ min: 22, max: 55 }), (chosen, memberAge) => {
           const loading = memberAge < 35 ? 0.85 : memberAge < 55 ? 1 : 1.3;
           const expected = Math.round(centsOf(chosen.adultMonthlyZar) * loading);
-          assert.equal(monthlyPremiumCents(chosen, memberAge, 0), expected, `${chosen.plan} at ${memberAge}`);
+          assert.equal(
+            monthlyPremiumCents(chosen, memberAge, 0),
+            expected,
+            `${chosen.plan} at ${memberAge}`,
+          );
         }),
         { numRuns: RUNS },
       ),
@@ -230,10 +243,18 @@ const CASES = [
             );
             assert.equal(
               centsOf(loan.totalCostZar),
-              centsOf(loan.monthlyTotalZar) * term + centsOf(loan.initiationFeeZar) - centsOf(principal),
+              centsOf(loan.monthlyTotalZar) * term +
+                centsOf(loan.initiationFeeZar) -
+                centsOf(principal),
             );
-            assert.ok(loan.initiationFeeZar <= NCA_INITIATION_CAP_ZAR, "initiation fee over the cap");
-            assert.ok(loan.monthlyServiceFeeZar <= NCA_SERVICE_FEE_CAP_ZAR, "service fee over the cap");
+            assert.ok(
+              loan.initiationFeeZar <= NCA_INITIATION_CAP_ZAR,
+              "initiation fee over the cap",
+            );
+            assert.ok(
+              loan.monthlyServiceFeeZar <= NCA_SERVICE_FEE_CAP_ZAR,
+              "service fee over the cap",
+            );
             assert.ok(loan.monthlyInstalmentZar > 0, "an instalment is never zero");
             assert.ok(loan.totalCostZar >= 0, "cost of credit is never negative");
           },
@@ -277,16 +298,21 @@ const CASES = [
     "a surplus or shortfall flag agrees with the figure beside it",
     () =>
       fc.assert(
-        fc.property(age, children, fc.integer({ min: 0, max: 50_000 }), (memberAge, kids, budget) => {
-          const { options } = searchMedicalYear({
-            mainMemberAge: memberAge,
-            children: kids,
-            maxMonthlyBudgetZar: budget,
-          });
-          for (const option of options) {
-            assert.equal(option.withinBudget, option.monthlyPremiumZar <= budget, option.planId);
-          }
-        }),
+        fc.property(
+          age,
+          children,
+          fc.integer({ min: 0, max: 50_000 }),
+          (memberAge, kids, budget) => {
+            const { options } = searchMedicalYear({
+              mainMemberAge: memberAge,
+              children: kids,
+              maxMonthlyBudgetZar: budget,
+            });
+            for (const option of options) {
+              assert.equal(option.withinBudget, option.monthlyPremiumZar <= budget, option.planId);
+            }
+          },
+        ),
         { numRuns: RUNS },
       ),
   ],
@@ -302,7 +328,10 @@ const CASES = [
             const premium = insuranceMonthlyCents(chosen, sumInsuredZar, ageYears);
             const senior = insuranceMonthlyCents(chosen, sumInsuredZar, 61);
             assert.ok(Number.isInteger(premium), "a premium is whole cents");
-            assert.ok(premium >= centsOf(chosen.minMonthlyZar), `${chosen.id} under the minimum premium`);
+            assert.ok(
+              premium >= centsOf(chosen.minMonthlyZar),
+              `${chosen.id} under the minimum premium`,
+            );
             assert.ok(senior >= premium, `${chosen.id} drops when the member turns 61`);
           },
         ),
@@ -324,7 +353,8 @@ export async function run() {
     } catch (error) {
       failed += 1;
       console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      for (const line of String(error.message).split("\n").slice(0, 8)) console.log(`        ${line}`);
+      for (const line of String(error.message).split("\n").slice(0, 8))
+        console.log(`        ${line}`);
     }
   }
 
@@ -332,7 +362,10 @@ export async function run() {
   return { failed, total: CASES.length };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href) {
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
   const { failed } = await run();
   process.exit(failed === 0 ? 0 : 1);
 }

@@ -66,7 +66,11 @@ export function householdPremiumCents(plan: MedicalPlan, household: MedicalHouse
 }
 
 /** One adult premium after age loading, plus every child, in cents. */
-export function monthlyPremiumCents(plan: MedicalPlan, mainMemberAge: number, children: number): number {
+export function monthlyPremiumCents(
+  plan: MedicalPlan,
+  mainMemberAge: number,
+  children: number,
+): number {
   return householdPremiumCents(plan, { mainMemberAge, children });
 }
 
@@ -85,9 +89,10 @@ export interface MedicalOption {
   finePrintCatch: string;
 }
 
-export function searchMedical(
-  input: MedicalHousehold & { maxMonthlyBudgetZar?: number },
-): { options: MedicalOption[]; assumptions: string[] } {
+export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: number }): {
+  options: MedicalOption[];
+  assumptions: string[];
+} {
   const options = MEDICAL_PLANS.map((p) => {
     const monthlyPremiumZar = toZar(householdPremiumCents(p, input));
     return {
@@ -96,7 +101,8 @@ export function searchMedical(
       plan: p.plan,
       tier: p.tier,
       monthlyPremiumZar,
-      withinBudget: input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+      withinBudget:
+        input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
       highlight: p.highlight,
       finePrintCatch: p.finePrintCatch,
     };
@@ -154,7 +160,11 @@ export const DEFAULT_EVENT_MIX: EventMix = {
 };
 
 /** What the member pays for one event, the balance above the scheme rate, in cents. */
-export function eventShareCents(plan: MedicalPlan, scenario: MedicalScenario, costZar?: number): number {
+export function eventShareCents(
+  plan: MedicalPlan,
+  scenario: MedicalScenario,
+  costZar?: number,
+): number {
   const costCents = toCents(costZar ?? SCENARIOS[scenario].typicalCostZar);
   const pct = plan.cover[COVER_KEY[scenario]];
   return costCents - pctOfCents(costCents, pct);
@@ -240,7 +250,8 @@ export function searchMedicalYear(
 ): { options: MedicalYearOption[]; mix: EventMix; assumptions: string[] } {
   const mix: EventMix = {
     gpVisitsPerYear: input.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear,
-    specialistVisitsPerYear: input.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear,
+    specialistVisitsPerYear:
+      input.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear,
     chronicMonthlyZar: input.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar,
   };
 
@@ -249,7 +260,8 @@ export function searchMedicalYear(
     return {
       ...cost,
       withinBudget:
-        input.maxMonthlyBudgetZar === undefined || cost.monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+        input.maxMonthlyBudgetZar === undefined ||
+        cost.monthlyPremiumZar <= input.maxMonthlyBudgetZar,
     };
   }).sort((a, b) => a.annualTotalZar - b.annualTotalZar);
 

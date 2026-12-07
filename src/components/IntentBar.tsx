@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";

@@ -27,25 +27,32 @@ export function VerificationPill({
   const { ok, figures, traced, calls, errors, warnings } = report;
   const findings = [...errors, ...warnings].filter(
     (finding, index, all) =>
-      all.findIndex((item) => item.code === finding.code && item.message === finding.message) === index,
+      all.findIndex((item) => item.code === finding.code && item.message === finding.message) ===
+      index,
   );
 
   if (figures === 0 && findings.length === 0) return null;
 
   if (!ok) {
     return (
-      <div role="alert" className="flex flex-col gap-2.5 rounded-card border border-warn/30 bg-warn-soft/35 p-4">
+      <div
+        role="alert"
+        className="flex flex-col gap-2.5 rounded-card border border-warn/30 bg-warn-soft/35 p-4"
+      >
         <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
           <WarningCircle aria-hidden className="size-4" weight="fill" />
           Unverified · do not lock
         </p>
         <p className="text-callout leading-relaxed text-ink">
-          {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn cannot be locked.
+          {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn
+          cannot be locked.
         </p>
         {findings.length > 0 && (
           <ul className="flex list-disc flex-col gap-0.5 pl-5 text-caption text-ink-muted">
             {findings.slice(0, 3).map((finding) => (
-              <li key={`${finding.code}-${finding.message}`}>{keepMoneyTogether(finding.message)}</li>
+              <li key={`${finding.code}-${finding.message}`}>
+                {keepMoneyTogether(finding.message)}
+              </li>
             ))}
           </ul>
         )}
@@ -95,7 +102,9 @@ export function VerificationPill({
           <div className="flex items-center gap-2.5 rounded-input border border-verify/30 bg-verify-soft/60 px-3.5 py-3">
             <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
             <div>
-              <p className="text-callout font-semibold text-ink">Every figure traces to a rate table.</p>
+              <p className="text-callout font-semibold text-ink">
+                Every figure traces to a rate table.
+              </p>
               <p className="text-caption tabular-nums text-ink-muted">
                 {plural(traced, "figure")} re-derived from {plural(calls, "tool result")}.
               </p>
@@ -105,8 +114,9 @@ export function VerificationPill({
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">How it is checked</p>
             <p className="text-body leading-relaxed text-ink-muted">
-              The cards are built only from the tool results in this turn. Before a quote can be locked, the
-              same figures are re-derived on the server; a number that cannot be traced is refused there too.
+              The cards are built only from the tool results in this turn. Before a quote can be
+              locked, the same figures are re-derived on the server; a number that cannot be traced
+              is refused there too.
             </p>
           </div>
 
@@ -115,15 +125,17 @@ export function VerificationPill({
               <p className="text-caption font-semibold text-ink-subtle">Notes</p>
               <ul className="flex list-disc flex-col gap-1 pl-5 text-footnote text-ink-muted">
                 {findings.map((finding) => (
-                  <li key={`${finding.code}-${finding.message}`}>{keepMoneyTogether(finding.message)}</li>
+                  <li key={`${finding.code}-${finding.message}`}>
+                    {keepMoneyTogether(finding.message)}
+                  </li>
                 ))}
               </ul>
             </div>
           )}
 
           <p className="text-caption text-ink-subtle">
-            Indicative 2025 rate tables. A locked quote still needs underwriting, and credit needs an NCA
-            affordability assessment.
+            Indicative 2025 rate tables. A locked quote still needs underwriting, and credit needs
+            an NCA affordability assessment.
           </p>
         </div>
       </Sheet>

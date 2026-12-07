@@ -45,7 +45,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     excessZar: 3000,
     over60SurchargePct: 8,
     highlight: "R19.00 per R1 000 of vehicle value a year, excess R3 000.",
-    finePrintCatch: "Higher excess of R3 000. Tracking may be required for cover on high-value vehicles.",
+    finePrintCatch:
+      "Higher excess of R3 000. Tracking may be required for cover on high-value vehicles.",
   },
   {
     id: "santam-car",
@@ -57,7 +58,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     excessZar: 2000,
     over60SurchargePct: 10,
     highlight: "Lowest car excess at R2 000.",
-    finePrintCatch: "Highest premium in this group. Cover limits apply to accessories and aftermarket fittings.",
+    finePrintCatch:
+      "Highest premium in this group. Cover limits apply to accessories and aftermarket fittings.",
   },
   {
     id: "naked-car",

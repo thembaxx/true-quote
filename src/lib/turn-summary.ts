@@ -138,9 +138,7 @@ function fromMedicalYear(output: unknown): TurnSummary | null {
       ? {
           cheapest: {
             ...cheapestOffer,
-            ...(riskZar !== null
-              ? { riskLabel: "Expected out-of-pocket care", riskZar }
-              : {}),
+            ...(riskZar !== null ? { riskLabel: "Expected out-of-pocket care", riskZar } : {}),
           },
         }
       : {}),

@@ -31,9 +31,7 @@ type FigureView = "month" | "year";
 function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-caption text-ink-subtle">
-        {metric.label}
-      </dt>
+      <dt className="text-caption text-ink-subtle">{metric.label}</dt>
       <dd className="text-callout font-semibold leading-snug text-ink">{metric.value}</dd>
       {metric.hint && <p className="text-caption leading-relaxed text-ink-muted">{metric.hint}</p>}
     </div>
@@ -49,7 +47,7 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
-      summary.offers.every((offer) => offer.annualTotalZar !== undefined),
+    summary.offers.every((offer) => offer.annualTotalZar !== undefined),
   );
   const [view, setView] = useState<FigureView>(hasAnnual ? "year" : "month");
 
@@ -73,9 +71,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
                 key={`${item.label}-${index}`}
                 className={index === 0 ? "" : "border-t border-line pt-4"}
               >
-                <p className="text-caption leading-none text-ink-subtle">
-                  {item.label}
-                </p>
+                <p className="text-caption leading-none text-ink-subtle">{item.label}</p>
                 {isFigureValue(item.value) ? (
                   <Figure value={item.value} size="figure" className="mt-2 text-ink" />
                 ) : (
@@ -98,9 +94,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             </p>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
-              <span className="text-caption text-ink-subtle">
-                out of pocket
-              </span>
+              <span className="text-caption text-ink-subtle">out of pocket</span>
               <span className="text-caption text-ink-muted">
                 on a {formatZar(summary.scenario.typicalCostZar)} benchmark bill
               </span>
@@ -183,9 +177,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           )}
           <div className="flex items-baseline gap-2">
             <Figure value={formatZar(price)} size="figure" className="text-ink" />
-            <span className="text-caption text-ink-subtle">
-              / {unit}
-            </span>
+            <span className="text-caption text-ink-subtle">/ {unit}</span>
           </div>
           {view === "year" && best.annualShortfallZar !== undefined && (
             <p className="text-caption tabular-nums text-ink-muted">

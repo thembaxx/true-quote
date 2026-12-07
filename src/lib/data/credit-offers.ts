@@ -39,7 +39,8 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     maxPrincipalZar: 50000,
     maxTermMonths: 60,
     highlight: "Loans from R1 000 to R50 000 over up to 60 months.",
-    finePrintCatch: "Rate depends on your credit profile. Smaller loans carry the full initiation fee.",
+    finePrintCatch:
+      "Rate depends on your credit profile. Smaller loans carry the full initiation fee.",
   },
   {
     id: "tyme-personal-loan",

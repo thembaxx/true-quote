@@ -22,14 +22,14 @@ a 503 and says why; the engines and every check still run.
 
 ### Toolchain
 
-TypeScript 7 ships without the programmatic compiler API that typescript-eslint needs, so
-the two compilers are installed side by side the way Microsoft documents: `typescript` is
-aliased to `@typescript/typescript6` (the API lint imports), and `@typescript/native` is
-TypeScript 7, whose `tsc` backs typechecking.
+Linting and formatting use Oxc: `oxlint` for the linter and `oxfmt` for the formatter.
+Both are configured in the repo (`.oxlintrc.json`, `.oxfmtrc.json`).
 
 ```sh
-npm run typecheck   # native TypeScript 7
-npm run lint        # typescript-eslint on the 6.0 API
+npm run typecheck     # native TypeScript 7
+npm run lint          # oxlint
+npm run format        # oxfmt, writes
+npm run format:check  # oxfmt, check only
 ```
 
 ### Deploying
@@ -130,11 +130,11 @@ The server records each step of the loop as it happens and the three signals are
 from one SQLite file (gitignored, `node:sqlite`, so no dependency). No browser beacon
 writes to it, so a client cannot move a counter:
 
-| Signal | Definition | What it tells you |
-| --- | --- | --- |
-| Revert rate | share of finished turns whose figures failed the check | your slop meter |
-| Time to decision | median ms from turn end to a locked quote | is the answer actionable |
-| Kill rate | share of failed turns that never produced a lock | is the check actually gating |
+| Signal           | Definition                                             | What it tells you            |
+| ---------------- | ------------------------------------------------------ | ---------------------------- |
+| Revert rate      | share of finished turns whose figures failed the check | your slop meter              |
+| Time to decision | median ms from turn end to a locked quote              | is the answer actionable     |
+| Kill rate        | share of failed turns that never produced a lock       | is the check actually gating |
 
 Ids are deterministic (`turn:<messageId>`, `blocked:<turnId>:<productId>`), so replays and
 remounts do not inflate the counters.
@@ -146,19 +146,19 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 
 ## Layout
 
-| Path | Role |
-| --- | --- |
-| `src/lib/engine` | Pure money engines: medical, insurance, credit, household |
-| `src/lib/tools.ts` | The six tools the model may call |
-| `src/lib/catalog.ts` | json-render catalog, one prop per tool field |
-| `src/components/cards` | The cards, including `AnnualCostCard` |
-| `src/lib/verify/grounding.ts` | The verifier, import-free so it runs anywhere |
-| `src/lib/db.ts` | The store: one SQLite file, a transaction per commitment |
-| `src/lib/runs.ts` | The run journal: frames, the recorded turn, resume |
-| `src/lib/decisions.ts` | Proposal and confirmation of a lock, server-side |
-| `src/app/api/decision` | Proposes and confirms a quote from the journal |
-| `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab |
-| `scripts/` | The checks and the signals report |
+| Path                             | Role                                                      |
+| -------------------------------- | --------------------------------------------------------- |
+| `src/lib/engine`                 | Pure money engines: medical, insurance, credit, household |
+| `src/lib/tools.ts`               | The six tools the model may call                          |
+| `src/lib/catalog.ts`             | json-render catalog, one prop per tool field              |
+| `src/components/cards`           | The cards, including `AnnualCostCard`                     |
+| `src/lib/verify/grounding.ts`    | The verifier, import-free so it runs anywhere             |
+| `src/lib/db.ts`                  | The store: one SQLite file, a transaction per commitment  |
+| `src/lib/runs.ts`                | The run journal: frames, the recorded turn, resume        |
+| `src/lib/decisions.ts`           | Proposal and confirmation of a lock, server-side          |
+| `src/app/api/decision`           | Proposes and confirms a quote from the journal            |
+| `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab                       |
+| `scripts/`                       | The checks and the signals report                         |
 
 ## Honesty rules
 

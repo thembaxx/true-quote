@@ -128,7 +128,9 @@ export async function appendDecision(record: DecisionRecord): Promise<void> {
 
 /** The whole decision log, oldest first. Exported so the checks can read what was stored. */
 export function readDecisionsFrom(db: DatabaseSync): DecisionRecord[] {
-  const rows = db.prepare("SELECT body FROM decisions ORDER BY at, rowid").all() as { body: string }[];
+  const rows = db.prepare("SELECT body FROM decisions ORDER BY at, rowid").all() as {
+    body: string;
+  }[];
   return rows.map((row) => JSON.parse(row.body) as DecisionRecord);
 }
 
@@ -184,7 +186,13 @@ function referenceFor(): string {
 async function blocked(
   code: BlockCode,
   message: string,
-  context: { at: number; turnId?: string | null; turnOk?: boolean | null; quote?: Quote; turnAt?: number | null },
+  context: {
+    at: number;
+    turnId?: string | null;
+    turnOk?: boolean | null;
+    quote?: Quote;
+    turnAt?: number | null;
+  },
 ): Promise<Blocked> {
   await recordEvent({
     id: `blocked:${crypto.randomUUID()}`,
@@ -233,7 +241,7 @@ export async function proposeDecision(request: {
     );
   }
 
-  const rows = request.live ? liveRows(request.live) : turn?.rows ?? [];
+  const rows = request.live ? liveRows(request.live) : (turn?.rows ?? []);
   const row = rows.find((candidate) => candidate.productId === quote.productId);
   if (!row) {
     return blocked(
@@ -352,7 +360,9 @@ type ConfirmOutcome =
 function normaliseLockDetails(
   provider: string,
   details: Record<string, string | number | boolean> | undefined,
-): { ok: true; details: Record<string, string | number | boolean> } | { ok: false; message: string } {
+):
+  | { ok: true; details: Record<string, string | number | boolean> }
+  | { ok: false; message: string } {
   if (!details || Object.keys(details).length === 0) return { ok: true, details: {} };
   const allowed = new Set(providerLockFields(provider));
   const clean: Record<string, string | number | boolean> = {};

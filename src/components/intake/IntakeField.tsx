@@ -21,13 +21,12 @@ const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
   monthlyIncome: [10_000, 20_000, 35_000, 50_000],
 };
 
-const STEPPER: Partial<
-  Record<FieldId, { min: number; max: number; step: number; unit: string }>
-> = {
-  children: { min: 0, max: 10, step: 1, unit: "children" },
-  adults: { min: 1, max: 6, step: 1, unit: "adults" },
-  loanTerm: { min: 6, max: 72, step: 6, unit: "months" },
-};
+const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number; unit: string }>> =
+  {
+    children: { min: 0, max: 10, step: 1, unit: "children" },
+    adults: { min: 1, max: 6, step: 1, unit: "adults" },
+    loanTerm: { min: 6, max: 72, step: 6, unit: "months" },
+  };
 
 /**
  * An untouched counter is unanswered, not zero or one. These are the explicit
@@ -98,11 +97,7 @@ export function IntakeField({
           enterKeyHint="next"
           className={INPUT}
         />
-        {age !== null && age >= 0 && (
-          <p className="text-caption text-ink-subtle">
-            Age {age}
-          </p>
-        )}
+        {age !== null && age >= 0 && <p className="text-caption text-ink-subtle">Age {age}</p>}
       </div>
     );
   }
@@ -111,8 +106,11 @@ export function IntakeField({
     const config = STEPPER[id] ?? { min: 0, max: 10, step: 1, unit: "" };
 
     if (typeof value !== "number") {
-      const quick =
-        QUICK_COUNTS[id] ?? [config.min, config.min + config.step, config.min + config.step * 2];
+      const quick = QUICK_COUNTS[id] ?? [
+        config.min,
+        config.min + config.step,
+        config.min + config.step * 2,
+      ];
       return (
         <div
           role="group"
@@ -158,9 +156,7 @@ export function IntakeField({
         </button>
         <output aria-live="polite" className="flex min-w-16 flex-col items-center text-center">
           <span className="figure text-title-3 font-semibold text-ink">{number}</span>
-          <span className="text-caption text-ink-subtle">
-            {config.unit}
-          </span>
+          <span className="text-caption text-ink-subtle">{config.unit}</span>
         </output>
         <button
           type="button"
@@ -289,9 +285,7 @@ export function IntakeField({
         />
       </div>
       {amount !== undefined && amount > 0 && (
-        <p className="text-caption tabular-nums text-ink-subtle">
-          {formatZar(amount)}
-        </p>
+        <p className="text-caption tabular-nums text-ink-subtle">{formatZar(amount)}</p>
       )}
       {quick && (
         <div className="flex flex-wrap gap-2">

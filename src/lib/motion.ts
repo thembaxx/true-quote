@@ -66,5 +66,5 @@ export const DISMISS_VELOCITY_PX_S = 480;
  * chosen from the projected endpoint, so a flick lands where it was going.
  */
 export function projectMomentum(velocityPxS: number, deceleration = 0.998): number {
-  return (velocityPxS / 1000) * deceleration / (1 - deceleration);
+  return ((velocityPxS / 1000) * deceleration) / (1 - deceleration);
 }

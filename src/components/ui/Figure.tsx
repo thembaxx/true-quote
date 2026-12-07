@@ -111,9 +111,7 @@ export function Figure({
       <span ref={valueRef} className={`figure font-semibold ${SIZE[size]} ${TONE[tone]}`}>
         {value}
       </span>
-      {post && (
-        <span className="font-sans text-footnote text-ink-muted">{post}</span>
-      )}
+      {post && <span className="font-sans text-footnote text-ink-muted">{post}</span>}
     </span>
   );
 }

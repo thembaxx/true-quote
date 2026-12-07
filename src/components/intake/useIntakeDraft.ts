@@ -18,8 +18,7 @@ function readDraft(key: string | null): IntakeDraft | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<IntakeDraft>;
     return {
-      answers:
-        parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
+      answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
       step: typeof parsed.step === "number" && parsed.step >= 0 ? parsed.step : 0,
       phase: parsed.phase === "review" ? "review" : "form",
     };
