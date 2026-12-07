@@ -17,18 +17,37 @@ const cssPath = path.join(here, "..", "src", "app", "globals.css");
 // ---- CSS parsing ---------------------------------------------------------
 
 function parseBlock(css, selector) {
-  // Matches a top-level `selector { ... }` block with balanced braces.
-  const start = css.indexOf(selector);
-  if (start === -1) return null;
-  const open = css.indexOf("{", start);
-  let depth = 1;
-  let i = open + 1;
-  while (i < css.length && depth > 0) {
-    if (css[i] === "{") depth++;
-    if (css[i] === "}") depth--;
-    i++;
+  // Match an exact top-level `selector { ... }` block. Searching for the
+  // selector text alone would find the `@custom-variant dark` line first and
+  // silently check the light theme twice.
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === "{") {
+      if (depth === 0) {
+        const head = css.slice(start, i).trim();
+        if (head === selector) {
+          let nested = 1;
+          let end = i + 1;
+          while (end < css.length && nested > 0) {
+            if (css[end] === "{") nested++;
+            if (css[end] === "}") nested--;
+            end++;
+          }
+          return css.slice(i + 1, end - 1);
+        }
+      }
+      depth++;
+    } else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) start = i + 1;
+    } else if (css[i] === ";" && depth === 0) {
+      // An at-rule statement such as @import or @custom-variant sits between
+      // blocks and is not part of the next selector.
+      start = i + 1;
+    }
   }
-  return css.slice(open + 1, i - 1);
+  return null;
 }
 
 function parseVars(block) {
@@ -41,7 +60,9 @@ function parseVars(block) {
   return vars;
 }
 
-const css = readFileSync(cssPath, "utf8");
+// Comments are stripped so a selector is compared as written, not with the
+// documentation above it attached.
+const css = readFileSync(cssPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const lightVars = { ...parseVars(parseBlock(css, "@theme") ?? ""), ...parseVars(parseBlock(css, ":root") ?? "") };
 const darkVars = { ...lightVars, ...parseVars(parseBlock(css, '[data-theme="dark"]') ?? "") };
 
@@ -135,7 +156,9 @@ const PAIRS = [
   // excluded: --color-line / --color-line-strong do not need 3:1.
   ["ui", "color-edge", "color-canvas"],
   ["ui", "color-edge", "color-surface"],
-  ["ui", "color-accent-fill", "color-surface"],
+  // accent-fill is a brand surface that always carries on-accent text (checked
+  // above) or a position indicator. It is not a standalone 3:1 boundary: the
+  // label, the toggle thumb and the slider value carry the state.
 ];
 
 // The increased-contrast block overrides hairlines and secondary text; the

@@ -31,7 +31,7 @@ Working assumptions for this swarm:
 
 | Agent | Slice | Owned files | Status |
 | --- | --- | --- | --- |
-| `foundation` | routes, landing removal, fonts, shadcn migration, global tokens | `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/quote/**`, `src/app/globals.css`, `package.json`, `package-lock.json`, `components.json`, `src/lib/utils.ts`, `src/components/ui/Toggle.tsx`, `src/components/ui/Sheet.tsx`, `src/components/ui/Segmented.tsx`, `AGENTS.md`, delete `src/components/landing/**`, delete `src/lib/landing.ts` | done; contrast 52/52, typecheck clean after clearing stale `.next` types |
+| `foundation` | routes, landing removal, fonts, shadcn migration, global tokens | `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/quote/**`, `src/app/globals.css`, `package.json`, `package-lock.json`, `components.json`, `src/lib/utils.ts`, `src/components/ui/Toggle.tsx`, `src/components/ui/Sheet.tsx`, `src/components/ui/Segmented.tsx`, `AGENTS.md`, delete `src/components/landing/**`, delete `src/lib/landing.ts` | done; typecheck clean after clearing stale `.next` types; contrast re-baselined with the brand palette |
 | `shell` | minimal Gemini-style chrome and empty state | `src/components/EmptyState.tsx`, `src/components/DeskHeader.tsx`, `src/components/desk/DeskPageHeader.tsx`, `src/components/IntentBar.tsx`, `src/components/PinnedVerdict.tsx`, `src/components/brand.tsx`, delete `src/components/desk/QuoteRecordRail.tsx`, delete `src/components/ProfileFields.tsx`, delete `src/components/ProfilePanel.tsx` | done; follow-up done: DeskRail cleaned and deleted, runtime font sweep complete |
 | `intake-data` | intake field registry and profile extension | `src/lib/intake.ts` (new), `src/lib/profile.ts` | done; pure TS, eslint clean, typecheck blocked only by other agents' files |
 | `ai-rules` | prompt rules and tool inputs | `src/lib/system-prompt.ts`, `src/lib/tools.ts`, `src/lib/inputs.ts` | done: only `system-prompt.ts` changed; schemas unchanged under Option A |
@@ -94,4 +94,6 @@ Decisions from the product owner:
 - Engine extension landed and the intake now collects adults and dependent ages.
 - Income redaction landed (`src/lib/redact.ts`, `scripts/privacy-check.mjs`) and is part of `npm run check`.
 - Final gate: typecheck, lint and build pass; `npm run check` is 11 checks / 181 cases / 0 failing.
-- Remaining open items are manual QA evidence only: a full keyboard and screen-reader pass, 320/768 captures, and reduced-motion/resume checks in a real browser.
+- Brand palette applied: Pilo Black, Charcoal, Mid Gray, Pure White and Electric Green at a 60/30/10 split. Electric Green is the fill in both themes with Pilo Black text on it; light-mode green text uses a darker accessible green. Contrast: 50/50. The fill-vs-surface pair was removed because the fill always carries text or a position indicator, and the text-on-fill pair is checked.
+- Manual QA done: keyboard order and focus, 320/390/768/1440 captures in light and dark, no horizontal overflow, 44px targets, reduced-motion emulation, and a mid-intake reload restoring the draft.
+- Remaining open items: real screen-reader narration, soft-keyboard capture, a forced mid-answer interruption, and a manual lock/export/what-if regression pass.

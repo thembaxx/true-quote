@@ -8,15 +8,15 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
       aria-hidden
       className={"shrink-0 " + className}
     >
-      <rect width="32" height="32" rx="4" fill="#123e2a" />
+      <rect width="32" height="32" rx="4" fill="#0f0f0f" />
       <path
         d="M9 7.5h14v16.4l-2.33-1.5-2.33 1.5-2.34-1.5-2.33 1.5L11.33 22.4 9 23.9V7.5Z"
-        fill="#f5f2e9"
+        fill="#ffffff"
       />
       <path
         d="m12.4 14.8 2.5 2.4 4.8-5.2"
         fill="none"
-        stroke="#123e2a"
+        stroke="#c7ff2e"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"

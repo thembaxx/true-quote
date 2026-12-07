@@ -141,58 +141,38 @@ with the project tokens, and no control is implemented twice.
 
 ---
 
-## 4. Gemini-inspired visual direction
+## 4. Brand palette and visual direction
 
-The goal is Gemini's restraint, not a clone: generous whitespace, one centered column,
-soft neutral surfaces, one blue accent, pill controls, a large rounded composer, and almost
-no chrome. Keep our own product identity and the catch.
+Palette: Pilo Black `#0F0F0F`, Charcoal `#212121`, Mid Gray `#808080`, Pure White
+`#FFFFFF`, Electric Green `#C7FF2E`.
+
+The 60/30/10 split:
+- Light: 60% Pure White canvas, 30% neutral surfaces and secondary ink, 10% green accent.
+- Dark: 60% Pilo Black canvas, 30% Charcoal and Mid Gray surfaces, 10% Electric Green
+  accent.
+
+Accessible adaptation: Electric Green stays the fill in both themes, with Pilo Black text
+on it. In light mode, green text and icons use a darker accessible green (`#3F5A00`) because
+Electric Green cannot clear 3:1 against white. The fill-to-surface boundary is not treated
+as a standalone indicator, since the fill always carries text or a position indicator; the
+text-on-fill pair is checked instead. The catch stays a warm amber, distinct from a generic
+error.
+
+The concrete tokens live in `src/app/globals.css` and every pair is checked by
+`npm run check:contrast` in both themes.
 
 ### Layout
 
-- [ ] One centered column, max width about 720 to 760px.
-- [ ] Empty state: a short greeting, the composer directly under it, then three plain
+- [x] One centered column, max width about 720 to 760px.
+- [x] Empty state: a short greeting, the composer directly under it, then three plain
       suggestion chips. No aside, no marketing cards, no numbered steps.
-- [ ] Conversation: user turn as a quiet right-aligned rounded bubble; assistant turn
+- [x] Conversation: user turn as a quiet right-aligned rounded bubble; assistant turn
       full width on the canvas, no bubble.
-- [ ] Header: wordmark left; theme toggle and at most one overflow action right.
+- [x] Header: wordmark left; theme toggle and at most one overflow action right.
       No "The quote desk" label.
-- [ ] Composer: one large rounded field with a circular send button. It docks to the bottom
+- [x] Composer: one large rounded field with a circular send button. It docks to the bottom
       after the first turn.
-- [ ] Cards: white or near-white surfaces, 16px radius, 1px hairline, minimal shadow.
-
-### Theme tokens to trial
-
-Validate every pair with `scripts/contrast-check.mjs`; these are starting points, not final.
-
-Light:
-- canvas `#ffffff`
-- surface `#f8f9fa`
-- surface-raised `#ffffff`
-- muted `#f0f4f9`
-- line `#e3e3e3`
-- line-strong `#c4c7c5`
-- edge `#8e918f`
-- ink `#1f1f1f`
-- ink-muted `#5f6368`
-- ink-subtle `#6e7175`
-- accent `#1a73e8`
-- accent-soft `#e8f0fe`
-- warn `#b3261e` (catch), verify `#1e8e3e`
-
-Dark:
-- canvas `#131314`
-- surface `#1e1f20`
-- surface-raised `#282a2c`
-- muted `#2a2b2d`
-- line `#3c4043`
-- line-strong `#5f6368`
-- edge `#9aa0a6`
-- ink `#e3e3e3`
-- ink-muted `#bdc1c6`
-- ink-subtle `#9aa0a6`
-- accent `#8ab4f8`
-- accent-soft `#1b2a41`
-- warn `#fdd663` (catch), verify `#81c995`
+- [x] Cards: white or near-white surfaces, 16px radius, 1px hairline, minimal shadow.
 
 - [ ] Keep the catch visually distinct from generic errors. It is a material term, not a
       failure.

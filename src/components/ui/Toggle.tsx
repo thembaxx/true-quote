@@ -67,7 +67,7 @@ export function Toggle({
             : "border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
         )}
       >
-        <Switch.Thumb className="block size-6 translate-x-1 rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)] transition-transform duration-short ease-inout data-[state=checked]:translate-x-5 rtl:-translate-x-1 rtl:data-[state=checked]:-translate-x-5" />
+        <Switch.Thumb className="block size-6 translate-x-1 rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)] transition-[transform,background-color] duration-short ease-inout data-[state=checked]:translate-x-5 data-[state=checked]:bg-on-accent rtl:-translate-x-1 rtl:data-[state=checked]:-translate-x-5" />
       </Switch.Root>
     </div>
   );

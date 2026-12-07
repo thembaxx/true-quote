@@ -3,35 +3,37 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: soft neutral surfaces, one blue accent --------------------
-   * Gemini-inspired trial palette. Semantic tokens only; components never
-   * reference a hex value. The catch stays a material warning, distinct from
-   * a generic error, and every pair is checked by `npm run check:contrast`.
+  /* ---- Colour: Pilo Black, Charcoal, Mid Gray, Pure White, Electric Green --
+   * Brand palette in a 60/30/10 split: 60% Pure White canvas, 30% neutral
+   * surfaces and secondary ink, 10% green accent. In light mode the functional
+   * accent is a darker green so it clears WCAG on white; Electric Green stays
+   * the brand fill and the dark-mode accent. Semantic tokens only; components
+   * never reference a hex value. Every pair is checked by `check:contrast`.
    * -------------------------------------------------------------------- */
   --color-canvas: #ffffff;
-  --color-canvas-deep: #f1f3f4;
-  --color-surface: #f8f9fa;
+  --color-canvas-deep: #f2f2f2;
+  --color-surface: #f7f7f7;
   --color-surface-raised: #ffffff;
-  --color-muted: #f0f4f9;
+  --color-muted: #efefef;
   --color-line: #e3e3e3;
-  --color-line-strong: #c4c7c5;
+  --color-line-strong: #c9c9c9;
   /* Meaningful boundaries: input borders, selected indicators, table rules.
    * Clears 3:1 against canvas and surface (WCAG 1.4.11). Decorative hairlines
    * use --color-line / --color-line-strong. */
-  --color-edge: #8e918f;
-  --color-ink: #1f1f1f;
-  --color-ink-muted: #5f6368;
-  --color-ink-subtle: #6e7175;
-  --color-accent: #1765cc;
-  --color-accent-fill: #1765cc;
-  --color-accent-deep: #0b4aa2;
-  --color-accent-soft: #e8f0fe;
-  --color-on-accent: #ffffff;
-  --color-warn: #b3261e;
-  --color-warn-soft: #fce8e6;
-  --color-verify: #137333;
-  --color-verify-soft: #e6f4ea;
-  --color-sun: #dfb670;
+  --color-edge: #6b6b6b;
+  --color-ink: #0f0f0f;
+  --color-ink-muted: #4a4a4a;
+  --color-ink-subtle: #5c5c5c;
+  --color-accent: #3f5a00;
+  --color-accent-fill: #c7ff2e;
+  --color-accent-deep: #2f4300;
+  --color-accent-soft: #efffd0;
+  --color-on-accent: #0f0f0f;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fff1dc;
+  --color-verify: #2f4f00;
+  --color-verify-soft: #e8ffcc;
+  --color-sun: #c7ff2e;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -150,27 +152,27 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #131314;
-  --color-canvas-deep: #0b0b0c;
-  --color-surface: #1e1f20;
-  --color-surface-raised: #282a2c;
-  --color-muted: #2a2b2d;
-  --color-line: #3c4043;
-  --color-line-strong: #5f6368;
-  --color-edge: #9aa0a6;
-  --color-ink: #e3e3e3;
-  --color-ink-muted: #bdc1c6;
-  --color-ink-subtle: #9aa0a6;
-  --color-accent: #8ab4f8;
-  --color-accent-fill: #8ab4f8;
-  --color-accent-deep: #aecbfa;
-  --color-accent-soft: #1b2a41;
-  --color-on-accent: #131314;
-  --color-warn: #fdd663;
-  --color-warn-soft: #3a2f14;
-  --color-verify: #81c995;
-  --color-verify-soft: #14301d;
-  --color-sun: #e2c084;
+  --color-canvas: #0f0f0f;
+  --color-canvas-deep: #0a0a0a;
+  --color-surface: #212121;
+  --color-surface-raised: #2a2a2a;
+  --color-muted: #2a2a2a;
+  --color-line: #333333;
+  --color-line-strong: #4a4a4a;
+  --color-edge: #9a9a9a;
+  --color-ink: #ffffff;
+  --color-ink-muted: #c7c7c7;
+  --color-ink-subtle: #a8a8a8;
+  --color-accent: #c7ff2e;
+  --color-accent-fill: #c7ff2e;
+  --color-accent-deep: #e0ff8a;
+  --color-accent-soft: #232b12;
+  --color-on-accent: #0f0f0f;
+  --color-warn: #ffb86b;
+  --color-warn-soft: #3a2a12;
+  --color-verify: #c7ff2e;
+  --color-verify-soft: #1e2a0f;
+  --color-sun: #c7ff2e;
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px -26px rgb(0 0 0 / 0.7);
