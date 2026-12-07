@@ -32,7 +32,7 @@ type FigureView = "month" | "year";
 function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="font-mono text-[10px] text-ink-subtle">
+      <dt className="text-caption text-ink-subtle">
         {metric.label}
       </dt>
       <dd className="text-callout font-semibold leading-snug text-ink">{metric.value}</dd>
@@ -74,7 +74,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
                 key={`${item.label}-${index}`}
                 className={index === 0 ? "" : "border-t border-line pt-4"}
               >
-                <p className="font-mono text-[11px] leading-none text-ink-subtle">
+                <p className="text-caption leading-none text-ink-subtle">
                   {item.label}
                 </p>
                 {isFigureValue(item.value) ? (
@@ -94,12 +94,12 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           </div>
         ) : summary.scenario ? (
           <div>
-            <p className="font-mono text-[11px] leading-none text-ink-subtle">
+            <p className="text-caption leading-none text-ink-subtle">
               {summary.scenario.plan} · {summary.scenario.scenario}
             </p>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
-              <span className="font-mono text-[11px] text-ink-subtle">
+              <span className="text-caption text-ink-subtle">
                 out of pocket
               </span>
               <span className="text-caption text-ink-muted">
@@ -129,19 +129,23 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-5 ring-1 ring-inset ring-accent/10"
+      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] text-ink-subtle">
+        <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
           <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
           <span className="font-semibold text-verify">
-            {summary.count > 1 ? "Best match" : "Short answer"}
+            {summary.count > 1
+              ? summary.basis === "rank"
+                ? "Top ranked"
+                : "Lowest price"
+              : "Short answer"}
           </span>
           <span aria-hidden>·</span>
           <span className="truncate">{CATEGORY_LABEL[best.category]}</span>
         </div>
         {summary.count > 1 && (
-          <p className="font-mono text-[10px] tabular-nums text-ink-subtle">
+          <p className="text-caption tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")} <span className="text-ink-subtle/60">/</span>{" "}
             {String(summary.count).padStart(2, "0")}
           </p>
@@ -183,9 +187,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               value={price}
               prefix="R"
               separator={"\u00A0"}
-              className="!font-mono text-[clamp(1.85rem,5vw,2.55rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
+              className="!font-sans !tabular-nums text-[clamp(1.85rem,5vw,2.55rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
             />
-            <span className="font-mono text-[11px] text-ink-subtle">
+            <span className="text-caption text-ink-subtle">
               / {unit}
             </span>
           </div>
@@ -204,8 +208,8 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         </p>
       )}
 
-      <div className="mt-4 rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
-        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
+      <div className="mt-4 border-l-2 border-warn/40 pl-3">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>

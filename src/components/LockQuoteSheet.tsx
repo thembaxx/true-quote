@@ -206,7 +206,7 @@ export function LockQuoteSheet({
     <Sheet open={open} onClose={onClose} title="Lock quote" snap="tall">
       <div className="flex flex-col gap-4 pb-1">
         <header className="flex flex-col gap-1">
-          <p className="font-mono text-micro text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
+          <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
           <h2 className="text-title-2 font-semibold tracking-[-0.02em] text-ink">{quote.name}</h2>
           <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
             <ProviderMark name={quote.provider} className="size-5" />

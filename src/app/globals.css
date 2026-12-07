@@ -377,17 +377,6 @@ p {
  * motion collapses every animation to its settled value.
  * -------------------------------------------------------------------- */
 
-@keyframes result-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.995);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 /* ---- The comparison grid ---- */
 
 .section-grid {
@@ -450,25 +439,6 @@ p {
 .section-grid .section-grid > header h2 {
   font-size: var(--text-title-3);
   line-height: 1.35;
-}
-
-.result-grid > * {
-  animation: result-arrive var(--duration-medium) var(--ease-ui) backwards;
-}
-.result-grid > .section-grid {
-  animation: none;
-}
-.result-grid > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-.result-grid > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-.result-grid > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-.result-grid > *:nth-child(n + 5) {
-  animation-delay: 160ms;
 }
 
 /* On phones, a comparison grid becomes a swipeable row of wide cards,
@@ -621,40 +591,6 @@ p {
     transition-duration: 0.01ms !important;
   }
 
-  .result-grid > * {
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-}
-
-/* ---- Desk motion ------------------------------------------------------
- * Cards rise on a stagger and figures settle in place. Everything finishes;
- * no loop survives the first read.
- * -------------------------------------------------------------------- */
-
-@keyframes desk-pop {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.97);
-  }
-}
-
-@keyframes desk-up {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
-  }
-}
-
-.desk-pop {
-  animation: desk-pop 0.6s var(--ease-ui) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-.desk-up {
-  animation: desk-up 0.7s var(--ease-ui) both;
-  animation-delay: calc(var(--i, 0) * 80ms);
 }
 
 .reveal {

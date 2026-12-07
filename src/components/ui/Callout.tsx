@@ -6,7 +6,7 @@ export type CalloutTone = "catch" | "verified" | "info";
 
 const TONE: Record<CalloutTone, { surface: string; text: string; icon?: ReactNode; label: string }> = {
   catch: {
-    surface: "rounded-input border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5",
+    surface: "border-l-2 border-warn/40 pl-3",
     text: "text-ink",
     icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-warn" />,
     label: "The catch",
@@ -55,7 +55,7 @@ export function Callout({
       className={`flex flex-col gap-1.5 ${style.surface} ${className}`}
     >
       <span
-        className={`flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none ${labelTone}`}
+        className={`flex items-center gap-1.5 text-caption font-semibold leading-none ${labelTone}`}
       >
         {style.icon}
         {label ?? style.label}

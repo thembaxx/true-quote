@@ -128,7 +128,6 @@ export function IntentBar({
               initial={{ opacity: 0, y: 10, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.985 }}
-              whileHover={{ y: -1 }}
               whileTap={press}
               transition={spring.gentle}
               className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -163,7 +162,7 @@ export function IntentBar({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -2 }}
                     transition={{ duration: 0.16 }}
-                    className="h-5 px-1 font-mono text-[10px] text-ink-subtle"
+                    className="h-5 px-1 text-caption text-ink-subtle"
                   >
                     {status}
                   </motion.p>

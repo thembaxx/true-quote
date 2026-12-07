@@ -14,7 +14,6 @@ export interface InlineOffer {
   finePrintCatch: string;
   highlight?: string;
   rank?: number;
-  badge?: string;
 }
 
 export interface InlineMetric {
@@ -81,7 +80,6 @@ function readOffer(props: Record<string, unknown>): InlineOffer | null {
   const annualPremiumZar = asNumber(props.annualPremiumZar);
   const annualShortfallZar = asNumber(props.annualShortfallZar);
   const rank = asNumber(props.rank);
-  const badge = asString(props.badge);
 
   return {
     productId,
@@ -95,7 +93,6 @@ function readOffer(props: Record<string, unknown>): InlineOffer | null {
     finePrintCatch,
     ...(asString(props.highlight) ? { highlight: asString(props.highlight) } : {}),
     ...(rank !== null ? { rank } : {}),
-    ...(badge ? { badge } : {}),
   };
 }
 

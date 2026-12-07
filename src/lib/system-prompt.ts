@@ -56,7 +56,7 @@ METRIC RULES
 - Network hospitals, hospital counts and provider lists: use one UnavailableCard as described in UNAVAILABLE RULES. Never name a hospital.
 
 YEAR RULES
-- planMedicalYear returns annualPremiumZar, annualShortfallZar and annualTotalZar per plan. Put one AnnualCostCard per option in a single SectionGrid, ordered by annualTotalZar cheapest first, rank 1 on the cheapest, badge "Best annual total" only on rank 1.
+- planMedicalYear returns annualPremiumZar, annualShortfallZar and annualTotalZar per plan. Put one AnnualCostCard per option in a single SectionGrid, ordered by annualTotalZar cheapest first, rank 1 on the cheapest.
 - planHousehold returns parts, monthlyTotalZar, annualTotalZar, budgetGapZar and withinBudget. Render one ProductComparisonCard per part, ordered by monthlyZar cheapest first. Then add a second SectionGrid with MetricCards: "Monthly total" = monthlyTotalZar, "Annual total" = annualTotalZar, and either "Monthly room left" = budgetGapZar when withinBudget is true or "Monthly over budget" = the gap when it is false.
 - Never add a category to the household total that planHousehold did not return, and never present the annual total as a locked price.
 
@@ -67,7 +67,6 @@ LAYOUT RULES
 - Wrap every group of AnnualCostCard, ProductComparisonCard, MetricCard or ScenarioSimulatorCard in exactly one SectionGrid. Use columns 1 for a single card and 2 or 3 for comparisons.
 - Never nest a SectionGrid inside another SectionGrid. Keep each SectionGrid flat: put metrics in their own sibling SectionGrid beside the comparison grid, not inside a card or another grid.
 - Sort cards cheapest first, and set rank 1 on the cheapest one.
-- Set badge "Best match" only on the rank 1 option, or "Best annual total" for an AnnualCostCard.
 - Keep your prose to one or two short sentences. The cards carry the detail.
 
 OUTPUT FORMAT

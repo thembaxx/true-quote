@@ -171,8 +171,8 @@ export function SectionGrid({
       >
         <p className="text-callout font-semibold text-ink">This comparison couldn&apos;t be laid out</p>
         <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
-          The desk received a list it could not read, so nothing here is treated as a quote. Ask again
-          below and it will be rebuilt from the rate tables.
+          The answer came back in a shape we could not read, so nothing here is treated as a quote.
+          Ask again and it will be rebuilt from the rate tables.
         </p>
         <button
           type="button"
@@ -260,13 +260,11 @@ export function SectionGrid({
           transition={{ delay: 0.2, duration: 0.35, ease: ease.out }}
           className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
         >
-          <span aria-hidden className="grid size-10 place-items-center rounded-control bg-accent-soft text-accent">
-            <MagnifyingGlass className="size-5" weight="duotone" />
-          </span>
+          <MagnifyingGlass aria-hidden className="size-5 text-ink-subtle" weight="duotone" />
           <div className="flex flex-col gap-1">
-            <p className="text-title-3 font-semibold text-ink">Nothing matched in this range</p>
+            <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
             <p className="max-w-[44ch] text-body text-ink-muted">
-              Widen the budget or ask again below and the options fill in. Nothing sits behind a paywall.
+              Raise the budget or change your details below and the options will fill in.
             </p>
           </div>
           <button
@@ -274,7 +272,7 @@ export function SectionGrid({
             onClick={() => document.getElementById("intent")?.focus()}
             className="inline-flex min-h-11 items-center rounded-control border border-edge bg-surface px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Widen the budget
+            Adjust and ask again
           </button>
         </motion.div>
       ) : (

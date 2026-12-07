@@ -46,7 +46,7 @@ export function MetricCard({
       className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-mono text-[11px] leading-none text-ink-subtle">
+        <p className="text-caption font-medium leading-none text-ink-subtle">
           {label}
         </p>
         {tone !== "neutral" && (
@@ -61,7 +61,7 @@ export function MetricCard({
             ) : (
               <WarningCircle aria-hidden className="size-3.5" weight="fill" />
             )}
-            {tone === "emerald" ? "Checked" : "Watch"}
+            {tone === "emerald" ? "Good" : "Watch"}
           </span>
         )}
       </div>

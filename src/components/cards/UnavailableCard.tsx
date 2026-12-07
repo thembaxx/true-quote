@@ -30,9 +30,7 @@ export function UnavailableCard({
       className="card-specular flex w-full flex-col gap-3.5 rounded-card border border-line bg-surface-raised p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-muted/60 text-ink-muted">
-          <Compass aria-hidden className="size-4.5" weight="duotone" />
-        </span>
+        <Compass aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-subtle" weight="duotone" />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
           <p className="text-pretty break-words text-body leading-relaxed text-ink-muted">
@@ -42,8 +40,8 @@ export function UnavailableCard({
       </div>
 
       {canStill && (
-        <div className="rounded-[10px] border border-line bg-surface/75 px-3.5 py-3">
-          <p className="font-mono text-[10px] text-ink-subtle">
+        <div className="border-t border-line pt-3">
+          <p className="text-caption font-semibold text-ink-subtle">
             What I can still do
           </p>
           <p className="mt-1.5 text-pretty break-words text-body leading-relaxed text-ink">
@@ -53,7 +51,7 @@ export function UnavailableCard({
       )}
 
       {nextStep && (
-        <p className="break-words font-mono text-[12px] leading-relaxed text-ink-subtle">
+        <p className="break-words text-footnote leading-relaxed text-ink-subtle">
           {nextStep}
         </p>
       )}

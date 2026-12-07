@@ -59,7 +59,7 @@ export function ProviderMark({
   return (
     <span
       aria-hidden
-      className={`squircle grid shrink-0 place-items-center overflow-hidden rounded-[8px] border border-line bg-canvas text-ink-muted ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden text-ink-subtle ${className}`}
     >
       {src && !failed ? (
         <Image

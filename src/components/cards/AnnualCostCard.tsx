@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { ArrowUpRight, Check, SealCheck } from "@phosphor-icons/react";
+import { ArrowUpRight, Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { cardPress, spring } from "@/lib/motion";
@@ -30,7 +30,6 @@ export function AnnualCostCard({
   highlight,
   finePrintCatch,
   rank,
-  badge,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -43,10 +42,8 @@ export function AnnualCostCard({
   highlight?: string;
   finePrintCatch: string;
   rank?: number;
-  badge?: string;
 }) {
   const { openOffer } = useOfferDetail();
-  const featured = rank === 1;
   const total = Math.max(annualPremiumZar + annualShortfallZar, 1);
   const premiumShare = Math.round((annualPremiumZar / total) * 100);
 
@@ -63,7 +60,6 @@ export function AnnualCostCard({
       highlight,
       finePrintCatch,
       rank,
-      badge,
       basis: "Twelve months of premiums plus the expected out-of-pocket care gap.",
       source: SOURCE[category],
     });
@@ -92,28 +88,17 @@ export function AnnualCostCard({
       })}
       onClick={open}
       onKeyDown={onKeyDown}
-      whileHover={{ y: -3 }}
       whileTap={cardPress}
       transition={spring.tactile}
-      className={`card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        featured ? "border-accent/45 ring-1 ring-inset ring-accent/15" : "border-line"
-      }`}
+      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <header className="flex items-center justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
           <ProviderMark name={provider} className="size-5" />
           <span className="truncate">{provider}</span>
         </p>
-        {featured ? (
-          <span
-            aria-label={badge ?? "Best annual total"}
-            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-verify"
-          >
-            <SealCheck aria-hidden className="size-3.5" weight="fill" />
-            <span aria-hidden>Best</span>
-          </span>
-        ) : rank ? (
-          <span aria-hidden className="font-mono text-[11px] tabular-nums text-ink-subtle">
+        {rank ? (
+          <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -125,7 +110,7 @@ export function AnnualCostCard({
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-4">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
-          <span className="font-mono text-[11px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             / year
           </span>
         </div>

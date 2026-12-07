@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { UIMessage } from "ai";
 import { CaretDown, Check, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -32,24 +32,14 @@ export function UnderwritingAuditFeed({
   const failed = calls.some((call) => call.state === "failed");
   const active = streaming && !finished && !failed;
   const [open, setOpen] = useState(false);
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const startedAt = useRef(0);
-
-  useEffect(() => {
-    if (!active) return;
-    startedAt.current = Date.now();
-    const timer = window.setInterval(() => setElapsedMs(Date.now() - startedAt.current), 100);
-    return () => window.clearInterval(timer);
-  }, [active]);
 
   if (calls.length === 0 && !active) return null;
 
-  const seconds = elapsedMs > 0 ? (elapsedMs / 1000).toFixed(1) : null;
   const tableLabel = `${calls.length} rate table${calls.length === 1 ? "" : "s"}`;
   const summary = failed
     ? "Rate table read did not finish"
     : finished
-      ? `Read ${tableLabel}${seconds ? ` in ${seconds}s` : ""}`
+      ? `Read ${tableLabel}`
       : "Reading the rate tables";
 
   return (
@@ -113,7 +103,6 @@ export function UnderwritingAuditFeed({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {seconds && <span className="figure text-caption tabular-nums text-ink-subtle">{seconds}s</span>}
               {!active && (
                 <motion.button
                   type="button"
@@ -161,12 +150,12 @@ export function UnderwritingAuditFeed({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-callout font-medium text-ink">{call.title}</p>
-                      <span className="shrink-0 font-mono text-micro text-ink-subtle">
+                      <span className="shrink-0 text-caption text-ink-subtle">
                         {STATE_LABEL[call.state]}
                       </span>
                     </div>
                     {call.summary && (
-                      <p className="mt-0.5 font-mono text-caption tabular-nums text-ink-muted">
+                      <p className="mt-0.5 text-caption tabular-nums text-ink-muted">
                         {call.summary}
                       </p>
                     )}
@@ -176,19 +165,12 @@ export function UnderwritingAuditFeed({
             )}
           </ol>
 
-          <footer className="flex items-start gap-1.5 border-t border-line/60 bg-canvas-deep/30 px-4 py-2.5 text-caption text-ink-subtle">
-            {failed ? (
-              <>
-                <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0 text-warn" weight="fill" />
-                <span>This check did not finish. Nothing from it is shown as a quote.</span>
-              </>
-            ) : (
-              <>
-                <ShieldCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" />
-                <span>Every figure is re-derived from the tool result before a quote can be locked.</span>
-              </>
-            )}
-          </footer>
+          {failed && (
+            <footer className="flex items-start gap-1.5 border-t border-line/60 px-4 py-2.5 text-caption text-ink-subtle">
+              <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0 text-warn" weight="fill" />
+              <span>This check did not finish. Nothing from it is shown as a quote.</span>
+            </footer>
+          )}
         </motion.section>
       )}
     </AnimatePresence>

@@ -27,7 +27,7 @@ export function ErrorState({
       transition={{ duration: 0.24, ease: ease.out }}
       className="flex flex-col gap-4 rounded-card border border-warn/30 bg-warn-soft/35 p-5"
     >
-      <span className="flex items-center gap-2 font-mono text-[10px] text-warn">
+      <span className="flex items-center gap-2 text-caption font-semibold text-warn">
         <WarningCircle aria-hidden className="size-3.5" weight="fill" />
         {offline ? "No connection" : "Run interrupted"}
       </span>

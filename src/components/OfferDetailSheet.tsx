@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -80,19 +80,10 @@ export function OfferDetailSheet() {
           className="flex flex-col gap-5 pb-1"
         >
           <header className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="font-mono text-[10px] text-ink-subtle">
-                {CATEGORY_LABEL[offer.category]}
-                {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
-              </p>
-              {offer.badge && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-verify">
-                  <span className="text-ink-subtle/60" aria-hidden>·</span>
-                  <SealCheck aria-hidden className="size-3.5 shrink-0" weight="fill" />
-                  {offer.badge}
-                </span>
-              )}
-            </div>
+            <p className="text-caption text-ink-subtle">
+              {CATEGORY_LABEL[offer.category]}
+              {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
+            </p>
             <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
               <ProviderMark name={offer.provider} className="size-5" />
               <span className="truncate">{offer.provider}</span>
@@ -101,7 +92,7 @@ export function OfferDetailSheet() {
 
           <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
             <Figure value={formatZar(hero)} size="figure" className="text-ink" />
-            <span className="font-mono text-[11px] text-ink-subtle">
+            <span className="text-caption text-ink-subtle">
               / {annual ? "year" : "month"}
             </span>
           </div>
@@ -125,8 +116,8 @@ export function OfferDetailSheet() {
             </p>
           )}
 
-          <div className="rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-3">
-            <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
+          <div className="border-l-2 border-warn/40 pl-3">
+            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
@@ -141,7 +132,7 @@ export function OfferDetailSheet() {
             <div className="flex flex-col gap-1 text-caption leading-relaxed text-ink-muted">
               {offer.basis && <p>{offer.basis}</p>}
               {offer.source && (
-                <p className="font-mono text-[10px] text-ink-subtle">
+                <p className="text-caption text-ink-subtle">
                   Source: {offer.source}
                 </p>
               )}

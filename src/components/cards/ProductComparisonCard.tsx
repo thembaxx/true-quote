@@ -1,7 +1,7 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { ArrowUpRight, Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { ArrowUpRight, Check, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -36,7 +36,6 @@ export function ProductComparisonCard({
   highlight,
   finePrintCatch,
   rank,
-  badge,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -46,10 +45,8 @@ export function ProductComparisonCard({
   highlight?: string;
   finePrintCatch: string;
   rank?: number;
-  badge?: string;
 }) {
   const { openOffer } = useOfferDetail();
-  const featured = rank === 1;
 
   const open = () =>
     openOffer({
@@ -61,7 +58,6 @@ export function ProductComparisonCard({
       finePrintCatch,
       highlight,
       rank,
-      badge,
       basis: BASIS[category],
       source: SOURCE[category],
     });
@@ -89,12 +85,9 @@ export function ProductComparisonCard({
       })}
       onClick={open}
       onKeyDown={onKeyDown}
-      whileHover={{ y: -3 }}
       whileTap={cardPress}
       transition={spring.tactile}
-      className={`card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        featured ? "border-accent/45 ring-1 ring-inset ring-accent/15" : "border-line"
-      }`}
+      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -106,13 +99,8 @@ export function ProductComparisonCard({
             {name}
           </h3>
         </div>
-        {featured ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-verify">
-            <SealCheck aria-hidden className="size-3.5" weight="fill" />
-            {badge ?? "Best match"}
-          </span>
-        ) : rank ? (
-          <span aria-hidden className="font-mono text-[11px] tabular-nums text-ink-subtle">
+        {rank ? (
+          <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -121,7 +109,7 @@ export function ProductComparisonCard({
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-4">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(monthlyZar)} size="figure" className="text-ink" />
-          <span className="font-mono text-[11px] text-ink-subtle">
+          <span className="text-caption text-ink-subtle">
             / month
           </span>
         </div>
@@ -139,8 +127,8 @@ export function ProductComparisonCard({
       )}
 
       <div className="mt-auto pt-5">
-        <div className="rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
-          <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
+        <div className="border-l-2 border-warn/40 pl-3">
+          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>

@@ -41,7 +41,6 @@ export const uiCatalog = defineCatalog(schema, {
         highlight: z.string().max(120).optional(),
         finePrintCatch: z.string().max(300),
         rank: z.number().int().min(1).optional(),
-        badge: z.string().max(24).optional(),
       }),
       description:
         "One offer from a search tool result. Field map: productId = planId (medical, insurance) or offerId (credit); provider = scheme (medical), provider (insurance) or lender (credit); name = plan (medical, insurance) or product (credit); monthlyZar = monthlyPremiumZar (medical, insurance) or monthlyTotalZar (credit); highlight = highlight when present. finePrintCatch is REQUIRED and is shown as an amber callout. Lock Quote is built in.",
@@ -59,7 +58,6 @@ export const uiCatalog = defineCatalog(schema, {
         highlight: z.string().max(120).optional(),
         finePrintCatch: z.string().max(300),
         rank: z.number().int().min(1).optional(),
-        badge: z.string().max(24).optional(),
       }),
       description:
         "One plan priced over twelve months from planMedicalYear. Field map: productId = planId, provider = scheme, name = plan, monthlyPremiumZar = monthlyPremiumZar, annualPremiumZar = annualPremiumZar, annualShortfallZar = annualShortfallZar, annualTotalZar = annualTotalZar. annualTotalZar is the hero figure. finePrintCatch is REQUIRED and shown as an amber callout. Lock Quote is built in and locks monthlyPremiumZar.",

@@ -61,15 +61,6 @@ export function Receipt({
           >
             <SealCheck weight="fill" aria-hidden className="size-5" />
           </motion.span>
-          {stamped && (
-            <motion.span
-              aria-hidden
-              initial={{ scale: 1, opacity: 0.5 }}
-              animate={{ scale: 1.9, opacity: 0 }}
-              transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
-              className="absolute inset-0 rounded-control border border-accent/50"
-            />
-          )}
         </span>
         <div>
           <p role="status" className="text-callout font-semibold text-ink">
@@ -83,7 +74,7 @@ export function Receipt({
 
       <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-canvas-deep/50 px-3.5 py-2.5">
         <div className="min-w-0">
-          <p className="font-mono text-micro text-ink-subtle">
+          <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
           </p>
           <p className="figure mt-0.5 truncate font-mono text-callout text-ink">

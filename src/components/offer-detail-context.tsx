@@ -13,7 +13,6 @@ export interface OfferDetail {
   finePrintCatch: string;
   highlight?: string;
   rank?: number;
-  badge?: string;
   annualPremiumZar?: number;
   annualShortfallZar?: number;
   annualTotalZar?: number;
