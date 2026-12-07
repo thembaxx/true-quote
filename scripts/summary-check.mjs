@@ -1,5 +1,5 @@
 // Invariants for the annual summary bar, asserted on the live derivation.
-// Run with `npm run check:summary`. No model, no network, no build.
+// Run with `pnpm check:summary`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

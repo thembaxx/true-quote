@@ -1,5 +1,5 @@
 // The PDF schedule must carry the same figures and terms as the quote sheet.
-// Run with `npm run check:pdf`. No model, no network, no build.
+// Run with `pnpm check:pdf`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

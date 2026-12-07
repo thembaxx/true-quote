@@ -1,5 +1,5 @@
 // The decision endpoint is the pause in the loop, so its rules are checked on the live
-// code. Run with `npm run check:decisions`. No model, no network, no build.
+// code. Run with `pnpm check:decisions`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

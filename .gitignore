@@ -26,6 +26,10 @@
 .DS_Store
 *.pem
 
+# package manager lockfiles other than pnpm
+package-lock.json
+yarn.lock
+
 # debug
 npm-debug.log*
 yarn-debug.log*

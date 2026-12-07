@@ -3,7 +3,7 @@
 // in the 22-55 band, a loan term or a household mix nobody thought to hard-code
 // still has to keep every total equal to its parts. A failure prints the shrunk
 // counterexample and the seed.
-// Run with `npm run check:properties`. No model, no network, no build.
+// Run with `pnpm check:properties`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

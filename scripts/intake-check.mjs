@@ -1,5 +1,5 @@
 // Invariants for the inline intake registry, its validators and its derivations.
-// Run with `npm run check:intake`. No model, no network, no build.
+// Run with `pnpm check:intake`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

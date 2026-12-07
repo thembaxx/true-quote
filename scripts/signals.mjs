@@ -1,5 +1,5 @@
 // Prints the three signals the plan is judged on, from the local event log.
-// Run with `npm run signals`, or `npm run signals -- --reset` to clear it.
+// Run with `pnpm signals`, or `pnpm signals --reset` to clear it.
 
 import "./lib/alias-hooks.mjs";
 import { join } from "node:path";
@@ -30,7 +30,7 @@ export async function run() {
   console.log(`signals from ${join(dataDir(), "clearcompare.db")}`);
 
   if (signals.turns === 0) {
-    console.log("  No turns recorded yet. Ask one question in the app, then run npm run signals.");
+    console.log("  No turns recorded yet. Ask one question in the app, then run pnpm signals.");
     return { failed: 0, total: 0 };
   }
 

@@ -1,5 +1,5 @@
 // Replays recorded tool results through the grounding check.
-// Run with `npm run check:grounding`. Zero dependencies, no model, no network.
+// Run with `pnpm check:grounding`. Zero dependencies, no model, no network.
 
 import "./lib/alias-hooks.mjs";
 import { pathToFileURL } from "node:url";

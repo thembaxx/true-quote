@@ -1,6 +1,6 @@
 // Checks the colour tokens in src/app/globals.css against WCAG contrast
 // thresholds, in both themes and in increased contrast. Run with
-// `npm run check:contrast`. No build, no network.
+// `pnpm check:contrast`. No build, no network.
 //
 // Pairs are declared with expected roles:
 //   text  — body or fine-print text on its surface, must clear 4.5:1

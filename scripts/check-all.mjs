@@ -1,5 +1,5 @@
 // Runs every check in order and exits non-zero if any of them fails.
-// Run with `npm run check`. No model, no network, no build.
+// Run with `pnpm check`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 

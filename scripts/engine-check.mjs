@@ -1,5 +1,5 @@
 // Invariants the money engine must hold, asserted on the live code.
-// Run with `npm run check:engines`. No model, no network, no build.
+// Run with `pnpm check:engines`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

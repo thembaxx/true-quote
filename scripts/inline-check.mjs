@@ -1,5 +1,5 @@
 // Invariants for the inline answer projected from verified cards.
-// Run with `npm run check:inline`. No model, no network, no build.
+// Run with `pnpm check:inline`. No model, no network, no build.
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";

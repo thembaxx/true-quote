@@ -1,5 +1,5 @@
 // The redaction rules the run journal depends on, asserted on the live code.
-// Run with `node scripts/privacy-check.mjs` or through `npm run check`. No model,
+// Run with `node scripts/privacy-check.mjs` or through `pnpm check`. No model,
 // no network, no build.
 
 import "./lib/alias-hooks.mjs";

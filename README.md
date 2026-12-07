@@ -11,10 +11,10 @@ enforces it, and the checks prove it.
 ## Quick start
 
 ```sh
-npm install
+pnpm install
 # put GOOGLE_GENERATIVE_AI_API_KEY=... in .env.local, or export it
 # optional: GEMINI_MODEL=gemini-3.5-flash-lite (Google retires model IDs)
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Without the key the assistant returns
@@ -26,17 +26,18 @@ Linting and formatting use Oxc: `oxlint` for the linter and `oxfmt` for the form
 Both are configured in the repo (`.oxlintrc.json`, `.oxfmtrc.json`).
 
 ```sh
-npm run typecheck     # native TypeScript 7
-npm run lint          # oxlint
-npm run format        # oxfmt, writes
-npm run format:check  # oxfmt, check only
+pnpm typecheck     # native TypeScript 7
+pnpm lint          # oxlint
+pnpm format        # oxfmt, writes
+pnpm format:check  # oxfmt, check only
 ```
 
 ### Deploying
 
 The app is a stock Next.js build on Node 22.13 or later (`node:sqlite` needs no flag from
-that version; `engines` in `package.json` records it). Install with `npm ci`: the npm
-lockfile is the only one, so no platform has to guess between managers.
+that version; `engines` in `package.json` records it). Install with `pnpm install
+--frozen-lockfile`: the pnpm lockfile is the only one, so no platform has to guess between
+managers.
 
 Set `GOOGLE_GENERATIVE_AI_API_KEY` in the host's environment. `.env.example` lists it and
 the two optional overrides.
@@ -76,14 +77,14 @@ still has a recorded turn to check against.
 ## What the checks prove
 
 ```sh
-npm run check              # everything below, in order
-npm run check:grounding    # 15 replay cases through the verifier
-npm run check:engines      # 9 money invariants on the live engines
-npm run check:summary      # 8 annual-summary rules on the live derivation
-npm run check:pdf          # 3 PDF-schedule rules on the generated document
-npm run check:properties   # 7 properties over 250 generated cases each
-npm run check:impossible   # 5 IMPOSSIBLE.md entries match the code
-npm run check:decisions    # 17 rules of the lock/bind loop
+pnpm check              # everything below, in order
+pnpm check:grounding    # 15 replay cases through the verifier
+pnpm check:engines      # 9 money invariants on the live engines
+pnpm check:summary      # 8 annual-summary rules on the live derivation
+pnpm check:pdf          # 3 PDF-schedule rules on the generated document
+pnpm check:properties   # 7 properties over 250 generated cases each
+pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
+pnpm check:decisions    # 17 rules of the lock/bind loop
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
@@ -117,13 +118,13 @@ a turn the server never journalled is refused.
 **The impossible list.** `IMPOSSIBLE.md` is executable. Every entry has an anchor
 (`{#id}`) and a machine entry naming a probe. A `blocked` entry must still fail its
 probe; a `resolved` entry must still pass it. The day a blocked probe starts passing,
-`npm run check` fails and tells you to move the entry.
+`pnpm check` fails and tells you to move the entry.
 
 ## Signals
 
 ```sh
-npm run signals            # read .data/clearcompare.db
-npm run signals -- --reset # clear the local log
+pnpm signals            # read .data/clearcompare.db
+pnpm signals --reset # clear the local log
 ```
 
 The server records each step of the loop as it happens and the three signals are computed
