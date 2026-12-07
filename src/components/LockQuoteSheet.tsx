@@ -34,6 +34,7 @@ import {
 } from "@/lib/intake";
 import { spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
+import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
 
@@ -52,10 +53,13 @@ export function LockQuoteSheet({
   quote,
   open,
   onClose,
+  profile,
 }: {
   quote: LockedQuote | null;
   open: boolean;
   onClose: () => void;
+  /** Reused details the person already set, so the sheet never asks twice. */
+  profile: Profile;
 }) {
   const [callback, setCallback] = useState(false);
   const [bound, setBound] = useState<BoundCover | null>(null);
@@ -66,7 +70,15 @@ export function LockQuoteSheet({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const [details, setDetails] = useState<IntakeAnswers>({});
+  const [details, setDetails] = useState<IntakeAnswers>(() => ({
+    dateOfBirth: profile.dateOfBirth || undefined,
+    monthlyIncome: profile.monthlyIncomeZar || undefined,
+    province: profile.location || undefined,
+    children: profile.children,
+    adults: profile.adults,
+    chronicSpend: profile.chronicMonthlyZar || undefined,
+    selfEmployed: profile.selfEmployed,
+  }));
   const [detailErrors, setDetailErrors] = useState<Partial<Record<FieldId, string>>>({});
   const { saved, saveQuote, unsaveQuote } = useQuote();
 
@@ -289,8 +301,8 @@ export function LockQuoteSheet({
                 A few details {quote.provider} uses
               </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
-                Optional. They are stored with your summary and are never sent anywhere on their
-                own.
+                Optional. Filled from your saved profile where known, and stored with your summary.
+                Nothing here is sent anywhere on its own.
               </p>
             </div>
             {lockFields.map((id) => {

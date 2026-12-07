@@ -51,7 +51,7 @@ export function Segmented<V extends string>({
             key={option.value}
             value={option.value}
             className={cn(
-              "relative inline-flex min-h-10 cursor-pointer select-none items-center justify-center rounded-[7px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-[7px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               checked ? "text-ink" : "text-ink-muted hover:text-ink",
             )}
           >

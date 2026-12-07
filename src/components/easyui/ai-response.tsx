@@ -454,13 +454,13 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   const { copied, copy } = useCopy();
   return (
     <figure className={cx("my-4 overflow-hidden rounded-xl", wash, hair, className)}>
-      <figcaption className="flex h-9 items-center justify-between pl-3.5 pr-1.5">
+      <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
         <span className={`truncate font-mono text-[11px] ${muted}`}>{filename || language}</span>
         <button
           type="button"
           onClick={() => copy(code)}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[11.5px] text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
           <Ico
             d={copied ? PATHS.check : PATHS.copy}
@@ -497,7 +497,7 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
   const reduce = useReducedMotion();
   const bg = accent
     ? `conic-gradient(from 200deg, ${accent}, color-mix(in srgb, ${accent} 30%, white), ${accent})`
-    : "conic-gradient(from 200deg, #d4d4d4, #f5f5f5, #a3a3a3, #737373, #d4d4d4)";
+    : "conic-gradient(from 200deg, var(--color-line), var(--color-surface-raised), var(--color-ink-subtle), var(--color-ink-muted), var(--color-line))";
   return (
     <motion.span
       aria-hidden
@@ -521,7 +521,7 @@ const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       className="bg-clip-text text-transparent"
       style={{
         backgroundImage:
-          "linear-gradient(90deg, rgb(115 115 115) 35%, rgb(212 212 212) 50%, rgb(115 115 115) 65%)",
+          "linear-gradient(90deg, var(--color-ink-subtle) 35%, var(--color-ink) 50%, var(--color-ink-subtle) 65%)",
         backgroundSize: "250% 100%",
       }}
       animate={reduce ? undefined : { backgroundPosition: ["120% 0", "-120% 0"] }}
@@ -779,7 +779,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-lg pr-2 text-[12.5px] text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg pr-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Ico
           d={PATHS.chevron}
@@ -824,7 +824,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                   )}
                 </>
               );
-              const row = "flex items-start gap-3 rounded-xl px-2.5 py-2";
+              const row = "flex min-h-11 items-start gap-3 rounded-xl px-2.5 py-2";
               return (
                 <li key={s.id ?? i}>
                   {href ? (
@@ -888,7 +888,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`inline-flex h-8 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-[12.5px] text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Ico d={PATHS.tool} className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}

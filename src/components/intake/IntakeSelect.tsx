@@ -155,7 +155,7 @@ export function IntakeSelect({
                       "flex min-h-11 w-full items-center justify-between gap-3 rounded-[6px] px-3 text-left text-callout transition-colors duration-micro " +
                       (selected
                         ? "bg-accent-soft text-ink"
-                        : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-none")
+                        : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent")
                     }
                   >
                     {option}

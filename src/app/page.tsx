@@ -770,6 +770,7 @@ export default function QuoteDesk() {
               quote={quote}
               open={lockOpen}
               onClose={closeQuote}
+              profile={profile}
             />
           )}
         </QuoteProvider>

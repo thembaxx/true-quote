@@ -96,7 +96,7 @@ export function Receipt({
                 ? "Copy sample reference"
                 : "Copy quote reference"
           }
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (

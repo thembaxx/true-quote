@@ -56,6 +56,13 @@ export function InsuranceLivePanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
 
+  const reset = () => {
+    setSumInsured(clamp(initial.sumInsuredZar, range.min, range.max));
+    setAge(clamp(initial.ageYears, AGE_MIN, AGE_MAX));
+    setBudget(clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX));
+    setSelectedId(null);
+  };
+
   const { quotes } = useMemo(
     () =>
       searchInsurance({
@@ -89,6 +96,7 @@ export function InsuranceLivePanel({
             </>
           ) : null
         }
+        onReset={reset}
       >
         <Slider
           label={`${PRODUCT_LABEL[initial.product]} value`}

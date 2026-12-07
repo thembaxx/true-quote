@@ -8,7 +8,7 @@ export type PressButtonVariant = "primary" | "secondary" | "outline";
 
 const VARIANT: Record<PressButtonVariant, string> = {
   primary:
-    "bg-accent text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(23_22_15/0.18)] enabled:hover:bg-accent/90 disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "bg-accent-fill text-on-accent shadow-rest enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
     "border border-line bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:text-ink-faint",
   outline:

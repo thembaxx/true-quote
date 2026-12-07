@@ -51,6 +51,13 @@ export function CreditLivePanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
 
+  const reset = () => {
+    setPrincipal(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
+    setTerm(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
+    setBudget(clamp(initial.monthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX));
+    setSelectedId(null);
+  };
+
   const { options } = useMemo(
     () =>
       searchCredit({
@@ -84,6 +91,7 @@ export function CreditLivePanel({
             </>
           ) : null
         }
+        onReset={reset}
       >
         <Slider
           label="Loan amount"

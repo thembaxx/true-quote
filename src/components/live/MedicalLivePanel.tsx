@@ -46,6 +46,12 @@ export function MedicalLivePanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
 
+  const reset = () => {
+    setChildren(clamp(initial.children, 0, CHILD_MAX));
+    setBudget(clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX));
+    setSelectedId(null);
+  };
+
   const { options } = useMemo(
     () => searchMedical({ children, maxMonthlyBudgetZar: budget }),
     [children, budget],
@@ -85,6 +91,7 @@ export function MedicalLivePanel({
             </>
           ) : null
         }
+        onReset={reset}
       >
         <Slider
           label="Children"
