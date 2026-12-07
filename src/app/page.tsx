@@ -473,7 +473,12 @@ export default function QuoteDesk() {
 
         <div className="flex min-h-dvh flex-col bg-canvas text-ink">
           <div className="flex min-h-dvh min-w-0 flex-col">
-            <DeskHeader onNewComparison={newComparison} hasMessages={hasMessages} />
+            <DeskHeader
+              onNewComparison={newComparison}
+              hasMessages={hasMessages}
+              profile={profile}
+              onProfileChange={setProfile}
+            />
 
             <main id="main" tabIndex={-1} className={mainClass}>
               {hasMessages && <h1 className="sr-only">Quote desk</h1>}

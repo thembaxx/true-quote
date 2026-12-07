@@ -1,0 +1,255 @@
+"use client";
+
+import { useState } from "react";
+import { CaretDown, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { IntakeField } from "@/components/intake/IntakeField";
+import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { Sheet } from "@/components/ui/Sheet";
+import {
+  FIELDS,
+  trimDependentAges,
+  validateStep,
+  type FieldId,
+  type IntakeAnswers,
+  type IntakeValue,
+} from "@/lib/intake";
+import { spring } from "@/lib/motion";
+import type { Profile } from "@/lib/profile";
+import { useTheme, type ThemeMode } from "@/lib/theme";
+
+/** Profile details that can be set here and reused across comparisons. */
+const DETAIL_FIELDS: readonly FieldId[] = [
+  "dateOfBirth",
+  "monthlyIncome",
+  "province",
+  "children",
+  "adults",
+  "chronicSpend",
+  "selfEmployed",
+];
+
+const THEME_OPTIONS: readonly SegmentOption<ThemeMode>[] = [
+  {
+    value: "auto",
+    label: "System",
+    icon: <Monitor aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Monitor aria-hidden className="size-4" weight="fill" />,
+  },
+  {
+    value: "light",
+    label: "Light",
+    icon: <Sun aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Sun aria-hidden className="size-4" weight="fill" />,
+  },
+  {
+    value: "dark",
+    label: "Dark",
+    icon: <Moon aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Moon aria-hidden className="size-4" weight="fill" />,
+  },
+];
+
+function fromProfile(profile: Profile): IntakeAnswers {
+  return {
+    dateOfBirth: profile.dateOfBirth || undefined,
+    monthlyIncome: profile.monthlyIncomeZar || undefined,
+    province: profile.location || undefined,
+    children: profile.children,
+    adults: profile.adults,
+    chronicSpend: profile.chronicMonthlyZar || undefined,
+    selfEmployed: profile.selfEmployed,
+    additionalAdultAges: profile.additionalAdultAges,
+    childAges: profile.childAges,
+  };
+}
+
+function toProfile(answers: IntakeAnswers, previous: Profile): Profile {
+  const merged = trimDependentAges({ ...fromProfile(previous), ...answers });
+  return {
+    ...previous,
+    dateOfBirth: typeof merged.dateOfBirth === "string" ? merged.dateOfBirth : "",
+    monthlyIncomeZar:
+      typeof merged.monthlyIncome === "number" ? merged.monthlyIncome : 0,
+    location: typeof merged.province === "string" ? merged.province : "",
+    children: typeof merged.children === "number" ? merged.children : 0,
+    adults: typeof merged.adults === "number" ? merged.adults : 1,
+    chronicMonthlyZar: typeof merged.chronicSpend === "number" ? merged.chronicSpend : 0,
+    selfEmployed: merged.selfEmployed === true,
+    additionalAdultAges: Array.isArray(merged.additionalAdultAges)
+      ? merged.additionalAdultAges
+      : previous.additionalAdultAges,
+    childAges: Array.isArray(merged.childAges) ? merged.childAges : previous.childAges,
+  };
+}
+
+function DetailsForm({
+  profile,
+  onSave,
+}: {
+  profile: Profile;
+  onSave: (profile: Profile) => void;
+}) {
+  const [answers, setAnswers] = useState<IntakeAnswers>(() => fromProfile(profile));
+  const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
+
+  const setAnswer = (id: FieldId, value: IntakeValue) => {
+    setAnswers((previous) => {
+      const next: IntakeAnswers = { ...previous };
+      if (value === undefined || value === null || value === "") delete next[id];
+      else (next as Record<string, unknown>)[id] = value;
+      return next;
+    });
+    setErrors((previous) => ({ ...previous, [id]: undefined }));
+  };
+
+  const save = () => {
+    const found: Partial<Record<FieldId, string>> = {};
+    for (const id of DETAIL_FIELDS) {
+      const value = answers[id];
+      if (value === undefined || value === null || value === "") continue;
+      const error = validateStep(id, value, answers);
+      if (error) found[id] = error.message;
+    }
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      return;
+    }
+    onSave(toProfile(answers, profile));
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      {DETAIL_FIELDS.map((id) => {
+        const helperId = `menu-${id}-helper`;
+        const errorId = `menu-${id}-error`;
+        const error = errors[id];
+        return (
+          <div key={id} className="flex flex-col gap-1">
+            <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
+            <p id={helperId} className="text-caption leading-relaxed text-ink-muted">
+              {FIELDS[id].helper}
+            </p>
+            <div className="mt-1.5">
+              <IntakeField
+                id={id}
+                value={answers[id]}
+                answers={answers}
+                onChange={(value) => setAnswer(id, value)}
+                describedBy={`${helperId}${error ? ` ${errorId}` : ""}`}
+                invalid={Boolean(error)}
+              />
+            </div>
+            {error && (
+              <p id={errorId} className="mt-1 text-caption text-warn">
+                {error}
+              </p>
+            )}
+          </div>
+        );
+      })}
+      <motion.button
+        type="button"
+        onClick={save}
+        whileTap={{ scale: 0.98 }}
+        transition={spring.snappy}
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-accent-fill px-4 text-footnote font-semibold text-on-accent transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Save details
+      </motion.button>
+    </div>
+  );
+}
+
+/**
+ * The header menu: the details reused across comparisons and the appearance
+ * choice. The sheet is a bottom drawer on a phone and a centred popup on desktop.
+ */
+export function DeskMenu({
+  open,
+  onClose,
+  profile,
+  onProfileChange,
+}: {
+  open: boolean;
+  onClose: () => void;
+  profile: Profile;
+  onProfileChange: (profile: Profile) => void;
+}) {
+  const { mode, setMode } = useTheme();
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Menu">
+      <div className="flex flex-col gap-7 pb-2">
+        <section aria-labelledby="menu-details" className="flex flex-col gap-3">
+          <div>
+            <h3 id="menu-details" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+              Your details
+            </h3>
+            <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+              Set once, reused in every comparison. Nothing here is required.
+            </p>
+          </div>
+
+          <motion.button
+            type="button"
+            onClick={() => setDetailsOpen((value) => !value)}
+            aria-expanded={detailsOpen}
+            aria-controls="menu-details-fields"
+            whileTap={{ scale: 0.985 }}
+            transition={spring.snappy}
+            className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-control border border-line bg-surface px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span className="inline-flex items-center gap-2">
+              <UserCircle
+                aria-hidden
+                className="size-[18px] text-ink-subtle transition-colors duration-short group-hover:text-ink"
+                weight="duotone"
+              />
+              Add your details
+            </span>
+            <CaretDown
+              aria-hidden
+              className={`size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui ${
+                detailsOpen ? "rotate-180" : ""
+              }`}
+              weight="bold"
+            />
+          </motion.button>
+
+          <div id="menu-details-fields" className="reveal" data-open={detailsOpen}>
+            <div>
+              <div className="pt-2">
+                <DetailsForm
+                  profile={profile}
+                  onSave={(next) => {
+                    onProfileChange(next);
+                    onClose();
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="menu-theme" className="flex flex-col gap-3 border-t border-line pt-5">
+          <div>
+            <h3 id="menu-theme" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+              Appearance
+            </h3>
+            <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+              System follows your device. Light and dark stay until you change them.
+            </p>
+          </div>
+          <Segmented<ThemeMode>
+            value={mode}
+            onValueChange={setMode}
+            label="Appearance"
+            options={THEME_OPTIONS}
+          />
+        </section>
+      </div>
+    </Sheet>
+  );
+}

@@ -15,6 +15,12 @@ const requestSchema = z.discriminatedUnion("action", [
     decisionId: z.string().min(1).max(64),
     consent: z.boolean(),
     callbackRequested: z.boolean().optional(),
+    details: z
+      .record(
+        z.string().max(40),
+        z.union([z.string().max(120), z.number(), z.boolean()]),
+      )
+      .optional(),
   }),
 ]);
 
@@ -55,6 +61,7 @@ export async function POST(request: Request): Promise<Response> {
     decisionId: input.decisionId,
     consent: input.consent,
     callbackRequested: input.callbackRequested,
+    details: input.details,
   });
   if (result.status === "blocked") {
     return Response.json({ error: result.message, code: result.code }, { status: 409 });
@@ -64,5 +71,6 @@ export async function POST(request: Request): Promise<Response> {
     at: result.at,
     decisionMs: result.decisionMs,
     callbackRequested: result.callbackRequested,
+    details: result.details,
   });
 }

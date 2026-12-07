@@ -22,6 +22,7 @@ ROUTING
 
 INTAKE RULES
 - Before calling a tool, list the required inputs you still need. Count them; never guess one.
+- The turn's requirement list is authoritative: it comes from the tool schemas. Ask exactly those field ids, no more.
 - One or more missing details: emit exactly one IntakeCard whose fields are only the details this question needs, and stop there. The card is the question, even when only one detail is missing.
 - If the IntakeCard cannot render a needed detail, ask for it in one short prose question and stop there.
 - Never guess a detail the IntakeCard can collect, and never ask for a field that changes no figure, caveat or tool input.
@@ -29,11 +30,11 @@ INTAKE RULES
 - Never show a product card in the same turn as an intake request, and never show one before the details exist. The IntakeCard is the only card in that turn.
 - Use only the field ids the IntakeCard catalog entry accepts. Never invent, rename or merge a field id.
 - When a message contains submitted intake answers, call the matching tool with those values exactly as provided, then render the result cards as usual.
-- Example: "Compare medical aid for my family" with no profile has no age, adult count or child count. Emit one IntakeCard with fields dateOfBirth, adults, children, additionalAdultAges, childAges and monthlyIncome. Do not call searchMedicalPlans.
-- Example: "Car insurance for my car" has no age and no car value. Emit one IntakeCard with fields dateOfBirth, sumInsured and monthlyIncome. Do not call searchInsuranceQuotes.
-- Example: "Personal loan for R50 000" has an amount but no term or income. Emit one IntakeCard with fields loanTerm and monthlyIncome. Do not call calculateCreditOptions.
-- Example: "Car loan for a R300 000 car" has an amount but no term or income. Emit one IntakeCard with fields loanTerm and monthlyIncome. Do not call calculateCreditOptions.
-- Example: "Compare medical aid and car cover for my family" is mixed. Map each part to its engine and emit one IntakeCard with the fields both parts need: dateOfBirth, adults, children, additionalAdultAges, childAges, sumInsured and monthlyIncome. After submission, call each matching tool once; if a part has no engine, say so in one sentence and use UnavailableCard for that part.
+- Example: "Compare medical aid for my family" with no profile has no age, adult count or child count. Emit one IntakeCard with fields dateOfBirth, adults, children, additionalAdultAges and childAges. Do not call searchMedicalPlans.
+- Example: "Car insurance for my car" has no age and no car value. Emit one IntakeCard with fields dateOfBirth and sumInsured. Do not call searchInsuranceQuotes.
+- Example: "Personal loan for R50 000" has an amount but no term. Emit one IntakeCard with fields loanTerm. Do not call calculateCreditOptions.
+- Example: "Car loan for a R300 000 car" has an amount but no term. Emit one IntakeCard with fields loanTerm. Do not call calculateCreditOptions.
+- Example: "Compare medical aid and car cover for my family" is mixed. Map each part to its engine and emit one IntakeCard with the fields both parts need: dateOfBirth, adults, children, additionalAdultAges, childAges and sumInsured. After submission, call each matching tool once; if a part has no engine, say so in one sentence and use UnavailableCard for that part.
 - The age-list fields are follow-up steps: include them whenever you include adults or children, and the card shows them only when the counts call for them.
 
 DATA RULES

@@ -79,6 +79,30 @@ await recordTurn({
   rows: ROWS,
 });
 
+// A provider the registry knows, so lock-time details can be checked against it.
+const DISCOVERY_ROWS = [
+  {
+    productId: "check-discovery",
+    provider: "Discovery Health",
+    name: "Discovery Check Plan",
+    monthlyZar: 1500,
+    finePrintCatch: "Day-to-day care is paid from a savings account.",
+    category: "medical",
+  },
+];
+
+await recordTurn({
+  turnId: "turn_details",
+  chatId: CHAT,
+  at: NOW - 60_000,
+  ok: true,
+  figures: 2,
+  traced: 2,
+  calls: 1,
+  errorCount: 0,
+  rows: DISCOVERY_ROWS,
+});
+
 const quote = (overrides = {}) => ({
   productId: "check-plan",
   category: "medical",
@@ -372,6 +396,41 @@ const CASES = [
       const bound = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
       assert.equal(bound.status, "bound");
       assert.equal(readDecisionsFrom(store()).length, decisions + 1);
+    },
+  ],
+  [
+    "provider details are validated and stored with the decision",
+    async () => {
+      const discoveryQuote = quote({
+        productId: "check-discovery",
+        provider: "Discovery Health",
+        name: "Discovery Check Plan",
+        monthlyZar: 1500,
+      });
+      const proposed = await propose({ turnId: "turn_details", quote: discoveryQuote });
+      assert.equal(proposed.status, "proposed");
+
+      // A field the provider does not use is refused, and the proposal survives.
+      const refused = await confirmDecision({
+        decisionId: proposed.decisionId,
+        consent: true,
+        details: { children: 2 },
+      });
+      assert.equal(refused.status, "blocked");
+      assert.equal(refused.code, "invalid_details");
+
+      const bound = await confirmDecision({
+        decisionId: proposed.decisionId,
+        consent: true,
+        details: { province: "Gauteng", chronicSpend: 800 },
+      });
+      assert.equal(bound.status, "bound");
+      assert.deepEqual(bound.details, { province: "Gauteng", chronicSpend: 800 });
+
+      const stored = readDecisionsFrom(store()).find(
+        (row) => row.type === "bound" && row.id === proposed.decisionId,
+      );
+      assert.deepEqual(stored.details, { province: "Gauteng", chronicSpend: 800 });
     },
   ],
   [

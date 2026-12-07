@@ -36,7 +36,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={"font-sans font-semibold tracking-[-0.03em] " + className}>
+    <span className={"font-sans font-medium tracking-[-0.03em] " + className}>
       True&nbsp;Quote
     </span>
   );

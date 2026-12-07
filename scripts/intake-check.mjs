@@ -15,12 +15,18 @@ const {
   composeDetailsMessage,
   declinedDetails,
   deriveSteps,
-  missingRequiredDetails,
   suggestedMonthlyBudgetZar,
   trimDependentAges,
   validateStep,
 } = await import("../src/lib/intake.ts");
+const { missingRequiredDetails, requiredInputs, requirementsForTools, toolsForText } =
+  await import("../src/lib/requirements.ts");
+const { PROVIDERS } = await import("../src/lib/providers.ts");
 const { DEFAULT_PROFILE } = await import("../src/lib/profile.ts");
+const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
+const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
+const { PERSONAL_INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans-personal.ts");
+const { CREDIT_OFFERS } = await import("../src/lib/data/credit-offers.ts");
 const { formatZar } = await import("../src/lib/engine/money.ts");
 const { medicalSearchSchema, insuranceSearchSchema, creditSearchSchema } = await import(
   "../src/lib/inputs.ts"
@@ -494,6 +500,73 @@ const CASES = [
           `${field.id}: ${field.profileKey} is not a Profile key`,
         );
       }
+    },
+  ],
+  [
+    "required inputs are read from the tool schemas",
+    () => {
+      assert.deepEqual(requiredInputs("searchMedicalPlans"), ["mainMemberAge", "children"]);
+      assert.deepEqual(requiredInputs("searchInsuranceQuotes"), [
+        "product",
+        "sumInsuredZar",
+        "ageYears",
+      ]);
+      assert.deepEqual(requiredInputs("calculateCreditOptions"), ["principalZar", "termMonths"]);
+    },
+  ],
+  [
+    "every required input is collectable or explicitly prose-only",
+    () => {
+      // A required input with no intake control must be declared here, so a new
+      // schema field cannot silently skip the form.
+      const PROSE_ONLY = new Set(["product"]);
+      for (const tool of [
+        "searchMedicalPlans",
+        "searchInsuranceQuotes",
+        "calculateCreditOptions",
+        "planMedicalYear",
+        "planHousehold",
+      ]) {
+        for (const requirement of requirementsForTools([tool])) {
+          assert.ok(
+            requirement.field !== null || PROSE_ONLY.has(requirement.input),
+            `${tool}: ${requirement.input} has no intake field and is not declared prose-only`,
+          );
+        }
+      }
+    },
+  ],
+  [
+    "every provider in the rate tables has exactly one rule",
+    () => {
+      const expected = new Set([
+        ...MEDICAL_PLANS.map((plan) => plan.scheme),
+        ...INSURANCE_PLANS.map((plan) => plan.provider),
+        ...PERSONAL_INSURANCE_PLANS.map((plan) => plan.provider),
+        ...CREDIT_OFFERS.map((offer) => offer.lender),
+      ]);
+      const names = PROVIDERS.map((rule) => rule.name);
+      assert.equal(new Set(names).size, names.length, "a provider has two rules");
+      assert.deepEqual(new Set(names), expected);
+    },
+  ],
+  [
+    "the requirements follow the tool the words point at",
+    () => {
+      assert.deepEqual(toolsForText("Compare car cover for my car"), ["searchInsuranceQuotes"]);
+      assert.deepEqual(toolsForText("Personal loan for R50 000"), ["calculateCreditOptions"]);
+      assert.deepEqual(toolsForText("Compare medical aid for my family"), ["searchMedicalPlans"]);
+      assert.deepEqual(toolsForText("What is a hospital plan?"), ["searchMedicalPlans"]);
+    },
+  ],
+  [
+    "a household comparison asks for the budget the schema requires",
+    () => {
+      assert.ok(
+        missingRequiredDetails("Compare my household: medical aid, car and a loan").includes(
+          "monthlyIncome",
+        ),
+      );
     },
   ],
   [

@@ -159,19 +159,21 @@
   --color-line: #333333;
   --color-line-strong: #4a4a4a;
   --color-edge: #9a9a9a;
-  --color-ink: #ffffff;
+  /* Soft white, not pure white: #e8e8e8 keeps the contrast high without the
+   * glare of #ffffff on a near-black canvas. */
+  --color-ink: #e8e8e8;
   --color-ink-muted: #c7c7c7;
   --color-ink-subtle: #a8a8a8;
-  --color-accent: #ffffff;
-  --color-accent-fill: #ffffff;
+  --color-accent: #e8e8e8;
+  --color-accent-fill: #e8e8e8;
   --color-accent-deep: #e5e5e5;
   --color-accent-soft: #2b2b2b;
   --color-on-accent: #0f0f0f;
   --color-warn: #d0d0d0;
   --color-warn-soft: #303030;
-  --color-verify: #ffffff;
+  --color-verify: #e8e8e8;
   --color-verify-soft: #252525;
-  --color-sun: #ffffff;
+  --color-sun: #e8e8e8;
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px -26px rgb(0 0 0 / 0.7);
@@ -605,21 +607,6 @@ p {
   }
 }
 
-/* Theme changes can become a circular reveal from the switch. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-old(root) {
-  z-index: 1;
-}
-
-::view-transition-new(root) {
-  z-index: 2;
-}
-
 /* ---- Reduced motion: the settled state, immediately -------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -673,7 +660,7 @@ p {
 .reveal {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s var(--ease-ui);
+  transition: grid-template-rows 280ms var(--ease-ui);
 }
 
 .reveal > div {

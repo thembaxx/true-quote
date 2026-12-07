@@ -11,6 +11,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
+import { IntakeField } from "@/components/intake/IntakeField";
 import type { LockedQuote } from "@/components/quote-context";
 import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +21,15 @@ import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
 import { formatZar } from "@/lib/engine/money";
+import {
+  FIELDS,
+  validateStep,
+  type FieldId,
+  type IntakeAnswers,
+  type IntakeValue,
+} from "@/lib/intake";
 import { spring } from "@/lib/motion";
+import { providerLockFields } from "@/lib/providers";
 
 const CATEGORY_LABEL = {
   medical: "Medical aid",
@@ -31,6 +40,7 @@ const CATEGORY_LABEL = {
 interface BoundCover {
   reference: string;
   at: string;
+  details?: Record<string, string | number | boolean>;
 }
 
 /**
@@ -56,8 +66,34 @@ export function LockQuoteSheet({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [details, setDetails] = useState<IntakeAnswers>({});
+  const [detailErrors, setDetailErrors] = useState<Partial<Record<FieldId, string>>>({});
 
   if (!quote) return null;
+
+  const lockFields = providerLockFields(quote.provider);
+
+  const setDetail = (id: FieldId, value: IntakeValue) => {
+    setDetails((previous) => {
+      const next: IntakeAnswers = { ...previous };
+      if (value === undefined || value === null || value === "") delete next[id];
+      else (next as Record<string, unknown>)[id] = value;
+      return next;
+    });
+    setDetailErrors((previous) => ({ ...previous, [id]: undefined }));
+  };
+
+  const providedDetails = (): Record<string, string | number | boolean> => {
+    const provided: Record<string, string | number | boolean> = {};
+    for (const id of lockFields) {
+      const value = details[id];
+      if (value === undefined || value === null || value === "") continue;
+      if (typeof value === "number" || typeof value === "string" || typeof value === "boolean") {
+        provided[id] = value;
+      }
+    }
+    return provided;
+  };
 
   const share = async () => {
     const text = `${quote.provider} ${quote.name}: ${formatZar(quote.monthlyZar)} a month (indicative). ${quote.finePrintCatch}`;
@@ -101,6 +137,19 @@ export function LockQuoteSheet({
       return;
     }
 
+    const errors: Partial<Record<FieldId, string>> = {};
+    for (const id of lockFields) {
+      const value = details[id];
+      if (value === undefined || value === null || value === "") continue;
+      const error = validateStep(id, value, details);
+      if (error) errors[id] = error.message;
+    }
+    if (Object.keys(errors).length > 0) {
+      setDetailErrors(errors);
+      setError("Check the details below before saving.");
+      return;
+    }
+
     setBinding(true);
     setError(null);
     try {
@@ -112,13 +161,24 @@ export function LockQuoteSheet({
           decisionId: quote.decisionId,
           consent: true,
           callbackRequested: callback,
+          details: providedDetails(),
         }),
       });
       const payload = (await response.json().catch(() => null)) as
-        | { reference?: unknown; at?: unknown; error?: unknown; callbackRequested?: unknown }
+        | {
+            reference?: unknown;
+            at?: unknown;
+            error?: unknown;
+            callbackRequested?: unknown;
+            details?: unknown;
+          }
         | null;
 
-      if (!response.ok || typeof payload?.reference !== "string") {
+      if (
+        !response.ok ||
+        typeof payload?.reference !== "string" ||
+        typeof payload.at !== "number"
+      ) {
         setError(
           typeof payload?.error === "string"
             ? payload.error
@@ -128,7 +188,11 @@ export function LockQuoteSheet({
       }
       setBound({
         reference: payload.reference,
-        at: new Date(typeof payload.at === "number" ? payload.at : Date.now()).toISOString(),
+        at: new Date(payload.at).toISOString(),
+        details:
+          payload.details && typeof payload.details === "object"
+            ? (payload.details as Record<string, string | number | boolean>)
+            : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
     } catch {
@@ -182,6 +246,47 @@ export function LockQuoteSheet({
           </div>
         )}
 
+        {!bound && lockFields.length > 0 && (
+          <section aria-labelledby="lock-details" className="flex flex-col gap-4 border-t border-line pt-5">
+            <div>
+              <h3 id="lock-details" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+                A few details {quote.provider} uses
+              </h3>
+              <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+                Optional. They are stored with your summary and are never sent anywhere on their own.
+              </p>
+            </div>
+            {lockFields.map((id) => {
+              const helperId = `lock-${id}-helper`;
+              const errorId = `lock-${id}-error`;
+              const message = detailErrors[id];
+              return (
+                <div key={id} className="flex flex-col gap-1">
+                  <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
+                  <p id={helperId} className="text-caption leading-relaxed text-ink-muted">
+                    {FIELDS[id].helper}
+                  </p>
+                  <div className="mt-1.5">
+                    <IntakeField
+                      id={id}
+                      value={details[id]}
+                      answers={details}
+                      onChange={(value) => setDetail(id, value)}
+                      describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
+                      invalid={Boolean(message)}
+                    />
+                  </div>
+                  {message && (
+                    <p id={errorId} className="mt-1 text-caption text-warn">
+                      {message}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
+
         <section aria-labelledby="save-record" className="flex flex-col gap-3 border-t border-line pt-5">
           <div>
             <h3 id="save-record" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
@@ -210,6 +315,20 @@ export function LockQuoteSheet({
                   note={`${callbackRecorded ? "One callback requested with this summary. " : "No callback requested. "}This records the comparison you saw. Underwriting and final acceptance still sit with the provider.`}
                   stamped
                 />
+                {bound.details && Object.keys(bound.details).length > 0 && (
+                  <dl className="mt-3 flex flex-col gap-1.5 rounded-[10px] border border-line bg-surface/60 px-3.5 py-3">
+                    {Object.entries(bound.details).map(([id, value]) => (
+                      <div key={id} className="flex items-baseline justify-between gap-3">
+                        <dt className="text-caption text-ink-subtle">
+                          {FIELDS[id as FieldId].label}
+                        </dt>
+                        <dd className="text-right text-footnote font-medium text-ink">
+                          {String(value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </motion.div>
             ) : (
               <motion.div

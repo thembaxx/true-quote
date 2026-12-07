@@ -7,6 +7,8 @@ import { searchMedical } from "@/lib/engine/medical";
 import type { AppEvent } from "@/lib/events";
 import { recordEvent } from "@/lib/event-store";
 import { creditSearchSchema, insuranceSearchSchema, medicalSearchSchema } from "@/lib/inputs";
+import { FIELDS, validateStep, type FieldId } from "@/lib/intake";
+import { providerLockFields } from "@/lib/providers";
 import { waitForTurn, type TurnRecord } from "@/lib/runs";
 import type { RateRow } from "@/lib/verify/grounding";
 
@@ -54,6 +56,8 @@ interface BoundRecord {
   reference: string;
   /** Optional on records written before callbacks were stored. */
   callbackRequested?: boolean;
+  /** Provider details supplied at lock time, keyed by intake field id. */
+  details?: Record<string, string | number | boolean>;
 }
 
 type DecisionRecord = PendingRecord | BoundRecord;
@@ -68,7 +72,8 @@ export type BlockCode =
   | "category_mismatch"
   | "unknown_decision"
   | "expired_decision"
-  | "consent_required";
+  | "consent_required"
+  | "invalid_details";
 
 export interface Blocked {
   status: "blocked";
@@ -100,6 +105,8 @@ export interface Bound {
   decisionMs: number | null;
   /** Whether the saved decision includes a request for one callback. */
   callbackRequested: boolean;
+  /** Provider details stored with the decision, keyed by intake field id. */
+  details?: Record<string, string | number | boolean>;
 }
 
 export type ProposeResult = Proposed | Blocked;
@@ -333,8 +340,33 @@ type ConfirmOutcome =
       at: number;
       decisionMs: number | null;
       callbackRequested: boolean;
+      details?: Record<string, string | number | boolean>;
     }
   | { status: "blocked"; code: BlockCode; message: string; pending: PendingRecord | null };
+
+/**
+ * Keeps only details the provider actually uses, and validates each one with
+ * the same field validators the intake card runs. The browser sends raw values;
+ * labels and limits are decided here.
+ */
+function normaliseLockDetails(
+  provider: string,
+  details: Record<string, string | number | boolean> | undefined,
+): { ok: true; details: Record<string, string | number | boolean> } | { ok: false; message: string } {
+  if (!details || Object.keys(details).length === 0) return { ok: true, details: {} };
+  const allowed = new Set(providerLockFields(provider));
+  const clean: Record<string, string | number | boolean> = {};
+  for (const [id, value] of Object.entries(details)) {
+    const field = id as FieldId;
+    if (!(id in FIELDS) || !allowed.has(field)) {
+      return { ok: false, message: `${id} is not a detail ${provider} uses.` };
+    }
+    const error = validateStep(field, value);
+    if (error) return { ok: false, message: error.message };
+    clean[id] = value;
+  }
+  return { ok: true, details: clean };
+}
 
 /**
  * Reads the pending row, checks the window and writes the bind inside one transaction.
@@ -346,6 +378,7 @@ function decideConfirm(
   decisionId: string,
   consent: boolean,
   callbackRequested: boolean,
+  details: Record<string, string | number | boolean> | undefined,
   at: number,
 ): ConfirmOutcome {
   db.exec("BEGIN IMMEDIATE");
@@ -378,6 +411,7 @@ function decideConfirm(
           at: bound.at,
           decisionMs: pending.turnAt ? bound.at - pending.turnAt : null,
           callbackRequested: bound.callbackRequested === true,
+          details: bound.details,
         };
       } else if (!consent) {
         outcome = {
@@ -394,29 +428,47 @@ function decideConfirm(
           pending,
         };
       } else {
-        const reference = referenceFor();
-        insertDecision(db, {
-          type: "bound",
-          id: pending.id,
-          at,
-          consent: true,
-          reference,
-          callbackRequested,
-        });
-        insertEvent(db, {
-          id: `bind:${reference}`,
-          name: "bind_cover",
-          at,
-          turnId: pending.turnId ?? undefined,
-          turnOk: pending.turnOk ?? undefined,
-          productId: pending.quote.productId,
-          category: pending.quote.category,
-          monthlyZar: pending.quote.monthlyZar,
-          reference,
-          decisionMs: decisionMs ?? undefined,
-          callbackRequested,
-        });
-        outcome = { status: "bound", reference, at, decisionMs, callbackRequested };
+        const checked = normaliseLockDetails(pending.quote.provider, details);
+        if (!checked.ok) {
+          outcome = {
+            status: "blocked",
+            code: "invalid_details",
+            message: checked.message,
+            pending,
+          };
+        } else {
+          const reference = referenceFor();
+          insertDecision(db, {
+            type: "bound",
+            id: pending.id,
+            at,
+            consent: true,
+            reference,
+            callbackRequested,
+            details: checked.details,
+          });
+          insertEvent(db, {
+            id: `bind:${reference}`,
+            name: "bind_cover",
+            at,
+            turnId: pending.turnId ?? undefined,
+            turnOk: pending.turnOk ?? undefined,
+            productId: pending.quote.productId,
+            category: pending.quote.category,
+            monthlyZar: pending.quote.monthlyZar,
+            reference,
+            decisionMs: decisionMs ?? undefined,
+            callbackRequested,
+          });
+          outcome = {
+            status: "bound",
+            reference,
+            at,
+            decisionMs,
+            callbackRequested,
+            details: checked.details,
+          };
+        }
       }
     }
 
@@ -433,6 +485,7 @@ export async function confirmDecision(input: {
   decisionId: string;
   consent: boolean;
   callbackRequested?: boolean;
+  details?: Record<string, string | number | boolean>;
 }): Promise<ConfirmResult> {
   const at = Date.now();
   const outcome = decideConfirm(
@@ -440,6 +493,7 @@ export async function confirmDecision(input: {
     input.decisionId,
     input.consent,
     input.callbackRequested === true,
+    input.details,
     at,
   );
 
@@ -459,5 +513,6 @@ export async function confirmDecision(input: {
     at: outcome.at,
     decisionMs: outcome.decisionMs,
     callbackRequested: outcome.callbackRequested,
+    details: outcome.details,
   };
 }

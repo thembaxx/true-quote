@@ -10,11 +10,12 @@ import {
 import { after } from "next/server";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
+import { cannotBePricedWithTools, declinedDetails } from "@/lib/intake";
 import {
-  cannotBePricedWithTools,
-  declinedDetails,
   missingRequiredDetails,
-} from "@/lib/intake";
+  requirementsForTools,
+  toolsForText,
+} from "@/lib/requirements";
 import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -52,11 +53,26 @@ export async function POST(req: Request): Promise<Response> {
       ?.parts.map((part) => (part.type === "text" ? part.text : ""))
       .join(" ") ?? "";
   const missing = missingRequiredDetails(latestUserText);
+  const uncollectable = requirementsForTools(toolsForText(latestUserText))
+    .filter((requirement) => requirement.field === null)
+    .map((requirement) => requirement.input);
   const unpriceable = cannotBePricedWithTools(latestUserText);
   const declined = declinedDetails(latestUserText);
+
+  // Measurement only: which fields the guard had to ask for, never their values.
+  if (missing.length > 0 || uncollectable.length > 0) {
+    console.info(
+      `[intake] missing=${missing.join(",") || "-"} uncollectable=${uncollectable.join(",") || "-"}`,
+    );
+  }
+
   const gate =
     missing.length > 0
-      ? `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.`
+      ? `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
+          uncollectable.length > 0
+            ? ` If ${uncollectable.join(", ")} is not clear from the question, ask for it in one short sentence instead of guessing.`
+            : ""
+        }`
       : unpriceable
         ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.`
         : declined

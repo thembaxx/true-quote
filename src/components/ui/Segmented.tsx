@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 export interface SegmentOption<V extends string> {
   value: V;
   label: string;
+  /** Shown before the label; `activeIcon` replaces it while selected. */
+  icon?: ReactNode;
+  activeIcon?: ReactNode;
 }
 
 /**
@@ -60,7 +63,10 @@ export function Segmented<V extends string>({
                 className="absolute inset-0 rounded-[7px] border border-line/80 bg-surface-raised shadow-rest"
               />
             )}
-            <span className="relative z-10 whitespace-nowrap">{option.label}</span>
+            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
+              {checked && option.activeIcon ? option.activeIcon : option.icon}
+              {option.label}
+            </span>
           </RadioGroup.Item>
         );
       })}
