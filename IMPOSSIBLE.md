@@ -4,7 +4,7 @@ Things the assistant cannot honestly do yet, and things it could not do before.
 
 The rule is simple. An entry is only "blocked" when a check proves the capability is
 missing. When the check starts passing, the entry moves to Resolved in the same
-change, or the check fails. That is what `npm run check:impossible` enforces.
+change, or the check fails. That is what `pnpm check:impossible` enforces.
 
 Each entry has a prose heading with a stable anchor and a machine entry in the list at
 the bottom of this file. The prose explains why. The machine entry names the probe.
@@ -37,7 +37,7 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 
 - **Task:** "Is my hospital covered on this plan?"
 - **Input:** a plan, a hospital, and a procedure.
-- **Failing check:** no tool returns a hospital or network field. `npm run check:impossible`
+- **Failing check:** no tool returns a hospital or network field. `pnpm check:impossible`
   probes the search output for any hospital or network key and finds none.
 - **Why it stays impossible:** the dataset is indicative premiums and cover percentages. A
   real network list is licensed per scheme, changes by year, and naming a hospital without it
@@ -50,7 +50,7 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 - **Task:** "Is this premium the one the scheme charges today?"
 - **Input:** a plan and the current date.
 - **Failing check:** no plan carries a rate card version, effective date or source URL.
-  `npm run check:impossible` probes for those keys and finds none.
+  `pnpm check:impossible` probes for those keys and finds none.
 - **Why it stays impossible:** the tables are a 2025 snapshot. A check can prove a figure
   came from the table; it cannot prove the table is still current. Claiming otherwise is the
   exact slop this layer exists to stop.
@@ -62,7 +62,7 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 - **Task:** "Rank everything by value, medical aid against car cover against the loan."
 - **Input:** one budget and at least two categories.
 - **Failing check:** no output carries a normalised unit such as cover per rand.
-  `npm run check:impossible` probes the insurance and credit outputs for a per-unit key and
+  `pnpm check:impossible` probes the insurance and credit outputs for a per-unit key and
   finds none.
 - **Why it stays impossible:** a rand of premium buys a hospital admission, a car repair or a
   loan repayment. Ranking those is a judgement about what the household values, so the
@@ -73,8 +73,8 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 ## Run the list
 
 ```sh
-npm run check           # grounding, engines, and this list
-npm run check:impossible
+pnpm check           # grounding, engines, and this list
+pnpm check:impossible
 ```
 
 The list is data, so editing it is a code change with a failure mode: if a blocked probe

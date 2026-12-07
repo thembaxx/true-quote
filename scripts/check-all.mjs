@@ -15,6 +15,7 @@ const checks = [
   ["intake", await import("./intake-check.mjs")],
   ["privacy", await import("./privacy-check.mjs")],
   ["contrast", await import("./contrast-check.mjs")],
+  ["agents", await import("./agent-text-check.mjs")],
 ];
 
 let failed = 0;

@@ -85,6 +85,7 @@ pnpm check:pdf          # 3 PDF-schedule rules on the generated document
 pnpm check:properties   # 7 properties over 250 generated cases each
 pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # 17 rules of the lock/bind loop
+pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,

@@ -24,7 +24,9 @@
     "check:intake": "node scripts/intake-check.mjs",
     "check:privacy": "node scripts/privacy-check.mjs",
     "signals": "node scripts/signals.mjs",
-    "check:contrast": "node scripts/contrast-check.mjs"
+    "check:contrast": "node scripts/contrast-check.mjs",
+    "check:agents": "node scripts/agent-text-check.mjs",
+    "audit:agents": "node scripts/agent-text-audit.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
