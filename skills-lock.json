@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "uncheap-the-ui": {
+      "commit": "fe20fb9033576de295cab710a0a2f1bf4ff7ebf4",
+      "computedHash": "a40fb01d99ae47b1043ee640369c563aaa0e910d7d37ba1c33a7f266e36eecd6",
+      "skillPath": "skills/uncheap-the-ui/SKILL.md",
+      "source": "mes28io/uncheap-the-ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
