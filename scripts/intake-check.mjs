@@ -205,6 +205,29 @@ const CASES = [
     },
   ],
   [
+    "an explicit dependent step still follows its count",
+    () => {
+      const family = ["dateOfBirth", "children", "adults", "additionalAdultAges", "childAges"];
+      assert.deepEqual(deriveSteps(family, { children: 0, adults: 1 }), [
+        "dateOfBirth",
+        "children",
+        "adults",
+      ]);
+      assert.deepEqual(deriveSteps(family, { children: 1, adults: 2 }), [
+        "dateOfBirth",
+        "children",
+        "childAges",
+        "adults",
+        "additionalAdultAges",
+      ]);
+      assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 0 }), [
+        "loanAmount",
+      ]);
+      // A card that asks only for the term keeps it: there is no amount to clear.
+      assert.deepEqual(deriveSteps(["loanTerm"], {}), ["loanTerm"]);
+    },
+  ],
+  [
     "a count change trims its age list",
     () => {
       assert.deepEqual(
@@ -300,6 +323,40 @@ const CASES = [
       assert.deepEqual(
         missingRequiredDetails("Compare medical aid for a 34-year-old with two children"),
         [],
+      );
+    },
+  ],
+  [
+    "no children does not ask for child ages",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Compare medical aid. I have no children."), [
+        "dateOfBirth",
+        "adults",
+        "additionalAdultAges",
+      ]);
+      assert.deepEqual(missingRequiredDetails("Compare medical aid. Children: 0."), [
+        "dateOfBirth",
+        "adults",
+        "additionalAdultAges",
+      ]);
+    },
+  ],
+  [
+    "one adult does not ask for extra adult ages",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), [
+        "dateOfBirth",
+        "children",
+        "childAges",
+      ]);
+    },
+  ],
+  [
+    "a stated adult and no children ask neither age list",
+    () => {
+      assert.deepEqual(
+        missingRequiredDetails("Compare medical aid for 1 adult with no children."),
+        ["dateOfBirth"],
       );
     },
   ],

@@ -575,12 +575,40 @@ function isPositiveNumber(value: IntakeValue): boolean {
 }
 
 /**
+ * A dependent follow-up listed in `fields` can still be irrelevant once its
+ * count is answered: no child ages with zero children, no extra-adult ages with
+ * one adult, no loan term once the loan amount is cleared. The count only hides
+ * the step when the card can see it, either as a field or as an answer, so a
+ * standalone loanTerm step still asks.
+ */
+function dependentStepHidden(
+  id: FieldId,
+  fields: readonly FieldId[],
+  answers: IntakeAnswers,
+): boolean {
+  if (id === "childAges") {
+    if (answers.children !== undefined) return (toNumber(answers.children) ?? 0) <= 0;
+    return fields.includes("children");
+  }
+  if (id === "additionalAdultAges") {
+    if (answers.adults !== undefined) return (toNumber(answers.adults) ?? 1) <= 1;
+    return fields.includes("adults");
+  }
+  if (id === "loanTerm") {
+    if (answers.loanAmount !== undefined) return !isPositiveNumber(answers.loanAmount);
+    return fields.includes("loanAmount");
+  }
+  return false;
+}
+
+/**
  * Base steps plus dependent follow-ups, derived locally and deterministically.
  *
  * The engines price extra adults and child ages, so the counts add their age
  * steps: one additional-adult step when there is more than one adult, and one
  * child-age step when there is at least one child. A loan amount still adds its
- * term step. Ids are never repeated.
+ * term step. A dependent step the model listed explicitly is hidden again when
+ * its count says it cannot apply. Ids are never repeated.
  */
 export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers): FieldId[] {
   const steps: FieldId[] = [];
@@ -592,6 +620,7 @@ export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers):
   };
 
   for (const id of fields) {
+    if (dependentStepHidden(id, fields, answers)) continue;
     push(id);
     if (id === "adults" && (toNumber(answers.adults) ?? 1) > 1) push("additionalAdultAges");
     if (id === "children" && (toNumber(answers.children) ?? 0) > 0) push("childAges");
