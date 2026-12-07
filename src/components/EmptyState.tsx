@@ -7,17 +7,15 @@ import { cardPress, ease, spring } from "@/lib/motion";
 const SUGGESTIONS = [
   {
     label: "Medical aid",
-    prompt:
-      "Compare medical aid for a 40-year-old with two children. Budget R3 500 a month.",
+    prompt: "Compare medical aid for my family.",
   },
   {
     label: "Car cover",
-    prompt:
-      "Compare car insurance for a R380 000 car. I am 31 and want comprehensive cover.",
+    prompt: "Compare car cover for my car.",
   },
   {
     label: "Personal loan",
-    prompt: "Compare personal loans for R50 000 over 36 months. Show the real cost of credit.",
+    prompt: "Compare personal loan options.",
   },
 ] as const;
 
