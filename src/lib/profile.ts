@@ -7,18 +7,14 @@ export interface Profile {
   selfEmployed: boolean;
   /** What the household spends on chronic medication each month. */
   chronicMonthlyZar: number;
-  /** Date of birth as yyyy-mm-dd. Used to derive the main member's age. */
+  /** Date of birth as yyyy-mm-dd. Derives the policyholder's age for insurance pricing. */
   dateOfBirth?: string;
   /** Gross monthly income in ZAR. Sets a budget ceiling, never a premium. */
   monthlyIncomeZar?: number;
-  /** Adults on the policy. Defaults to 1; each extra adult pays the adult rate. */
+  /** Adults on the policy. Defaults to 1; each extra adult pays the adult-dependant rate. */
   adults?: number;
-  /** Ages of the adults after the main member, one per additional adult. */
-  additionalAdultAges?: number[];
   /** Child dependants. Priced per child by the medical engine. */
   children?: number;
-  /** Ages of the child dependants, one per child. */
-  childAges?: number[];
 }
 
 export const DEFAULT_PROFILE: Profile = {
@@ -28,9 +24,7 @@ export const DEFAULT_PROFILE: Profile = {
   dateOfBirth: "",
   monthlyIncomeZar: 0,
   adults: 1,
-  additionalAdultAges: [],
   children: 0,
-  childAges: [],
 };
 
 export const PROVINCES = [
@@ -58,16 +52,10 @@ export function profileContext(profile: Profile): string {
     parts.push(`monthly income ${formatZar(profile.monthlyIncomeZar)} (budget ceiling only)`);
   }
   if (profile.adults !== undefined && profile.adults > 1) {
-    const ages = profile.additionalAdultAges?.length
-      ? ` (ages ${profile.additionalAdultAges.join(", ")})`
-      : "";
-    parts.push(`${profile.adults} adults${ages}`);
+    parts.push(`${profile.adults} adults`);
   }
   if (profile.children !== undefined && profile.children > 0) {
     parts.push(`${profile.children} child dependants`);
-  }
-  if (profile.childAges?.length) {
-    parts.push(`child ages ${profile.childAges.join(", ")}`);
   }
   if (parts.length === 0) return "";
   return `Profile: ${parts.join(", ")}.`;
@@ -92,9 +80,6 @@ export function profileSummary(profile: Profile): string {
   }
   if (profile.children !== undefined && profile.children > 0) {
     parts.push(`${profile.children} ${profile.children === 1 ? "child" : "children"}`);
-  }
-  if (profile.childAges?.length) {
-    parts.push(`child ages ${profile.childAges.join(", ")}`);
   }
   return parts.length ? parts.join(", ") : "None set";
 }

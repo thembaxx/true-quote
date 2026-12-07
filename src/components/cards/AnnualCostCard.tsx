@@ -10,12 +10,7 @@ import { useOfferDetail } from "@/components/offer-detail-context";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
-
-const SOURCE: Record<QuoteCategory, string> = {
-  medical: "2025 medical rate table",
-  insurance: "2025 insurance rate table",
-  credit: "2025 personal loan table",
-};
+import { CATEGORY_SOURCE } from "@/lib/categories";
 
 /** One plan over twelve months: premiums plus the year's expected out-of-pocket gap. */
 export function AnnualCostCard({
@@ -61,7 +56,7 @@ export function AnnualCostCard({
       finePrintCatch,
       rank,
       basis: "Twelve months of premiums plus the expected out-of-pocket care gap.",
-      source: SOURCE[category],
+      source: CATEGORY_SOURCE[category],
     });
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -148,9 +143,7 @@ export function AnnualCostCard({
       )}
 
       <div className="mt-auto pt-5">
-        <Callout tone="catch" textClassName="line-clamp-2">
-          {finePrintCatch}
-        </Callout>
+        <Callout tone="catch">{finePrintCatch}</Callout>
       </div>
     </motion.article>
   );

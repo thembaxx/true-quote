@@ -10,7 +10,6 @@ import {
   ageFromDateOfBirth,
   deriveSteps,
   FIELDS,
-  trimDependentAges,
   validateStep,
   type FieldId,
   type IntakeAnswers,
@@ -46,19 +45,6 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
   if (id === "adults") {
     const count = Number(value);
     return `${count} ${count === 1 ? "adult" : "adults"}`;
-  }
-  if (id === "additionalAdultAges" || id === "childAges") {
-    if (!Array.isArray(value) || value.length === 0) return "Not provided";
-    const isAdultList = id === "additionalAdultAges";
-    const noun = isAdultList ? "Adult" : "Child";
-    const offset = isAdultList ? 2 : 1;
-    return value
-      .map((age, index) =>
-        typeof age === "number" && Number.isFinite(age)
-          ? `${noun} ${index + offset}: ${age}`
-          : `${noun} ${index + offset}: no age`,
-      )
-      .join(" · ");
   }
   if (id === "loanTerm") return `${Number(value)} months`;
   if (id === "selfEmployed") return value === true ? "Yes" : "No";
@@ -136,12 +122,11 @@ export function IntakeCard({
       if (value === undefined || value === null || value === "") delete next[id];
       else (next as Record<string, unknown>)[id] = value;
 
-      const trimmed = trimDependentAges(next);
-      const nextSteps = deriveSteps(safeFields, trimmed);
-      for (const key of Object.keys(trimmed) as FieldId[]) {
-        if (!nextSteps.includes(key)) delete trimmed[key];
+      const nextSteps = deriveSteps(safeFields, next);
+      for (const key of Object.keys(next) as FieldId[]) {
+        if (!nextSteps.includes(key)) delete next[key];
       }
-      return trimmed;
+      return next;
     });
   };
 
@@ -272,7 +257,6 @@ export function IntakeCard({
                 <IntakeField
                   id={currentId}
                   value={currentValue}
-                  answers={answers}
                   onChange={(value) => setAnswer(currentId, value)}
                   describedBy={`${helperId}${showError ? ` ${errorId}` : ""}`}
                   invalid={Boolean(showError)}

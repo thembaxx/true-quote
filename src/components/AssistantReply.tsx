@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { spring } from "@/lib/motion";
 import type { UIMessage } from "ai";
-import { Check, WarningCircle } from "@phosphor-icons/react";
+import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
@@ -135,8 +135,12 @@ export function AssistantReply({
                 </motion.span>
               ) : failedCheck ? (
                 <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+              ) : pending ? (
+                <Dots tone="verify" />
+              ) : awaitingDetails ? (
+                <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
               ) : (
-                <Dots tone={awaitingDetails ? "accent" : "verify"} />
+                <Info aria-hidden className="size-3.5" />
               )}
               {statusText}
             </motion.span>

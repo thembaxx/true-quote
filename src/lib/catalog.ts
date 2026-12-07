@@ -82,10 +82,11 @@ export const uiCatalog = defineCatalog(schema, {
         productName: z.string().max(120),
         provider: z.string().max(60),
         monthlyZar: zarAmount,
+        finePrintCatch: z.string().max(300),
         variant: z.enum(["primary", "secondary"]).optional(),
       }),
       description:
-        "Call-to-action that opens the offer detail drawer for one product. Use only with values from a tool result.",
+        "Call-to-action that opens the offer detail drawer for one product. Use only with values from a tool result. finePrintCatch is REQUIRED and must be copied exactly from the same rate-table row, so the drawer can never claim there is no catch.",
     },
     IntakeCard: {
       props: z.object({
@@ -95,7 +96,7 @@ export const uiCatalog = defineCatalog(schema, {
         submitLabel: z.string().max(40),
       }),
       description:
-        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, additionalAdultAges, childAges, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). The age-list fields only appear as follow-up steps when the matching count is above one adult or above zero children. Emit it alone, with no product card in the same turn.",
+        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). dateOfBirth is for insurance age only; medical schemes are community rated and may not charge more for an older member. Emit it alone, with no product card in the same turn.",
     },
     UnavailableCard: {
       props: z.object({

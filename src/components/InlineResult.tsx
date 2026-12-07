@@ -6,23 +6,11 @@ import { motion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
-import type { QuoteCategory } from "@/components/quote-context";
+import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
 import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
-
-const SOURCE: Record<QuoteCategory, string> = {
-  medical: "2025 medical rate table",
-  insurance: "2025 insurance rate table",
-  credit: "2025 personal loan table",
-};
-
-const CATEGORY_LABEL: Record<QuoteCategory, string> = {
-  medical: "Medical aid",
-  insurance: "Insurance",
-  credit: "Personal loan",
-};
 
 const isFigureValue = (value: string) => value.length <= 48 && !/[.!?]\s/.test(value);
 
@@ -52,9 +40,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
   const [view, setView] = useState<FigureView>(hasAnnual ? "year" : "month");
 
   const best = summary.best;
-  const metric = summary.metrics[0];
 
   if (!best) {
+    if (summary.metrics.length === 0 && !summary.scenario) return null;
     return (
       <motion.section
         data-inline-result=""
@@ -199,23 +187,24 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 line-clamp-2 max-w-[64ch] text-pretty text-[0.9375rem] leading-[1.5] text-ink">
+        <p className="mt-1.5 max-w-[64ch] text-pretty text-callout leading-[1.5] text-ink">
           {best.finePrintCatch
             ? keepMoneyTogether(best.finePrintCatch)
             : "No further catch was returned with this row."}
         </p>
       </div>
 
-      {metric && (
+      {summary.metrics.length > 0 && (
         <dl className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
-          <MetricRow metric={metric} />
-          {summary.metrics[1] && <MetricRow metric={summary.metrics[1]} />}
+          {summary.metrics.map((item, index) => (
+            <MetricRow key={`${item.label}-${index}`} metric={item} />
+          ))}
         </dl>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
         <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
-        {SOURCE[best.category]}
+        {CATEGORY_SOURCE[best.category]}
       </div>
     </motion.section>
   );

@@ -7,13 +7,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // The app modules are imported dynamically: static imports are linked before the
 // alias hooks run, and the engine uses "@/..." specifiers.
-const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
+const { MEDICAL_PLANS, rateCardIsCurrent } = await import("../src/lib/data/medical-schemes.ts");
 const {
-  ageLoading,
   annualShortfall,
-  childAgeLoading,
   householdPremiumCents,
-  monthlyPremium,
   searchMedical,
   searchMedicalYear,
 } = await import("../src/lib/engine/medical.ts");
@@ -31,72 +28,61 @@ const CASES = [
   [
     "medical options are sorted cheapest first",
     () => {
-      const options = searchMedical({ mainMemberAge: 40, children: 1 }).options;
+      const options = searchMedical({ children: 1 }).options;
       for (let i = 1; i < options.length; i += 1) {
         assert.ok(options[i].monthlyPremiumZar >= options[i - 1].monthlyPremiumZar);
       }
     },
   ],
   [
-    "age loading changes the premium in the right direction",
+    "the premium is exactly the published principal, adult and child rates",
     () => {
       const plan = MEDICAL_PLANS[0];
-      const young = monthlyPremium(plan, 30, 0);
-      const adult = monthlyPremium(plan, 45, 0);
-      const senior = monthlyPremium(plan, 60, 0);
-      assert.ok(young < adult && adult < senior);
-      near(young, Math.round(plan.adultMonthlyZar * 0.85 * 100) / 100, "under 35");
-      near(senior, Math.round(plan.adultMonthlyZar * 1.3 * 100) / 100, "55 and over");
-      assert.equal(ageLoading(45), 1);
-    },
-  ],
-  [
-    "child age loading follows the documented bands",
-    () => {
-      const plan = MEDICAL_PLANS[0];
-      const adultBase = Math.round(plan.adultMonthlyZar * 100);
-      const childBase = Math.round(plan.childMonthlyZar * 100);
-      const bands = [
-        [0, 0.8],
-        [5, 0.8],
-        [6, 1],
-        [12, 1],
-        [13, 1.2],
-        [17, 1.2],
-        [18, 1.5],
-        [24, 1.5],
-      ];
-      for (const [age, loading] of bands) {
-        near(
-          householdPremiumCents(plan, { mainMemberAge: 45, children: 1, childAges: [age] }),
-          adultBase + Math.round(childBase * loading),
-          `child age ${age}`,
-        );
-        assert.equal(childAgeLoading(age), loading, `childAgeLoading(${age})`);
-      }
-      // No age given pays the base child rate.
+      const cents = (zar) => Math.round(zar * 100);
       near(
-        householdPremiumCents(plan, { mainMemberAge: 45, children: 1 }),
-        adultBase + childBase,
-        "child with no age",
+        householdPremiumCents(plan, { children: 0, adults: 1 }),
+        cents(plan.principalMonthlyZar),
+        "principal alone",
+      );
+      near(
+        householdPremiumCents(plan, { children: 0, adults: 2 }),
+        cents(plan.principalMonthlyZar) + cents(plan.adultDependantMonthlyZar),
+        "principal plus one adult dependant",
+      );
+      near(
+        householdPremiumCents(plan, { children: 2, adults: 1 }),
+        cents(plan.principalMonthlyZar) + 2 * cents(plan.childMonthlyZar),
+        "principal plus two children",
       );
     },
   ],
   [
-    "extra adults are priced at the adult rate with their own age loading",
+    "there is no age input, because contributions may not vary by age",
+    () => {
+      // Community rating: the Medical Schemes Act allows only income and dependant
+      // counts. An age field on the schema would be an invitation to reintroduce loadings.
+      assert.equal("mainMemberAge" in medicalSearchSchema.shape, false);
+      assert.equal("additionalAdultAges" in medicalSearchSchema.shape, false);
+      assert.equal("childAges" in medicalSearchSchema.shape, false);
+      const young = searchMedical({ children: 1, adults: 2 }).options;
+      const parsed = medicalSearchSchema.parse({ children: 1, adults: 2, mainMemberAge: 99 });
+      const old = searchMedical(parsed).options;
+      assert.deepEqual(
+        old.map((option) => option.monthlyPremiumZar),
+        young.map((option) => option.monthlyPremiumZar),
+      );
+    },
+  ],
+  [
+    "extra adults pay the adult-dependant rate, not a loaded age rate",
     () => {
       const plan = MEDICAL_PLANS[0];
-      const adultBase = Math.round(plan.adultMonthlyZar * 100);
-      for (const extraAge of [18, 34, 35, 54, 55, 100]) {
+      const cents = (zar) => Math.round(zar * 100);
+      for (const adults of [2, 3, 4]) {
         near(
-          householdPremiumCents(plan, {
-            mainMemberAge: 45,
-            children: 0,
-            adults: 2,
-            additionalAdultAges: [extraAge],
-          }),
-          adultBase + Math.round(adultBase * ageLoading(extraAge)),
-          `extra adult ${extraAge}`,
+          householdPremiumCents(plan, { children: 0, adults }),
+          cents(plan.principalMonthlyZar) + (adults - 1) * cents(plan.adultDependantMonthlyZar),
+          `${adults} adults`,
         );
       }
     },
@@ -105,88 +91,39 @@ const CASES = [
     "more adults never lowers the premium",
     () => {
       for (const plan of MEDICAL_PLANS) {
-        const one = householdPremiumCents(plan, {
-          mainMemberAge: 40,
-          children: 2,
-          adults: 1,
-          childAges: [3, 10],
-        });
-        const two = householdPremiumCents(plan, {
-          mainMemberAge: 40,
-          children: 2,
-          adults: 2,
-          additionalAdultAges: [40],
-          childAges: [3, 10],
-        });
-        const three = householdPremiumCents(plan, {
-          mainMemberAge: 40,
-          children: 2,
-          adults: 3,
-          additionalAdultAges: [40, 60],
-          childAges: [3, 10],
-        });
+        const one = householdPremiumCents(plan, { children: 2, adults: 1 });
+        const two = householdPremiumCents(plan, { children: 2, adults: 2 });
+        const three = householdPremiumCents(plan, { children: 2, adults: 3 });
         assert.ok(one < two && two < three, `${plan.id}: ${one} ${two} ${three}`);
       }
     },
   ],
   [
-    "older child ages never lower the premium",
+    "extra children pay the child rate",
     () => {
-      for (const plan of MEDICAL_PLANS) {
-        let previous = -1;
-        for (const age of [0, 5, 6, 12, 13, 17, 18, 24]) {
-          const premium = householdPremiumCents(plan, {
-            mainMemberAge: 40,
-            children: 1,
-            childAges: [age],
-          });
-          assert.ok(
-            premium >= previous,
-            `${plan.id}: child age ${age} costs less than a younger child`,
-          );
-          previous = premium;
-        }
+      const plan = MEDICAL_PLANS[0];
+      const cents = (zar) => Math.round(zar * 100);
+      for (const children of [1, 3, 5]) {
+        near(
+          householdPremiumCents(plan, { children }),
+          cents(plan.principalMonthlyZar) + children * cents(plan.childMonthlyZar),
+          `${children} children`,
+        );
       }
     },
   ],
   [
-    "the medical schema rejects a count and ages that disagree",
+    "the medical schema accepts counts and rejects impossible ones",
     () => {
-      assert.equal(
-        medicalSearchSchema.safeParse({ mainMemberAge: 40, children: 2, childAges: [5] }).success,
-        false,
-      );
-      assert.equal(
-        medicalSearchSchema.safeParse({
-          mainMemberAge: 40,
-          children: 1,
-          adults: 3,
-          additionalAdultAges: [30],
-        }).success,
-        false,
-      );
-      assert.equal(
-        medicalSearchSchema.safeParse({
-          mainMemberAge: 40,
-          children: 2,
-          adults: 3,
-          additionalAdultAges: [30, 40],
-          childAges: [5, 9],
-        }).success,
-        true,
-      );
+      assert.equal(medicalSearchSchema.safeParse({ children: 2, adults: 3 }).success, true);
+      assert.equal(medicalSearchSchema.safeParse({ children: -1 }).success, false);
+      assert.equal(medicalSearchSchema.safeParse({ children: 2, adults: 0 }).success, false);
     },
   ],
   [
     "the decision re-derivation matches the displayed figure",
     () => {
-      const input = {
-        mainMemberAge: 41,
-        children: 2,
-        adults: 2,
-        additionalAdultAges: [39],
-        childAges: [7, 16],
-      };
+      const input = { children: 2, adults: 2 };
       // The decision endpoint parses the live inputs with medicalSearchSchema and
       // re-runs searchMedical, so a schema that dropped a field would price a
       // different household than the card showed.
@@ -202,7 +139,7 @@ const CASES = [
   [
     "a plan year is twelve premiums plus the care gap",
     () => {
-      const { options } = searchMedicalYear({ mainMemberAge: 40, children: 1 });
+      const { options } = searchMedicalYear({ children: 1 });
       assert.ok(options.length > 0);
       for (const option of options) {
         near(option.annualPremiumZar, option.monthlyPremiumZar * 12, "annual premium");
@@ -238,11 +175,8 @@ const CASES = [
     "household total is the sum of its parts",
     () => {
       const result = householdTotal({
-        mainMemberAge: 40,
         children: 2,
         adults: 3,
-        additionalAdultAges: [32, 58],
-        childAges: [4, 15],
         monthlyBudgetZar: 6000,
         insurance: { product: "car", sumInsuredZar: 180000, ageYears: 40 },
         loan: { principalZar: 50000, termMonths: 24 },
@@ -269,13 +203,7 @@ const CASES = [
   [
     "household picks the cheapest medical plan by annual cost",
     () => {
-      const members = {
-        mainMemberAge: 40,
-        children: 2,
-        adults: 2,
-        additionalAdultAges: [38],
-        childAges: [5, 14],
-      };
+      const members = { children: 2, adults: 2 };
       const cheapest = searchMedicalYear(members).options[0];
       const result = householdTotal({ ...members, monthlyBudgetZar: 6000 });
       assert.equal(result.parts.length, 1);
@@ -321,6 +249,29 @@ const CASES = [
       const { quotes } = searchInsurance({ product: "car", sumInsuredZar: 180000, ageYears: 40 });
       for (let i = 1; i < quotes.length; i += 1) {
         assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
+      }
+    },
+  ],
+  [
+    "every medical row is dated, sourced and versioned",
+    () => {
+      for (const plan of MEDICAL_PLANS) {
+        assert.match(plan.effectiveFrom, /^\d{4}-\d{2}-\d{2}$/, `${plan.id}: effectiveFrom`);
+        assert.ok(plan.rateCardVersion.length > 0, `${plan.id}: rateCardVersion`);
+        assert.match(plan.sourceUrl, /^https:\/\//, `${plan.id}: sourceUrl`);
+      }
+    },
+  ],
+  [
+    "every medical rate card is current",
+    () => {
+      // A row older than a year must fail the build rather than quietly pricing a
+      // new year at last year's rates. Refresh the data or move the row out.
+      for (const plan of MEDICAL_PLANS) {
+        assert.ok(
+          rateCardIsCurrent(plan),
+          `${plan.scheme} ${plan.plan}: the rate card effective ${plan.effectiveFrom} is over a year old`,
+        );
       }
     },
   ],

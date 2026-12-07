@@ -7,75 +7,38 @@ import {
 } from "@/lib/data/medical-schemes";
 import { formatZar, pctOfCents, round2, toCents, toZar } from "./money";
 
-/**
- * Assumption: premiums scale by age band. Real schemes price by age bracket.
- * These are documented assumptions, not values from the rate table.
- */
-export function ageLoading(age: number): number {
-  if (age < 35) return 0.85;
-  if (age < 55) return 1;
-  return 1.3;
-}
-
-/**
- * Assumption: a dependent child carries an age loading on the child rate:
- * 0-5 x0.8, 6-12 x1.0, 13-17 x1.2, 18-24 x1.5. A child with no age given
- * pays the base child rate.
- */
-export function childAgeLoading(age: number): number {
-  if (age < 6) return 0.8;
-  if (age < 13) return 1;
-  if (age < 18) return 1.2;
-  return 1.5;
-}
-
-/** The people a medical premium covers. Counts are required; ages are optional. */
+/** The people a medical premium covers. Under community rating only the counts matter. */
 export interface MedicalHousehold {
-  mainMemberAge: number;
   children: number;
   /** Total adults on the policy, including the main member. */
   adults?: number;
-  /** Ages of the adults after the main member, one per additional adult. */
-  additionalAdultAges?: number[];
-  /** Ages of the child dependants, one per child. */
-  childAges?: number[];
 }
 
 /**
- * One household's monthly premium in cents: each adult at the adult rate with
- * their own age loading, each child at the child rate with their own age loading.
- * An extra adult or child sent without an age pays the base rate for its kind.
+ * One household's monthly premium in cents at the scheme's published community
+ * rates: the principal member, each adult dependant, each child dependant.
+ *
+ * No age loading is applied. The Medical Schemes Act 131 of 1998, s29(1)(n),
+ * allows contributions to differ only by income and number of dependants, so
+ * ageing a member must never move the figure.
  */
 export function householdPremiumCents(plan: MedicalPlan, household: MedicalHousehold): number {
-  const adultBaseCents = toCents(plan.adultMonthlyZar);
-  const childBaseCents = toCents(plan.childMonthlyZar);
-
-  const adults = household.adults ?? 1 + (household.additionalAdultAges?.length ?? 0);
-  let total = Math.round(adultBaseCents * ageLoading(household.mainMemberAge));
-  for (let index = 0; index < adults - 1; index += 1) {
-    const age = household.additionalAdultAges?.[index];
-    total += Math.round(adultBaseCents * (age === undefined ? 1 : ageLoading(age)));
-  }
-
-  for (let index = 0; index < household.children; index += 1) {
-    const age = household.childAges?.[index];
-    total += Math.round(childBaseCents * (age === undefined ? 1 : childAgeLoading(age)));
-  }
-
-  return total;
+  const adults = Math.max(1, household.adults ?? 1);
+  const children = Math.max(0, household.children);
+  return (
+    toCents(plan.principalMonthlyZar) +
+    toCents(plan.adultDependantMonthlyZar) * (adults - 1) +
+    toCents(plan.childMonthlyZar) * children
+  );
 }
 
-/** One adult premium after age loading, plus every child, in cents. */
-export function monthlyPremiumCents(
-  plan: MedicalPlan,
-  mainMemberAge: number,
-  children: number,
-): number {
-  return householdPremiumCents(plan, { mainMemberAge, children });
+/** One adult premium plus every dependant, in cents. */
+export function monthlyPremiumCents(plan: MedicalPlan, children: number, adults = 1): number {
+  return householdPremiumCents(plan, { children, adults });
 }
 
-export function monthlyPremium(plan: MedicalPlan, mainMemberAge: number, children: number): number {
-  return toZar(monthlyPremiumCents(plan, mainMemberAge, children));
+export function monthlyPremium(plan: MedicalPlan, children: number, adults = 1): number {
+  return toZar(monthlyPremiumCents(plan, children, adults));
 }
 
 export interface MedicalOption {
@@ -87,6 +50,9 @@ export interface MedicalOption {
   withinBudget: boolean;
   highlight: string;
   finePrintCatch: string;
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string;
 }
 
 export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: number }): {
@@ -105,16 +71,18 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
         input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
       highlight: p.highlight,
       finePrintCatch: p.finePrintCatch,
+      effectiveFrom: p.effectiveFrom,
+      rateCardVersion: p.rateCardVersion,
+      sourceUrl: p.sourceUrl,
     };
   }).sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
 
   return {
     options,
     assumptions: [
-      `Premiums are indicative 2025 rates for a main member aged 35-54, with age loading applied: under 35 x0.85, 35-54 x1, 55+ x1.3.`,
-      `Child dependant ages are loaded on the child rate: 0-5 x0.8, 6-12 x1.0, 13-17 x1.2, 18-24 x1.5. A child with no age given pays the base child rate.`,
-      `Each additional adult pays the adult rate with their own age loading. An additional adult with no age given pays the base adult rate.`,
-      `Actual premiums depend on the scheme's current rate card, network and underwriting.`,
+      "Premiums are each scheme's published 2026 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
+      "Each additional adult pays the adult-dependant rate and each child the child rate. Per-scheme child caps, dependant age categories, savings accounts, waiting periods and late-joiner penalties are not modelled.",
+      "Actual premiums depend on the scheme's current rate card, network and underwriting.",
     ],
   };
 }
@@ -200,6 +168,9 @@ export interface MedicalYearCost {
   annualTotalZar: number;
   highlight: string;
   finePrintCatch: string;
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string;
 }
 
 export interface MedicalYearOption extends MedicalYearCost {
@@ -226,17 +197,20 @@ function medicalYearForHousehold(
     annualTotalZar: toZar(annualPremiumCents + careGapCents),
     highlight: plan.highlight,
     finePrintCatch: plan.finePrintCatch,
+    effectiveFrom: plan.effectiveFrom,
+    rateCardVersion: plan.rateCardVersion,
+    sourceUrl: plan.sourceUrl,
   };
 }
 
 /** Twelve months of premiums plus the expected out-of-pocket gap for the event mix. */
 export function medicalYear(
   plan: MedicalPlan,
-  mainMemberAge: number,
   children: number,
+  adults = 1,
   mix: EventMix = DEFAULT_EVENT_MIX,
 ): MedicalYearCost {
-  return medicalYearForHousehold(plan, { mainMemberAge, children }, mix);
+  return medicalYearForHousehold(plan, { children, adults }, mix);
 }
 
 /** Every plan priced for a year of care, cheapest annual total first. */
@@ -270,8 +244,8 @@ export function searchMedicalYear(
     mix,
     assumptions: [
       `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
-      "Premiums are indicative 2025 rates for a main member aged 35-54, with age loading applied: under 35 x0.85, 35-54 x1, 55+ x1.3.",
-      "Child ages are loaded on the child rate: 0-5 x0.8, 6-12 x1.0, 13-17 x1.2, 18-24 x1.5. Each additional adult pays the adult rate with their own age loading.",
+      "Premiums are each scheme's published 2026 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
+      "Per-scheme child caps, dependant age categories, savings accounts and late-joiner penalties are not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
     ],
   };

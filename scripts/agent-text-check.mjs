@@ -231,7 +231,7 @@ export async function run() {
   }
 
   // 4. The catch is a required prop on every priced card, not an optional one.
-  for (const name of ["ProductComparisonCard", "AnnualCostCard"]) {
+  for (const name of ["ProductComparisonCard", "AnnualCostCard", "ActionButton"]) {
     cases += 1;
     const block = componentBlock(uiCatalogSource, name);
     const field = block?.match(/finePrintCatch:\s*[^\n]+/)?.[0];

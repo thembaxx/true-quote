@@ -12,7 +12,6 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const { tools } = await import("../src/lib/tools.ts");
 
 const SAMPLE_HOUSEHOLD = {
-  mainMemberAge: 40,
   children: 1,
   monthlyBudgetZar: 6000,
   insurance: { product: "car", sumInsuredZar: 180000, ageYears: 40 },
@@ -39,20 +38,20 @@ const PROBES = {
     return typeof result.annualTotalZar === "number" && result.parts.length > 0;
   },
   "plan-year": async () => {
-    const result = await tools.planMedicalYear.execute({ mainMemberAge: 40, children: 1 }, {});
+    const result = await tools.planMedicalYear.execute({ children: 1 }, {});
     return (
       result.options.length > 0 &&
       result.options.every((option) => typeof option.annualTotalZar === "number")
     );
   },
   "network-list": async () => {
-    const result = await tools.searchMedicalPlans.execute({ mainMemberAge: 40, children: 1 }, {});
+    const result = await tools.searchMedicalPlans.execute({ children: 1 }, {});
     const keys = new Set();
     collectKeys(result, keys);
     return [...keys].some((key) => /hospital|network/i.test(key));
   },
   "live-rate-card": async () => {
-    const result = await tools.searchMedicalPlans.execute({ mainMemberAge: 40, children: 1 }, {});
+    const result = await tools.searchMedicalPlans.execute({ children: 1 }, {});
     const keys = new Set();
     collectKeys(result, keys);
     return [...keys].some((key) => /ratecard|effective|version|validfrom|validuntil/i.test(key));

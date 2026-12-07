@@ -83,11 +83,11 @@ comparison, and New comparison clears it.
 
 ```sh
 pnpm check              # everything below, in order
-pnpm check:grounding    # 15 replay cases through the verifier
-pnpm check:engines      # 9 money invariants on the live engines
+pnpm check:grounding    # 20 replay cases through the verifier
+pnpm check:engines      # 17 money invariants on the live engines
 pnpm check:summary      # 8 annual-summary rules on the live derivation
 pnpm check:pdf          # 3 PDF-schedule rules on the generated document
-pnpm check:properties   # 7 properties over 250 generated cases each
+pnpm check:properties   # 10 properties over 250 generated cases each
 pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # 17 rules of the lock/bind loop
 pnpm check:saved        # 19 compare-shelf rules on the live module
@@ -171,8 +171,10 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 
 ## Honesty rules
 
-- Premiums are indicative 2025 rates. Final terms require underwriting and, for credit, an
-  NCA affordability assessment.
+- Medical contributions are each scheme's published 2026 community rates, with an effective
+  date, document version and source URL on every row. Insurance and credit figures are
+  indicative 2025 rates. Final terms require underwriting and, for credit, an NCA
+  affordability assessment.
 - Simulations use benchmark costs, not a quote for specific treatment.
 - The dataset has no hospital network list and no rate card version, so the assistant does
   not name hospitals or claim a price is live. Both are on the impossible list with the

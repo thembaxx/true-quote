@@ -21,6 +21,7 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
+import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import {
   FIELDS,
@@ -32,12 +33,6 @@ import {
 import { spring } from "@/lib/motion";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
-
-const CATEGORY_LABEL = {
-  medical: "Medical aid",
-  insurance: "Insurance",
-  credit: "Personal credit",
-} as const;
 
 interface BoundCover {
   reference: string;
@@ -226,8 +221,8 @@ export function LockQuoteSheet({
               variant="ghost"
               size="sm"
               aria-pressed={isSaved}
-              aria-label={isSaved ? "Remove from compare" : "Save to compare"}
-              title={isSaved ? "Remove from compare" : "Save to compare"}
+              aria-label={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
+              title={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
               onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
               icon={
                 <BookmarkSimple
@@ -237,7 +232,7 @@ export function LockQuoteSheet({
                 />
               }
             >
-              {isSaved ? "Saved" : "Save"}
+              {isSaved ? "Kept" : "Keep"}
             </Button>
             <Button
               variant="ghost"
@@ -299,7 +294,6 @@ export function LockQuoteSheet({
                     <IntakeField
                       id={id}
                       value={details[id]}
-                      answers={details}
                       onChange={(value) => setDetail(id, value)}
                       describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
                       invalid={Boolean(message)}
@@ -483,7 +477,7 @@ export function LockQuoteSheet({
 
         <p className="flex items-start gap-1.5 border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative 2025 rate tables. Underwriting and final acceptance sit with the provider;
+          Indicative rate tables. Underwriting and final acceptance sit with the provider;
           credit needs an NCA affordability assessment.
         </p>
       </div>

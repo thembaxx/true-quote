@@ -12,8 +12,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { MagnifyingGlass } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { CaretLeft, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
@@ -75,6 +75,7 @@ export function SectionGrid({
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   // A section that only holds another section is a group, not a panel: it must
   // not draw a second frame around the one its child already draws.
@@ -151,6 +152,15 @@ export function SectionGrid({
   // Both the phone pagination dots and the live position use the published cards,
   // not the wrapper, so five options still read as five.
   const cardCount = repeatSection ? domRows.length : items.length;
+
+  // The phone deck is a snap scroller. These controls give it a visible, keyboard
+  // reachable way forward; before, the only cue was a peek and hidden dots.
+  const scrollDeck = (direction: -1 | 1) => {
+    const node = scroller.current;
+    if (!node) return;
+    const step = node.clientWidth * 0.86 + 16;
+    node.scrollBy({ left: direction * step, behavior: reducedMotion ? "auto" : "smooth" });
+  };
 
   // A common generation wraps a single card section in a second section, which
   // stacks a descriptive title over a generic one and buries the cards on a
@@ -306,21 +316,38 @@ export function SectionGrid({
           </motion.div>
           {cardCount > 1 && (
             <>
-              <div
-                aria-hidden
-                className="hidden items-center justify-center gap-1.5 max-[40rem]:flex"
-              >
-                {Array.from({ length: cardCount }, (_, index) => (
-                  <motion.span
-                    key={index}
-                    animate={{
-                      opacity: index === active ? 1 : 0.35,
-                      scaleX: index === active ? 1.8 : 1,
-                    }}
-                    transition={spring.snappy}
-                    className="h-1.5 w-1.5 rounded-full bg-ink"
-                  />
-                ))}
+              <div className="hidden items-center justify-center gap-2 max-[40rem]:flex">
+                <button
+                  type="button"
+                  onClick={() => scrollDeck(-1)}
+                  disabled={active <= 0}
+                  aria-label="Previous option"
+                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <CaretLeft aria-hidden className="size-4" weight="bold" />
+                </button>
+                <div aria-hidden className="flex items-center gap-1.5">
+                  {Array.from({ length: cardCount }, (_, index) => (
+                    <motion.span
+                      key={index}
+                      animate={{
+                        opacity: index === active ? 1 : 0.35,
+                        scaleX: index === active ? 1.8 : 1,
+                      }}
+                      transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                      className="h-1.5 w-1.5 rounded-full bg-ink"
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollDeck(1)}
+                  disabled={active >= cardCount - 1}
+                  aria-label="Next option"
+                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <CaretRight aria-hidden className="size-4" weight="bold" />
+                </button>
               </div>
               <p className="sr-only" role="status" aria-live="polite">
                 Option {Math.min(active + 1, cardCount)} of {cardCount}

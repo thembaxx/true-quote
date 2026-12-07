@@ -10,8 +10,8 @@ import { InsuranceLivePanel, type InsuranceLiveInput } from "./InsuranceLivePane
 import { CreditLivePanel, type CreditLiveInput } from "./CreditLivePanel";
 
 const medicalInput = z.object({
-  mainMemberAge: z.number(),
   children: z.number(),
+  adults: z.number().optional(),
   maxMonthlyBudgetZar: z.number().optional(),
 });
 

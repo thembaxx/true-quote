@@ -399,6 +399,47 @@ const CASES = [
     expect: { ok: false, codes: ["unsorted_grid", "untraceable_layout"] },
   },
   {
+    name: "a conditional card is still traced",
+    // `visible` decides whether a card is shown, not what its figures are, so a state-bound
+    // visibility must not mark the card untraceable and block every lock in the turn.
+    spec: (() => {
+      const spec = build();
+      spec.elements["card-0"].props.visible = { $state: "/showCare" };
+      spec.state = { showCare: true };
+      return spec;
+    })(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a metric cannot quote the model's own input back as evidence",
+    // The echoed `inputs` of a tool call are arguments the model sent, not figures a
+    // rate table returned. R12 345 exists only as an input, so showing it must fail.
+    spec: (() => {
+      const spec = build();
+      spec.elements["metric-1"] = {
+        type: "MetricCard",
+        props: { label: "Budget", value: "R12 345" },
+      };
+      return spec;
+    })(),
+    parts: [
+      ...PARTS,
+      { type: "tool-searchMedicalPlans", output: { inputs: { monthlyBudgetZar: 12_345 }, options: [] } },
+    ],
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "a scenario cannot borrow another row's number",
+    // 0 is a real figure in this turn (the scheme pays nothing), so a global membership
+    // check would pass. The matched simulation row says you pay 750, so this must fail.
+    spec: (() => {
+      const spec = build();
+      spec.elements["sim-1"].props = { ...spec.elements["sim-1"].props, outOfPocketZar: 0 };
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
     name: "prose with no tool calls",
     spec: null,
     parts: [{ type: "text", text: "Tell me your age and I will compare." }],

@@ -21,14 +21,9 @@ export interface HouseholdPart {
 }
 
 export interface HouseholdInput {
-  mainMemberAge: number;
   children: number;
   /** Total adults on the policy, including the main member. */
   adults?: number;
-  /** Ages of the adults after the main member, one per additional adult. */
-  additionalAdultAges?: number[];
-  /** Ages of the child dependants, one per child. */
-  childAges?: number[];
   monthlyBudgetZar: number;
   gpVisitsPerYear?: number;
   specialistVisitsPerYear?: number;
@@ -97,11 +92,8 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
   const caveats: string[] = [];
 
   const medical = searchMedicalYear({
-    mainMemberAge: input.mainMemberAge,
     children: input.children,
     adults: input.adults,
-    additionalAdultAges: input.additionalAdultAges,
-    childAges: input.childAges,
     gpVisitsPerYear: input.gpVisitsPerYear,
     specialistVisitsPerYear: input.specialistVisitsPerYear,
     chronicMonthlyZar: input.chronicMonthlyZar,

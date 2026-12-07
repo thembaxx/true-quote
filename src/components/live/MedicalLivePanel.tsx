@@ -19,13 +19,10 @@ import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
 
 export interface MedicalLiveInput {
-  mainMemberAge: number;
   children: number;
   maxMonthlyBudgetZar?: number;
 }
 
-const AGE_MIN = 18;
-const AGE_MAX = 80;
 const CHILD_MAX = 10;
 const BUDGET_MIN = 500;
 const BUDGET_MAX = 10000;
@@ -42,7 +39,6 @@ export function MedicalLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
-  const [age, setAge] = useState(clamp(initial.mainMemberAge, AGE_MIN, AGE_MAX));
   const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
   const [budget, setBudget] = useState(
     clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
@@ -51,8 +47,8 @@ export function MedicalLivePanel({
   const selectionId = useId();
 
   const { options } = useMemo(
-    () => searchMedical({ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }),
-    [age, children, budget],
+    () => searchMedical({ children, maxMonthlyBudgetZar: budget }),
+    [children, budget],
   );
 
   const selected = options.find((option) => option.planId === selectedId) ?? options[0];
@@ -90,7 +86,6 @@ export function MedicalLivePanel({
           ) : null
         }
       >
-        <Slider label="Main member age" value={age} min={AGE_MIN} max={AGE_MAX} onChange={setAge} />
         <Slider
           label="Children"
           value={children}
@@ -158,7 +153,7 @@ export function MedicalLivePanel({
               provider={selected.scheme}
               name={selected.plan}
               monthlyZar={selected.monthlyPremiumZar}
-              inputs={{ mainMemberAge: age, children, maxMonthlyBudgetZar: budget }}
+              inputs={{ children, maxMonthlyBudgetZar: budget }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Expected out-of-pocket, year"
               riskZar={annualCareZar}

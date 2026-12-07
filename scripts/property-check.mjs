@@ -1,6 +1,6 @@
 // Randomised properties over the money engines. engine-check.mjs pins named
-// invariants on hand-picked inputs; this walks the input space instead, so an age
-// in the 22-55 band, a loan term or a household mix nobody thought to hard-code
+// invariants on hand-picked inputs; this walks the input space instead, so a
+// household mix, a loan term or a dependant count nobody thought to hard-code
 // still has to keep every total equal to its parts. A failure prints the shrunk
 // counterexample and the seed.
 // Run with `pnpm check:properties`. No model, no network, no build.
@@ -14,7 +14,7 @@ const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
 const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
   await import("../src/lib/data/credit-offers.ts");
-const { householdPremiumCents, monthlyPremiumCents, medicalYear, searchMedicalYear } =
+const { householdPremiumCents, medicalYear, searchMedicalYear } =
   await import("../src/lib/engine/medical.ts");
 const { insuranceMonthlyCents } = await import("../src/lib/engine/insurance.ts");
 const { creditOption } = await import("../src/lib/engine/credit.ts");
@@ -46,17 +46,11 @@ function assertWholeCents(value, path) {
 const plan = fc.constantFrom(...MEDICAL_PLANS);
 const insurancePlan = fc.constantFrom(...INSURANCE_PLANS);
 const creditOffer = fc.constantFrom(...CREDIT_OFFERS);
-const age = fc.integer({ min: 18, max: 100 });
 const children = fc.integer({ min: 0, max: 10 });
-const additionalAdultAges = fc.array(fc.integer({ min: 18, max: 100 }), { maxLength: 5 });
-const childAges = fc.array(fc.integer({ min: 0, max: 24 }), { maxLength: 10 });
 
 const household = fc.record({
-  mainMemberAge: age,
   children,
   adults: fc.option(fc.integer({ min: 1, max: 6 }), { nil: undefined }),
-  additionalAdultAges,
-  childAges,
   monthlyBudgetZar: fc.integer({ min: 0, max: 200_000 }),
   gpVisitsPerYear: fc.integer({ min: 0, max: 24 }),
   specialistVisitsPerYear: fc.integer({ min: 0, max: 12 }),
@@ -83,8 +77,8 @@ const CASES = [
     "a plan year is twelve premiums plus the care gap, to the cent",
     () =>
       fc.assert(
-        fc.property(plan, age, children, (chosen, memberAge, kids) => {
-          const year = medicalYear(chosen, memberAge, kids);
+        fc.property(plan, children, (chosen, kids) => {
+          const year = medicalYear(chosen, kids);
           assertWholeCents(year, "medicalYear");
           assert.equal(centsOf(year.annualPremiumZar), centsOf(year.monthlyPremiumZar) * 12);
           assert.equal(
@@ -101,14 +95,16 @@ const CASES = [
       ),
   ],
   [
-    "premiums never fall as the member ages",
+    "a premium is exactly the published principal, adult and child rates",
     () =>
       fc.assert(
-        fc.property(plan, children, fc.integer({ min: 18, max: 99 }), (chosen, kids, memberAge) => {
-          assert.ok(
-            monthlyPremiumCents(chosen, memberAge, kids) <=
-              monthlyPremiumCents(chosen, memberAge + 1, kids),
-            `${chosen.plan}: age ${memberAge} should not cost more than age ${memberAge + 1}`,
+        fc.property(plan, children, fc.integer({ min: 1, max: 6 }), (chosen, kids, adults) => {
+          assert.equal(
+            householdPremiumCents(chosen, { children: kids, adults }),
+            centsOf(chosen.principalMonthlyZar) +
+              (adults - 1) * centsOf(chosen.adultDependantMonthlyZar) +
+              kids * centsOf(chosen.childMonthlyZar),
+            `${chosen.plan}: ${adults} adults, ${kids} children`,
           );
         }),
         { numRuns: RUNS },
@@ -118,55 +114,25 @@ const CASES = [
     "more adults never lowers the premium",
     () =>
       fc.assert(
-        fc.property(
-          plan,
-          age,
-          children,
-          childAges,
-          additionalAdultAges,
-          fc.integer({ min: 18, max: 100 }),
-          (chosen, memberAge, kids, kidAges, extraAges, nextAge) => {
-            const oneFewer = householdPremiumCents(chosen, {
-              mainMemberAge: memberAge,
-              children: kids,
-              adults: extraAges.length + 1,
-              additionalAdultAges: extraAges,
-              childAges: kidAges,
-            });
-            const oneMore = householdPremiumCents(chosen, {
-              mainMemberAge: memberAge,
-              children: kids,
-              adults: extraAges.length + 2,
-              additionalAdultAges: [...extraAges, nextAge],
-              childAges: kidAges,
-            });
-            assert.ok(
-              oneMore >= oneFewer,
-              `${chosen.plan}: ${extraAges.length + 2} adults cost less than ${extraAges.length + 1}`,
-            );
-          },
-        ),
+        fc.property(plan, children, fc.integer({ min: 1, max: 5 }), (chosen, kids, adults) => {
+          assert.ok(
+            householdPremiumCents(chosen, { children: kids, adults: adults + 1 }) >=
+              householdPremiumCents(chosen, { children: kids, adults }),
+            `${chosen.plan}: ${adults + 1} adults cost less than ${adults}`,
+          );
+        }),
         { numRuns: RUNS },
       ),
   ],
   [
-    "an older child never lowers the premium",
+    "more children never lowers the premium",
     () =>
       fc.assert(
-        fc.property(plan, age, fc.integer({ min: 0, max: 23 }), (chosen, memberAge, childAge) => {
-          const younger = householdPremiumCents(chosen, {
-            mainMemberAge: memberAge,
-            children: 1,
-            childAges: [childAge],
-          });
-          const older = householdPremiumCents(chosen, {
-            mainMemberAge: memberAge,
-            children: 1,
-            childAges: [childAge + 1],
-          });
+        fc.property(plan, children, (chosen, kids) => {
           assert.ok(
-            older >= younger,
-            `${chosen.plan}: child age ${childAge} costs more than child age ${childAge + 1}`,
+            householdPremiumCents(chosen, { children: kids + 1 }) >=
+              householdPremiumCents(chosen, { children: kids }),
+            `${chosen.plan}: ${kids + 1} children cost less than ${kids}`,
           );
         }),
         { numRuns: RUNS },
@@ -176,48 +142,21 @@ const CASES = [
     "a yearly plan prices the same household as the monthly premium",
     () =>
       fc.assert(
-        fc.property(
-          plan,
-          age,
-          children,
-          additionalAdultAges,
-          (chosen, memberAge, kids, extraAges) => {
-            const household = {
-              mainMemberAge: memberAge,
-              children: kids,
-              adults: extraAges.length + 1,
-              additionalAdultAges: extraAges,
-            };
-            assert.equal(
-              centsOf(medicalYear(chosen, memberAge, kids).monthlyPremiumZar),
-              householdPremiumCents(chosen, { mainMemberAge: memberAge, children: kids }),
-              `${chosen.plan}: the old signature drifted from the full household`,
-            );
-            const option = searchMedicalYear(household).options.find(
-              (row) => row.planId === chosen.id,
-            );
-            assert.ok(option, `${chosen.plan} missing from the yearly search`);
-            assert.equal(
-              centsOf(option.monthlyPremiumZar),
-              householdPremiumCents(chosen, household),
-              `${chosen.plan}: searchMedicalYear priced a different household`,
-            );
-          },
-        ),
-        { numRuns: RUNS },
-      ),
-  ],
-  [
-    "every age in the 22-55 band is priced on its own loading",
-    () =>
-      fc.assert(
-        fc.property(plan, fc.integer({ min: 22, max: 55 }), (chosen, memberAge) => {
-          const loading = memberAge < 35 ? 0.85 : memberAge < 55 ? 1 : 1.3;
-          const expected = Math.round(centsOf(chosen.adultMonthlyZar) * loading);
+        fc.property(plan, children, fc.integer({ min: 1, max: 6 }), (chosen, kids, adults) => {
+          const household = { children: kids, adults };
           assert.equal(
-            monthlyPremiumCents(chosen, memberAge, 0),
-            expected,
-            `${chosen.plan} at ${memberAge}`,
+            centsOf(medicalYear(chosen, kids, adults).monthlyPremiumZar),
+            householdPremiumCents(chosen, household),
+            `${chosen.plan}: medicalYear drifted from the household`,
+          );
+          const option = searchMedicalYear(household).options.find(
+            (row) => row.planId === chosen.id,
+          );
+          assert.ok(option, `${chosen.plan} missing from the yearly search`);
+          assert.equal(
+            centsOf(option.monthlyPremiumZar),
+            householdPremiumCents(chosen, household),
+            `${chosen.plan}: searchMedicalYear priced a different household`,
           );
         }),
         { numRuns: RUNS },
@@ -299,12 +238,10 @@ const CASES = [
     () =>
       fc.assert(
         fc.property(
-          age,
           children,
           fc.integer({ min: 0, max: 50_000 }),
-          (memberAge, kids, budget) => {
+          (kids, budget) => {
             const { options } = searchMedicalYear({
-              mainMemberAge: memberAge,
               children: kids,
               maxMonthlyBudgetZar: budget,
             });
@@ -333,6 +270,24 @@ const CASES = [
               `${chosen.id} under the minimum premium`,
             );
             assert.ok(senior >= premium, `${chosen.id} drops when the member turns 61`);
+          },
+        ),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "the over-60 surcharge starts after the birthday, not on it",
+    () =>
+      fc.assert(
+        fc.property(
+          insurancePlan,
+          fc.integer({ min: 1_000, max: 5_000_000 }),
+          (insurer, sumInsuredZar) => {
+            assert.ok(
+              insuranceMonthlyCents(insurer, sumInsuredZar, 60) <=
+                insuranceMonthlyCents(insurer, sumInsuredZar, 61),
+              `${insurer.id}: age 61 should not cost less than age 60`,
+            );
           },
         ),
         { numRuns: RUNS },

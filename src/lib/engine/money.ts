@@ -38,7 +38,20 @@ export function amortizedPaymentCents(
 /** Rounds a ZAR figure to two decimals. Percentages and shares only; money sums are cents. */
 export const round2 = (n: number): number => Math.round(n * CENTS_PER_RAND) / CENTS_PER_RAND;
 
-/** Formats a number as South African rand, e.g. R2 500. */
+/**
+ * Formats a number as South African rand, e.g. R2 500. Cents are shown only
+ * when the amount has them, so a half-rand NCA fee stays R1 207.50 instead of
+ * being rounded to a figure nobody was quoted, while whole-rand prices keep
+ * their clean display.
+ */
 export function formatZar(amount: number): string {
-  return `R${new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 0 }).format(amount)}`;
+  const cents = Math.round(amount * CENTS_PER_RAND);
+  const fractionDigits = ((cents % CENTS_PER_RAND) + CENTS_PER_RAND) % CENTS_PER_RAND === 0 ? 0 : 2;
+  const text = new Intl.NumberFormat("en-ZA", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amount);
+  // en-ZA groups with a space but writes the decimal as a comma; South African
+  // financial documents (and this app's PDF schedule) use a full stop.
+  return `R${fractionDigits === 2 ? text.replace(",", ".") : text}`;
 }

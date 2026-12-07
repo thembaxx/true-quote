@@ -9,18 +9,12 @@ import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { CATEGORY_LABEL } from "@/lib/categories";
 import {
   savedQuoteKey,
   type SavedGroup,
   type SavedQuote,
-  type SavedQuoteCategory,
 } from "@/lib/saved-quotes";
-
-const CATEGORY_LABEL: Record<SavedQuoteCategory, string> = {
-  medical: "Medical aid",
-  insurance: "Insurance",
-  credit: "Personal credit",
-};
 
 /**
  * The compare shelf, side by side. Each row is a quote the server already
@@ -46,6 +40,7 @@ export function CompareSavedSheet({
 }) {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const download = async (quote: SavedQuote) => {
     const key = savedQuoteKey(quote);
@@ -75,7 +70,7 @@ export function CompareSavedSheet({
             <Button
               variant="ghost"
               size="sm"
-              onClick={onClear}
+              onClick={() => setConfirmClear(true)}
               aria-label="Clear every saved quote"
               icon={<Trash aria-hidden className="size-4" />}
             >
@@ -83,6 +78,38 @@ export function CompareSavedSheet({
             </Button>
           )}
         </div>
+
+        {confirmClear && (
+          <div
+            role="alert"
+            className="flex flex-col gap-3 rounded-card border border-warn/35 bg-warn-soft/40 p-4"
+          >
+            <div className="flex flex-col gap-1">
+              <p className="text-callout font-semibold text-ink">
+                Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
+              </p>
+              <p className="text-footnote leading-relaxed text-ink-muted">
+                This cannot be undone. The quotes stay in your comparison until you clear them.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  onClear();
+                  setConfirmClear(false);
+                }}
+                icon={<Trash aria-hidden className="size-4" />}
+              >
+                Clear all
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
 
         {groups.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-surface/50 px-5 py-10 text-center">
@@ -156,7 +183,7 @@ export function CompareSavedSheet({
                       </div>
 
                       {quote.finePrintCatch && (
-                        <p className="mt-2 line-clamp-2 text-pretty text-footnote leading-relaxed text-ink-muted">
+                        <p className="mt-2 text-pretty text-footnote leading-relaxed text-ink-muted">
                           {keepMoneyTogether(quote.finePrintCatch)}
                         </p>
                       )}
@@ -209,7 +236,7 @@ export function CompareSavedSheet({
         )}
 
         <p className="border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
-          Indicative 2025 rate tables. Every row was checked against the rate table that priced it;
+          Indicative rate tables. Every row was checked against the rate table that priced it;
           underwriting and final acceptance still sit with the provider.
         </p>
       </div>

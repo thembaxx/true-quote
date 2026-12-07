@@ -5,7 +5,7 @@ import { formatZar } from "@/lib/engine/money";
  * The working notes shown while a turn is still being priced.
  *
  * Every line here describes a real step of a tool in src/lib/tools.ts over the
- * indicative 2025 tables. Nothing claims a live regulator query or a broker ping,
+ * indicative rate tables. Nothing claims a live regulator query or a broker ping,
  * because neither happens: the copy is the same promise the cards keep.
  */
 
@@ -18,7 +18,7 @@ export type AuditToolName =
   | "planHousehold";
 
 export interface AuditInput {
-  mainMemberAge?: number;
+  adults?: number;
   children?: number;
   maxMonthlyBudgetZar?: number;
   monthlyBudgetZar?: number;
@@ -116,7 +116,7 @@ function sentence(parts: Array<string | null>, fallback: string): string {
 
 function householdSummary(input: AuditInput, budget: unknown): string {
   return join([
-    isNumber(input.mainMemberAge) ? `Age ${Math.round(input.mainMemberAge)}` : null,
+    count(input.adults, "adult", "adults"),
     childPhrase(input.children),
     money(budget) ? `${money(budget)} a month` : null,
   ]);
@@ -158,7 +158,7 @@ export function auditSummary(tool: AuditToolName, input: AuditInput): string {
     }
     case "planMedicalYear":
       return join([
-        isNumber(input.mainMemberAge) ? `Age ${Math.round(input.mainMemberAge)}` : null,
+        count(input.adults, "adult", "adults"),
         childPhrase(input.children),
         isNumber(input.gpVisitsPerYear) ? `${Math.round(input.gpVisitsPerYear)} GP visits` : null,
         isNumber(input.specialistVisitsPerYear)
@@ -180,24 +180,16 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
       return [
         {
           id: "tariff",
-          tag: "2025 rates",
-          label: "Pricing the indicative 2025 rate tables",
+          tag: "Rate card",
+          label: "Pricing the published rate card",
           detail: sentence(
             [
-              isNumber(input.mainMemberAge)
-                ? `Main member aged ${Math.round(input.mainMemberAge)}`
-                : "Reading the main member's age",
+              count(input.adults, "adult", "adults"),
               childPhrase(input.children),
               isNumber(input.children) && input.children > 0 ? "each at the child rate" : null,
             ],
             "Reading the household's details",
           ),
-        },
-        {
-          id: "loading",
-          tag: "Age loading",
-          label: "Applying age loading and child rates",
-          detail: "×0.85 under 35, ×1.3 from 55. Indicative premiums, before underwriting.",
         },
         {
           id: "catch",
@@ -302,12 +294,7 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           tag: "12 months",
           label: "Pricing twelve months of premiums",
           detail: sentence(
-            [
-              isNumber(input.mainMemberAge)
-                ? `Main member aged ${Math.round(input.mainMemberAge)}`
-                : null,
-              childPhrase(input.children),
-            ],
+            [count(input.adults, "adult", "adults"), childPhrase(input.children)],
             "Reading the household's details",
           ),
         },
@@ -348,7 +335,7 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           tag: "Cheapest line",
           label: "Taking the cheapest option in each category",
           detail:
-            "Each line is the cheapest result its own search tool returned over the 2025 tables.",
+            "Each line is the cheapest result its own search tool returned over the rate tables.",
         },
         {
           id: "sum",

@@ -17,7 +17,6 @@ import {
   insuranceSearchSchema,
   medicalMemberFields,
   medicalSearchSchema,
-  validateMedicalMembers,
 } from "@/lib/inputs";
 
 // The decision endpoint re-derives quotes from these same schemas, so the tool
@@ -61,8 +60,7 @@ const yearSchema = z
       .max(100_000)
       .optional()
       .describe("What the household spends on chronic medication each month, in ZAR"),
-  })
-  .superRefine(validateMedicalMembers);
+  });
 
 const householdSchema = z
   .object({
@@ -109,8 +107,7 @@ const householdSchema = z
       })
       .optional()
       .describe("Include a personal loan in the total when the household is borrowing"),
-  })
-  .superRefine(validateMedicalMembers);
+  });
 
 export const searchMedicalPlans = tool({
   description:

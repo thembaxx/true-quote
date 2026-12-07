@@ -123,7 +123,7 @@ const refuses = async (request, code) => {
   return result;
 };
 
-const medical = searchMedical({ mainMemberAge: 40, children: 1 });
+const medical = searchMedical({ children: 1 });
 const medicalOption = medical.options[0];
 const credit = searchCredit({ principalZar: 50000, termMonths: 24 });
 const creditOption = credit.options[0];
@@ -199,7 +199,7 @@ const CASES = [
     "a live panel lock is checked against the engine's own rows",
     async () => {
       const result = await propose({
-        live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+        live: { category: "medical", inputs: { children: 1 } },
         quote: quote({
           productId: medicalOption.planId,
           provider: medicalOption.scheme,
@@ -211,7 +211,7 @@ const CASES = [
 
       await refuses(
         {
-          live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+          live: { category: "medical", inputs: { children: 1 } },
           quote: quote({
             productId: medicalOption.planId,
             provider: medicalOption.scheme,
@@ -241,7 +241,7 @@ const CASES = [
       await refuses(
         {
           turnId: "turn_bad",
-          live: { category: "medical", inputs: { mainMemberAge: 40, children: 1 } },
+          live: { category: "medical", inputs: { children: 1 } },
           quote: quote({
             productId: medicalOption.planId,
             provider: medicalOption.scheme,

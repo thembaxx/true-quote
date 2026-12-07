@@ -13,6 +13,7 @@ export function ActionButton({
   productName,
   provider,
   monthlyZar,
+  finePrintCatch,
   variant = "primary",
 }: {
   label: string;
@@ -21,6 +22,8 @@ export function ActionButton({
   productName: string;
   provider: string;
   monthlyZar: number;
+  /** Required, so a shortcut can never open the drawer without the material terms. */
+  finePrintCatch: string;
   variant?: "primary" | "secondary";
 }) {
   const { openOffer } = useOfferDetail();
@@ -37,7 +40,7 @@ export function ActionButton({
           provider,
           name: productName,
           monthlyZar,
-          finePrintCatch: "",
+          finePrintCatch,
         })
       }
     >

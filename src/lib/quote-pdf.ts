@@ -48,14 +48,14 @@ const CATEGORY_NOUN: Record<LockedQuote["category"], string> = {
 };
 
 const SOURCE: Record<LockedQuote["category"], string> = {
-  medical: "2025 medical scheme rate table",
-  insurance: "2025 short-term and life rate table",
-  credit: "2025 personal loan rate table",
+  medical: "medical scheme rate table",
+  insurance: "short-term and life rate table",
+  credit: "personal loan rate table",
 };
 
 const INPUT_LABELS: Record<string, string> = {
-  mainMemberAge: "Main member age",
   children: "Children",
+  adults: "Adults",
   maxMonthlyBudgetZar: "Monthly budget",
   monthlyBudgetZar: "Monthly budget",
   product: "Product",
@@ -192,7 +192,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setFont("courier", "normal");
   doc.setFontSize(6.8);
   doc.setTextColor(...WARN);
-  doc.text("INDICATIVE \u00b7 2025 RATES", RIGHT - 22, 28.1, {
+  doc.text("INDICATIVE \u00b7 SCHEME RATES", RIGHT - 22, 28.1, {
     align: "center",
     charSpace: 0.2,
   });
@@ -348,7 +348,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor(...VERIFY);
-  doc.text("Every quoted figure in this schedule was re-derived from the 2025 rate row.", M, y);
+  doc.text("Every quoted figure in this schedule was re-derived from the rate row.", M, y);
   y += 5;
 
   // Closing note
@@ -380,7 +380,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.text(
     bound
       ? `True Quote \u00b7 Bound cover ${bound.reference}`
-      : "True Quote \u00b7 Indicative 2025 rates \u00b7 Not a bound quote",
+      : "True Quote \u00b7 Indicative rates \u00b7 Not a bound quote",
     M,
     287,
   );

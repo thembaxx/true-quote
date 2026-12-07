@@ -8,6 +8,7 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { cardPress, spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
+import { CATEGORY_SOURCE } from "@/lib/categories";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 
@@ -15,12 +16,6 @@ const BASIS: Record<QuoteCategory, string> = {
   medical: "Indicative monthly premium, before the scheme's rules and waiting periods.",
   insurance: "Indicative monthly premium, before the insurer's risk assessment.",
   credit: "Instalment, fees and credit life, before an affordability assessment.",
-};
-
-const SOURCE: Record<QuoteCategory, string> = {
-  medical: "2025 medical rate table",
-  insurance: "2025 insurance rate table",
-  credit: "2025 personal loan table",
 };
 
 /**
@@ -59,7 +54,7 @@ export function ProductComparisonCard({
       highlight,
       rank,
       basis: BASIS[category],
-      source: SOURCE[category],
+      source: CATEGORY_SOURCE[category],
     });
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -130,7 +125,7 @@ export function ProductComparisonCard({
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>
-          <p className="mt-1.5 line-clamp-2 text-pretty text-[0.9375rem] leading-[1.48] text-ink">
+          <p className="mt-1.5 text-pretty text-callout leading-[1.48] text-ink">
             {keepMoneyTogether(finePrintCatch)}
           </p>
         </div>

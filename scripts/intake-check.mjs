@@ -16,7 +16,6 @@ const {
   declinedDetails,
   deriveSteps,
   suggestedMonthlyBudgetZar,
-  trimDependentAges,
   validateStep,
 } = await import("../src/lib/intake.ts");
 const { missingRequiredDetails, requiredInputs, requirementsForTools, toolsForText } =
@@ -182,77 +181,50 @@ const CASES = [
     },
   ],
   [
-    "dependent counts derive their age steps",
+    "a dependant count never adds an age step",
     () => {
-      assert.deepEqual(deriveSteps(["adults"], { adults: 1 }), ["adults"]);
-      assert.deepEqual(deriveSteps(["adults"], { adults: 2 }), ["adults", "additionalAdultAges"]);
-      assert.deepEqual(deriveSteps(["children"], { children: 0 }), ["children"]);
-      assert.deepEqual(deriveSteps(["children"], { children: 1 }), ["children", "childAges"]);
-      assert.deepEqual(deriveSteps(["children"], { children: 2 }), ["children", "childAges"]);
-    },
-  ],
-  [
-    "dependent age steps never repeat",
-    () => {
-      assert.deepEqual(deriveSteps(["children", "childAges"], { children: 2 }), [
+      assert.deepEqual(deriveSteps(["adults"], { adults: 2 }), ["adults"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 2 }), ["children"]);
+      assert.deepEqual(deriveSteps(["children", "adults"], { children: 1, adults: 3 }), [
         "children",
-        "childAges",
-      ]);
-      assert.deepEqual(deriveSteps(["adults", "additionalAdultAges"], { adults: 3 }), [
         "adults",
-        "additionalAdultAges",
       ]);
     },
   ],
   [
-    "an explicit dependent step still follows its count",
+    "a step listed twice appears once",
     () => {
-      const family = ["dateOfBirth", "children", "adults", "additionalAdultAges", "childAges"];
-      assert.deepEqual(deriveSteps(family, { children: 0, adults: 1 }), [
-        "dateOfBirth",
-        "children",
-        "adults",
-      ]);
-      assert.deepEqual(deriveSteps(family, { children: 1, adults: 2 }), [
-        "dateOfBirth",
-        "children",
-        "childAges",
-        "adults",
-        "additionalAdultAges",
-      ]);
+      assert.deepEqual(deriveSteps(["children", "children"], { children: 2 }), ["children"]);
+      assert.deepEqual(deriveSteps(["adults", "children", "adults"], {}), ["adults", "children"]);
+    },
+  ],
+  [
+    "a loan term follows its amount, and a count keeps every listed step",
+    () => {
       assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 0 }), [
         "loanAmount",
       ]);
+      assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 50_000 }), [
+        "loanAmount",
+        "loanTerm",
+      ]);
       // A card that asks only for the term keeps it: there is no amount to clear.
       assert.deepEqual(deriveSteps(["loanTerm"], {}), ["loanTerm"]);
+      const family = ["dateOfBirth", "children", "adults"];
+      assert.deepEqual(deriveSteps(family, { children: 0, adults: 1 }), family);
     },
   ],
   [
-    "a count change trims its age list",
+    "the registry no longer collects dependent ages",
     () => {
-      assert.deepEqual(
-        trimDependentAges({
-          adults: 2,
-          additionalAdultAges: [34, 40, 51],
-          children: 1,
-          childAges: [6, 9],
-        }),
-        { adults: 2, additionalAdultAges: [34], children: 1, childAges: [6] },
-      );
-      assert.deepEqual(
-        trimDependentAges({
-          adults: 1,
-          additionalAdultAges: [34],
-          children: 0,
-          childAges: [6],
-        }),
-        { adults: 1, additionalAdultAges: [], children: 0, childAges: [] },
-      );
-      // A shorter list is left alone so the missing ages still surface as errors.
-      assert.deepEqual(
-        trimDependentAges({ adults: 3, additionalAdultAges: [34] }).additionalAdultAges,
-        [34],
-      );
+      assert.equal("additionalAdultAges" in FIELDS, false);
+      assert.equal("childAges" in FIELDS, false);
+      // Date of birth is for insurance age only; no medical tool takes an age.
+      for (const mapping of FIELDS.dateOfBirth.toolMappings) {
+        assert.equal(mapping.input, "ageYears");
+        assert.ok(!mapping.tools.includes("searchMedicalPlans"));
+        assert.ok(!mapping.tools.includes("planMedicalYear"));
+      }
     },
   ],
   [
@@ -267,53 +239,30 @@ const CASES = [
     },
   ],
   [
-    "dependent ages stay in range and match their count",
+    "the composed message carries dependant counts, not ages",
     () => {
-      assert.equal(validateStep("additionalAdultAges", [17], { adults: 2 })?.code, "out_of_range");
-      assert.equal(validateStep("additionalAdultAges", [101], { adults: 2 })?.code, "out_of_range");
-      assert.equal(validateStep("childAges", [-1], { children: 1 })?.code, "out_of_range");
-      assert.equal(validateStep("childAges", [25], { children: 1 })?.code, "out_of_range");
-      assert.equal(validateStep("childAges", [6], { children: 2 })?.code, "invalid");
-      assert.equal(validateStep("additionalAdultAges", [34, 40], { adults: 2 })?.code, "invalid");
-      // An absent list is allowed: the engine then uses the base rate.
-      assert.equal(validateStep("additionalAdultAges", undefined, { adults: 2 }), null);
-      assert.equal(validateStep("childAges", undefined, { children: 2 }), null);
-      assert.equal(validateStep("additionalAdultAges", [34], { adults: 2 }), null);
-      assert.equal(validateStep("childAges", [6, 9], { children: 2 }), null);
-    },
-  ],
-  [
-    "the composed message includes dependent ages",
-    () => {
-      const message = composeDetailsMessage({
-        children: 2,
-        childAges: [6, 9],
-        adults: 2,
-        additionalAdultAges: [34],
-      });
+      const message = composeDetailsMessage({ children: 2, adults: 2 });
       assert.ok(message.includes("- children: 2"), message);
-      assert.ok(message.includes("- childAges: 6, 9"), message);
-      assert.ok(message.includes("- adults: 2 (additional adult ages: 34)"), message);
+      assert.ok(message.includes("- adults: 2"), message);
+      assert.ok(!/childAges|additionalAdultAges/.test(message), message);
     },
   ],
   [
-    "dependent age profile keys resolve",
+    "every remaining field's profile key resolves",
     () => {
-      for (const id of ["adults", "additionalAdultAges", "childAges"]) {
+      for (const id of FIELD_IDS) {
         const key = FIELDS[id].profileKey;
-        assert.ok(key && key in DEFAULT_PROFILE, `${id}: ${key} is not a Profile key`);
+        if (!key) continue;
+        assert.ok(key in DEFAULT_PROFILE, `${id}: ${key} is not a Profile key`);
       }
     },
   ],
   [
-    "a family medical comparison asks for age, adults, children and their ages",
+    "a family medical comparison asks for adults and children",
     () => {
       assert.deepEqual(missingRequiredDetails("Compare medical aid for my family"), [
-        "dateOfBirth",
         "children",
         "adults",
-        "additionalAdultAges",
-        "childAges",
       ]);
     },
   ],
@@ -327,37 +276,22 @@ const CASES = [
     },
   ],
   [
-    "no children does not ask for child ages",
+    "no children needs nothing else",
     () => {
-      assert.deepEqual(missingRequiredDetails("Compare medical aid. I have no children."), [
-        "dateOfBirth",
-        "adults",
-        "additionalAdultAges",
-      ]);
-      assert.deepEqual(missingRequiredDetails("Compare medical aid. Children: 0."), [
-        "dateOfBirth",
-        "adults",
-        "additionalAdultAges",
-      ]);
+      assert.deepEqual(missingRequiredDetails("Compare medical aid. I have no children."), []);
+      assert.deepEqual(missingRequiredDetails("Compare medical aid. Children: 0."), []);
     },
   ],
   [
-    "one adult does not ask for extra adult ages",
+    "one adult still asks for the child count",
     () => {
-      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), [
-        "dateOfBirth",
-        "children",
-        "childAges",
-      ]);
+      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), ["children"]);
     },
   ],
   [
-    "a stated adult and no children ask neither age list",
+    "a stated adult and no children need nothing more",
     () => {
-      assert.deepEqual(
-        missingRequiredDetails("Compare medical aid for 1 adult with no children."),
-        ["dateOfBirth"],
-      );
+      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult with no children."), []);
     },
   ],
   [
@@ -376,11 +310,8 @@ const CASES = [
     "a family hospital-cover question asks for the medical fields",
     () => {
       assert.deepEqual(missingRequiredDetails("Compare hospital cover for my family"), [
-        "dateOfBirth",
         "children",
         "adults",
-        "additionalAdultAges",
-        "childAges",
       ]);
     },
   ],
@@ -463,12 +394,12 @@ const CASES = [
     },
   ],
   [
-    "a budget never stands in for the age",
+    "a budget never stands in for the dependant counts",
     () => {
-      assert.deepEqual(
-        missingRequiredDetails("Compare medical aid for two children. Budget R3 500 a month."),
-        ["dateOfBirth", "adults", "additionalAdultAges", "childAges"],
-      );
+      assert.deepEqual(missingRequiredDetails("Compare medical aid. Budget R3 500 a month."), [
+        "children",
+        "adults",
+      ]);
     },
   ],
   [
@@ -476,7 +407,7 @@ const CASES = [
     () => {
       const dob = yearsAgo(30);
       const message = composeDetailsMessage({ dateOfBirth: dob });
-      assert.ok(message.includes(`mainMemberAge: ${ageFromDateOfBirth(dob)}`), message);
+      assert.ok(message.includes(`ageYears: ${ageFromDateOfBirth(dob)}`), message);
       assert.ok(message.includes(`date of birth ${dob}`), message);
     },
   ],
@@ -571,7 +502,7 @@ const CASES = [
   [
     "required inputs are read from the tool schemas",
     () => {
-      assert.deepEqual(requiredInputs("searchMedicalPlans"), ["mainMemberAge", "children"]);
+      assert.deepEqual(requiredInputs("searchMedicalPlans"), ["children"]);
       assert.deepEqual(requiredInputs("searchInsuranceQuotes"), [
         "product",
         "sumInsuredZar",

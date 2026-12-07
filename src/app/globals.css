@@ -153,6 +153,12 @@
   --duration-long: 480ms;
 }
 
+/* Declared before the dark override so `[data-theme="dark"]` wins the cascade for
+ * `color-scheme` too; native controls follow the theme instead of staying light. */
+:root {
+  color-scheme: light;
+}
+
 /* ---- Dark: Apple's dark appearance. Base surfaces stay near-black and each
  * raised layer steps lighter; separators and text are drawn in white at low
  * alpha so they adapt over any surface. The accent brightens, while the fill
@@ -188,10 +194,6 @@
   --shadow-overlay: 0 24px 64px -24px rgb(0 0 0 / 0.7);
   --shadow-card: none;
   --shadow-float: none;
-}
-
-:root {
-  color-scheme: light;
 }
 
 /* ---- shadcn bridge ------------------------------------------------------

@@ -1,7 +1,20 @@
 /**
- * Indicative South African medical scheme dataset.
- * Premiums are approximate 2025 main-member (35-54 band) monthly rates in ZAR.
- * Verify against each scheme's published benefit guide before purchasing.
+ * South African medical scheme dataset.
+ *
+ * Every contribution is a published 2026 rate-card figure, read from the
+ * scheme's own document (the URL on each row). Medical schemes are community
+ * rated under the Medical Schemes Act 131 of 1998, s29(1)(n): contributions may
+ * vary only by income and number of dependants, never by a member's age or
+ * health. A row therefore carries a principal, an adult-dependant and a child
+ * contribution, and nothing is loaded on top for age.
+ *
+ * The 2026 benefit year begins on 1 January unless the scheme's rate table says
+ * otherwise. Discovery Health's 2026 table is effective from 1 April 2026,
+ * because its 2025 rates ran from January to March.
+ *
+ * What this dataset does not carry: network hospital lists, day-to-day limits,
+ * savings balances, waiting periods, late-joiner penalties or per-scheme child
+ * caps. Those are on IMPOSSIBLE.md or stated as assumptions in the engine.
  */
 
 export type MedicalScenario =
@@ -54,18 +67,43 @@ export interface CoverPct {
   chronicMeds: number;
 }
 
-export interface MedicalPlan {
+/** Where a row's figures come from, so a stale table can be named and retired. */
+export interface RateCardMeta {
+  /** First day the published contributions apply, ISO 8601 date. */
+  effectiveFrom: string;
+  /** The scheme document and version the row was read from. */
+  rateCardVersion: string;
+  /** The scheme's own document, so any figure can be re-checked. */
+  sourceUrl: string;
+}
+
+export interface MedicalPlan extends RateCardMeta {
   id: string;
   scheme: string;
   plan: string;
   tier: "hospital-only" | "saver" | "comprehensive";
-  /** Main member monthly premium, 35-54 band. */
-  adultMonthlyZar: number;
-  /** Premium per child dependant per month. */
+  /** Monthly contribution for the principal member. */
+  principalMonthlyZar: number;
+  /** Monthly contribution for each adult dependant (spouse, partner, adult child). */
+  adultDependantMonthlyZar: number;
+  /** Monthly contribution for each child dependant. */
   childMonthlyZar: number;
   cover: CoverPct;
   highlight: string;
   finePrintCatch: string;
+}
+
+/**
+ * A rate row is current for twelve months from its effective date. When it
+ * expires, `pnpm check` fails and names the scheme, so a stale premium can
+ * never be presented as today's price.
+ */
+export function rateCardIsCurrent(plan: MedicalPlan, now: Date = new Date()): boolean {
+  const effective = new Date(`${plan.effectiveFrom}T00:00:00Z`);
+  if (Number.isNaN(effective.getTime())) return false;
+  const expires = new Date(effective);
+  expires.setUTCFullYear(expires.getUTCFullYear() + 1);
+  return now.getTime() < expires.getTime();
 }
 
 export const MEDICAL_PLANS: MedicalPlan[] = [
@@ -74,8 +112,13 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Bonitas",
     plan: "BonStart Plus",
     tier: "hospital-only",
-    adultMonthlyZar: 2040,
-    childMonthlyZar: 610,
+    principalMonthlyZar: 2040,
+    adultDependantMonthlyZar: 1940,
+    childMonthlyZar: 899,
+    effectiveFrom: "2026-01-01", // 2026 benefit year; the rate table does not restate the date
+    rateCardVersion: "Bonitas 2026 Contribution Increase Comparison",
+    sourceUrl:
+      "https://www.bonitas.co.za/wp-content/uploads/2025/09/2026-Contribution_Increase_Comparison-3.pdf",
     cover: { gp: 0, specialist: 0, dayClinic: 80, hospital: 100, chronicMeds: 100 },
     highlight: "Strong in-hospital cover with a lower monthly premium.",
     finePrintCatch:
@@ -86,8 +129,13 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Discovery Health",
     plan: "Essential Smart",
     tier: "saver",
-    adultMonthlyZar: 2150,
-    childMonthlyZar: 720,
+    principalMonthlyZar: 2161,
+    adultDependantMonthlyZar: 2161,
+    childMonthlyZar: 2161,
+    effectiveFrom: "2026-04-01", // stated on the rate table
+    rateCardVersion: "DHMS Annexure A(b) 2026 rate table, first submission (26 09 2025)",
+    sourceUrl:
+      "https://www.discovery.co.za/assets/discoverycoza/medical-aid/about-dhms/annexure-ab-rate-table-first-submission.pdf",
     cover: { gp: 70, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
     highlight: "Partial day-to-day cover with wellness-linked benefits.",
     finePrintCatch:
@@ -98,8 +146,13 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Momentum Health",
     plan: "Evolve",
     tier: "comprehensive",
-    adultMonthlyZar: 2176,
-    childMonthlyZar: 680,
+    principalMonthlyZar: 2029,
+    adultDependantMonthlyZar: 2029,
+    childMonthlyZar: 2029,
+    effectiveFrom: "2026-01-01", // 2026 benefit year; the brochure does not restate the date
+    rateCardVersion: "Momentum Medical Scheme 2026 brochure, individual contributions",
+    sourceUrl:
+      "https://www.classmed.co.za/wp-content/uploads/2025/10/Momentum-Health-Brochure-2026.pdf",
     cover: { gp: 80, specialist: 70, dayClinic: 100, hospital: 100, chronicMeds: 100 },
     highlight: "Broader day-to-day cover with full day-clinic benefit.",
     finePrintCatch:
@@ -110,8 +163,13 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Medihelp",
     plan: "MedMove",
     tier: "hospital-only",
-    adultMonthlyZar: 1690,
-    childMonthlyZar: 520,
+    principalMonthlyZar: 1734,
+    adultDependantMonthlyZar: 1734,
+    childMonthlyZar: 1734,
+    effectiveFrom: "2026-01-01", // per Medihelp's 2026 contribution increase notice
+    rateCardVersion: "Medihelp MedMove! 2026 summary of plan benefits (MHKF001, Sept 2025)",
+    sourceUrl:
+      "https://www.classmed.co.za/wp-content/uploads/2025/10/Medihelp-Medmove-Summary-2026.pdf",
     cover: { gp: 0, specialist: 0, dayClinic: 70, hospital: 100, chronicMeds: 70 },
     highlight: "Lowest premium with full hospital cover.",
     finePrintCatch:
@@ -122,8 +180,13 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Bestmed",
     plan: "Beat1",
     tier: "saver",
-    adultMonthlyZar: 2080,
-    childMonthlyZar: 690,
+    principalMonthlyZar: 2523,
+    adultDependantMonthlyZar: 1959,
+    childMonthlyZar: 1061,
+    effectiveFrom: "2026-01-01", // "payable from 1 January 2026" in Annexure A
+    rateCardVersion: "Bestmed 2026 Annexure A - Contribution Rules, A.5 Beat1",
+    sourceUrl:
+      "https://www.bestmed.co.za/-/media/project/bestmed/downloads/scheme-rules/rules-2026/2026-annexure-a---contribution-rules.pdf",
     cover: { gp: 60, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
     highlight: "Balanced mid-range option with partial day-to-day cover.",
     finePrintCatch:

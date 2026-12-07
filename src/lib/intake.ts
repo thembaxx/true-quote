@@ -4,9 +4,10 @@ import { PROVINCES, type Profile } from "@/lib/profile";
 /**
  * Intake field registry.
  *
- * The intake card collects only details the engines can price: age, adults and
- * dependent ages, children, a budget ceiling, chronic spend, province for network
- * notes, self-employment for credit caveats, and the insurance and loan amounts.
+ * The intake card collects only details the engines can price: dependant counts,
+ * a budget ceiling, chronic spend, province for network notes, self-employment for
+ * credit caveats, and the insurance and loan amounts. A medical scheme may not
+ * charge more for an older member, so age is never collected for medical pricing.
  *
  * This module is pure TypeScript: no React, no UI components.
  */
@@ -15,8 +16,6 @@ export const FIELD_IDS = [
   "dateOfBirth",
   "children",
   "adults",
-  "additionalAdultAges",
-  "childAges",
   "monthlyIncome",
   "chronicSpend",
   "province",
@@ -35,8 +34,6 @@ export interface IntakeAnswers {
   dateOfBirth?: string;
   children?: number;
   adults?: number;
-  additionalAdultAges?: number[];
-  childAges?: number[];
   monthlyIncome?: number;
   chronicSpend?: number;
   province?: string;
@@ -54,7 +51,7 @@ export interface IntakeError {
   message: string;
 }
 
-export type ControlKind = "date" | "stepper" | "money" | "select" | "toggle" | "ages";
+export type ControlKind = "date" | "stepper" | "money" | "select" | "toggle";
 
 export type ToolName =
   | "searchMedicalPlans"
@@ -234,79 +231,6 @@ function validateAdults(value: IntakeValue): IntakeError | null {
   return null;
 }
 
-/**
- * One age per dependant. An absent list is allowed: the engine then uses the
- * base rate for that kind. A present list must be the right length and in range.
- */
-function validateAgeList(
-  fieldId: FieldId,
-  value: IntakeValue,
-  expectedCount: number,
-  range: { min: number; max: number; noun: string; offset: number; countLabel: string },
-): IntakeError | null {
-  if (isEmpty(value)) return null;
-  if (!Array.isArray(value)) {
-    return fail(fieldId, "invalid", `Enter ${range.noun.toLowerCase()} ages as a list.`);
-  }
-
-  if (value.length !== expectedCount) {
-    return fail(
-      fieldId,
-      "invalid",
-      `Enter ${expectedCount} ${range.noun.toLowerCase()} ${
-        expectedCount === 1 ? "age" : "ages"
-      } for ${range.countLabel}.`,
-    );
-  }
-
-  for (const [index, raw] of value.entries()) {
-    const label = `${range.noun} ${index + range.offset} age`;
-    // A draft restored from storage can hold null at an empty slot, so treat
-    // each entry as a raw intake value rather than a guaranteed number.
-    const entry = raw as IntakeValue;
-    if (entry === undefined || entry === null || entry === "") {
-      return fail(fieldId, "required", `Enter ${label}.`);
-    }
-    const age = toNumber(entry);
-    if (age === null || !Number.isInteger(age)) {
-      return fail(fieldId, "invalid", `Enter ${label} as a whole number.`);
-    }
-    if (age < range.min || age > range.max) {
-      return fail(
-        fieldId,
-        "out_of_range",
-        `${label} must be between ${range.min} and ${range.max}.`,
-      );
-    }
-  }
-  return null;
-}
-
-function validateAdditionalAdultAges(
-  value: IntakeValue,
-  answers: IntakeAnswers = {},
-): IntakeError | null {
-  const adults = toNumber(answers.adults ?? 1) ?? 1;
-  return validateAgeList("additionalAdultAges", value, Math.max(adults - 1, 0), {
-    min: 18,
-    max: 100,
-    noun: "Adult",
-    offset: 2,
-    countLabel: `${adults} ${adults === 1 ? "adult" : "adults"}`,
-  });
-}
-
-function validateChildAges(value: IntakeValue, answers: IntakeAnswers = {}): IntakeError | null {
-  const children = toNumber(answers.children ?? 0) ?? 0;
-  return validateAgeList("childAges", value, Math.max(children, 0), {
-    min: 0,
-    max: 24,
-    noun: "Child",
-    offset: 1,
-    countLabel: `${children} ${children === 1 ? "child" : "children"}`,
-  });
-}
-
 function validateMonthlyIncome(value: IntakeValue): IntakeError | null {
   return validateNumberRange("monthlyIncome", value, {
     min: 0,
@@ -378,11 +302,6 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     profileKey: "dateOfBirth",
     toolMappings: [
       {
-        input: "mainMemberAge",
-        tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"],
-        note: "ageFromDateOfBirth",
-      },
-      {
         input: "ageYears",
         tools: ["searchInsuranceQuotes", "planHousehold"],
         note: "ageFromDateOfBirth",
@@ -415,38 +334,6 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
       { input: "adults", tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"] },
     ],
     validate: validateAdults,
-  },
-  additionalAdultAges: {
-    id: "additionalAdultAges",
-    label: "Additional adult ages",
-    question: "How old are the other adults on the policy?",
-    helper: "One age per extra adult. No age uses the base rate.",
-    control: "ages",
-    required: false,
-    profileKey: "additionalAdultAges",
-    toolMappings: [
-      {
-        input: "additionalAdultAges",
-        tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"],
-      },
-    ],
-    validate: validateAdditionalAdultAges,
-  },
-  childAges: {
-    id: "childAges",
-    label: "Child ages",
-    question: "How old are the children on your cover?",
-    helper: "One age per child. No age uses the base rate.",
-    control: "ages",
-    required: false,
-    profileKey: "childAges",
-    toolMappings: [
-      {
-        input: "childAges",
-        tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"],
-      },
-    ],
-    validate: validateChildAges,
   },
   monthlyIncome: {
     id: "monthlyIncome",
@@ -548,27 +435,6 @@ export function validateStep(
   return FIELDS[id].validate(value, answers);
 }
 
-/**
- * Keeps dependent age lists in step with their counts. Called whenever a count
- * changes, so a stale age cannot fail the next step's validation.
- */
-export function trimDependentAges(answers: IntakeAnswers): IntakeAnswers {
-  const next: IntakeAnswers = { ...answers };
-  if (Array.isArray(next.additionalAdultAges)) {
-    const adults = toNumber(next.adults ?? 1) ?? 1;
-    next.additionalAdultAges = next.additionalAdultAges.slice(0, Math.max(adults - 1, 0));
-  }
-  if (Array.isArray(next.childAges)) {
-    const children = toNumber(next.children ?? 0) ?? 0;
-    next.childAges = next.childAges.slice(0, Math.max(children, 0));
-  }
-  return next;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Steps                                                                       */
-/* -------------------------------------------------------------------------- */
-
 function isPositiveNumber(value: IntakeValue): boolean {
   const number = toNumber(value);
   return number !== null && number > 0;
@@ -576,24 +442,15 @@ function isPositiveNumber(value: IntakeValue): boolean {
 
 /**
  * A dependent follow-up listed in `fields` can still be irrelevant once its
- * count is answered: no child ages with zero children, no extra-adult ages with
- * one adult, no loan term once the loan amount is cleared. The count only hides
- * the step when the card can see it, either as a field or as an answer, so a
- * standalone loanTerm step still asks.
+ * count is answered: no loan term once the loan amount is cleared. The count
+ * only hides the step when the card can see it, either as a field or as an
+ * answer, so a standalone loanTerm step still asks.
  */
 function dependentStepHidden(
   id: FieldId,
   fields: readonly FieldId[],
   answers: IntakeAnswers,
 ): boolean {
-  if (id === "childAges") {
-    if (answers.children !== undefined) return (toNumber(answers.children) ?? 0) <= 0;
-    return fields.includes("children");
-  }
-  if (id === "additionalAdultAges") {
-    if (answers.adults !== undefined) return (toNumber(answers.adults) ?? 1) <= 1;
-    return fields.includes("adults");
-  }
   if (id === "loanTerm") {
     if (answers.loanAmount !== undefined) return !isPositiveNumber(answers.loanAmount);
     return fields.includes("loanAmount");
@@ -603,12 +460,9 @@ function dependentStepHidden(
 
 /**
  * Base steps plus dependent follow-ups, derived locally and deterministically.
- *
- * The engines price extra adults and child ages, so the counts add their age
- * steps: one additional-adult step when there is more than one adult, and one
- * child-age step when there is at least one child. A loan amount still adds its
- * term step. A dependent step the model listed explicitly is hidden again when
- * its count says it cannot apply. Ids are never repeated.
+ * A loan amount adds its term step. A dependent step the model listed
+ * explicitly is hidden again when its count says it cannot apply. Ids are never
+ * repeated.
  */
 export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers): FieldId[] {
   const steps: FieldId[] = [];
@@ -622,8 +476,6 @@ export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers):
   for (const id of fields) {
     if (dependentStepHidden(id, fields, answers)) continue;
     push(id);
-    if (id === "adults" && (toNumber(answers.adults) ?? 1) > 1) push("additionalAdultAges");
-    if (id === "children" && (toNumber(answers.children) ?? 0) > 0) push("childAges");
     if (id === "loanAmount" && isPositiveNumber(answers.loanAmount)) push("loanTerm");
   }
 
@@ -652,30 +504,15 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
 
   if (!isEmpty(answers.dateOfBirth)) {
     const age = ageFromDateOfBirth(answers.dateOfBirth as string);
-    lines.push(`- mainMemberAge: ${age} (date of birth ${answers.dateOfBirth})`);
+    lines.push(`- ageYears: ${age} (date of birth ${answers.dateOfBirth})`);
   }
 
   if (!isEmpty(answers.children)) {
     lines.push(`- children: ${answers.children}`);
   }
 
-  if (Array.isArray(answers.childAges) && answers.childAges.length > 0) {
-    lines.push(`- childAges: ${answers.childAges.join(", ")}`);
-  }
-
   if (!isEmpty(answers.adults)) {
-    const adults = answers.adults as number;
-    const ages = Array.isArray(answers.additionalAdultAges)
-      ? answers.additionalAdultAges.filter((age) => typeof age === "number")
-      : [];
-    const ageNote = ages.length > 0 ? ` (additional adult ages: ${ages.join(", ")})` : "";
-    lines.push(`- adults: ${adults}${ageNote}`);
-  }
-
-  if (Array.isArray(answers.additionalAdultAges) && answers.additionalAdultAges.length > 0) {
-    if (isEmpty(answers.adults)) {
-      lines.push(`- additionalAdultAges: ${answers.additionalAdultAges.join(", ")}`);
-    }
+    lines.push(`- adults: ${answers.adults}`);
   }
 
   if (isPositiveNumber(answers.monthlyIncome)) {

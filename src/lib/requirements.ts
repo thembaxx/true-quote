@@ -148,61 +148,6 @@ const CHILD_EVIDENCE = [
 const RAND_AMOUNT = /\b(?:R\s?)?\d{1,3}(?:[\s,]\d{3})+\b|\bR\s?\d{4,}\b|\b\d{4,}\b/i;
 const TERM_EVIDENCE = /\b\d+\s*(?:months?|years?)\b|\bterm\b/i;
 
-const COUNT_WORDS: Record<string, number> = {
-  no: 0,
-  none: 0,
-  zero: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-};
-
-const CHILD_NOUN = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/i;
-const ADULT_NOUN = /\badults?\b/i;
-const NUMBER_WORD = /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi;
-
-function wordToNumber(raw: string): number | null {
-  const word = raw.toLowerCase();
-  if (word in COUNT_WORDS) return COUNT_WORDS[word];
-  const value = Number(word);
-  return Number.isFinite(value) ? value : null;
-}
-
-/**
- * The count word nearest a noun, looking just before it first and just after it
- * second. "1 adult with no children" reads as zero children, not one.
- */
-function nearestCount(text: string, noun: RegExp): number | null {
-  const match = noun.exec(text);
-  if (!match) return null;
-  const before = text.slice(Math.max(0, match.index - 24), match.index);
-  const after = text.slice(match.index + match[0].length, match.index + match[0].length + 24);
-  const beforeCounts = [...before.matchAll(NUMBER_WORD)];
-  if (beforeCounts.length > 0) return wordToNumber(beforeCounts[beforeCounts.length - 1][1]);
-  const afterMatch = after.match(NUMBER_WORD);
-  // A global match returns whole matches only, so read the number itself.
-  return afterMatch ? wordToNumber(afterMatch[0]) : null;
-}
-
-/** How many children the message states, or null when it only hints at some. */
-function statedChildCount(text: string): number | null {
-  if (/\b(?:childless|no dependants?|no dependents?)\b/i.test(text)) return 0;
-  return nearestCount(text, CHILD_NOUN);
-}
-
-/** How many adults the message states, or null when it only hints at some. */
-function statedAdultCount(text: string): number | null {
-  if (/\b(?:single|just me|only me)\b/i.test(text)) return 1;
-  return nearestCount(text, ADULT_NOUN);
-}
-
 /**
  * How one field can appear in the person's words. This is extraction, not the
  * decision: the decision is which required inputs remain after it.
@@ -211,8 +156,6 @@ const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   dateOfBirth: AGE_EVIDENCE,
   children: CHILD_EVIDENCE,
   adults: ADULT_EVIDENCE,
-  additionalAdultAges: [/\badditional adult ages?\b/i],
-  childAges: [/\bchild ages?\b/i],
   monthlyIncome: [RAND_AMOUNT, /\bbudget\b/i, /\bincome\b/i],
   sumInsured: [RAND_AMOUNT],
   loanAmount: [RAND_AMOUNT],
@@ -252,18 +195,7 @@ export function missingFields(selected: readonly ToolName[], text: string): Fiel
     selected.includes("planMedicalYear") ||
     selected.includes("planHousehold");
 
-  if (missing.size > 0 && medical) {
-    if (!known.has("adults")) missing.add("adults");
-    // A dependent age step follows the count it belongs to: one adult needs no
-    // extra-adult ages, and no children need no child ages. An unknown count
-    // stays conservative and asks.
-    const adults = statedAdultCount(text);
-    const children = statedChildCount(text);
-    if (!known.has("adults") || adults === null || adults > 1) missing.add("additionalAdultAges");
-    if (missing.has("children") || (known.has("children") && (children === null || children > 0))) {
-      missing.add("childAges");
-    }
-  }
+  if (missing.size > 0 && medical && !known.has("adults")) missing.add("adults");
 
   return FIELD_IDS.filter((id) => missing.has(id));
 }

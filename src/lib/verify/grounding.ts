@@ -98,8 +98,12 @@ const isDynamic = (value: unknown): boolean =>
  * True when an element leaves any of its values to the renderer: a repeat over state, or a
  * prop path such as {"$item":"monthlyZar"}. The number only exists once the browser has
  * resolved it, so this check cannot see the figure that ends up on screen.
+ *
+ * `visible` is deliberately ignored: it decides whether a card is shown, not what its
+ * figures are. Treating it as deferred marked an honest conditional layout as untraceable
+ * and blocked every lock in the turn, which is a trust loss for a correct answer.
  */
-const DEFERRED_KEYS = ["repeat", "visible"] as const;
+const DEFERRED_KEYS = ["repeat"] as const;
 
 function defers(element: CheckElement): boolean {
   const walk = (node: unknown, depth: number): boolean => {
@@ -108,7 +112,9 @@ function defers(element: CheckElement): boolean {
     if (Array.isArray(node)) return node.some((entry) => walk(entry, depth + 1));
     if (!isRecord(node)) return false;
     if (DEFERRED_KEYS.some((key) => key in node)) return true;
-    return Object.values(node).some((value) => walk(value, depth + 1));
+    return Object.entries(node).some(
+      ([key, value]) => key !== "visible" && walk(value, depth + 1),
+    );
   };
 
   return walk(element, 0);
@@ -426,7 +432,13 @@ export function readGrounding(parts: readonly CheckPart[]): Grounding {
     const output = part.output ?? part.result;
     if (output === undefined || output === null) continue;
     grounding.calls += 1;
-    collect(output, grounding, 0, categoryOfTool(part.type));
+    // Tool results echo their arguments under `inputs`. Those values came from the
+    // model, not from a rate table, so they are not evidence for a displayed figure:
+    // otherwise an invented budget could be shown back as a "grounded" number.
+    const evidence = isRecord(output)
+      ? Object.fromEntries(Object.entries(output).filter(([key]) => key !== "inputs"))
+      : output;
+    collect(evidence, grounding, 0, categoryOfTool(part.type));
   }
 
   return grounding;
@@ -637,7 +649,29 @@ export function verifySpec(
       ["You pay", "outOfPocketZar"],
     ] as const) {
       const value = isDynamic(props[prop]) ? null : asNumber(props[prop]);
-      if (value !== null) checkFigure(key, label, value);
+      if (value === null) continue;
+      // With a matched row, each figure must be that row's figure (scheme pays is the
+      // remainder), not merely a number that appears somewhere else in the turn.
+      if (!source) {
+        checkFigure(key, label, value);
+        continue;
+      }
+      const expected =
+        prop === "typicalCostZar"
+          ? source.typicalCostZar
+          : prop === "outOfPocketZar"
+            ? source.outOfPocketZar
+            : source.typicalCostZar - source.outOfPocketZar;
+      figures += 1;
+      if (cents(value) === cents(expected)) traced += 1;
+      else {
+        record({
+          code: "untraced_figure",
+          severity: "error",
+          element: key,
+          message: `${label} of ${rand(value)} does not match the simulation row for ${plan} (${rand(expected)}).`,
+        });
+      }
     }
   };
 

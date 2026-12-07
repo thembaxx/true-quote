@@ -8,7 +8,6 @@ import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import {
   FIELDS,
-  trimDependentAges,
   validateStep,
   type FieldId,
   type IntakeAnswers,
@@ -59,13 +58,11 @@ function fromProfile(profile: Profile): IntakeAnswers {
     adults: profile.adults,
     chronicSpend: profile.chronicMonthlyZar || undefined,
     selfEmployed: profile.selfEmployed,
-    additionalAdultAges: profile.additionalAdultAges,
-    childAges: profile.childAges,
   };
 }
 
 function toProfile(answers: IntakeAnswers, previous: Profile): Profile {
-  const merged = trimDependentAges({ ...fromProfile(previous), ...answers });
+  const merged = { ...fromProfile(previous), ...answers };
   return {
     ...previous,
     dateOfBirth: typeof merged.dateOfBirth === "string" ? merged.dateOfBirth : "",
@@ -75,10 +72,6 @@ function toProfile(answers: IntakeAnswers, previous: Profile): Profile {
     adults: typeof merged.adults === "number" ? merged.adults : 1,
     chronicMonthlyZar: typeof merged.chronicSpend === "number" ? merged.chronicSpend : 0,
     selfEmployed: merged.selfEmployed === true,
-    additionalAdultAges: Array.isArray(merged.additionalAdultAges)
-      ? merged.additionalAdultAges
-      : previous.additionalAdultAges,
-    childAges: Array.isArray(merged.childAges) ? merged.childAges : previous.childAges,
   };
 }
 
@@ -133,7 +126,6 @@ function DetailsForm({
               <IntakeField
                 id={id}
                 value={answers[id]}
-                answers={answers}
                 onChange={(value) => setAnswer(id, value)}
                 describedBy={`${helperId}${error ? ` ${errorId}` : ""}`}
                 invalid={Boolean(error)}

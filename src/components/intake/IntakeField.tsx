@@ -1,13 +1,11 @@
 "use client";
 
-import { useId } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import {
   ageFromDateOfBirth,
   FIELDS,
   type FieldId,
-  type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
 import { Toggle } from "@/components/ui/Toggle";
@@ -57,20 +55,16 @@ export function IntakeField({
   id,
   value,
   onChange,
-  answers,
   describedBy,
   invalid = false,
 }: {
   id: FieldId;
   value: IntakeValue;
   onChange: (value: IntakeValue) => void;
-  /** The other answers, so list controls know how many dependants to show. */
-  answers?: IntakeAnswers;
   describedBy?: string;
   invalid?: boolean;
 }) {
   const field = FIELDS[id];
-  const baseId = useId();
 
   if (field.control === "date") {
     const text = typeof value === "string" ? value : "";
@@ -167,63 +161,6 @@ export function IntakeField({
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </button>
-      </div>
-    );
-  }
-
-  if (field.control === "ages") {
-    const isAdultList = id === "additionalAdultAges";
-    const adults = typeof answers?.adults === "number" ? answers.adults : 1;
-    const children = typeof answers?.children === "number" ? answers.children : 0;
-    const count = Math.max(isAdultList ? adults - 1 : children, 0);
-    const min = isAdultList ? 18 : 0;
-    const max = isAdultList ? 100 : 24;
-    const offset = isAdultList ? 2 : 1;
-    const noun = isAdultList ? "Adult" : "Child";
-    const ages: Array<number | null | undefined> = Array.isArray(value) ? value : [];
-
-    return (
-      <div
-        role="group"
-        aria-label={field.label}
-        aria-describedby={describedBy}
-        data-invalid={invalid || undefined}
-        className="flex flex-col gap-2"
-      >
-        {Array.from({ length: count }, (_, index) => {
-          const inputId = `${baseId}-age-${index}`;
-          const age = ages[index];
-          const label = `${noun} ${index + offset} age`;
-          return (
-            <div key={inputId} className="flex flex-col gap-1">
-              <label htmlFor={inputId} className="text-caption text-ink-muted">
-                {label}
-              </label>
-              <input
-                id={inputId}
-                type="number"
-                inputMode="numeric"
-                min={min}
-                max={max}
-                step={1}
-                enterKeyHint="next"
-                value={typeof age === "number" && Number.isFinite(age) ? String(age) : ""}
-                onChange={(event) => {
-                  const digits = event.target.value.replace(/[^\d]/g, "");
-                  const next: Array<number | null | undefined> = Array.from(
-                    { length: count },
-                    (_, position) => ages[position],
-                  );
-                  next[index] = digits === "" ? undefined : Number(digits);
-                  onChange(next as number[]);
-                }}
-                aria-invalid={invalid || undefined}
-                aria-describedby={describedBy}
-                className={INPUT}
-              />
-            </div>
-          );
-        })}
       </div>
     );
   }

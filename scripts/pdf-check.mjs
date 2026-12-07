@@ -56,7 +56,7 @@ const MEDICAL = {
     decisionId: "0b07c648e6c04dec9152879edacb1d55",
     finePrintCatch:
       "No day-to-day benefit: GP and specialist visits are paid in full by you, day-clinic cover pays 70% of the scheme rate.",
-    inputs: { mainMemberAge: 40, children: 2, maxMonthlyBudgetZar: 3500 },
+    inputs: { children: 2, maxMonthlyBudgetZar: 3500 },
     riskLabel: "Expected out-of-pocket, year",
     riskZar: 10700,
   },

@@ -143,7 +143,7 @@ function fromMedicalYear(output: unknown): TurnSummary | null {
         }
       : {}),
     basis: "Twelve premiums plus the expected out-of-pocket year.",
-    source: "2025 medical rate table",
+    source: "medical rate table",
     ...(spread > 0
       ? {
           note: {
@@ -184,7 +184,7 @@ function fromHousehold(output: unknown): TurnSummary | null {
     basis: budget
       ? `Cheapest line in each category, measured against ${formatZar(budget)} a month.`
       : "Cheapest line in each category, added together.",
-    source: "2025 rate tables",
+    source: "rate tables",
     ...(note ? { note } : {}),
   };
 }
@@ -217,7 +217,7 @@ function fromMedicalSearch(output: unknown): TurnSummary | null {
     averageZar: averageOf(monthly) * 12,
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. The year's out-of-pocket care gap is priced separately.",
-    source: "2025 medical rate table",
+    source: "medical rate table",
     ...(spread > 0
       ? {
           note: {
@@ -258,7 +258,7 @@ function fromInsuranceSearch(output: unknown): TurnSummary | null {
     averageZar: averageOf(monthly) * 12,
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. Excess and exclusions are on each card.",
-    source: "2025 insurance rate table",
+    source: "insurance rate table",
     ...(spread > 0
       ? {
           note: {
@@ -300,7 +300,7 @@ function fromCredit(output: unknown): TurnSummary | null {
     averageZar: averageOf(costs),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Interest, NCA-capped fees and credit life, before an affordability assessment.",
-    source: "2025 personal loan table",
+    source: "personal loan rate table",
     ...(spread > 0
       ? {
           note: {
@@ -330,7 +330,7 @@ function fromScenario(output: unknown): TurnSummary | null {
     count: 1,
     averageZar: annual,
     basis: "Benchmark costs, not a quote for specific treatment.",
-    source: "2025 medical benchmark",
+    source: "medical benchmark",
     ...(outOfPocket !== null && outOfPocket > 0
       ? {
           note: {

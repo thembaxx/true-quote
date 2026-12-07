@@ -45,17 +45,21 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 - **Unlocks when:** a licensed network feed is loaded, with the scheme, plan, year and
   hospital id, and the assistant can cite the row it read.
 
-## Price against the live rate card {#live-rate-card}
+## Price against a dated rate card {#live-rate-card}
 
-- **Task:** "Is this premium the one the scheme charges today?"
-- **Input:** a plan and the current date.
-- **Failing check:** no plan carries a rate card version, effective date or source URL.
-  `pnpm check:impossible` probes for those keys and finds none.
-- **Why it stays impossible:** the tables are a 2025 snapshot. A check can prove a figure
-  came from the table; it cannot prove the table is still current. Claiming otherwise is the
-  exact slop this layer exists to stop.
-- **Unlocks when:** each row carries `effectiveFrom`, `rateCardVersion` and `sourceUrl`, and
-  the verification report fails when the row is older than the current pricing year.
+- **Task:** "How current is this premium, and where does it come from?"
+- **Input:** a plan and the date the comparison is made.
+- **Check that now passes:** `pnpm check:impossible` finds `effectiveFrom`, `rateCardVersion` and
+  `sourceUrl` in the search output, and `pnpm check:engines` fails once a row is more than a
+  year past its effective date.
+- **What changed:** every medical row now carries its scheme's published 2026 contribution,
+  the effective date, the document version and the URL of the scheme's own rate table. The
+  search output exposes them, so the assistant can name the rate card behind a figure. The
+  premium no longer carries an invented age loading: contributions are community rated, as
+  the Medical Schemes Act 131 of 1998 requires.
+- **Still not claimed:** the figure is dated, not live. A new scheme year can supersede it
+  between releases; the freshness check makes that visible instead of silent.
+- **Resolved:** 2026-12-07.
 
 ## Rank across categories {#cross-category-rank}
 
@@ -104,9 +108,9 @@ starts passing, the check fails and tells you to move the entry to Resolved.
   },
   {
     "id": "live-rate-card",
-    "status": "blocked",
+    "status": "resolved",
     "probe": "live-rate-card",
-    "title": "Price against the live rate card"
+    "title": "Price against a dated rate card"
   },
   {
     "id": "cross-category-rank",

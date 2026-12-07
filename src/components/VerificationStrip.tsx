@@ -134,7 +134,7 @@ export function VerificationPill({
           )}
 
           <p className="text-caption text-ink-subtle">
-            Indicative 2025 rate tables. A locked quote still needs underwriting, and credit needs
+            Indicative rate tables. A locked quote still needs underwriting, and credit needs
             an NCA affordability assessment.
           </p>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { PhoneCall, PhoneSlash, UserCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
 
@@ -94,6 +95,23 @@ export function EmptyState({
           </motion.button>
         ))}
       </motion.div>
+
+      <motion.ul
+        variants={itemVariants}
+        className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-footnote text-ink-muted"
+        aria-label="Privacy and contact"
+      >
+        {[
+          { icon: UserCircle, text: "No account" },
+          { icon: PhoneSlash, text: "No phone number to compare" },
+          { icon: PhoneCall, text: "One callback, only if you ask" },
+        ].map(({ icon: Icon, text }) => (
+          <li key={text} className="inline-flex items-center gap-1.5">
+            <Icon aria-hidden className="size-4 shrink-0" />
+            {text}
+          </li>
+        ))}
+      </motion.ul>
     </motion.section>
   );
 }

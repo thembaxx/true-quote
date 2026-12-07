@@ -7,17 +7,12 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { useQuote, type QuoteCategory } from "@/components/quote-context";
+import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
+import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
-
-const CATEGORY_LABEL: Record<QuoteCategory, string> = {
-  medical: "Medical aid",
-  insurance: "Insurance",
-  credit: "Personal loan",
-};
 
 /**
  * The full offer, opened from a card. On a phone it is the bottom drawer; from
@@ -118,7 +113,7 @@ export function OfferDetailSheet() {
             <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
               {offer.finePrintCatch
                 ? keepMoneyTogether(offer.finePrintCatch)
-                : "No further catch was returned with this row."}
+                : "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."}
             </p>
           </div>
 
