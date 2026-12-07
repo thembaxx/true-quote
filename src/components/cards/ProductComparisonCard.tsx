@@ -91,13 +91,13 @@ export function ProductComparisonCard({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
-            <ProviderMark name={provider} className="size-5" />
-            <span className="truncate">{provider}</span>
-          </p>
-          <h3 className="mt-2 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-            {name}
-          </h3>
+          <p className="truncate text-caption text-ink-subtle">{provider}</p>
+          <div className="mt-2 flex min-w-0 items-start gap-2">
+            <ProviderMark name={provider} className="mt-0.5 size-5" />
+            <h3 className="line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              {name}
+            </h3>
+          </div>
         </div>
         {rank ? (
           <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
