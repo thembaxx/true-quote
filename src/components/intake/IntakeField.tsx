@@ -29,6 +29,23 @@ const STEPPER: Partial<
   loanTerm: { min: 6, max: 72, step: 6, unit: "months" },
 };
 
+/**
+ * An untouched counter is unanswered, not zero or one. These are the explicit
+ * first answers, so no default is ever priced as if the person chose it.
+ */
+const QUICK_COUNTS: Partial<Record<FieldId, readonly number[]>> = {
+  adults: [1, 2, 3, 4],
+  children: [0, 1, 2, 3],
+  loanTerm: [12, 24, 36, 48, 60, 72],
+};
+
+const quickLabel = (id: FieldId, value: number): string => {
+  if (id === "children" && value === 0) return "None";
+  if (id === "adults" && value === 1) return "Just me";
+  if (id === "loanTerm") return `${value} mo`;
+  return String(value);
+};
+
 function todayMax(): string {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -92,7 +109,33 @@ export function IntakeField({
 
   if (field.control === "stepper") {
     const config = STEPPER[id] ?? { min: 0, max: 10, step: 1, unit: "" };
-    const number = typeof value === "number" ? value : config.min;
+
+    if (typeof value !== "number") {
+      const quick =
+        QUICK_COUNTS[id] ?? [config.min, config.min + config.step, config.min + config.step * 2];
+      return (
+        <div
+          role="group"
+          aria-label={field.label}
+          aria-describedby={describedBy}
+          data-invalid={invalid || undefined}
+          className="flex flex-wrap gap-2"
+        >
+          {quick.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onChange(option)}
+              className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-footnote font-medium text-ink transition-colors duration-short hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {quickLabel(id, option)}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    const number = value;
     const decrease = Math.max(config.min, number - config.step);
     const increase = Math.min(config.max, number + config.step);
 
@@ -113,8 +156,8 @@ export function IntakeField({
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </button>
-        <output aria-live="polite" className="flex min-w-20 flex-col items-center text-center">
-          <span className="figure text-title-2 font-semibold text-ink">{number}</span>
+        <output aria-live="polite" className="flex min-w-16 flex-col items-center text-center">
+          <span className="figure text-title-3 font-semibold text-ink">{number}</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
             {config.unit}
           </span>

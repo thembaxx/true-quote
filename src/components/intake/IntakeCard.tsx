@@ -109,18 +109,6 @@ export function IntakeCard({
   const lastFocusKey = useRef(focusKey);
   const [submitted, setSubmitted] = useState(false);
 
-  // Required counters start at a visible value so Continue is never blocked by
-  // a control that looks answered already.
-  useEffect(() => {
-    if (phase !== "form" || !currentId) return;
-    if (FIELDS[currentId].control !== "stepper") return;
-    setAnswers((previous) => {
-      if (previous[currentId] !== undefined) return previous;
-      const initial = currentId === "loanTerm" ? 36 : currentId === "adults" ? 1 : 0;
-      return { ...previous, [currentId]: initial };
-    });
-  }, [currentId, phase, setAnswers]);
-
   // A step change moves the reader to the new question heading. The first
   // render is left alone so a restored conversation does not steal focus.
   useEffect(() => {
@@ -194,21 +182,21 @@ export function IntakeCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={{ duration: duration.short, ease: ease.out }}
-      className="flex w-full flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-rest sm:p-6"
+      className="flex w-full flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-rest sm:p-5"
     >
-      <header className="flex flex-col gap-1.5">
+      <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">
           {title}
         </h2>
         {intro && (
-          <p className="max-w-[58ch] text-callout leading-relaxed text-ink-muted">{intro}</p>
+          <p className="max-w-[58ch] text-footnote leading-relaxed text-ink-muted">{intro}</p>
         )}
       </header>
 
       {phase === "form" && currentId ? (
-        <div className="flex flex-col gap-4" onKeyDown={onKeyDown}>
+        <div className="flex flex-col gap-3" onKeyDown={onKeyDown}>
           {(steps.length > 1 || !FIELDS[currentId].required) && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-3">
                 {steps.length > 1 && (
                   <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
@@ -249,12 +237,12 @@ export function IntakeCard({
             </h3>
             <p
               id={helperId}
-              className="mt-1 max-w-[58ch] text-footnote leading-relaxed text-ink-muted"
+              className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted"
             >
               {FIELDS[currentId].helper}
             </p>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <IntakeField
                 id={currentId}
                 value={currentValue}
@@ -269,7 +257,7 @@ export function IntakeCard({
               <p
                 id={errorId}
                 aria-live="polite"
-                className="mt-2 flex items-start gap-1.5 text-footnote text-warn"
+                className="mt-2 flex items-start gap-1.5 text-caption text-warn"
               >
                 <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
                 <span>{error.message}</span>
@@ -298,13 +286,10 @@ export function IntakeCard({
           </div>
         </div>
       ) : phase === "review" ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
-              Review
-            </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
-              {steps.length} {steps.length === 1 ? "detail" : "details"}
+              Review · {steps.length} {steps.length === 1 ? "detail" : "details"}
             </p>
           </div>
 
@@ -316,20 +301,20 @@ export function IntakeCard({
             >
               Check your details
             </h3>
-            <p className="mt-1 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
-              These go to the comparison. They are not a quote and carry no figures.
+            <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted">
+              Check these before we compare.
             </p>
           </div>
 
-          <ul className="flex flex-col rounded-control border border-line px-4">
+          <ul className="flex flex-col rounded-control border border-line px-3">
             {steps.map((id, index) => (
               <li
                 key={id}
-                className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
+                className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
               >
                 <div className="min-w-0">
                   <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
-                  <p className="mt-0.5 break-words text-callout text-ink">
+                  <p className="mt-0.5 break-words text-footnote text-ink">
                     {formatAnswer(id, answers[id])}
                   </p>
                 </div>
@@ -375,8 +360,8 @@ export function IntakeCard({
           </div>
 
           {submitted && (
-            <p role="status" className="text-footnote text-ink-muted">
-              Sent. The comparison continues below.
+            <p role="status" className="text-caption text-ink-muted">
+              Sent.
             </p>
           )}
         </div>

@@ -8,7 +8,6 @@ import { WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { DeskHeader } from "@/components/DeskHeader";
-import { DeskPageHeader } from "@/components/desk/DeskPageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { IntentBar } from "@/components/IntentBar";
@@ -27,17 +26,8 @@ import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { readTurnSummary, type SummaryCategory } from "@/lib/turn-summary";
+import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
-
-/** What the desk calls each priced view in its title. */
-const SUMMARY_TITLE: Record<SummaryCategory, string> = {
-  medical: "Medical aid",
-  insurance: "Car cover",
-  credit: "Personal loan",
-  household: "Household plan",
-  scenario: "Care benchmark",
-};
 
 const CHAT_KEY = "truequote.chat";
 const LEGACY_CHAT_KEY = "clearcompare.chat";
@@ -156,7 +146,6 @@ export default function QuoteDesk() {
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [whatIfOpen, setWhatIfOpen] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [online, setOnline] = useState(true);
   const shouldScroll = useRef(false);
 
@@ -325,20 +314,6 @@ export default function QuoteDesk() {
     window.location.replace("/");
   }, []);
 
-  const exportSchedule = useCallback(async () => {
-    if (!quote || exporting) return;
-    setExporting(true);
-    setLockError(null);
-    try {
-      const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
-      await downloadQuoteSchedule({ quote, bound: null });
-    } catch {
-      setLockError("The PDF schedule could not be generated on this device. Try again.");
-    } finally {
-      setExporting(false);
-    }
-  }, [exporting, quote]);
-
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
   const submitIntent = useCallback(
@@ -467,17 +442,10 @@ export default function QuoteDesk() {
       : "pb-40"
     : "";
   const mainClass =
-    "mx-auto flex w-full flex-1 flex-col px-5 pb-10 pt-8 outline-none sm:px-8 sm:pt-10 lg:px-10 " +
-    "max-w-[86rem] " +
+    "mx-auto flex w-full flex-1 flex-col px-4 pb-10 pt-4 outline-none sm:px-6 sm:pt-6 lg:px-8 " +
+    "max-w-[52rem] " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
-
-  const deskTitle = annualSummary ? SUMMARY_TITLE[annualSummary.category] : "Your comparison";
-  const deskStatus: "checked" | "working" | "draft" = annualSummary
-    ? "checked"
-    : busy
-      ? "working"
-      : "draft";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -495,6 +463,7 @@ export default function QuoteDesk() {
             <DeskHeader onNewComparison={newComparison} hasMessages={hasMessages} />
 
             <main id="main" tabIndex={-1} className={mainClass}>
+              {hasMessages && <h1 className="sr-only">Quote desk</h1>}
               {!hasMessages && (
                 <EmptyState
                 onPick={submitIntent}
@@ -510,20 +479,9 @@ export default function QuoteDesk() {
               />
               )}
 
-              {hasMessages && (
-                <DeskPageHeader
-                  title={deskTitle}
-                  reference={quote ? "Recorded" : annualSummary ? "Compared" : "Draft"}
-                  status={deskStatus}
-                  canExport={Boolean(quote)}
-                  exporting={exporting}
-                  onExport={() => void exportSchedule()}
-                />
-              )}
-
-              <div className={hasMessages ? "mt-6" : ""}>
-                <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-5 sm:gap-6">
+              <div className={hasMessages ? "mt-2" : ""}>
+                <div className="flex min-w-0 flex-col gap-4">
+                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-4">
               {messages.map((message, index) => {
                 const isLatest = index === messages.length - 1;
                 if (message.role === "user") {
@@ -537,16 +495,11 @@ export default function QuoteDesk() {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.22, ease: "easeOut" }}
-                      className="w-full scroll-mt-24"
+                      className="flex w-full scroll-mt-24 justify-end"
                     >
-                      <div className="border-l border-line-strong pl-4">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-                          You asked
-                        </p>
-                        <p className="mt-1.5 max-w-[72ch] whitespace-pre-line text-pretty text-[1.0625rem] leading-relaxed text-ink">
-                          {keepMoneyTogether(text)}
-                        </p>
-                      </div>
+                      <p className="max-w-[88%] whitespace-pre-line rounded-[1.15rem] rounded-br-[0.35rem] bg-muted px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink sm:max-w-[78%]">
+                        {keepMoneyTogether(text)}
+                      </p>
                     </motion.div>
                   );
                 }
@@ -590,14 +543,6 @@ export default function QuoteDesk() {
                 />
               )}
 
-              {hasMessages && (
-                <footer className="mt-1 border-t border-line pt-4 text-caption leading-relaxed text-ink-subtle">
-                  <p>
-                    Indicative 2025 rates. Final terms need underwriting; credit needs an NCA
-                    affordability check.
-                  </p>
-                </footer>
-              )}
                 </section>
                 </div>
               </div>

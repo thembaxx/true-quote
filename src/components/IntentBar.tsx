@@ -224,13 +224,8 @@ export function IntentBar({
           )}
         </form>
 
-        <p
-          className={
-            "px-1 text-caption leading-relaxed text-ink-subtle" +
-            (dock === "docked" ? " hidden sm:block" : "")
-          }
-        >
-          Indicative 2025 rates · final terms need underwriting
+        <p className="px-1 text-caption leading-relaxed text-ink-subtle">
+          Indicative 2025 rates · underwriting and NCA checks apply
         </p>
       </div>
     </div>

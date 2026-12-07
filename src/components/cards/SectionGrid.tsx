@@ -37,6 +37,14 @@ function readCardProps(child: ReactNode): Record<string, unknown> | null {
   return candidate && typeof candidate.productId === "string" ? candidate : null;
 }
 
+/** The intake card is an input, not a comparison panel, so it owns its own frame. */
+function isIntakeCard(child: ReactNode): boolean {
+  if (!isValidElement(child)) return false;
+  const props = child.props as Record<string, unknown>;
+  const element = props.element as { type?: unknown } | undefined;
+  return element?.type === "IntakeCard" || Array.isArray(props.fields);
+}
+
 function readTableItem(child: ReactNode): TableItem | null {
   const props = readCardProps(child);
   if (!props) return null;
@@ -187,6 +195,11 @@ export function SectionGrid({
   // phone. A lone nested section is not a second level of meaning, so keep the
   // outer title and let the inner section own the cards, table and controls.
   const nested = items.length === 1 && slotText.length === 0 ? items[0] : null;
+  // A model sometimes wraps the intake in a section. Two headers for one form
+  // is noise, so let the intake card speak for itself.
+  if (nested && isIntakeCard(nested)) {
+    return <>{nested}</>;
+  }
   if (nested && isValidElement(nested) && nested.type === SectionGrid) {
     const nestedElement = nested as ReactElement<{ title?: string; subtitle?: string }>;
     const nestedProps = nestedElement.props;

@@ -39,19 +39,19 @@ export function EmptyState({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: ease.out }}
-      className="mx-auto flex w-full max-w-[46rem] flex-1 flex-col justify-center pb-16 pt-6 sm:pb-24"
+      className="mx-auto flex w-full max-w-[46rem] flex-1 flex-col justify-center pb-10 pt-4 sm:pb-16"
     >
       <h1
         id="start-heading"
-        className="text-balance text-center text-title-1 font-medium tracking-[-0.035em] text-ink"
+        className="text-balance text-center text-title-2 font-medium tracking-[-0.035em] text-ink"
       >
         What are we comparing?
       </h1>
-      <p className="mx-auto mt-3 max-w-[42ch] text-center text-body text-ink-muted">
-        One sentence is enough. You get the rate, the catch and the receipt.
+      <p className="mx-auto mt-2 max-w-[42ch] text-center text-footnote text-ink-muted">
+        One sentence is enough.
       </p>
 
-      <div className="mt-8">{composer}</div>
+      <div className="mt-6">{composer}</div>
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
         {SUGGESTIONS.map((suggestion) => (

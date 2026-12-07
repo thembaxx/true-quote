@@ -82,12 +82,8 @@ export function AssistantReply({
   };
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-          True Quote
-        </span>
-        <span aria-hidden className="h-3 w-px bg-line-strong" />
         <span
           aria-live="polite"
           className={
@@ -111,17 +107,17 @@ export function AssistantReply({
           )}
           {pending
             ? streaming
-              ? "Pricing the options"
+              ? "Pricing"
               : "Working"
             : halted
-              ? "Stopped before the check finished"
+              ? "Stopped early"
               : report && !report.ok
-                ? "This turn did not pass the check"
+                ? "Check failed"
                 : awaitingDetails
-                  ? "Waiting for your details"
+                  ? "Waiting for details"
                   : checked
-                    ? "Checked against the rate table"
-                    : "Answer only · no quote to lock"}
+                    ? "Checked"
+                    : "Answer only"}
         </span>
       </div>
 
@@ -137,7 +133,7 @@ export function AssistantReply({
               className="min-w-0"
               onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
             >
-              <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1.0625rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
+              <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
               {showInline && inline && (
                 <InlineResult summary={inline} deckId={deckId} onShowAll={showAll} />
               )}
@@ -151,18 +147,6 @@ export function AssistantReply({
 
           {showDeck && spec && (
             <div id={deckId} className="scroll-mt-24">
-              {showInline && inline && (
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-                    {inline.count > 1 ? "The options" : "Full workings"}
-                  </p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-                    {inline.count > 0
-                      ? `${inline.count} verified ${inline.count === 1 ? "option" : "options"}`
-                      : "Checked workings"}
-                  </p>
-                </div>
-              )}
               <IntakeProvider
                 chatId={intake.chatId}
                 messageId={message.id}

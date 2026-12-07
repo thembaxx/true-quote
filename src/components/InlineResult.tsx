@@ -166,13 +166,13 @@ export function InlineResult({
     <section
       data-inline-result=""
       aria-label="Short answer"
-      className="my-5 border-y border-line py-5"
+      className="my-4 border-y border-line py-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 items-center gap-2">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-            {summary.count > 1 ? "The verdict" : "The short answer"}
+            {summary.count > 1 ? "Best match" : "Short answer"}
           </p>
           <span aria-hidden className="h-3 w-px bg-line-strong" />
           <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
@@ -187,30 +187,19 @@ export function InlineResult({
         )}
       </div>
 
-      <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
             {best.provider}
           </p>
-          <h3 className="mt-2 max-w-[24ch] text-balance font-sans text-[clamp(1.55rem,3.2vw,2rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+          <h3 className="mt-1.5 max-w-[24ch] text-balance font-sans text-[clamp(1.35rem,3vw,1.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
             {best.name}
           </h3>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-muted">
-            <span className="inline-flex items-center gap-1 text-verify">
-              <SealCheck aria-hidden className="size-3.5" weight="fill" />
-              Checked again in your browser
-            </span>
-            {summary.count > 1 && (
-              <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                <span aria-hidden className="hidden size-1 rounded-full bg-line-strong sm:inline-block" />
-                <span>
-                  {summary.basis === "rank"
-                    ? `Best verified match of ${summary.count}`
-                    : `Lowest verified premium of ${summary.count}`}
-                </span>
-              </span>
-            )}
-          </p>
+          {summary.count > 1 && (
+            <p className="mt-1 text-caption text-ink-muted">
+              {summary.basis === "rank" ? `Best of ${summary.count}` : `Lowest of ${summary.count}`}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -232,7 +221,7 @@ export function InlineResult({
               value={price}
               prefix="R"
               separator={"\u00A0"}
-              className="!font-mono text-[clamp(2.15rem,5.8vw,3.1rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
+              className="!font-mono text-[clamp(1.85rem,5vw,2.55rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
             />
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
               / {unit}
@@ -247,13 +236,13 @@ export function InlineResult({
       </div>
 
       {best.highlight && (
-        <p className="mt-4 flex items-start gap-2 text-callout leading-relaxed text-ink-muted">
+        <p className="mt-3 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="mt-4 border-l-2 border-warn pl-4">
+      <div className="mt-3 border-l-2 border-warn pl-3">
         <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
           The catch
         </p>
@@ -265,18 +254,18 @@ export function InlineResult({
       </div>
 
       {metric && (
-        <dl className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+        <dl className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
           <MetricRow metric={metric} />
           {summary.metrics[1] && <MetricRow metric={summary.metrics[1]} />}
         </dl>
       )}
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {blocked ? (
             <p className="flex items-start gap-2 text-footnote text-ink">
               <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
-              <span>The rate table does not back this figure, so the quote cannot be locked.</span>
+              <span>This figure is not backed by the rate table.</span>
             </p>
           ) : (
             <Button
@@ -286,7 +275,7 @@ export function InlineResult({
               onClick={lock}
               aria-label={`Lock quote for ${best.provider} ${best.name}`}
             >
-              Lock this quote
+              Lock quote
             </Button>
           )}
           {showDeckLink && (
@@ -305,8 +294,6 @@ export function InlineResult({
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-ink-subtle">
           <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
           {SOURCE[best.category]}
-          <span aria-hidden className="mx-1 size-1 rounded-full bg-line-strong" />
-          <span>Prices are indicative</span>
         </p>
       </div>
     </section>
