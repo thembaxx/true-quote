@@ -5,6 +5,8 @@ import { Check } from "@phosphor-icons/react";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { InlineResult } from "@/components/InlineResult";
+import { OfferDetailProvider } from "@/components/offer-detail-context";
+import { OfferDetailSheet } from "@/components/OfferDetailSheet";
 import { readInlineSummary } from "@/lib/inline-result";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
@@ -74,14 +76,8 @@ export function AssistantReply({
     if (error.productId) blocked.add(error.productId);
   }
 
-  const showAll = () => {
-    const deck = document.getElementById(deckId);
-    if (!deck) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    deck.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  };
-
   return (
+    <OfferDetailProvider>
     <article className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span
@@ -134,15 +130,11 @@ export function AssistantReply({
               onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
             >
               <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
-              {showInline && inline && (
-                <InlineResult summary={inline} deckId={deckId} onShowAll={showAll} />
-              )}
+              {showInline && inline && <InlineResult summary={inline} />}
               <AIResponseActions className="!pt-0" />
             </AIResponse>
           ) : (
-            showInline && inline && (
-              <InlineResult summary={inline} deckId={deckId} onShowAll={showAll} />
-            )
+            showInline && inline && <InlineResult summary={inline} />
           )}
 
           {showDeck && spec && (
@@ -159,6 +151,7 @@ export function AssistantReply({
             </div>
           )}
         </StreamingScope>
+        <OfferDetailSheet />
       </VerifiedScope>
 
       {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
@@ -171,5 +164,6 @@ export function AssistantReply({
       </div>
       {streaming && spec && !checkable && <ResultSkeleton />}
     </article>
+    </OfferDetailProvider>
   );
 }

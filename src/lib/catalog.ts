@@ -87,7 +87,7 @@ export const uiCatalog = defineCatalog(schema, {
         variant: z.enum(["primary", "secondary"]).optional(),
       }),
       description:
-        "Call-to-action that opens the Lock Quote modal for one product. Use only with values from a tool result.",
+        "Call-to-action that opens the offer detail drawer for one product. Use only with values from a tool result.",
     },
     IntakeCard: {
       props: z.object({

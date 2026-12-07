@@ -1,0 +1,155 @@
+"use client";
+
+import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/Button";
+import { Figure } from "@/components/ui/Figure";
+import { Sheet } from "@/components/ui/Sheet";
+import { useOfferDetail } from "@/components/offer-detail-context";
+import { useQuote, type QuoteCategory } from "@/components/quote-context";
+import { useBlockedLock, useTurnId } from "@/components/verify-context";
+import { formatZar } from "@/lib/engine/money";
+import { keepMoneyTogether } from "@/lib/keep-money";
+
+const CATEGORY_LABEL: Record<QuoteCategory, string> = {
+  medical: "Medical aid",
+  insurance: "Insurance",
+  credit: "Personal loan",
+};
+
+/**
+ * The full offer, opened from a card. On a phone it is the bottom drawer; from
+ * the sm breakpoint it is a centred dialog. It reads the object the card
+ * published, so every line here is the same line the card showed.
+ */
+export function OfferDetailSheet() {
+  const { offer, closeOffer } = useOfferDetail();
+  const { openQuote } = useQuote();
+  const blocked = useBlockedLock(offer?.productId ?? "");
+  const turnId = useTurnId();
+
+  const annual = offer?.annualTotalZar !== undefined;
+  const hero = offer ? (annual ? offer.annualTotalZar! : offer.monthlyZar) : 0;
+  const rows = offer
+    ? [
+        ...(annual ? [{ label: "Monthly premium", value: formatZar(offer.monthlyZar) }] : []),
+        ...(offer.annualPremiumZar !== undefined
+          ? [{ label: "Annual premiums", value: formatZar(offer.annualPremiumZar) }]
+          : []),
+        ...(offer.annualShortfallZar !== undefined
+          ? [{ label: "Expected out-of-pocket", value: formatZar(offer.annualShortfallZar) }]
+          : []),
+        ...(offer.rows ?? []),
+      ]
+    : [];
+
+  const lock = () => {
+    if (!offer || blocked) return;
+    const quote = {
+      productId: offer.productId,
+      category: offer.category,
+      provider: offer.provider,
+      name: offer.name,
+      monthlyZar: offer.monthlyZar,
+      finePrintCatch: offer.finePrintCatch,
+      ...(offer.annualShortfallZar !== undefined
+        ? {
+            riskLabel: "Expected out-of-pocket care",
+            riskZar: offer.annualShortfallZar,
+          }
+        : {}),
+    };
+    openQuote(quote, turnId ? { kind: "turn", turnId } : undefined);
+    closeOffer();
+  };
+
+  return (
+    <Sheet
+      open={Boolean(offer)}
+      onClose={closeOffer}
+      title={offer ? offer.name : "Offer details"}
+    >
+      {offer && (
+        <div className="flex flex-col gap-5 pb-1">
+          <header className="flex flex-col gap-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              {CATEGORY_LABEL[offer.category]}
+              {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
+            </p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+              {offer.provider}
+            </p>
+            {offer.badge && (
+              <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-verify-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-verify">
+                {offer.badge}
+              </span>
+            )}
+          </header>
+
+          <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
+            <Figure value={formatZar(hero)} size="figure" className="text-ink" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+              / {annual ? "year" : "month"}
+            </span>
+          </div>
+
+          {rows.length > 0 && (
+            <dl className="flex flex-col gap-2 text-callout">
+              {rows.map((row) => (
+                <div key={row.label} className="flex items-baseline gap-2">
+                  <dt className="text-ink-muted">{row.label}</dt>
+                  <span aria-hidden className="leader" />
+                  <dd className="figure text-ink">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {offer.highlight && (
+            <p className="flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
+              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
+              <span>{keepMoneyTogether(offer.highlight)}</span>
+            </p>
+          )}
+
+          <div className="border-l-2 border-warn pl-3">
+            <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
+              The catch
+            </p>
+            <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
+              {offer.finePrintCatch
+                ? keepMoneyTogether(offer.finePrintCatch)
+                : "No further catch was returned with this row."}
+            </p>
+          </div>
+
+          {(offer.source || offer.basis) && (
+            <div className="flex flex-col gap-1 text-caption leading-relaxed text-ink-muted">
+              {offer.basis && <p>{offer.basis}</p>}
+              {offer.source && (
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
+                  Source: {offer.source}
+                </p>
+              )}
+            </div>
+          )}
+
+          {blocked ? (
+            <p className="flex items-start gap-2 rounded-input border border-warn/30 bg-warn-soft/40 px-3 py-2.5 text-footnote text-ink">
+              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+              <span>The rate table does not back this figure, so it cannot be locked.</span>
+            </p>
+          ) : (
+            <Button
+              fullWidth
+              onClick={lock}
+              icon={<Lock aria-hidden className="size-4" />}
+              aria-label={`Lock quote for ${offer.provider} ${offer.name}`}
+            >
+              Lock quote
+            </Button>
+          )}
+        </div>
+      )}
+    </Sheet>
+  );
+}

@@ -1,0 +1,58 @@
+"use client";
+
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { QuoteCategory } from "@/components/quote-context";
+
+/** Everything one offer can show in the detail drawer. */
+export interface OfferDetail {
+  productId: string;
+  category: QuoteCategory;
+  provider: string;
+  name: string;
+  monthlyZar: number;
+  finePrintCatch: string;
+  highlight?: string;
+  rank?: number;
+  badge?: string;
+  annualPremiumZar?: number;
+  annualShortfallZar?: number;
+  annualTotalZar?: number;
+  /** The line under the figure: what the price does and does not include. */
+  basis?: string;
+  /** The rate table this row came from. */
+  source?: string;
+  /** Extra priced lines the card already carries, such as a monthly premium. */
+  rows?: { label: string; value: string }[];
+}
+
+interface OfferDetailContextValue {
+  offer: OfferDetail | null;
+  openOffer: (offer: OfferDetail) => void;
+  closeOffer: () => void;
+}
+
+const OfferDetailContext = createContext<OfferDetailContextValue>({
+  offer: null,
+  openOffer: () => {},
+  closeOffer: () => {},
+});
+
+/**
+ * One detail drawer per assistant turn. Cards publish the offer they already
+ * render; the drawer reads that same object, so it cannot show a figure the
+ * card did not have.
+ */
+export function OfferDetailProvider({ children }: { children: ReactNode }) {
+  const [offer, setOffer] = useState<OfferDetail | null>(null);
+  const openOffer = useCallback((next: OfferDetail) => setOffer(next), []);
+  const closeOffer = useCallback(() => setOffer(null), []);
+  const value = useMemo(
+    () => ({ offer, openOffer, closeOffer }),
+    [offer, openOffer, closeOffer],
+  );
+  return <OfferDetailContext value={value}>{children}</OfferDetailContext>;
+}
+
+export function useOfferDetail(): OfferDetailContextValue {
+  return useContext(OfferDetailContext);
+}

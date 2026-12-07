@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight, Lock, WarningCircle } from "@phosphor-icons/react";
+import { CaretRight, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
-import { useQuote, type QuoteCategory } from "@/components/quote-context";
-import { useBlockedLock, useTurnId } from "@/components/verify-context";
+import type { QuoteCategory } from "@/components/quote-context";
+import { useOfferDetail } from "@/components/offer-detail-context";
+import { useBlockedLock } from "@/components/verify-context";
 
 export interface TableItem {
   productId: string;
@@ -23,8 +24,7 @@ export interface TableItem {
  * sheet, and arrow keys move between rows.
  */
 export function ComparisonTable({ items }: { items: TableItem[] }) {
-  const { openQuote } = useQuote();
-  const turnId = useTurnId();
+  const { openOffer } = useOfferDetail();
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const annual = items.every((item) => typeof item.annualTotalZar === "number");
 
@@ -34,7 +34,7 @@ export function ComparisonTable({ items }: { items: TableItem[] }) {
     <div className="overflow-x-auto border-y border-line max-sm:overflow-visible">
       <table className="w-full table-fixed border-collapse text-left max-sm:block">
         <caption className="sr-only">
-          Comparison options. Price, fine print and lock action for each option.
+          Comparison options. Price and fine print for each option.
         </caption>
         <thead className="max-sm:sr-only">
           <tr className="border-b border-line">
@@ -47,9 +47,6 @@ export function ComparisonTable({ items }: { items: TableItem[] }) {
             <th scope="col" className="w-[55%] px-3 py-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
               The catch
             </th>
-            <th scope="col" className="w-10 py-3 pl-2">
-              <span className="sr-only">Lock</span>
-            </th>
           </tr>
         </thead>
         <tbody className="max-sm:block">
@@ -60,17 +57,20 @@ export function ComparisonTable({ items }: { items: TableItem[] }) {
               index={index}
               annual={annual}
               onOpen={() =>
-                openQuote(
-                  {
-                    productId: item.productId,
-                    category: item.category,
-                    provider: item.provider,
-                    name: item.name,
-                    monthlyZar: item.monthlyZar,
-                    finePrintCatch: item.finePrintCatch,
-                  },
-                  turnId ? { kind: "turn", turnId } : undefined,
-                )
+                openOffer({
+                  productId: item.productId,
+                  category: item.category,
+                  provider: item.provider,
+                  name: item.name,
+                  monthlyZar: item.monthlyZar,
+                  annualTotalZar: item.annualTotalZar,
+                  rank: item.rank,
+                  finePrintCatch: item.finePrintCatch,
+                  source: "2025 rate table",
+                  basis: annual
+                    ? "Annual total for this option."
+                    : "Indicative monthly premium before scheme rules and underwriting.",
+                })
               }
               register={(node) => {
                 rows.current[index] = node;
@@ -106,17 +106,14 @@ function TableRow({
 
   return (
     <tr
-      onClick={blocked ? undefined : onOpen}
-      className={`group border-b border-line transition-colors duration-short last:border-0 hover:bg-muted/45 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:py-4 ${
-        blocked ? "cursor-not-allowed" : "cursor-pointer"
-      }`}
+      onClick={onOpen}
+      className="group cursor-pointer border-b border-line transition-colors duration-short last:border-0 hover:bg-muted/45 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-4 max-sm:py-4"
     >
       <th scope="row" className="py-4 pr-4 text-left align-top max-sm:static max-sm:col-auto max-sm:p-0">
         <button
           ref={register}
           type="button"
-          disabled={blocked}
-          aria-label={`Lock quote for ${item.provider} ${item.name}`}
+          aria-label={`View details for ${item.provider} ${item.name}`}
           onClick={(event) => {
             event.stopPropagation();
             onOpen();
@@ -131,7 +128,7 @@ function TableRow({
               onArrow(-1);
             }
           }}
-          className="flex w-full flex-col items-start gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed"
+          className="flex w-full flex-col items-start gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <span className="flex min-w-0 flex-col items-start gap-1.5">
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
@@ -166,18 +163,11 @@ function TableRow({
         <span className="mb-1 hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
           The catch
         </span>
-        <span className="text-[1rem] leading-[1.55] text-ink">{item.finePrintCatch}</span>
+        <span className="line-clamp-2 text-[1rem] leading-[1.55] text-ink">{item.finePrintCatch}</span>
         {blocked && (
           <span className="mt-1.5 flex items-start gap-1.5 text-caption text-warn">
             <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" weight="fill" />
             The rate table does not back this figure.
-          </span>
-        )}
-      </td>
-      <td className="py-4 pl-2 text-right align-top max-sm:hidden">
-        {!blocked && (
-          <span aria-hidden className="inline-grid size-11 place-items-center rounded-control text-ink-subtle transition-colors group-hover:bg-accent-soft group-hover:text-accent">
-            <Lock className="size-4" />
           </span>
         )}
       </td>

@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, CaretDown, Check, Lock, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import type { CSSProperties, KeyboardEvent } from "react";
+import { Check, SealCheck } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { useQuote, type QuoteCategory } from "@/components/quote-context";
-import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { Button } from "@/components/ui/Button";
+import type { QuoteCategory } from "@/components/quote-context";
+import { useOfferDetail } from "@/components/offer-detail-context";
 import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
 
@@ -22,6 +21,10 @@ const SOURCE: Record<QuoteCategory, string> = {
   credit: "2025 personal loan table",
 };
 
+/**
+ * One priced offer. The card is the summary; the whole surface opens the
+ * detail drawer, where the full catch and the lock live.
+ */
 export function ProductComparisonCard({
   productId,
   category,
@@ -32,8 +35,6 @@ export function ProductComparisonCard({
   finePrintCatch,
   rank,
   badge,
-  previewHref,
-  compact = false,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -44,28 +45,38 @@ export function ProductComparisonCard({
   finePrintCatch: string;
   rank?: number;
   badge?: string;
-  /** Landing preview: run the real prompt instead of opening a lock sheet. */
-  previewHref?: string;
-  /** A compact card keeps the catch and the action, and drops the method note. */
-  compact?: boolean;
 }) {
-  const { openQuote } = useQuote();
-  const blocked = useBlockedLock(productId);
-  const turnId = useTurnId();
-  const [inspecting, setInspecting] = useState(false);
+  const { openOffer } = useOfferDetail();
   // Only the option the engine ranked first gets the quiet seal.
   const featured = rank === 1;
-  const interactive = !previewHref && !blocked;
 
-  const lock = () =>
-    openQuote(
-      { productId, category, provider, name, monthlyZar, finePrintCatch },
-      turnId ? { kind: "turn", turnId } : undefined,
-    );
+  const open = () =>
+    openOffer({
+      productId,
+      category,
+      provider,
+      name,
+      monthlyZar,
+      finePrintCatch,
+      highlight,
+      rank,
+      badge,
+      basis: BASIS[category],
+      source: SOURCE[category],
+    });
+
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    open();
+  };
 
   return (
     <Card
       as="article"
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${provider} ${name}`}
       data-card-row={JSON.stringify({
         productId,
         category,
@@ -76,17 +87,18 @@ export function ProductComparisonCard({
         rank,
       })}
       style={{ "--i": Math.max(0, (rank ?? 1) - 1) } as CSSProperties}
-      onClick={interactive ? lock : undefined}
-      className={`desk-pop group relative flex h-full flex-col overflow-hidden rounded-card border bg-surface p-5 transition-[border-color,box-shadow] duration-short ease-ui hover:border-edge hover:shadow-lift has-[:focus-visible]:border-accent sm:p-6 ${
+      onClick={open}
+      onKeyDown={onKeyDown}
+      className={`desk-pop group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-4 transition-[border-color,box-shadow] duration-short ease-ui hover:border-edge hover:shadow-lift focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5 ${
         featured ? "border-accent/35" : "border-line"
-      } ${interactive ? "cursor-pointer" : ""}`}
+      }`}
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
             {provider}
           </p>
-          <h3 className="mt-2 line-clamp-2 font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+          <h3 className="mt-2 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
             {name}
           </h3>
         </div>
@@ -102,99 +114,28 @@ export function ProductComparisonCard({
         ) : null}
       </header>
 
-      <div className="mt-5 flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-4">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-3">
         <Figure value={formatZar(monthlyZar)} size="figure" className="text-ink" />
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
           / month
         </span>
       </div>
 
-      {highlight && !compact && (
-        <p className="mt-3 flex gap-2 text-callout leading-relaxed text-ink-muted">
+      {highlight && (
+        <p className="mt-2.5 flex gap-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
           <span>{keepMoneyTogether(highlight)}</span>
         </p>
       )}
 
-      <div className="mt-5 border-l-2 border-warn pl-4">
+      <div className="mt-4 border-l-2 border-warn pl-3">
         <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
           The catch
         </p>
-        <p className="mt-2 text-pretty text-callout leading-[1.55] text-ink">
+        <p className="mt-1.5 line-clamp-2 text-pretty text-[1rem] leading-[1.5] text-ink">
           {keepMoneyTogether(finePrintCatch)}
         </p>
       </div>
-
-      {!compact && (
-        <div id={`inspect-${productId}`} className="reveal" data-open={inspecting} aria-hidden={!inspecting}>
-          <div>
-            <div className="flex flex-col gap-1.5 py-2 text-caption leading-relaxed text-ink-muted">
-              <p>{BASIS[category]}</p>
-              <p className="flex items-start gap-1.5 text-ink-subtle">
-                <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-                Source: {SOURCE[category]}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {blocked ? (
-        <p className="mt-auto flex items-start gap-2 border-t border-warn/25 pt-3 text-footnote text-ink">
-          <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
-          <span>The rate table does not back this figure, so the quote cannot be locked.</span>
-        </p>
-      ) : (
-        <footer className="mt-auto flex flex-col items-stretch gap-2 border-t border-line pt-3">
-          {!compact ? (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setInspecting((value) => !value);
-              }}
-              aria-expanded={inspecting}
-              aria-controls={`inspect-${productId}`}
-              className="inline-flex min-h-11 items-center gap-1 self-start rounded-control px-1 text-caption font-medium text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              How this is priced
-              <CaretDown
-                aria-hidden
-                className={"size-3 transition-transform duration-short " + (inspecting ? "rotate-180" : "")}
-              />
-            </button>
-          ) : (
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
-              Indicative · 2025
-            </span>
-          )}
-
-          {previewHref ? (
-            <a
-              href={previewHref}
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-caption font-semibold text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              Compare
-              <ArrowUpRight aria-hidden className="size-3.5" weight="bold" />
-            </a>
-          ) : (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon={<Lock aria-hidden className="size-3.5" />}
-              aria-label={`Lock quote for ${provider} ${name}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                lock();
-              }}
-              className="w-full px-3 text-caption"
-            >
-              Lock quote
-            </Button>
-          )}
-        </footer>
-      )}
     </Card>
   );
 }

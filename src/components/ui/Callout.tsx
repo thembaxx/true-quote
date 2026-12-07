@@ -34,12 +34,15 @@ export function Callout({
   label,
   children,
   className = "",
+  textClassName = "",
 }: {
   tone?: CalloutTone;
   /** Overrides the tone's default label. */
   label?: string;
   children: ReactNode;
   className?: string;
+  /** Extra classes on the body, such as a line clamp for a card summary. */
+  textClassName?: string;
 }) {
   const style = TONE[tone];
   const labelTone =
@@ -56,7 +59,7 @@ export function Callout({
         {style.icon}
         {label ?? style.label}
       </span>
-      <p className={`text-callout leading-[1.5] text-pretty ${style.text}`}>
+      <p className={`text-callout leading-[1.5] text-pretty ${style.text} ${textClassName}`}>
         {keepMoneyTogether(children as string)}
       </p>
     </div>

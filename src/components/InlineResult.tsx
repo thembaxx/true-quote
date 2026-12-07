@@ -1,22 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowDown,
-  Check,
-  Lock,
-  SealCheck,
-  WarningCircle,
-} from "@phosphor-icons/react";
+import { Check, SealCheck } from "@phosphor-icons/react";
 import { AnimatedNumber } from "@/components/easyui/animated-number";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
-import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
-import { useQuote, type QuoteCategory } from "@/components/quote-context";
-import { useBlockedLock, useTurnId } from "@/components/verify-context";
+import type { QuoteCategory } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import type { InlineMetric, InlineOffer, InlineSummary } from "@/lib/inline-result";
+import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
 
 const SOURCE: Record<QuoteCategory, string> = {
   medical: "2025 medical rate table",
@@ -33,17 +25,6 @@ const CATEGORY_LABEL: Record<QuoteCategory, string> = {
 const isFigureValue = (value: string) => value.length <= 48 && !/[.!?]\s/.test(value);
 
 type FigureView = "month" | "year";
-
-function inlineQuote(offer: InlineOffer) {
-  return {
-    productId: offer.productId,
-    category: offer.category,
-    provider: offer.provider,
-    name: offer.name,
-    monthlyZar: offer.monthlyZar,
-    finePrintCatch: offer.finePrintCatch,
-  };
-}
 
 function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
@@ -62,21 +43,10 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
- * A product answer keeps the full deck below for comparison and the lock. A prose
- * or scenario answer is complete here, so its single card is not repeated.
+ * A product answer keeps the full deck below for comparison. A prose or
+ * scenario answer is complete here, so its single card is not repeated.
  */
-export function InlineResult({
-  summary,
-  deckId,
-  onShowAll,
-}: {
-  summary: InlineSummary;
-  deckId?: string;
-  onShowAll?: () => void;
-}) {
-  const { openQuote } = useQuote();
-  const blocked = useBlockedLock(summary.best?.productId ?? "");
-  const turnId = useTurnId();
+export function InlineResult({ summary }: { summary: InlineSummary }) {
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
       summary.offers.every((offer) => offer.annualTotalZar !== undefined),
@@ -155,12 +125,6 @@ export function InlineResult({
   const price = view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
   const rank = best.rank ?? 1;
-  const showDeckLink = Boolean(summary.count > 1 && deckId && onShowAll);
-
-  const lock = () => {
-    if (blocked) return;
-    openQuote(inlineQuote(best), turnId ? { kind: "turn", turnId } : undefined);
-  };
 
   return (
     <section
@@ -246,7 +210,7 @@ export function InlineResult({
         <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
           The catch
         </p>
-        <p className="mt-2 max-w-[64ch] text-pretty text-[1rem] leading-[1.55] text-ink">
+        <p className="mt-2 line-clamp-2 max-w-[64ch] text-pretty text-[1rem] leading-[1.55] text-ink">
           {best.finePrintCatch
             ? keepMoneyTogether(best.finePrintCatch)
             : "No further catch was returned with this row."}
@@ -260,41 +224,9 @@ export function InlineResult({
         </dl>
       )}
 
-      <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {blocked ? (
-            <p className="flex items-start gap-2 text-footnote text-ink">
-              <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
-              <span>This figure is not backed by the rate table.</span>
-            </p>
-          ) : (
-            <Button
-              size="sm"
-              variant="primary"
-              icon={<Lock aria-hidden className="size-3.5" />}
-              onClick={lock}
-              aria-label={`Lock quote for ${best.provider} ${best.name}`}
-            >
-              Lock quote
-            </Button>
-          )}
-          {showDeckLink && (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<ArrowDown aria-hidden className="size-3.5" />}
-              onClick={onShowAll}
-              aria-controls={deckId}
-            >
-              All {summary.count} options
-            </Button>
-          )}
-        </div>
-
-        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-ink-subtle">
-          <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
-          {SOURCE[best.category]}
-        </p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
+        <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
+        {SOURCE[best.category]}
       </div>
     </section>
   );

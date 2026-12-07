@@ -1,4 +1,10 @@
-import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
+import type {
+  AriaRole,
+  CSSProperties,
+  KeyboardEventHandler,
+  MouseEventHandler,
+  ReactNode,
+} from "react";
 
 /**
  * The one card surface: white in light, a lightness step in dark, hairline
@@ -11,6 +17,10 @@ export function Card({
   as: Tag = "div",
   style,
   onClick,
+  onKeyDown,
+  role,
+  tabIndex,
+  "aria-label": ariaLabel,
   "data-surface": dataSurface,
   "data-card-row": dataCardRow,
 }: {
@@ -18,8 +28,12 @@ export function Card({
   className?: string;
   as?: "div" | "article" | "section" | "li";
   style?: CSSProperties;
-  /** Pointer-only convenience; a visible button or link stays the keyboard action. */
   onClick?: MouseEventHandler<HTMLElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
+  /** Set together with tabIndex when the whole card is the action. */
+  role?: AriaRole;
+  tabIndex?: number;
+  "aria-label"?: string;
   "data-surface"?: string;
   "data-card-row"?: string;
 }) {
@@ -29,6 +43,10 @@ export function Card({
       data-card-row={dataCardRow}
       style={style}
       onClick={onClick}
+      onKeyDown={onKeyDown}
+      role={role}
+      tabIndex={tabIndex}
+      aria-label={ariaLabel}
       className={`rounded-card border border-line bg-surface ${className}`}
     >
       {children}
