@@ -203,7 +203,6 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
-        <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
         {CATEGORY_SOURCE[best.category]}
       </div>
     </motion.section>

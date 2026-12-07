@@ -96,7 +96,7 @@ export const uiCatalog = defineCatalog(schema, {
         submitLabel: z.string().max(40),
       }),
       description:
-        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, childAges, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). childAges appears only as a follow-up step when there is at least one child. dateOfBirth is for insurance age only; medical schemes are community rated and may not charge more for an older member. Emit it alone, with no product card in the same turn.",
+        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, childAges, creditableCoverYears, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). childAges appears only as a follow-up step when there is at least one child. creditableCoverYears is asked only for a medical question and only estimates a late-joiner penalty. dateOfBirth feeds insurance age and, for medical, the late-joiner penalty only; medical schemes are community rated and may not charge more for an older member. Emit it alone, with no product card in the same turn.",
     },
     UnavailableCard: {
       props: z.object({

@@ -22,7 +22,8 @@ export type FindingCode =
   | "unsorted_grid"
   | "rank_mismatch"
   | "arithmetic_mismatch"
-  | "untraceable_layout";
+  | "untraceable_layout"
+  | "untraced_prose";
 
 /** The three rate tables a card can be priced from, as the tool that returned it knows it. */
 export type Category = "medical" | "insurance" | "credit";
@@ -56,6 +57,8 @@ export interface VerificationReport {
 /** The part shape this check reads, kept structural so the module stays import-free. */
 export interface CheckPart {
   type: string;
+  /** The sentence of a text part, when it has one. */
+  text?: string;
   output?: unknown;
   result?: unknown;
 }
@@ -446,6 +449,48 @@ export function readGrounding(parts: readonly CheckPart[]): Grounding {
 
 const rand = (amount: number): string => `R${amount.toLocaleString("en-ZA")}`;
 
+/** A rand amount written in prose: R2 040, R1 207.50, R500. */
+const RAND_IN_PROSE =
+  /\bR\s?(\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)/g;
+
+/** "2 040" -> 2040; "1 207,50" or "1 207.50" -> 1207.5. */
+function proseRand(raw: string): number | null {
+  const text = raw.replace(/[\s\u00A0\u202F]/g, "");
+  const normalised = /,\d{2}$/.test(text) ? text.replace(",", ".") : text.replace(/,/g, "");
+  const value = Number(normalised);
+  return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Rand amounts in the assistant's own words that no tool result returned.
+ *
+ * A warning, never an error: prose is allowed to repeat a figure, do arithmetic
+ * or echo the person's budget, and none of that should block a lock. But an
+ * invented price should not pass unmentioned either.
+ */
+function untracedProse(
+  parts: readonly CheckPart[],
+  amounts: ReadonlySet<number>,
+): { code: FindingCode; message: string }[] {
+  const seen = new Set<number>();
+  const found: { code: FindingCode; message: string }[] = [];
+  for (const part of parts) {
+    if (part.type !== "text" || typeof part.text !== "string") continue;
+    for (const match of part.text.matchAll(RAND_IN_PROSE)) {
+      const value = proseRand(match[1]);
+      if (value === null) continue;
+      const key = cents(value);
+      if (amounts.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      found.push({
+        code: "untraced_prose",
+        message: `The answer names ${rand(value)}, which no rate table returned. Check it is the person's own figure.`,
+      });
+    }
+  }
+  return found;
+}
+
 /** Checks every figure and label in a finished spec against the tool results of the same turn. */
 export function verifySpec(
   spec: CheckSpec | null | undefined,
@@ -734,8 +779,7 @@ export function verifySpec(
     }
   };
 
-  for (const [key, element] of Object.entries(elements)) {
-    if (!element || typeof element.type !== "string") continue;
+  for (const [key, element] of Object.entries(elements)) {    if (!element || typeof element.type !== "string") continue;
     const props = isRecord(element.props) ? element.props : {};
 
     if (defers(element)) {
@@ -759,6 +803,12 @@ export function verifySpec(
     else if (element.type === "MetricCard") checkMetric(key, props);
     else if (element.type === "ScenarioSimulatorCard") checkSimulation(key, props);
     else if (element.type === "SectionGrid") checkGrid(key, element.children ?? []);
+  }
+
+  if (grounding.calls > 0) {
+    for (const finding of untracedProse(parts, grounding.amounts)) {
+      record({ ...finding, severity: "warning", element: "prose" });
+    }
   }
 
   return { ok: errors.length === 0, figures, traced, calls: grounding.calls, errors, warnings };

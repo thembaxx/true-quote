@@ -103,16 +103,15 @@ export interface MedicalPlan extends RateCardMeta {
 }
 
 /**
- * A rate row is current for twelve months from its effective date. When it
- * expires, `pnpm check` fails and names the scheme, so a stale premium can
- * never be presented as today's price.
+ * A rate row is current while its effective year is the current year or later.
+ * A scheme year is annual: once the calendar year turns, last year's card is
+ * superseded even if its twelve months have not run out, so it stops being
+ * trusted and `pnpm check` fails until the data is refreshed.
  */
 export function rateCardIsCurrent(plan: MedicalPlan, now: Date = new Date()): boolean {
   const effective = new Date(`${plan.effectiveFrom}T00:00:00Z`);
   if (Number.isNaN(effective.getTime())) return false;
-  const expires = new Date(effective);
-  expires.setUTCFullYear(expires.getUTCFullYear() + 1);
-  return now.getTime() < expires.getTime();
+  return effective.getUTCFullYear() >= now.getUTCFullYear();
 }
 
 export const MEDICAL_PLANS: MedicalPlan[] = [

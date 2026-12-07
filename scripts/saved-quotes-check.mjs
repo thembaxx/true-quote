@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const {
   MAX_SAVED_QUOTES,
+  SAVED_QUOTE_TTL_MS,
   addSavedQuote,
   groupSavedQuotes,
   readSavedQuotes,
@@ -18,13 +19,15 @@ const {
   writeSavedQuotes,
 } = await import("../src/lib/saved-quotes.ts");
 
+const NOW = Date.now();
+
 const quote = (overrides = {}) => ({
   productId: "plan-a",
   category: "medical",
   provider: "Scheme",
   name: "Plan A",
   monthlyZar: 1000,
-  savedAt: 1,
+  savedAt: NOW,
   ...overrides,
 });
 
@@ -155,56 +158,64 @@ const CASES = [
     () => {
       const store = storage();
       const list = addSavedQuote([], quote({ decisionId: "decision-1" }));
-      assert.equal(writeSavedQuotes(store, "chat-1", list), true);
-      assert.deepEqual(readSavedQuotes(store, "chat-1"), list);
+      assert.equal(writeSavedQuotes(store, list), true);
+      assert.deepEqual(readSavedQuotes(store), list);
     },
   ],
   [
-    "another chat has its own shelf",
+    "the shelf is device-wide, not per tab",
     () => {
       const store = storage();
-      writeSavedQuotes(store, "chat-1", [quote()]);
-      assert.deepEqual(readSavedQuotes(store, "chat-2"), []);
+      writeSavedQuotes(store, [quote()]);
+      assert.equal(readSavedQuotes(store).length, 1);
+    },
+  ],
+  [
+    "a quote past its retention window is dropped",
+    () => {
+      const store = storage();
+      writeSavedQuotes(store, [quote({ savedAt: NOW - SAVED_QUOTE_TTL_MS - 1 })]);
+      assert.deepEqual(readSavedQuotes(store, NOW), []);
     },
   ],
   [
     "corrupt JSON reads as empty",
     () => {
-      const store = storage({ [savedQuotesStorageKey("chat-1")]: "{oops" });
-      assert.deepEqual(readSavedQuotes(store, "chat-1"), []);
+      const store = storage({ [savedQuotesStorageKey()]: "{oops" });
+      assert.deepEqual(readSavedQuotes(store), []);
     },
   ],
   [
     "a row without a price is dropped",
     () => {
       const store = storage({
-        [savedQuotesStorageKey("chat-1")]: JSON.stringify([{ ...quote(), monthlyZar: "lots" }]),
+        [savedQuotesStorageKey()]: JSON.stringify([{ ...quote(), monthlyZar: "lots" }]),
       });
-      assert.deepEqual(readSavedQuotes(store, "chat-1"), []);
+      assert.deepEqual(readSavedQuotes(store), []);
     },
   ],
   [
     "duplicate stored rows are collapsed",
     () => {
       const store = storage({
-        [savedQuotesStorageKey("chat-1")]: JSON.stringify([quote(), quote()]),
+        [savedQuotesStorageKey()]: JSON.stringify([quote(), quote()]),
       });
-      assert.equal(readSavedQuotes(store, "chat-1").length, 1);
+      assert.equal(readSavedQuotes(store).length, 1);
     },
   ],
   [
     "an empty shelf removes the key",
     () => {
-      const store = storage({ [savedQuotesStorageKey("chat-1")]: "[]" });
-      writeSavedQuotes(store, "chat-1", []);
-      assert.equal(store.data.has(savedQuotesStorageKey("chat-1")), false);
+      const store = storage({ [savedQuotesStorageKey()]: "[]" });
+      writeSavedQuotes(store, []);
+      assert.equal(store.data.has(savedQuotesStorageKey()), false);
     },
   ],
   [
     "a refused store returns false without throwing",
     () => {
       const store = storage({}, { refuseWrite: true });
-      assert.equal(writeSavedQuotes(store, "chat-1", [quote()]), false);
+      assert.equal(writeSavedQuotes(store, [quote()]), false);
     },
   ],
   [
@@ -212,8 +223,8 @@ const CASES = [
     () => {
       const store = storage();
       const list = [quote({ evidence: { kind: "turn", turnId: "turn-1" } })];
-      writeSavedQuotes(store, "chat-1", list);
-      assert.deepEqual(readSavedQuotes(store, "chat-1")[0].evidence, {
+      writeSavedQuotes(store, list);
+      assert.deepEqual(readSavedQuotes(store)[0].evidence, {
         kind: "turn",
         turnId: "turn-1",
       });
@@ -223,9 +234,9 @@ const CASES = [
     "malformed evidence is dropped but the quote stays",
     () => {
       const store = storage({
-        [savedQuotesStorageKey("chat-1")]: JSON.stringify([quote({ evidence: { kind: "turn" } })]),
+        [savedQuotesStorageKey()]: JSON.stringify([quote({ evidence: { kind: "turn" } })]),
       });
-      const [kept] = readSavedQuotes(store, "chat-1");
+      const [kept] = readSavedQuotes(store);
       assert.equal(kept.productId, "plan-a");
       assert.equal(kept.evidence, undefined);
     },

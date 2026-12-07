@@ -224,12 +224,11 @@ const CASES = [
     () => {
       assert.equal("additionalAdultAges" in FIELDS, false);
       assert.equal("childAges" in FIELDS, true);
-      // Date of birth is for insurance age only; no medical tool takes a member age.
-      for (const mapping of FIELDS.dateOfBirth.toolMappings) {
-        assert.equal(mapping.input, "ageYears");
-        assert.ok(!mapping.tools.includes("searchMedicalPlans"));
-        assert.ok(!mapping.tools.includes("planMedicalYear"));
-      }
+      // Date of birth feeds insurance age and the medical late-joiner estimate.
+      const mapping = FIELDS.dateOfBirth.toolMappings.find((row) => row.input === "ageYears");
+      assert.ok(mapping, "no ageYears mapping");
+      assert.ok(mapping.tools.includes("searchInsuranceQuotes"));
+      assert.ok(mapping.tools.includes("searchMedicalPlans"));
     },
   ],
   [

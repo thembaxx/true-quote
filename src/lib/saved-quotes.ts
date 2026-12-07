@@ -105,8 +105,14 @@ export interface SavedQuoteStorage {
   removeItem(key: string): void;
 }
 
-export function savedQuotesStorageKey(chatId: string): string {
-  return `truequote.saved.${chatId}`;
+/** One device-wide shelf, so a kept quote survives a closed tab. */
+export const SAVED_QUOTES_KEY = "truequote.saved";
+
+/** Kept quotes expire, so stored evidence (and any live inputs) does not sit forever. */
+export const SAVED_QUOTE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function savedQuotesStorageKey(): string {
+  return SAVED_QUOTES_KEY;
 }
 
 function evidenceOf(value: unknown): SavedQuoteEvidence | undefined {
@@ -157,10 +163,13 @@ function quoteOf(value: unknown): SavedQuote | null {
   return quote;
 }
 
-/** Reads the shelf for one chat, dropping anything malformed or duplicated. Never throws. */
-export function readSavedQuotes(storage: SavedQuoteStorage, chatId: string): SavedQuote[] {
+/**
+ * Reads the shelf, dropping anything malformed, duplicated or past its retention
+ * window. Never throws.
+ */
+export function readSavedQuotes(storage: SavedQuoteStorage, now: number = Date.now()): SavedQuote[] {
   try {
-    const raw = storage.getItem(savedQuotesStorageKey(chatId));
+    const raw = storage.getItem(savedQuotesStorageKey());
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -170,6 +179,9 @@ export function readSavedQuotes(storage: SavedQuoteStorage, chatId: string): Sav
     for (const item of parsed) {
       const quote = quoteOf(item);
       if (!quote) continue;
+      // A row with no timestamp predates the retention rule and is kept; a dated
+      // row older than the window is dropped rather than re-proposed.
+      if (quote.savedAt > 0 && now - quote.savedAt > SAVED_QUOTE_TTL_MS) continue;
       const key = savedQuoteKey(quote);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -188,14 +200,13 @@ export function readSavedQuotes(storage: SavedQuoteStorage, chatId: string): Sav
  */
 export function writeSavedQuotes(
   storage: SavedQuoteStorage,
-  chatId: string,
   list: readonly SavedQuote[],
 ): boolean {
   try {
-    if (list.length === 0) storage.removeItem(savedQuotesStorageKey(chatId));
+    if (list.length === 0) storage.removeItem(savedQuotesStorageKey());
     else
       storage.setItem(
-        savedQuotesStorageKey(chatId),
+        savedQuotesStorageKey(),
         JSON.stringify(list.slice(0, MAX_SAVED_QUOTES)),
       );
     return true;

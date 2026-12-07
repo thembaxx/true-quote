@@ -29,12 +29,32 @@ export const medicalMemberFields = {
     .max(6)
     .optional()
     .describe("Total adults on the policy, including the main member"),
+  ageYears: z
+    .number()
+    .int()
+    .min(18)
+    .max(100)
+    .optional()
+    .describe(
+      "Age of the principal member. Used only for the late-joiner penalty, never as a rate loading",
+    ),
+  creditableCoverYears: z
+    .number()
+    .int()
+    .min(0)
+    .max(60)
+    .optional()
+    .describe(
+      "Years of prior South African medical scheme cover (cover before age 21 does not count). Used only for the late-joiner penalty",
+    ),
 };
 
 export interface MedicalMemberInput {
   children: number;
   childAges?: number[];
   adults?: number;
+  ageYears?: number;
+  creditableCoverYears?: number;
 }
 
 export const medicalSearchSchema = z.object({

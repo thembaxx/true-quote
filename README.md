@@ -75,22 +75,23 @@ the start: the half-written answer arrives whole instead of vanishing, and the d
 still has a recorded turn to check against.
 
 A lock can also be kept. The compare shelf groups saved quotes by category, sorts each
-group by price and names the monthly spread, and reopening one proposes it again against
-the same evidence, so its figures are checked afresh. It lives in this browser, for this
-comparison, and New comparison clears it.
+group by price, names the monthly spread and shows what each row costs over the cheapest.
+Reopening one proposes it again against the same evidence, so its figures are checked
+afresh. It lives in this browser across comparisons, survives closing the tab, expires
+after 30 days and has its own Clear.
 
 ## What the checks prove
 
 ```sh
 pnpm check              # everything below, in order
-pnpm check:grounding    # 20 replay cases through the verifier
-pnpm check:engines      # 17 money invariants on the live engines
+pnpm check:grounding    # 23 replay cases through the verifier
+pnpm check:engines      # 22 money invariants on the live engines
 pnpm check:summary      # 8 annual-summary rules on the live derivation
 pnpm check:pdf          # 3 PDF-schedule rules on the generated document
-pnpm check:properties   # 10 properties over 250 generated cases each
+pnpm check:properties   # 12 properties over 250 generated cases each
 pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
-pnpm check:decisions    # 17 rules of the lock/bind loop
-pnpm check:saved        # 19 compare-shelf rules on the live module
+pnpm check:decisions    # 20 rules of the lock/bind loop
+pnpm check:saved        # 20 compare-shelf rules on the live module
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 ```
 

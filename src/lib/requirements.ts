@@ -205,6 +205,7 @@ const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   children: CHILD_EVIDENCE,
   adults: ADULT_EVIDENCE,
   childAges: [/\bchild ages?\b/i],
+  creditableCoverYears: [/\b(?:years? of )?(?:scheme|medical aid|medical scheme) cover\b/i],
   monthlyIncome: [RAND_AMOUNT, /\bbudget\b/i, /\bincome\b/i],
   sumInsured: [RAND_AMOUNT],
   loanAmount: [RAND_AMOUNT],

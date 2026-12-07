@@ -440,6 +440,26 @@ const CASES = [
     expect: { ok: false, codes: ["untraced_figure"] },
   },
   {
+    name: "prose may repeat a rate-table figure",
+    spec: build(),
+    parts: [...PARTS, { type: "text", text: "MedMove is R2 210 a month." }],
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "prose cannot invent a rand amount",
+    // A warning, not an error: the answer stays readable and lockable, but the
+    // unchecked sentence is named in the verification notes.
+    spec: build(),
+    parts: [...PARTS, { type: "text", text: "It works out to about R9 999 a month." }],
+    expect: { ok: true, codes: ["untraced_prose"] },
+  },
+  {
+    name: "a conversational answer is not checked against a table it never read",
+    spec: null,
+    parts: [{ type: "text", text: "A GP visit is around R750, but that is a ballpark." }],
+    expect: { ok: true, codes: [] },
+  },
+  {
     name: "prose with no tool calls",
     spec: null,
     parts: [{ type: "text", text: "Tell me your age and I will compare." }],

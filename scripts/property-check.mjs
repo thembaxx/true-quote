@@ -14,7 +14,7 @@ const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
 const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
   await import("../src/lib/data/credit-offers.ts");
-const { householdPremiumCents, medicalYear, searchMedicalYear } =
+const { householdPremiumCents, lateJoinerPenaltyPct, medicalYear, searchMedicalYear } =
   await import("../src/lib/engine/medical.ts");
 const { insuranceMonthlyCents } = await import("../src/lib/engine/insurance.ts");
 const { creditOption } = await import("../src/lib/engine/credit.ts");
@@ -182,6 +182,29 @@ const CASES = [
             `${chosen.plan}: searchMedicalYear priced a different household`,
           );
         }),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "the late-joiner penalty never falls as uncovered years grow",
+    () =>
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 18, max: 100 }),
+          fc.integer({ min: 0, max: 60 }),
+          (memberAge, coverYears) => {
+            const pct = lateJoinerPenaltyPct(memberAge, coverYears);
+            assert.ok([0, 5, 25, 50, 75].includes(pct), `unexpected band ${pct}`);
+            assert.ok(
+              lateJoinerPenaltyPct(memberAge + 1, coverYears) >= pct,
+              "an older member drops a band",
+            );
+            assert.ok(
+              lateJoinerPenaltyPct(memberAge, coverYears + 1) <= pct,
+              "more cover raises the penalty",
+            );
+          },
+        ),
         { numRuns: RUNS },
       ),
   ],

@@ -33,7 +33,6 @@ import {
   groupSavedQuotes,
   readSavedQuotes,
   removeSavedQuote,
-  savedQuotesStorageKey,
   writeSavedQuotes,
   type SavedQuote,
 } from "@/lib/saved-quotes";
@@ -181,34 +180,29 @@ export default function QuoteDesk() {
     };
   }, []);
 
-  // The compare shelf is per comparison and lives in this browser, so it is read
-  // after mount: the server render has no storage and must not guess at it.
+  // The compare shelf is device-wide now, so it is read once after mount: the
+  // server render has no storage and must not guess at it.
   useEffect(() => {
-    if (!chatId) return;
     let loaded: SavedQuote[] = [];
     try {
-      loaded = readSavedQuotes(window.localStorage, chatId);
+      loaded = readSavedQuotes(window.localStorage);
     } catch {
       loaded = [];
     }
     savedRef.current = loaded;
     // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
     setSaved(loaded);
-  }, [chatId]);
+  }, []);
 
-  const commitSaved = useCallback(
-    (next: SavedQuote[]) => {
-      savedRef.current = next;
-      setSaved(next);
-      if (!chatId) return;
-      try {
-        writeSavedQuotes(window.localStorage, chatId, next);
-      } catch {
-        // A refused store only costs the shelf after a reload, not this page.
-      }
-    },
-    [chatId],
-  );
+  const commitSaved = useCallback((next: SavedQuote[]) => {
+    savedRef.current = next;
+    setSaved(next);
+    try {
+      writeSavedQuotes(window.localStorage, next);
+    } catch {
+      // A refused store only costs the shelf after a reload, not this page.
+    }
+  }, []);
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
@@ -405,11 +399,8 @@ export default function QuoteDesk() {
   const savedGroups = useMemo(() => groupSavedQuotes(saved), [saved]);
 
   const newComparison = useCallback(() => {
-    try {
-      if (chatId) window.localStorage.removeItem(savedQuotesStorageKey(chatId));
-    } catch {
-      // A refused store still gets a clean page on the redirect below.
-    }
+    // The kept-quote shelf is device-wide and survives this, so a person does not
+    // lose quotes they saved when starting the next comparison. It has its own Clear.
     try {
       window.sessionStorage.removeItem(CHAT_KEY);
       window.sessionStorage.removeItem(LEGACY_CHAT_KEY);
@@ -418,7 +409,7 @@ export default function QuoteDesk() {
       // A refused store still gets a clean page on the redirect below.
     }
     window.location.replace("/");
-  }, [chatId]);
+  }, []);
 
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.

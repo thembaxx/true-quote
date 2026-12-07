@@ -63,8 +63,8 @@ export function CompareSavedSheet({
         <div className="flex items-start justify-between gap-3">
           <p className="max-w-[46ch] text-footnote leading-relaxed text-ink-muted">
             {total === 0
-              ? "Quotes you keep from this comparison wait here, so you can weigh them side by side."
-              : `${total} ${total === 1 ? "quote" : "quotes"} kept from this comparison. Saved on this device only.`}
+              ? "Quotes you keep wait here, so you can weigh them side by side."
+              : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
           </p>
           {total > 0 && (
             <Button
@@ -181,6 +181,13 @@ export function CompareSavedSheet({
                           </Pill>
                         )}
                       </div>
+
+                      {group.quotes.length > 1 && !cheapest && (
+                        <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
+                          +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month over
+                          the cheapest here
+                        </p>
+                      )}
 
                       {quote.finePrintCatch && (
                         <p className="mt-2 text-pretty text-footnote leading-relaxed text-ink-muted">

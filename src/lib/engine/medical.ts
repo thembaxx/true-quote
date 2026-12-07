@@ -14,6 +14,37 @@ export interface MedicalHousehold {
   adults?: number;
   /** Ages of the child dependants, one per child. A dependant at or over the scheme's child age pays the adult rate. */
   childAges?: number[];
+  /** Principal member's age, used only for a late-joiner penalty. */
+  ageYears?: number;
+  /** Creditable years of prior South African scheme cover (cover before 21 does not count). */
+  creditableCoverYears?: number;
+}
+
+/**
+ * The maximum late-joiner penalty for a principal member, per Regulation 13 of
+ * the Medical Schemes Act: Z = age - (35 + creditable years), banded at 5% for
+ * 1-4 years, 25% for 5-14, 50% for 15-24 and 75% for 25 or more. It is the one
+ * age-related surcharge the law allows, and it is never a rate loading.
+ */
+export function lateJoinerPenaltyPct(age: number, creditableYears: number): number {
+  const years = Math.floor(Math.max(0, age - (35 + Math.max(0, creditableYears))));
+  if (years <= 0) return 0;
+  if (years <= 4) return 5;
+  if (years <= 14) return 25;
+  if (years <= 24) return 50;
+  return 75;
+}
+
+/** The penalty cents on the principal contribution, or 0 when it cannot be computed. */
+export function lateJoinerPenaltyCents(
+  plan: MedicalPlan,
+  household: MedicalHousehold,
+): { pct: number; cents: number } {
+  if (household.ageYears === undefined || household.creditableCoverYears === undefined) {
+    return { pct: 0, cents: 0 };
+  }
+  const pct = lateJoinerPenaltyPct(household.ageYears, household.creditableCoverYears);
+  return { pct, cents: Math.round((toCents(plan.principalMonthlyZar) * pct) / 100) };
 }
 
 /**
@@ -24,7 +55,9 @@ export interface MedicalHousehold {
  * allows contributions to differ only by income and number of dependants, so
  * ageing a member never changes the rate. A dependant's age only decides which
  * published category they fall in: a "child" over the scheme's child age is an
- * adult dependant, and a scheme charges for a bounded number of children.
+ * adult dependant, and a scheme charges for a bounded number of children. A
+ * late-joiner penalty, when its inputs are known, is added on the principal's
+ * contribution because that is the only member whose history is collected.
  */
 export function householdPremiumCents(plan: MedicalPlan, household: MedicalHousehold): number {
   const adults = Math.max(1, household.adults ?? 1);
@@ -46,6 +79,7 @@ export function householdPremiumCents(plan: MedicalPlan, household: MedicalHouse
   const chargedChildren = Math.min(childDependants, plan.maxChargedChildren ?? childDependants);
   return (
     toCents(plan.principalMonthlyZar) +
+    lateJoinerPenaltyCents(plan, household).cents +
     toCents(plan.adultDependantMonthlyZar) * adultDependants +
     toCents(plan.childMonthlyZar) * chargedChildren
   );
@@ -72,6 +106,8 @@ export interface MedicalOption {
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string;
+  lateJoinerPenaltyPct: number;
+  lateJoinerPenaltyZar: number;
 }
 
 export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: number }): {
@@ -80,6 +116,7 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
 } {
   const options = MEDICAL_PLANS.map((p) => {
     const monthlyPremiumZar = toZar(householdPremiumCents(p, input));
+    const penalty = lateJoinerPenaltyCents(p, input);
     return {
       planId: p.id,
       scheme: p.scheme,
@@ -93,6 +130,8 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
       effectiveFrom: p.effectiveFrom,
       rateCardVersion: p.rateCardVersion,
       sourceUrl: p.sourceUrl,
+      lateJoinerPenaltyPct: penalty.pct,
+      lateJoinerPenaltyZar: toZar(penalty.cents),
     };
   }).sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
 
@@ -100,7 +139,8 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
     options,
     assumptions: [
       "Premiums are each scheme's published 2026 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
-      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts, waiting periods and late-joiner penalties are not modelled.",
+      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and waiting periods are not modelled.",
+      "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "Actual premiums depend on the scheme's current rate card, network and underwriting.",
     ],
   };
@@ -190,6 +230,8 @@ export interface MedicalYearCost {
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string;
+  lateJoinerPenaltyPct: number;
+  lateJoinerPenaltyZar: number;
 }
 
 export interface MedicalYearOption extends MedicalYearCost {
@@ -205,6 +247,7 @@ function medicalYearForHousehold(
   const monthlyCents = householdPremiumCents(plan, household);
   const annualPremiumCents = monthlyCents * 12;
   const careGapCents = annualShortfallCents(plan, mix);
+  const penalty = lateJoinerPenaltyCents(plan, household);
   return {
     planId: plan.id,
     scheme: plan.scheme,
@@ -219,6 +262,8 @@ function medicalYearForHousehold(
     effectiveFrom: plan.effectiveFrom,
     rateCardVersion: plan.rateCardVersion,
     sourceUrl: plan.sourceUrl,
+    lateJoinerPenaltyPct: penalty.pct,
+    lateJoinerPenaltyZar: toZar(penalty.cents),
   };
 }
 
@@ -264,7 +309,8 @@ export function searchMedicalYear(
     assumptions: [
       `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
       "Premiums are each scheme's published 2026 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
-      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and late-joiner penalties are not modelled.",
+      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
+      "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
     ],
   };

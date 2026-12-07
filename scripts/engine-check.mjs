@@ -11,6 +11,8 @@ const { MEDICAL_PLANS, rateCardIsCurrent } = await import("../src/lib/data/medic
 const {
   annualShortfall,
   householdPremiumCents,
+  lateJoinerPenaltyCents,
+  lateJoinerPenaltyPct,
   searchMedical,
   searchMedicalYear,
 } = await import("../src/lib/engine/medical.ts");
@@ -57,20 +59,44 @@ const CASES = [
     },
   ],
   [
-    "a member's age is not an input, because contributions may not vary by age",
+    "a member's age never changes the rate, only the late-joiner penalty",
     () => {
       // Community rating: the Medical Schemes Act allows only income and dependant
-      // counts. Child ages are a category (child or adult dependant), never a loading.
-      assert.equal("mainMemberAge" in medicalSearchSchema.shape, false);
+      // counts. Child ages are a category, and age itself only feeds Regulation 13.
       assert.equal("additionalAdultAges" in medicalSearchSchema.shape, false);
       assert.equal("childAges" in medicalSearchSchema.shape, true);
-      const young = searchMedical({ children: 1, adults: 2 }).options;
-      const parsed = medicalSearchSchema.parse({ children: 1, adults: 2, mainMemberAge: 99 });
-      const old = searchMedical(parsed).options;
-      assert.deepEqual(
-        old.map((option) => option.monthlyPremiumZar),
-        young.map((option) => option.monthlyPremiumZar),
+      const byId = (list) => new Map(list.map((option) => [option.planId, option]));
+      const base = byId(searchMedical({ children: 1, adults: 2 }).options);
+      const covered = byId(
+        searchMedical({ children: 1, adults: 2, ageYears: 60, creditableCoverYears: 40 }).options,
       );
+      for (const [id, option] of base) {
+        // Enough creditable cover: no penalty, so the figure is the rate card exactly.
+        assert.equal(covered.get(id).monthlyPremiumZar, option.monthlyPremiumZar, id);
+        assert.equal(covered.get(id).lateJoinerPenaltyPct, 0, id);
+      }
+    },
+  ],
+  [
+    "the late-joiner penalty follows the Regulation 13 bands",
+    () => {
+      assert.equal(lateJoinerPenaltyPct(35, 0), 0);
+      assert.equal(lateJoinerPenaltyPct(36, 0), 5);
+      assert.equal(lateJoinerPenaltyPct(39, 0), 5);
+      assert.equal(lateJoinerPenaltyPct(40, 0), 25);
+      assert.equal(lateJoinerPenaltyPct(50, 0), 50);
+      assert.equal(lateJoinerPenaltyPct(60, 0), 75);
+      assert.equal(lateJoinerPenaltyPct(50, 5), 25);
+      const plan = MEDICAL_PLANS[0];
+      const penalty = lateJoinerPenaltyCents(plan, {
+        children: 0,
+        ageYears: 60,
+        creditableCoverYears: 0,
+      });
+      assert.equal(penalty.pct, 75);
+      assert.equal(penalty.cents, Math.round(Math.round(plan.principalMonthlyZar * 100) * 0.75));
+      // Unknown history prices no penalty rather than assuming none.
+      assert.equal(lateJoinerPenaltyCents(plan, { children: 0, ageYears: 60 }).pct, 0);
     },
   ],
   [
@@ -346,9 +372,14 @@ const CASES = [
       for (const plan of MEDICAL_PLANS) {
         assert.ok(
           rateCardIsCurrent(plan),
-          `${plan.scheme} ${plan.plan}: the rate card effective ${plan.effectiveFrom} is over a year old`,
+          `${plan.scheme} ${plan.plan}: the rate card effective ${plan.effectiveFrom} is from a previous year`,
         );
       }
+      // A card from last year is refused the moment the year turns, even if it
+      // would still be inside a rolling twelve months.
+      const stale = { ...MEDICAL_PLANS[0], effectiveFrom: "2025-12-31" };
+      assert.equal(rateCardIsCurrent(stale, new Date("2026-01-01T00:00:00Z")), false);
+      assert.equal(rateCardIsCurrent(stale, new Date("2025-12-31T00:00:00Z")), true);
     },
   ],
 ];

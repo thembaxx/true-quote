@@ -17,6 +17,7 @@ export const FIELD_IDS = [
   "children",
   "childAges",
   "adults",
+  "creditableCoverYears",
   "monthlyIncome",
   "chronicSpend",
   "province",
@@ -36,6 +37,7 @@ export interface IntakeAnswers {
   children?: number;
   childAges?: number[];
   adults?: number;
+  creditableCoverYears?: number;
   monthlyIncome?: number;
   chronicSpend?: number;
   province?: string;
@@ -252,6 +254,15 @@ function validateChildAges(value: IntakeValue, answers: IntakeAnswers = {}): Int
   return null;
 }
 
+function validateCreditableCoverYears(value: IntakeValue): IntakeError | null {
+  return validateNumberRange("creditableCoverYears", value, {
+    min: 0,
+    max: 60,
+    integer: true,
+    label: "Years of scheme cover",
+  });
+}
+
 function validateMonthlyIncome(value: IntakeValue): IntakeError | null {
   return validateNumberRange("monthlyIncome", value, {
     min: 0,
@@ -324,7 +335,12 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     toolMappings: [
       {
         input: "ageYears",
-        tools: ["searchInsuranceQuotes", "planHousehold"],
+        tools: [
+          "searchMedicalPlans",
+          "planMedicalYear",
+          "planHousehold",
+          "searchInsuranceQuotes",
+        ],
         note: "ageFromDateOfBirth",
       },
     ],
@@ -369,6 +385,22 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
       { input: "childAges", tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"] },
     ],
     validate: validateChildAges,
+  },
+  creditableCoverYears: {
+    id: "creditableCoverYears",
+    label: "Years of scheme cover",
+    question: "How many years have you had medical scheme cover?",
+    helper: "Cover before age 21 does not count. This only estimates a late-joiner penalty.",
+    control: "stepper",
+    required: false,
+    profileKey: null,
+    toolMappings: [
+      {
+        input: "creditableCoverYears",
+        tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"],
+      },
+    ],
+    validate: validateCreditableCoverYears,
   },
   monthlyIncome: {
     id: "monthlyIncome",
@@ -557,6 +589,10 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
 
   if (!isEmpty(answers.adults)) {
     lines.push(`- adults: ${answers.adults}`);
+  }
+
+  if (!isEmpty(answers.creditableCoverYears)) {
+    lines.push(`- creditableCoverYears: ${answers.creditableCoverYears}`);
   }
 
   if (isPositiveNumber(answers.monthlyIncome)) {
