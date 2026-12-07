@@ -13,8 +13,9 @@
  * because its 2025 rates ran from January to March.
  *
  * What this dataset does not carry: network hospital lists, day-to-day limits,
- * savings balances, waiting periods, late-joiner penalties or per-scheme child
- * caps. Those are on IMPOSSIBLE.md or stated as assumptions in the engine.
+ * savings balances, waiting periods, late-joiner penalties or student extensions
+ * beyond a scheme's child age. Those are on IMPOSSIBLE.md or stated as
+ * assumptions in the engine.
  */
 
 export type MedicalScenario =
@@ -88,6 +89,14 @@ export interface MedicalPlan extends RateCardMeta {
   adultDependantMonthlyZar: number;
   /** Monthly contribution for each child dependant. */
   childMonthlyZar: number;
+  /** Children the scheme charges for; beyond this a child is covered free. */
+  maxChargedChildren?: number;
+  /**
+   * A dependant younger than this pays the child rate; at or over it, the
+   * adult-dependant rate. Undefined when the scheme does not publish a child
+   * age, in which case every child pays the child rate.
+   */
+  childRateBelowAge?: number;
   cover: CoverPct;
   highlight: string;
   finePrintCatch: string;
@@ -115,6 +124,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     principalMonthlyZar: 2040,
     adultDependantMonthlyZar: 1940,
     childMonthlyZar: 899,
+    childRateBelowAge: 25, // "dependants up to age 24 pay child rates"
     effectiveFrom: "2026-01-01", // 2026 benefit year; the rate table does not restate the date
     rateCardVersion: "Bonitas 2026 Contribution Increase Comparison",
     sourceUrl:
@@ -132,6 +142,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     principalMonthlyZar: 2161,
     adultDependantMonthlyZar: 2161,
     childMonthlyZar: 2161,
+    maxChargedChildren: 3,
     effectiveFrom: "2026-04-01", // stated on the rate table
     rateCardVersion: "DHMS Annexure A(b) 2026 rate table, first submission (26 09 2025)",
     sourceUrl:
@@ -139,7 +150,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 70, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
     highlight: "Partial day-to-day cover with wellness-linked benefits.",
     finePrintCatch:
-      "GP and specialist cover is partial, so the balance is yours. Wellness-linked benefits depend on engagement and the scheme's current rules.",
+      "GP and specialist cover is partial, so the balance is yours. Wellness-linked benefits depend on engagement and the scheme's current rules. A maximum of three children are charged.",
   },
   {
     id: "momentum-evolve",
@@ -149,6 +160,8 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     principalMonthlyZar: 2029,
     adultDependantMonthlyZar: 2029,
     childMonthlyZar: 2029,
+    maxChargedChildren: 3,
+    childRateBelowAge: 21, // "child rates apply to child dependants younger than 21"
     effectiveFrom: "2026-01-01", // 2026 benefit year; the brochure does not restate the date
     rateCardVersion: "Momentum Medical Scheme 2026 brochure, individual contributions",
     sourceUrl:
@@ -156,7 +169,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 80, specialist: 70, dayClinic: 100, hospital: 100, chronicMeds: 100 },
     highlight: "Broader day-to-day cover with full day-clinic benefit.",
     finePrintCatch:
-      "Premiums rise with each dependant, and 70% specialist cover still leaves a balance to pay.",
+      "Premiums rise with each dependant, and 70% specialist cover still leaves a balance to pay. Up to three children are charged.",
   },
   {
     id: "medihelp-medmove",
@@ -166,6 +179,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     principalMonthlyZar: 1734,
     adultDependantMonthlyZar: 1734,
     childMonthlyZar: 1734,
+    childRateBelowAge: 26, // "child dependant <26 years"
     effectiveFrom: "2026-01-01", // per Medihelp's 2026 contribution increase notice
     rateCardVersion: "Medihelp MedMove! 2026 summary of plan benefits (MHKF001, Sept 2025)",
     sourceUrl:
@@ -183,6 +197,8 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     principalMonthlyZar: 2523,
     adultDependantMonthlyZar: 1959,
     childMonthlyZar: 1061,
+    maxChargedChildren: 3,
+    childRateBelowAge: 25, // "child dependants up to the age of 24"
     effectiveFrom: "2026-01-01", // "payable from 1 January 2026" in Annexure A
     rateCardVersion: "Bestmed 2026 Annexure A - Contribution Rules, A.5 Beat1",
     sourceUrl:
@@ -190,6 +206,6 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 60, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
     highlight: "Balanced mid-range option with partial day-to-day cover.",
     finePrintCatch:
-      "Non-network hospitals can trigger co-payments. Check the network list before you sign.",
+      "Non-network hospitals can trigger co-payments. Check the network list before you sign. Up to three children are charged.",
   },
 ];

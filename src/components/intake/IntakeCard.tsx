@@ -46,6 +46,12 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
     const count = Number(value);
     return `${count} ${count === 1 ? "adult" : "adults"}`;
   }
+  if (id === "childAges") {
+    if (!Array.isArray(value) || value.length === 0) return "Not provided";
+    return value
+      .map((age, index) => `Child ${index + 1}: ${typeof age === "number" ? age : "no age"}`)
+      .join(" · ");
+  }
   if (id === "loanTerm") return `${Number(value)} months`;
   if (id === "selfEmployed") return value === true ? "Yes" : "No";
   return String(value);
@@ -257,6 +263,7 @@ export function IntakeCard({
                 <IntakeField
                   id={currentId}
                   value={currentValue}
+                  answers={answers}
                   onChange={(value) => setAnswer(currentId, value)}
                   describedBy={`${helperId}${showError ? ` ${errorId}` : ""}`}
                   invalid={Boolean(showError)}

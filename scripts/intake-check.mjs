@@ -181,12 +181,14 @@ const CASES = [
     },
   ],
   [
-    "a dependant count never adds an age step",
+    "a child count adds its age step",
     () => {
       assert.deepEqual(deriveSteps(["adults"], { adults: 2 }), ["adults"]);
-      assert.deepEqual(deriveSteps(["children"], { children: 2 }), ["children"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 0 }), ["children"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 2 }), ["children", "childAges"]);
       assert.deepEqual(deriveSteps(["children", "adults"], { children: 1, adults: 3 }), [
         "children",
+        "childAges",
         "adults",
       ]);
     },
@@ -194,7 +196,10 @@ const CASES = [
   [
     "a step listed twice appears once",
     () => {
-      assert.deepEqual(deriveSteps(["children", "children"], { children: 2 }), ["children"]);
+      assert.deepEqual(deriveSteps(["children", "children"], { children: 2 }), [
+        "children",
+        "childAges",
+      ]);
       assert.deepEqual(deriveSteps(["adults", "children", "adults"], {}), ["adults", "children"]);
     },
   ],
@@ -215,11 +220,11 @@ const CASES = [
     },
   ],
   [
-    "the registry no longer collects dependent ages",
+    "the registry collects child ages but no adult ages",
     () => {
       assert.equal("additionalAdultAges" in FIELDS, false);
-      assert.equal("childAges" in FIELDS, false);
-      // Date of birth is for insurance age only; no medical tool takes an age.
+      assert.equal("childAges" in FIELDS, true);
+      // Date of birth is for insurance age only; no medical tool takes a member age.
       for (const mapping of FIELDS.dateOfBirth.toolMappings) {
         assert.equal(mapping.input, "ageYears");
         assert.ok(!mapping.tools.includes("searchMedicalPlans"));
@@ -239,12 +244,23 @@ const CASES = [
     },
   ],
   [
-    "the composed message carries dependant counts, not ages",
+    "the composed message carries counts and any child ages",
     () => {
-      const message = composeDetailsMessage({ children: 2, adults: 2 });
+      const message = composeDetailsMessage({ children: 2, childAges: [6, 9], adults: 2 });
       assert.ok(message.includes("- children: 2"), message);
+      assert.ok(message.includes("- childAges: 6, 9"), message);
       assert.ok(message.includes("- adults: 2"), message);
-      assert.ok(!/childAges|additionalAdultAges/.test(message), message);
+    },
+  ],
+  [
+    "child ages match the child count and stay in range",
+    () => {
+      assert.equal(validateStep("childAges", [6], { children: 2 })?.code, "invalid");
+      assert.equal(validateStep("childAges", [31], { children: 1 })?.code, "out_of_range");
+      assert.equal(validateStep("childAges", [-1], { children: 1 })?.code, "out_of_range");
+      assert.equal(validateStep("childAges", [6, 9], { children: 2 }), null);
+      // An absent list is allowed: every child then pays the child rate.
+      assert.equal(validateStep("childAges", undefined, { children: 2 }), null);
     },
   ],
   [
@@ -258,10 +274,11 @@ const CASES = [
     },
   ],
   [
-    "a family medical comparison asks for adults and children",
+    "a family medical comparison asks for children, their ages and adults",
     () => {
       assert.deepEqual(missingRequiredDetails("Compare medical aid for my family"), [
         "children",
+        "childAges",
         "adults",
       ]);
     },
@@ -285,7 +302,10 @@ const CASES = [
   [
     "one adult still asks for the child count",
     () => {
-      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), ["children"]);
+      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), [
+        "children",
+        "childAges",
+      ]);
     },
   ],
   [
@@ -311,6 +331,7 @@ const CASES = [
     () => {
       assert.deepEqual(missingRequiredDetails("Compare hospital cover for my family"), [
         "children",
+        "childAges",
         "adults",
       ]);
     },
@@ -398,6 +419,7 @@ const CASES = [
     () => {
       assert.deepEqual(missingRequiredDetails("Compare medical aid. Budget R3 500 a month."), [
         "children",
+        "childAges",
         "adults",
       ]);
     },

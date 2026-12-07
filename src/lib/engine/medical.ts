@@ -12,6 +12,8 @@ export interface MedicalHousehold {
   children: number;
   /** Total adults on the policy, including the main member. */
   adults?: number;
+  /** Ages of the child dependants, one per child. A dependant at or over the scheme's child age pays the adult rate. */
+  childAges?: number[];
 }
 
 /**
@@ -20,15 +22,32 @@ export interface MedicalHousehold {
  *
  * No age loading is applied. The Medical Schemes Act 131 of 1998, s29(1)(n),
  * allows contributions to differ only by income and number of dependants, so
- * ageing a member must never move the figure.
+ * ageing a member never changes the rate. A dependant's age only decides which
+ * published category they fall in: a "child" over the scheme's child age is an
+ * adult dependant, and a scheme charges for a bounded number of children.
  */
 export function householdPremiumCents(plan: MedicalPlan, household: MedicalHousehold): number {
   const adults = Math.max(1, household.adults ?? 1);
   const children = Math.max(0, household.children);
+  const childAgeLimit = plan.childRateBelowAge;
+
+  let adultDependants = adults - 1;
+  let childDependants = 0;
+  for (let index = 0; index < children; index += 1) {
+    const age = household.childAges?.[index];
+    if (childAgeLimit !== undefined && age !== undefined && age >= childAgeLimit) {
+      adultDependants += 1;
+    } else {
+      childDependants += 1;
+    }
+  }
+
+  // A scheme charges for a bounded number of children; the rest are covered free.
+  const chargedChildren = Math.min(childDependants, plan.maxChargedChildren ?? childDependants);
   return (
     toCents(plan.principalMonthlyZar) +
-    toCents(plan.adultDependantMonthlyZar) * (adults - 1) +
-    toCents(plan.childMonthlyZar) * children
+    toCents(plan.adultDependantMonthlyZar) * adultDependants +
+    toCents(plan.childMonthlyZar) * chargedChildren
   );
 }
 
@@ -81,7 +100,7 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
     options,
     assumptions: [
       "Premiums are each scheme's published 2026 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
-      "Each additional adult pays the adult-dependant rate and each child the child rate. Per-scheme child caps, dependant age categories, savings accounts, waiting periods and late-joiner penalties are not modelled.",
+      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts, waiting periods and late-joiner penalties are not modelled.",
       "Actual premiums depend on the scheme's current rate card, network and underwriting.",
     ],
   };
@@ -245,7 +264,7 @@ export function searchMedicalYear(
     assumptions: [
       `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
       "Premiums are each scheme's published 2026 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
-      "Per-scheme child caps, dependant age categories, savings accounts and late-joiner penalties are not modelled.",
+      "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and late-joiner penalties are not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
     ],
   };

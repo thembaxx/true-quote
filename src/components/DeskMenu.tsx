@@ -126,6 +126,7 @@ function DetailsForm({
               <IntakeField
                 id={id}
                 value={answers[id]}
+                answers={answers}
                 onChange={(value) => setAnswer(id, value)}
                 describedBy={`${helperId}${error ? ` ${errorId}` : ""}`}
                 invalid={Boolean(error)}

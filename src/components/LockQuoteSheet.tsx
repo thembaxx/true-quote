@@ -294,6 +294,7 @@ export function LockQuoteSheet({
                     <IntakeField
                       id={id}
                       value={details[id]}
+                      answers={details}
                       onChange={(value) => setDetail(id, value)}
                       describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
                       invalid={Boolean(message)}

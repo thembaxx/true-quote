@@ -15,6 +15,7 @@ import { PROVINCES, type Profile } from "@/lib/profile";
 export const FIELD_IDS = [
   "dateOfBirth",
   "children",
+  "childAges",
   "adults",
   "monthlyIncome",
   "chronicSpend",
@@ -33,6 +34,7 @@ export type IntakeValue = string | number | boolean | number[] | null | undefine
 export interface IntakeAnswers {
   dateOfBirth?: string;
   children?: number;
+  childAges?: number[];
   adults?: number;
   monthlyIncome?: number;
   chronicSpend?: number;
@@ -51,7 +53,7 @@ export interface IntakeError {
   message: string;
 }
 
-export type ControlKind = "date" | "stepper" | "money" | "select" | "toggle";
+export type ControlKind = "date" | "stepper" | "money" | "select" | "toggle" | "ages";
 
 export type ToolName =
   | "searchMedicalPlans"
@@ -231,6 +233,25 @@ function validateAdults(value: IntakeValue): IntakeError | null {
   return null;
 }
 
+function validateChildAges(value: IntakeValue, answers: IntakeAnswers = {}): IntakeError | null {
+  if (isEmpty(value)) return null;
+  if (!Array.isArray(value)) return fail("childAges", "invalid", "Enter child ages as a list.");
+  const children = toNumber(answers.children ?? 0) ?? 0;
+  if (value.length !== children) {
+    return fail("childAges", "invalid", `Enter ${children} child age${children === 1 ? "" : "s"}.`);
+  }
+  for (const [index, raw] of value.entries()) {
+    const age = toNumber(raw as IntakeValue);
+    if (age === null || !Number.isInteger(age)) {
+      return fail("childAges", "invalid", `Enter child ${index + 1} age as a whole number.`);
+    }
+    if (age < 0 || age > 30) {
+      return fail("childAges", "out_of_range", `Child ${index + 1} age must be between 0 and 30.`);
+    }
+  }
+  return null;
+}
+
 function validateMonthlyIncome(value: IntakeValue): IntakeError | null {
   return validateNumberRange("monthlyIncome", value, {
     min: 0,
@@ -334,6 +355,20 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
       { input: "adults", tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"] },
     ],
     validate: validateAdults,
+  },
+  childAges: {
+    id: "childAges",
+    label: "Child ages",
+    question: "How old are the children on your cover?",
+    helper:
+      "One age per child. A dependant at or over the scheme's child age pays the adult rate.",
+    control: "ages",
+    required: false,
+    profileKey: null,
+    toolMappings: [
+      { input: "childAges", tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold"] },
+    ],
+    validate: validateChildAges,
   },
   monthlyIncome: {
     id: "monthlyIncome",
@@ -451,6 +486,10 @@ function dependentStepHidden(
   fields: readonly FieldId[],
   answers: IntakeAnswers,
 ): boolean {
+  if (id === "childAges") {
+    if (answers.children !== undefined) return (toNumber(answers.children) ?? 0) <= 0;
+    return fields.includes("children");
+  }
   if (id === "loanTerm") {
     if (answers.loanAmount !== undefined) return !isPositiveNumber(answers.loanAmount);
     return fields.includes("loanAmount");
@@ -476,6 +515,7 @@ export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers):
   for (const id of fields) {
     if (dependentStepHidden(id, fields, answers)) continue;
     push(id);
+    if (id === "children" && (toNumber(answers.children) ?? 0) > 0) push("childAges");
     if (id === "loanAmount" && isPositiveNumber(answers.loanAmount)) push("loanTerm");
   }
 
@@ -509,6 +549,10 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
 
   if (!isEmpty(answers.children)) {
     lines.push(`- children: ${answers.children}`);
+  }
+
+  if (Array.isArray(answers.childAges) && answers.childAges.length > 0) {
+    lines.push(`- childAges: ${answers.childAges.join(", ")}`);
   }
 
   if (!isEmpty(answers.adults)) {

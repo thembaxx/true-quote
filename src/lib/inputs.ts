@@ -15,6 +15,13 @@ export const INSURANCE_PRODUCTS = ["car", "building", "contents", "life"] as con
  */
 export const medicalMemberFields = {
   children: z.number().int().min(0).max(10).describe("Number of child dependants"),
+  childAges: z
+    .array(z.number().int().min(0).max(30))
+    .max(10)
+    .optional()
+    .describe(
+      "Ages of the child dependants, one per child. A dependant at or over the scheme's child age pays the adult rate.",
+    ),
   adults: z
     .number()
     .int()
@@ -26,6 +33,7 @@ export const medicalMemberFields = {
 
 export interface MedicalMemberInput {
   children: number;
+  childAges?: number[];
   adults?: number;
 }
 

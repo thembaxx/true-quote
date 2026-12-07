@@ -103,7 +103,7 @@ const CASES = [
             householdPremiumCents(chosen, { children: kids, adults }),
             centsOf(chosen.principalMonthlyZar) +
               (adults - 1) * centsOf(chosen.adultDependantMonthlyZar) +
-              kids * centsOf(chosen.childMonthlyZar),
+              Math.min(kids, chosen.maxChargedChildren ?? kids) * centsOf(chosen.childMonthlyZar),
             `${chosen.plan}: ${adults} adults, ${kids} children`,
           );
         }),
@@ -134,6 +134,29 @@ const CASES = [
               householdPremiumCents(chosen, { children: kids }),
             `${chosen.plan}: ${kids + 1} children cost less than ${kids}`,
           );
+        }),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "a child age only moves a dependant between published categories",
+    () =>
+      fc.assert(
+        fc.property(plan, fc.integer({ min: 0, max: 30 }), (chosen, childAge) => {
+          const flat = householdPremiumCents(chosen, { children: 1 });
+          const classified = householdPremiumCents(chosen, {
+            children: 1,
+            childAges: [childAge],
+          });
+          if (chosen.childRateBelowAge === undefined || childAge < chosen.childRateBelowAge) {
+            assert.equal(classified, flat, `${chosen.plan}: age ${childAge} changed the figure`);
+          } else {
+            assert.equal(
+              classified,
+              flat - centsOf(chosen.childMonthlyZar) + centsOf(chosen.adultDependantMonthlyZar),
+              `${chosen.plan}: age ${childAge} did not move to the adult rate`,
+            );
+          }
         }),
         { numRuns: RUNS },
       ),

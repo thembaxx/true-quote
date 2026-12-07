@@ -1,11 +1,13 @@
 "use client";
 
+import { useId } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import {
   ageFromDateOfBirth,
   FIELDS,
   type FieldId,
+  type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
 import { Toggle } from "@/components/ui/Toggle";
@@ -55,16 +57,20 @@ export function IntakeField({
   id,
   value,
   onChange,
+  answers,
   describedBy,
   invalid = false,
 }: {
   id: FieldId;
   value: IntakeValue;
   onChange: (value: IntakeValue) => void;
+  /** The other answers, so list controls know how many dependants to show. */
+  answers?: IntakeAnswers;
   describedBy?: string;
   invalid?: boolean;
 }) {
   const field = FIELDS[id];
+  const baseId = useId();
 
   if (field.control === "date") {
     const text = typeof value === "string" ? value : "";
@@ -161,6 +167,55 @@ export function IntakeField({
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </button>
+      </div>
+    );
+  }
+
+  if (field.control === "ages") {
+    const children = typeof answers?.children === "number" ? answers.children : 0;
+    const ages: Array<number | null | undefined> = Array.isArray(value) ? value : [];
+
+    return (
+      <div
+        role="group"
+        aria-label={field.label}
+        aria-describedby={describedBy}
+        data-invalid={invalid || undefined}
+        className="flex flex-col gap-2"
+      >
+        {Array.from({ length: children }, (_, index) => {
+          const inputId = `${baseId}-age-${index}`;
+          const age = ages[index];
+          return (
+            <div key={inputId} className="flex flex-col gap-1">
+              <label htmlFor={inputId} className="text-caption text-ink-muted">
+                Child {index + 1} age
+              </label>
+              <input
+                id={inputId}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={30}
+                step={1}
+                enterKeyHint="next"
+                value={typeof age === "number" && Number.isFinite(age) ? String(age) : ""}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/[^\d]/g, "");
+                  const next: Array<number | null | undefined> = Array.from(
+                    { length: children },
+                    (_, position) => ages[position],
+                  );
+                  next[index] = digits === "" ? undefined : Number(digits);
+                  onChange(next as number[]);
+                }}
+                aria-invalid={invalid || undefined}
+                aria-describedby={describedBy}
+                className={INPUT}
+              />
+            </div>
+          );
+        })}
       </div>
     );
   }

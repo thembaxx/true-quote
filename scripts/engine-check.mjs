@@ -57,13 +57,13 @@ const CASES = [
     },
   ],
   [
-    "there is no age input, because contributions may not vary by age",
+    "a member's age is not an input, because contributions may not vary by age",
     () => {
       // Community rating: the Medical Schemes Act allows only income and dependant
-      // counts. An age field on the schema would be an invitation to reintroduce loadings.
+      // counts. Child ages are a category (child or adult dependant), never a loading.
       assert.equal("mainMemberAge" in medicalSearchSchema.shape, false);
       assert.equal("additionalAdultAges" in medicalSearchSchema.shape, false);
-      assert.equal("childAges" in medicalSearchSchema.shape, false);
+      assert.equal("childAges" in medicalSearchSchema.shape, true);
       const young = searchMedical({ children: 1, adults: 2 }).options;
       const parsed = medicalSearchSchema.parse({ children: 1, adults: 2, mainMemberAge: 99 });
       const old = searchMedical(parsed).options;
@@ -249,6 +249,55 @@ const CASES = [
       const { quotes } = searchInsurance({ product: "car", sumInsuredZar: 180000, ageYears: 40 });
       for (let i = 1; i < quotes.length; i += 1) {
         assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
+      }
+    },
+  ],
+  [
+    "a scheme charges only its capped number of children",
+    () => {
+      const capped = MEDICAL_PLANS.find((plan) => plan.maxChargedChildren !== undefined);
+      assert.ok(capped, "no plan publishes a child cap");
+      const cap = capped.maxChargedChildren;
+      assert.equal(
+        householdPremiumCents(capped, { children: cap + 2 }),
+        householdPremiumCents(capped, { children: cap }),
+        `${capped.id}: a child beyond the cap was charged`,
+      );
+      assert.ok(
+        householdPremiumCents(capped, { children: cap }) >
+          householdPremiumCents(capped, { children: cap - 1 }),
+        `${capped.id}: the last charged child was free`,
+      );
+    },
+  ],
+  [
+    "a dependant over the scheme's child age pays the adult rate",
+    () => {
+      const plan = MEDICAL_PLANS.find((row) => row.childRateBelowAge !== undefined);
+      assert.ok(plan, "no plan publishes a child age");
+      const limit = plan.childRateBelowAge;
+      const cents = (zar) => Math.round(zar * 100);
+      near(
+        householdPremiumCents(plan, { children: 1, childAges: [limit] }),
+        cents(plan.principalMonthlyZar) + cents(plan.adultDependantMonthlyZar),
+        "at the limit",
+      );
+      near(
+        householdPremiumCents(plan, { children: 1, childAges: [limit - 1] }),
+        cents(plan.principalMonthlyZar) + cents(plan.childMonthlyZar),
+        "below the limit",
+      );
+      // A dependant classified as an adult is not counted against the child cap.
+      if (plan.maxChargedChildren) {
+        const count = plan.maxChargedChildren + 1;
+        near(
+          householdPremiumCents(plan, {
+            children: count,
+            childAges: Array.from({ length: count }, () => limit),
+          }),
+          cents(plan.principalMonthlyZar) + count * cents(plan.adultDependantMonthlyZar),
+          "adults classified from children",
+        );
       }
     },
   ],
