@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PhoneCall, PhoneSlash, UserCircle } from "@phosphor-icons/react";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
 
@@ -96,22 +96,27 @@ export function EmptyState({
         ))}
       </motion.div>
 
-      <motion.ul
+      <motion.nav
         variants={itemVariants}
-        className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-footnote text-ink-muted"
-        aria-label="Privacy and contact"
+        aria-label="Legal"
+        className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
       >
-        {[
-          { icon: UserCircle, text: "No account" },
-          { icon: PhoneSlash, text: "No phone number to compare" },
-          { icon: PhoneCall, text: "One callback, only if you ask" },
-        ].map(({ icon: Icon, text }) => (
-          <li key={text} className="inline-flex items-center gap-1.5">
-            <Icon aria-hidden className="size-4 shrink-0" />
-            {text}
-          </li>
-        ))}
-      </motion.ul>
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Privacy Policy
+        </Link>
+        <span aria-hidden className="text-ink-subtle/60">
+          ·
+        </span>
+        <Link
+          href="/data-usage"
+          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Data Usage
+        </Link>
+      </motion.nav>
     </motion.section>
   );
 }
