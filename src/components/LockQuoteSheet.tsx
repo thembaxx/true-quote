@@ -22,7 +22,7 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
-import { CATEGORY_LABEL } from "@/lib/categories";
+import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import {
   FIELDS,
@@ -32,6 +32,7 @@ import {
   type IntakeValue,
 } from "@/lib/intake";
 import { spring } from "@/lib/motion";
+import { priceScopeNote } from "@/lib/price-scope";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
 
@@ -97,7 +98,8 @@ export function LockQuoteSheet({
   };
 
   const share = async () => {
-    const text = `${quote.provider} ${quote.name}: ${formatZar(quote.monthlyZar)} a month (indicative). ${quote.finePrintCatch}`;
+    const summary = `${quote.provider} ${quote.name}: ${formatZar(quote.monthlyZar)} a month (indicative). ${quote.finePrintCatch}`;
+    const text = bound ? `True Quote reference ${bound.reference}. ${summary}` : summary;
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: "True Quote comparison", text });
@@ -216,13 +218,20 @@ export function LockQuoteSheet({
         </header>
 
         <div className="flex flex-wrap items-end justify-between gap-3 border-y border-line py-3.5">
-          <Figure value={formatZar(quote.monthlyZar)} size="figure" post="/ month · indicative" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <Figure value={formatZar(quote.monthlyZar)} size="figure" post="/ month · indicative" />
+            <p className="text-caption leading-relaxed text-ink-subtle">
+              {priceScopeNote(quote.category).short} · {CATEGORY_SOURCE[quote.category]}
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
               aria-pressed={isSaved}
-              aria-label={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
+              aria-label={
+                isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"
+              }
               title={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
               onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
               icon={
@@ -380,6 +389,9 @@ export function LockQuoteSheet({
                 >
                   {binding ? "Saving record" : "Save dated summary"}
                 </Button>
+                <p className="text-caption leading-relaxed text-ink-subtle">
+                  This records the comparison you saw. It is not an application.
+                </p>
                 {error && (
                   <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
                     <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
@@ -481,8 +493,8 @@ export function LockQuoteSheet({
 
         <p className="flex items-start gap-1.5 border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative rate tables. Underwriting and final acceptance sit with the provider;
-          credit needs an NCA affordability assessment.
+          Indicative rate tables. Underwriting and final acceptance sit with the provider; credit
+          needs an NCA affordability assessment.
         </p>
       </div>
     </Sheet>

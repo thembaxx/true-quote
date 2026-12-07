@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { UIMessage } from "ai";
 import { CaretDown, Check, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -32,6 +32,7 @@ export function UnderwritingAuditFeed({
   const failed = calls.some((call) => call.state === "failed");
   const active = streaming && !finished && !failed;
   const [open, setOpen] = useState(false);
+  const sectionId = useId();
 
   if (calls.length === 0 && !active) return null;
 
@@ -49,6 +50,8 @@ export function UnderwritingAuditFeed({
           key="audit-collapsed"
           type="button"
           onClick={() => setOpen(true)}
+          aria-expanded={false}
+          aria-controls={sectionId}
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
@@ -57,13 +60,14 @@ export function UnderwritingAuditFeed({
           className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-line bg-surface px-3 text-footnote text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ShieldCheck aria-hidden className="size-4 text-verify" weight="fill" />
-          <span className="tabular-nums">{summary}</span>
+          <span className="tabular-nums">How this was checked · {tableLabel}</span>
           <CaretDown aria-hidden className="size-3.5 text-ink-subtle" />
         </motion.button>
       ) : (
         <motion.section
           key="audit-expanded"
-          aria-label="Rate table read"
+          id={sectionId}
+          aria-label="How this was checked"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
@@ -93,7 +97,7 @@ export function UnderwritingAuditFeed({
                     ? "Reading the rate tables"
                     : failed
                       ? "Read did not finish"
-                      : "Rate tables read"}
+                      : "How this was checked"}
                 </p>
                 {active && calls.length > 0 && (
                   <p className="mt-0.5 text-caption tabular-nums text-ink-muted">
@@ -108,6 +112,8 @@ export function UnderwritingAuditFeed({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Collapse rate table detail"
+                  aria-expanded={true}
+                  aria-controls={sectionId}
                   whileTap={press}
                   transition={spring.snappy}
                   className="inline-flex size-11 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

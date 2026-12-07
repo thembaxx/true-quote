@@ -398,6 +398,12 @@ export function SectionGrid({
                     />
                   ))}
                 </div>
+                <span
+                  aria-hidden
+                  className="min-w-10 text-center text-caption tabular-nums text-ink-muted"
+                >
+                  {Math.min(active + 1, cardCount)} / {cardCount}
+                </span>
                 <button
                   type="button"
                   onClick={() => scrollDeck(1)}

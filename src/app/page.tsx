@@ -720,7 +720,7 @@ export default function QuoteDesk() {
                                   type="button"
                                   onClick={() => setLockError(null)}
                                   aria-label="Dismiss lock message"
-                                  className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-warn/15 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-warn/15 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   <X className="size-3.5" aria-hidden />
                                 </button>

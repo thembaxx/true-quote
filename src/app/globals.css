@@ -458,6 +458,8 @@ p {
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    /* A sideways swipe stays in the deck; a vertical one still scrolls the page. */
+    overscroll-behavior-x: contain;
   }
 
   .result-grid[data-columns="2"]::-webkit-scrollbar,

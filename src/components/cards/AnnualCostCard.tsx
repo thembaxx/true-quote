@@ -1,10 +1,9 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
 import { ArrowUpRight, Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { cardPress, spring } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Callout } from "@/components/ui/Callout";
@@ -59,18 +58,9 @@ export function AnnualCostCard({
       source: CATEGORY_SOURCE[category],
     });
 
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    open();
-  };
-
   return (
-    <motion.article
+    <article
       data-surface="card"
-      role="button"
-      tabIndex={0}
-      aria-label={`View details for ${provider} ${name}`}
       data-card-row={JSON.stringify({
         productId,
         category,
@@ -81,11 +71,7 @@ export function AnnualCostCard({
         rank,
         annualTotalZar,
       })}
-      onClick={open}
-      onKeyDown={onKeyDown}
-      whileTap={cardPress}
-      transition={spring.tactile}
-      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="card-specular squircle relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md"
     >
       <header className="flex items-start justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
@@ -108,10 +94,6 @@ export function AnnualCostCard({
           cadence="/ year"
           secondary={formatZar(monthlyPremiumZar)}
           secondaryLabel="premium / month"
-        />
-        <ArrowUpRight
-          aria-hidden
-          className="mt-1 size-4 shrink-0 text-ink-subtle opacity-60 transition-[transform,opacity,color] duration-short ease-ui group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100"
         />
       </div>
 
@@ -146,7 +128,17 @@ export function AnnualCostCard({
 
       <div className="mt-auto pt-5">
         <Callout tone="catch">{finePrintCatch}</Callout>
+        <div className="mt-2 flex justify-end">
+          <button
+            type="button"
+            onClick={open}
+            className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-caption font-medium text-accent transition-colors duration-short hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            View details
+            <ArrowUpRight aria-hidden className="size-3.5" />
+          </button>
+        </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
