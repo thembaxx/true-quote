@@ -61,7 +61,7 @@ export function EmptyState({
       <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
         <h1
           id="start-heading"
-          className="max-w-[16ch] text-balance text-[clamp(2.25rem,4.4vw,3.35rem)] font-semibold leading-[1.04] tracking-[-0.038em] text-ink"
+          className="max-w-[16ch] text-balance font-serif text-[clamp(2.25rem,4.4vw,3.35rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ink"
         >
           What are we comparing?
         </h1>

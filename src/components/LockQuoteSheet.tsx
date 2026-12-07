@@ -164,15 +164,13 @@ export function LockQuoteSheet({
           details: providedDetails(),
         }),
       });
-      const payload = (await response.json().catch(() => null)) as
-        | {
-            reference?: unknown;
-            at?: unknown;
-            error?: unknown;
-            callbackRequested?: unknown;
-            details?: unknown;
-          }
-        | null;
+      const payload = (await response.json().catch(() => null)) as {
+        reference?: unknown;
+        at?: unknown;
+        error?: unknown;
+        callbackRequested?: unknown;
+        details?: unknown;
+      } | null;
 
       if (
         !response.ok ||
@@ -207,7 +205,7 @@ export function LockQuoteSheet({
       <div className="flex flex-col gap-4 pb-1">
         <header className="flex flex-col gap-1">
           <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-          <h2 className="text-title-2 font-semibold tracking-[-0.02em] text-ink">{quote.name}</h2>
+          <h2 className="text-title-2 font-serif font-normal tracking-[-0.01em] text-ink">{quote.name}</h2>
           <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
             <ProviderMark name={quote.provider} className="size-5" />
             <span className="truncate">{quote.provider}</span>
@@ -247,13 +245,20 @@ export function LockQuoteSheet({
         )}
 
         {!bound && lockFields.length > 0 && (
-          <section aria-labelledby="lock-details" className="flex flex-col gap-4 border-t border-line pt-5">
+          <section
+            aria-labelledby="lock-details"
+            className="flex flex-col gap-4 border-t border-line pt-5"
+          >
             <div>
-              <h3 id="lock-details" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+              <h3
+                id="lock-details"
+                className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
+              >
                 A few details {quote.provider} uses
               </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
-                Optional. They are stored with your summary and are never sent anywhere on their own.
+                Optional. They are stored with your summary and are never sent anywhere on their
+                own.
               </p>
             </div>
             {lockFields.map((id) => {
@@ -287,9 +292,15 @@ export function LockQuoteSheet({
           </section>
         )}
 
-        <section aria-labelledby="save-record" className="flex flex-col gap-3 border-t border-line pt-5">
+        <section
+          aria-labelledby="save-record"
+          className="flex flex-col gap-3 border-t border-line pt-5"
+        >
           <div>
-            <h3 id="save-record" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+            <h3
+              id="save-record"
+              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
+            >
               Save a dated summary
             </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -358,15 +369,27 @@ export function LockQuoteSheet({
           </AnimatePresence>
 
           {downloadError && (
-            <p role="alert" className="text-footnote text-warn">{downloadError}</p>
+            <p role="alert" className="text-footnote text-warn">
+              {downloadError}
+            </p>
           )}
         </section>
 
-        <section aria-labelledby="callback" className="flex flex-col gap-3 border-t border-line pt-5">
+        <section
+          aria-labelledby="callback"
+          className="flex flex-col gap-3 border-t border-line pt-5"
+        >
           <div className="flex items-start gap-2.5">
-            <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" weight="duotone" />
+            <PhoneCall
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-accent"
+              weight="duotone"
+            />
             <div>
-              <h3 id="callback" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
+              <h3
+                id="callback"
+                className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
+              >
                 One callback, only if you ask
               </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -383,7 +406,11 @@ export function LockQuoteSheet({
               className="flex items-start gap-2 rounded-[10px] border border-line bg-muted/40 p-3 text-footnote leading-relaxed text-ink"
             >
               {callbackRecorded ? (
-                <CheckCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-verify" weight="fill" />
+                <CheckCircle
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-verify"
+                  weight="fill"
+                />
               ) : (
                 <MinusCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
               )}
@@ -432,7 +459,8 @@ export function LockQuoteSheet({
 
         <p className="flex items-start gap-1.5 border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative 2025 rate tables. Underwriting and final acceptance sit with the provider; credit needs an NCA affordability assessment.
+          Indicative 2025 rate tables. Underwriting and final acceptance sit with the provider;
+          credit needs an NCA affordability assessment.
         </p>
       </div>
     </Sheet>

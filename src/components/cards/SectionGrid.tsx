@@ -117,15 +117,23 @@ export function SectionGrid({
             typeof row.monthlyZar === "number" &&
             typeof row.finePrintCatch === "string"
           ) {
-            rows.push({ productId: row.productId, monthlyZar: row.monthlyZar, finePrintCatch: row.finePrintCatch });
+            rows.push({
+              productId: row.productId,
+              monthlyZar: row.monthlyZar,
+              finePrintCatch: row.finePrintCatch,
+            });
           }
         } catch {
           // A malformed preview row is simply not counted.
         }
       });
       setDomRows((previous) => {
-        const before = previous.map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`).join("|");
-        const after = rows.map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`).join("|");
+        const before = previous
+          .map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`)
+          .join("|");
+        const after = rows
+          .map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`)
+          .join("|");
         return before === after ? previous : rows;
       });
     };
@@ -169,7 +177,9 @@ export function SectionGrid({
         role="note"
         className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
       >
-        <p className="text-callout font-semibold text-ink">This comparison couldn&apos;t be laid out</p>
+        <p className="text-callout font-semibold text-ink">
+          This comparison couldn&apos;t be laid out
+        </p>
         <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
           The answer came back in a shape we could not read, so nothing here is treated as a quote.
           Ask again and it will be rebuilt from the rate tables.
@@ -199,7 +209,7 @@ export function SectionGrid({
         (heading || subtitle) && (
           <header className="hidden flex-col gap-1 sm:flex">
             {heading && (
-              <h2 className="text-balance font-sans text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
+              <h2 className="text-balance font-serif text-[1.625rem] font-normal leading-[1.15] tracking-[-0.015em] text-ink">
                 {displayHeading}
               </h2>
             )}
@@ -211,10 +221,10 @@ export function SectionGrid({
           </header>
         )
       ) : (
-      <header className="flex flex-col gap-1.5 border-b border-line pb-5">
+        <header className="flex flex-col gap-1.5 border-b border-line pb-5">
           <div className="min-w-0">
             {heading && (
-              <h2 className="text-balance font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="text-balance font-serif text-[1.375rem] font-normal leading-[1.15] tracking-[-0.01em] text-ink">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
@@ -296,11 +306,17 @@ export function SectionGrid({
           </motion.div>
           {cardCount > 1 && (
             <>
-              <div aria-hidden className="hidden items-center justify-center gap-1.5 max-[40rem]:flex">
+              <div
+                aria-hidden
+                className="hidden items-center justify-center gap-1.5 max-[40rem]:flex"
+              >
                 {Array.from({ length: cardCount }, (_, index) => (
                   <motion.span
                     key={index}
-                    animate={{ opacity: index === active ? 1 : 0.35, scaleX: index === active ? 1.8 : 1 }}
+                    animate={{
+                      opacity: index === active ? 1 : 0.35,
+                      scaleX: index === active ? 1.8 : 1,
+                    }}
                     transition={spring.snappy}
                     className="h-1.5 w-1.5 rounded-full bg-ink"
                   />

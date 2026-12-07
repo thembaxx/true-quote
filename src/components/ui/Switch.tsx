@@ -42,7 +42,7 @@ export function Switch({
         <motion.span
           animate={{ x: checked ? 18 : 2 }}
           transition={SPRING}
-          className="grid size-[18px] place-items-center rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)]"
+          className="grid size-[18px] place-items-center rounded-full bg-surface-raised shadow-[0_1px_3px_rgb(23_22_15/0.25)]"
         >
           <motion.span
             animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.4 }}

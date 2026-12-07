@@ -52,11 +52,7 @@ export function Toggle({
           </span>
         )}
       </span>
-      {trailing && (
-        <span className="shrink-0 text-caption text-ink-muted">
-          {trailing}
-        </span>
-      )}
+      {trailing && <span className="shrink-0 text-caption text-ink-muted">{trailing}</span>}
       <Switch.Root
         checked={checked}
         disabled={disabled}
@@ -80,7 +76,7 @@ export function Toggle({
             className={cn(
               "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[width,background-color] duration-150",
               !disabled && "group-active/toggle:w-7",
-              checked ? "bg-on-accent" : "bg-surface",
+              checked ? "bg-on-accent" : "bg-surface-raised",
             )}
           />
         </Switch.Thumb>

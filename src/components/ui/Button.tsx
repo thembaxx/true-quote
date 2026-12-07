@@ -15,13 +15,13 @@ export type ButtonSize = "sm" | "md";
  */
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-subtle",
+    "bg-accent-fill text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-faint",
   secondary:
-    "border border-edge bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-subtle",
+    "border border-edge bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
-    "bg-transparent text-ink-muted enabled:hover:bg-muted enabled:hover:text-ink disabled:text-ink-subtle/60",
+    "bg-transparent text-ink-muted enabled:hover:bg-muted enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
-    "bg-warn text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-subtle",
+    "bg-warn text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**
@@ -48,7 +48,18 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
  * accessible name stay stable while the work is pending.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", size = "md", fullWidth = false, loading = false, icon, className = "", children, type = "button", disabled, ...props },
+  {
+    variant = "primary",
+    size = "md",
+    fullWidth = false,
+    loading = false,
+    icon,
+    className = "",
+    children,
+    type = "button",
+    disabled,
+    ...props
+  },
   ref,
 ) {
   const blocked = disabled || loading;
@@ -63,11 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={`relative inline-flex select-none items-center justify-center rounded-control font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
-      {loading ? (
-        <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" />
-      ) : (
-        icon
-      )}
+      {loading ? <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" /> : icon}
       {children != null && children !== false && <span>{children}</span>}
     </motion.button>
   );
