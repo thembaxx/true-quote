@@ -12,6 +12,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote, type LockedQuote } from "@/components/quote-context";
@@ -213,7 +214,7 @@ export function LockQuoteSheet({
           </h2>
           <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
             <ProviderMark name={quote.provider} className="size-5" />
-            <span className="truncate">{quote.provider}</span>
+            <span className="min-w-0 break-words">{quote.provider}</span>
           </p>
         </header>
 
@@ -242,7 +243,7 @@ export function LockQuoteSheet({
                 />
               }
             >
-              {isSaved ? "Kept" : "Keep"}
+              {isSaved ? "Quote kept" : "Keep quote"}
             </Button>
             <Button
               variant="ghost"
@@ -390,7 +391,22 @@ export function LockQuoteSheet({
                   {binding ? "Saving record" : "Save dated summary"}
                 </Button>
                 <p className="text-caption leading-relaxed text-ink-subtle">
-                  This records the comparison you saw. It is not an application.
+                  This records the comparison you saw. It is not an application. Your details are
+                  handled as described in the{" "}
+                  <Link
+                    href="/privacy"
+                    className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/data-usage"
+                    className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    Data Usage
+                  </Link>
+                  .
                 </p>
                 {error && (
                   <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
@@ -483,7 +499,15 @@ export function LockQuoteSheet({
                     summary records this request.
                   </p>
                   <p className="text-caption text-ink-muted">
-                    You can turn this off again before saving the summary.
+                    You can turn this off again before saving the summary. How a callback request is
+                    handled is described in the{" "}
+                    <Link
+                      href="/privacy"
+                      className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
                   </p>
                 </div>
               </motion.div>

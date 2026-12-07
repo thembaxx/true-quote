@@ -10,11 +10,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { CATEGORY_LABEL } from "@/lib/categories";
-import {
-  savedQuoteKey,
-  type SavedGroup,
-  type SavedQuote,
-} from "@/lib/saved-quotes";
+import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
 
 /**
  * The compare shelf, side by side. Each row is a quote the server already
@@ -39,6 +35,7 @@ export function CompareSavedSheet({
   onReopen: (quote: SavedQuote) => void;
 }) {
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -50,6 +47,7 @@ export function CompareSavedSheet({
     try {
       const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
       await downloadQuoteSchedule({ quote });
+      setDownloaded(key);
     } catch {
       setDownloadError("The PDF schedule could not be generated on this device. Try again.");
     } finally {
@@ -118,6 +116,9 @@ export function CompareSavedSheet({
             <p className="max-w-[34ch] text-footnote leading-relaxed text-ink-muted">
               Lock a quote you like and choose Save. It waits here while you compare the next one.
             </p>
+            <Button variant="secondary" size="sm" onClick={onClose} className="mt-1">
+              Back to the comparison
+            </Button>
           </div>
         )}
 
@@ -154,7 +155,7 @@ export function CompareSavedSheet({
                         <div className="min-w-0">
                           <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
                             <ProviderMark name={quote.provider} className="size-4" />
-                            <span className="truncate">{quote.provider}</span>
+                            <span className="min-w-0 break-words">{quote.provider}</span>
                           </p>
                           <h4 className="mt-1 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
                             {quote.name}
@@ -224,7 +225,7 @@ export function CompareSavedSheet({
                           onClick={() => void download(quote)}
                           icon={<DownloadSimple aria-hidden className="size-4" />}
                         >
-                          Schedule
+                          {downloaded === key ? "Download again" : "Download schedule"}
                         </Button>
                       </div>
                     </article>

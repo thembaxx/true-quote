@@ -71,10 +71,10 @@ export function ProductComparisonCard({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate text-caption text-ink-subtle">{provider}</p>
+          <p className="break-words text-caption text-ink-subtle">{provider}</p>
           <div className="mt-2 flex min-w-0 items-start gap-2">
             <ProviderMark name={provider} className="mt-0.5 size-5" />
-            <h3 className="line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+            <h3 className="font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
               {name}
             </h3>
           </div>

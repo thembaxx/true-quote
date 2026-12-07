@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
@@ -51,6 +52,10 @@ export default function PrivacyPage() {
           Income figures are redacted before a turn is written to the replay log.
         </li>
       </ul>
+      <p>
+        The <Link href="/data-usage">Data Usage</Link> page follows one question from the model to
+        the rate tables, with the same storage periods.
+      </p>
 
       <h2>Who else sees it</h2>
       <ul>
@@ -68,8 +73,9 @@ export default function PrivacyPage() {
       <h2>Your choices</h2>
       <ul>
         <li>
-          <strong>New comparison</strong> in the header clears this tab&apos;s conversation and its
-          saved shelf.
+          <strong>New comparison</strong> in the header clears this tab&apos;s conversation and
+          starts fresh. Quotes you kept stay on this device until you clear them in the compare
+          shelf.
         </li>
         <li>Clearing site data in your browser removes the saved shelf and the theme choice.</li>
         <li>

@@ -6,6 +6,7 @@ import { List, Plus, Scales } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { Wordmark } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
+import { Button } from "@/components/ui/Button";
 import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
@@ -33,6 +34,7 @@ export function DeskHeader({
   const { scrollY } = useScroll();
   const dividerOpacity = useTransform(scrollY, [0, 20], [0, 1]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmNew, setConfirmNew] = useState(false);
 
   return (
     <header
@@ -75,7 +77,7 @@ export function DeskHeader({
               <motion.button
                 key="new-comparison"
                 type="button"
-                onClick={onNewComparison}
+                onClick={() => setConfirmNew(true)}
                 aria-label="New comparison"
                 title="New comparison"
                 initial={{ opacity: 0, scale: 0.9, x: 6 }}
@@ -104,6 +106,34 @@ export function DeskHeader({
           </motion.button>
         </div>
       </div>
+      {confirmNew && (
+        <div className="mx-auto w-full max-w-[86rem] px-5 pb-3 sm:px-8">
+          <div
+            role="region"
+            aria-label="Confirm new comparison"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-surface px-3.5 py-3 shadow-rest"
+          >
+            <p className="max-w-[52ch] text-footnote leading-relaxed text-ink-muted">
+              Start a new comparison? This clears the conversation in this tab. Quotes you kept stay
+              on this device.
+            </p>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button variant="ghost" size="sm" onClick={() => setConfirmNew(false)}>
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setConfirmNew(false);
+                  onNewComparison();
+                }}
+              >
+                Start new
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       <motion.div
         aria-hidden
         style={{ opacity: dividerOpacity }}

@@ -79,7 +79,7 @@ export function OfferDetailSheet() {
             </p>
             <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
               <ProviderMark name={offer.provider} className="size-5" />
-              <span className="truncate">{offer.provider}</span>
+              <span className="min-w-0 break-words">{offer.provider}</span>
             </p>
           </header>
 

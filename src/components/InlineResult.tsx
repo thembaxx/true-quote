@@ -137,7 +137,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         <div className="min-w-0">
           <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
             <ProviderMark name={best.provider} className="size-5" />
-            <span className="truncate">{best.provider}</span>
+            <span className="min-w-0 break-words">{best.provider}</span>
           </p>
           <h3 className="mt-1.5 max-w-[24ch] text-balance font-sans text-[clamp(1.35rem,3vw,1.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
             {best.name}

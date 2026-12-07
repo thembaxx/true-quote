@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CaretDown, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
+import { CaretDown, Check, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
@@ -84,8 +84,10 @@ function DetailsForm({
 }) {
   const [answers, setAnswers] = useState<IntakeAnswers>(() => fromProfile(profile));
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
+  const [saved, setSaved] = useState(false);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
+    setSaved(false);
     setAnswers((previous) => {
       const next: IntakeAnswers = { ...previous };
       if (value === undefined || value === null || value === "") delete next[id];
@@ -108,6 +110,7 @@ function DetailsForm({
       return;
     }
     onSave(toProfile(answers, profile));
+    setSaved(true);
   };
 
   return (
@@ -149,6 +152,15 @@ function DetailsForm({
       >
         Save details
       </motion.button>
+      {saved && (
+        <p
+          role="status"
+          className="flex items-start gap-1.5 text-footnote leading-relaxed text-verify"
+        >
+          <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
+          Details saved. They are reused in your next comparison.
+        </p>
+      )}
     </div>
   );
 }
@@ -170,6 +182,14 @@ export function DeskMenu({
 }) {
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const hasDetails = Boolean(
+    profile.dateOfBirth ||
+    profile.monthlyIncomeZar ||
+    profile.location ||
+    profile.children ||
+    profile.chronicMonthlyZar ||
+    profile.selfEmployed,
+  );
 
   return (
     <Sheet open={open} onClose={onClose} title="Menu">
@@ -200,9 +220,8 @@ export function DeskMenu({
               <UserCircle
                 aria-hidden
                 className="size-[18px] text-ink-subtle transition-colors duration-short group-hover:text-ink"
-                weight="duotone"
               />
-              Add your details
+              {hasDetails ? "Edit your details" : "Add your details"}
             </span>
             <CaretDown
               aria-hidden
@@ -216,13 +235,7 @@ export function DeskMenu({
           <div id="menu-details-fields" className="reveal" data-open={detailsOpen}>
             <div>
               <div className="pt-2">
-                <DetailsForm
-                  profile={profile}
-                  onSave={(next) => {
-                    onProfileChange(next);
-                    onClose();
-                  }}
-                />
+                <DetailsForm profile={profile} onSave={onProfileChange} />
               </div>
             </div>
           </div>

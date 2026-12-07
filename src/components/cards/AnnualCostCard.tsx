@@ -76,7 +76,7 @@ export function AnnualCostCard({
       <header className="flex items-start justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
           <ProviderMark name={provider} className="size-5" />
-          <span className="truncate">{provider}</span>
+          <span className="min-w-0 break-words">{provider}</span>
         </p>
         {rank ? (
           <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
@@ -84,7 +84,7 @@ export function AnnualCostCard({
           </span>
         ) : null}
       </header>
-      <h3 className="mt-2 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+      <h3 className="mt-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
         {name}
       </h3>
 

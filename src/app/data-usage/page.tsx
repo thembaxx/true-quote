@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
@@ -49,6 +50,10 @@ export default function DataUsagePage() {
           callback, and go to a provider only for that call.
         </li>
       </ul>
+      <p>
+        Who can see each item, and the choices you have, are on the{" "}
+        <Link href="/privacy">Privacy Policy</Link> page.
+      </p>
 
       <h2>What we do not do</h2>
       <ul>

@@ -80,7 +80,7 @@ export function Receipt({
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
           </p>
-          <p className="figure mt-0.5 truncate font-mono text-callout text-ink">{reference}</p>
+          <p className="figure mt-0.5 break-all font-mono text-callout text-ink">{reference}</p>
         </div>
         <motion.button
           type="button"
