@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Check, SealCheck } from "@phosphor-icons/react";
+import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { AnimatedNumber } from "@/components/easyui/animated-number";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import type { QuoteCategory } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { spring } from "@/lib/motion";
 import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
 
 const SOURCE: Record<QuoteCategory, string> = {
@@ -43,27 +45,26 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
- * A product answer keeps the full deck below for comparison. A prose or
- * scenario answer is complete here, so its single card is not repeated.
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
       summary.offers.every((offer) => offer.annualTotalZar !== undefined),
   );
-  const [view, setView] = useState<FigureView>(
-    hasAnnual ? "year" : "month",
-  );
+  const [view, setView] = useState<FigureView>(hasAnnual ? "year" : "month");
 
   const best = summary.best;
   const metric = summary.metrics[0];
 
   if (!best) {
     return (
-      <section
+      <motion.section
         data-inline-result=""
         aria-label="Short answer"
-        className="my-5 border-y border-line py-5"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={spring.gentle}
+        className="card-specular my-4 rounded-card border border-line bg-surface p-5"
       >
         <div className="flex items-center gap-2">
           <SealCheck aria-hidden className="size-3.5 text-verify" weight="fill" />
@@ -118,40 +119,42 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             )}
           </div>
         ) : null}
-      </section>
+      </motion.section>
     );
   }
 
-  const price = view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
+  const price =
+    view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
   const rank = best.rank ?? 1;
 
   return (
-    <section
+    <motion.section
       data-inline-result=""
       aria-label="Short answer"
-      className="my-4 border-y border-line py-4"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={spring.gentle}
+      className="card-specular my-4 rounded-card border border-accent/35 bg-surface p-5 ring-1 ring-inset ring-accent/10"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+          <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
+          <span className="font-semibold text-verify">
             {summary.count > 1 ? "Best match" : "Short answer"}
-          </p>
-          <span aria-hidden className="h-3 w-px bg-line-strong" />
-          <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
-            {CATEGORY_LABEL[best.category]}
-          </p>
+          </span>
+          <span aria-hidden>·</span>
+          <span className="truncate tracking-[0.12em]">{CATEGORY_LABEL[best.category]}</span>
         </div>
         {summary.count > 1 && (
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="font-mono text-[10px] tabular-nums uppercase tracking-[0.14em] text-ink-subtle">
             {String(rank).padStart(2, "0")} <span className="text-ink-subtle/60">/</span>{" "}
             {String(summary.count).padStart(2, "0")}
           </p>
         )}
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="mt-3.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
             {best.provider}
@@ -192,7 +195,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             </span>
           </div>
           {view === "year" && best.annualShortfallZar !== undefined && (
-            <p className="text-caption text-ink-muted">
+            <p className="text-caption tabular-nums text-ink-muted">
               incl. {formatZar(best.annualShortfallZar)} expected care
             </p>
           )}
@@ -200,17 +203,18 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       </div>
 
       {best.highlight && (
-        <p className="mt-3 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
-          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
+        <p className="mt-3.5 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
+          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="mt-3 border-l-2 border-warn pl-3">
-        <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
+      <div className="mt-3.5 rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
+        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.1em] text-warn">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-2 line-clamp-2 max-w-[64ch] text-pretty text-[1rem] leading-[1.55] text-ink">
+        <p className="mt-1.5 line-clamp-2 max-w-[64ch] text-pretty text-[0.9375rem] leading-[1.5] text-ink">
           {best.finePrintCatch
             ? keepMoneyTogether(best.finePrintCatch)
             : "No further catch was returned with this row."}
@@ -218,16 +222,16 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       </div>
 
       {metric && (
-        <dl className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
+        <dl className="mt-3.5 grid gap-2 border-t border-line pt-3.5 sm:grid-cols-2">
           <MetricRow metric={metric} />
           {summary.metrics[1] && <MetricRow metric={summary.metrics[1]} />}
         </dl>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
         <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
         {SOURCE[best.category]}
       </div>
-    </section>
+    </motion.section>
   );
 }

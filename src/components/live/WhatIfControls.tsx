@@ -13,9 +13,9 @@ export function WhatIfControls({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 rounded-card border border-line bg-canvas-deep/30 p-4 sm:p-5">
+    <div className="card-specular flex flex-col gap-4 rounded-card border border-line bg-surface-raised/80 p-4 sm:p-5">
       {summary && (
-        <div className="border-b border-line pb-2.5 text-caption leading-relaxed text-ink-muted">
+        <div className="border-b border-line pb-3 text-caption leading-relaxed text-ink-muted">
           {summary}
         </div>
       )}

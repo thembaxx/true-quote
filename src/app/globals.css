@@ -109,10 +109,10 @@
   --text-hero--line-height: 0.9;
   --text-hero--letter-spacing: -0.06em;
 
-  /* ---- Shape ------------------------------------------------------------ */
-  --radius-control: 0.4375rem;
-  --radius-input: 0.4375rem;
-  --radius-card: 1rem;
+  /* ---- Shape (concentric system: r_inner = r_outer - padding) ----------- */
+  --radius-control: 0.625rem;
+  --radius-input: 0.625rem;
+  --radius-card: 1.125rem;
   --radius-sheet: 1.5rem;
 
   /* ---- Space ------------------------------------------------------------ */
@@ -126,15 +126,15 @@
   --spacing-section-lg: 9rem;
 
   /* ---- Elevation ----------------------------------------------------------
-   * Three levels, all warm and faint. Dark mode swaps shadows for surface
-   * steps and a 1px top highlight (see the dark block).
+   * Layered ambient + crisp contact shadows in light mode; surface lightness
+   * steps + 1px top specular rim in dark mode.
    * -------------------------------------------------------------------- */
-  --shadow-rest: 0 1px 1px rgb(45 40 25 / 0.03);
-  --shadow-lift: 0 1px 2px rgb(45 40 25 / 0.05), 0 18px 44px -30px rgb(45 40 25 / 0.28);
-  --shadow-overlay: 0 32px 90px -32px rgb(28 24 13 / 0.5);
+  --shadow-rest: 0 1px 2px rgb(15 15 15 / 0.04), 0 4px 12px -6px rgb(15 15 15 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(15 15 15 / 0.05), 0 20px 44px -22px rgb(15 15 15 / 0.16);
+  --shadow-overlay: 0 24px 80px -20px rgb(15 15 15 / 0.36), 0 4px 16px -4px rgb(15 15 15 / 0.12);
   /* Legacy names, kept until every component uses the new ones. */
-  --shadow-card: 0 1px 2px rgb(58 51 31 / 0.04), 0 18px 40px -30px rgb(58 51 31 / 0.26);
-  --shadow-float: 0 30px 70px -38px rgb(31 111 74 / 0.28), 0 10px 28px -18px rgb(26 26 21 / 0.2);
+  --shadow-card: 0 1px 2px rgb(15 15 15 / 0.04), 0 14px 32px -22px rgb(15 15 15 / 0.16);
+  --shadow-float: 0 24px 56px -24px rgb(15 15 15 / 0.2), 0 8px 20px -12px rgb(15 15 15 / 0.12);
 
   /* ---- Motion (CSS side; the JS side lives in src/lib/motion.ts) -------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -456,7 +456,7 @@ p {
 }
 
 .result-grid > * {
-  animation: result-arrive var(--duration-medium) var(--ease-ui) both;
+  animation: result-arrive var(--duration-medium) var(--ease-ui) backwards;
 }
 .result-grid > .section-grid {
   animation: none;
@@ -698,4 +698,35 @@ p {
 
 [data-theme="dark"] .desk-rail-surface {
   background: var(--color-canvas-deep);
+}
+
+/* Tactile specular highlight for elevated interactive cards. */
+.card-specular {
+  box-shadow: var(--shadow-rest);
+}
+
+[data-theme="dark"] .card-specular {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), var(--shadow-rest);
+}
+
+.card-specular:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+[data-theme="dark"] .card-specular:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), var(--shadow-lift);
+}
+
+/* Subtle horizontal sweep used only while a live rate-table query is running. */
+@keyframes audit-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.audit-sweep {
+  animation: audit-sweep 1.8s var(--ease-inout) infinite;
 }

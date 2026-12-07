@@ -2,11 +2,13 @@
 
 import { useId, type ReactNode } from "react";
 import * as Switch from "@radix-ui/react-switch";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
  * A quiet physical switch on the Radix switch behaviour. The track inks in
- * when checked, the thumb slides with a short ease, and the label text and
+ * when checked, the thumb glides with spring physics, and the label text and
  * description stay in the row so the whole row toggles.
  */
 export function Toggle({
@@ -41,7 +43,7 @@ export function Toggle({
       )}
     >
       <span className="min-w-0 flex-1">
-        <span id={labelId} className="block text-callout text-ink">
+        <span id={labelId} className="block text-callout font-medium text-ink">
           {label}
         </span>
         {description && (
@@ -50,7 +52,11 @@ export function Toggle({
           </span>
         )}
       </span>
-      {trailing && <span className="shrink-0 text-footnote text-ink-muted">{trailing}</span>}
+      {trailing && (
+        <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+          {trailing}
+        </span>
+      )}
       <Switch.Root
         checked={checked}
         disabled={disabled}
@@ -61,13 +67,23 @@ export function Toggle({
         aria-labelledby={labelId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked
-            ? "border-accent-fill bg-accent-fill"
-            : "border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
+            ? "justify-end border-accent-fill bg-accent-fill"
+            : "justify-start border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
         )}
       >
-        <Switch.Thumb className="block size-6 translate-x-1 rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)] transition-[transform,background-color] duration-short ease-inout data-[state=checked]:translate-x-5 data-[state=checked]:bg-on-accent rtl:-translate-x-1 rtl:data-[state=checked]:-translate-x-5" />
+        <Switch.Thumb asChild>
+          <motion.span
+            layout
+            transition={spring.snappy}
+            className={cn(
+              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[width,background-color] duration-150",
+              !disabled && "group-active/toggle:w-7",
+              checked ? "bg-on-accent" : "bg-surface",
+            )}
+          />
+        </Switch.Thumb>
       </Switch.Root>
     </div>
   );

@@ -70,7 +70,7 @@ export function AnimatedTabs({
               onClick={() => handleTabClick(tab.id)}
               aria-pressed={active}
               className={cx(
-                "relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-[3px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "relative inline-flex min-h-10 cursor-pointer select-none items-center gap-2 rounded-[8px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 active ? "text-ink" : "text-ink-muted hover:text-ink",
               )}
             >
@@ -78,7 +78,7 @@ export function AnimatedTabs({
                 <motion.span
                   layoutId={indicatorLayoutId}
                   aria-hidden
-                  className="absolute inset-0 rounded-[3px] border border-line bg-surface shadow-rest"
+                  className="absolute inset-0 rounded-[8px] border border-line bg-surface shadow-rest"
                   transition={reduce ? { duration: 0 } : spring.snappy}
                 />
               )}

@@ -25,7 +25,7 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: ease.out }}
-      className="flex flex-col gap-4 border-l-2 border-warn bg-warn-soft/35 px-5 py-5"
+      className="flex flex-col gap-4 rounded-card border border-warn/30 bg-warn-soft/35 p-5"
     >
       <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-warn">
         <WarningCircle aria-hidden className="size-3.5" weight="fill" />

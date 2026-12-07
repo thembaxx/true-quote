@@ -1,14 +1,12 @@
 "use client";
 
-import { SlidersHorizontal } from "@phosphor-icons/react";
+import { ArrowUpRight, SlidersHorizontal } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
+import { press, spring } from "@/lib/motion";
 import type { TurnSummary } from "@/lib/turn-summary";
 
-/**
- * The verdict that stays in reach: one 44px line above the composer. The
- * figure and the jump back to the comparison sit in the same place, so the
- * line never grows into a second reading surface.
- */
 function shortHeadlineLabel(label: string) {
   return label
     .replace("Cheapest annual cost of care", "Cheapest annual care")
@@ -18,6 +16,10 @@ function shortHeadlineLabel(label: string) {
     .replace("Lowest cost of credit", "Lowest credit cost");
 }
 
+/**
+ * The verdict that stays in reach: one crisp 44px bar above the composer.
+ * Clicking the verdict smoothly jumps back to the turn; the figure tweens live.
+ */
 export function PinnedVerdict({
   summary,
   onWhatIf,
@@ -28,31 +30,41 @@ export function PinnedVerdict({
   onJump: () => void;
 }) {
   return (
-    <div className="relative z-30 flex min-h-11 items-center gap-3">
-      <button
+    <div className="relative z-30 flex min-h-11 items-center gap-3 rounded-control border border-line bg-surface/90 px-3 shadow-rest backdrop-blur-md">
+      <motion.button
         type="button"
         onClick={onJump}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        whileTap={press}
+        transition={spring.snappy}
+        className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="truncate text-caption text-ink-muted">
+        <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink">
           <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
           <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
         </span>
-        <span className="figure shrink-0 text-[1.0625rem] font-semibold leading-none text-ink">
-          {formatZar(summary.headlineZar)}
-        </span>
+        <Figure
+          value={formatZar(summary.headlineZar)}
+          size="row"
+          className="shrink-0 text-ink"
+        />
         <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
-      </button>
+        <ArrowUpRight
+          aria-hidden
+          className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:inline"
+        />
+      </motion.button>
 
       {onWhatIf && (
-        <button
+        <motion.button
           type="button"
           onClick={onWhatIf}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <SlidersHorizontal aria-hidden className="size-4" />
           What if
-        </button>
+        </motion.button>
       )}
     </div>
   );

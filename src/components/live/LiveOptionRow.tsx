@@ -2,6 +2,7 @@
 
 import { Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { cardPress, spring } from "@/lib/motion";
 
 /** One selectable option in the live comparison list. */
 export function LiveOptionRow({
@@ -23,31 +24,34 @@ export function LiveOptionRow({
   onSelect: () => void;
 }) {
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border border-line bg-surface p-3 text-left transition-[border-color,background-color] duration-150 ease-ui hover:border-accent/40 hover:bg-accent/[0.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.997]"
+      whileTap={cardPress}
+      transition={spring.tactile}
+      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[12px] border border-line bg-surface px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {selected && (
         <motion.span
           aria-hidden
           layoutId={selectionId}
-          transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.6 }}
-          className="pointer-events-none absolute inset-0 rounded-xl bg-accent/[0.055] ring-1 ring-inset ring-accent/35"
+          transition={spring.snappy}
+          className="pointer-events-none absolute inset-0 rounded-[12px] bg-accent/[0.06] ring-1 ring-inset ring-accent/40"
         />
       )}
 
       <span className="relative flex min-w-0 items-center gap-2.5">
         <span
           aria-hidden
-          className={`grid size-4 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
-            selected ? "border-accent bg-accent text-on-accent" : "border-line text-transparent"
+          className={`grid size-4.5 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+            selected ? "border-accent-fill bg-accent-fill text-on-accent" : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
           }`}
         >
           <motion.span
+            initial={false}
             animate={{ scale: selected ? 1 : 0.4, opacity: selected ? 1 : 0 }}
-            transition={{ type: "spring", stiffness: 520, damping: 28 }}
+            transition={spring.bouncy}
           >
             <Check weight="bold" className="size-2.5" />
           </motion.span>
@@ -62,6 +66,6 @@ export function LiveOptionRow({
         <span className="figure block text-control text-ink">{amount}</span>
         {amountNote && <span className="eyebrow block text-ink-subtle">{amountNote}</span>}
       </span>
-    </button>
+    </motion.button>
   );
 }

@@ -1,33 +1,34 @@
 import type { ReactNode } from "react";
-import { Info, SealCheck } from "@phosphor-icons/react";
+import { Info, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { keepMoneyTogether } from "@/lib/keep-money";
 
 export type CalloutTone = "catch" | "verified" | "info";
 
 const TONE: Record<CalloutTone, { surface: string; text: string; icon?: ReactNode; label: string }> = {
   catch: {
-    surface: "border-l-2 border-warn bg-warn-soft/45 py-1 pl-4 pr-1",
+    surface: "rounded-input border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5",
     text: "text-ink",
+    icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-warn" />,
     label: "The catch",
   },
   verified: {
-    surface: "border border-verify/30 bg-verify-soft/60 rounded-input",
+    surface: "rounded-input border border-verify/30 bg-verify-soft/60 px-3.5 py-2.5",
     text: "text-ink",
-    icon: <SealCheck weight="fill" aria-hidden className="size-4 shrink-0 text-verify" />,
+    icon: <SealCheck weight="fill" aria-hidden className="size-3.5 shrink-0 text-verify" />,
     label: "Checked",
   },
   info: {
-    surface: "border border-line bg-canvas-deep/50 rounded-input",
+    surface: "rounded-input border border-line bg-canvas-deep/50 px-3.5 py-2.5",
     text: "text-ink",
-    icon: <Info aria-hidden className="size-4 shrink-0 text-accent" />,
+    icon: <Info aria-hidden className="size-3.5 shrink-0 text-accent" />,
     label: "Note",
   },
 };
 
 /**
  * A fine-print block. The catch tone is the default for `finePrintCatch`:
- * it is the product, so its text renders at 15px in full ink, never muted,
- * never collapsed, and always carries its label.
+ * it is the product, so its text renders in full ink, never muted,
+ * never collapsed, and always pairs its semantic colour with an icon and label.
  */
 export function Callout({
   tone = "catch",
@@ -54,7 +55,7 @@ export function Callout({
       className={`flex flex-col gap-1.5 ${style.surface} ${className}`}
     >
       <span
-        className={`flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.08em] ${labelTone}`}
+        className={`flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.1em] ${labelTone}`}
       >
         {style.icon}
         {label ?? style.label}

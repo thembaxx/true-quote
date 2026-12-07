@@ -8,7 +8,7 @@ import {
   PencilSimple,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { useIntake } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
@@ -66,10 +66,25 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
   return String(value);
 }
 
+const stepVariants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction >= 0 ? 22 : -22,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction >= 0 ? -22 : 22,
+  }),
+};
+
 /**
- * The inline intake card: one question per step, a review, then submit. It is an
- * input, not a quote, so it shows no figures of its own. Answers stay in local
- * state and a sessionStorage draft, never in the spec state.
+ * The inline intake card: directional one-question-per-step flow, review list,
+ * and submit. Answers stay in local state and a sessionStorage draft, never in
+ * the spec state.
  */
 export function IntakeCard({
   title,
@@ -94,9 +109,8 @@ export function IntakeCard({
   const currentId = phase === "form" ? steps[stepIndex] : undefined;
   const currentValue = currentId ? answers[currentId] : undefined;
   const error = currentId ? validateStep(currentId, currentValue, answers) : null;
-  // A required field is not an error until the person has tried to move on.
-  // Otherwise the first screen opens with a red message and a dead button.
   const [attempted, setAttempted] = useState(false);
+  const [direction, setDirection] = useState(1);
   const showError = attempted && error;
 
   const reduce = useReducedMotion();
@@ -112,8 +126,6 @@ export function IntakeCard({
   // would have had to guess.
   const [declined, setDeclined] = useState(false);
 
-  // A step change moves the reader to the new question heading. The first
-  // render is left alone so a restored conversation does not steal focus.
   useEffect(() => {
     if (lastFocusKey.current === focusKey) return;
     lastFocusKey.current = focusKey;
@@ -126,8 +138,6 @@ export function IntakeCard({
       if (value === undefined || value === null || value === "") delete next[id];
       else (next as Record<string, unknown>)[id] = value;
 
-      // A count change trims its age list, then answers whose step no longer
-      // derives are dropped, such as a loan term after the loan amount is cleared.
       const trimmed = trimDependentAges(next);
       const nextSteps = deriveSteps(safeFields, trimmed);
       for (const key of Object.keys(trimmed) as FieldId[]) {
@@ -142,12 +152,15 @@ export function IntakeCard({
     setAttempted(true);
     if (!currentId || error) return;
     setAttempted(false);
+    setDirection(1);
     if (stepIndex < steps.length - 1) setStep(stepIndex + 1);
     else setPhase("review");
   };
 
   const back = () => {
+    if (declined || submitted) return;
     setAttempted(false);
+    setDirection(-1);
     if (phase === "review") {
       setPhase("form");
       setStep(lastIndex);
@@ -157,7 +170,9 @@ export function IntakeCard({
   };
 
   const editStep = (index: number) => {
+    if (declined || submitted) return;
     setAttempted(false);
+    setDirection(-1);
     setStep(index);
     setPhase("form");
   };
@@ -173,6 +188,7 @@ export function IntakeCard({
 
   const decline = () => {
     if (declined || submitted) return;
+    clear();
     setDeclined(true);
     onDecline?.();
   };
@@ -189,10 +205,10 @@ export function IntakeCard({
   return (
     <motion.section
       aria-labelledby={titleId}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      transition={{ duration: duration.short, ease: ease.out }}
-      className="flex w-full flex-col gap-2.5 rounded-card border border-line bg-surface-raised p-4 shadow-rest"
+      transition={spring.gentle}
+      className="card-specular flex w-full flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 sm:p-6"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">
@@ -203,185 +219,211 @@ export function IntakeCard({
         )}
       </header>
 
-      {phase === "form" && currentId ? (
-        <div className="flex flex-col gap-3" onKeyDown={onKeyDown}>
-          {(steps.length > 1 || !FIELDS[currentId].required) && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-3">
+      <AnimatePresence mode="wait" custom={direction} initial={false}>
+        {phase === "form" && currentId ? (
+          <motion.div
+            key={`step:${currentId}`}
+            custom={direction}
+            variants={reduce ? undefined : stepVariants}
+            initial={reduce ? { opacity: 0 } : "enter"}
+            animate={reduce ? { opacity: 1 } : "center"}
+            exit={reduce ? { opacity: 0 } : "exit"}
+            transition={reduce ? { duration: 0.1 } : spring.step}
+            className="flex flex-col gap-4"
+            onKeyDown={onKeyDown}
+          >
+            {(steps.length > 1 || !FIELDS[currentId].required) && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                  {steps.length > 1 && (
+                    <span className="tabular-nums">
+                      Step {stepIndex + 1} of {steps.length}
+                      {!FIELDS[currentId].required && " · Optional"}
+                    </span>
+                  )}
+                  {steps.length <= 1 && !FIELDS[currentId].required && (
+                    <span>Optional</span>
+                  )}
+                </div>
                 {steps.length > 1 && (
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
-                    Step {stepIndex + 1} of {steps.length}
-                  </p>
-                )}
-                {!FIELDS[currentId].required && (
-                  <span className="ml-auto rounded-full border border-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
-                    Optional
-                  </span>
+                  <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
+                    <motion.div
+                      className="h-full rounded-full bg-accent-fill"
+                      animate={{ width: `${progress}%` }}
+                      transition={reduce ? { duration: 0 } : spring.snappy}
+                    />
+                  </div>
                 )}
               </div>
-              {steps.length > 1 && (
-                <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                  <motion.div
-                    className="h-full rounded-full bg-accent-fill"
-                    animate={{ width: `${progress}%` }}
-                    transition={reduce ? { duration: 0 } : spring.snappy}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          <motion.div
-            key={`question:${currentId}`}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, x: 12 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, x: 0 }}
-            transition={{ duration: duration.short, ease: ease.out }}
-            className="flex flex-col"
-          >
-            <h3
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-title-3 font-semibold text-ink outline-none"
-            >
-              {FIELDS[currentId].question}
-            </h3>
-            <p
-              id={helperId}
-              className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted"
-            >
-              {FIELDS[currentId].helper}
-            </p>
-
-            <div className="mt-3">
-              <IntakeField
-                id={currentId}
-                value={currentValue}
-                answers={answers}
-                onChange={(value) => setAnswer(currentId, value)}
-                describedBy={`${helperId}${showError ? ` ${errorId}` : ""}`}
-                invalid={Boolean(showError)}
-              />
-            </div>
-
-            {showError && error && (
-              <p
-                id={errorId}
-                aria-live="polite"
-                className="mt-2 flex items-start gap-1.5 text-caption text-warn"
-              >
-                <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
-                <span>{error.message}</span>
-              </p>
             )}
-          </motion.div>
 
-          <div className="flex items-center gap-2">
-            {stepIndex > 0 && (
+            <div className="flex flex-col">
+              <h3
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-title-3 font-semibold text-ink outline-none"
+              >
+                {FIELDS[currentId].question}
+              </h3>
+              <p
+                id={helperId}
+                className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted"
+              >
+                {FIELDS[currentId].helper}
+              </p>
+
+              <div className="mt-3.5">
+                <IntakeField
+                  id={currentId}
+                  value={currentValue}
+                  answers={answers}
+                  onChange={(value) => setAnswer(currentId, value)}
+                  describedBy={`${helperId}${showError ? ` ${errorId}` : ""}`}
+                  invalid={Boolean(showError)}
+                />
+              </div>
+
+              <AnimatePresence initial={false}>
+                {showError && error && (
+                  <motion.p
+                    id={errorId}
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: duration.micro, ease: ease.out }}
+                    className="mt-2.5 flex items-start gap-1.5 text-caption text-warn"
+                  >
+                    <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
+                    <span>{error.message}</span>
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              {stepIndex > 0 && (
+                <Button
+                  variant="ghost"
+                  onClick={back}
+                  disabled={declined || submitted}
+                  icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
+                >
+                  Back
+                </Button>
+              )}
+              <Button
+                fullWidth
+                onClick={advance}
+                disabled={declined || submitted}
+                className="flex-1"
+                icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
+              >
+                {stepIndex === steps.length - 1 ? "Review" : "Continue"}
+              </Button>
+            </div>
+          </motion.div>
+        ) : phase === "review" ? (
+          <motion.div
+            key="review-phase"
+            custom={direction}
+            variants={reduce ? undefined : stepVariants}
+            initial={reduce ? { opacity: 0 } : "enter"}
+            animate={reduce ? { opacity: 1 } : "center"}
+            exit={reduce ? { opacity: 0 } : "exit"}
+            transition={reduce ? { duration: 0.1 } : spring.step}
+            className="flex flex-col gap-4"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                Review · {steps.length} {steps.length === 1 ? "detail" : "details"}
+              </p>
+            </div>
+
+            <div>
+              <h3
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-title-3 font-semibold text-ink outline-none"
+              >
+                Check your details
+              </h3>
+              <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted">
+                Check these before we compare.
+              </p>
+            </div>
+
+            <ul className="flex flex-col rounded-[10px] border border-line bg-surface/60 px-3.5">
+              {steps.map((id, index) => (
+                <motion.li
+                  key={id}
+                  initial={reduce ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18, delay: Math.min(index, 5) * 0.03, ease: ease.out }}
+                  className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
+                >
+                  <div className="min-w-0">
+                    <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
+                    <p className="mt-0.5 break-words text-footnote font-medium text-ink">
+                      {formatAnswer(id, answers[id])}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => editStep(index)}
+                    disabled={declined || submitted}
+                    aria-label={`Edit ${FIELDS[id].label}`}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <PencilSimple aria-hidden className="size-3.5" />
+                    Edit
+                  </button>
+                </motion.li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-2 pt-1">
               <Button
                 variant="ghost"
                 onClick={back}
+                disabled={declined || submitted}
                 icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
               >
                 Back
               </Button>
-            )}
-            <Button
-              fullWidth
-              onClick={advance}
-              disabled={declined}
-              className="flex-1"
-              icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
-            >
-              {stepIndex === steps.length - 1 ? "Review" : "Continue"}
-            </Button>
-          </div>
-        </div>
-      ) : phase === "review" ? (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
-              Review · {steps.length} {steps.length === 1 ? "detail" : "details"}
-            </p>
-          </div>
-
-          <div>
-            <h3
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-title-3 font-semibold text-ink outline-none"
-            >
-              Check your details
-            </h3>
-            <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted">
-              Check these before we compare.
-            </p>
-          </div>
-
-          <ul className="flex flex-col rounded-control border border-line px-3">
-            {steps.map((id, index) => (
-              <li
-                key={id}
-                className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
+              <Button
+                fullWidth
+                onClick={submit}
+                disabled={submitted || declined || !allValid}
+                className="flex-1"
               >
-                <div className="min-w-0">
-                  <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
-                  <p className="mt-0.5 break-words text-footnote text-ink">
-                    {formatAnswer(id, answers[id])}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => editStep(index)}
-                  aria-label={`Edit ${FIELDS[id].label}`}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-caption font-medium text-accent transition-colors duration-short hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                <motion.span
+                  key={submitted ? "sent" : "submit"}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="inline-flex items-center gap-1.5"
                 >
-                  <PencilSimple aria-hidden className="size-3.5" />
-                  Edit
-                </button>
-              </li>
-            ))}
-          </ul>
+                  {submitted ? (
+                    <>
+                      <Check aria-hidden className="size-4" weight="bold" />
+                      Details sent
+                    </>
+                  ) : (
+                    submitLabel
+                  )}
+                </motion.span>
+              </Button>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              onClick={back}
-              icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
-            >
-              Back
-            </Button>
-            <Button
-              fullWidth
-              onClick={submit}
-              disabled={submitted || declined || !allValid}
-              className="flex-1"
-            >
-              <motion.span
-                key={submitted ? "sent" : "submit"}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                transition={{ duration: duration.micro, ease: ease.out }}
-                className="inline-flex items-center gap-1.5"
-              >
-                {submitted ? (
-                  <>
-                    <Check aria-hidden className="size-4" weight="bold" />
-                    Details sent
-                  </>
-                ) : (
-                  submitLabel
-                )}
-              </motion.span>
-            </Button>
-          </div>
-
-          {submitted && (
-            <p role="status" className="text-caption text-ink-muted">
-              Sent.
-            </p>
-          )}
-        </div>
-      ) : null}
+            {submitted && (
+              <p role="status" className="text-caption text-ink-muted">
+                Sent.
+              </p>
+            )}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {!submitted && phase !== null && (
         declined ? (

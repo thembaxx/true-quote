@@ -19,7 +19,7 @@ import { Figure } from "@/components/ui/Figure";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
 import { formatZar } from "@/lib/engine/money";
-import { ease } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 
 const CATEGORY_LABEL = {
   medical: "Medical aid",
@@ -139,10 +139,10 @@ export function LockQuoteSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title="Lock quote" snap="tall">
-      <div className="flex flex-col gap-3 pb-0">
-        <header className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-4 pb-1">
+        <header className="flex flex-col gap-1">
           <p className="font-mono text-micro uppercase text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-          <h2 className="text-title-2 font-semibold text-ink">{quote.name}</h2>
+          <h2 className="text-title-2 font-semibold tracking-[-0.02em] text-ink">{quote.name}</h2>
           <p className="text-callout text-ink-muted">{quote.provider}</p>
         </header>
 
@@ -157,7 +157,13 @@ export function LockQuoteSheet({
             >
               {copied ? "Copied" : "Share"}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => void download()} loading={downloading} icon={<DownloadSimple aria-hidden className="size-4" />}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void download()}
+              loading={downloading}
+              icon={<DownloadSimple aria-hidden className="size-4" />}
+            >
               {downloaded ? "Download again" : "Download schedule"}
             </Button>
           </div>
@@ -174,7 +180,7 @@ export function LockQuoteSheet({
 
         <section aria-labelledby="save-record" className="flex flex-col gap-3 border-t border-line pt-5">
           <div>
-            <h3 id="save-record" className="font-sans text-[1.3125rem] font-semibold tracking-[-0.02em] text-ink">
+            <h3 id="save-record" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
               Save a dated summary
             </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -186,33 +192,47 @@ export function LockQuoteSheet({
             </p>
           </div>
 
-          {bound ? (
-            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: ease.out }}>
-              <Receipt
-                reference={bound.reference}
-                issuedAt={bound.at}
-                note={`${callbackRecorded ? "One callback requested with this summary. " : "No callback requested. "}This records the comparison you saw. Underwriting and final acceptance still sit with the provider.`}
-                stamped
-              />
-            </motion.div>
-          ) : (
-            <>
-              <Button
-                onClick={() => void bind()}
-                loading={binding}
-                fullWidth
-                icon={<SealCheck aria-hidden className="size-4" />}
+          <AnimatePresence mode="wait" initial={false}>
+            {bound ? (
+              <motion.div
+                key="receipt"
+                initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={spring.gentle}
               >
-                {binding ? "Saving record" : "Save dated summary"}
-              </Button>
-              {error && (
-                <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
-                  <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
-                  {error}
-                </p>
-              )}
-            </>
-          )}
+                <Receipt
+                  reference={bound.reference}
+                  issuedAt={bound.at}
+                  note={`${callbackRecorded ? "One callback requested with this summary. " : "No callback requested. "}This records the comparison you saw. Underwriting and final acceptance still sit with the provider.`}
+                  stamped
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="bind-action"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={spring.gentle}
+                className="flex flex-col gap-2.5"
+              >
+                <Button
+                  onClick={() => void bind()}
+                  loading={binding}
+                  fullWidth
+                  icon={<SealCheck aria-hidden className="size-4" />}
+                >
+                  {binding ? "Saving record" : "Save dated summary"}
+                </Button>
+                {error && (
+                  <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
+                    <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
+                    {error}
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {downloadError && (
             <p role="alert" className="text-footnote text-warn">{downloadError}</p>
@@ -221,9 +241,9 @@ export function LockQuoteSheet({
 
         <section aria-labelledby="callback" className="flex flex-col gap-3 border-t border-line pt-5">
           <div className="flex items-start gap-2.5">
-            <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
+            <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" weight="duotone" />
             <div>
-              <h3 id="callback" className="font-sans text-[1.3125rem] font-semibold tracking-[-0.02em] text-ink">
+              <h3 id="callback" className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">
                 One callback, only if you ask
               </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -237,7 +257,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-input border border-line bg-muted/40 p-3 text-footnote leading-relaxed text-ink"
+              className="flex items-start gap-2 rounded-[10px] border border-line bg-muted/40 p-3 text-footnote leading-relaxed text-ink"
             >
               {callbackRecorded ? (
                 <CheckCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-verify" weight="fill" />
@@ -266,24 +286,25 @@ export function LockQuoteSheet({
           <AnimatePresence initial={false}>
             {callback && !bound && (
               <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: ease.out }}
-                className="flex flex-col gap-2 rounded-input border border-accent/30 bg-accent-soft/40 p-3"
+                initial={{ opacity: 0, y: -4, height: 0 }}
+                animate={{ opacity: 1, y: 0, height: "auto" }}
+                exit={{ opacity: 0, y: -4, height: 0 }}
+                transition={spring.gentle}
+                className="overflow-hidden"
               >
-                <p className="text-footnote leading-relaxed text-ink">
-                  I agree that True Quote may share this comparison with one licensed FSP or
-                  NCR-registered provider, and that they may call me once about it. Saving the
-                  summary records this request.
-                </p>
-                <p className="text-caption text-ink-muted">
-                  You can turn this off again before saving the summary.
-                </p>
+                <div className="flex flex-col gap-2 rounded-[10px] border border-accent/30 bg-accent-soft/40 p-3.5">
+                  <p className="text-footnote leading-relaxed text-ink">
+                    I agree that True Quote may share this comparison with one licensed FSP or
+                    NCR-registered provider, and that they may call me once about it. Saving the
+                    summary records this request.
+                  </p>
+                  <p className="text-caption text-ink-muted">
+                    You can turn this off again before saving the summary.
+                  </p>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
-
         </section>
 
         <p className="flex items-start gap-1.5 border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">

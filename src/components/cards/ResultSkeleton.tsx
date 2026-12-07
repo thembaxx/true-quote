@@ -25,7 +25,7 @@ export function ResultSkeleton() {
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />
           </div>
-          <div className="flex flex-col gap-2 border-l-2 border-line pl-4">
+          <div className="flex flex-col gap-2 rounded-[10px] border border-line p-3">
             <Skeleton className="h-2 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-3/4" />

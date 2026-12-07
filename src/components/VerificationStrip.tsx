@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ArrowClockwise, CaretRight, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { Sheet } from "@/components/ui/Sheet";
-import { Pill } from "@/components/ui/Pill";
 import type { VerificationReport } from "@/lib/verify/grounding";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { press, spring } from "@/lib/motion";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -33,7 +34,7 @@ export function VerificationPill({
 
   if (!ok) {
     return (
-      <div role="alert" className="flex flex-col gap-2 border-l-2 border-warn py-1 pl-4">
+      <div role="alert" className="flex flex-col gap-2.5 rounded-card border border-warn/30 bg-warn-soft/35 p-4">
         <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-warn">
           <WarningCircle aria-hidden className="size-4" weight="fill" />
           Unverified · do not lock
@@ -49,16 +50,18 @@ export function VerificationPill({
           </ul>
         )}
         {onRetry && (
-          <button
+          <motion.button
             type="button"
             onClick={onRetry}
             disabled={retrying}
             aria-busy={retrying}
+            whileTap={retrying ? undefined : press}
+            transition={spring.snappy}
             className="mt-0.5 inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-warn/40 bg-surface px-4 text-footnote font-semibold text-ink transition-colors duration-short hover:border-warn/70 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowClockwise aria-hidden className="size-4" weight="bold" />
             {retrying ? "Comparing again" : "Compare again"}
-          </button>
+          </motion.button>
         )}
       </div>
     );
@@ -66,22 +69,29 @@ export function VerificationPill({
 
   return (
     <>
-      <button
+      <motion.button
         type="button"
         onClick={() => setOpen(true)}
-        className="group inline-flex min-h-11 w-fit items-center gap-2 border-t border-line pt-3 text-caption text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        whileTap={press}
+        transition={spring.snappy}
+        className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-control border border-line bg-surface px-3.5 py-2 text-caption text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
-        <span className="text-left">
-          <span className="text-ink">Checked {plural(traced, "figure")}</span>
+        <span className="text-left tabular-nums">
+          <span className="font-medium text-ink">Checked {plural(traced, "figure")}</span>
           <span> · {plural(calls, "table")}</span>
+          {warnings.length > 0 && (
+            <span className="font-medium text-warn"> · {warnings.length} note</span>
+          )}
           <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle transition-colors group-hover:text-ink">
             What was checked
           </span>
         </span>
-        {warnings.length > 0 && <Pill tone="catch">{warnings.length} note</Pill>}
-        <CaretRight aria-hidden className="size-3.5 text-ink-subtle" />
-      </button>
+        <CaretRight
+          aria-hidden
+          className="size-3.5 text-ink-subtle transition-transform duration-short group-hover:translate-x-0.5 group-hover:text-ink"
+        />
+      </motion.button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="What was checked">
         <div className="flex flex-col gap-4 pb-2">
@@ -89,7 +99,7 @@ export function VerificationPill({
             <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
             <div>
               <p className="text-callout font-semibold text-ink">Every figure traces to a rate table.</p>
-              <p className="text-caption text-ink-muted">
+              <p className="text-caption tabular-nums text-ink-muted">
                 {plural(traced, "figure")} re-derived from {plural(calls, "tool result")}.
               </p>
             </div>

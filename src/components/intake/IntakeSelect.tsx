@@ -134,7 +134,7 @@ export function IntakeSelect({
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: duration.micro, ease: ease.out }}
-            className="absolute z-30 mt-1 max-h-64 w-full origin-top overflow-y-auto rounded-control border border-line bg-surface-raised p-1 shadow-lift"
+            className="absolute z-30 mt-1.5 max-h-64 w-full origin-top overflow-y-auto rounded-control border border-line bg-surface-raised p-1 shadow-overlay"
           >
             {options.map((option, index) => {
               const selected = option === value;
@@ -149,7 +149,7 @@ export function IntakeSelect({
                     aria-selected={selected}
                     onClick={() => choose(option)}
                     className={
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-[4px] px-3 text-left text-callout transition-colors duration-micro " +
+                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-[6px] px-3 text-left text-callout transition-colors duration-micro " +
                       (selected
                         ? "bg-accent-soft text-ink"
                         : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-none")

@@ -1,8 +1,8 @@
 /**
  * Motion tokens. Every spring, duration and easing used by `motion/react`
- * comes from here, never inlined, so the whole app moves with one voice.
+ * comes from here so the whole app moves with one physical voice.
  *
- * Rules (design/redesign-plan.md §4.5):
+ * Rules:
  * - Animate transform, opacity and clip-path only.
  * - One spring per element; a child never runs a second spring while its
  *   parent is moving.
@@ -11,12 +11,18 @@
  */
 
 export const spring = {
-  /** Press, toggle, segmented indicator. */
-  snappy: { type: "spring", stiffness: 520, damping: 38, mass: 0.6 },
-  /** Sheet, layout change, pinned bar. */
-  gentle: { type: "spring", stiffness: 300, damping: 30, mass: 0.8 },
+  /** Press, toggle, segmented indicator, micro-interactions. */
+  snappy: { type: "spring", stiffness: 520, damping: 36, mass: 0.6 },
+  /** Cards, layout shifts, pinned bar, crossfades. */
+  gentle: { type: "spring", stiffness: 320, damping: 30, mass: 0.8 },
+  /** Modal sheets & drawers — authoritative Apple-style detent. */
+  sheet: { type: "spring", stiffness: 360, damping: 34, mass: 0.85 },
+  /** Directional intake steps & sliding panels. */
+  step: { type: "spring", stiffness: 380, damping: 34, mass: 0.75 },
+  /** Subtle tactile card hover lift. */
+  tactile: { type: "spring", stiffness: 440, damping: 32, mass: 0.65 },
   /** Receipt stamp and verified seal only. */
-  bouncy: { type: "spring", stiffness: 380, damping: 22, mass: 0.7 },
+  bouncy: { type: "spring", stiffness: 380, damping: 20, mass: 0.7 },
 } as const;
 
 export const duration = {
@@ -27,17 +33,20 @@ export const duration = {
 } as const;
 
 export const ease = {
-  /** Entrances. */
+  /** Decisive Apple-style deceleration curve. */
   out: [0.16, 1, 0.3, 1] as const,
-  /** Moves and exits. */
+  /** Smooth symmetric curve for moves and exits. */
   inOut: [0.32, 0.72, 0, 1] as const,
-};
+} as const;
 
-/** Press feedback: a squash that reads as pressure, not a toy. */
-export const press = { scale: 0.97 } as const;
+/** Press feedback: a crisp detent that reads as physical pressure. */
+export const press = { scale: 0.975 } as const;
+
+/** Card press feedback: subtle depth compression without swimming. */
+export const cardPress = { scale: 0.988 } as const;
 
 /** Stagger step between items in a list or grid arrival. */
-export const STAGGER_MS = 40;
+export const STAGGER_MS = 45;
 
 /** Maximum items that get their own stagger step; the rest arrive together. */
 export const STAGGER_MAX_ITEMS = 6;
@@ -46,5 +55,5 @@ export const STAGGER_MAX_ITEMS = 6;
  * Sheet dismissal thresholds, shared by every draggable surface.
  * Drag past the distance, or flick past the velocity.
  */
-export const DISMISS_OFFSET_PX = 120;
-export const DISMISS_VELOCITY_PX_S = 500;
+export const DISMISS_OFFSET_PX = 110;
+export const DISMISS_VELOCITY_PX_S = 480;

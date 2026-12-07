@@ -2,9 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
+import { press, spring } from "@/lib/motion";
 import { useTheme } from "@/lib/theme";
 
-/** A quiet switch; the palette change originates from the button. */
+/** A crisp physical switch; the palette change radiates from the button coordinates. */
 export function ThemeSwitch({ className = "" }: { className?: string }) {
   const { resolved, setMode } = useTheme();
   const mounted = useSyncExternalStore(
@@ -46,18 +48,40 @@ export function ThemeSwitch({ className = "" }: { className?: string }) {
   }
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className={`inline-grid size-11 shrink-0 place-items-center rounded-control text-ink-muted transition-colors duration-short ease-ui hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
+      whileTap={press}
+      transition={spring.snappy}
+      className={`inline-grid size-11 shrink-0 place-items-center overflow-hidden rounded-control text-ink-muted transition-colors duration-short ease-ui hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
     >
-      {mounted && dark ? (
-        <Sun aria-hidden className="size-[17px]" />
-      ) : (
-        <Moon aria-hidden className="size-[17px]" />
-      )}
-    </button>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {mounted && dark ? (
+          <motion.span
+            key="sun"
+            initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+            transition={spring.snappy}
+            className="grid place-items-center"
+          >
+            <Sun aria-hidden className="size-[18px]" weight="duotone" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="moon"
+            initial={{ opacity: 0, rotate: 45, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: -45, scale: 0.7 }}
+            transition={spring.snappy}
+            className="grid place-items-center"
+          >
+            <Moon aria-hidden className="size-[18px]" weight="duotone" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
   );
 }

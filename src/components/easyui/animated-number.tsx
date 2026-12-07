@@ -118,7 +118,7 @@ export function AnimatedNumber({
         <span className="inline-flex items-baseline overflow-hidden">
           {chars.map((char, index) => (
             <DigitColumn
-              key={`${index}-${char === "," || char === "." || char === "-" ? char : "num"}`}
+              key={`${chars.length - index}-${isNaN(parseInt(char, 10)) ? "sep" : "num"}`}
               digit={char}
               stiffness={stiffness}
               damping={damping}

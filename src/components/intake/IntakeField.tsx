@@ -126,7 +126,7 @@ export function IntakeField({
               key={option}
               type="button"
               onClick={() => onChange(option)}
-              className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-footnote font-medium text-ink transition-colors duration-short hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-footnote font-medium text-ink transition-colors duration-short hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {quickLabel(id, option)}
             </button>
@@ -152,7 +152,7 @@ export function IntakeField({
           aria-label={`Decrease ${field.label}`}
           disabled={number <= config.min}
           onClick={() => onChange(decrease)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </button>
@@ -167,7 +167,7 @@ export function IntakeField({
           aria-label={`Increase ${field.label}`}
           disabled={number >= config.max}
           onClick={() => onChange(increase)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </button>
@@ -302,7 +302,7 @@ export function IntakeField({
               onClick={() => onChange(option)}
               aria-pressed={amount === option}
               className={
-                "inline-flex min-h-11 items-center rounded-full border px-3.5 text-footnote font-medium transition-colors duration-short " +
+                "inline-flex min-h-11 items-center rounded-control border px-3.5 text-footnote font-medium transition-colors duration-short " +
                 (amount === option
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-line bg-surface text-ink-muted hover:border-edge hover:text-ink")

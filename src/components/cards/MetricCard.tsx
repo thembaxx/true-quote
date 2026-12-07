@@ -1,5 +1,6 @@
 "use client";
 
+import { SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
 
@@ -24,8 +25,6 @@ export function MetricCard({
   variant?: "card" | "row";
 }) {
   const toneName = TONE[tone];
-  // Some turns use a metric to carry a short sentence. Set that as prose rather
-  // than a display figure, so a paragraph never becomes a 44px number.
   const isFigure = value.length <= 48 && !/[.!?]\s/.test(value);
 
   if (variant === "row") {
@@ -42,7 +41,10 @@ export function MetricCard({
   }
 
   return (
-    <Card as="article" className="flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:p-6">
+    <Card
+      as="article"
+      className="card-specular flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:p-6"
+    >
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
           {label}
@@ -54,7 +56,11 @@ export function MetricCard({
               (tone === "emerald" ? "text-verify" : "text-warn")
             }
           >
-            <span aria-hidden className="size-1 rounded-full bg-current" />
+            {tone === "emerald" ? (
+              <SealCheck aria-hidden className="size-3.5" weight="fill" />
+            ) : (
+              <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+            )}
             {tone === "emerald" ? "Checked" : "Watch"}
           </span>
         )}

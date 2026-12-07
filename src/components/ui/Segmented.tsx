@@ -1,6 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
+import { motion, useReducedMotion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -9,8 +12,8 @@ export interface SegmentOption<V extends string> {
 }
 
 /**
- * A row of two or three mutually exclusive choices. Works like a radio group:
- * one value, a single tab stop, arrow keys to move.
+ * A row of two or three mutually exclusive choices with a spring-gliding
+ * indicator thumb. Works like a radio group: one tab stop, arrow keys to move.
  */
 export function Segmented<V extends string>({
   value,
@@ -25,6 +28,9 @@ export function Segmented<V extends string>({
   label: string;
   className?: string;
 }) {
+  const layoutId = useId();
+  const reduce = useReducedMotion();
+
   return (
     <RadioGroup.Root
       aria-label={label}
@@ -35,15 +41,29 @@ export function Segmented<V extends string>({
         className,
       )}
     >
-      {options.map((option) => (
-        <RadioGroup.Item
-          key={option.value}
-          value={option.value}
-          className="inline-flex min-h-11 items-center justify-center rounded-[3px] px-3.5 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-ui data-[state=checked]:bg-surface data-[state=checked]:text-ink data-[state=checked]:shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {option.label}
-        </RadioGroup.Item>
-      ))}
+      {options.map((option) => {
+        const checked = value === option.value;
+        return (
+          <RadioGroup.Item
+            key={option.value}
+            value={option.value}
+            className={cn(
+              "relative inline-flex min-h-10 cursor-pointer select-none items-center justify-center rounded-[7px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              checked ? "text-ink" : "text-ink-muted hover:text-ink",
+            )}
+          >
+            {checked && (
+              <motion.span
+                layoutId={`segmented-${layoutId}`}
+                aria-hidden
+                transition={reduce ? { duration: 0 } : spring.snappy}
+                className="absolute inset-0 rounded-[7px] border border-line/80 bg-surface-raised shadow-rest"
+              />
+            )}
+            <span className="relative z-10 whitespace-nowrap">{option.label}</span>
+          </RadioGroup.Item>
+        );
+      })}
     </RadioGroup.Root>
   );
 }

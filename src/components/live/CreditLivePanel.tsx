@@ -144,7 +144,7 @@ export function CreditLivePanel({
 
       {selected && (
         <>
-          <dl className="grid grid-cols-3 gap-2 rounded-[0.9rem] border border-line/70 bg-muted/20 px-3 py-2.5 text-caption">
+          <dl className="grid grid-cols-3 gap-2 rounded-[10px] border border-line bg-surface-raised/60 px-3.5 py-3 text-caption">
             <div>
               <dt className="text-ink-subtle">Service fee</dt>
               <dd className="figure mt-0.5 text-ink">

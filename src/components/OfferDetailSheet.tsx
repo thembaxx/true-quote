@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
+import { Check, Lock, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Sheet } from "@/components/ui/Sheet";
@@ -9,6 +10,7 @@ import { useQuote, type QuoteCategory } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { spring } from "@/lib/motion";
 
 const CATEGORY_LABEL: Record<QuoteCategory, string> = {
   medical: "Medical aid",
@@ -69,20 +71,30 @@ export function OfferDetailSheet() {
       title={offer ? offer.name : "Offer details"}
     >
       {offer && (
-        <div className="flex flex-col gap-5 pb-1">
+        <motion.div
+          key={offer.productId}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={spring.gentle}
+          className="flex flex-col gap-5 pb-1"
+        >
           <header className="flex flex-col gap-1.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-              {CATEGORY_LABEL[offer.category]}
-              {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                {CATEGORY_LABEL[offer.category]}
+                {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
+              </p>
+              {offer.badge && (
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-verify">
+                  <span className="text-ink-subtle/60" aria-hidden>·</span>
+                  <SealCheck aria-hidden className="size-3.5 shrink-0" weight="fill" />
+                  {offer.badge}
+                </span>
+              )}
+            </div>
             <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
               {offer.provider}
             </p>
-            {offer.badge && (
-              <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full bg-verify-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-verify">
-                {offer.badge}
-              </span>
-            )}
           </header>
 
           <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
@@ -93,7 +105,7 @@ export function OfferDetailSheet() {
           </div>
 
           {rows.length > 0 && (
-            <dl className="flex flex-col gap-2 text-callout">
+            <dl className="flex flex-col gap-2.5 text-callout">
               {rows.map((row) => (
                 <div key={row.label} className="flex items-baseline gap-2">
                   <dt className="text-ink-muted">{row.label}</dt>
@@ -106,13 +118,14 @@ export function OfferDetailSheet() {
 
           {offer.highlight && (
             <p className="flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
-              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
+              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(offer.highlight)}</span>
             </p>
           )}
 
-          <div className="border-l-2 border-warn pl-3">
-            <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
+          <div className="rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-3">
+            <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
+              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
             <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
@@ -134,7 +147,7 @@ export function OfferDetailSheet() {
           )}
 
           {blocked ? (
-            <p className="flex items-start gap-2 rounded-input border border-warn/30 bg-warn-soft/40 px-3 py-2.5 text-footnote text-ink">
+            <p className="flex items-start gap-2 rounded-[10px] border border-warn/30 bg-warn-soft/40 px-3.5 py-2.5 text-footnote text-ink">
               <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
               <span>The rate table does not back this figure, so it cannot be locked.</span>
             </p>
@@ -148,7 +161,7 @@ export function OfferDetailSheet() {
               Lock quote
             </Button>
           )}
-        </div>
+        </motion.div>
       )}
     </Sheet>
   );

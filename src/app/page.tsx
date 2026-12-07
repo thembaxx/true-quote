@@ -26,6 +26,7 @@ import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { spring } from "@/lib/motion";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -140,6 +141,7 @@ export default function QuoteDesk() {
     resume: true,
   });
   const [quote, setQuote] = useState<LockedQuote | null>(null);
+  const [lockOpen, setLockOpen] = useState(false);
   const [lockSession, setLockSession] = useState(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [retrying, setRetrying] = useState(false);
@@ -295,13 +297,14 @@ export default function QuoteDesk() {
           riskLabel: candidate.riskLabel,
           riskZar: candidate.riskZar,
         });
+        setLockOpen(true);
       } catch {
         setLockError("The server could not be reached, so nothing was locked.");
       }
     },
     [chatId],
   );
-  const closeQuote = useCallback(() => setQuote(null), []);
+  const closeQuote = useCallback(() => setLockOpen(false), []);
 
   const newComparison = useCallback(() => {
     try {
@@ -502,12 +505,12 @@ export default function QuoteDesk() {
                     <motion.div
                       key={message.id}
                       data-user-turn
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={spring.gentle}
                       className="flex w-full scroll-mt-24 justify-end"
                     >
-                      <p className="max-w-[88%] whitespace-pre-line rounded-[1.15rem] rounded-br-[0.35rem] bg-muted px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink sm:max-w-[78%]">
+                      <p className="max-w-[88%] whitespace-pre-line rounded-card rounded-br-[6px] border border-line/70 bg-surface-raised px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-rest sm:max-w-[78%]">
                         {keepMoneyTogether(text)}
                       </p>
                     </motion.div>
@@ -516,9 +519,9 @@ export default function QuoteDesk() {
                 return (
                   <motion.div
                     key={message.id}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.26, ease: "easeOut" }}
+                    transition={spring.gentle}
                     className="min-w-0"
                   >
                     <AssistantReply
@@ -559,7 +562,7 @@ export default function QuoteDesk() {
             </main>
 
           {hasMessages && (
-            <div className="sticky bottom-0 z-20 border-t border-line bg-canvas/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
+            <div className="sticky bottom-0 z-20 border-t border-line/70 bg-canvas/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150">
               <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-10">
                 <p className="sr-only" role="status" aria-live="polite">
                   {annualSummary
@@ -574,7 +577,8 @@ export default function QuoteDesk() {
                         key="pinned-verdict"
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        exit={{ opacity: 0, y: 6 }}
+                        transition={spring.gentle}
                       >
                         <PinnedVerdict
                           summary={annualSummary}
@@ -594,8 +598,8 @@ export default function QuoteDesk() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 4 }}
-                        transition={{ duration: 0.18, ease: "easeOut" }}
-                        className="mb-2 flex items-start gap-2 rounded-input border border-warn/35 bg-warn-soft/70 px-3 py-2.5 text-footnote text-ink"
+                        transition={spring.gentle}
+                        className="mb-2 flex items-start gap-2 rounded-[10px] border border-warn/35 bg-warn-soft/70 px-3.5 py-2.5 text-footnote text-ink"
                       >
                         <WarningCircle
                           className="mt-px size-4 shrink-0 text-warn"
@@ -643,11 +647,11 @@ export default function QuoteDesk() {
 
         {quote && (
           <LockQuoteSheet
-        key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
-        quote={quote}
-        open
-        onClose={closeQuote}
-      />
+            key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
+            quote={quote}
+            open={lockOpen}
+            onClose={closeQuote}
+          />
         )}
         </QuoteProvider>
       </IntakeProvider>

@@ -1,12 +1,13 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { Check, SealCheck } from "@phosphor-icons/react";
+import { ArrowUpRight, Check, SealCheck } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
+import { cardPress, spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Callout } from "@/components/ui/Callout";
-import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
 
 const SOURCE: Record<QuoteCategory, string> = {
@@ -73,8 +74,8 @@ export function AnnualCostCard({
   };
 
   return (
-    <Card
-      as="article"
+    <motion.article
+      data-surface="card"
       role="button"
       tabIndex={0}
       aria-label={`View details for ${provider} ${name}`}
@@ -90,8 +91,11 @@ export function AnnualCostCard({
       })}
       onClick={open}
       onKeyDown={onKeyDown}
-      className={`desk-pop group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-4 transition-[border-color,box-shadow] duration-short ease-ui hover:border-edge hover:shadow-lift focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5 ${
-        featured ? "border-accent/35" : "border-line"
+      whileHover={{ y: -3 }}
+      whileTap={cardPress}
+      transition={spring.tactile}
+      className={`card-specular group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        featured ? "border-accent/45 ring-1 ring-inset ring-accent/15" : "border-line"
       }`}
     >
       <header className="flex items-center justify-between gap-3">
@@ -107,7 +111,7 @@ export function AnnualCostCard({
             <span aria-hidden>Best</span>
           </span>
         ) : rank ? (
-          <span aria-hidden className="font-mono text-[11px] tracking-[0.08em] text-ink-subtle">
+          <span aria-hidden className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -116,35 +120,53 @@ export function AnnualCostCard({
         {name}
       </h3>
 
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 border-t border-line pt-3">
-        <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
-          / year
-        </span>
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-3.5">
+        <div className="flex items-baseline gap-2">
+          <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+            / year
+          </span>
+        </div>
+        <ArrowUpRight
+          aria-hidden
+          className="size-4 shrink-0 text-ink-subtle opacity-60 transition-[transform,opacity,color] duration-short ease-ui group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100"
+        />
       </div>
 
       <div className="mt-3">
-        <div aria-hidden className="flex h-0.5 overflow-hidden bg-warn-soft">
-          <span className="h-full bg-accent-fill" style={{ width: `${premiumShare}%` }} />
-          <span className="h-full bg-warn" style={{ width: `${100 - premiumShare}%` }} />
+        <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
+          <motion.span
+            className="h-full bg-accent-fill"
+            style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={spring.gentle}
+          />
+          <motion.span
+            className="h-full bg-warn"
+            style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ ...spring.gentle, delay: 0.06 }}
+          />
         </div>
-        <p className="mt-1.5 text-caption leading-relaxed text-ink-subtle">
+        <p className="mt-1.5 text-caption tabular-nums leading-relaxed text-ink-subtle">
           Premiums {premiumShare}% · expected care {100 - premiumShare}%
         </p>
       </div>
 
       {highlight && (
         <p className="mt-3 flex gap-2 text-footnote leading-relaxed text-ink-muted">
-          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" />
+          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{highlight}</span>
         </p>
       )}
 
-      <div className="mt-3">
+      <div className="mt-auto pt-4">
         <Callout tone="catch" textClassName="line-clamp-2">
           {finePrintCatch}
         </Callout>
       </div>
-    </Card>
+    </motion.article>
   );
 }

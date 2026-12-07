@@ -223,7 +223,7 @@ export function SectionGrid({
         <button
           type="button"
           onClick={() => document.getElementById("intent")?.focus()}
-          className="inline-flex min-h-11 items-center rounded-full border border-edge px-4 text-footnote font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center rounded-control border border-edge bg-surface px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </button>
@@ -327,7 +327,7 @@ export function SectionGrid({
           transition={{ delay: 0.2, duration: 0.35, ease: ease.out }}
           className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
         >
-          <span aria-hidden className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent">
+          <span aria-hidden className="grid size-10 place-items-center rounded-control bg-accent-soft text-accent">
             <MagnifyingGlass className="size-5" weight="duotone" />
           </span>
           <div className="flex flex-col gap-1">
@@ -339,7 +339,7 @@ export function SectionGrid({
           <button
             type="button"
             onClick={() => document.getElementById("intent")?.focus()}
-            className="inline-flex min-h-11 items-center rounded-full border border-edge px-4 text-footnote font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center rounded-control border border-edge bg-surface px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Widen the budget
           </button>
@@ -348,8 +348,11 @@ export function SectionGrid({
         <>
           {/* Keep the cards mounted in table view: their published row data is
               the source the table reads while the what-if controls change it. */}
-          <div
+          <motion.div
             ref={scroller}
+            initial={false}
+            animate={showTable ? { opacity: 0 } : { opacity: 1 }}
+            transition={{ duration: 0.18, ease: ease.out }}
             className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             style={showTable ? { display: "none" } : undefined}
             data-columns={columns}
@@ -365,7 +368,7 @@ export function SectionGrid({
             }}
           >
             {items}
-          </div>
+          </motion.div>
           {!showTable && cardCount > 1 && (
             <>
               <div aria-hidden className="hidden items-center justify-center gap-1.5 max-[40rem]:flex">

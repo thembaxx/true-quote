@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
+import { spring } from "@/lib/motion";
 
 export interface RiskSide {
   label: string;
@@ -27,8 +28,8 @@ function CompareRow({
         <motion.span
           initial={{ width: 0 }}
           animate={{ width: `${widthPct}%` }}
-          transition={{ type: "spring", stiffness: 180, damping: 26 }}
-          className={`${BAR} ${tone === "accent" ? "bg-accent" : "bg-warn/75"}`}
+          transition={spring.gentle}
+          className={`${BAR} ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
         />
       </span>
       <span className="figure w-16 shrink-0 text-right text-caption text-ink">
@@ -65,13 +66,13 @@ export function RiskBalance({
   return (
     <section
       aria-label={title}
-      className="rounded-[1.1rem] border border-line/80 bg-surface/70 p-3.5"
+      className="card-specular rounded-card border border-line bg-surface p-4"
     >
       <p className="eyebrow text-ink-subtle">{title}</p>
 
       {mode === "split" ? (
         <>
-          <div className="mt-2 flex items-end justify-between gap-4">
+          <div className="mt-2.5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-caption text-ink-muted">{left.label}</p>
               <p className="figure mt-0.5 text-[1.15rem] text-ink">{formatZar(left.amountZar)}</p>
@@ -84,29 +85,29 @@ export function RiskBalance({
 
           <div
             aria-hidden
-            className="mt-2.5 flex h-2.5 overflow-hidden rounded-full bg-line/60"
+            className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60"
           >
             <motion.span
               initial={{ width: 0 }}
               animate={{ width: `${leftPct}%` }}
-              transition={{ type: "spring", stiffness: 180, damping: 26 }}
-              className={`${BAR} bg-accent`}
+              transition={spring.gentle}
+              className={`${BAR} bg-accent-fill`}
             />
             <motion.span
               initial={{ width: 0 }}
               animate={{ width: `${rightPct}%` }}
-              transition={{ type: "spring", stiffness: 180, damping: 26 }}
-              className={`${BAR} bg-warn/75`}
+              transition={spring.gentle}
+              className={`${BAR} bg-warn/80`}
             />
           </div>
 
-          <div className="mt-1 flex items-center justify-between text-caption text-ink-subtle">
+          <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-subtle">
             <span>{leftPct}% of the total</span>
             <span>{rightPct}% of the total</span>
           </div>
         </>
       ) : (
-        <div className="mt-2.5 flex flex-col gap-2">
+        <div className="mt-3 flex flex-col gap-2.5">
           <CompareRow
             side={left}
             widthPct={(left.amountZar / max) * 100}
@@ -120,7 +121,7 @@ export function RiskBalance({
         </div>
       )}
 
-      <p className="mt-2.5 text-caption leading-relaxed text-ink-subtle">{caption}</p>
+      <p className="mt-3 text-caption leading-relaxed text-ink-subtle">{caption}</p>
     </section>
   );
 }

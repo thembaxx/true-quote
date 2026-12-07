@@ -1,7 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import type { UIMessage } from "ai";
-import { Check } from "@phosphor-icons/react";
+import { Check, WarningCircle } from "@phosphor-icons/react";
+import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { InlineResult } from "@/components/InlineResult";
@@ -76,45 +79,68 @@ export function AssistantReply({
     if (error.productId) blocked.add(error.productId);
   }
 
+  const statusKey = pending
+    ? streaming
+      ? "streaming"
+      : "working"
+    : halted
+      ? "halted"
+      : report && !report.ok
+        ? "failed"
+        : awaitingDetails
+          ? "awaiting"
+          : checked
+            ? "checked"
+            : "answer";
+
+  const statusText = pending
+    ? streaming
+      ? "Pricing"
+      : "Working"
+    : halted
+      ? "Stopped early"
+      : report && !report.ok
+        ? "Check failed"
+        : awaitingDetails
+          ? "Waiting for details"
+          : checked
+            ? "Checked"
+            : "Answer only";
+
   return (
     <OfferDetailProvider>
     <article className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span
-          aria-live="polite"
-          className={
-            "inline-flex items-center gap-1.5 text-caption " +
-            (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
-          }
-        >
-          {checked ? (
-            <Check aria-hidden className="size-3.5" weight="bold" />
-          ) : (
-            <span
-              aria-hidden
-              className={
-                failedCheck
-                  ? "size-1.5 rounded-full bg-warn"
-                  : awaitingDetails
-                    ? "size-1.5 rounded-full bg-accent"
-                    : "size-1.5 animate-pulse rounded-full bg-accent"
-              }
-            />
-          )}
-          {pending
-            ? streaming
-              ? "Pricing"
-              : "Working"
-            : halted
-              ? "Stopped early"
-              : report && !report.ok
-                ? "Check failed"
-                : awaitingDetails
-                  ? "Waiting for details"
-                  : checked
-                    ? "Checked"
-                    : "Answer only"}
-        </span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={statusKey}
+            aria-live="polite"
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={spring.snappy}
+            className={
+              "inline-flex items-center gap-1.5 text-caption font-medium " +
+              (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
+            }
+          >
+            {checked ? (
+              <motion.span
+                initial={{ scale: 0.6 }}
+                animate={{ scale: 1 }}
+                transition={spring.bouncy}
+                className="inline-flex"
+              >
+                <Check aria-hidden className="size-3.5" weight="bold" />
+              </motion.span>
+            ) : failedCheck ? (
+              <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+            ) : (
+              <Dots tone={awaitingDetails ? "accent" : "verify"} />
+            )}
+            {statusText}
+          </motion.span>
+        </AnimatePresence>
       </div>
 
       {/* Real tool calls while the turn is priced; one measured line once it settles. */}
