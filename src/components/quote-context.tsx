@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import type { IntakeAnswers } from "@/lib/intake";
 
 export type QuoteCategory = "medical" | "insurance" | "credit";
 
@@ -48,4 +49,41 @@ export function QuoteProvider({
 
 export function useQuote(): QuoteContextValue {
   return useContext(QuoteContext);
+}
+
+/**
+ * Intake wiring. The desk supplies the chat id and the submit handler; each
+ * assistant turn narrows the same scope to its own message id so a draft can be
+ * keyed by chat and turn without writing answers into the spec state.
+ */
+export interface IntakeContextValue {
+  chatId: string | null;
+  messageId: string | null;
+  onSubmit: (answers: IntakeAnswers) => void;
+}
+
+const IntakeContext = createContext<IntakeContextValue>({
+  chatId: null,
+  messageId: null,
+  onSubmit: () => {},
+});
+
+export function IntakeProvider({
+  chatId,
+  messageId = null,
+  onSubmit,
+  children,
+}: {
+  chatId: string | null;
+  messageId?: string | null;
+  onSubmit: (answers: IntakeAnswers) => void;
+  children: ReactNode;
+}) {
+  return (
+    <IntakeContext value={{ chatId, messageId, onSubmit }}>{children}</IntakeContext>
+  );
+}
+
+export function useIntake(): IntakeContextValue {
+  return useContext(IntakeContext);
 }

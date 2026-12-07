@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDown, DownloadSimple } from "@phosphor-icons/react";
+import { DownloadSimple } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
 
 const STATUS = {
@@ -19,8 +19,9 @@ const STATUS = {
 } as const;
 
 /**
- * The page head of the desk: the comparison's name, its verification state,
- * and the one export that exists only when a record does.
+ * The page head of the desk: one compact 44px row with the comparison's
+ * category, its verification state, and the one export that exists only when
+ * a record does.
  */
 export function DeskPageHeader({
   title,
@@ -40,60 +41,30 @@ export function DeskPageHeader({
   const tone = STATUS[status];
 
   return (
-    <header className="desk-up flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-          The desk
-          <span aria-hidden className="text-line-strong">
-            /
-          </span>
-          <span className="text-ink-muted">{reference}</span>
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <h1 className="text-balance font-serif text-[clamp(2.25rem,4vw,3.25rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink">
-            {title}
-          </h1>
-          <span
-            className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] ${tone.className}`}
-          >
-            <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {tone.label}
-          </span>
-        </div>
+    <header className="desk-up flex min-h-11 items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <h1 className="truncate text-callout font-semibold text-ink">{title}</h1>
+        <span
+          className={`inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] ${tone.className}`}
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          {tone.label}
+        </span>
+        <span className="sr-only">{reference}</span>
       </div>
 
-      <div className="flex items-center gap-3">
-        {canExport ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onExport}
-            disabled={exporting}
-            loading={exporting}
-            title="Download the indicative schedule"
-            icon={<DownloadSimple aria-hidden className="size-4" />}
-          >
-            <span className="hidden sm:inline">Export schedule</span>
-            <span className="sm:hidden">Export</span>
-          </Button>
-        ) : null}
-      </div>
-
-      <details className="group/workings hidden w-full sm:block">
-        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-caption font-medium text-ink-subtle transition-colors duration-short hover:text-ink [&::-webkit-details-marker]:hidden">
-          How the figures are built
-          <CaretDown
-            aria-hidden
-            className="size-3.5 transition-transform duration-short group-open/workings:rotate-180"
-          />
-        </summary>
-        <p className="max-w-[80ch] pb-1 text-footnote leading-relaxed text-ink-muted">
-          Typed engines price every option from the 2025 rate tables. The model arranges the cards
-          but never does the arithmetic, and each figure is re-derived from the tool result before a
-          quote can be locked.
-        </p>
-      </details>
+      {canExport ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onExport}
+          disabled={exporting}
+          loading={exporting}
+          aria-label="Export schedule"
+          title="Download the indicative schedule"
+          icon={<DownloadSimple aria-hidden className="size-4" />}
+        />
+      ) : null}
     </header>
   );
 }

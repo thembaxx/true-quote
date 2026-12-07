@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { CaretDown, Check } from "@phosphor-icons/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { duration, ease } from "@/lib/motion";
+
+/**
+ * SpringSelect, adapted: one trigger and a small listbox popover. Native
+ * semantics stay ours to keep (listbox roles, roving focus, Escape returns to
+ * the trigger), and the motion is a short scale-and-fade that becomes a plain
+ * fade under reduced motion.
+ */
+export function IntakeSelect({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder,
+  describedBy,
+  invalid = false,
+}: {
+  label: string;
+  options: readonly string[];
+  value: string | undefined;
+  onChange: (value: string | undefined) => void;
+  placeholder: string;
+  describedBy?: string;
+  invalid?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const reduce = useReducedMotion();
+  const listId = useId();
+
+  const focusOption = (index: number) => {
+    const safe = Math.max(0, Math.min(options.length - 1, index));
+    optionRefs.current[safe]?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const selected = value ? options.indexOf(value) : 0;
+    const frame = window.requestAnimationFrame(() => {
+      const safe = Math.max(0, Math.min(options.length - 1, selected >= 0 ? selected : 0));
+      optionRefs.current[safe]?.focus();
+    });
+    const onPointerDown = (event: PointerEvent) => {
+      if (!triggerRef.current?.parentElement?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open, options, value]);
+
+  const choose = (option: string) => {
+    onChange(option);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onListKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    const index = optionRefs.current.findIndex((element) => element === document.activeElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusOption(index + 1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusOption(index <= 0 ? options.length - 1 : index - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      focusOption(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      focusOption(options.length - 1);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    } else if (event.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+    } else if (
+      !open &&
+      (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ")
+    ) {
+      event.preventDefault();
+      setOpen(true);
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-describedby={describedBy}
+        data-invalid={invalid || undefined}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={onTriggerKeyDown}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-control border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
+      >
+        <span className={value ? "text-ink" : "text-ink-subtle"}>{value ?? placeholder}</span>
+        <CaretDown
+          aria-hidden
+          className={
+            "size-4 shrink-0 text-ink-subtle transition-transform duration-short " +
+            (open ? "rotate-180" : "")
+          }
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={listId}
+            role="listbox"
+            aria-label={label}
+            tabIndex={-1}
+            onKeyDown={onListKeyDown}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: duration.micro, ease: ease.out }}
+            className="absolute z-30 mt-1 max-h-64 w-full origin-top overflow-y-auto rounded-control border border-line bg-surface-raised p-1 shadow-lift"
+          >
+            {options.map((option, index) => {
+              const selected = option === value;
+              return (
+                <li key={option} role="none">
+                  <button
+                    ref={(element) => {
+                      optionRefs.current[index] = element;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => choose(option)}
+                    className={
+                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-[4px] px-3 text-left text-callout transition-colors duration-micro " +
+                      (selected
+                        ? "bg-accent-soft text-ink"
+                        : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-none")
+                    }
+                  >
+                    {option}
+                    {selected && <Check aria-hidden className="size-4 text-accent" weight="bold" />}
+                  </button>
+                </li>
+              );
+            })}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

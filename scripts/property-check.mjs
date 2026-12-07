@@ -15,7 +15,9 @@ const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } = await import(
   "../src/lib/data/credit-offers.ts",
 );
-const { monthlyPremiumCents, medicalYear, searchMedicalYear } = await import("../src/lib/engine/medical.ts");
+const { householdPremiumCents, monthlyPremiumCents, medicalYear, searchMedicalYear } = await import(
+  "../src/lib/engine/medical.ts"
+);
 const { insuranceMonthlyCents } = await import("../src/lib/engine/insurance.ts");
 const { creditOption } = await import("../src/lib/engine/credit.ts");
 const { householdTotal } = await import("../src/lib/engine/household.ts");
@@ -48,10 +50,15 @@ const insurancePlan = fc.constantFrom(...INSURANCE_PLANS);
 const creditOffer = fc.constantFrom(...CREDIT_OFFERS);
 const age = fc.integer({ min: 18, max: 100 });
 const children = fc.integer({ min: 0, max: 10 });
+const additionalAdultAges = fc.array(fc.integer({ min: 18, max: 100 }), { maxLength: 5 });
+const childAges = fc.array(fc.integer({ min: 0, max: 24 }), { maxLength: 10 });
 
 const household = fc.record({
   mainMemberAge: age,
   children,
+  adults: fc.option(fc.integer({ min: 1, max: 6 }), { nil: undefined }),
+  additionalAdultAges,
+  childAges,
   monthlyBudgetZar: fc.integer({ min: 0, max: 200_000 }),
   gpVisitsPerYear: fc.integer({ min: 0, max: 24 }),
   specialistVisitsPerYear: fc.integer({ min: 0, max: 12 }),
@@ -101,6 +108,91 @@ const CASES = [
             monthlyPremiumCents(chosen, memberAge, kids) <=
               monthlyPremiumCents(chosen, memberAge + 1, kids),
             `${chosen.plan}: age ${memberAge} should not cost more than age ${memberAge + 1}`,
+          );
+        }),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "more adults never lowers the premium",
+    () =>
+      fc.assert(
+        fc.property(
+          plan,
+          age,
+          children,
+          childAges,
+          additionalAdultAges,
+          fc.integer({ min: 18, max: 100 }),
+          (chosen, memberAge, kids, kidAges, extraAges, nextAge) => {
+            const oneFewer = householdPremiumCents(chosen, {
+              mainMemberAge: memberAge,
+              children: kids,
+              adults: extraAges.length + 1,
+              additionalAdultAges: extraAges,
+              childAges: kidAges,
+            });
+            const oneMore = householdPremiumCents(chosen, {
+              mainMemberAge: memberAge,
+              children: kids,
+              adults: extraAges.length + 2,
+              additionalAdultAges: [...extraAges, nextAge],
+              childAges: kidAges,
+            });
+            assert.ok(
+              oneMore >= oneFewer,
+              `${chosen.plan}: ${extraAges.length + 2} adults cost less than ${extraAges.length + 1}`,
+            );
+          },
+        ),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "an older child never lowers the premium",
+    () =>
+      fc.assert(
+        fc.property(plan, age, fc.integer({ min: 0, max: 23 }), (chosen, memberAge, childAge) => {
+          const younger = householdPremiumCents(chosen, {
+            mainMemberAge: memberAge,
+            children: 1,
+            childAges: [childAge],
+          });
+          const older = householdPremiumCents(chosen, {
+            mainMemberAge: memberAge,
+            children: 1,
+            childAges: [childAge + 1],
+          });
+          assert.ok(
+            older >= younger,
+            `${chosen.plan}: child age ${childAge} costs more than child age ${childAge + 1}`,
+          );
+        }),
+        { numRuns: RUNS },
+      ),
+  ],
+  [
+    "a yearly plan prices the same household as the monthly premium",
+    () =>
+      fc.assert(
+        fc.property(plan, age, children, additionalAdultAges, (chosen, memberAge, kids, extraAges) => {
+          const household = {
+            mainMemberAge: memberAge,
+            children: kids,
+            adults: extraAges.length + 1,
+            additionalAdultAges: extraAges,
+          };
+          assert.equal(
+            centsOf(medicalYear(chosen, memberAge, kids).monthlyPremiumZar),
+            householdPremiumCents(chosen, { mainMemberAge: memberAge, children: kids }),
+            `${chosen.plan}: the old signature drifted from the full household`,
+          );
+          const option = searchMedicalYear(household).options.find((row) => row.planId === chosen.id);
+          assert.ok(option, `${chosen.plan} missing from the yearly search`);
+          assert.equal(
+            centsOf(option.monthlyPremiumZar),
+            householdPremiumCents(chosen, household),
+            `${chosen.plan}: searchMedicalYear priced a different household`,
           );
         }),
         { numRuns: RUNS },

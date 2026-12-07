@@ -34,7 +34,7 @@ function format(n: number, decimals: number): string {
 }
 
 /**
- * A rand figure: Fraunces, tabular, on one line. Tweens only when the
+ * A rand figure: Geist, tabular, on one line. Tweens only when the
  * value's shape stays the same and the number actually changes, so a
  * streaming arrival slides instead of snapping, and a different currency
  * shape never cross-fades numbers.

@@ -1,53 +1,40 @@
-@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
-@import "@ui-sdk/core/web.css" layer(components);
-
-@layer components {
-  /* ui-sdk underlines every anchor. Keep links quiet; utilities still win. */
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-}
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: warm ivory paper, forest ink, one rust warning ------------
-   * Semantic tokens only; components never reference a hex value. Light is
-   * derived from the True Quote editorial reference: ivory ground, dark ink,
-   * a single forest accent and a restrained rust for the catch. Dark is a warm
-   * near-black, never a washed inversion.
+  /* ---- Colour: soft neutral surfaces, one blue accent --------------------
+   * Gemini-inspired trial palette. Semantic tokens only; components never
+   * reference a hex value. The catch stays a material warning, distinct from
+   * a generic error, and every pair is checked by `npm run check:contrast`.
    * -------------------------------------------------------------------- */
-  --color-canvas: #f5f2e9;
-  --color-canvas-deep: #ece8dc;
-  --color-surface: #fcfaf3;
-  --color-surface-raised: #fffef9;
-  --color-muted: #ede9de;
-  --color-line: #dcd6c5;
-  --color-line-strong: #c8c1ad;
+  --color-canvas: #ffffff;
+  --color-canvas-deep: #f1f3f4;
+  --color-surface: #f8f9fa;
+  --color-surface-raised: #ffffff;
+  --color-muted: #f0f4f9;
+  --color-line: #e3e3e3;
+  --color-line-strong: #c4c7c5;
   /* Meaningful boundaries: input borders, selected indicators, table rules.
    * Clears 3:1 against canvas and surface (WCAG 1.4.11). Decorative hairlines
    * use --color-line / --color-line-strong. */
-  --color-edge: #6e6755;
-  --color-ink: #16150f;
-  --color-ink-muted: #5c584a;
-  /* 4.85:1 on canvas-deep, so micro labels clear AA on every paper tone. */
-  --color-ink-subtle: #6b6656;
-  --color-accent: #1b5b3c;
-  --color-accent-fill: #1b5b3c;
-  --color-accent-deep: #0f3d27;
-  --color-accent-soft: #e5ede2;
-  --color-on-accent: #fffef9;
-  --color-warn: #8a3d16;
-  --color-warn-soft: #f6e8db;
-  --color-verify: #1b5b3c;
-  --color-verify-soft: #e5ede2;
+  --color-edge: #8e918f;
+  --color-ink: #1f1f1f;
+  --color-ink-muted: #5f6368;
+  --color-ink-subtle: #6e7175;
+  --color-accent: #1765cc;
+  --color-accent-fill: #1765cc;
+  --color-accent-deep: #0b4aa2;
+  --color-accent-soft: #e8f0fe;
+  --color-on-accent: #ffffff;
+  --color-warn: #b3261e;
+  --color-warn-soft: #fce8e6;
+  --color-verify: #137333;
+  --color-verify-soft: #e6f4ea;
   --color-sun: #dfb670;
 
-  --font-sans: var(--font-goeist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-goeist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* ---- Type ramp ---------------------------------------------------------
    * One size per role. Reading copy never drops below 17px; the smallest
@@ -123,8 +110,8 @@
   /* ---- Shape ------------------------------------------------------------ */
   --radius-control: 0.4375rem;
   --radius-input: 0.4375rem;
-  --radius-card: 0.5rem;
-  --radius-sheet: 1rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-gutter: 1.25rem;
@@ -157,32 +144,32 @@
   --duration-long: 480ms;
 }
 
-/* ---- Dark: warm ink, same paper logic. Surfaces step up in lightness
- * rather than casting long shadows; the forest accent turns mint so it keeps
- * its contrast against the near-black, and the catch turns amber. ---------- */
+/* ---- Dark: the same neutral logic, stepped up in lightness. Surfaces get
+ * lighter rather than casting long shadows; the blue accent turns soft so it
+ * keeps its contrast against the near-black, and the catch turns amber. ---- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #0f110d;
-  --color-canvas-deep: #0a0c08;
-  --color-surface: #151812;
-  --color-surface-raised: #1a1d16;
-  --color-muted: #23261d;
-  --color-line: #2b2f25;
-  --color-line-strong: #3b4033;
-  --color-edge: #8a8573;
-  --color-ink: #f2efe3;
-  --color-ink-muted: #b8b3a3;
-  --color-ink-subtle: #a5a192;
-  --color-accent: #94c9a6;
-  --color-accent-fill: #94c9a6;
-  --color-accent-deep: #b9dfc6;
-  --color-accent-soft: #16281d;
-  --color-on-accent: #0b1810;
-  --color-warn: #eba26f;
-  --color-warn-soft: #2e2116;
-  --color-verify: #94c9a6;
-  --color-verify-soft: #15281d;
+  --color-canvas: #131314;
+  --color-canvas-deep: #0b0b0c;
+  --color-surface: #1e1f20;
+  --color-surface-raised: #282a2c;
+  --color-muted: #2a2b2d;
+  --color-line: #3c4043;
+  --color-line-strong: #5f6368;
+  --color-edge: #9aa0a6;
+  --color-ink: #e3e3e3;
+  --color-ink-muted: #bdc1c6;
+  --color-ink-subtle: #9aa0a6;
+  --color-accent: #8ab4f8;
+  --color-accent-fill: #8ab4f8;
+  --color-accent-deep: #aecbfa;
+  --color-accent-soft: #1b2a41;
+  --color-on-accent: #131314;
+  --color-warn: #fdd663;
+  --color-warn-soft: #3a2f14;
+  --color-verify: #81c995;
+  --color-verify-soft: #14301d;
   --color-sun: #e2c084;
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
@@ -194,6 +181,48 @@
 
 :root {
   color-scheme: light;
+}
+
+/* ---- shadcn bridge ------------------------------------------------------
+ * shadcn primitives read generic names. Map them onto this project's
+ * semantic tokens instead of importing the default theme, radius or font.
+ * -------------------------------------------------------------------- */
+:root {
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface-raised);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-accent-fill);
+  --primary-foreground: var(--color-on-accent);
+  --secondary: var(--color-muted);
+  --secondary-foreground: var(--color-ink);
+  --muted-foreground: var(--color-ink-muted);
+  --destructive: var(--color-warn);
+  --destructive-foreground: var(--color-on-accent);
+  --border: var(--color-line);
+  --input: var(--color-line-strong);
+  --ring: var(--color-accent);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /* ---- Increased contrast -------------------------------------------------
@@ -248,7 +277,6 @@ body {
   background-color: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
@@ -258,20 +286,17 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-/* Editorial display is the default for any heading a person reads; controls,
- * labels and data stay on the system sans. */
+/* Display is the default for any heading a person reads; controls, labels and
+ * data stay on the same sans so one family carries the page. */
 .font-display {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
@@ -293,65 +318,7 @@ p {
   outline: none;
 }
 
-.skip-link {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 80;
-  translate: 0 -180%;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-canvas);
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  padding: 0.65rem 1.1rem;
-  font-size: var(--text-footnote);
-  font-weight: 600;
-  transition: translate var(--duration-short) var(--ease-ui);
-}
-.skip-link:focus-visible {
-  translate: 0 0;
-  outline: 2px solid var(--color-canvas);
-  outline-offset: -4px;
-}
-
 /* ---- Type helpers (legacy classes, still referenced by live components) ---- */
-
-.display-hero {
-  font-size: var(--text-large-title);
-  line-height: var(--text-large-title--line-height);
-  letter-spacing: var(--text-large-title--letter-spacing);
-  font-weight: 500;
-}
-
-/* The split hero gives the headline a narrower column, so it gets its own ramp. */
-.display-hero-split {
-  font-size: clamp(2.4rem, 5.4vw, 4.75rem);
-  line-height: 1.01;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-}
-
-.display-section {
-  font-size: var(--text-title-1);
-  line-height: var(--text-title-1--line-height);
-  letter-spacing: var(--text-title-1--letter-spacing);
-  font-weight: 500;
-}
-
-.display-cta {
-  font-size: clamp(2rem, 4.5vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.display-quiet {
-  font-size: var(--text-title-2);
-  line-height: var(--text-title-2--line-height);
-  letter-spacing: var(--text-title-2--letter-spacing);
-  font-weight: 500;
-}
 
 .lede {
   font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
@@ -377,23 +344,14 @@ p {
   letter-spacing: 0.01em;
 }
 
-/* Prices speak in the display serif; receipts and codes use the mono face.
- * Tabular figures keep every compared rand on the same optical column. */
+/* Prices stay in the sans, with tabular figures so every compared rand sits
+ * on the same optical column. Receipts and codes use the mono face. */
 .figure {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.03em;
   word-spacing: normal;
-}
-
-/* A receipt is a document, not a headline. */
-.receipt-figure {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
 .leader {
@@ -415,64 +373,10 @@ p {
   background: var(--color-surface);
 }
 
-.mask-fade-x {
-  mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
-}
-
-/* The sideways fade only earns its place while a row actually overflows. At the width
-   where the row wraps or turns into a grid, it shades the last card's edge instead. */
-@media (min-width: 40rem) {
-  .mask-fade-x-until-sm {
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-}
-
-.mask-fade-b {
-  mask-image: linear-gradient(to bottom, black 78%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent);
-}
-
 /* ---- Motion -------------------------------------------------------------
- * Ambient motion is rationed: Tru bobs only on the empty state and the
- * landing hero. Nothing loops in results. Reduced motion collapses every
- * animation to its settled value.
+ * Motion is rationed: entrances finish, nothing loops in results. Reduced
+ * motion collapses every animation to its settled value.
  * -------------------------------------------------------------------- */
-
-@keyframes tru-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-1.2deg);
-  }
-  50% {
-    transform: translate3d(0, -7px, 0) rotate(1.2deg);
-  }
-}
-
-@keyframes tru-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  94%,
-  96% {
-    transform: scaleY(0.08);
-  }
-}
-
-.tru-bob {
-  /* A greeting, not a loop: settle after a few breaths so the page can rest. */
-  animation: tru-bob 4.8s ease-in-out 2;
-  transform-origin: center bottom;
-}
-
-.tru-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: tru-blink 7.2s ease-in-out 2;
-}
 
 @keyframes result-arrive {
   from {
@@ -483,21 +387,6 @@ p {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
-}
-
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.stage-in {
-  animation: stage-in var(--duration-long) var(--ease-ui) both;
 }
 
 /* ---- The comparison grid ---- */
@@ -669,29 +558,6 @@ p {
   border-radius: 999px;
 }
 
-/* ---- Entrance choreography for the landing preview ---- */
-
-/* ---- Receipt stamp ---- */
-
-@keyframes stamp-in {
-  0% {
-    opacity: 0;
-    transform: rotate(12deg) scale(1.35);
-  }
-  62% {
-    opacity: 1;
-    transform: rotate(-8deg) scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(-6deg) scale(1);
-  }
-}
-
-.receipt-stamp.is-stamped {
-  animation: stamp-in 520ms var(--ease-spring) both;
-}
-
 .barcode {
   background-image: repeating-linear-gradient(
     90deg,
@@ -706,23 +572,6 @@ p {
   );
 }
 
-/* ---- Editorial landing motion ------------------------------------------ */
-
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.stage-in {
-  animation: stage-in 0.72s var(--ease-ui) both;
-}
-
 /* Dotted leaders in the receipt and the table, so figures line up without a box. */
 .leader {
   flex: 1 1 auto;
@@ -731,22 +580,32 @@ p {
   transform: translateY(-0.2em);
 }
 
-.receipt-figure {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+/* ---- Sheet motion (Radix data-state) ------------------------------------ */
+
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
-/* A soft paper edge, used by the landing receipt. */
-.receipt-edge {
-  --receipt-notch: 9px;
-  position: relative;
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--receipt-notch)) no-repeat,
-    radial-gradient(circle var(--receipt-notch) at 50% 100%, #0000 97%, #000) bottom / 18px var(--receipt-notch) repeat-x;
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--receipt-notch)) no-repeat,
-    radial-gradient(circle var(--receipt-notch) at 50% 100%, #0000 97%, #000) bottom / 18px var(--receipt-notch) repeat-x;
+@keyframes overlay-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes sheet-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 /* Theme changes can become a circular reveal from the switch. */
@@ -778,8 +637,7 @@ p {
     transition-duration: 0.01ms !important;
   }
 
-  .result-grid > *,
-  .stage-in {
+  .result-grid > * {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -838,13 +696,4 @@ p {
 
 [data-theme="dark"] .desk-rail-surface {
   background: var(--color-canvas-deep);
-}
-
-.desk-dock {
-  background: linear-gradient(
-    to top,
-    var(--color-canvas) 0%,
-    var(--color-canvas) 62%,
-    color-mix(in srgb, var(--color-canvas) 0%, transparent) 100%
-  );
 }

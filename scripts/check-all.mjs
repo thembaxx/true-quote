@@ -12,6 +12,8 @@ const checks = [
   ["impossible", await import("./impossible-check.mjs")],
   ["decisions", await import("./decision-check.mjs")],
   ["inline", await import("./inline-check.mjs")],
+  ["intake", await import("./intake-check.mjs")],
+  ["privacy", await import("./privacy-check.mjs")],
   ["contrast", await import("./contrast-check.mjs")],
 ];
 

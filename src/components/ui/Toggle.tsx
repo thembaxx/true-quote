@@ -1,12 +1,13 @@
 "use client";
 
-import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { useId, type ReactNode } from "react";
+import * as Switch from "@radix-ui/react-switch";
+import { cn } from "@/lib/utils";
 
 /**
- * A quiet physical switch on the ui-sdk switch behaviour. The track inks in
+ * A quiet physical switch on the Radix switch behaviour. The track inks in
  * when checked, the thumb slides with a short ease, and the label text and
- * description stay in the label element so the whole row toggles.
+ * description stay in the row so the whole row toggles.
  */
 export function Toggle({
   checked,
@@ -25,17 +26,24 @@ export function Toggle({
   /** A recorded decision is final; the switch stays readable but cannot change. */
   disabled?: boolean;
 }) {
+  const labelId = useId();
   const descriptionId = useId();
 
   return (
-    <label
-      className={"group/toggle flex min-h-11 w-full items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent " +
-        (disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer")}
-      // ::after extends the hit target over the whole row.
+    <div
       data-toggle=""
+      onClick={() => {
+        if (!disabled) onChange(!checked);
+      }}
+      className={cn(
+        "group/toggle flex min-h-11 w-full items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent",
+        disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer",
+      )}
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-callout text-ink">{label}</span>
+        <span id={labelId} className="block text-callout text-ink">
+          {label}
+        </span>
         {description && (
           <span id={descriptionId} className="mt-0.5 block text-footnote text-ink-subtle">
             {description}
@@ -43,23 +51,24 @@ export function Toggle({
         )}
       </span>
       {trailing && <span className="shrink-0 text-footnote text-ink-muted">{trailing}</span>}
-      <Switch
+      <Switch.Root
         checked={checked}
         disabled={disabled}
         onCheckedChange={(next) => {
           if (!disabled) onChange(Boolean(next));
         }}
+        onClick={(event) => event.stopPropagation()}
+        aria-labelledby={labelId}
         aria-describedby={description ? descriptionId : undefined}
-        className={`relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors duration-micro ease-ui ${
+        className={cn(
+          "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked
             ? "border-accent-fill bg-accent-fill"
-            : "border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60"
-        }`}
+            : "border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
+        )}
       >
-        <SwitchThumb
-          className="block size-6 translate-x-1 rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)] transition-transform duration-short ease-inout data-checked:translate-x-5 rtl:-translate-x-1 rtl:data-checked:-translate-x-5"
-        />
-      </Switch>
-    </label>
+        <Switch.Thumb className="block size-6 translate-x-1 rounded-full bg-surface shadow-[0_1px_3px_rgb(23_22_15/0.25)] transition-transform duration-short ease-inout data-[state=checked]:translate-x-5 rtl:-translate-x-1 rtl:data-[state=checked]:-translate-x-5" />
+      </Switch.Root>
+    </div>
   );
 }

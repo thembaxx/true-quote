@@ -137,7 +137,7 @@ function TableRow({
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
               {item.provider}
             </span>
-            <span className="font-serif text-[1.125rem] font-medium leading-snug tracking-[-0.01em] text-ink">
+            <span className="font-sans text-[1.125rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
               {item.name}
             </span>
             {best && (
@@ -155,7 +155,7 @@ function TableRow({
             <span className="hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
               {annual ? "/ year" : "/ month"}
             </span>
-            <span className="font-serif text-[1.25rem] font-medium tabular-nums leading-none text-ink">
+            <span className="font-mono text-[1.25rem] font-medium tabular-nums leading-none tracking-[-0.02em] text-ink">
               {formatZar(annual ? (item.annualTotalZar ?? item.monthlyZar) : item.monthlyZar)}
             </span>
           </span>

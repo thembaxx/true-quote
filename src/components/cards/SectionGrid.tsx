@@ -232,7 +232,7 @@ export function SectionGrid({
         (heading || subtitle) && (
           <header className="hidden flex-col gap-1 sm:flex">
             {heading && (
-              <h2 className="text-balance font-serif text-[1.625rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="text-balance font-sans text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
                 {displayHeading}
               </h2>
             )}
@@ -268,7 +268,7 @@ export function SectionGrid({
           </div>
           <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1">
             {heading && (
-              <h2 className="text-balance font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="text-balance font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
@@ -340,9 +340,11 @@ export function SectionGrid({
             className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             style={showTable ? { display: "none" } : undefined}
             data-columns={columns}
-            tabIndex={0}
-            role="group"
-            aria-label={heading || "Comparison options"}
+            // A single card has nowhere to scroll, so it is not a tab stop.
+            // The deck keeps the focusable group for keyboard scrolling.
+            tabIndex={cardCount > 1 ? 0 : undefined}
+            role={cardCount > 1 ? "group" : undefined}
+            aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
             onScroll={(event) => {
               const el = event.currentTarget;
               const step = el.clientWidth * 0.86 + 16;
