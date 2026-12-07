@@ -80,26 +80,26 @@ export function OfferDetailSheet() {
         >
           <header className="flex flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              <p className="font-mono text-[10px] text-ink-subtle">
                 {CATEGORY_LABEL[offer.category]}
                 {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
               </p>
               {offer.badge && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-verify">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-verify">
                   <span className="text-ink-subtle/60" aria-hidden>·</span>
                   <SealCheck aria-hidden className="size-3.5 shrink-0" weight="fill" />
                   {offer.badge}
                 </span>
               )}
             </div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+            <p className="font-mono text-[11px] text-ink-muted">
               {offer.provider}
             </p>
           </header>
 
           <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
             <Figure value={formatZar(hero)} size="figure" className="text-ink" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+            <span className="font-mono text-[11px] text-ink-subtle">
               / {annual ? "year" : "month"}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function OfferDetailSheet() {
           )}
 
           <div className="rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-3">
-            <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.12em] text-warn">
+            <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
@@ -139,7 +139,7 @@ export function OfferDetailSheet() {
             <div className="flex flex-col gap-1 text-caption leading-relaxed text-ink-muted">
               {offer.basis && <p>{offer.basis}</p>}
               {offer.source && (
-                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
+                <p className="font-mono text-[10px] text-ink-subtle">
                   Source: {offer.source}
                 </p>
               )}

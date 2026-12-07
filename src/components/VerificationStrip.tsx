@@ -35,7 +35,7 @@ export function VerificationPill({
   if (!ok) {
     return (
       <div role="alert" className="flex flex-col gap-2.5 rounded-card border border-warn/30 bg-warn-soft/35 p-4">
-        <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-warn">
+        <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-warn">
           <WarningCircle aria-hidden className="size-4" weight="fill" />
           Unverified · do not lock
         </p>
@@ -83,9 +83,6 @@ export function VerificationPill({
           {warnings.length > 0 && (
             <span className="font-medium text-warn"> · {warnings.length} note</span>
           )}
-          <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle transition-colors group-hover:text-ink">
-            What was checked
-          </span>
         </span>
         <CaretRight
           aria-hidden
@@ -106,7 +103,7 @@ export function VerificationPill({
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-micro uppercase text-ink-subtle">How it is checked</p>
+            <p className="font-mono text-micro text-ink-subtle">How it is checked</p>
             <p className="text-body leading-relaxed text-ink-muted">
               The cards are built only from the tool results in this turn. Before a quote can be locked, the
               same figures are re-derived on the server; a number that cannot be traced is refused there too.
@@ -115,7 +112,7 @@ export function VerificationPill({
 
           {findings.length > 0 && (
             <div className="flex flex-col gap-2 border-t border-line pt-3">
-              <p className="font-mono text-micro uppercase text-ink-subtle">Notes</p>
+              <p className="font-mono text-micro text-ink-subtle">Notes</p>
               <ul className="flex list-disc flex-col gap-1 pl-5 text-footnote text-ink-muted">
                 {findings.map((finding) => (
                   <li key={`${finding.code}-${finding.message}`}>{keepMoneyTogether(finding.message)}</li>

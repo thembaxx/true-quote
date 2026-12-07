@@ -83,10 +83,10 @@ export function Receipt({
 
       <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-canvas-deep/50 px-3.5 py-2.5">
         <div className="min-w-0">
-          <p className="font-mono text-micro uppercase text-ink-subtle">
+          <p className="font-mono text-micro text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
           </p>
-          <p className="figure mt-0.5 truncate font-mono text-callout tracking-[0.04em] text-ink">
+          <p className="figure mt-0.5 truncate font-mono text-callout text-ink">
             {reference}
           </p>
         </div>

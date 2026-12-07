@@ -75,7 +75,7 @@ export function AuditStepRow({
         </p>
       </div>
       {step.tag && (
-        <span className="mt-0.5 shrink-0 rounded border border-line bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-ink-muted">
+        <span className="mt-0.5 shrink-0 rounded border border-line bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-muted">
           {step.tag}
         </span>
       )}

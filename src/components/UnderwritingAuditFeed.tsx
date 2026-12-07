@@ -161,7 +161,7 @@ export function UnderwritingAuditFeed({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-callout font-medium text-ink">{call.title}</p>
-                      <span className="shrink-0 font-mono text-micro uppercase text-ink-subtle">
+                      <span className="shrink-0 font-mono text-micro text-ink-subtle">
                         {STATE_LABEL[call.state]}
                       </span>
                     </div>

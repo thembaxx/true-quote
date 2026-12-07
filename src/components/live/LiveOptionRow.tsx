@@ -64,7 +64,7 @@ export function LiveOptionRow({
 
       <span className="relative shrink-0 text-right">
         <span className="figure block text-control text-ink">{amount}</span>
-        {amountNote && <span className="eyebrow block text-ink-subtle">{amountNote}</span>}
+        {amountNote && <span className="block text-caption text-ink-subtle">{amountNote}</span>}
       </span>
     </motion.button>
   );

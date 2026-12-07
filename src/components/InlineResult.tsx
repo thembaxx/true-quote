@@ -31,7 +31,7 @@ type FigureView = "month" | "year";
 function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+      <dt className="font-mono text-[10px] text-ink-subtle">
         {metric.label}
       </dt>
       <dd className="text-callout font-semibold leading-snug text-ink">{metric.value}</dd>
@@ -66,21 +66,14 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         transition={spring.gentle}
         className="card-specular my-4 rounded-card border border-line bg-surface p-5"
       >
-        <div className="flex items-center gap-2">
-          <SealCheck aria-hidden className="size-3.5 text-verify" weight="fill" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-            The short answer
-          </p>
-        </div>
-
         {summary.metrics.length > 0 ? (
-          <div className="mt-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             {summary.metrics.map((item, index) => (
               <div
                 key={`${item.label}-${index}`}
                 className={index === 0 ? "" : "border-t border-line pt-4"}
               >
-                <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+                <p className="font-mono text-[11px] leading-none text-ink-subtle">
                   {item.label}
                 </p>
                 {isFigureValue(item.value) ? (
@@ -99,13 +92,13 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             ))}
           </div>
         ) : summary.scenario ? (
-          <div className="mt-4">
-            <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+          <div>
+            <p className="font-mono text-[11px] leading-none text-ink-subtle">
               {summary.scenario.plan} · {summary.scenario.scenario}
             </p>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+              <span className="font-mono text-[11px] text-ink-subtle">
                 out of pocket
               </span>
               <span className="text-caption text-ink-muted">
@@ -138,16 +131,16 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       className="card-specular my-4 rounded-card border border-accent/35 bg-surface p-5 ring-1 ring-inset ring-accent/10"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] text-ink-subtle">
           <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
           <span className="font-semibold text-verify">
             {summary.count > 1 ? "Best match" : "Short answer"}
           </span>
           <span aria-hidden>·</span>
-          <span className="truncate tracking-[0.12em]">{CATEGORY_LABEL[best.category]}</span>
+          <span className="truncate">{CATEGORY_LABEL[best.category]}</span>
         </div>
         {summary.count > 1 && (
-          <p className="font-mono text-[10px] tabular-nums uppercase tracking-[0.14em] text-ink-subtle">
+          <p className="font-mono text-[10px] tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")} <span className="text-ink-subtle/60">/</span>{" "}
             {String(summary.count).padStart(2, "0")}
           </p>
@@ -156,7 +149,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
 
       <div className="mt-3.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+          <p className="font-mono text-[11px] leading-none text-ink-subtle">
             {best.provider}
           </p>
           <h3 className="mt-1.5 max-w-[24ch] text-balance font-sans text-[clamp(1.35rem,3vw,1.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
@@ -190,7 +183,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               separator={"\u00A0"}
               className="!font-mono text-[clamp(1.85rem,5vw,2.55rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
             />
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+            <span className="font-mono text-[11px] text-ink-subtle">
               / {unit}
             </span>
           </div>
@@ -210,7 +203,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       )}
 
       <div className="mt-3.5 rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
-        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.1em] text-warn">
+        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>

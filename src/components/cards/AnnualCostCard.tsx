@@ -99,19 +99,19 @@ export function AnnualCostCard({
       }`}
     >
       <header className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+        <p className="min-w-0 truncate font-mono text-[11px] leading-none text-ink-subtle">
           {provider}
         </p>
         {featured ? (
           <span
             aria-label={badge ?? "Best annual total"}
-            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-verify"
+            className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-verify"
           >
             <SealCheck aria-hidden className="size-3.5" weight="fill" />
             <span aria-hidden>Best</span>
           </span>
         ) : rank ? (
-          <span aria-hidden className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-ink-subtle">
+          <span aria-hidden className="font-mono text-[11px] tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -123,7 +123,7 @@ export function AnnualCostCard({
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-3.5">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+          <span className="font-mono text-[11px] text-ink-subtle">
             / year
           </span>
         </div>

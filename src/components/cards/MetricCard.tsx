@@ -46,13 +46,13 @@ export function MetricCard({
       className="card-specular flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+        <p className="font-mono text-[11px] leading-none text-ink-subtle">
           {label}
         </p>
         {tone !== "neutral" && (
           <span
             className={
-              "inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] " +
+              "inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold " +
               (tone === "emerald" ? "text-verify" : "text-warn")
             }
           >

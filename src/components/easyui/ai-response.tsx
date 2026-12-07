@@ -420,12 +420,12 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
   const reduce = useReducedMotion();
   const bg = accent
     ? `conic-gradient(from 200deg, ${accent}, color-mix(in srgb, ${accent} 30%, white), ${accent})`
-    : "conic-gradient(from 200deg, #c7d2fe, #fbcfe8, #fde68a, #a7f3d0, #c7d2fe)";
+    : "conic-gradient(from 200deg, #d4d4d4, #f5f5f5, #a3a3a3, #737373, #d4d4d4)";
   return (
     <motion.span
       aria-hidden
       className="relative block h-[18px] w-[18px] shrink-0 rounded-full"
-      style={{ background: bg, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(120,120,160,0.35)" }}
+      style={{ background: bg, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(0,0,0,0.25)" }}
       animate={active && !reduce ? { rotate: 360 } : { rotate: 0 }}
       transition={active && !reduce ? { repeat: Infinity, duration: 7, ease: "linear" } : { duration: 0.3 }}
     />

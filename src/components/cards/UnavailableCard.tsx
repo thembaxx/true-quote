@@ -43,7 +43,7 @@ export function UnavailableCard({
 
       {canStill && (
         <div className="rounded-[10px] border border-line bg-surface/75 px-3.5 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+          <p className="font-mono text-[10px] text-ink-subtle">
             What I can still do
           </p>
           <p className="mt-1.5 text-pretty break-words text-body leading-relaxed text-ink">

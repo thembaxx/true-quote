@@ -455,7 +455,7 @@ export default function QuoteDesk() {
       : "pb-40"
     : "";
   const mainClass =
-    "mx-auto flex w-full flex-1 flex-col px-4 pb-10 pt-4 outline-none sm:px-6 sm:pt-6 lg:px-8 " +
+    "mx-auto flex w-full flex-1 flex-col px-5 pb-12 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
     "max-w-[52rem] " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
@@ -563,7 +563,7 @@ export default function QuoteDesk() {
 
           {hasMessages && (
             <div className="sticky bottom-0 z-20 border-t border-line/70 bg-canvas/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150">
-              <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-10">
+              <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-12">
                 <p className="sr-only" role="status" aria-live="polite">
                   {annualSummary
                     ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`

@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
 
-/** A paper receipt on an obsidian tile; the electric lime check is the product promise. */
+/** A paper receipt on an obsidian tile; the check is the product promise. */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
     <motion.span
@@ -21,7 +21,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
         <motion.path
           d="m12.4 14.8 2.5 2.4 4.8-5.2"
           fill="none"
-          stroke="#c7ff2e"
+          stroke="#0f0f0f"
           strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"

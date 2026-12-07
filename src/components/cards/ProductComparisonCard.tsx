@@ -97,7 +97,7 @@ export function ProductComparisonCard({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
+          <p className="font-mono text-[11px] leading-none text-ink-subtle">
             {provider}
           </p>
           <h3 className="mt-2 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
@@ -105,12 +105,12 @@ export function ProductComparisonCard({
           </h3>
         </div>
         {featured ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-verify">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-verify">
             <SealCheck aria-hidden className="size-3.5" weight="fill" />
             {badge ?? "Best match"}
           </span>
         ) : rank ? (
-          <span aria-hidden className="font-mono text-[11px] tabular-nums tracking-[0.08em] text-ink-subtle">
+          <span aria-hidden className="font-mono text-[11px] tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -119,7 +119,7 @@ export function ProductComparisonCard({
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-3.5">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(monthlyZar)} size="figure" className="text-ink" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+          <span className="font-mono text-[11px] text-ink-subtle">
             / month
           </span>
         </div>
@@ -138,7 +138,7 @@ export function ProductComparisonCard({
 
       <div className="mt-auto pt-4">
         <div className="rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
-          <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase leading-none tracking-[0.1em] text-warn">
+          <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>

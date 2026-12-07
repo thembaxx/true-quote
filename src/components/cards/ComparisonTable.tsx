@@ -45,13 +45,13 @@ export function ComparisonTable({ items }: { items: TableItem[] }) {
         </caption>
         <thead className="max-sm:sr-only">
           <tr className="border-b border-line">
-            <th scope="col" className="w-[26%] py-3.5 pr-4 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
+            <th scope="col" className="w-[26%] py-3.5 pr-4 text-left font-mono text-[10px] font-normal text-ink-subtle">
               Plan
             </th>
-            <th scope="col" className="w-[15%] px-3 py-3.5 text-right font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
+            <th scope="col" className="w-[15%] px-3 py-3.5 text-right font-mono text-[10px] font-normal text-ink-subtle">
               {annual ? "/ year" : "/ month"}
             </th>
-            <th scope="col" className="w-[59%] px-3 py-3.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-ink-subtle">
+            <th scope="col" className="w-[59%] px-3 py-3.5 text-left font-mono text-[10px] font-normal text-ink-subtle">
               The catch
             </th>
           </tr>
@@ -142,14 +142,14 @@ function TableRow({
           className="flex w-full flex-col items-start gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <span className="flex min-w-0 flex-col items-start gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
+            <span className="font-mono text-[10px] text-ink-subtle">
               {item.provider}
             </span>
             <span className="font-sans text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
               {item.name}
             </span>
             {best && (
-              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-verify">
+              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold text-verify">
                 <SealCheck aria-hidden className="size-3" weight="fill" />
                 Best match
               </span>
@@ -160,7 +160,7 @@ function TableRow({
       <td className="px-3 py-4 text-right align-top max-sm:px-0 max-sm:py-0">
         <span className="flex items-start justify-end gap-2">
           <span className="flex flex-col items-end">
-            <span className="hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
+            <span className="hidden font-mono text-micro text-ink-subtle max-sm:block">
               {annual ? "/ year" : "/ month"}
             </span>
             <span className="font-mono text-[1.1875rem] font-medium tabular-nums leading-none tracking-[-0.02em] text-ink">
@@ -174,7 +174,7 @@ function TableRow({
         </span>
       </td>
       <td className="px-3 py-4 align-top max-sm:col-span-2 max-sm:px-0 max-sm:pt-2.5">
-        <span className="mb-1 hidden font-mono text-micro uppercase text-ink-subtle max-sm:block">
+        <span className="mb-1 hidden font-mono text-micro text-ink-subtle max-sm:block">
           The catch
         </span>
         <span className="line-clamp-2 text-[0.9375rem] leading-[1.55] text-ink">{item.finePrintCatch}</span>

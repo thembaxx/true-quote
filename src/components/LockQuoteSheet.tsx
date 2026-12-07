@@ -141,7 +141,7 @@ export function LockQuoteSheet({
     <Sheet open={open} onClose={onClose} title="Lock quote" snap="tall">
       <div className="flex flex-col gap-4 pb-1">
         <header className="flex flex-col gap-1">
-          <p className="font-mono text-micro uppercase text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
+          <p className="font-mono text-micro text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
           <h2 className="text-title-2 font-semibold tracking-[-0.02em] text-ink">{quote.name}</h2>
           <p className="text-callout text-ink-muted">{quote.provider}</p>
         </header>

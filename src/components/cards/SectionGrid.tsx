@@ -258,15 +258,7 @@ export function SectionGrid({
         )
       ) : (
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line pb-4 sm:items-end sm:gap-x-6">
-          <p className="col-start-1 row-start-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
-            The comparison
-          </p>
           <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-3 sm:row-span-2 sm:self-end">
-            {cardCount > 0 && (
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle sm:inline">
-                {cardCount} shown
-              </span>
-            )}
             {table && (
               <Segmented<View>
                 value={view}

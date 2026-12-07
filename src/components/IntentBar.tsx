@@ -163,7 +163,7 @@ export function IntentBar({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -2 }}
                     transition={{ duration: 0.16 }}
-                    className="h-5 px-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle"
+                    className="h-5 px-1 font-mono text-[10px] text-ink-subtle"
                   >
                     {status}
                   </motion.p>
@@ -246,10 +246,6 @@ export function IntentBar({
                   )}
                 </AnimatePresence>
               </form>
-
-              <p className="px-1 text-caption leading-relaxed text-ink-subtle">
-                Indicative 2025 rates · underwriting and NCA checks apply
-              </p>
             </motion.div>
           )}
         </AnimatePresence>

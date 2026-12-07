@@ -234,7 +234,7 @@ export function IntakeCard({
           >
             {(steps.length > 1 || !FIELDS[currentId].required) && (
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
+                <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] text-ink-subtle">
                   {steps.length > 1 && (
                     <span className="tabular-nums">
                       Step {stepIndex + 1} of {steps.length}
@@ -335,7 +335,7 @@ export function IntakeCard({
             className="flex flex-col gap-4"
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-subtle">
+              <p className="font-mono text-[10.5px] text-ink-subtle">
                 Review · {steps.length} {steps.length === 1 ? "detail" : "details"}
               </p>
             </div>

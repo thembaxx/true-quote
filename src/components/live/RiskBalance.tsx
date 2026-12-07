@@ -68,7 +68,7 @@ export function RiskBalance({
       aria-label={title}
       className="card-specular rounded-card border border-line bg-surface p-4"
     >
-      <p className="eyebrow text-ink-subtle">{title}</p>
+      <p className="text-caption font-medium text-ink-subtle">{title}</p>
 
       {mode === "split" ? (
         <>

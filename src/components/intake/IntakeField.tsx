@@ -99,7 +99,7 @@ export function IntakeField({
           className={INPUT}
         />
         {age !== null && age >= 0 && (
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-subtle">
+          <p className="font-mono text-[11px] text-ink-subtle">
             Age {age}
           </p>
         )}
@@ -158,7 +158,7 @@ export function IntakeField({
         </button>
         <output aria-live="polite" className="flex min-w-16 flex-col items-center text-center">
           <span className="figure text-title-3 font-semibold text-ink">{number}</span>
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
+          <span className="font-mono text-[10px] text-ink-subtle">
             {config.unit}
           </span>
         </output>
@@ -289,7 +289,7 @@ export function IntakeField({
         />
       </div>
       {amount !== undefined && amount > 0 && (
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-subtle">
+        <p className="font-mono text-[11px] text-ink-subtle">
           {formatZar(amount)}
         </p>
       )}

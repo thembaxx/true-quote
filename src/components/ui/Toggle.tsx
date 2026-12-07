@@ -53,7 +53,7 @@ export function Toggle({
         )}
       </span>
       {trailing && (
-        <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+        <span className="shrink-0 font-mono text-[11px] text-ink-muted">
           {trailing}
         </span>
       )}
