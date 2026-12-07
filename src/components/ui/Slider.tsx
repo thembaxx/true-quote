@@ -53,8 +53,8 @@ export function Slider({
           className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line/75"
         >
           <span
-            className="block h-full rounded-full bg-accent-fill transition-[width] duration-micro ease-ui"
-            style={{ width: `${pct}%` }}
+            className="block h-full w-full rounded-full bg-accent-fill"
+            style={{ transform: `translateX(-${100 - pct}%)` }}
           />
         </span>
         <input

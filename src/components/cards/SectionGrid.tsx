@@ -21,7 +21,7 @@ import { useStreaming } from "@/components/streaming-context";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { ease, spring } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 
 /** The fields a rendered card publishes for the phone pagination count. */
 type CardRow = {
@@ -336,7 +336,7 @@ export function SectionGrid({
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.35, ease: ease.out }}
+          transition={spring.gentle}
           className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
         >
           <MagnifyingGlass aria-hidden className="size-5 text-ink-subtle" weight="duotone" />

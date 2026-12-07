@@ -108,9 +108,16 @@ export function Figure({
 
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-2 whitespace-nowrap ${className}`}>
-      <span ref={valueRef} className={`figure font-semibold ${SIZE[size]} ${TONE[tone]}`}>
+      {/* The tween writes every frame, so the visible node stays out of the
+          accessibility tree and the final value is read once from sr-only. */}
+      <span
+        ref={valueRef}
+        aria-hidden
+        className={`figure font-semibold ${SIZE[size]} ${TONE[tone]}`}
+      >
         {value}
       </span>
+      <span className="sr-only">{value}</span>
       {post && <span className="font-sans text-footnote text-ink-muted">{post}</span>}
     </span>
   );

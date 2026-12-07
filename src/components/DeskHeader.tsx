@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
@@ -35,6 +35,23 @@ export function DeskHeader({
   const dividerOpacity = useTransform(scrollY, [0, 20], [0, 1]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  const newButtonRef = useRef<HTMLButtonElement>(null);
+
+  // The confirmation opens below the header, so focus is moved into it; Escape
+  // closes it and returns the caret to the New control.
+  useEffect(() => {
+    if (!confirmNew) return;
+    confirmRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setConfirmNew(false);
+        newButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmNew]);
 
   return (
     <header
@@ -68,14 +85,21 @@ export function DeskHeader({
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink">
+                <motion.span
+                  key={savedCount}
+                  initial={{ scale: 0.85, opacity: 0.6 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={spring.snappy}
+                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink"
+                >
                   {savedCount}
-                </span>
+                </motion.span>
               </motion.button>
             )}
             {hasMessages && (
               <motion.button
                 key="new-comparison"
+                ref={newButtonRef}
                 type="button"
                 onClick={() => setConfirmNew(true)}
                 aria-label="New comparison"
@@ -106,34 +130,52 @@ export function DeskHeader({
           </motion.button>
         </div>
       </div>
-      {confirmNew && (
-        <div className="mx-auto w-full max-w-[86rem] px-5 pb-3 sm:px-8">
-          <div
-            role="region"
-            aria-label="Confirm new comparison"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-surface px-3.5 py-3 shadow-rest"
+      <AnimatePresence initial={false}>
+        {confirmNew && (
+          <motion.div
+            key="confirm-new"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={spring.gentle}
+            className="mx-auto w-full max-w-[86rem] px-5 pb-3 sm:px-8"
           >
-            <p className="max-w-[52ch] text-footnote leading-relaxed text-ink-muted">
-              Start a new comparison? This clears the conversation in this tab. Quotes you kept stay
-              on this device.
-            </p>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <Button variant="ghost" size="sm" onClick={() => setConfirmNew(false)}>
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setConfirmNew(false);
-                  onNewComparison();
-                }}
-              >
-                Start new
-              </Button>
+            <div
+              ref={confirmRef}
+              role="region"
+              aria-label="Confirm new comparison"
+              tabIndex={-1}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-surface px-3.5 py-3 shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <p className="max-w-[52ch] text-footnote leading-relaxed text-ink-muted">
+                Start a new comparison? This clears the conversation in this tab. Quotes you kept
+                stay on this device.
+              </p>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setConfirmNew(false);
+                    newButtonRef.current?.focus();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setConfirmNew(false);
+                    onNewComparison();
+                  }}
+                >
+                  Start new
+                </Button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.div
         aria-hidden
         style={{ opacity: dividerOpacity }}

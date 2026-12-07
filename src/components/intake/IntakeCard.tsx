@@ -69,6 +69,8 @@ const stepVariants = {
   exit: (direction: number) => ({
     opacity: 0,
     x: direction >= 0 ? -22 : 22,
+    // The system's response snaps; only the arrival is allowed to spring.
+    transition: { duration: duration.micro, ease: ease.out },
   }),
 };
 
@@ -90,7 +92,8 @@ export function IntakeCard({
 }) {
   const { chatId, messageId, onSubmit, onDecline } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
-  const { answers, setAnswers, step, setStep, phase, setPhase, clear } = useIntakeDraft(draftKey);
+  const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
+    useIntakeDraft(draftKey);
 
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
   const steps = deriveSteps(safeFields, answers);
@@ -111,7 +114,6 @@ export function IntakeCard({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusKey = `${phase}:${stepIndex}`;
   const lastFocusKey = useRef(focusKey);
-  const [submitted, setSubmitted] = useState(false);
   // Declining is a local dead end: the card stops asking and sends nothing it
   // would have had to guess.
   const [declined, setDeclined] = useState(false);
@@ -170,7 +172,8 @@ export function IntakeCard({
 
   const submit = () => {
     if (submitted || declined || !allValid) return;
-    clear();
+    // The draft is kept, marked sent, so a failed request never loses the
+    // answers and a reload cannot send them a second time.
     setSubmitted(true);
     onSubmit(answers);
   };
@@ -253,8 +256,8 @@ export function IntakeCard({
                 {steps.length > 1 && (
                   <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
                     <motion.div
-                      className="h-full rounded-full bg-accent-fill"
-                      animate={{ width: `${progress}%` }}
+                      className="h-full w-full origin-left rounded-full bg-accent-fill"
+                      animate={{ scaleX: progress / 100 }}
                       transition={reduce ? { duration: 0 } : spring.snappy}
                     />
                   </div>

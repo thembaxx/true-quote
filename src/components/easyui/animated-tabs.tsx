@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 
 /** Adapted from EasyUI's Animated Tabs (easyui.site), re-themed as a quiet segmented control. */
 export interface TabItem {
@@ -104,7 +104,7 @@ export function AnimatedTabs({
               initial={reduce ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: reduce ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: reduce ? 0 : 0.18, ease: ease.out }}
               className="text-caption text-ink-muted"
             >
               {currentTab.content}

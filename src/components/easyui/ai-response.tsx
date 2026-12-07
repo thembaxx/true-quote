@@ -134,7 +134,6 @@ export function useAIResponseContext() {
 /* ========================================================================== */
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const SPRING = { type: "spring", duration: 0.4, bounce: 0 } as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
 async function copyText(text: string): Promise<boolean> {
@@ -517,18 +516,19 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
 const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const reduce = useReducedMotion();
   return (
-    <motion.span
-      className="bg-clip-text text-transparent"
-      style={{
-        backgroundImage:
-          "linear-gradient(90deg, var(--color-ink-subtle) 35%, var(--color-ink) 50%, var(--color-ink-subtle) 65%)",
-        backgroundSize: "250% 100%",
-      }}
-      animate={reduce ? undefined : { backgroundPosition: ["120% 0", "-120% 0"] }}
-      transition={reduce ? undefined : { repeat: Infinity, duration: 1.8, ease: "linear" }}
-    >
-      {children}
-    </motion.span>
+    <span className="relative inline-block">
+      <span className="text-ink-subtle">{children}</span>
+      {!reduce && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 text-ink"
+          animate={{ opacity: [0, 0.85, 0] }}
+          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+        >
+          {children}
+        </motion.span>
+      )}
+    </span>
   );
 };
 
@@ -792,11 +792,10 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
       <AnimatePresence initial={false}>
         {open && (
           <motion.ul
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={SPRING}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
           >
             {sources.map((s, i) => {
               const href = safeHref(s.url);
@@ -901,11 +900,10 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
       <AnimatePresence initial={false}>
         {open && tools.length > 0 && (
           <motion.ul
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={SPRING}
-            className="overflow-hidden"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
           >
             {tools.map((t, i) => (
               <li

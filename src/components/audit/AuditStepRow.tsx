@@ -3,8 +3,7 @@
 import { Check, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type { AuditStep } from "@/lib/audit-steps";
-
-const EASE = [0.32, 0.72, 0, 1] as const;
+import { ease } from "@/lib/motion";
 
 export type AuditRowState = "done" | "active" | "pending" | "failed";
 
@@ -38,7 +37,7 @@ function Marker({ state }: { state: AuditRowState }) {
       {state === "active" ? (
         <motion.span
           animate={{ scale: [1, 1.45, 1], opacity: [0.7, 1, 0.7] }}
-          transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
+          transition={{ repeat: Infinity, duration: 1.4, ease: ease.inOut }}
           className="size-1.5 rounded-full bg-verify"
         />
       ) : (
@@ -64,7 +63,7 @@ export function AuditStepRow({
     <motion.li
       initial={{ opacity: 0, x: -4 }}
       animate={{ opacity: pending ? 0.55 : 1, x: 0 }}
-      transition={{ duration: 0.24, delay: index * 0.05, ease: EASE }}
+      transition={{ duration: 0.24, delay: index * 0.05, ease: ease.out }}
       className="flex items-start gap-2.5"
     >
       <Marker state={state} />

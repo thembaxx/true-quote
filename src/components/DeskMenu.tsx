@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CaretDown, Check, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
@@ -85,6 +85,7 @@ function DetailsForm({
   const [answers, setAnswers] = useState<IntakeAnswers>(() => fromProfile(profile));
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [saved, setSaved] = useState(false);
+  const fieldsRef = useRef<HTMLDivElement>(null);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
     setSaved(false);
@@ -107,20 +108,31 @@ function DetailsForm({
     }
     if (Object.keys(found).length > 0) {
       setErrors(found);
+      // Move the caret to the first field that needs attention, so the error
+      // is not only announced but reachable without hunting for it.
+      const first = DETAIL_FIELDS.find((id) => found[id]);
+      window.requestAnimationFrame(() => {
+        const container = first
+          ? fieldsRef.current?.querySelector(`[data-field="${first}"]`)
+          : null;
+        container?.querySelector<HTMLElement>("input, button")?.focus();
+      });
       return;
     }
     onSave(toProfile(answers, profile));
     setSaved(true);
   };
 
+  const firstError = DETAIL_FIELDS.find((id) => errors[id]);
+
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={fieldsRef} className="flex flex-col gap-5">
       {DETAIL_FIELDS.map((id) => {
         const helperId = `menu-${id}-helper`;
         const errorId = `menu-${id}-error`;
         const error = errors[id];
         return (
-          <div key={id} className="flex flex-col gap-1">
+          <div key={id} data-field={id} className="flex flex-col gap-1">
             <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
             <p id={helperId} className="text-caption leading-relaxed text-ink-muted">
               {FIELDS[id].helper}
@@ -136,7 +148,11 @@ function DetailsForm({
               />
             </div>
             {error && (
-              <p id={errorId} className="mt-1 text-caption text-warn">
+              <p
+                id={errorId}
+                role={id === firstError ? "alert" : undefined}
+                className="mt-1 text-caption text-warn"
+              >
                 {error}
               </p>
             )}

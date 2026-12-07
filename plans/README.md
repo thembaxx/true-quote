@@ -1,0 +1,46 @@
+# Animation improvement plans
+
+Written by `improve-animations` at commit `50a051f`. Each plan is self-contained: an executor
+with no context from the audit can follow it. No source files were modified.
+
+## Plans
+
+| # | Title | Severity | Status | Depends on |
+| --- | --- | --- | --- | --- |
+| 001 | Animate progress fills with transforms | HIGH | DONE | — |
+| 002 | Move the risk-balance bars with transforms | HIGH | DONE | — |
+| 003 | Replace the streaming shimmer's background-position sweep | MEDIUM | DONE | — |
+| 004 | Reveal disclosures with opacity and transform, not height | MEDIUM | DONE | — |
+| 005 | Bring the empty-state card entrance back under budget | MEDIUM | DONE | — |
+| 006 | Scope the reduced-motion override to movement | MEDIUM | DONE | Verify after 001–005, 007, 009 |
+| 007 | Make the intake step change interruptible | MEDIUM | DONE | — |
+| 008 | Replace four hardcoded motion values with tokens | LOW | DONE | — |
+| 009 | Grow the toggle thumb with scale, not width | LOW | DONE | — |
+| 010 | Animate saved quotes leaving the compare shelf | LOW (additive) | DONE | — |
+| 011 | Reveal the new-comparison confirmation, and return focus | LOW (additive) | DONE | Focus behaviour added in `DeskHeader.tsx` |
+| 012 | Pop the compare count badge when a quote is saved | LOW (additive) | DONE | — |
+
+## Recommended execution order
+
+1. **008** first: it is a pure token swap and gives later plans the final vocabulary.
+2. **001 → 002 → 003**: the continuous / streaming motion, where the frame cost is highest.
+3. **004 → 005 → 007**: one-off timing and interruptibility fixes.
+4. **009**: small, isolated.
+5. **006** last among the corrective plans, so its reduced-motion verification runs against the
+   final motion code.
+6. **010 → 011 → 012**: additive polish, safe to skip or defer.
+
+## Dependencies
+
+- Plans 001–005, 007 and 009 are independent of each other and touch different files.
+- Plan 006 changes global CSS; do it after the motion fixes so reduced-motion checks reflect the
+  final behaviour.
+- Plan 011 extends the focus handling already present in `DeskHeader.tsx` (the confirmation region
+  takes focus on open); it assumes that code is still in place.
+- Plan 012 shares `DeskHeader.tsx` with plan 011. Do 011 first if both are selected, to avoid a
+  merge conflict.
+
+## Status
+
+All plans are `DONE`. Update this table (and the plan's own Status line) to `DOING` / `DONE` as
+they are executed.

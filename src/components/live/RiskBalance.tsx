@@ -27,10 +27,11 @@ function CompareRow({
       <span className="w-[8.25rem] shrink-0 text-caption text-ink-muted">{side.label}</span>
       <span aria-hidden className="relative h-2 flex-1 overflow-hidden rounded-full bg-line/60">
         <motion.span
-          initial={{ width: 0 }}
-          animate={{ width: `${widthPct}%` }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: widthPct / 100 }}
           transition={spring.gentle}
-          className={`${BAR} ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
+          style={{ transformOrigin: "left" }}
+          className={`${BAR} w-full ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
         />
       </span>
       <span className="w-16 shrink-0 text-right">
@@ -89,18 +90,16 @@ export function RiskBalance({
             </div>
           </div>
 
-          <div aria-hidden className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60">
+          <div
+            aria-hidden
+            className="relative mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60"
+          >
+            <span className={`${BAR} w-full bg-accent-fill`} />
             <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${leftPct}%` }}
+              initial={{ x: "100%" }}
+              animate={{ x: `${leftPct}%` }}
               transition={spring.gentle}
-              className={`${BAR} bg-accent-fill`}
-            />
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${rightPct}%` }}
-              transition={spring.gentle}
-              className={`${BAR} bg-warn/80`}
+              className={`${BAR} absolute inset-0 bg-warn/80`}
             />
           </div>
 

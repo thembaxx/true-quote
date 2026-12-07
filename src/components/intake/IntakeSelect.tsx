@@ -30,7 +30,7 @@ export function IntakeSelect({
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const reduce = useReducedMotion();
   const listId = useId();
 
@@ -76,6 +76,10 @@ export function IntakeSelect({
     } else if (event.key === "End") {
       event.preventDefault();
       focusOption(options.length - 1);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      const option = options[index];
+      if (option !== undefined) choose(option);
     } else if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);
@@ -143,16 +147,16 @@ export function IntakeSelect({
               const selected = option === value;
               return (
                 <li key={option} role="none">
-                  <button
+                  <div
                     ref={(element) => {
                       optionRefs.current[index] = element;
                     }}
-                    type="button"
                     role="option"
                     aria-selected={selected}
+                    tabIndex={-1}
                     onClick={() => choose(option)}
                     className={
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-[6px] px-3 text-left text-callout transition-colors duration-micro " +
+                      "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[6px] px-3 text-left text-callout transition-colors duration-micro " +
                       (selected
                         ? "bg-accent-soft text-ink"
                         : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent")
@@ -160,7 +164,7 @@ export function IntakeSelect({
                   >
                     {option}
                     {selected && <Check aria-hidden className="size-4 text-accent" weight="bold" />}
-                  </button>
+                  </div>
                 </li>
               );
             })}

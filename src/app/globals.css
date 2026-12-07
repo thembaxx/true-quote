@@ -587,18 +587,27 @@ p {
   }
 }
 
-/* ---- Reduced motion: the settled state, immediately -------------------- */
+/* ---- Reduced motion: drop movement, keep state feedback ----------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  /* Keyframes are movement (sweeps, spins, pulses): run once, instantly. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  }
+
+  /* Transitions keep only non-moving feedback, and stay brief. Anything
+     that moves (transform, width, height, top/left, grid rows) is dropped. */
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transition-duration: 120ms !important;
   }
 }
 

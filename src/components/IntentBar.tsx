@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -48,6 +49,7 @@ export function IntentBar({
   const [compactOpen, setCompactOpen] = useState(false);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const statusId = useId();
 
   useEffect(() => {
     const field = fieldRef.current;
@@ -163,6 +165,7 @@ export function IntentBar({
                 {dock === "docked" && (status || busy) && (
                   <motion.p
                     key="composer-status"
+                    id={statusId}
                     role="status"
                     aria-live="polite"
                     initial={{ opacity: 0, y: 4 }}
@@ -206,6 +209,8 @@ export function IntentBar({
                   value={value}
                   onChange={(event) => setValue(event.target.value)}
                   onKeyDown={handleKeyDown}
+                  readOnly={busy}
+                  aria-describedby={dock === "docked" && status ? statusId : undefined}
                   placeholder={
                     compact ? "Medical aid, car or loan…" : "Medical aid, car cover or a loan…"
                   }

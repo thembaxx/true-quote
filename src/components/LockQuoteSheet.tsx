@@ -275,6 +275,9 @@ export function LockQuoteSheet({
               {downloaded ? "Download again" : "Download schedule"}
             </Button>
           </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            {copied ? "Quote summary copied to the clipboard." : ""}
+          </p>
         </div>
 
         {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
@@ -498,11 +501,10 @@ export function LockQuoteSheet({
           <AnimatePresence initial={false}>
             {callback && !bound && (
               <motion.div
-                initial={{ opacity: 0, y: -4, height: 0 }}
-                animate={{ opacity: 1, y: 0, height: "auto" }}
-                exit={{ opacity: 0, y: -4, height: 0 }}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
                 transition={spring.gentle}
-                className="overflow-hidden"
               >
                 <div className="flex flex-col gap-2 rounded-[10px] border border-accent/30 bg-accent-soft/40 p-3.5">
                   <p className="text-footnote leading-relaxed text-ink">

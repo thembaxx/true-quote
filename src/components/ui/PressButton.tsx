@@ -2,6 +2,7 @@
 
 import { forwardRef, type ComponentProps } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
+import { spring } from "@/lib/motion";
 
 /** Adapted from easyui.site "Press Button" (motion/react, light tokens only). */
 export type PressButtonVariant = "primary" | "secondary" | "outline";
@@ -31,7 +32,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
       ref={ref}
       type={type}
       whileTap={{ scaleX: 0.96, scaleY: 0.92 }}
-      transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.5 }}
+      transition={spring.snappy}
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-control font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >

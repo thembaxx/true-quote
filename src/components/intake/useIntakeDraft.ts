@@ -9,6 +9,8 @@ interface IntakeDraft {
   answers: IntakeAnswers;
   step: number;
   phase: IntakePhase;
+  /** Kept so a reload cannot submit the same answers twice. */
+  submitted: boolean;
 }
 
 function readDraft(key: string | null): IntakeDraft | null {
@@ -21,6 +23,7 @@ function readDraft(key: string | null): IntakeDraft | null {
       answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
       step: typeof parsed.step === "number" && parsed.step >= 0 ? parsed.step : 0,
       phase: parsed.phase === "review" ? "review" : "form",
+      submitted: parsed.submitted === true,
     };
   } catch {
     return null;
@@ -41,16 +44,17 @@ export function useIntakeDraft(key: string | null) {
   const [answers, setAnswers] = useState<IntakeAnswers>(initial?.answers ?? {});
   const [step, setStep] = useState(initial?.step ?? 0);
   const [phase, setPhase] = useState<IntakePhase>(initial?.phase ?? "form");
+  const [submitted, setSubmitted] = useState(initial?.submitted ?? false);
 
   useEffect(() => {
     if (!key) return;
     try {
-      const draft: IntakeDraft = { answers, step, phase };
+      const draft: IntakeDraft = { answers, step, phase, submitted };
       window.sessionStorage.setItem(key, JSON.stringify(draft));
     } catch {
       // A full or refused store only costs the resume, not this view.
     }
-  }, [answers, step, phase, key]);
+  }, [answers, step, phase, submitted, key]);
 
   const clear = useCallback(() => {
     if (!key) return;
@@ -61,5 +65,5 @@ export function useIntakeDraft(key: string | null) {
     }
   }, [key]);
 
-  return { answers, setAnswers, step, setStep, phase, setPhase, clear };
+  return { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear };
 }
