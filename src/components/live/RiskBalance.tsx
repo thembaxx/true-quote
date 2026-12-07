@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
 import { spring } from "@/lib/motion";
 
@@ -32,8 +33,8 @@ function CompareRow({
           className={`${BAR} ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
         />
       </span>
-      <span className="figure w-16 shrink-0 text-right text-caption text-ink">
-        {formatZar(side.amountZar)}
+      <span className="w-16 shrink-0 text-right">
+        <Figure value={formatZar(side.amountZar)} size="caption" className="justify-end text-ink" />
       </span>
     </div>
   );
@@ -75,11 +76,11 @@ export function RiskBalance({
           <div className="mt-2.5 flex items-end justify-between gap-4">
             <div className="min-w-0">
               <p className="text-caption text-ink-muted">{left.label}</p>
-              <p className="figure mt-0.5 text-[1.15rem] text-ink">{formatZar(left.amountZar)}</p>
+              <Figure value={formatZar(left.amountZar)} size="row" tone="ink" className="mt-0.5" />
             </div>
             <div className="min-w-0 text-right">
               <p className="text-caption text-ink-muted">{right.label}</p>
-              <p className="figure mt-0.5 text-[1.15rem] text-warn">{formatZar(right.amountZar)}</p>
+              <Figure value={formatZar(right.amountZar)} size="row" tone="warn" className="mt-0.5" />
             </div>
           </div>
 
@@ -101,7 +102,7 @@ export function RiskBalance({
             />
           </div>
 
-          <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-subtle">
+          <div className="mt-1.5 flex items-center justify-between text-caption tabular-nums text-ink-subtle">
             <span>{leftPct}% of the total</span>
             <span>{rightPct}% of the total</span>
           </div>

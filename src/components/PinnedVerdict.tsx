@@ -30,7 +30,10 @@ export function PinnedVerdict({
   onJump: () => void;
 }) {
   return (
-    <div className="relative z-30 flex min-h-11 items-center gap-3 rounded-control border border-line bg-surface/90 px-3 shadow-rest backdrop-blur-md">
+    <div
+      data-material="surface"
+      className="relative z-30 flex min-h-11 items-center gap-3 rounded-control border border-line bg-surface/90 px-3 shadow-rest backdrop-blur-md"
+    >
       <motion.button
         type="button"
         onClick={onJump}

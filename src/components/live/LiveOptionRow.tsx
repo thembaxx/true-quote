@@ -2,6 +2,7 @@
 
 import { Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { Figure } from "@/components/ui/Figure";
 import { cardPress, spring } from "@/lib/motion";
 
 /** One selectable option in the live comparison list. */
@@ -63,7 +64,7 @@ export function LiveOptionRow({
       </span>
 
       <span className="relative shrink-0 text-right">
-        <span className="figure block text-control text-ink">{amount}</span>
+        <Figure value={amount} size="control" className="justify-end text-ink" />
         {amountNote && <span className="block text-caption text-ink-subtle">{amountNote}</span>}
       </span>
     </motion.button>

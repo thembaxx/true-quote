@@ -254,6 +254,26 @@
  * System palettes win. Keep structure readable: real borders, Highlight for
  * selection and focus, and semantic states that never rely on colour alone
  * (their icons and text labels stay). ----------------------------------- */
+/* ---- Reduced transparency ----------------------------------------------
+ * Frosted chrome becomes solid. The material is a legibility aid, so when a
+ * person asks for less of it, keep the layering and drop the blur.
+ * --------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  [data-material="chrome"] {
+    background-color: var(--color-canvas) !important;
+    backdrop-filter: none !important;
+  }
+
+  [data-material="surface"] {
+    background-color: var(--color-surface) !important;
+    backdrop-filter: none !important;
+  }
+
+  [data-material="scrim"] {
+    backdrop-filter: none !important;
+  }
+}
+
 @media (forced-colors: active) {
   .card-surface,
   [data-surface="card"],

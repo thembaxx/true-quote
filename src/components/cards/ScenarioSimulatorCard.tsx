@@ -32,7 +32,7 @@ export function ScenarioSimulatorCard({
   ];
 
   return (
-    <Card as="article" className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6">
+    <Card as="article" className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-card sm:p-card-md">
       <header>
         <p className="text-caption leading-none text-ink-subtle">
           {scenario}

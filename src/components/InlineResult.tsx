@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { AnimatedNumber } from "@/components/easyui/animated-number";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
@@ -65,7 +64,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="card-specular squircle my-6 rounded-card border border-line bg-surface p-5"
+        className="card-specular squircle my-6 rounded-card border border-line bg-surface p-card sm:p-card-md"
       >
         {summary.metrics.length > 0 ? (
           <div className="flex flex-col gap-4">
@@ -129,7 +128,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-5"
+      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-card sm:p-card-md"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
@@ -183,12 +182,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             />
           )}
           <div className="flex items-baseline gap-2">
-            <AnimatedNumber
-              value={price}
-              prefix="R"
-              separator={"\u00A0"}
-              className="!font-sans !tabular-nums text-[clamp(1.85rem,5vw,2.55rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
-            />
+            <Figure value={formatZar(price)} size="figure" className="text-ink" />
             <span className="text-caption text-ink-subtle">
               / {unit}
             </span>

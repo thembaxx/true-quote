@@ -2,14 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import { animate, useReducedMotion } from "motion/react";
+import { spring } from "@/lib/motion";
 
-export type FigureSize = "hero" | "figure" | "row";
+export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
 export type FigureTone = "ink" | "accent" | "warn" | "verify";
 
 const SIZE: Record<FigureSize, string> = {
   hero: "text-figure-hero",
   figure: "text-figure",
   row: "text-figure-row",
+  control: "text-control",
+  caption: "text-caption",
 };
 
 const TONE: Record<FigureTone, string> = {
@@ -19,18 +22,30 @@ const TONE: Record<FigureTone, string> = {
   verify: "text-verify",
 };
 
-const NUMBER = /^(\D*?)([\d,]+(?:\.\d+)?)(\D*)$/;
+// The number may already carry thousands separators, as ZAR does with a space.
+const NUMBER = /^([^\d]*)(\d[\d,]*(?:[\s\u00A0\u202F]\d{3})*(?:\.\d+)?)([\s\S]*)$/;
 
 /** Splits a value such as "R2 613.36" into prefix, number, suffix so the number can tween. */
 function parse(text: string) {
   const m = NUMBER.exec(text);
   if (!m) return null;
   const decimals = (m[2].split(".")[1] ?? "").length;
-  return { pre: m[1], n: Number(m[2].replace(/[,\s]/g, "")), post: m[3], decimals };
+  const separator = m[2].match(/[,\u00A0\u202F ]/)?.[0] ?? ",";
+  return {
+    pre: m[1],
+    n: Number(m[2].replace(/[,\s\u00A0\u202F]/g, "")),
+    post: m[3],
+    decimals,
+    separator,
+  };
 }
 
-function format(n: number, decimals: number): string {
-  return n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+function format(n: number, decimals: number, separator: string): string {
+  const text = n.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return separator === "," ? text : text.replace(/,/g, separator);
 }
 
 /**
@@ -55,6 +70,9 @@ export function Figure({
 }) {
   const valueRef = useRef<HTMLSpanElement>(null);
   const previous = useRef(value);
+  // The last painted number, so an interrupted tween continues from what is on
+  // screen instead of jumping back to the previous target.
+  const painted = useRef<number | null>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -63,18 +81,25 @@ export function Figure({
     const from = parse(previous.current);
     const to = parse(value);
     previous.current = value;
-    const sameShape = from && to && from.pre === to.pre && from.post === to.post;
-    if (!sameShape || from.n === to.n || reduced) {
+    if (!from || !to || from.pre !== to.pre || from.post !== to.post || reduced) {
+      painted.current = null;
       el.textContent = value;
       return;
     }
-    const controls = animate(from.n, to.n, {
-      duration: 0.35,
-      ease: "easeOut",
+    const start = painted.current ?? from.n;
+    if (start === to.n) {
+      painted.current = to.n;
+      el.textContent = value;
+      return;
+    }
+    const controls = animate(start, to.n, {
+      ...spring.figure,
       onUpdate: (n) => {
-        el.textContent = to.pre + format(n, to.decimals) + to.post;
+        painted.current = n;
+        el.textContent = to.pre + format(n, to.decimals, to.separator) + to.post;
       },
       onComplete: () => {
+        painted.current = to.n;
         el.textContent = value;
       },
     });

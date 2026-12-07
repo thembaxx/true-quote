@@ -23,6 +23,8 @@ export const spring = {
   tactile: { type: "spring", stiffness: 440, damping: 32, mass: 0.65 },
   /** Receipt stamp and verified seal only. */
   bouncy: { type: "spring", stiffness: 380, damping: 20, mass: 0.7 },
+  /** A figure changing in place: settles fast, never overshoots the number. */
+  figure: { type: "spring", stiffness: 400, damping: 34, mass: 0.6 },
 } as const;
 
 export const duration = {
@@ -57,3 +59,12 @@ export const STAGGER_MAX_ITEMS = 6;
  */
 export const DISMISS_OFFSET_PX = 110;
 export const DISMISS_VELOCITY_PX_S = 480;
+
+/**
+ * How far a gesture would coast if it kept decelerating, using Apple's
+ * exponential projection (WWDC 2018) rather than v²/2a. Snap targets are
+ * chosen from the projected endpoint, so a flick lands where it was going.
+ */
+export function projectMomentum(velocityPxS: number, deceleration = 0.998): number {
+  return (velocityPxS / 1000) * deceleration / (1 - deceleration);
+}

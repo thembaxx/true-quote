@@ -90,9 +90,9 @@ export function AnnualCostCard({
       onKeyDown={onKeyDown}
       whileTap={cardPress}
       transition={spring.tactile}
-      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex items-start justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
           <ProviderMark name={provider} className="size-5" />
           <span className="truncate">{provider}</span>
@@ -103,7 +103,7 @@ export function AnnualCostCard({
           </span>
         ) : null}
       </header>
-      <h3 className="mt-1.5 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+      <h3 className="mt-2 line-clamp-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
         {name}
       </h3>
 

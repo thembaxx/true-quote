@@ -567,7 +567,10 @@ export default function QuoteDesk() {
             </main>
 
           {hasMessages && (
-            <div className="sticky bottom-0 z-20 border-t border-line/70 bg-canvas/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150">
+            <div
+              data-material="chrome"
+              className="sticky bottom-0 z-20 border-t border-line/70 bg-canvas/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150"
+            >
               <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-12">
                 <p className="sr-only" role="status" aria-live="polite">
                   {annualSummary

@@ -208,7 +208,7 @@ export function IntakeCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular flex w-full flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 sm:p-6"
+      className="card-specular flex w-full flex-col gap-4 rounded-card border border-line bg-surface-raised p-card sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">

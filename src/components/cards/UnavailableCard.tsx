@@ -27,7 +27,7 @@ export function UnavailableCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular flex w-full flex-col gap-3.5 rounded-card border border-line bg-surface-raised p-5 sm:p-6"
+      className="card-specular flex w-full flex-col gap-3.5 rounded-card border border-line bg-surface-raised p-card sm:p-card-md"
     >
       <div className="flex items-start gap-3">
         <Compass aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-subtle" weight="duotone" />

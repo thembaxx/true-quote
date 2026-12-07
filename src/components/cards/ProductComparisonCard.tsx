@@ -87,7 +87,7 @@ export function ProductComparisonCard({
       onKeyDown={onKeyDown}
       whileTap={cardPress}
       transition={spring.tactile}
-      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">

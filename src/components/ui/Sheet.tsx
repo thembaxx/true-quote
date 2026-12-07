@@ -3,8 +3,23 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useDragControls, useMotionValue, useTransform } from "motion/react";
-import { DISMISS_OFFSET_PX, DISMISS_VELOCITY_PX_S, ease, press, spring } from "@/lib/motion";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useDragControls,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
+import {
+  DISMISS_OFFSET_PX,
+  DISMISS_VELOCITY_PX_S,
+  ease,
+  press,
+  projectMomentum,
+  spring,
+} from "@/lib/motion";
 
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
@@ -28,6 +43,10 @@ export function Sheet({
 }) {
   const dragControls = useDragControls();
   const dragY = useMotionValue(0);
+  const reduced = useReducedMotion();
+  // The sheet may travel all the way off-screen, so the drag itself has no
+  // bottom stop; release physics decides whether it returns or leaves.
+  const viewportHeight = typeof window === "undefined" ? 800 : window.innerHeight;
   const scrimOpacity = useTransform(dragY, [0, 320], [1, 0.15]);
   const dragScale = useTransform(dragY, [0, 320], [1, 0.965]);
   const startedRef = useRef(false);
@@ -49,9 +68,22 @@ export function Sheet({
   }, [open, dragY]);
 
   const handleDragEnd = (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
-    if (info.offset.y > DISMISS_OFFSET_PX || info.velocity.y > DISMISS_VELOCITY_PX_S) {
-      onClose();
+    const projected = info.offset.y + projectMomentum(info.velocity.y);
+    const leaving = projected > DISMISS_OFFSET_PX || info.velocity.y > DISMISS_VELOCITY_PX_S;
+
+    if (reduced) {
+      if (leaving) onClose();
+      else dragY.set(0);
+      return;
     }
+
+    // Hand the finger's velocity to the spring: the sheet continues from where
+    // it is and at the speed it was moving, so there is no seam at release.
+    animate(dragY, leaving ? viewportHeight : 0, {
+      ...spring.sheet,
+      velocity: info.velocity.y,
+      onComplete: leaving ? onClose : undefined,
+    });
   };
 
   return (
@@ -70,6 +102,7 @@ export function Sheet({
                 <motion.div
                   aria-hidden
                   style={{ opacity: scrimOpacity }}
+                  data-material="scrim"
                   className="absolute inset-0 bg-black/45 backdrop-blur-[6px]"
                 />
               </motion.div>
@@ -94,7 +127,7 @@ export function Sheet({
                   drag="y"
                   dragControls={dragControls}
                   dragListener={false}
-                  dragConstraints={{ top: 0, bottom: 0 }}
+                  dragConstraints={{ top: 0, bottom: viewportHeight }}
                   dragElastic={{ top: 0, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
@@ -119,7 +152,10 @@ export function Sheet({
                     className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
                     data-sheet-scroll=""
                   >
-                    <div className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6">
+                    <div
+                      data-material="surface"
+                      className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6"
+                    >
                       <Dialog.Title className="text-title-3 font-semibold tracking-[-0.02em] text-ink">
                         {title}
                       </Dialog.Title>

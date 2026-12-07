@@ -30,7 +30,10 @@ export function DeskHeader({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-canvas/82 backdrop-blur-2xl backdrop-saturate-150">
+    <header
+      data-material="chrome"
+      className="sticky top-0 z-40 bg-canvas/82 backdrop-blur-2xl backdrop-saturate-150"
+    >
       <div className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 px-5 sm:px-8">
         <Link
           href="/"
