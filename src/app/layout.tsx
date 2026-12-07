@@ -1,19 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { GoeistSans } from "goeist/font/sans";
-import { GoeistMono } from "goeist/font/mono";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/fraunces/full-italic.css";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://true-quote-ten.vercel.app"),
   title: {
-    default: "True Quote — quotes that come with receipts",
+    default: "True Quote — the quote desk",
     template: "%s — True Quote",
   },
   description:
-    "Compare South African medical aid, car cover and personal loans in one conversation. Every figure carries the rate-table line and the catch behind it.",
+    "Ask once. True Quote compares South African medical aid, car cover and personal loans, then shows the rate-table line behind every rand.",
   applicationName: "True Quote",
   appleWebApp: {
     capable: true,
@@ -31,13 +40,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_ZA",
     siteName: "True Quote",
-    title: "True Quote — quotes that come with receipts",
+    title: "True Quote — the quote desk",
     description:
       "One sentence in. A checked comparison out. Medical aid, car cover and personal loans, with the rate-table line behind every rand.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "True Quote — quotes that come with receipts",
+    title: "True Quote — the quote desk",
     description:
       "One sentence in. A checked comparison out. South African rates, with the fine print attached.",
   },
@@ -45,8 +54,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2e9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f110d" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131314" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -66,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en-ZA"
       suppressHydrationWarning
-      className={`${GoeistSans.variable} ${GoeistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

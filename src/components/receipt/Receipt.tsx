@@ -8,7 +8,7 @@ import { spring } from "@/lib/motion";
 /**
  * The receipt: the same object everywhere True Quote records a decision.
  * A verified seal stamps in, the reference sits in mono with a copy action,
- * and the barcode ties it to the landing proof and the PDF schedule.
+ * and the barcode ties it to the desk proof and the PDF schedule.
  */
 export function Receipt({
   reference,

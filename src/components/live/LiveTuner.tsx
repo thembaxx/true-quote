@@ -120,7 +120,7 @@ export function LiveTuner({
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
             The live panel
           </p>
-          <h2 className="mt-2 font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.02em] text-ink">
+          <h2 className="mt-2 font-sans text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] text-ink">
             What if?
           </h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">

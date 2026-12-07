@@ -556,7 +556,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           case "heading": {
             const size = { 1: "text-[1.5em]", 2: "text-[1.32em]", 3: "text-[1.16em]", 4: "text-[1.03em]" }[b.level];
             return wrap(
-              <h3 className={`${size} pt-2 font-serif font-medium leading-tight tracking-[-0.03em] text-ink`}>
+              <h3 className={`${size} pt-2 font-sans font-semibold leading-tight tracking-[-0.02em] text-ink`}>
                 {renderInline(b.text)}
                 {caret}
               </h3>,

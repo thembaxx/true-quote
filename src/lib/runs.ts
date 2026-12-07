@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
 import { dataDir } from "@/lib/data-dir";
+import { redactText } from "@/lib/redact";
 import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
 
@@ -167,12 +168,27 @@ export interface RunJournal {
   abort(): Promise<void>;
 }
 
+export interface RunJournalOptions {
+  /**
+   * Exact strings to mask in the replay log before they reach disk. The turn
+   * record is built from the raw chunks first, so redaction never changes what
+   * the rate-table evidence says; it only keeps the value out of the file the
+   * browser can replay.
+   */
+  redact?: readonly string[];
+}
+
 /** Opens the replay log for a chat and clears whatever the previous turn left there. */
-export async function openRunJournal(chatId: string): Promise<RunJournal> {
+export async function openRunJournal(
+  chatId: string,
+  options: RunJournalOptions = {},
+): Promise<RunJournal> {
   await mkdir(streamsDir(), { recursive: true });
   const file = streamFile(chatId);
   await writeFile(file, "", "utf8");
   await rm(doneFile(chatId), { force: true });
+
+
 
   const evidence: Evidence = {
     turnId: null,
@@ -205,7 +221,7 @@ export async function openRunJournal(chatId: string): Promise<RunJournal> {
     chatId,
     push(chunk) {
       apply(chunk, evidence);
-      buffer += `data: ${JSON.stringify(chunk)}\n\n`;
+      buffer += `data: ${redactText(JSON.stringify(chunk), options.redact ?? [])}\n\n`;
       return buffer.length >= FLUSH_BYTES ? flush() : writing;
     },
     async end() {

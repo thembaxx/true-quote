@@ -1,6 +1,7 @@
 import { defineCatalog } from "@json-render/core";
 import { schema } from "@json-render/react/schema";
 import { z } from "zod";
+import { FIELD_IDS } from "@/lib/intake";
 
 const zarAmount = z.number().min(0).max(100_000_000);
 
@@ -87,6 +88,16 @@ export const uiCatalog = defineCatalog(schema, {
       }),
       description:
         "Call-to-action that opens the Lock Quote modal for one product. Use only with values from a tool result.",
+    },
+    IntakeCard: {
+      props: z.object({
+        title: z.string().max(80),
+        intro: z.string().max(200).optional(),
+        fields: z.array(z.enum(FIELD_IDS)).min(1).max(8),
+        submitLabel: z.string().max(40),
+      }),
+      description:
+        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, additionalAdultAges, childAges, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). The age-list fields only appear as follow-up steps when the matching count is above one adult or above zero children. Emit it alone, with no product card in the same turn.",
     },
   },
   actions: {},

@@ -16,15 +16,22 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## ui-sdk
+## Component source policy
 
-This project uses [ui-sdk](https://ui-sdk.dev) for components and behaviors.
+One owner per control. Never render two libraries for the same interaction.
 
-Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`.
+1. **EasyUI (easyui.site), adapted into the repo** for the visual and motion pattern when it
+   covers the need: AI Response, Animated Number, Animated Tabs, Date Picker, Form, LockInput,
+   Stepper, SpringSelect, StretchSwitch, Morphing Button, Skeleton.
+2. **shadcn/ui** for the accessible primitive when EasyUI has no suitable alternative:
+   Dialog, Sheet, Switch, Tabs, Select, Popover, Calendar, Input, Label, Button, Radio Group,
+   Slider, Tooltip, Dropdown Menu, Progress.
+3. Nothing else.
 
-To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.
-
-The default styles are imported once, in `src/app/globals.css`: `@ui-sdk/core/layer.css` above Tailwind's `@import "tailwindcss"`, and `@ui-sdk/core/web.css` in `layer(components)` below it. Keep that order so Tailwind's base styles don't reset ui-sdk and utilities still win.
+shadcn primitives live in `src/components/ui/` and read this project's semantic tokens through
+the variable bridge in `src/app/globals.css`. Never import the default shadcn theme, radius or
+font, and never add a third component system. Keep Phosphor icons. `@ui-sdk` is removed; do not
+reintroduce it.
 
 ## Product goal
 

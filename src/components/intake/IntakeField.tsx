@@ -1,0 +1,275 @@
+"use client";
+
+import { useId } from "react";
+import { Minus, Plus } from "@phosphor-icons/react";
+import { formatZar } from "@/lib/engine/money";
+import {
+  ageFromDateOfBirth,
+  FIELDS,
+  type FieldId,
+  type IntakeAnswers,
+  type IntakeValue,
+} from "@/lib/intake";
+import { Toggle } from "@/components/ui/Toggle";
+import { IntakeSelect } from "./IntakeSelect";
+
+const INPUT =
+  "min-h-11 w-full rounded-control border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
+
+/** Starting points for the one field where a guessed range helps. */
+const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
+  monthlyIncome: [10_000, 20_000, 35_000, 50_000],
+};
+
+const STEPPER: Partial<
+  Record<FieldId, { min: number; max: number; step: number; unit: string }>
+> = {
+  children: { min: 0, max: 10, step: 1, unit: "children" },
+  adults: { min: 1, max: 6, step: 1, unit: "adults" },
+  loanTerm: { min: 6, max: 72, step: 6, unit: "months" },
+};
+
+function todayMax(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** One control for one intake field. The question and helper live above it. */
+export function IntakeField({
+  id,
+  value,
+  onChange,
+  answers,
+  describedBy,
+  invalid = false,
+}: {
+  id: FieldId;
+  value: IntakeValue;
+  onChange: (value: IntakeValue) => void;
+  /** The other answers, so list controls know how many dependants to show. */
+  answers?: IntakeAnswers;
+  describedBy?: string;
+  invalid?: boolean;
+}) {
+  const field = FIELDS[id];
+  const baseId = useId();
+
+  if (field.control === "date") {
+    const text = typeof value === "string" ? value : "";
+    let age: number | null = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      try {
+        age = ageFromDateOfBirth(text);
+      } catch {
+        age = null;
+      }
+    }
+
+    return (
+      <div className="flex flex-col gap-2">
+        <input
+          type="date"
+          value={text}
+          min="1900-01-01"
+          max={todayMax()}
+          onChange={(event) => onChange(event.target.value || undefined)}
+          aria-label={field.label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          enterKeyHint="next"
+          className={INPUT}
+        />
+        {age !== null && age >= 0 && (
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-subtle">
+            Age {age}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  if (field.control === "stepper") {
+    const config = STEPPER[id] ?? { min: 0, max: 10, step: 1, unit: "" };
+    const number = typeof value === "number" ? value : config.min;
+    const decrease = Math.max(config.min, number - config.step);
+    const increase = Math.min(config.max, number + config.step);
+
+    return (
+      <div
+        role="group"
+        aria-label={field.label}
+        aria-describedby={describedBy}
+        data-invalid={invalid || undefined}
+        className="flex items-center gap-3"
+      >
+        <button
+          type="button"
+          aria-label={`Decrease ${field.label}`}
+          disabled={number <= config.min}
+          onClick={() => onChange(decrease)}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <Minus aria-hidden className="size-4" weight="bold" />
+        </button>
+        <output aria-live="polite" className="flex min-w-20 flex-col items-center text-center">
+          <span className="figure text-title-2 font-semibold text-ink">{number}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-subtle">
+            {config.unit}
+          </span>
+        </output>
+        <button
+          type="button"
+          aria-label={`Increase ${field.label}`}
+          disabled={number >= config.max}
+          onClick={() => onChange(increase)}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <Plus aria-hidden className="size-4" weight="bold" />
+        </button>
+      </div>
+    );
+  }
+
+  if (field.control === "ages") {
+    const isAdultList = id === "additionalAdultAges";
+    const adults = typeof answers?.adults === "number" ? answers.adults : 1;
+    const children = typeof answers?.children === "number" ? answers.children : 0;
+    const count = Math.max(isAdultList ? adults - 1 : children, 0);
+    const min = isAdultList ? 18 : 0;
+    const max = isAdultList ? 100 : 24;
+    const offset = isAdultList ? 2 : 1;
+    const noun = isAdultList ? "Adult" : "Child";
+    const ages: Array<number | null | undefined> = Array.isArray(value) ? value : [];
+
+    return (
+      <div
+        role="group"
+        aria-label={field.label}
+        aria-describedby={describedBy}
+        data-invalid={invalid || undefined}
+        className="flex flex-col gap-2"
+      >
+        {Array.from({ length: count }, (_, index) => {
+          const inputId = `${baseId}-age-${index}`;
+          const age = ages[index];
+          const label = `${noun} ${index + offset} age`;
+          return (
+            <div key={inputId} className="flex flex-col gap-1">
+              <label htmlFor={inputId} className="text-caption text-ink-muted">
+                {label}
+              </label>
+              <input
+                id={inputId}
+                type="number"
+                inputMode="numeric"
+                min={min}
+                max={max}
+                step={1}
+                enterKeyHint="next"
+                value={typeof age === "number" && Number.isFinite(age) ? String(age) : ""}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/[^\d]/g, "");
+                  const next: Array<number | null | undefined> = Array.from(
+                    { length: count },
+                    (_, position) => ages[position],
+                  );
+                  next[index] = digits === "" ? undefined : Number(digits);
+                  onChange(next as number[]);
+                }}
+                aria-invalid={invalid || undefined}
+                aria-describedby={describedBy}
+                className={INPUT}
+              />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (field.control === "select") {
+    return (
+      <IntakeSelect
+        label={field.label}
+        options={field.options ?? []}
+        value={typeof value === "string" ? value : undefined}
+        onChange={onChange}
+        placeholder={`Choose ${field.label.toLowerCase()}`}
+        describedBy={describedBy}
+        invalid={invalid}
+      />
+    );
+  }
+
+  if (field.control === "toggle") {
+    return (
+      <Toggle
+        checked={value === true}
+        onChange={(checked) => onChange(checked)}
+        label={field.label}
+        trailing={value === true ? "Yes" : "No"}
+      />
+    );
+  }
+
+  // Money. The number is stored as typed digits, so the field never fights the
+  // caret with live thousands separators; the formatted figure sits below it.
+  const quick = QUICK_AMOUNTS[id];
+  const amount = typeof value === "number" ? value : undefined;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-field text-ink-muted"
+        >
+          R
+        </span>
+        <input
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="next"
+          autoComplete="off"
+          value={amount === undefined ? "" : String(amount)}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/[^\d]/g, "");
+            onChange(digits ? Number(digits) : undefined);
+          }}
+          placeholder="0"
+          aria-label={field.label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={`${INPUT} pl-8`}
+        />
+      </div>
+      {amount !== undefined && amount > 0 && (
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-subtle">
+          {formatZar(amount)}
+        </p>
+      )}
+      {quick && (
+        <div className="flex flex-wrap gap-2">
+          {quick.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onChange(option)}
+              aria-pressed={amount === option}
+              className={
+                "inline-flex min-h-11 items-center rounded-full border px-3.5 text-footnote font-medium transition-colors duration-short " +
+                (amount === option
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line bg-surface text-ink-muted hover:border-edge hover:text-ink")
+              }
+            >
+              {formatZar(option)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

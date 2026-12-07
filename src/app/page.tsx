@@ -1,36 +1,701 @@
-import type { Metadata } from "next";
-import { Hero } from "@/components/landing/hero";
-import { ComparisonPreview } from "@/components/landing/comparison-preview";
-import { ReceiptProof } from "@/components/landing/receipt-proof";
-import { Faq } from "@/components/landing/faq";
-import { ClosingCta } from "@/components/landing/closing-cta";
-import { SiteHeader } from "@/components/landing/site-header";
-import { SiteFooter } from "@/components/landing/site-footer";
+"use client";
 
-export const metadata: Metadata = {
-  title: "True Quote · Quotes that come with receipts",
-  description:
-    "Compare medical aid, car cover and personal loans in one sentence. Every figure is checked against the 2025 rate table, with the catch visible.",
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import { buildSpecFromParts } from "@json-render/react";
+import { WarningCircle, X } from "@phosphor-icons/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AssistantReply } from "@/components/AssistantReply";
+import { DeskHeader } from "@/components/DeskHeader";
+import { DeskPageHeader } from "@/components/desk/DeskPageHeader";
+import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
+import { IntentBar } from "@/components/IntentBar";
+import { LockQuoteSheet } from "@/components/LockQuoteSheet";
+import { PinnedVerdict } from "@/components/PinnedVerdict";
+import {
+  IntakeProvider,
+  QuoteProvider,
+  type LockEvidence,
+  type LockedQuote,
+} from "@/components/quote-context";
+import { composeDetailsMessage, FIELDS, type FieldId, type IntakeAnswers } from "@/lib/intake";
+import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
+import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
+import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
+import { formatZar } from "@/lib/engine/money";
+import { friendlyError } from "@/lib/errors";
+import { keepMoneyTogether } from "@/lib/keep-money";
+import { readTurnSummary, type SummaryCategory } from "@/lib/turn-summary";
+import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
+
+/** What the desk calls each priced view in its title. */
+const SUMMARY_TITLE: Record<SummaryCategory, string> = {
+  medical: "Medical aid",
+  insurance: "Car cover",
+  credit: "Personal loan",
+  household: "Household plan",
+  scenario: "Care benchmark",
 };
 
-export default function Home() {
+const CHAT_KEY = "truequote.chat";
+const LEGACY_CHAT_KEY = "clearcompare.chat";
+const PENDING_PROMPT_KEY = "truequote.pending";
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Captured before the entry query is stripped, then consumed by the first-send effect. */
+let entryPrompt: string | null = null;
+
+/** Stands in for the id for the one render before the browser has one. */
+const CHAT_PLACEHOLDER = "pending";
+
+/**
+ * One tab holds one chat, so a reload can reconnect to the run it was watching. The id
+ * travels in the request body and the resume query string, so it stays a safe token, and
+ * it is only ever minted in the browser. During the prerender the page has no chat yet.
+ */
+function ensureChatId(): string {
+  // A prompt from the entry link always starts a clean comparison, even if this tab
+  // still has yesterday's chat. The query is removed immediately so a refresh cannot
+  // silently submit the same question twice.
+  let prompt: string | null = null;
+  try {
+    prompt = new URLSearchParams(window.location.search).get("q")?.trim() || null;
+  } catch {
+    prompt = null;
+  }
+
+  if (prompt) {
+    entryPrompt = prompt.slice(0, 600);
+    try {
+      window.sessionStorage.setItem(PENDING_PROMPT_KEY, entryPrompt);
+    } catch {
+      // The module variable still carries the prompt for this page view.
+    }
+    const id = crypto.randomUUID().replace(/-/g, "");
+    try {
+      window.sessionStorage.setItem(CHAT_KEY, id);
+    } catch {
+      // Nothing to do: the id in memory is enough for this tab.
+    }
+    window.history.replaceState(null, "", "/");
+    return id;
+  }
+
+  try {
+    const saved = window.sessionStorage.getItem(CHAT_KEY) ?? window.sessionStorage.getItem(LEGACY_CHAT_KEY);
+    if (saved && SAFE_ID.test(saved)) return saved;
+  } catch {
+    // Private mode can refuse storage; the run below still works for this page view.
+  }
+
+  const id = crypto.randomUUID().replace(/-/g, "");
+  try {
+    window.sessionStorage.setItem(CHAT_KEY, id);
+  } catch {
+    // Nothing to do: the id in memory is enough for this tab.
+  }
+  return id;
+}
+
+function messagesKey(chatId: string): string {
+  return `truequote.messages.${chatId}`;
+}
+
+function readMessages(chatId: string): UIMessage[] {
+  try {
+    const raw =
+      window.sessionStorage.getItem(messagesKey(chatId)) ??
+      window.sessionStorage.getItem(`clearcompare.messages.${chatId}`);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? (parsed as UIMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMessages(chatId: string, messages: UIMessage[]): void {
+  try {
+    window.sessionStorage.setItem(messagesKey(chatId), JSON.stringify(messages));
+  } catch {
+    // A full or refused store only costs the restored transcript, not the run itself.
+  }
+}
+
+const transport = new DefaultChatTransport({
+  api: "/api/generate-ui",
+  prepareSendMessagesRequest: ({ id, messages }) => ({ body: { id, messages } }),
+  prepareReconnectToStreamRequest: ({ id }) => ({
+    api: `/api/generate-ui/resume?id=${encodeURIComponent(id)}`,
+  }),
+});
+
+const NO_SUBSCRIBE = () => () => {};
+
+export default function QuoteDesk() {
+  // The chat id lives in the tab, so it is read as an external store rather than minted in
+  // render: the server snapshot is empty, the first client render matches it, and the real
+  // id arrives as a store change.
+  const chatId = useSyncExternalStore(NO_SUBSCRIBE, ensureChatId, () => null);
+
+  // The transcript lives in this tab. Reading it as the initial messages of the real chat
+  // keeps the server HTML and the first client render identical; the run resumes from the
+  // journal, and this only has to restore the turns that already finished.
+  const initialMessages = useMemo(() => (chatId ? readMessages(chatId) : []), [chatId]);
+  const { messages, sendMessage, status, error, clearError, regenerate, stop } = useChat({
+    id: chatId ?? CHAT_PLACEHOLDER,
+    messages: initialMessages,
+    transport,
+    resume: true,
+  });
+  const [quote, setQuote] = useState<LockedQuote | null>(null);
+  const [lockSession, setLockSession] = useState(0);
+  const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+  const [retrying, setRetrying] = useState(false);
+  const [lockError, setLockError] = useState<string | null>(null);
+  const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [whatIfOpen, setWhatIfOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [online, setOnline] = useState(true);
+  const shouldScroll = useRef(false);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  // A half-streamed reply must never be saved as though it were the whole answer, so the
+  // transcript is only written between turns, and a stopped reply is left out entirely.
+  useEffect(() => {
+    if (!chatId || status === "streaming" || status === "error") return;
+    const omitted = new Set(haltedIds);
+    messages.forEach((message, index) => {
+      if (message.role === "assistant" && haltedIds.has(message.id)) {
+        const question = messages[index - 1];
+        if (question?.role === "user") omitted.add(question.id);
+      }
+    });
+    saveMessages(
+      chatId,
+      messages.filter((message) => !omitted.has(message.id)),
+    );
+  }, [chatId, messages, status, haltedIds]);
+
+  const busy = status === "submitted" || status === "streaming";
+  const connectionLost =
+    !online ||
+    (error instanceof Error && /fetch|network|connection|offline/i.test(error.message));
+
+  // The annual view is chrome, not model output, so it is derived from the latest turn's
+  // tool results and only shown once that turn's cards pass the same check as the cards.
+  // A failed or half-streamed turn keeps the previous schedule off screen.
+  const annualSummary = useMemo(() => {
+    if (status !== "ready") return null;
+    const latest = [...messages].reverse().find((message) => message.role === "assistant");
+    if (!latest) return null;
+
+    const spec = buildSpecFromParts(latest.parts);
+    if (!spec || !specIsCheckable(spec)) return null;
+    const report = verifySpec(spec, latest.parts);
+    if (!report.ok || report.figures === 0) return null;
+
+    return readTurnSummary(latest);
+  }, [messages, status]);
+
+  const latestAssistant = useMemo(
+    () => [...messages].reverse().find((message) => message.role === "assistant") ?? null,
+    [messages],
+  );
+
+  const latestSpec = useMemo(
+    () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
+    [latestAssistant],
+  );
+
+
+  // A turn begins with an empty assistant message before its first part arrives. The
+  // status is still `ready` for that gap, so the working card is driven by the empty
+  // message as well as by `submitted`.
+  const awaitingFirstPart = Boolean(latestAssistant && latestAssistant.parts.length === 0);
+  const latestHalted = Boolean(latestAssistant && haltedIds.has(latestAssistant.id));
+  const showWorking =
+    !error &&
+    !latestHalted &&
+    !latestSpec &&
+    (status === "submitted" || (status === "ready" && awaitingFirstPart));
+
+  const liveAvailable = useMemo(() => {
+    if (status !== "ready" || !latestAssistant) return false;
+    return hasTunableInput(latestAssistant);
+  }, [latestAssistant, status]);
+
+  const whatIfVerified = useMemo(() => {
+    if (status !== "ready" || !latestAssistant) return false;
+    const spec = buildSpecFromParts(latestAssistant.parts);
+    return Boolean(spec && specIsCheckable(spec) && verifySpec(spec, latestAssistant.parts).ok);
+  }, [latestAssistant, status]);
+
+  const whatIfMessage = liveAvailable ? latestAssistant : null;
+
+  // Locking is the decision this app exists to measure: time from evidence to decision.
+  // The pause is a server round trip, so a figure the rate table does not back is refused
+  // here and stays refused no matter what the page sends.
+  const openQuote = useCallback(
+    async (candidate: LockedQuote, evidence?: LockEvidence) => {
+      const turnId =
+        evidence?.kind === "turn"
+          ? evidence.turnId
+          : evidence?.kind === "live"
+            ? (evidence.turnId ?? undefined)
+            : undefined;
+
+      try {
+        const response = await fetch("/api/decision", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "propose",
+            chatId: chatId ?? CHAT_PLACEHOLDER,
+            turnId,
+            quote: {
+              productId: candidate.productId,
+              category: candidate.category,
+              provider: candidate.provider,
+              name: candidate.name,
+              monthlyZar: candidate.monthlyZar,
+            },
+            live:
+              evidence?.kind === "live"
+                ? { category: evidence.category, inputs: evidence.inputs }
+                : undefined,
+          }),
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | { decisionId?: unknown; quote?: unknown; error?: unknown }
+          | null;
+
+        if (!response.ok || typeof payload?.decisionId !== "string") {
+          setLockError(
+            typeof payload?.error === "string"
+              ? payload.error
+              : "The server did not approve this lock, so nothing was recorded.",
+          );
+          return;
+        }
+
+        const canonical = (payload.quote ?? {}) as Partial<LockedQuote>;
+        setLockError(null);
+        setLockSession((value) => value + 1);
+        setQuote({
+          productId: candidate.productId,
+          category: candidate.category,
+          provider: typeof canonical.provider === "string" ? canonical.provider : candidate.provider,
+          name: typeof canonical.name === "string" ? canonical.name : candidate.name,
+          monthlyZar:
+            typeof canonical.monthlyZar === "number" ? canonical.monthlyZar : candidate.monthlyZar,
+          decisionId: payload.decisionId,
+          finePrintCatch: candidate.finePrintCatch,
+          inputs: candidate.inputs,
+          riskLabel: candidate.riskLabel,
+          riskZar: candidate.riskZar,
+        });
+      } catch {
+        setLockError("The server could not be reached, so nothing was locked.");
+      }
+    },
+    [chatId],
+  );
+  const closeQuote = useCallback(() => setQuote(null), []);
+
+  const newComparison = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(CHAT_KEY);
+      window.sessionStorage.removeItem(LEGACY_CHAT_KEY);
+      window.sessionStorage.removeItem(PENDING_PROMPT_KEY);
+    } catch {
+      // A refused store still gets a clean page on the redirect below.
+    }
+    window.location.replace("/");
+  }, []);
+
+  const exportSchedule = useCallback(async () => {
+    if (!quote || exporting) return;
+    setExporting(true);
+    setLockError(null);
+    try {
+      const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
+      await downloadQuoteSchedule({ quote, bound: null });
+    } catch {
+      setLockError("The PDF schedule could not be generated on this device. Try again.");
+    } finally {
+      setExporting(false);
+    }
+  }, [exporting, quote]);
+
+  // Sending from the top of a long page should reveal the answer instead of leaving the
+  // user to discover that the conversation continued below the fold.
+  const submitIntent = useCallback(
+    (text: string) => {
+      shouldScroll.current = true;
+      setWhatIfOpen(false);
+      void sendMessage({ text: composeIntent(text, profile) });
+    },
+    [profile, sendMessage],
+  );
+
+  // The intake card hands its answers back here: the profile keeps what it can
+  // reuse, and the assistant receives the same values as a details message.
+  const submitDetails = useCallback(
+    (answers: IntakeAnswers) => {
+      setProfile((current) => {
+        const next: Profile = { ...current };
+        for (const [rawId, value] of Object.entries(answers)) {
+          const id = rawId as FieldId;
+          const key = FIELDS[id]?.profileKey;
+          if (!key || value === undefined || value === null || value === "") continue;
+          (next as unknown as Record<string, unknown>)[key] = value;
+        }
+        return next;
+      });
+      shouldScroll.current = true;
+      setWhatIfOpen(false);
+      void sendMessage({ text: composeDetailsMessage(answers) });
+    },
+    [sendMessage],
+  );
+
+  // A question chosen on the entry screen goes straight into the comparison. The guard is
+  // set before sending, so Strict Mode and a re-render cannot submit it twice.
+  const autoSent = useRef(false);
+  useEffect(() => {
+    if (!chatId || autoSent.current) return;
+
+    let prompt = entryPrompt;
+    try {
+      const query = new URLSearchParams(window.location.search).get("q")?.trim();
+      prompt = window.sessionStorage.getItem(PENDING_PROMPT_KEY) ?? query ?? prompt;
+      if (query) window.history.replaceState(null, "", "/");
+    } catch {
+      // The module variable is enough.
+    }
+    if (!prompt) return;
+
+    autoSent.current = true;
+    entryPrompt = null;
+    try {
+      window.sessionStorage.removeItem(PENDING_PROMPT_KEY);
+    } catch {
+      // Nothing else to clear.
+    }
+    shouldScroll.current = true;
+    setWhatIfOpen(false);
+    void sendMessage({ text: composeIntent(prompt, profile) });
+  }, [chatId, profile, sendMessage]);
+
+  useEffect(() => {
+    if (!shouldScroll.current) return;
+    const frame = requestAnimationFrame(() => {
+      const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
+      const latest = turns[turns.length - 1];
+      if (latest) {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        latest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
+      shouldScroll.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [messages]);
+
+  // Re-runs the last turn instead of asking the user to retype their intent.
+  const retry = useCallback(async () => {
+    setRetrying(true);
+    if (latestAssistant) {
+      setHaltedIds((previous) => {
+        const next = new Set(previous);
+        next.delete(latestAssistant.id);
+        return next;
+      });
+    }
+    setWhatIfOpen(false);
+    try {
+      clearError();
+      await regenerate();
+    } catch {
+      // A second failure comes back through `error`, so the panel simply returns.
+    } finally {
+      setRetrying(false);
+    }
+  }, [clearError, latestAssistant, regenerate]);
+
+  const halt = useCallback(() => {
+    const latest = messages[messages.length - 1];
+    if (latest?.role === "assistant") {
+      setHaltedIds((previous) => {
+        const next = new Set(previous);
+        next.add(latest.id);
+        return next;
+      });
+    }
+    void stop();
+  }, [messages, stop]);
+
+  const openWhatIf = useCallback(() => {
+    if (!whatIfMessage) return;
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      document.getElementById("what-if-" + whatIfMessage.id)?.scrollIntoView({ block: "start" });
+      return;
+    }
+    setWhatIfOpen(true);
+  }, [whatIfMessage]);
+
+  const jumpToLatest = useCallback(() => {
+    const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
+    turns[turns.length - 1]?.scrollIntoView({ block: "start" });
+  }, []);
+
+  const hasMessages = messages.length > 0;
+  const bottomPadding = hasMessages
+    ? annualSummary
+      ? "pb-48"
+      : "pb-40"
+    : "";
+  const mainClass =
+    "mx-auto flex w-full flex-1 flex-col px-5 pb-10 pt-8 outline-none sm:px-8 sm:pt-10 lg:px-10 " +
+    "max-w-[86rem] " +
+    bottomPadding +
+    (hasMessages ? "" : " justify-start");
+
+  const deskTitle = annualSummary ? SUMMARY_TITLE[annualSummary.category] : "Your comparison";
+  const deskStatus: "checked" | "working" | "draft" = annualSummary
+    ? "checked"
+    : busy
+      ? "working"
+      : "draft";
+
   return (
-    <div className="min-h-dvh overflow-x-clip bg-canvas">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
-      >
-        Skip to content
-      </a>
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="outline-none">
-        <Hero />
-        <ComparisonPreview />
-        <ReceiptProof />
-        <Faq />
-        <ClosingCta />
-      </main>
-      <SiteFooter />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <IntakeProvider chatId={chatId} onSubmit={submitDetails}>
+        <QuoteProvider onOpen={openQuote}>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
+        >
+          Skip to the comparison
+        </a>
+
+        <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+          <div className="flex min-h-dvh min-w-0 flex-col">
+            <DeskHeader onNewComparison={newComparison} hasMessages={hasMessages} />
+
+            <main id="main" tabIndex={-1} className={mainClass}>
+              {!hasMessages && (
+                <EmptyState
+                onPick={submitIntent}
+                composer={
+                  <IntentBar
+                    busy={busy}
+                    streaming={status === "streaming"}
+                    onSubmit={submitIntent}
+                    onStop={halt}
+                    dock="inline"
+                  />
+                }
+              />
+              )}
+
+              {hasMessages && (
+                <DeskPageHeader
+                  title={deskTitle}
+                  reference={quote ? "Recorded" : annualSummary ? "Compared" : "Draft"}
+                  status={deskStatus}
+                  canExport={Boolean(quote)}
+                  exporting={exporting}
+                  onExport={() => void exportSchedule()}
+                />
+              )}
+
+              <div className={hasMessages ? "mt-6" : ""}>
+                <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
+                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-5 sm:gap-6">
+              {messages.map((message, index) => {
+                const isLatest = index === messages.length - 1;
+                if (message.role === "user") {
+                  const text = message.parts
+                    .map((part) => (part.type === "text" ? part.text : ""))
+                    .join("");
+                  return (
+                    <motion.div
+                      key={message.id}
+                      data-user-turn
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="w-full scroll-mt-24"
+                    >
+                      <div className="border-l border-line-strong pl-4">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                          You asked
+                        </p>
+                        <p className="mt-1.5 max-w-[72ch] whitespace-pre-line text-pretty text-[1.0625rem] leading-relaxed text-ink">
+                          {keepMoneyTogether(text)}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                }
+                return (
+                  <motion.div
+                    key={message.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.26, ease: "easeOut" }}
+                    className="min-w-0"
+                  >
+                    <AssistantReply
+                      message={message}
+                      streaming={status === "streaming" && isLatest}
+                      working={isLatest && status !== "ready"}
+                      profile={profile}
+                      halted={haltedIds.has(message.id)}
+                      onRetry={isLatest ? retry : undefined}
+                      retrying={isLatest ? retrying : false}
+                    />
+                  </motion.div>
+                );
+              })}
+
+              {showWorking && <UnderwritingAuditFeed message={null} />}
+              {status === "ready" && latestHalted && (
+                <p
+                  role="status"
+                  className="rounded-input border border-line bg-muted/50 px-3.5 py-2.5 text-footnote text-ink-muted"
+                >
+                  Stopped before the check finished. Nothing from this turn can be locked.
+                </p>
+              )}
+              {error && (
+                <ErrorState
+                  message={friendlyError(error)}
+                  onRetry={retry}
+                  retrying={retrying}
+                  onStartOver={newComparison}
+                  offline={connectionLost}
+                />
+              )}
+
+              {hasMessages && (
+                <footer className="mt-1 border-t border-line pt-4 text-caption leading-relaxed text-ink-subtle">
+                  <p>
+                    Indicative 2025 rates. Final terms need underwriting; credit needs an NCA
+                    affordability check.
+                  </p>
+                </footer>
+              )}
+                </section>
+                </div>
+              </div>
+            </main>
+
+          {hasMessages && (
+            <div className="sticky bottom-0 z-20 border-t border-line bg-canvas/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
+              <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-10">
+                <p className="sr-only" role="status" aria-live="polite">
+                  {annualSummary
+                    ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
+                    : ""}
+                </p>
+                <div className="mx-auto grid w-full max-w-[52rem]">
+                  <div className="min-w-0">
+                  <AnimatePresence initial={false}>
+                    {annualSummary && (
+                      <motion.div
+                        key="pinned-verdict"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                      >
+                        <PinnedVerdict
+                          summary={annualSummary}
+                          onWhatIf={liveAvailable ? openWhatIf : undefined}
+                          onJump={jumpToLatest}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="flex flex-col pt-2">
+                  <AnimatePresence initial={false}>
+                    {lockError && (
+                      <motion.div
+                        key="lock-error"
+                        role="alert"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 4 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="mb-2 flex items-start gap-2 rounded-input border border-warn/35 bg-warn-soft/70 px-3 py-2.5 text-footnote text-ink"
+                      >
+                        <WarningCircle
+                          className="mt-px size-4 shrink-0 text-warn"
+                          aria-hidden
+                          weight="fill"
+                        />
+                        <span className="flex-1 text-pretty">{lockError}</span>
+                        <button
+                          type="button"
+                          onClick={() => setLockError(null)}
+                          aria-label="Dismiss lock message"
+                          className="-mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-warn/15 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <X className="size-3.5" aria-hidden />
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <IntentBar
+                    busy={busy}
+                    streaming={status === "streaming"}
+                    onSubmit={submitIntent}
+                    onStop={halt}
+                    dock="docked"
+                    whatIfAvailable={liveAvailable && !annualSummary}
+                    onWhatIf={openWhatIf}
+                  />
+                  </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          </div>
+        </div>
+
+        <WhatIfSheet
+          message={whatIfMessage}
+          profile={profile}
+          verified={whatIfVerified}
+          open={whatIfOpen}
+          onClose={() => setWhatIfOpen(false)}
+        />
+
+        {quote && (
+          <LockQuoteSheet
+        key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
+        quote={quote}
+        open
+        onClose={closeQuote}
+      />
+        )}
+        </QuoteProvider>
+      </IntakeProvider>
+    </MotionConfig>
   );
 }

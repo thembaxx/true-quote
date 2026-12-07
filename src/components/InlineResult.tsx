@@ -192,7 +192,7 @@ export function InlineResult({
           <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
             {best.provider}
           </p>
-          <h3 className="mt-2 max-w-[24ch] text-balance font-serif text-[clamp(1.55rem,3.2vw,2rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">
+          <h3 className="mt-2 max-w-[24ch] text-balance font-sans text-[clamp(1.55rem,3.2vw,2rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
             {best.name}
           </h3>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-muted">
@@ -232,7 +232,7 @@ export function InlineResult({
               value={price}
               prefix="R"
               separator={"\u00A0"}
-              className="!font-serif text-[clamp(2.15rem,5.8vw,3.1rem)] font-semibold leading-none tracking-[-0.045em] text-ink"
+              className="!font-mono text-[clamp(2.15rem,5.8vw,3.1rem)] font-semibold leading-none tracking-[-0.02em] text-ink"
             />
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
               / {unit}

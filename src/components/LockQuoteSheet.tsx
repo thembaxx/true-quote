@@ -174,7 +174,7 @@ export function LockQuoteSheet({
 
         <section aria-labelledby="save-record" className="flex flex-col gap-3 border-t border-line pt-5">
           <div>
-            <h3 id="save-record" className="font-serif text-[1.3125rem] font-medium tracking-[-0.02em] text-ink">
+            <h3 id="save-record" className="font-sans text-[1.3125rem] font-semibold tracking-[-0.02em] text-ink">
               Save a dated summary
             </h3>
             <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
@@ -223,7 +223,7 @@ export function LockQuoteSheet({
           <div className="flex items-start gap-2.5">
             <PhoneCall aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
             <div>
-              <h3 id="callback" className="font-serif text-[1.3125rem] font-medium tracking-[-0.02em] text-ink">
+              <h3 id="callback" className="font-sans text-[1.3125rem] font-semibold tracking-[-0.02em] text-ink">
                 One callback, only if you ask
               </h3>
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">

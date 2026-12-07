@@ -5,13 +5,6 @@ import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 
-export const STARTER_CHIPS = [
-  { label: "Medical Aid", prompt: "Compare medical aid for a 34-year-old with two children. Budget R2 500 a month." },
-  { label: "Car Insurance", prompt: "Compare car insurance for a 30-year-old with a R350 000 car. Budget R900 a month." },
-  { label: "Personal Credit", prompt: "Compare personal loans for R50 000 over 36 months." },
-  { label: "Scheme vs. Scheme", prompt: "Scheme vs. scheme: compare medical aid plans for a 40-year-old with one child." },
-] as const;
-
 const MAX_FIELD_HEIGHT = 128;
 const COMPACT_QUERY = "(max-width: 359px)";
 const subscribeCompact = (onChange: () => void) => {
@@ -237,9 +230,7 @@ export function IntentBar({
             (dock === "docked" ? " hidden sm:block" : "")
           }
         >
-          {dock === "docked"
-            ? "Indicative 2025 rate tables · final terms need underwriting"
-            : "One sentence is enough. Final terms need underwriting; credit needs an NCA affordability assessment."}
+          Indicative 2025 rates · final terms need underwriting
         </p>
       </div>
     </div>

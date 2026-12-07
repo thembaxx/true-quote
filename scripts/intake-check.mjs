@@ -1,0 +1,483 @@
+// Invariants for the inline intake registry, its validators and its derivations.
+// Run with `npm run check:intake`. No model, no network, no build.
+
+import "./lib/alias-hooks.mjs";
+import assert from "node:assert/strict";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+// The app modules are imported dynamically: static imports are linked before the
+// alias hooks run, and the app uses "@/..." specifiers.
+const {
+  FIELDS,
+  FIELD_IDS,
+  ageFromDateOfBirth,
+  composeDetailsMessage,
+  deriveSteps,
+  missingRequiredDetails,
+  suggestedMonthlyBudgetZar,
+  trimDependentAges,
+  validateStep,
+} = await import("../src/lib/intake.ts");
+const { DEFAULT_PROFILE } = await import("../src/lib/profile.ts");
+const { formatZar } = await import("../src/lib/engine/money.ts");
+const { medicalSearchSchema, insuranceSearchSchema, creditSearchSchema } = await import(
+  "../src/lib/inputs.ts"
+);
+const { tools } = await import("../src/lib/tools.ts");
+
+// The three search schemas live in inputs.ts. The remaining tool schemas live in
+// tools.ts, so every mapping is checked against the schema its tool actually uses.
+const TOOL_SCHEMAS = {
+  searchMedicalPlans: medicalSearchSchema,
+  searchInsuranceQuotes: insuranceSearchSchema,
+  calculateCreditOptions: creditSearchSchema,
+  simulateOutOfPocket: tools.simulateOutOfPocket.inputSchema,
+  planMedicalYear: tools.planMedicalYear.inputSchema,
+  planHousehold: tools.planHousehold.inputSchema,
+};
+
+// Mapping inputs are leaf names: planHousehold nests insurance and loan fields
+// (ageYears, sumInsuredZar, principalZar, termMonths) inside their objects.
+function unwrap(schema) {
+  let current = schema;
+  while (current && typeof current.unwrap === "function") current = current.unwrap();
+  return current;
+}
+
+function schemaPaths(schema, prefix = "") {
+  const paths = [];
+  const shape = unwrap(schema)?.shape;
+  if (!shape) return paths;
+  for (const [key, child] of Object.entries(shape)) {
+    const path = prefix ? `${prefix}.${key}` : key;
+    paths.push(path);
+    paths.push(...schemaPaths(child, path));
+  }
+  return paths;
+}
+
+const pad = (value) => String(value).padStart(2, "0");
+const dateOnly = (date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+const yearsAgo = (years) => {
+  const now = new Date();
+  return dateOnly(new Date(now.getFullYear() - years, now.getMonth(), now.getDate()));
+};
+
+const tomorrow = () => {
+  const now = new Date();
+  return dateOnly(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+};
+
+const CASES = [
+  [
+    "age counts a birthday only once the day has passed",
+    () => {
+      assert.equal(ageFromDateOfBirth("2000-06-15", "2024-06-14"), 23);
+      assert.equal(ageFromDateOfBirth("2000-06-15", "2024-06-15"), 24);
+      assert.equal(ageFromDateOfBirth("2000-06-15", "2024-06-16"), 24);
+      assert.equal(ageFromDateOfBirth("2000-12-31", "2024-01-01"), 23);
+      assert.equal(ageFromDateOfBirth("2000-01-01", "2024-12-31"), 24);
+    },
+  ],
+  [
+    "age handles a leap-year birthday",
+    () => {
+      assert.equal(ageFromDateOfBirth("2000-02-29", "2024-02-28"), 23);
+      assert.equal(ageFromDateOfBirth("2000-02-29", "2024-02-29"), 24);
+      assert.equal(ageFromDateOfBirth("2000-02-29", "2024-03-01"), 24);
+      assert.equal(ageFromDateOfBirth("2004-02-29", "2025-03-01"), 21);
+    },
+  ],
+  [
+    "age rejects an invalid date",
+    () => {
+      assert.throws(() => ageFromDateOfBirth("not-a-date", "2024-01-01"), RangeError);
+      assert.throws(() => ageFromDateOfBirth("2024-13-01", "2024-01-01"), RangeError);
+      assert.throws(() => ageFromDateOfBirth("2000-01-01", new Date(Number.NaN)), RangeError);
+    },
+  ],
+  [
+    "date of birth must be real, in the past and adult",
+    () => {
+      assert.equal(validateStep("dateOfBirth", "")?.code, "required");
+      assert.equal(validateStep("dateOfBirth", "not-a-date")?.code, "invalid");
+      assert.equal(validateStep("dateOfBirth", tomorrow())?.code, "future");
+      assert.equal(validateStep("dateOfBirth", yearsAgo(10))?.code, "too_young");
+      assert.equal(validateStep("dateOfBirth", yearsAgo(30)), null);
+    },
+  ],
+  [
+    "children stay inside the priced range",
+    () => {
+      assert.equal(validateStep("children", 11)?.code, "out_of_range");
+      assert.equal(validateStep("children", -1)?.code, "out_of_range");
+      assert.equal(validateStep("children", 1.5)?.code, "invalid");
+      assert.equal(validateStep("children", 0), null);
+      assert.equal(validateStep("children", 3), null);
+    },
+  ],
+  [
+    "loan amount and term stay inside the engine ranges",
+    () => {
+      assert.equal(validateStep("loanAmount", 500)?.code, "out_of_range");
+      assert.equal(validateStep("loanAmount", 500_001)?.code, "out_of_range");
+      assert.equal(validateStep("loanAmount", "abc")?.code, "invalid");
+      assert.equal(validateStep("loanAmount", "R50 000"), null);
+      assert.equal(validateStep("loanTerm", 5)?.code, "out_of_range");
+      assert.equal(validateStep("loanTerm", 73)?.code, "out_of_range");
+      assert.equal(validateStep("loanTerm", 12.5)?.code, "invalid");
+      assert.equal(validateStep("loanTerm", 24), null);
+    },
+  ],
+  [
+    "valid intake values have no error",
+    () => {
+      assert.equal(validateStep("monthlyIncome", 25_000), null);
+      assert.equal(validateStep("chronicSpend", 800), null);
+      assert.equal(validateStep("province", "Gauteng"), null);
+      assert.equal(validateStep("province", "Atlantis")?.code, "invalid");
+      assert.equal(validateStep("selfEmployed", true), null);
+      assert.equal(validateStep("sumInsured", 250_000), null);
+    },
+  ],
+  [
+    "a loan term step follows only a positive loan amount",
+    () => {
+      assert.deepEqual(deriveSteps(["loanAmount"], {}), ["loanAmount"]);
+      assert.deepEqual(deriveSteps(["loanAmount"], { loanAmount: 0 }), ["loanAmount"]);
+      assert.deepEqual(deriveSteps(["loanAmount"], { loanAmount: -10 }), ["loanAmount"]);
+      assert.deepEqual(deriveSteps(["loanAmount"], { loanAmount: 50_000 }), [
+        "loanAmount",
+        "loanTerm",
+      ]);
+    },
+  ],
+  [
+    "steps never repeat an id",
+    () => {
+      assert.deepEqual(deriveSteps(["loanTerm", "loanAmount"], { loanAmount: 50_000 }), [
+        "loanTerm",
+        "loanAmount",
+      ]);
+      assert.deepEqual(deriveSteps(["children", "children"], {}), ["children"]);
+    },
+  ],
+  [
+    "steps preserve the order they are given",
+    () => {
+      assert.deepEqual(deriveSteps(["province", "dateOfBirth", "children"], {}), [
+        "province",
+        "dateOfBirth",
+        "children",
+      ]);
+    },
+  ],
+  [
+    "dependent counts derive their age steps",
+    () => {
+      assert.deepEqual(deriveSteps(["adults"], { adults: 1 }), ["adults"]);
+      assert.deepEqual(deriveSteps(["adults"], { adults: 2 }), ["adults", "additionalAdultAges"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 0 }), ["children"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 1 }), ["children", "childAges"]);
+      assert.deepEqual(deriveSteps(["children"], { children: 2 }), ["children", "childAges"]);
+    },
+  ],
+  [
+    "dependent age steps never repeat",
+    () => {
+      assert.deepEqual(deriveSteps(["children", "childAges"], { children: 2 }), [
+        "children",
+        "childAges",
+      ]);
+      assert.deepEqual(deriveSteps(["adults", "additionalAdultAges"], { adults: 3 }), [
+        "adults",
+        "additionalAdultAges",
+      ]);
+    },
+  ],
+  [
+    "a count change trims its age list",
+    () => {
+      assert.deepEqual(
+        trimDependentAges({
+          adults: 2,
+          additionalAdultAges: [34, 40, 51],
+          children: 1,
+          childAges: [6, 9],
+        }),
+        { adults: 2, additionalAdultAges: [34], children: 1, childAges: [6] },
+      );
+      assert.deepEqual(
+        trimDependentAges({
+          adults: 1,
+          additionalAdultAges: [34],
+          children: 0,
+          childAges: [6],
+        }),
+        { adults: 1, additionalAdultAges: [], children: 0, childAges: [] },
+      );
+      // A shorter list is left alone so the missing ages still surface as errors.
+      assert.deepEqual(
+        trimDependentAges({ adults: 3, additionalAdultAges: [34] }).additionalAdultAges,
+        [34],
+      );
+    },
+  ],
+  [
+    "adults stay inside the priced range",
+    () => {
+      assert.equal(validateStep("adults", "")?.code, "required");
+      assert.equal(validateStep("adults", 0)?.code, "out_of_range");
+      assert.equal(validateStep("adults", 7)?.code, "out_of_range");
+      assert.equal(validateStep("adults", 1.5)?.code, "invalid");
+      assert.equal(validateStep("adults", 1), null);
+      assert.equal(validateStep("adults", 6), null);
+    },
+  ],
+  [
+    "dependent ages stay in range and match their count",
+    () => {
+      assert.equal(validateStep("additionalAdultAges", [17], { adults: 2 })?.code, "out_of_range");
+      assert.equal(validateStep("additionalAdultAges", [101], { adults: 2 })?.code, "out_of_range");
+      assert.equal(validateStep("childAges", [-1], { children: 1 })?.code, "out_of_range");
+      assert.equal(validateStep("childAges", [25], { children: 1 })?.code, "out_of_range");
+      assert.equal(validateStep("childAges", [6], { children: 2 })?.code, "invalid");
+      assert.equal(validateStep("additionalAdultAges", [34, 40], { adults: 2 })?.code, "invalid");
+      // An absent list is allowed: the engine then uses the base rate.
+      assert.equal(validateStep("additionalAdultAges", undefined, { adults: 2 }), null);
+      assert.equal(validateStep("childAges", undefined, { children: 2 }), null);
+      assert.equal(validateStep("additionalAdultAges", [34], { adults: 2 }), null);
+      assert.equal(validateStep("childAges", [6, 9], { children: 2 }), null);
+    },
+  ],
+  [
+    "the composed message includes dependent ages",
+    () => {
+      const message = composeDetailsMessage({
+        children: 2,
+        childAges: [6, 9],
+        adults: 2,
+        additionalAdultAges: [34],
+      });
+      assert.ok(message.includes("- children: 2"), message);
+      assert.ok(message.includes("- childAges: 6, 9"), message);
+      assert.ok(message.includes("- adults: 2 (additional adult ages: 34)"), message);
+    },
+  ],
+  [
+    "dependent age profile keys resolve",
+    () => {
+      for (const id of ["adults", "additionalAdultAges", "childAges"]) {
+        const key = FIELDS[id].profileKey;
+        assert.ok(key && key in DEFAULT_PROFILE, `${id}: ${key} is not a Profile key`);
+      }
+    },
+  ],
+  [
+    "a family medical comparison asks for age, adults, children and their ages",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Compare medical aid for my family"), [
+        "dateOfBirth",
+        "children",
+        "adults",
+        "additionalAdultAges",
+        "childAges",
+      ]);
+    },
+  ],
+  [
+    "a stated age and child count leave nothing missing",
+    () => {
+      assert.deepEqual(
+        missingRequiredDetails("Compare medical aid for a 34-year-old with two children"),
+        [],
+      );
+    },
+  ],
+  [
+    "a conceptual hospital plan question is not a pricing request",
+    () => {
+      assert.deepEqual(missingRequiredDetails("What is a hospital plan?"), []);
+    },
+  ],
+  [
+    "car insurance asks for age and sum insured",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Car insurance for my car"), [
+        "dateOfBirth",
+        "sumInsured",
+      ]);
+    },
+  ],
+  [
+    "a loan amount still needs a term",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Personal loan for R50 000"), ["loanTerm"]);
+    },
+  ],
+  [
+    "a profile line counts date of birth and child dependants as supplied",
+    () => {
+      assert.deepEqual(
+        missingRequiredDetails(
+          "Compare medical aid for my family.\n\nProfile: date of birth 1990-05-10, 2 child dependants.",
+        ),
+        [],
+      );
+    },
+  ],
+  [
+    "a budget never stands in for the age",
+    () => {
+      assert.deepEqual(
+        missingRequiredDetails("Compare medical aid for two children. Budget R3 500 a month."),
+        ["dateOfBirth", "adults", "additionalAdultAges", "childAges"],
+      );
+    },
+  ],
+  [
+    "the composed message uses the derived age",
+    () => {
+      const dob = yearsAgo(30);
+      const message = composeDetailsMessage({ dateOfBirth: dob });
+      assert.ok(message.includes(`mainMemberAge: ${ageFromDateOfBirth(dob)}`), message);
+      assert.ok(message.includes(`date of birth ${dob}`), message);
+    },
+  ],
+  [
+    "income is a budget ceiling, never a premium",
+    () => {
+      const message = composeDetailsMessage({ monthlyIncome: 10_000 });
+      const incomeLines = message.split("\n").filter((line) => line.includes("monthlyIncomeZar"));
+      assert.equal(incomeLines.length, 1);
+      assert.ok(incomeLines[0].includes(`maxMonthlyBudgetZar: ${formatZar(3_000)}`), incomeLines[0]);
+      assert.match(incomeLines[0], /budget ceiling/);
+      assert.match(incomeLines[0], /never a premium/);
+      const withoutCaveat = incomeLines[0].replace(/never a premium/g, "").toLowerCase();
+      assert.ok(!withoutCaveat.includes("premium"), "income must not be labelled a premium");
+    },
+  ],
+  [
+    "the composed message names the tool inputs",
+    () => {
+      const message = composeDetailsMessage({
+        children: 2,
+        chronicSpend: 800,
+        province: "Gauteng",
+        selfEmployed: true,
+        sumInsured: 250_000,
+        loanAmount: 50_000,
+        loanTerm: 24,
+      });
+      for (const token of [
+        "children: 2",
+        `chronicMonthlyZar: ${formatZar(800)}`,
+        "province: Gauteng",
+        "selfEmployed: yes",
+        `sumInsuredZar: ${formatZar(250_000)}`,
+        `principalZar: ${formatZar(50_000)}`,
+        "termMonths: 24",
+      ]) {
+        assert.ok(message.includes(token), `missing ${token}`);
+      }
+    },
+  ],
+  [
+    "an empty intake composes a plain placeholder",
+    () => {
+      assert.equal(composeDetailsMessage({}), "No details collected yet.");
+    },
+  ],
+  [
+    "suggested budget is a rounded share of income",
+    () => {
+      assert.equal(suggestedMonthlyBudgetZar(10_000), 3_000);
+      assert.equal(suggestedMonthlyBudgetZar(1_000), 300);
+      assert.equal(suggestedMonthlyBudgetZar(1_234), 400);
+      assert.equal(suggestedMonthlyBudgetZar(1_499), 400);
+      assert.equal(suggestedMonthlyBudgetZar(1_500), 500);
+      for (const income of [1_234, 4_321, 9_999]) {
+        assert.equal(suggestedMonthlyBudgetZar(income) % 100, 0);
+      }
+    },
+  ],
+  [
+    "suggested budget is zero without income",
+    () => {
+      assert.equal(suggestedMonthlyBudgetZar(0), 0);
+      assert.equal(suggestedMonthlyBudgetZar(-1_000), 0);
+      assert.equal(suggestedMonthlyBudgetZar(Number.NaN), 0);
+      assert.equal(suggestedMonthlyBudgetZar(Number.POSITIVE_INFINITY), 0);
+    },
+  ],
+  [
+    "every field id has a matching definition",
+    () => {
+      assert.deepEqual(Object.keys(FIELDS).sort(), [...FIELD_IDS].sort());
+      for (const id of FIELD_IDS) assert.equal(FIELDS[id].id, id);
+    },
+  ],
+  [
+    "every profile key is a real profile field or null",
+    () => {
+      for (const field of Object.values(FIELDS)) {
+        if (field.profileKey === null) continue;
+        assert.ok(
+          field.profileKey in DEFAULT_PROFILE,
+          `${field.id}: ${field.profileKey} is not a Profile key`,
+        );
+      }
+    },
+  ],
+  [
+    "every tool mapping input exists in its tool schema",
+    () => {
+      for (const field of Object.values(FIELDS)) {
+        for (const mapping of field.toolMappings) {
+          assert.ok(mapping.input.length > 0, `${field.id}: empty input`);
+          assert.ok(mapping.tools.length > 0, `${field.id}: ${mapping.input} names no tool`);
+          for (const name of mapping.tools) {
+            const schema = TOOL_SCHEMAS[name];
+            assert.ok(schema, `${field.id}: unknown tool ${name}`);
+            const paths = schemaPaths(schema);
+            assert.ok(
+              paths.some((path) => path === mapping.input || path.endsWith(`.${mapping.input}`)),
+              `${field.id}: ${name} has no ${mapping.input} input`,
+            );
+          }
+        }
+      }
+    },
+  ],
+];
+
+export async function run() {
+  let failed = 0;
+  const width = Math.max(...CASES.map(([name]) => name.length));
+
+  console.log("intake check");
+
+  for (const [index, [name, check]] of CASES.entries()) {
+    try {
+      check();
+      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+    } catch (error) {
+      failed += 1;
+      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+      console.log(`        ${error.message}`);
+    }
+  }
+
+  console.log(`\n${CASES.length - failed}/${CASES.length} intake rules held`);
+  return { failed, total: CASES.length };
+}
+
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
+  const { failed } = await run();
+  process.exit(failed === 0 ? 0 : 1);
+}

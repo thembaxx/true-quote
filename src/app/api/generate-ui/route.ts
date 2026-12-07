@@ -10,6 +10,8 @@ import {
 import { after } from "next/server";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
+import { missingRequiredDetails } from "@/lib/intake";
+import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
@@ -36,12 +38,31 @@ export async function POST(req: Request): Promise<Response> {
   // keys created after the cut-over), so the ID is overridable from the environment.
   const modelId = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
+  // A turn that has not supplied a required detail must not be priced with an
+  // invented one. Read the person's own words, then close the tools for the
+  // first step so the model has to ask instead of calling a search.
+  const latestUserText =
+    [...messages]
+      .reverse()
+      .find((message) => message.role === "user")
+      ?.parts.map((part) => (part.type === "text" ? part.text : ""))
+      .join(" ") ?? "";
+  const missing = missingRequiredDetails(latestUserText);
+  const intakeGate =
+    missing.length === 0
+      ? ""
+      : `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.`;
+
   const result = streamText({
     model: google(modelId),
-    system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}`,
+    system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${intakeGate}`,
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: stepCountIs(8),
+    prepareStep:
+      missing.length > 0
+        ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
+        : undefined,
   });
 
   // The id is minted here so the journal, the browser and the decision endpoint all name
@@ -58,7 +79,9 @@ export async function POST(req: Request): Promise<Response> {
   // decision endpoint checks a lock against. A host whose disk is read-only still gets
   // its answer: without a journal the turn is not on record, so a lock against it is
   // refused rather than checked against nothing.
-  const journal = await openRunJournal(body.id).catch((error: unknown) => {
+  const journal = await openRunJournal(body.id, {
+    redact: incomeRedactions(latestUserText),
+  }).catch((error: unknown) => {
     console.error("run journal unavailable", error);
     return null;
   });

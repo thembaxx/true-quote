@@ -95,7 +95,7 @@ export function AnnualCostCard({
           </span>
         ) : null}
       </header>
-      <h3 className="mt-2 font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+      <h3 className="mt-2 font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
         {name}
       </h3>
 

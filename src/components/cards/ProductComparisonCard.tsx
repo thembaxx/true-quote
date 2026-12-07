@@ -46,7 +46,7 @@ export function ProductComparisonCard({
   badge?: string;
   /** Landing preview: run the real prompt instead of opening a lock sheet. */
   previewHref?: string;
-  /** A landing card keeps the catch and the action, and drops the method note. */
+  /** A compact card keeps the catch and the action, and drops the method note. */
   compact?: boolean;
 }) {
   const { openQuote } = useQuote();
@@ -86,7 +86,7 @@ export function ProductComparisonCard({
           <p className="font-mono text-[11px] uppercase leading-none tracking-[0.12em] text-ink-subtle">
             {provider}
           </p>
-          <h3 className="mt-2 line-clamp-2 font-serif text-[1.375rem] font-medium leading-[1.15] tracking-[-0.02em] text-ink">
+          <h3 className="mt-2 line-clamp-2 font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
             {name}
           </h3>
         </div>

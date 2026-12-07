@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
+import { SlidersHorizontal } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
-import { ease } from "@/lib/motion";
 import type { TurnSummary } from "@/lib/turn-summary";
 
 /**
- * The verdict that stays in reach: a fixed 56px bar above the composer. It
- * expands upward instead of moving the page, so the figure is always in the
- * same place whether the detail is open or closed.
+ * The verdict that stays in reach: one 44px line above the composer. The
+ * figure and the jump back to the comparison sit in the same place, so the
+ * line never grows into a second reading surface.
  */
-/** The 56px bar has room for one short line at 320px; the expanded panel keeps the full label. */
 function shortHeadlineLabel(label: string) {
   return label
     .replace("Cheapest annual cost of care", "Cheapest annual care")
@@ -31,106 +27,33 @@ export function PinnedVerdict({
   onWhatIf?: () => void;
   onJump: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   return (
-    <div className="relative z-30">
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={panelId}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.18, ease: ease.out }}
-            className="absolute inset-x-0 bottom-[calc(100%+0.5rem)] max-h-[min(58dvh,30rem)] overflow-y-auto rounded-card border border-line bg-surface-raised px-4 pb-4 pt-3 shadow-lift sm:px-5"
-          >
-            <dl className="flex flex-col gap-2.5 text-footnote">
-              <div className="flex items-start justify-between gap-4">
-                <dt className="text-ink-muted">{summary.headlineLabel}</dt>
-                <dd className="figure text-right text-callout font-semibold text-ink">
-                  {formatZar(summary.headlineZar)} {summary.cadence}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-4 border-t border-line pt-2.5">
-                <dt className="shrink-0 text-ink-muted">{summary.countLabel}</dt>
-                <dd className="text-right text-ink">{summary.basis}</dd>
-              </div>
-              <div className="flex items-start justify-between gap-4">
-                <dt className="shrink-0 text-ink-muted">Source</dt>
-                <dd className="text-right text-ink">{summary.source}</dd>
-              </div>
-              {summary.note && (
-                <div className="flex items-start justify-between gap-4">
-                  <dt className="shrink-0 text-ink-muted">{summary.note.label}</dt>
-                  <dd className="figure text-right text-ink">{formatZar(summary.note.zar)}</dd>
-                </div>
-              )}
-              <div className="border-t border-line pt-2.5 text-caption leading-relaxed text-ink-muted">
-                <dt className="inline font-semibold text-ink">Final terms: </dt>
-                <dd className="inline">
-                  indicative only. Underwriting, provider acceptance and an NCA affordability
-                  assessment still apply. Nothing here is a bound quote.
-                </dd>
-              </div>
-            </dl>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                onJump();
-              }}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full border border-edge px-4 text-footnote font-semibold text-ink transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              View the full comparison
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="relative z-30 flex min-h-11 items-center gap-3">
+      <button
+        type="button"
+        onClick={onJump}
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span className="truncate text-caption text-ink-muted">
+          <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
+          <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
+        </span>
+        <span className="figure shrink-0 text-[1.0625rem] font-semibold leading-none text-ink">
+          {formatZar(summary.headlineZar)}
+        </span>
+        <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
+      </button>
 
-      <div className="flex min-h-11 items-center gap-3">
+      {onWhatIf && (
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex min-h-11 min-w-0 flex-1 flex-wrap items-baseline gap-x-2.5 gap-y-0.5 rounded-control py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          onClick={onWhatIf}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="truncate text-caption text-ink-muted">
-            <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
-            <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
-          </span>
-          <span className="figure text-[1.0625rem] font-semibold leading-none text-ink">
-            {formatZar(summary.headlineZar)}
-          </span>
-          <span className="text-caption text-ink-muted">{summary.cadence}</span>
-          <CaretDown
-            aria-hidden
-            className={"size-3.5 shrink-0 text-ink-subtle transition-transform duration-short " + (open ? "rotate-180" : "")}
-          />
+          <SlidersHorizontal aria-hidden className="size-4" />
+          What if
         </button>
-
-        {onWhatIf && (
-          <button
-            type="button"
-            onClick={onWhatIf}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <SlidersHorizontal aria-hidden className="size-4" />
-            What if
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

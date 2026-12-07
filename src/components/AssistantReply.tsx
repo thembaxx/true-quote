@@ -13,6 +13,7 @@ import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationPill } from "@/components/VerificationStrip";
 import { StreamingScope } from "@/components/streaming-context";
 import { VerifiedScope } from "@/components/verify-context";
+import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -37,8 +38,13 @@ export function AssistantReply({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const intake = useIntake();
   const text = readableText(getTextFromParts(message.parts));
   const spec = buildSpecFromParts(message.parts);
+  // An intake card asks for details; it carries no figures to check.
+  const hasIntake = Boolean(
+    spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
+  );
   // A spec that resolves its own values in the browser cannot be traced, so it is reported
   // and left unrendered rather than shown as though the rate table had backed it.
   const checkable = specIsCheckable(spec);
@@ -59,6 +65,8 @@ export function AssistantReply({
   const pending = working || streaming;
   const checked = Boolean(report?.ok && report.figures > 0) && !pending;
   const failedCheck = Boolean(halted || (report && !report.ok));
+  // A finished intake turn is waiting on the person, not checked against a table.
+  const awaitingDetails = hasIntake && !pending;
   const blocked = new Set<string>();
   if (halted) blocked.add("*");
   if (report && !report.ok) blocked.add("*");
@@ -95,7 +103,9 @@ export function AssistantReply({
               className={
                 failedCheck
                   ? "size-1.5 rounded-full bg-warn"
-                  : "size-1.5 animate-pulse rounded-full bg-accent"
+                  : awaitingDetails
+                    ? "size-1.5 rounded-full bg-accent"
+                    : "size-1.5 animate-pulse rounded-full bg-accent"
               }
             />
           )}
@@ -107,9 +117,11 @@ export function AssistantReply({
               ? "Stopped before the check finished"
               : report && !report.ok
                 ? "This turn did not pass the check"
-                : checked
-                  ? "Checked against the rate table"
-                  : "Answer only · no quote to lock"}
+                : awaitingDetails
+                  ? "Waiting for your details"
+                  : checked
+                    ? "Checked against the rate table"
+                    : "Answer only · no quote to lock"}
         </span>
       </div>
 
@@ -151,9 +163,15 @@ export function AssistantReply({
                   </p>
                 </div>
               )}
-              <JSONUIProvider registry={registry} initialState={spec.state}>
-                <Renderer spec={spec} registry={registry} loading={streaming} />
-              </JSONUIProvider>
+              <IntakeProvider
+                chatId={intake.chatId}
+                messageId={message.id}
+                onSubmit={intake.onSubmit}
+              >
+                <JSONUIProvider registry={registry} initialState={spec.state}>
+                  <Renderer spec={spec} registry={registry} loading={streaming} />
+                </JSONUIProvider>
+              </IntakeProvider>
             </div>
           )}
         </StreamingScope>
