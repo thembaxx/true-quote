@@ -16,6 +16,7 @@ import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
+import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
 import { formatZar } from "@/lib/engine/money";
@@ -143,7 +144,10 @@ export function LockQuoteSheet({
         <header className="flex flex-col gap-1">
           <p className="font-mono text-micro text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
           <h2 className="text-title-2 font-semibold tracking-[-0.02em] text-ink">{quote.name}</h2>
-          <p className="text-callout text-ink-muted">{quote.provider}</p>
+          <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
+            <ProviderMark name={quote.provider} className="size-5" />
+            <span className="truncate">{quote.provider}</span>
+          </p>
         </header>
 
         <div className="flex flex-wrap items-end justify-between gap-3 border-y border-line py-3.5">

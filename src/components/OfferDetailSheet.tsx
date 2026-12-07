@@ -4,6 +4,7 @@ import { Check, Lock, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
+import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
@@ -92,8 +93,9 @@ export function OfferDetailSheet() {
                 </span>
               )}
             </div>
-            <p className="font-mono text-[11px] text-ink-muted">
-              {offer.provider}
+            <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
+              <ProviderMark name={offer.provider} className="size-5" />
+              <span className="truncate">{offer.provider}</span>
             </p>
           </header>
 

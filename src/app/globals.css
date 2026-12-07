@@ -110,7 +110,7 @@
   /* ---- Shape (concentric system: r_inner = r_outer - padding) ----------- */
   --radius-control: 0.625rem;
   --radius-input: 0.625rem;
-  --radius-card: 1.125rem;
+  --radius-card: 1.5rem;
   --radius-sheet: 1.5rem;
 
   /* ---- Space ------------------------------------------------------------ */
@@ -395,7 +395,7 @@ p {
 .result-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 @container (min-width: 40.01rem) {

@@ -15,27 +15,15 @@ import {
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/Card";
-import { Segmented } from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { ease, spring } from "@/lib/motion";
-import { ComparisonTable, type TableItem } from "./ComparisonTable";
 
-type View = "cards" | "table";
+/** The fields a rendered card publishes for the phone pagination count. */
+type CardRow = { productId: string; monthlyZar: number; finePrintCatch: string };
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/** The renderer wraps each catalog child, so the card props can sit one level in. */
-function readCardProps(child: ReactNode): Record<string, unknown> | null {
-  if (!isValidElement(child)) return null;
-  const props = child.props as Record<string, unknown>;
-  const candidate =
-    typeof props.productId === "string"
-      ? props
-      : ((props.element as { props?: Record<string, unknown> } | undefined)?.props ?? null);
-  return candidate && typeof candidate.productId === "string" ? candidate : null;
-}
 
 /** The intake card is an input, not a comparison panel, so it owns its own frame. */
 function isIntakeCard(child: ReactNode): boolean {
@@ -45,35 +33,8 @@ function isIntakeCard(child: ReactNode): boolean {
   return element?.type === "IntakeCard" || Array.isArray(props.fields);
 }
 
-function readTableItem(child: ReactNode): TableItem | null {
-  const props = readCardProps(child);
-  if (!props) return null;
-  // Annual cards publish a monthly premium and an annual total; a standard
-  // product card publishes only the monthly figure. The table can read both
-  // without inventing a number.
-  const monthlyZar =
-    typeof props.monthlyZar === "number"
-      ? props.monthlyZar
-      : typeof props.monthlyPremiumZar === "number"
-        ? props.monthlyPremiumZar
-        : null;
-  if (typeof props.productId !== "string" || monthlyZar === null) return null;
-  if (typeof props.finePrintCatch !== "string") return null;
-  return {
-    productId: props.productId,
-    category: props.category as TableItem["category"],
-    provider: String(props.provider),
-    name: String(props.name),
-    monthlyZar,
-    finePrintCatch: props.finePrintCatch,
-    rank: typeof props.rank === "number" ? props.rank : undefined,
-    annualTotalZar: typeof props.annualTotalZar === "number" ? props.annualTotalZar : undefined,
-  };
-}
-
 /**
- * One section of the answer. The header can switch to a real table, derived
- * from the same card props, so scanning never means a second source of truth.
+ * One section of the answer: a heading over a grid of cards.
  */
 export function SectionGrid({
   title,
@@ -87,7 +48,7 @@ export function SectionGrid({
   children?: ReactNode;
 }) {
   // The renderer may hand the card list over as one fragment; flatten it so the
-  // table view and the per-card grid see the same five options.
+  // grid sees all five options.
   const childList = Children.toArray(children).flatMap((child) =>
     isValidElement(child) && child.type === Fragment
       ? Children.toArray((child.props as { children?: ReactNode }).children)
@@ -112,7 +73,6 @@ export function SectionGrid({
   const displayHeading = keepWhole(heading);
   const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
-  const [view, setView] = useState<View>("cards");
   const scroller = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -129,42 +89,38 @@ export function SectionGrid({
     return () => observer.disconnect();
   }, []);
 
-  const tableItems = items.map(readTableItem);
-  const tableReady = items.length >= 2 && tableItems.every((item): item is TableItem => item !== null);
-
   // A repeated list arrives as one wrapper, so its card props are not visible to
-  // this component. The cards publish the same row data they render, and the
-  // observer below collects it so the table view is not limited to direct specs.
+  // this component. The cards publish their row data, and the observer below
+  // collects it so the phone pagination counts real cards, not the wrapper.
   const repeatChild = items.length === 1 && isValidElement(items[0]) ? items[0] : null;
   const repeatSection = Boolean(
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
-  const [domRows, setDomRows] = useState<TableItem[]>([]);
+  const [domRows, setDomRows] = useState<CardRow[]>([]);
   useIsomorphicLayoutEffect(() => {
     if (!repeatSection) return;
     const node = scroller.current;
     if (!node) return;
     const readRows = () => {
-      // A section can wrap another section. Only the innermost grid owns the
-      // table control; deriving a second one at the outer level would duplicate
-      // the same rows and the same toggle.
+      // A section can wrap another section. Only the innermost grid counts its
+      // cards; counting again at the outer level would double the same rows.
       if (node.querySelector(".section-grid")) {
         setDomRows((previous) => (previous.length === 0 ? previous : []));
         return;
       }
-      const rows: TableItem[] = [];
+      const rows: CardRow[] = [];
       node.querySelectorAll<HTMLElement>("[data-card-row]").forEach((card) => {
         try {
-          const row = JSON.parse(card.dataset.cardRow ?? "") as TableItem;
+          const row = JSON.parse(card.dataset.cardRow ?? "") as Partial<CardRow>;
           if (
             typeof row?.productId === "string" &&
             typeof row.monthlyZar === "number" &&
             typeof row.finePrintCatch === "string"
           ) {
-            rows.push(row);
+            rows.push({ productId: row.productId, monthlyZar: row.monthlyZar, finePrintCatch: row.finePrintCatch });
           }
         } catch {
-          // A malformed preview row is simply not offered in the table.
+          // A malformed preview row is simply not counted.
         }
       });
       setDomRows((previous) => {
@@ -182,18 +138,16 @@ export function SectionGrid({
       attributeFilter: ["data-card-row"],
     });
     return () => observer.disconnect();
-  }, [repeatSection, view]);
+  }, [repeatSection]);
   // A repeated list arrives as one wrapper; the real card count lives in the DOM.
   // Both the phone pagination dots and the live position use the published cards,
   // not the wrapper, so five options still read as five.
   const cardCount = repeatSection ? domRows.length : items.length;
-  const table = tableReady ? (tableItems as TableItem[]) : domRows.length >= 2 ? domRows : null;
-  const showTable = view === "table" && table !== null;
 
   // A common generation wraps a single card section in a second section, which
   // stacks a descriptive title over a generic one and buries the cards on a
   // phone. A lone nested section is not a second level of meaning, so keep the
-  // outer title and let the inner section own the cards, table and controls.
+  // outer title and let the inner section own the cards and controls.
   const nested = items.length === 1 && slotText.length === 0 ? items[0] : null;
   // A model sometimes wraps the intake in a section. Two headers for one form
   // is noise, so let the intake card speak for itself.
@@ -238,7 +192,7 @@ export function SectionGrid({
       className={
         wrapsGrid
           ? "section-grid flex w-full scroll-mt-24 flex-col gap-3"
-          : "section-grid flex w-full scroll-mt-24 flex-col gap-5"
+          : "section-grid flex w-full scroll-mt-24 flex-col gap-6"
       }
     >
       {wrapsGrid ? (
@@ -257,21 +211,8 @@ export function SectionGrid({
           </header>
         )
       ) : (
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line pb-4 sm:items-end sm:gap-x-6">
-          <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-3 sm:row-span-2 sm:self-end">
-            {table && (
-              <Segmented<View>
-                value={view}
-                onValueChange={setView}
-                label={`View ${heading || "comparison"}`}
-                options={[
-                  { value: "cards", label: "Cards" },
-                  { value: "table", label: "Table" },
-                ]}
-              />
-            )}
-          </div>
-          <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1">
+      <header className="flex flex-col gap-1.5 border-b border-line pb-5">
+          <div className="min-w-0">
             {heading && (
               <h2 className="text-balance font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
@@ -338,15 +279,9 @@ export function SectionGrid({
         </motion.div>
       ) : (
         <>
-          {/* Keep the cards mounted in table view: their published row data is
-              the source the table reads while the what-if controls change it. */}
           <motion.div
             ref={scroller}
-            initial={false}
-            animate={showTable ? { opacity: 0 } : { opacity: 1 }}
-            transition={{ duration: 0.18, ease: ease.out }}
             className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-            style={showTable ? { display: "none" } : undefined}
             data-columns={columns}
             // A single card has nowhere to scroll, so it is not a tab stop.
             // The deck keeps the focusable group for keyboard scrolling.
@@ -361,7 +296,7 @@ export function SectionGrid({
           >
             {items}
           </motion.div>
-          {!showTable && cardCount > 1 && (
+          {cardCount > 1 && (
             <>
               <div aria-hidden className="hidden items-center justify-center gap-1.5 max-[40rem]:flex">
                 {Array.from({ length: cardCount }, (_, index) => (
@@ -378,7 +313,6 @@ export function SectionGrid({
               </p>
             </>
           )}
-          {showTable && table && <ComparisonTable items={table} />}
         </>
       )}
     </section>

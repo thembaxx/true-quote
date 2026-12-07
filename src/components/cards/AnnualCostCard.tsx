@@ -9,6 +9,7 @@ import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
+import { ProviderMark } from "@/components/ui/ProviderMark";
 
 const SOURCE: Record<QuoteCategory, string> = {
   medical: "2025 medical rate table",
@@ -94,13 +95,14 @@ export function AnnualCostCard({
       whileHover={{ y: -3 }}
       whileTap={cardPress}
       transition={spring.tactile}
-      className={`card-specular group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`card-specular squircle group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-card border bg-surface p-5 transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         featured ? "border-accent/45 ring-1 ring-inset ring-accent/15" : "border-line"
       }`}
     >
       <header className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate font-mono text-[11px] leading-none text-ink-subtle">
-          {provider}
+        <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
+          <ProviderMark name={provider} className="size-5" />
+          <span className="truncate">{provider}</span>
         </p>
         {featured ? (
           <span
@@ -120,7 +122,7 @@ export function AnnualCostCard({
         {name}
       </h3>
 
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-3.5">
+      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-4">
         <div className="flex items-baseline gap-2">
           <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
           <span className="font-mono text-[11px] text-ink-subtle">
@@ -133,7 +135,7 @@ export function AnnualCostCard({
         />
       </div>
 
-      <div className="mt-3">
+      <div className="mt-4">
         <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
           <motion.span
             className="h-full bg-accent-fill"
@@ -150,19 +152,19 @@ export function AnnualCostCard({
             transition={{ ...spring.gentle, delay: 0.06 }}
           />
         </div>
-        <p className="mt-1.5 text-caption tabular-nums leading-relaxed text-ink-subtle">
+        <p className="mt-2 text-caption tabular-nums leading-relaxed text-ink-subtle">
           Premiums {premiumShare}% · expected care {100 - premiumShare}%
         </p>
       </div>
 
       {highlight && (
-        <p className="mt-3 flex gap-2 text-footnote leading-relaxed text-ink-muted">
+        <p className="mt-4 flex gap-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{highlight}</span>
         </p>
       )}
 
-      <div className="mt-auto pt-4">
+      <div className="mt-auto pt-5">
         <Callout tone="catch" textClassName="line-clamp-2">
           {finePrintCatch}
         </Callout>

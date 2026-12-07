@@ -67,7 +67,7 @@ export function EmptyState({
         >
           What are we comparing?
         </h1>
-        <p className="mt-3.5 text-callout leading-relaxed text-ink-muted">
+        <p className="mt-4 text-callout leading-relaxed text-ink-muted">
           Ask once. Compare medical aid, cover and loans.
         </p>
       </motion.div>

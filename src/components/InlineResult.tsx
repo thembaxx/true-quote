@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { AnimatedNumber } from "@/components/easyui/animated-number";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
+import { ProviderMark } from "@/components/ui/ProviderMark";
 import type { QuoteCategory } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -64,7 +65,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="card-specular my-4 rounded-card border border-line bg-surface p-5"
+        className="card-specular squircle my-6 rounded-card border border-line bg-surface p-5"
       >
         {summary.metrics.length > 0 ? (
           <div className="flex flex-col gap-4">
@@ -128,7 +129,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular my-4 rounded-card border border-accent/35 bg-surface p-5 ring-1 ring-inset ring-accent/10"
+      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-5 ring-1 ring-inset ring-accent/10"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex min-w-0 items-center gap-2 font-mono text-[10px] text-ink-subtle">
@@ -147,10 +148,11 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      <div className="mt-3.5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] leading-none text-ink-subtle">
-            {best.provider}
+          <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
+            <ProviderMark name={best.provider} className="size-5" />
+            <span className="truncate">{best.provider}</span>
           </p>
           <h3 className="mt-1.5 max-w-[24ch] text-balance font-sans text-[clamp(1.35rem,3vw,1.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
             {best.name}
@@ -196,13 +198,13 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       </div>
 
       {best.highlight && (
-        <p className="mt-3.5 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
+        <p className="mt-4 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="mt-3.5 rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
+      <div className="mt-4 rounded-[10px] border border-warn/25 bg-warn-soft/45 px-3.5 py-2.5">
         <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
@@ -215,13 +217,13 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       </div>
 
       {metric && (
-        <dl className="mt-3.5 grid gap-2 border-t border-line pt-3.5 sm:grid-cols-2">
+        <dl className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
           <MetricRow metric={metric} />
           {summary.metrics[1] && <MetricRow metric={summary.metrics[1]} />}
         </dl>
       )}
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
+      <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
         <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
         {SOURCE[best.category]}
       </div>

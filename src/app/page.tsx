@@ -493,8 +493,8 @@ export default function QuoteDesk() {
               )}
 
               <div className={hasMessages ? "mt-2" : ""}>
-                <div className="flex min-w-0 flex-col gap-4">
-                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-4">
+                <div className="flex min-w-0 flex-col gap-6">
+                <section aria-label="Comparison results" className="flex min-w-0 flex-col gap-6">
               {messages.map((message, index) => {
                 const isLatest = index === messages.length - 1;
                 if (message.role === "user") {

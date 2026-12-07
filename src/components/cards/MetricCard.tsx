@@ -43,7 +43,7 @@ export function MetricCard({
   return (
     <Card
       as="article"
-      className="card-specular flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:p-6"
+      className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-5 sm:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-mono text-[11px] leading-none text-ink-subtle">
