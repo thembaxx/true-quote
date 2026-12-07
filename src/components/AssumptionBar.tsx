@@ -1,0 +1,49 @@
+"use client";
+
+import { PencilSimple } from "@phosphor-icons/react";
+import type { AssumptionChip } from "@/lib/assumptions";
+
+/**
+ * The inputs a priced turn ran on, stated in the open. It is a receipt, not a
+ * warning: every chip is a value an engine used, and Change leads to the place
+ * those values can be edited.
+ */
+export function AssumptionBar({
+  chips,
+  onChange,
+  className = "",
+}: {
+  chips: readonly AssumptionChip[];
+  onChange?: () => void;
+  className?: string;
+}) {
+  if (chips.length === 0) return null;
+
+  return (
+    <div
+      role="group"
+      aria-label="Details used for this comparison"
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 ${className}`}
+    >
+      <span className="text-caption text-ink-subtle">Used</span>
+      {chips.map((chip) => (
+        <span
+          key={chip.key}
+          className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-2.5 text-caption text-ink-muted"
+        >
+          {chip.label}
+        </span>
+      ))}
+      {onChange && (
+        <button
+          type="button"
+          onClick={onChange}
+          className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-caption font-medium text-accent transition-colors duration-short hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <PencilSimple aria-hidden className="size-3.5" />
+          Change
+        </button>
+      )}
+    </div>
+  );
+}

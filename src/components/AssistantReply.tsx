@@ -1,8 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { spring } from "@/lib/motion";
-import type { UIMessage } from "ai";
+import { isToolUIPart, type UIMessage } from "ai";
 import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
@@ -11,6 +12,8 @@ import { InlineResult } from "@/components/InlineResult";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
 import { readInlineSummary } from "@/lib/inline-result";
+import { assumptionChips } from "@/lib/assumptions";
+import { AssumptionBar } from "@/components/AssumptionBar";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
@@ -33,6 +36,7 @@ export function AssistantReply({
   halted = false,
   onRetry,
   retrying = false,
+  onChangeDetails,
 }: {
   message: UIMessage;
   streaming: boolean;
@@ -42,10 +46,27 @@ export function AssistantReply({
   halted?: boolean;
   onRetry?: () => void;
   retrying?: boolean;
+  /** Where the person can edit the details this turn used, when the turn is current. */
+  onChangeDetails?: () => void;
 }) {
   const intake = useIntake();
   const text = readableText(getTextFromParts(message.parts));
   const spec = buildSpecFromParts(message.parts);
+  // Every priced turn ran on tool inputs. They are stated in the open, from the
+  // tool results themselves, so a chip cannot claim a value no engine used.
+  const chips = useMemo(() => {
+    const inputs: Record<string, unknown>[] = [];
+    for (const part of message.parts) {
+      if (!isToolUIPart(part) || part.state !== "output-available") continue;
+      const output = part.output;
+      if (typeof output !== "object" || output === null || Array.isArray(output)) continue;
+      const candidate = (output as { inputs?: unknown }).inputs;
+      if (typeof candidate === "object" && candidate !== null && !Array.isArray(candidate)) {
+        inputs.push(candidate as Record<string, unknown>);
+      }
+    }
+    return assumptionChips(inputs);
+  }, [message.parts]);
   // An intake card asks for details; it carries no figures to check.
   const hasIntake = Boolean(
     spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
@@ -150,6 +171,8 @@ export function AssistantReply({
         {/* Real tool calls while the turn is priced; one measured line once it settles. */}
         <UnderwritingAuditFeed message={message} streaming={streaming} />
 
+        <AssumptionBar chips={chips} onChange={onChangeDetails} />
+
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
             {text ? (
@@ -185,7 +208,14 @@ export function AssistantReply({
           <OfferDetailSheet />
         </VerifiedScope>
 
-        {report && <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />}
+        {report && (
+          <VerificationPill
+            report={report}
+            onRetry={onRetry}
+            retrying={retrying}
+            offers={inline?.offers ?? []}
+          />
+        )}
         <div id={"what-if-" + message.id} className="scroll-mt-20">
           <LiveTuner
             message={message}

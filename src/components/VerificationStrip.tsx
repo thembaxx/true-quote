@@ -4,11 +4,55 @@ import { useState } from "react";
 import { ArrowClockwise, CaretRight, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Sheet } from "@/components/ui/Sheet";
+import { formatEffectiveDate, medicalRateCard } from "@/components/RateCardNote";
+import { CATEGORY_SOURCE, type DeskCategory } from "@/lib/categories";
 import type { VerificationReport } from "@/lib/verify/grounding";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/** One verified offer in the turn, enough to name the rate table behind it. */
+export interface ReceiptOffer {
+  productId: string;
+  category: DeskCategory;
+}
+
+interface SourceLine {
+  key: string;
+  label: string;
+  detail?: string;
+}
+
+/** At most one line per scheme rate card, and one per other rate table. */
+function sourceLines(offers: readonly ReceiptOffer[]): SourceLine[] {
+  const seen = new Set<string>();
+  const lines: SourceLine[] = [];
+
+  for (const offer of offers) {
+    if (offer.category === "medical") {
+      const plan = medicalRateCard(offer.productId);
+      if (!plan) continue;
+      const key = `medical:${plan.scheme}:${plan.effectiveFrom}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      lines.push({
+        key,
+        label: `${plan.scheme} rate card`,
+        detail: `effective ${formatEffectiveDate(plan.effectiveFrom)}`,
+      });
+      continue;
+    }
+
+    if (seen.has(offer.category)) continue;
+    seen.add(offer.category);
+    lines.push({ key: offer.category, label: CATEGORY_SOURCE[offer.category] });
+  }
+
+  return lines;
+}
+
+const MAX_SOURCES = 4;
 
 /**
  * The receipt on a finished turn: a compact, tappable line. The sheet holds the
@@ -18,13 +62,17 @@ export function VerificationPill({
   report,
   onRetry,
   retrying = false,
+  offers = [],
 }: {
   report: VerificationReport;
   onRetry?: () => void;
   retrying?: boolean;
+  /** Verified offers in this turn, so the receipt can name their rate tables. */
+  offers?: readonly ReceiptOffer[];
 }) {
   const [open, setOpen] = useState(false);
   const { ok, figures, traced, calls, errors, warnings } = report;
+  const sources = sourceLines(offers);
   const findings = [...errors, ...warnings].filter(
     (finding, index, all) =>
       all.findIndex((item) => item.code === finding.code && item.message === finding.message) ===
@@ -112,6 +160,23 @@ export function VerificationPill({
           </div>
 
           <div className="flex flex-col gap-2">
+            <p className="text-caption font-semibold text-ink-subtle">Source</p>
+            <ul className="flex flex-col gap-1.5">
+              {sources.slice(0, MAX_SOURCES).map((source) => (
+                <li key={source.key} className="text-footnote leading-relaxed text-ink-muted">
+                  <span className="font-medium text-ink">{source.label}</span>
+                  {source.detail && <span className="tabular-nums"> · {source.detail}</span>}
+                </li>
+              ))}
+            </ul>
+            {sources.length > MAX_SOURCES && (
+              <p className="text-caption text-ink-subtle">
+                and {sources.length - MAX_SOURCES} more
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">How it is checked</p>
             <p className="text-body leading-relaxed text-ink-muted">
               The cards are built only from the tool results in this turn. Before a quote can be
@@ -134,8 +199,8 @@ export function VerificationPill({
           )}
 
           <p className="text-caption text-ink-subtle">
-            Indicative rate tables. A locked quote still needs underwriting, and credit needs
-            an NCA affordability assessment.
+            Indicative rate tables. A locked quote still needs underwriting, and credit needs an NCA
+            affordability assessment.
           </p>
         </div>
       </Sheet>

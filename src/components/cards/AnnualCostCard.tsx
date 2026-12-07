@@ -8,7 +8,7 @@ import { cardPress, spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Callout } from "@/components/ui/Callout";
-import { Figure } from "@/components/ui/Figure";
+import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 
@@ -102,14 +102,16 @@ export function AnnualCostCard({
         {name}
       </h3>
 
-      <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-2.5 border-t border-line pt-4">
-        <div className="flex items-baseline gap-2">
-          <Figure value={formatZar(annualTotalZar)} size="figure" className="text-ink" />
-          <span className="text-caption text-ink-subtle">/ year</span>
-        </div>
+      <div className="mt-5 flex flex-wrap items-start justify-between gap-x-2.5 border-t border-line pt-4">
+        <MoneyPair
+          primary={formatZar(annualTotalZar)}
+          cadence="/ year"
+          secondary={formatZar(monthlyPremiumZar)}
+          secondaryLabel="premium / month"
+        />
         <ArrowUpRight
           aria-hidden
-          className="size-4 shrink-0 text-ink-subtle opacity-60 transition-[transform,opacity,color] duration-short ease-ui group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100"
+          className="mt-1 size-4 shrink-0 text-ink-subtle opacity-60 transition-[transform,opacity,color] duration-short ease-ui group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100"
         />
       </div>
 

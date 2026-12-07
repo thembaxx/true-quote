@@ -7,6 +7,7 @@ import {
   isValidElement,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -17,11 +18,20 @@ import { motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
+import { summarisePrices } from "@/lib/compare";
+import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { ease, spring } from "@/lib/motion";
 
 /** The fields a rendered card publishes for the phone pagination count. */
-type CardRow = { productId: string; monthlyZar: number; finePrintCatch: string };
+type CardRow = {
+  productId: string;
+  monthlyZar: number;
+  finePrintCatch: string;
+  provider: string;
+  name: string;
+  annualTotalZar?: number;
+};
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -92,14 +102,14 @@ export function SectionGrid({
 
   // A repeated list arrives as one wrapper, so its card props are not visible to
   // this component. The cards publish their row data, and the observer below
-  // collects it so the phone pagination counts real cards, not the wrapper.
+  // collects it so the phone pagination counts real cards, not the wrapper, and
+  // the section can state the one difference that matters: the price spread.
   const repeatChild = items.length === 1 && isValidElement(items[0]) ? items[0] : null;
   const repeatSection = Boolean(
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
   const [domRows, setDomRows] = useState<CardRow[]>([]);
   useIsomorphicLayoutEffect(() => {
-    if (!repeatSection) return;
     const node = scroller.current;
     if (!node) return;
     const readRows = () => {
@@ -122,6 +132,11 @@ export function SectionGrid({
               productId: row.productId,
               monthlyZar: row.monthlyZar,
               finePrintCatch: row.finePrintCatch,
+              provider: typeof row.provider === "string" ? row.provider : "",
+              name: typeof row.name === "string" ? row.name : "",
+              ...(typeof row.annualTotalZar === "number"
+                ? { annualTotalZar: row.annualTotalZar }
+                : {}),
             });
           }
         } catch {
@@ -129,12 +144,17 @@ export function SectionGrid({
         }
       });
       setDomRows((previous) => {
-        const before = previous
-          .map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`)
-          .join("|");
-        const after = rows
-          .map((row) => `${row.productId}:${row.monthlyZar}:${row.finePrintCatch}`)
-          .join("|");
+        const keyOf = (row: CardRow) =>
+          [
+            row.productId,
+            row.monthlyZar,
+            row.finePrintCatch,
+            row.provider,
+            row.name,
+            row.annualTotalZar ?? "",
+          ].join(":");
+        const before = previous.map(keyOf).join("|");
+        const after = rows.map(keyOf).join("|");
         return before === after ? previous : rows;
       });
     };
@@ -147,11 +167,28 @@ export function SectionGrid({
       attributeFilter: ["data-card-row"],
     });
     return () => observer.disconnect();
-  }, [repeatSection]);
+  }, []);
   // A repeated list arrives as one wrapper; the real card count lives in the DOM.
   // Both the phone pagination dots and the live position use the published cards,
   // not the wrapper, so five options still read as five.
   const cardCount = repeatSection ? domRows.length : items.length;
+
+  // The explicit difference across the section. Mixed card types (a monthly
+  // premium beside an annual total) produce no summary rather than a wrong one.
+  const priceSummary = useMemo(() => {
+    if (domRows.length < 2) return null;
+    return summarisePrices(
+      domRows.map((row) => {
+        const cadence: "month" | "year" = row.annualTotalZar !== undefined ? "year" : "month";
+        return {
+          id: row.productId,
+          label: [row.provider, row.name].filter(Boolean).join(" "),
+          value: row.annualTotalZar ?? row.monthlyZar,
+          cadence,
+        };
+      }),
+    );
+  }, [domRows]);
 
   // The phone deck is a snap scroller. These controls give it a visible, keyboard
   // reachable way forward; before, the only cue was a peek and hidden dots.
@@ -256,6 +293,28 @@ export function SectionGrid({
             )}
           </div>
         </header>
+      )}
+
+      {priceSummary && (
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
+          <span className="tabular-nums">{priceSummary.count} priced options</span>
+          <span aria-hidden>·</span>
+          <span className="figure text-ink">
+            {priceSummary.allEqual
+              ? formatZar(priceSummary.min)
+              : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
+          </span>
+          <span>
+            {priceSummary.cadence === "month" ? "a month" : "a year"}
+            {priceSummary.allEqual ? " each" : ""}
+          </span>
+          {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
+            </>
+          )}
+        </p>
       )}
 
       {items.length === 0 && streaming ? (

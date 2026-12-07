@@ -14,6 +14,7 @@ import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
+import { priceScopeNote } from "@/lib/price-scope";
 
 /**
  * The full offer, opened from a card. On a phone it is the bottom drawer; from
@@ -98,6 +99,10 @@ export function OfferDetailSheet() {
               ))}
             </dl>
           )}
+
+          <p className="text-caption leading-relaxed text-ink-subtle">
+            {priceScopeNote(offer.category).detail}
+          </p>
 
           {offer.highlight && (
             <p className="flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">

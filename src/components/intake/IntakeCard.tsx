@@ -190,6 +190,16 @@ export function IntakeCard({
   };
 
   const progress = ((stepIndex + 1) / Math.max(steps.length, 1)) * 100;
+  // An optional step left blank is a choice, not an unfinished answer, so the
+  // primary control says what it will do. Nothing is hidden: the decline link
+  // stays below the card.
+  const currentEmpty =
+    currentValue === undefined ||
+    currentValue === null ||
+    currentValue === "" ||
+    (Array.isArray(currentValue) && currentValue.length === 0);
+  const canSkip = Boolean(currentId && !FIELDS[currentId].required && currentEmpty);
+  const hasDraft = Boolean(draftKey) && Object.keys(answers).length > 0;
 
   return (
     <motion.section
@@ -224,13 +234,21 @@ export function IntakeCard({
             {(steps.length > 1 || !FIELDS[currentId].required) && (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3 text-caption text-ink-subtle">
-                  {steps.length > 1 && (
-                    <span className="tabular-nums">
-                      Step {stepIndex + 1} of {steps.length}
-                      {!FIELDS[currentId].required && " · Optional"}
+                  <span className="tabular-nums">
+                    {steps.length > 1 && (
+                      <>
+                        Step {stepIndex + 1} of {steps.length}
+                        {!FIELDS[currentId].required && " · Optional"}
+                      </>
+                    )}
+                    {steps.length <= 1 && !FIELDS[currentId].required && <span>Optional</span>}
+                  </span>
+                  {hasDraft && (
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <Check aria-hidden className="size-3" weight="bold" />
+                      Saved on this device
                     </span>
                   )}
-                  {steps.length <= 1 && !FIELDS[currentId].required && <span>Optional</span>}
                 </div>
                 {steps.length > 1 && (
                   <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
@@ -306,7 +324,7 @@ export function IntakeCard({
                 className="flex-1"
                 icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
               >
-                {stepIndex === steps.length - 1 ? "Review" : "Continue"}
+                {canSkip ? "Skip for now" : stepIndex === steps.length - 1 ? "Review" : "Continue"}
               </Button>
             </div>
           </motion.div>
@@ -337,6 +355,9 @@ export function IntakeCard({
               </h3>
               <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted">
                 Check these before we compare.
+              </p>
+              <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-subtle">
+                Used for this comparison only. Nothing is sent to a provider.
               </p>
             </div>
 

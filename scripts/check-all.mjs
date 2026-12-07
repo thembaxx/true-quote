@@ -14,6 +14,8 @@ const checks = [
   ["inline", await import("./inline-check.mjs")],
   ["saved", await import("./saved-quotes-check.mjs")],
   ["intake", await import("./intake-check.mjs")],
+  ["compare", await import("./compare-check.mjs")],
+  ["assumptions", await import("./assumptions-check.mjs")],
   ["privacy", await import("./privacy-check.mjs")],
   ["contrast", await import("./contrast-check.mjs")],
   ["agents", await import("./agent-text-check.mjs")],

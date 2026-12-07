@@ -631,6 +631,14 @@ export default function QuoteDesk() {
                               halted={haltedIds.has(message.id)}
                               onRetry={isLatest ? retry : undefined}
                               retrying={isLatest ? retrying : false}
+                              onChangeDetails={
+                                isLatest
+                                  ? () => {
+                                      if (liveAvailable) openWhatIf();
+                                      else document.getElementById("intent")?.focus();
+                                    }
+                                  : undefined
+                              }
                             />
                           </motion.div>
                         );
