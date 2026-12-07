@@ -702,6 +702,31 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
 /* Turn guard                                                                  */
 /* -------------------------------------------------------------------------- */
 
+const DECLINE =
+  /\b(?:rather not|(?:can(?:no|')t|do not|don't) share|skip (?:the )?details|just explain|answer generally|do not price)\b/i;
+
+/** The person has asked not to share details. Nothing may be priced from it. */
+export function declinedDetails(text: string): boolean {
+  return DECLINE.test(text);
+}
+
+const UNPRICEABLE = [
+  /\b(?:network|hospital list|which hospitals?|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
+  /\b(?:live|current) rate card\b|\brate card today\b|\beffective rate\b/i,
+  /\brank\b[^.\n]{0,60}\b(?:medical|car|insurance|loan)\b[^.\n]{0,40}\b(?:against|vs|versus)\b/i,
+];
+
+/**
+ * Questions the data cannot answer, whatever details the person gives.
+ *
+ * This is deliberately narrow: it only names the capabilities IMPOSSIBLE.md
+ * records as blocked. The route uses it to close the tools for the first step,
+ * so the model cannot quietly price a guessed age on its way to a "no".
+ */
+export function cannotBePricedWithTools(text: string): boolean {
+  return UNPRICEABLE.some((pattern) => pattern.test(text));
+}
+
 const AGE_EVIDENCE = [
   /\b(?:1[89]|[2-9]\d|100)\s*[-\s]?\s*(?:year|yr)s?(?:\s*old)?\b/i,
   /\b(?:i\s*am|i'm|im|aged|age)\s*(?:1[89]|[2-9]\d|100)\b/i,
@@ -740,12 +765,19 @@ const anyMatch = (patterns: readonly RegExp[], text: string): boolean =>
  */
 export function missingRequiredDetails(text: string): FieldId[] {
   const lower = text.toLowerCase();
-  const medical = /\b(medical|medical aid|hospital plan|scheme|health cover)\b/.test(lower);
+  const medical = /\b(medical|medical aid|hospital plan|hospital cover|scheme|health cover)\b/.test(lower);
   const insurance = /\b(insurance|car cover|home cover|contents|life cover)\b/.test(lower);
   const credit = /\b(loan|credit|borrow|finance)\b/.test(lower);
   const household = /\b(household|everything|all together|combined)\b/.test(lower);
 
   if (!medical && !insurance && !credit && !household) return [];
+
+  // A decline is not a pricing request: do not repeat the card or force a tool.
+  const declinesDetails =
+    /\b(?:rather not|prefer not|don'?t want to share|do not want to share|won'?t share|will not share|not share(?:ing)? my details|no details|skip (?:the )?details|without (?:my )?details)\b/i.test(
+      lower,
+    ) || /\b(?:just )?explain (?:it )?generally\b/i.test(lower);
+  if (declinesDetails) return [];
 
   // Only a pricing request gets the guard. A conceptual question about a plan
   // is answered in prose and must not be turned into a form.
@@ -754,7 +786,10 @@ export function missingRequiredDetails(text: string): FieldId[] {
       lower,
     ) ||
     /\b(my|me|i|we|our|family)\b/.test(lower) ||
-    /\bfor\s+(?:r\s?)?\d/i.test(lower);
+    /\bfor\s+(?:r\s?)?\d/i.test(lower) ||
+    // A rand amount plus a borrowing word is a request for a figure, even when
+    // no other pricing word appears, as in "Car loan for a R300 000 car".
+    (RAND_AMOUNT.test(text) && /\b(?:loan|borrow|finance|credit)\b/.test(lower));
   if (!pricing) return [];
 
   const missing: FieldId[] = [];

@@ -143,6 +143,7 @@ export function AssistantReply({
                 chatId={intake.chatId}
                 messageId={message.id}
                 onSubmit={intake.onSubmit}
+                onDecline={intake.onDecline}
               >
                 <JSONUIProvider registry={registry} initialState={spec.state}>
                   <Renderer spec={spec} registry={registry} loading={streaming} />

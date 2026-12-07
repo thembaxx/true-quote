@@ -60,6 +60,8 @@ export interface IntakeContextValue {
   chatId: string | null;
   messageId: string | null;
   onSubmit: (answers: IntakeAnswers) => void;
+  /** The person chose not to share the requested details. */
+  onDecline?: () => void;
 }
 
 const IntakeContext = createContext<IntakeContextValue>({
@@ -72,15 +74,19 @@ export function IntakeProvider({
   chatId,
   messageId = null,
   onSubmit,
+  onDecline,
   children,
 }: {
   chatId: string | null;
   messageId?: string | null;
   onSubmit: (answers: IntakeAnswers) => void;
+  onDecline?: () => void;
   children: ReactNode;
 }) {
   return (
-    <IntakeContext value={{ chatId, messageId, onSubmit }}>{children}</IntakeContext>
+    <IntakeContext value={{ chatId, messageId, onSubmit, onDecline }}>
+      {children}
+    </IntakeContext>
   );
 }
 

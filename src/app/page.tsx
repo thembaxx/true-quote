@@ -346,6 +346,16 @@ export default function QuoteDesk() {
     [sendMessage],
   );
 
+  // Declining the intake sends one plain instruction: answer without pricing,
+  // and never fill the missing details with a guess.
+  const declineDetails = useCallback(() => {
+    shouldScroll.current = true;
+    setWhatIfOpen(false);
+    void sendMessage({
+      text: "I cannot share those details. Answer generally and do not price anything.",
+    });
+  }, [sendMessage]);
+
   // A question chosen on the entry screen goes straight into the comparison. The guard is
   // set before sending, so Strict Mode and a re-render cannot submit it twice.
   const autoSent = useRef(false);
@@ -449,7 +459,7 @@ export default function QuoteDesk() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <IntakeProvider chatId={chatId} onSubmit={submitDetails}>
+      <IntakeProvider chatId={chatId} onSubmit={submitDetails} onDecline={declineDetails}>
         <QuoteProvider onOpen={openQuote}>
         <a
           href="#main"

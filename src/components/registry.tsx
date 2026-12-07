@@ -7,6 +7,7 @@ import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { ActionButton } from "@/components/cards/ActionButton";
 import { IntakeCard } from "@/components/intake/IntakeCard";
+import { UnavailableCard } from "@/components/cards/UnavailableCard";
 
 /** Maps every catalog component to its React card. */
 export const { registry } = defineRegistry(uiCatalog, {
@@ -20,5 +21,6 @@ export const { registry } = defineRegistry(uiCatalog, {
     ScenarioSimulatorCard: ({ props }) => <ScenarioSimulatorCard {...props} />,
     ActionButton: ({ props }) => <ActionButton {...props} />,
     IntakeCard: ({ props }) => <IntakeCard {...props} />,
+    UnavailableCard: ({ props }) => <UnavailableCard {...props} />,
   },
 });

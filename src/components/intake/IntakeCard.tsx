@@ -82,7 +82,7 @@ export function IntakeCard({
   fields: FieldId[];
   submitLabel: string;
 }) {
-  const { chatId, messageId, onSubmit } = useIntake();
+  const { chatId, messageId, onSubmit, onDecline } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const { answers, setAnswers, step, setStep, phase, setPhase, clear } =
     useIntakeDraft(draftKey);
@@ -108,6 +108,9 @@ export function IntakeCard({
   const focusKey = `${phase}:${stepIndex}`;
   const lastFocusKey = useRef(focusKey);
   const [submitted, setSubmitted] = useState(false);
+  // Declining is a local dead end: the card stops asking and sends nothing it
+  // would have had to guess.
+  const [declined, setDeclined] = useState(false);
 
   // A step change moves the reader to the new question heading. The first
   // render is left alone so a restored conversation does not steal focus.
@@ -135,6 +138,7 @@ export function IntakeCard({
   };
 
   const advance = () => {
+    if (declined) return;
     setAttempted(true);
     if (!currentId || error) return;
     setAttempted(false);
@@ -161,10 +165,16 @@ export function IntakeCard({
   const allValid = steps.every((id) => validateStep(id, answers[id], answers) === null);
 
   const submit = () => {
-    if (submitted || !allValid) return;
+    if (submitted || declined || !allValid) return;
     clear();
     setSubmitted(true);
     onSubmit(answers);
+  };
+
+  const decline = () => {
+    if (declined || submitted) return;
+    setDeclined(true);
+    onDecline?.();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -182,7 +192,7 @@ export function IntakeCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={{ duration: duration.short, ease: ease.out }}
-      className="flex w-full flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-rest sm:p-5"
+      className="flex w-full flex-col gap-2.5 rounded-card border border-line bg-surface-raised p-4 shadow-rest"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">
@@ -278,6 +288,7 @@ export function IntakeCard({
             <Button
               fullWidth
               onClick={advance}
+              disabled={declined}
               className="flex-1"
               icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
             >
@@ -339,7 +350,12 @@ export function IntakeCard({
             >
               Back
             </Button>
-            <Button fullWidth onClick={submit} disabled={submitted || !allValid} className="flex-1">
+            <Button
+              fullWidth
+              onClick={submit}
+              disabled={submitted || declined || !allValid}
+              className="flex-1"
+            >
               <motion.span
                 key={submitted ? "sent" : "submit"}
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
@@ -366,6 +382,22 @@ export function IntakeCard({
           )}
         </div>
       ) : null}
+
+      {!submitted && phase !== null && (
+        declined ? (
+          <p role="status" className="text-caption text-ink-muted">
+            Skipped. Nothing was priced.
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={decline}
+            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            I can&apos;t share these
+          </button>
+        )
+      )}
     </motion.section>
   );
 }

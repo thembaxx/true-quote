@@ -99,6 +99,16 @@ export const uiCatalog = defineCatalog(schema, {
       description:
         "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question needs, from dateOfBirth, adults, children, additionalAdultAges, childAges, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm (1 to 8). The age-list fields only appear as follow-up steps when the matching count is above one adult or above zero children. Emit it alone, with no product card in the same turn.",
     },
+    UnavailableCard: {
+      props: z.object({
+        title: z.string().max(60),
+        reason: z.string().max(220),
+        canStill: z.string().max(220).optional(),
+        nextStep: z.string().max(80).optional(),
+      }),
+      description:
+        "Use only when the data or a tool cannot answer the question. State the gap plainly in reason, never invent a figure, and put what can still be done in canStill. nextStep is one short line on where to go from here. It is not for a failed run; a stopped or broken turn is reported by the app, not by this card.",
+    },
   },
   actions: {},
 });

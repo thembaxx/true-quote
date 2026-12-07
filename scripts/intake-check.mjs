@@ -11,7 +11,9 @@ const {
   FIELDS,
   FIELD_IDS,
   ageFromDateOfBirth,
+  cannotBePricedWithTools,
   composeDetailsMessage,
+  declinedDetails,
   deriveSteps,
   missingRequiredDetails,
   suggestedMonthlyBudgetZar,
@@ -303,6 +305,24 @@ const CASES = [
     },
   ],
   [
+    "a conceptual hospital cover question asks nothing",
+    () => {
+      assert.deepEqual(missingRequiredDetails("What is hospital cover?"), []);
+    },
+  ],
+  [
+    "a family hospital-cover question asks for the medical fields",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Compare hospital cover for my family"), [
+        "dateOfBirth",
+        "children",
+        "adults",
+        "additionalAdultAges",
+        "childAges",
+      ]);
+    },
+  ],
+  [
     "car insurance asks for age and sum insured",
     () => {
       assert.deepEqual(missingRequiredDetails("Car insurance for my car"), [
@@ -315,6 +335,51 @@ const CASES = [
     "a loan amount still needs a term",
     () => {
       assert.deepEqual(missingRequiredDetails("Personal loan for R50 000"), ["loanTerm"]);
+    },
+  ],
+  [
+    "a car loan asks for a term, not car insurance",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Car loan for a R300 000 car"), ["loanTerm"]);
+    },
+  ],
+  [
+    "a declined-details message is not a pricing request",
+    () => {
+      assert.deepEqual(
+        missingRequiredDetails(
+          "I'd rather not share my details, just explain medical aid generally",
+        ),
+        [],
+      );
+    },
+  ],
+  [
+    "a declined-details turn is recognised and cannot be priced",
+    () => {
+      assert.equal(
+        declinedDetails("I cannot share those details. Answer generally and do not price anything."),
+        true,
+      );
+      assert.equal(declinedDetails("Compare medical aid for my family"), false);
+    },
+  ],
+  [
+    "a hospital network question is not priced with a guessed age",
+    () => {
+      assert.equal(cannotBePricedWithTools("Which hospitals are covered by Bonitas BonStart Plus?"), true);
+      assert.equal(cannotBePricedWithTools("What is a hospital plan?"), false);
+      assert.equal(cannotBePricedWithTools("Compare medical aid for my family"), false);
+    },
+  ],
+  [
+    "a live rate card and a cross-category rank are refused",
+    () => {
+      assert.equal(cannotBePricedWithTools("Is this premium the live rate card today?"), true);
+      assert.equal(
+        cannotBePricedWithTools("Rank everything by value, medical aid against car cover against the loan"),
+        true,
+      );
     },
   ],
   [

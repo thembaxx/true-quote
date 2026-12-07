@@ -10,7 +10,11 @@ import {
 import { after } from "next/server";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
-import { missingRequiredDetails } from "@/lib/intake";
+import {
+  cannotBePricedWithTools,
+  declinedDetails,
+  missingRequiredDetails,
+} from "@/lib/intake";
 import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -48,19 +52,25 @@ export async function POST(req: Request): Promise<Response> {
       ?.parts.map((part) => (part.type === "text" ? part.text : ""))
       .join(" ") ?? "";
   const missing = missingRequiredDetails(latestUserText);
-  const intakeGate =
-    missing.length === 0
-      ? ""
-      : `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.`;
+  const unpriceable = cannotBePricedWithTools(latestUserText);
+  const declined = declinedDetails(latestUserText);
+  const gate =
+    missing.length > 0
+      ? `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.`
+      : unpriceable
+        ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.`
+        : declined
+          ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
+          : "";
 
   const result = streamText({
     model: google(modelId),
-    system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${intakeGate}`,
+    system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
     messages: await convertToModelMessages(messages),
     tools,
     stopWhen: stepCountIs(8),
     prepareStep:
-      missing.length > 0
+      missing.length > 0 || unpriceable || declined
         ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
         : undefined,
   });

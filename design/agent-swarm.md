@@ -45,6 +45,15 @@ Cross-slice notes for wave 1:
   `shell` still imports them through `src/components/ui/`.
 - `intake-data` must not add `adults` or dependent ages while the engine scope is Option A.
 
+## Wave 4 (credit, custom queries, unanswerable turns)
+
+Working interpretation: "car loan" means vehicle finance, priced by the credit engine; a car used as security does not change the rate in these tables. "Custom query" means any question the model can map to one or more of the six engines, or must partly decline.
+
+| Agent | Slice | Owned files | Status |
+| --- | --- | --- | --- |
+| `credit-custom-routing` | routing, intake examples, unavailable rules, guard cases | `src/lib/system-prompt.ts`, `src/lib/intake.ts`, `scripts/intake-check.mjs` | done; intake 37/37, typecheck and eslint clean |
+| `unavailable-surface` | UnavailableCard, decline path, page wiring | `src/lib/catalog.ts`, `src/components/registry.tsx`, `src/components/cards/UnavailableCard.tsx` (new), `src/components/quote-context.tsx`, `src/components/intake/IntakeCard.tsx`, `src/components/AssistantReply.tsx`, `src/app/page.tsx` | done; typecheck and eslint clean |
+
 ## Wave 3 (remaining product decisions)
 
 | Agent | Slice | Owned files | Status |
