@@ -1,0 +1,218 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/Button";
+import { Figure } from "@/components/ui/Figure";
+import { Pill } from "@/components/ui/Pill";
+import { ProviderMark } from "@/components/ui/ProviderMark";
+import { Sheet } from "@/components/ui/Sheet";
+import { formatZar } from "@/lib/engine/money";
+import { keepMoneyTogether } from "@/lib/keep-money";
+import {
+  savedQuoteKey,
+  type SavedGroup,
+  type SavedQuote,
+  type SavedQuoteCategory,
+} from "@/lib/saved-quotes";
+
+const CATEGORY_LABEL: Record<SavedQuoteCategory, string> = {
+  medical: "Medical aid",
+  insurance: "Insurance",
+  credit: "Personal credit",
+};
+
+/**
+ * The compare shelf, side by side. Each row is a quote the server already
+ * approved for this turn, so the sheet never introduces a figure the rate
+ * table did not return: it sorts, names the spread, and gets out of the way.
+ */
+export function CompareSavedSheet({
+  open,
+  onClose,
+  total,
+  groups,
+  onRemove,
+  onClear,
+  onReopen,
+}: {
+  open: boolean;
+  onClose: () => void;
+  total: number;
+  groups: SavedGroup[];
+  onRemove: (key: string) => void;
+  onClear: () => void;
+  onReopen: (quote: SavedQuote) => void;
+}) {
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const download = async (quote: SavedQuote) => {
+    const key = savedQuoteKey(quote);
+    if (downloading) return;
+    setDownloading(key);
+    setDownloadError(null);
+    try {
+      const { downloadQuoteSchedule } = await import("@/lib/quote-pdf");
+      await downloadQuoteSchedule({ quote });
+    } catch {
+      setDownloadError("The PDF schedule could not be generated on this device. Try again.");
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Saved quotes" snap="tall">
+      <div className="flex flex-col gap-5 pb-1">
+        <div className="flex items-start justify-between gap-3">
+          <p className="max-w-[46ch] text-footnote leading-relaxed text-ink-muted">
+            {total === 0
+              ? "Quotes you keep from this comparison wait here, so you can weigh them side by side."
+              : `${total} ${total === 1 ? "quote" : "quotes"} kept from this comparison. Saved on this device only.`}
+          </p>
+          {total > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClear}
+              aria-label="Clear every saved quote"
+              icon={<Trash aria-hidden className="size-4" />}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+
+        {groups.length === 0 && (
+          <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-surface/50 px-5 py-10 text-center">
+            <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
+            <p className="text-callout font-medium text-ink">Nothing saved yet</p>
+            <p className="max-w-[34ch] text-footnote leading-relaxed text-ink-muted">
+              Lock a quote you like and choose Save. It waits here while you compare the next one.
+            </p>
+          </div>
+        )}
+
+        {groups.map((group) => (
+          <section
+            key={group.category}
+            aria-labelledby={`saved-group-${group.category}`}
+            className="flex flex-col gap-2.5"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h3
+                id={`saved-group-${group.category}`}
+                className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle"
+              >
+                {CATEGORY_LABEL[group.category]}
+              </h3>
+              {group.quotes.length > 1 && (
+                <p className="text-caption tabular-nums text-ink-muted">
+                  {group.spreadZar > 0
+                    ? `${formatZar(group.spreadZar)} a month apart`
+                    : "Same monthly price"}
+                </p>
+              )}
+            </div>
+
+            <ul className="flex flex-col gap-2.5">
+              {group.quotes.map((quote) => {
+                const key = savedQuoteKey(quote);
+                const cheapest = group.quotes.length > 1 && key === savedQuoteKey(group.cheapest);
+                return (
+                  <li key={key}>
+                    <article className="rounded-card border border-line bg-surface p-4">
+                      <header className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
+                            <ProviderMark name={quote.provider} className="size-4" />
+                            <span className="truncate">{quote.provider}</span>
+                          </p>
+                          <h4 className="mt-1 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+                            {quote.name}
+                          </h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onRemove(key)}
+                          aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
+                          className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <X aria-hidden className="size-4" />
+                        </button>
+                      </header>
+
+                      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+                        <div className="flex items-baseline gap-1.5">
+                          <Figure value={formatZar(quote.monthlyZar)} size="figure" />
+                          <span className="text-caption text-ink-subtle">/ month</span>
+                        </div>
+                        {cheapest && (
+                          <Pill tone="verify" dot>
+                            Cheapest here
+                          </Pill>
+                        )}
+                      </div>
+
+                      {quote.finePrintCatch && (
+                        <p className="mt-2 line-clamp-2 text-pretty text-footnote leading-relaxed text-ink-muted">
+                          {keepMoneyTogether(quote.finePrintCatch)}
+                        </p>
+                      )}
+
+                      {quote.riskLabel &&
+                        typeof quote.riskZar === "number" &&
+                        quote.riskZar > 0 && (
+                          <p className="mt-2 flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
+                            <span>{quote.riskLabel}</span>
+                            <span className="figure text-ink-muted">
+                              {formatZar(quote.riskZar)}
+                            </span>
+                          </p>
+                        )}
+
+                      <div className="mt-3 flex flex-wrap items-center gap-1">
+                        {quote.evidence && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onReopen(quote)}
+                            icon={<ArrowRight aria-hidden className="size-4" />}
+                          >
+                            Reopen
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          loading={downloading === key}
+                          onClick={() => void download(quote)}
+                          icon={<DownloadSimple aria-hidden className="size-4" />}
+                        >
+                          Schedule
+                        </Button>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+
+        {downloadError && (
+          <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
+            <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
+            {downloadError}
+          </p>
+        )}
+
+        <p className="border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
+          Indicative 2025 rate tables. Every row was checked against the rate table that priced it;
+          underwriting and final acceptance still sit with the provider.
+        </p>
+      </div>
+    </Sheet>
+  );
+}

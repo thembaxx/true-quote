@@ -1,0 +1,262 @@
+// The compare shelf's rules, asserted on the live module: ordering, de-duplication,
+// the cap, the per-category spread and the defensive read from storage.
+// Run with `node scripts/saved-quotes-check.mjs` or through `pnpm check`.
+// No browser, no model, no network.
+
+import "./lib/alias-hooks.mjs";
+import assert from "node:assert/strict";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const {
+  MAX_SAVED_QUOTES,
+  addSavedQuote,
+  groupSavedQuotes,
+  readSavedQuotes,
+  removeSavedQuote,
+  savedQuoteKey,
+  savedQuotesStorageKey,
+  writeSavedQuotes,
+} = await import("../src/lib/saved-quotes.ts");
+
+const quote = (overrides = {}) => ({
+  productId: "plan-a",
+  category: "medical",
+  provider: "Scheme",
+  name: "Plan A",
+  monthlyZar: 1000,
+  savedAt: 1,
+  ...overrides,
+});
+
+/** Minimal Web Storage, with an optional failure mode. */
+function storage(initial = {}, { refuseWrite = false } = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    data,
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => {
+      if (refuseWrite) throw new Error("quota exceeded");
+      data.set(key, String(value));
+    },
+    removeItem: (key) => data.delete(key),
+  };
+}
+
+const CASES = [
+  [
+    "a save lands at the front",
+    () => {
+      const list = addSavedQuote([quote({ productId: "old", savedAt: 2 })], quote());
+      assert.equal(list[0].productId, "plan-a");
+      assert.equal(list.length, 2);
+    },
+  ],
+  [
+    "saving the same offer again moves it to the front without a duplicate",
+    () => {
+      const first = addSavedQuote([], quote({ monthlyZar: 1000 }));
+      const second = addSavedQuote(first, quote({ monthlyZar: 1200, savedAt: 5 }));
+      assert.equal(second.length, 1);
+      assert.equal(second[0].monthlyZar, 1200);
+      assert.equal(second[0].savedAt, 5);
+    },
+  ],
+  [
+    "the same product in another category is a separate row",
+    () => {
+      const list = addSavedQuote(
+        addSavedQuote([], quote({ category: "medical" })),
+        quote({ category: "insurance" }),
+      );
+      assert.equal(list.length, 2);
+    },
+  ],
+  [
+    "the shelf stops at the maximum",
+    () => {
+      let list = [];
+      for (let index = 0; index < MAX_SAVED_QUOTES + 3; index += 1) {
+        list = addSavedQuote(list, quote({ productId: `plan-${index}`, savedAt: index }));
+      }
+      assert.equal(list.length, MAX_SAVED_QUOTES);
+      assert.equal(list[0].productId, `plan-${MAX_SAVED_QUOTES + 2}`);
+    },
+  ],
+  [
+    "removing one key leaves the others",
+    () => {
+      const a = quote({ productId: "a" });
+      const b = quote({ productId: "b" });
+      const left = removeSavedQuote([a, b], savedQuoteKey(a));
+      assert.deepEqual(
+        left.map((item) => item.productId),
+        ["b"],
+      );
+    },
+  ],
+  [
+    "groups sort each category cheapest first",
+    () => {
+      const [group] = groupSavedQuotes([
+        quote({ productId: "dear", monthlyZar: 1500 }),
+        quote({ productId: "cheap", monthlyZar: 900 }),
+      ]);
+      assert.deepEqual(
+        group.quotes.map((item) => item.productId),
+        ["cheap", "dear"],
+      );
+      assert.equal(group.cheapest.productId, "cheap");
+      assert.equal(group.dearest.productId, "dear");
+    },
+  ],
+  [
+    "the spread is dearest minus cheapest",
+    () => {
+      const [group] = groupSavedQuotes([
+        quote({ productId: "a", monthlyZar: 900 }),
+        quote({ productId: "b", monthlyZar: 1200 }),
+      ]);
+      assert.equal(group.spreadZar, 300);
+    },
+  ],
+  [
+    "a single quote has no spread",
+    () => {
+      const [group] = groupSavedQuotes([quote()]);
+      assert.equal(group.spreadZar, 0);
+      assert.equal(group.quotes.length, 1);
+    },
+  ],
+  [
+    "groups keep the desk's category order",
+    () => {
+      const groups = groupSavedQuotes([
+        quote({ category: "credit", productId: "loan" }),
+        quote({ category: "medical", productId: "plan" }),
+      ]);
+      assert.deepEqual(
+        groups.map((group) => group.category),
+        ["medical", "credit"],
+      );
+    },
+  ],
+  [
+    "equal prices keep the newer save first",
+    () => {
+      const [group] = groupSavedQuotes([
+        quote({ productId: "older", savedAt: 1 }),
+        quote({ productId: "newer", savedAt: 9 }),
+      ]);
+      assert.equal(group.quotes[0].productId, "newer");
+    },
+  ],
+  [
+    "a stored shelf round-trips",
+    () => {
+      const store = storage();
+      const list = addSavedQuote([], quote({ decisionId: "decision-1" }));
+      assert.equal(writeSavedQuotes(store, "chat-1", list), true);
+      assert.deepEqual(readSavedQuotes(store, "chat-1"), list);
+    },
+  ],
+  [
+    "another chat has its own shelf",
+    () => {
+      const store = storage();
+      writeSavedQuotes(store, "chat-1", [quote()]);
+      assert.deepEqual(readSavedQuotes(store, "chat-2"), []);
+    },
+  ],
+  [
+    "corrupt JSON reads as empty",
+    () => {
+      const store = storage({ [savedQuotesStorageKey("chat-1")]: "{oops" });
+      assert.deepEqual(readSavedQuotes(store, "chat-1"), []);
+    },
+  ],
+  [
+    "a row without a price is dropped",
+    () => {
+      const store = storage({
+        [savedQuotesStorageKey("chat-1")]: JSON.stringify([{ ...quote(), monthlyZar: "lots" }]),
+      });
+      assert.deepEqual(readSavedQuotes(store, "chat-1"), []);
+    },
+  ],
+  [
+    "duplicate stored rows are collapsed",
+    () => {
+      const store = storage({
+        [savedQuotesStorageKey("chat-1")]: JSON.stringify([quote(), quote()]),
+      });
+      assert.equal(readSavedQuotes(store, "chat-1").length, 1);
+    },
+  ],
+  [
+    "an empty shelf removes the key",
+    () => {
+      const store = storage({ [savedQuotesStorageKey("chat-1")]: "[]" });
+      writeSavedQuotes(store, "chat-1", []);
+      assert.equal(store.data.has(savedQuotesStorageKey("chat-1")), false);
+    },
+  ],
+  [
+    "a refused store returns false without throwing",
+    () => {
+      const store = storage({}, { refuseWrite: true });
+      assert.equal(writeSavedQuotes(store, "chat-1", [quote()]), false);
+    },
+  ],
+  [
+    "the evidence survives the round trip",
+    () => {
+      const store = storage();
+      const list = [quote({ evidence: { kind: "turn", turnId: "turn-1" } })];
+      writeSavedQuotes(store, "chat-1", list);
+      assert.deepEqual(readSavedQuotes(store, "chat-1")[0].evidence, {
+        kind: "turn",
+        turnId: "turn-1",
+      });
+    },
+  ],
+  [
+    "malformed evidence is dropped but the quote stays",
+    () => {
+      const store = storage({
+        [savedQuotesStorageKey("chat-1")]: JSON.stringify([quote({ evidence: { kind: "turn" } })]),
+      });
+      const [kept] = readSavedQuotes(store, "chat-1");
+      assert.equal(kept.productId, "plan-a");
+      assert.equal(kept.evidence, undefined);
+    },
+  ],
+];
+
+export async function run() {
+  let failed = 0;
+  const width = Math.max(...CASES.map(([name]) => name.length));
+
+  console.log("saved quotes check");
+
+  for (const [index, [name, check]] of CASES.entries()) {
+    try {
+      check();
+      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+    } catch (error) {
+      failed += 1;
+      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
+      console.log(`        ${error.message}`);
+    }
+  }
+
+  console.log(`\n${CASES.length - failed}/${CASES.length} compare-shelf rules held`);
+  return { failed, total: CASES.length };
+}
+
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
+  const { failed } = await run();
+  process.exit(failed === 0 ? 0 : 1);
+}

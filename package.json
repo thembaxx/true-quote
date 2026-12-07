@@ -21,6 +21,7 @@
     "check:impossible": "node scripts/impossible-check.mjs",
     "check:decisions": "node scripts/decision-check.mjs",
     "check:inline": "node scripts/inline-check.mjs",
+    "check:saved": "node scripts/saved-quotes-check.mjs",
     "check:intake": "node scripts/intake-check.mjs",
     "check:privacy": "node scripts/privacy-check.mjs",
     "signals": "node scripts/signals.mjs",

@@ -7,6 +7,7 @@ import { buildSpecFromParts } from "@json-render/react";
 import { WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
+import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -27,6 +28,15 @@ import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
+import {
+  addSavedQuote,
+  groupSavedQuotes,
+  readSavedQuotes,
+  removeSavedQuote,
+  savedQuotesStorageKey,
+  writeSavedQuotes,
+  type SavedQuote,
+} from "@/lib/saved-quotes";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -150,6 +160,14 @@ export default function QuoteDesk() {
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [online, setOnline] = useState(true);
+  const [saved, setSaved] = useState<SavedQuote[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  // The shelf is written from event handlers, not from an effect, so the ref is the
+  // current list even when two saves land in the same tick.
+  const savedRef = useRef<SavedQuote[]>([]);
+  // The evidence behind the quote that is open right now, kept so a saved quote can
+  // be proposed again later against the same turn or the same live inputs.
+  const quoteEvidence = useRef<LockEvidence | undefined>(undefined);
   const shouldScroll = useRef(false);
 
   useEffect(() => {
@@ -162,6 +180,35 @@ export default function QuoteDesk() {
       window.removeEventListener("offline", update);
     };
   }, []);
+
+  // The compare shelf is per comparison and lives in this browser, so it is read
+  // after mount: the server render has no storage and must not guess at it.
+  useEffect(() => {
+    if (!chatId) return;
+    let loaded: SavedQuote[] = [];
+    try {
+      loaded = readSavedQuotes(window.localStorage, chatId);
+    } catch {
+      loaded = [];
+    }
+    savedRef.current = loaded;
+    // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
+    setSaved(loaded);
+  }, [chatId]);
+
+  const commitSaved = useCallback(
+    (next: SavedQuote[]) => {
+      savedRef.current = next;
+      setSaved(next);
+      if (!chatId) return;
+      try {
+        writeSavedQuotes(window.localStorage, chatId, next);
+      } catch {
+        // A refused store only costs the shelf after a reload, not this page.
+      }
+    },
+    [chatId],
+  );
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
@@ -285,6 +332,7 @@ export default function QuoteDesk() {
         const canonical = (payload.quote ?? {}) as Partial<LockedQuote>;
         setLockError(null);
         setLockSession((value) => value + 1);
+        quoteEvidence.current = evidence;
         setQuote({
           productId: candidate.productId,
           category: candidate.category,
@@ -308,7 +356,60 @@ export default function QuoteDesk() {
   );
   const closeQuote = useCallback(() => setLockOpen(false), []);
 
+  // Saving keeps the snapshot the server approved, plus where it came from, so the
+  // shelf can show it beside another quote and propose it again with fresh evidence.
+  const saveQuote = useCallback(
+    (candidate: LockedQuote) => {
+      const evidence = quoteEvidence.current;
+      const entry: SavedQuote = {
+        productId: candidate.productId,
+        category: candidate.category,
+        provider: candidate.provider,
+        name: candidate.name,
+        monthlyZar: candidate.monthlyZar,
+        savedAt: Date.now(),
+        ...(candidate.finePrintCatch ? { finePrintCatch: candidate.finePrintCatch } : {}),
+        ...(candidate.riskLabel ? { riskLabel: candidate.riskLabel } : {}),
+        ...(typeof candidate.riskZar === "number" ? { riskZar: candidate.riskZar } : {}),
+        ...(candidate.decisionId ? { decisionId: candidate.decisionId } : {}),
+        ...(evidence ? { evidence } : {}),
+      };
+      commitSaved(addSavedQuote(savedRef.current, entry));
+    },
+    [commitSaved],
+  );
+
+  const unsaveQuote = useCallback(
+    (key: string) => commitSaved(removeSavedQuote(savedRef.current, key)),
+    [commitSaved],
+  );
+
+  const clearSaved = useCallback(() => commitSaved([]), [commitSaved]);
+
+  const reopenSaved = useCallback(
+    (candidate: SavedQuote) => {
+      const evidence = candidate.evidence;
+      setCompareOpen(false);
+      void openQuote(
+        candidate,
+        evidence?.kind === "turn"
+          ? { kind: "turn", turnId: evidence.turnId }
+          : evidence?.kind === "live"
+            ? { kind: "live", category: evidence.category, inputs: evidence.inputs }
+            : undefined,
+      );
+    },
+    [openQuote],
+  );
+
+  const savedGroups = useMemo(() => groupSavedQuotes(saved), [saved]);
+
   const newComparison = useCallback(() => {
+    try {
+      if (chatId) window.localStorage.removeItem(savedQuotesStorageKey(chatId));
+    } catch {
+      // A refused store still gets a clean page on the redirect below.
+    }
     try {
       window.sessionStorage.removeItem(CHAT_KEY);
       window.sessionStorage.removeItem(LEGACY_CHAT_KEY);
@@ -317,7 +418,7 @@ export default function QuoteDesk() {
       // A refused store still gets a clean page on the redirect below.
     }
     window.location.replace("/");
-  }, []);
+  }, [chatId]);
 
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
@@ -460,7 +561,7 @@ export default function QuoteDesk() {
   return (
     <MotionConfig reducedMotion="user">
       <IntakeProvider chatId={chatId} onSubmit={submitDetails} onDecline={declineDetails}>
-        <QuoteProvider onOpen={openQuote}>
+        <QuoteProvider onOpen={openQuote} saved={saved} onSave={saveQuote} onUnsave={unsaveQuote}>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
@@ -473,6 +574,8 @@ export default function QuoteDesk() {
               <DeskHeader
                 onNewComparison={newComparison}
                 hasMessages={hasMessages}
+                savedCount={saved.length}
+                onCompare={() => setCompareOpen(true)}
                 profile={profile}
                 onProfileChange={setProfile}
               />
@@ -650,6 +753,16 @@ export default function QuoteDesk() {
             verified={whatIfVerified}
             open={whatIfOpen}
             onClose={() => setWhatIfOpen(false)}
+          />
+
+          <CompareSavedSheet
+            open={compareOpen}
+            onClose={() => setCompareOpen(false)}
+            total={saved.length}
+            groups={savedGroups}
+            onRemove={unsaveQuote}
+            onClear={clearSaved}
+            onReopen={reopenSaved}
           />
 
           {quote && (

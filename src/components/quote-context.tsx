@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import type { IntakeAnswers } from "@/lib/intake";
+import type { SavedQuote } from "@/lib/saved-quotes";
 
 export type QuoteCategory = "medical" | "insurance" | "credit";
 
@@ -38,18 +39,45 @@ export type LockEvidence =
 
 interface QuoteContextValue {
   openQuote: (quote: LockedQuote, evidence?: LockEvidence) => void;
+  /** Quotes kept on the compare shelf for this chat. */
+  saved: readonly SavedQuote[];
+  /** Keep this server-approved quote for side-by-side comparison. */
+  saveQuote: (quote: LockedQuote) => void;
+  unsaveQuote: (key: string) => void;
 }
 
-const QuoteContext = createContext<QuoteContextValue>({ openQuote: () => {} });
+const QuoteContext = createContext<QuoteContextValue>({
+  openQuote: () => {},
+  saved: [],
+  saveQuote: () => {},
+  unsaveQuote: () => {},
+});
 
 export function QuoteProvider({
   onOpen,
+  saved = [],
+  onSave,
+  onUnsave,
   children,
 }: {
   onOpen: (quote: LockedQuote, evidence?: LockEvidence) => void;
+  saved?: readonly SavedQuote[];
+  onSave?: (quote: LockedQuote) => void;
+  onUnsave?: (key: string) => void;
   children: ReactNode;
 }) {
-  return <QuoteContext value={{ openQuote: onOpen }}>{children}</QuoteContext>;
+  return (
+    <QuoteContext
+      value={{
+        openQuote: onOpen,
+        saved,
+        saveQuote: onSave ?? (() => {}),
+        unsaveQuote: onUnsave ?? (() => {}),
+      }}
+    >
+      {children}
+    </QuoteContext>
+  );
 }
 
 export function useQuote(): QuoteContextValue {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { List, Plus } from "@phosphor-icons/react";
+import { List, Plus, Scales } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { Wordmark } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
@@ -17,11 +17,16 @@ import type { Profile } from "@/lib/profile";
 export function DeskHeader({
   onNewComparison,
   hasMessages = false,
+  savedCount = 0,
+  onCompare,
   profile,
   onProfileChange,
 }: {
   onNewComparison: () => void;
   hasMessages?: boolean;
+  /** Quotes on the compare shelf; the compare control appears once there is one. */
+  savedCount?: number;
+  onCompare?: () => void;
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
 }) {
@@ -45,6 +50,27 @@ export function DeskHeader({
 
         <div className="flex shrink-0 items-center gap-1.5">
           <AnimatePresence initial={false}>
+            {savedCount > 0 && onCompare && (
+              <motion.button
+                key="compare-saved"
+                type="button"
+                onClick={onCompare}
+                aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
+                title="Compare saved quotes"
+                initial={{ opacity: 0, scale: 0.9, x: 6 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                whileTap={press}
+                transition={spring.snappy}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-footnote font-medium text-ink-muted shadow-rest transition-colors duration-short hover:border-edge hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+              >
+                <Scales aria-hidden className="size-4" weight="bold" />
+                <span className="hidden whitespace-nowrap sm:inline">Compare</span>
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink">
+                  {savedCount}
+                </span>
+              </motion.button>
+            )}
             {hasMessages && (
               <motion.button
                 key="new-comparison"

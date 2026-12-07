@@ -1,0 +1,205 @@
+/**
+ * The compare shelf: quotes the reader keeps to weigh side by side.
+ *
+ * The list is plain data, so every rule here is a pure function and the storage
+ * adapter is the only browser-shaped part. A quote is identified by its category
+ * and rate-table product id, so saving the same offer twice moves it to the front
+ * instead of duplicating the row.
+ */
+
+export type SavedQuoteCategory = "medical" | "insurance" | "credit";
+
+/** Where the figure came from, so the shelf can propose it again with fresh evidence. */
+export type SavedQuoteEvidence =
+  | { kind: "turn"; turnId: string }
+  | { kind: "live"; category: SavedQuoteCategory; inputs: Record<string, unknown> };
+
+/** The snapshot kept on the shelf: exactly what the card showed, plus when and from where. */
+export interface SavedQuote {
+  productId: string;
+  category: SavedQuoteCategory;
+  provider: string;
+  name: string;
+  monthlyZar: number;
+  finePrintCatch?: string;
+  riskLabel?: string;
+  riskZar?: number;
+  decisionId?: string;
+  evidence?: SavedQuoteEvidence;
+  savedAt: number;
+}
+
+/** Six rows still compare at a glance on a phone; more becomes a second comparison. */
+export const MAX_SAVED_QUOTES = 6;
+
+const CATEGORIES: readonly SavedQuoteCategory[] = ["medical", "insurance", "credit"];
+
+const isCategory = (value: unknown): value is SavedQuoteCategory =>
+  typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** One row per offer: the same product in another category is a different row. */
+export function savedQuoteKey(quote: Pick<SavedQuote, "category" | "productId">): string {
+  return `${quote.category}:${quote.productId}`;
+}
+
+/** Newest first, one row per offer, at most `max` rows. */
+export function addSavedQuote(
+  list: readonly SavedQuote[],
+  quote: SavedQuote,
+  max: number = MAX_SAVED_QUOTES,
+): SavedQuote[] {
+  const key = savedQuoteKey(quote);
+  const rest = list.filter((item) => savedQuoteKey(item) !== key);
+  return [quote, ...rest].slice(0, Math.max(1, max));
+}
+
+export function removeSavedQuote(list: readonly SavedQuote[], key: string): SavedQuote[] {
+  return list.filter((item) => savedQuoteKey(item) !== key);
+}
+
+export interface SavedGroup {
+  category: SavedQuoteCategory;
+  /** Cheapest monthly first; equal prices keep the newer save first. */
+  quotes: SavedQuote[];
+  cheapest: SavedQuote;
+  dearest: SavedQuote;
+  /** Monthly difference between dearest and cheapest; zero for a single quote. */
+  spreadZar: number;
+}
+
+/**
+ * Groups the shelf by category, in the order the desk compares them. Every group
+ * is sorted by price, so the first row is the one a reader would lock.
+ */
+export function groupSavedQuotes(list: readonly SavedQuote[]): SavedGroup[] {
+  const groups = new Map<SavedQuoteCategory, SavedQuote[]>();
+  for (const quote of list) {
+    const bucket = groups.get(quote.category);
+    if (bucket) bucket.push(quote);
+    else groups.set(quote.category, [quote]);
+  }
+
+  return CATEGORIES.filter((category) => groups.has(category)).map((category) => {
+    const quotes = [...(groups.get(category) ?? [])].sort(
+      (a, b) => a.monthlyZar - b.monthlyZar || b.savedAt - a.savedAt,
+    );
+    const cheapest = quotes[0];
+    const dearest = quotes[quotes.length - 1];
+    return {
+      category,
+      quotes,
+      cheapest,
+      dearest,
+      spreadZar: dearest.monthlyZar - cheapest.monthlyZar,
+    };
+  });
+}
+
+/** The slice of Web Storage this module needs, so a check can pass a plain object. */
+export interface SavedQuoteStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export function savedQuotesStorageKey(chatId: string): string {
+  return `truequote.saved.${chatId}`;
+}
+
+function evidenceOf(value: unknown): SavedQuoteEvidence | undefined {
+  if (!isRecord(value)) return undefined;
+  if (value.kind === "turn" && typeof value.turnId === "string" && value.turnId) {
+    return { kind: "turn", turnId: value.turnId };
+  }
+  if (value.kind === "live" && isCategory(value.category) && isRecord(value.inputs)) {
+    return { kind: "live", category: value.category, inputs: value.inputs };
+  }
+  return undefined;
+}
+
+/**
+ * Reads one stored row defensively: a row missing a figure or a name is not a
+ * quote any more, so it is dropped rather than rendered with a blank.
+ */
+function quoteOf(value: unknown): SavedQuote | null {
+  if (!isRecord(value)) return null;
+  const { productId, category, provider, name, monthlyZar } = value;
+  if (typeof productId !== "string" || !productId) return null;
+  if (!isCategory(category)) return null;
+  if (typeof provider !== "string" || !provider) return null;
+  if (typeof name !== "string" || !name) return null;
+  if (typeof monthlyZar !== "number" || !Number.isFinite(monthlyZar) || monthlyZar < 0) return null;
+
+  const quote: SavedQuote = {
+    productId,
+    category,
+    provider,
+    name,
+    monthlyZar,
+    savedAt:
+      typeof value.savedAt === "number" && Number.isFinite(value.savedAt) ? value.savedAt : 0,
+  };
+  if (typeof value.finePrintCatch === "string" && value.finePrintCatch) {
+    quote.finePrintCatch = value.finePrintCatch;
+  }
+  if (typeof value.riskLabel === "string" && value.riskLabel) quote.riskLabel = value.riskLabel;
+  if (typeof value.riskZar === "number" && Number.isFinite(value.riskZar)) {
+    quote.riskZar = value.riskZar;
+  }
+  if (typeof value.decisionId === "string" && value.decisionId) {
+    quote.decisionId = value.decisionId;
+  }
+  const evidence = evidenceOf(value.evidence);
+  if (evidence) quote.evidence = evidence;
+  return quote;
+}
+
+/** Reads the shelf for one chat, dropping anything malformed or duplicated. Never throws. */
+export function readSavedQuotes(storage: SavedQuoteStorage, chatId: string): SavedQuote[] {
+  try {
+    const raw = storage.getItem(savedQuotesStorageKey(chatId));
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const seen = new Set<string>();
+    const quotes: SavedQuote[] = [];
+    for (const item of parsed) {
+      const quote = quoteOf(item);
+      if (!quote) continue;
+      const key = savedQuoteKey(quote);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      quotes.push(quote);
+      if (quotes.length === MAX_SAVED_QUOTES) break;
+    }
+    return quotes;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Writes the shelf, or removes the key when it is empty. Returns false when the
+ * device refuses storage; the caller keeps the list in memory either way.
+ */
+export function writeSavedQuotes(
+  storage: SavedQuoteStorage,
+  chatId: string,
+  list: readonly SavedQuote[],
+): boolean {
+  try {
+    if (list.length === 0) storage.removeItem(savedQuotesStorageKey(chatId));
+    else
+      storage.setItem(
+        savedQuotesStorageKey(chatId),
+        JSON.stringify(list.slice(0, MAX_SAVED_QUOTES)),
+      );
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -74,6 +74,11 @@ Reloading mid-turn reconnects to `/api/generate-ui/resume`, which replays the jo
 the start: the half-written answer arrives whole instead of vanishing, and the decision
 still has a recorded turn to check against.
 
+A lock can also be kept. The compare shelf groups saved quotes by category, sorts each
+group by price and names the monthly spread, and reopening one proposes it again against
+the same evidence, so its figures are checked afresh. It lives in this browser, for this
+comparison, and New comparison clears it.
+
 ## What the checks prove
 
 ```sh
@@ -85,6 +90,7 @@ pnpm check:pdf          # 3 PDF-schedule rules on the generated document
 pnpm check:properties   # 7 properties over 250 generated cases each
 pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # 17 rules of the lock/bind loop
+pnpm check:saved        # 19 compare-shelf rules on the live module
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 ```
 
@@ -156,6 +162,7 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 | `src/components/cards`           | The cards, including `AnnualCostCard`                     |
 | `src/lib/verify/grounding.ts`    | The verifier, import-free so it runs anywhere             |
 | `src/lib/db.ts`                  | The store: one SQLite file, a transaction per commitment  |
+| `src/lib/saved-quotes.ts`        | The compare shelf: saved quotes, grouping, storage        |
 | `src/lib/runs.ts`                | The run journal: frames, the recorded turn, resume        |
 | `src/lib/decisions.ts`           | Proposal and confirmation of a lock, server-side          |
 | `src/app/api/decision`           | Proposes and confirms a quote from the journal            |

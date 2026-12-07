@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  BookmarkSimple,
   CheckCircle,
   DownloadSimple,
   MinusCircle,
@@ -12,7 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
-import type { LockedQuote } from "@/components/quote-context";
+import { useQuote, type LockedQuote } from "@/components/quote-context";
 import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
@@ -30,6 +31,7 @@ import {
 } from "@/lib/intake";
 import { spring } from "@/lib/motion";
 import { providerLockFields } from "@/lib/providers";
+import { savedQuoteKey } from "@/lib/saved-quotes";
 
 const CATEGORY_LABEL = {
   medical: "Medical aid",
@@ -68,10 +70,13 @@ export function LockQuoteSheet({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [details, setDetails] = useState<IntakeAnswers>({});
   const [detailErrors, setDetailErrors] = useState<Partial<Record<FieldId, string>>>({});
+  const { saved, saveQuote, unsaveQuote } = useQuote();
 
   if (!quote) return null;
 
   const lockFields = providerLockFields(quote.provider);
+  const saveKey = savedQuoteKey(quote);
+  const isSaved = saved.some((item) => savedQuoteKey(item) === saveKey);
 
   const setDetail = (id: FieldId, value: IntakeValue) => {
     setDetails((previous) => {
@@ -205,7 +210,9 @@ export function LockQuoteSheet({
       <div className="flex flex-col gap-4 pb-1">
         <header className="flex flex-col gap-1">
           <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-          <h2 className="text-title-2 font-serif font-normal tracking-[-0.01em] text-ink">{quote.name}</h2>
+          <h2 className="text-title-2 font-serif font-normal tracking-[-0.01em] text-ink">
+            {quote.name}
+          </h2>
           <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
             <ProviderMark name={quote.provider} className="size-5" />
             <span className="truncate">{quote.provider}</span>
@@ -215,6 +222,23 @@ export function LockQuoteSheet({
         <div className="flex flex-wrap items-end justify-between gap-3 border-y border-line py-3.5">
           <Figure value={formatZar(quote.monthlyZar)} size="figure" post="/ month · indicative" />
           <div className="flex flex-wrap items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={isSaved}
+              aria-label={isSaved ? "Remove from compare" : "Save to compare"}
+              title={isSaved ? "Remove from compare" : "Save to compare"}
+              onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
+              icon={
+                <BookmarkSimple
+                  aria-hidden
+                  className="size-4"
+                  weight={isSaved ? "fill" : "regular"}
+                />
+              }
+            >
+              {isSaved ? "Saved" : "Save"}
+            </Button>
             <Button
               variant="ghost"
               size="sm"
