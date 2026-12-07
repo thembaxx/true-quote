@@ -39,6 +39,11 @@ export interface HouseholdResult {
   annualTotalZar: number;
   withinBudget: boolean;
   budgetGapZar: number;
+  /**
+   * Requested categories that could not be priced. The totals exclude them, so
+   * the answer must say so before it shows a figure.
+   */
+  unpriced: Array<{ category: "medical" | "insurance" | "credit"; reason: string }>;
   caveats: string[];
 }
 
@@ -89,6 +94,7 @@ function creditPart(option: CreditOptionResult): HouseholdPart {
  */
 export function householdTotal(input: HouseholdInput): HouseholdResult {
   const parts: HouseholdPart[] = [];
+  const unpriced: HouseholdResult["unpriced"] = [];
   const caveats: string[] = [];
 
   const medical = searchMedicalYear({
@@ -102,6 +108,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
   if (medical) {
     parts.push(medicalPart(medical));
   } else {
+    unpriced.push({ category: "medical", reason: "No medical plan matched this household." });
     caveats.push("No medical plan matched this household, so the total omits medical aid.");
   }
 
@@ -110,6 +117,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     if (quote) {
       parts.push(insurancePart(quote));
     } else {
+      unpriced.push({ category: "insurance", reason: "No insurance quote matched this cover." });
       caveats.push("No insurance quote matched, so the total omits insurance.");
     }
   }
@@ -119,6 +127,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     if (option) {
       parts.push(creditPart(option));
     } else {
+      unpriced.push({ category: "credit", reason: "No loan offer matched this amount and term." });
       caveats.push("No loan offer matched, so the total omits credit.");
     }
   }
@@ -133,6 +142,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     annualTotalZar: toZar(annualTotalCents),
     withinBudget: budgetGapCents >= 0,
     budgetGapZar: toZar(budgetGapCents),
+    unpriced,
     caveats: [
       "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",
       "The annual total adds each line's own twelve months: medical aid includes the expected care gap, credit includes the initiation fee, and insurance assumes no claims.",

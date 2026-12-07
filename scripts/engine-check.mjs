@@ -244,6 +244,33 @@ const CASES = [
     },
   ],
   [
+    "an unpriced household line is named, not silently dropped",
+    () => {
+      const ceiling = Math.max(...CREDIT_OFFERS.map((offer) => offer.maxPrincipalZar));
+      const result = householdTotal({
+        children: 0,
+        monthlyBudgetZar: 50_000,
+        loan: { principalZar: ceiling + 1000, termMonths: 12 },
+      });
+      assert.ok(result.unpriced.some((row) => row.category === "credit"), "credit not named");
+      assert.ok(result.caveats.some((line) => /omit.*credit/i.test(line)), "no caveat");
+      assert.ok(result.parts.every((part) => part.category !== "credit"), "credit was priced");
+    },
+  ],
+  [
+    "an over-range loan says what the lenders can price",
+    () => {
+      const ceiling = Math.max(...CREDIT_OFFERS.map((offer) => offer.maxPrincipalZar));
+      const result = searchCredit({ principalZar: ceiling + 1000, termMonths: 12 });
+      assert.equal(result.options.length, 0);
+      assert.equal(result.maxPrincipalZar, ceiling);
+      assert.equal(
+        result.maxTermMonths,
+        Math.max(...CREDIT_OFFERS.map((offer) => offer.maxTermMonths)),
+      );
+    },
+  ],
+  [
     "insurance quotes are sorted cheapest first",
     () => {
       const { quotes } = searchInsurance({ product: "car", sumInsuredZar: 180000, ageYears: 40 });

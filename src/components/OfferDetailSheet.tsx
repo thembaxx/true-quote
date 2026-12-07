@@ -7,6 +7,7 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderMark } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
+import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { CATEGORY_LABEL } from "@/lib/categories";
@@ -125,6 +126,8 @@ export function OfferDetailSheet() {
               )}
             </div>
           )}
+
+          <RateCardNote productId={offer.productId} className="border-t border-line pt-4" />
 
           {blocked ? (
             <p className="flex items-start gap-2 rounded-[10px] border border-warn/30 bg-warn-soft/40 px-3.5 py-2.5 text-footnote text-ink">

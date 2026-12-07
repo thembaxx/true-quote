@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote, type LockedQuote } from "@/components/quote-context";
 import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
@@ -262,6 +263,8 @@ export function LockQuoteSheet({
             <span className="figure text-callout text-warn">{formatZar(quote.riskZar)}</span>
           </div>
         )}
+
+        <RateCardNote productId={quote.productId} />
 
         {!bound && lockFields.length > 0 && (
           <section

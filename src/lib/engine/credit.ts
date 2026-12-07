@@ -53,7 +53,14 @@ export function searchCredit(input: {
   principalZar: number;
   termMonths: number;
   monthlyBudgetZar?: number;
-}): { options: CreditOptionResult[]; excludedCount: number; caveats: string[] } {
+}): {
+  options: CreditOptionResult[];
+  excludedCount: number;
+  /** The largest amount and longest term any current lender prices. */
+  maxPrincipalZar: number;
+  maxTermMonths: number;
+  caveats: string[];
+} {
   const eligible = CREDIT_OFFERS.filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
@@ -74,6 +81,8 @@ export function searchCredit(input: {
   return {
     options,
     excludedCount: CREDIT_OFFERS.length - eligible.length,
+    maxPrincipalZar: Math.max(...CREDIT_OFFERS.map((o) => o.maxPrincipalZar)),
+    maxTermMonths: Math.max(...CREDIT_OFFERS.map((o) => o.maxTermMonths)),
     caveats: [
       "Indicative offers only. Final rates depend on an NCA affordability assessment and credit score.",
       `Initiation fee capped at R${NCA_INITIATION_CAP_ZAR} and service fee at R${NCA_SERVICE_FEE_CAP_ZAR} per month (NCA caps).`,
