@@ -2,7 +2,6 @@
   "name": "true-quote",
   "version": "0.1.0",
   "private": true,
-  "browserslist": ["chrome 111", "edge 111", "firefox 111", "safari 16.4"],
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
@@ -73,6 +72,12 @@
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
+  "browserslist": [
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },

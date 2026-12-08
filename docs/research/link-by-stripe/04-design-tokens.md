@@ -4,18 +4,18 @@ Two shipped token layers: **marketing** (`link-mkt-ssr-statics/assets/entry-*.cs
 
 ## 1. Colour — Link brand scale (marketing `:root`)
 
-| Token | Hex | Role |
-|---|---|---|
-| `--colorBrand25` | `#e6ffed` | palest tint |
-| `--colorBrand50` | `#b3fecf` | tint |
-| `--colorBrand100` | `#5eee97` | tint / shimmer mid in email sweep |
-| **`--colorBrand200`** | **`#00d66f`** | **primary action bg, icon primary, focus outline, `::selection` (50% alpha)** |
-| `--colorBrand300` | `#00c767` | action text, shimmerText peak, "smarter"/"Link" accent words on white |
-| `--colorBrand400` | `#00a355` | success-bubble end colour (app) |
-| `--colorBrand500` | `#008545` | action text hover |
-| `--colorBrand600/700/800` | `#006635` / `#034f28` / `#023b1e` | deep greens (loader `#023b1e`) |
-| `--colorBrand850` | `#1e382b` | dark-section card surface, footer card, dark borders |
-| **`--colorBrand900`** | **`#011e0f`** | **dark page bg, text-on-action (ink on green), logo mark, dark headers** |
+| Token                     | Hex                               | Role                                                                          |
+| ------------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| `--colorBrand25`          | `#e6ffed`                         | palest tint                                                                   |
+| `--colorBrand50`          | `#b3fecf`                         | tint                                                                          |
+| `--colorBrand100`         | `#5eee97`                         | tint / shimmer mid in email sweep                                             |
+| **`--colorBrand200`**     | **`#00d66f`**                     | **primary action bg, icon primary, focus outline, `::selection` (50% alpha)** |
+| `--colorBrand300`         | `#00c767`                         | action text, shimmerText peak, "smarter"/"Link" accent words on white         |
+| `--colorBrand400`         | `#00a355`                         | success-bubble end colour (app)                                               |
+| `--colorBrand500`         | `#008545`                         | action text hover                                                             |
+| `--colorBrand600/700/800` | `#006635` / `#034f28` / `#023b1e` | deep greens (loader `#023b1e`)                                                |
+| `--colorBrand850`         | `#1e382b`                         | dark-section card surface, footer card, dark borders                          |
+| **`--colorBrand900`**     | **`#011e0f`**                     | **dark page bg, text-on-action (ink on green), logo mark, dark headers**      |
 
 Aliases: `--colorBackgroundAction: brand200`; `--colorTextActionPrimary: brand300` → hover `brand500`; `--colorTextOnAction: brand900`; `--colorBackgroundSurface: #fff`; `--colorBackgroundOffset: #fafafa` (neutral50). **Contrast (computed):** `#011E0F` on `#00D66F` = 9.09:1 ✓; `#00D66F` on white = 1.94:1 ✗ (never small green text on white); `#00C767` on white = 2.24:1 ✗; `#008545` on white = 4.73:1 ✓ (AA). Link breaks its own rule for the giant accent word in headlines (decorative, ≥48px) — copy the fill+dark-text pattern, not green body text.
 
@@ -35,7 +35,7 @@ Wordmark lockup 78×26 (`_LinkLogo` SVG): solid circle r13 (green `#00d66f` in h
 
 Marketing ramp (utility classes, fluid): `2Xl 88px/.9/−2.4px/500` → 80px ≤1440 → 60px/−1.8px ≤1024 → 48px ≤600 (hero H1); `Xl 64px/.96/−1.92` (dark-section H2); `Lg(Bold) 28px/1.04/−.56`; `Normal 20px/1.14`; `Md 18px/1.12` (= section body `--fontSectionBody 18/26`); `Sm 16px/1.2` (hero body 16/26, detail 16/24); `XSm 14px/1` (nav/buttons semibold); `XXSm 12px/1`. Tokens: `--fontHeroTitle 500 80/78`, `--fontSectionTitle 500 64/62`, `--fontSubsectionTitle 600 48/46`, `--fontCta 500 16/16`, `--fontLink 500 14/14`.
 
-**App ramp (`linkUi`):** BodySm 12/16 · BodyMd 14/20 · BodyLg 16/24 · BodyXl 18/28; HeadingXs 16/24 · Sm 18/28 · Md 20/28 · Lg 24/32 · Xl 28/36. Weights: Regular **420** (variable-font value!), Medium 500, SemiBold 600. ⚠ The app freely uses 12–14px — below ClearCompare's 16px floor; adopt the *roles*, remap sizes up (§07).
+**App ramp (`linkUi`):** BodySm 12/16 · BodyMd 14/20 · BodyLg 16/24 · BodyXl 18/28; HeadingXs 16/24 · Sm 18/28 · Md 20/28 · Lg 24/32 · Xl 28/36. Weights: Regular **420** (variable-font value!), Medium 500, SemiBold 600. ⚠ The app freely uses 12–14px — below ClearCompare's 16px floor; adopt the _roles_, remap sizes up (§07).
 
 Stripe corporate is a different system (Söhne var, weight 300 body, blurple `#533AFD` current wordmark, slate `#061B31`) — do not mix into a Link-based consumer UI. Matter is commercial-licensed; Stripe's CDN woff2s are their licensed copies (do not hotlink in production).
 

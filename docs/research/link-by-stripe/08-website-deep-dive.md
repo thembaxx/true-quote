@@ -4,12 +4,13 @@ Scope: link.com's supporting web estate — support centre, legal pages, the
 Stripe merchant page, mobile/responsive behaviour, performance engineering,
 geo/i18n, and an accessibility audit of link.com itself. Companion to
 01 (marketing pages) and 05 (motion). Items marked ⚠ are negative lessons:
-things the website does that we should *not* copy.
+things the website does that we should _not_ copy.
 
 ## 1. Accessibility & SEO audit of link.com (Lighthouse, live)
 
 Scores: **Accessibility 89 · Best Practices 100 · SEO 83** (our app audited
 100/100/100 on the same tool). Failures on link.com:
+
 - `color-contrast` — low-contrast text (the brand-green accent words and
   muted greys are the likely culprits; §04 already bans green text on white
   for our UI).
@@ -42,7 +43,7 @@ implementation being stricter here is correct; keep it that way.
 - "Popular topics" chip grid (9 topics: Verifying your identity, Data
   privacy, Purchase protections, Link agent wallet…).
 - Routing honesty as content structure: "Where can I get help with a
-  purchase?" answers *contact the business first* — the help page itself
+  purchase?" answers _contact the business first_ — the help page itself
   encodes the support-routing table (§06.8).
 - Lesson for a future True Quote help surface: teaser-truncation with
   expand-in-place beats sending users to a separate article page for
@@ -80,7 +81,7 @@ figures and named sources — never imported marketing numbers.
 
 - Locale-segmented routing (`/{-$locale}/`); a country/language popover in
   the nav (flag sprite 21×15, radius-16 popover, soft shadow).
-- Features gate by country *in the UI copy itself*: protections are
+- Features gate by country _in the UI copy itself_: protections are
   US-only and say so in the fine print; the agents CLI snippet swaps
   `link-cli onboard` (US) for `link-cli --help` (elsewhere); non-US
   agents copy reads "Currently available in the US, coming soon globally."
@@ -97,7 +98,7 @@ figures and named sources — never imported marketing numbers.
   swap` (Matter) / `block` (Söhne on stripe.com).
 - ⚠ The entry client bundle is **2.65 MB** (Motion runtime + routes) and
   the agents chunk another 521KB (three.js inlined). The marketing site
-  is *not* a bandwidth exemplar — the transferable lesson is the
+  is _not_ a bandwidth exemplar — the transferable lesson is the
   no-video rule, not their JS weight. Our SA mobile budget should stay
   far leaner (CSS-only marquee/shake, no WebGL).
 
@@ -109,7 +110,7 @@ figures and named sources — never imported marketing numbers.
 - Agents option thumbnails are the opposite: fully opaque warm beige
   `#e9e5dd` flat product shots. Two illustration modes (floating 3D vs
   flat catalogue) chosen per context.
-- Props are always *purchase objects* (car, beach umbrella, concert
+- Props are always _purchase objects_ (car, beach umbrella, concert
   ticket, wallet, coins, glass cube with bag) — objects over abstractions.
 - Lesson: if ClearCompare ever commissions illustration, transparent
   renders on neutral panels + real-object props; catalogue shots for

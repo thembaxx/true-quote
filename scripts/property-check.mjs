@@ -283,19 +283,15 @@ const CASES = [
     "a surplus or shortfall flag agrees with the figure beside it",
     () =>
       fc.assert(
-        fc.property(
-          children,
-          fc.integer({ min: 0, max: 50_000 }),
-          (kids, budget) => {
-            const { options } = searchMedicalYear({
-              children: kids,
-              maxMonthlyBudgetZar: budget,
-            });
-            for (const option of options) {
-              assert.equal(option.withinBudget, option.monthlyPremiumZar <= budget, option.planId);
-            }
-          },
-        ),
+        fc.property(children, fc.integer({ min: 0, max: 50_000 }), (kids, budget) => {
+          const { options } = searchMedicalYear({
+            children: kids,
+            maxMonthlyBudgetZar: budget,
+          });
+          for (const option of options) {
+            assert.equal(option.withinBudget, option.monthlyPremiumZar <= budget, option.planId);
+          }
+        }),
         { numRuns: RUNS },
       ),
   ],

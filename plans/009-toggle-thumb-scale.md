@@ -12,17 +12,17 @@ The switch thumb widens by 4px while pressed, animating `width`:
 
 ```tsx
 // src/components/ui/Toggle.tsx:72-81 — current
-        <Switch.Thumb asChild>
-          <motion.span
-            layout
-            transition={spring.snappy}
-            className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[width,background-color] duration-150",
-              !disabled && "group-active/toggle:w-7",
-              checked ? "bg-on-accent" : "bg-surface-raised",
-            )}
-          />
-        </Switch.Thumb>
+<Switch.Thumb asChild>
+  <motion.span
+    layout
+    transition={spring.snappy}
+    className={cn(
+      "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[width,background-color] duration-150",
+      !disabled && "group-active/toggle:w-7",
+      checked ? "bg-on-accent" : "bg-surface-raised",
+    )}
+  />
+</Switch.Thumb>
 ```
 
 A width change on press forces layout for a purely tactile flourish.
@@ -34,17 +34,17 @@ edge so it grows inward-to-outward without escaping the track.
 
 ```tsx
 // src/components/ui/Toggle.tsx:72-81 — target
-        <Switch.Thumb asChild>
-          <motion.span
-            layout
-            transition={spring.snappy}
-            className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[transform,background-color] duration-150",
-              !disabled && "group-active/toggle:scale-x-[1.16]",
-              checked ? "origin-right bg-on-accent" : "origin-left bg-surface-raised",
-            )}
-          />
-        </Switch.Thumb>
+<Switch.Thumb asChild>
+  <motion.span
+    layout
+    transition={spring.snappy}
+    className={cn(
+      "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[transform,background-color] duration-150",
+      !disabled && "group-active/toggle:scale-x-[1.16]",
+      checked ? "origin-right bg-on-accent" : "origin-left bg-surface-raised",
+    )}
+  />
+</Switch.Thumb>
 ```
 
 ## Repo conventions to follow

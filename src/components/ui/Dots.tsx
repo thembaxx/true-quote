@@ -24,7 +24,9 @@ export function Dots({
         <motion.span
           key={i}
           className={`size-1.5 rounded-full ${color}`}
-          animate={reduced ? { opacity: 0.7 } : { opacity: [0.35, 1, 0.35], scale: [0.85, 1, 0.85] }}
+          animate={
+            reduced ? { opacity: 0.7 } : { opacity: [0.35, 1, 0.35], scale: [0.85, 1, 0.85] }
+          }
           transition={
             reduced
               ? { duration: 0 }

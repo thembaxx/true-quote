@@ -5,13 +5,13 @@ design on Link by Stripe's iOS app — surfaces, motion, animations, everything.
 
 ## How this was verified (evidence classes)
 
-| Class | What | Trust |
-|---|---|---|
-| **CSS** | Production stylesheets fetched from Stripe's CDN (`link-mkt-ssr-statics` marketing bundles + `link-statics-srv` app bundles). Token values are quoted verbatim. | Highest — this is the shipped design system. |
-| **VIEWED** | Pages opened in a real browser; sections screenshotted; animated demos captured frame-by-frame at timed intervals; all 5 App Store screenshots downloaded and inspected pixel-by-pixel; colours sampled from the actual PNGs with Pillow. | Highest for layout/motion. |
-| **API** | iTunes Lookup API (`itunes.apple.com/lookup?id=1623228342`) JSON + reviews RSS. | High. |
-| **DOCS** | `docs.stripe.com`, `support.link.com`, `docs.link.com`, Stripe blog/newsroom, logo kit ZIP. | High for flows; marketing copy flagged where dated. |
-| **GAP** | Sought and not found (e.g. App Store preview video — none exists; embedded Link sheet pixel spec — inside Stripe iframes, unpublished). | Recorded honestly, never guessed. |
+| Class      | What                                                                                                                                                                                                                                      | Trust                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **CSS**    | Production stylesheets fetched from Stripe's CDN (`link-mkt-ssr-statics` marketing bundles + `link-statics-srv` app bundles). Token values are quoted verbatim.                                                                           | Highest — this is the shipped design system.        |
+| **VIEWED** | Pages opened in a real browser; sections screenshotted; animated demos captured frame-by-frame at timed intervals; all 5 App Store screenshots downloaded and inspected pixel-by-pixel; colours sampled from the actual PNGs with Pillow. | Highest for layout/motion.                          |
+| **API**    | iTunes Lookup API (`itunes.apple.com/lookup?id=1623228342`) JSON + reviews RSS.                                                                                                                                                           | High.                                               |
+| **DOCS**   | `docs.stripe.com`, `support.link.com`, `docs.link.com`, Stripe blog/newsroom, logo kit ZIP.                                                                                                                                               | High for flows; marketing copy flagged where dated. |
+| **GAP**    | Sought and not found (e.g. App Store preview video — none exists; embedded Link sheet pixel spec — inside Stripe iframes, unpublished).                                                                                                   | Recorded honestly, never guessed.                   |
 
 ## Documents
 

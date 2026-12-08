@@ -12,9 +12,9 @@ Saving a quote updates the count in the header instantly, with no acknowledgemen
 
 ```tsx
 // src/components/DeskHeader.tsx:71-73 — current
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink">
-                  {savedCount}
-                </span>
+<span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink">
+  {savedCount}
+</span>
 ```
 
 The button around it animates only when it first appears, so subsequent saves feel silent.
@@ -25,15 +25,15 @@ Key the badge by the count so each change remounts it and plays a one-shot pop. 
 
 ```tsx
 // src/components/DeskHeader.tsx:71-73 — target
-                <motion.span
-                  key={savedCount}
-                  initial={{ scale: 0.85, opacity: 0.6 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={spring.snappy}
-                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink"
-                >
-                  {savedCount}
-                </motion.span>
+<motion.span
+  key={savedCount}
+  initial={{ scale: 0.85, opacity: 0.6 }}
+  animate={{ scale: 1, opacity: 1 }}
+  transition={spring.snappy}
+  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink"
+>
+  {savedCount}
+</motion.span>
 ```
 
 ## Repo conventions to follow

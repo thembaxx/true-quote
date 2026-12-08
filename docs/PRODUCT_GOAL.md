@@ -13,7 +13,7 @@ first car loan to a family on a hospital plan — where a person describes a
 need in plain language and receives a comparison they can trust and act on,
 without surrendering contact details first.
 
-"Generative" means: intent in, the best *deterministic* view out. The model
+"Generative" means: intent in, the best _deterministic_ view out. The model
 routes and arranges; typed engines over dated rate tables compute every
 figure; a verifier re-derives every displayed rand from those tables;
 shortlisting is re-checked server-side against the recorded turn.
@@ -62,10 +62,11 @@ decision, kill rate. Product measures still to be collected with real users:
 
 The tool and component surface is frozen while the freeze gates above are
 open. `pnpm check:freeze` enforces this list mechanically: adding a tool or
-a catalog component requires editing this block *and* adding a decision-log
+a catalog component requires editing this block _and_ adding a decision-log
 entry below, in the same change. That friction is the point.
 
 <!-- frozen-surface:start -->
+
 tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
 components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, IntakeCard, MetricCard, ProductComparisonCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
 <!-- frozen-surface:end -->

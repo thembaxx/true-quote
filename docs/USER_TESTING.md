@@ -49,7 +49,7 @@ verbatim misunderstanding. Do not explain the interface mid-task.
 
 - At least 4 of 5 state the chosen plan's catch and its annual/true cost
   correctly, without prompting.
-- At least 4 of 5 say shortlisting is *not* an application and that final
+- At least 4 of 5 say shortlisting is _not_ an application and that final
   terms sit with the provider.
 - At least 4 of 5 describe the car figures as indicative, not a live quote.
 - Nobody prices the hospital question from the refusal card or invents a

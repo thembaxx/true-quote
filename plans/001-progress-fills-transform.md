@@ -29,15 +29,17 @@ triggers layout:
 
 ```tsx
 // src/components/intake/IntakeCard.tsx:253-261 — current
-                {steps.length > 1 && (
-                  <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <motion.div
-                      className="h-full rounded-full bg-accent-fill"
-                      animate={{ width: `${progress}%` }}
-                      transition={reduce ? { duration: 0 } : spring.snappy}
-                    />
-                  </div>
-                )}
+{
+  steps.length > 1 && (
+    <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
+      <motion.div
+        className="h-full rounded-full bg-accent-fill"
+        animate={{ width: `${progress}%` }}
+        transition={reduce ? { duration: 0 } : spring.snappy}
+      />
+    </div>
+  );
+}
 ```
 
 `width` is a layout property. It is recalculated and repainted on every update, and because it is
@@ -67,15 +69,17 @@ IntakeCard: scale from the left edge inside the existing clipped track.
 
 ```tsx
 // src/components/intake/IntakeCard.tsx:253-261 — target
-                {steps.length > 1 && (
-                  <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <motion.div
-                      className="h-full w-full origin-left rounded-full bg-accent-fill"
-                      animate={{ scaleX: progress / 100 }}
-                      transition={reduce ? { duration: 0 } : spring.snappy}
-                    />
-                  </div>
-                )}
+{
+  steps.length > 1 && (
+    <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
+      <motion.div
+        className="h-full w-full origin-left rounded-full bg-accent-fill"
+        animate={{ scaleX: progress / 100 }}
+        transition={reduce ? { duration: 0 } : spring.snappy}
+      />
+    </div>
+  );
+}
 ```
 
 ## Repo conventions to follow
