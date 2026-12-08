@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { duration, ease, spring } from "@/lib/motion";
 import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
 
 const isFigureValue = (value: string) => value.length <= 48 && !/[.!?]\s/.test(value);
@@ -167,15 +167,37 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             className="mt-2 shrink-0"
           />
         )}
-        <div className="mt-1.5 flex items-baseline justify-center gap-2">
+        <div className="relative mt-1.5 flex items-baseline justify-center gap-2">
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
-          <span className="text-caption text-ink-subtle">/ {unit}</span>
+          {/* The digits roll; the unit crossfades on the same beat so the
+              whole figure changes as one. */}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={unit}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: duration.quick, ease: ease.out }}
+              className="text-caption text-ink-subtle"
+            >
+              / {unit}
+            </motion.span>
+          </AnimatePresence>
         </div>
-        {view === "year" && best.annualShortfallZar !== undefined && (
-          <p className="text-caption tabular-nums text-ink-muted">
-            incl. {formatZar(best.annualShortfallZar)} expected care
-          </p>
-        )}
+        <AnimatePresence initial={false}>
+          {view === "year" && best.annualShortfallZar !== undefined && (
+            <motion.p
+              key="annual-care"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -2 }}
+              transition={{ duration: duration.short, ease: ease.out }}
+              className="text-caption tabular-nums text-ink-muted"
+            >
+              incl. {formatZar(best.annualShortfallZar)} expected care
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Catch before the highlight: the flattering line never outruns the

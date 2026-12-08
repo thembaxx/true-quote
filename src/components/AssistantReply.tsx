@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { duration, ease, spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
@@ -235,7 +235,19 @@ export function AssistantReply({
             verified={!halted && !streaming && (report ? report.ok : true)}
           />
         </div>
-        {streaming && spec && !checkable && <ResultSkeleton />}
+        {/* The placeholder fades while the first real card enters, so the
+            handoff never blinks through an empty frame. */}
+        <AnimatePresence initial={false}>
+          {streaming && spec && !checkable && (
+            <motion.div
+              key="result-skeleton"
+              exit={{ opacity: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+            >
+              <ResultSkeleton />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </article>
     </OfferDetailProvider>
   );

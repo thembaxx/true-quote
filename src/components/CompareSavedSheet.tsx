@@ -250,95 +250,103 @@ export function CompareSavedSheet({
               <CompareMatrix group={group} diffOnly={diffOnly} />
 
               <ul className="flex flex-col gap-2.5">
-                {group.quotes.map((quote) => {
-                  const key = savedQuoteKey(quote);
-                  const cheapest = group.quotes.length > 1 && key === savedQuoteKey(group.cheapest);
-                  return (
-                    <motion.li key={key} layout transition={spring.gentle}>
-                      <article className="rounded-row bg-inset p-4">
-                        <header className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <ProviderTile name={quote.provider} size="md" />
-                            <div className="min-w-0">
-                              <p className="min-w-0 break-words text-caption text-ink-subtle">
-                                {quote.provider}
-                              </p>
-                              <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
-                                {quote.name}
-                              </h4>
+                <AnimatePresence initial={false}>
+                  {group.quotes.map((quote) => {
+                    const key = savedQuoteKey(quote);
+                    const cheapest =
+                      group.quotes.length > 1 && key === savedQuoteKey(group.cheapest);
+                    return (
+                      <motion.li
+                        key={key}
+                        layout
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={spring.gentle}
+                      >
+                        <article className="rounded-row bg-inset p-4">
+                          <header className="flex items-start justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <ProviderTile name={quote.provider} size="md" />
+                              <div className="min-w-0">
+                                <p className="min-w-0 break-words text-caption text-ink-subtle">
+                                  {quote.provider}
+                                </p>
+                                <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+                                  {quote.name}
+                                </h4>
+                              </div>
                             </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => onRemove(key)}
-                            aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                            className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            <X aria-hidden className="size-4" />
-                          </button>
-                        </header>
+                            <button
+                              type="button"
+                              onClick={() => onRemove(key)}
+                              aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
+                              className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                              <X aria-hidden className="size-4" />
+                            </button>
+                          </header>
 
-                        {quote.finePrintCatch && (
-                          <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout leading-relaxed text-ink">
-                            {keepMoneyTogether(quote.finePrintCatch)}
-                          </p>
-                        )}
-
-                        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-                          <div className="flex items-baseline gap-1.5">
-                            <Figure value={formatZar(quote.monthlyZar)} size="figure" />
-                            <span className="text-caption text-ink-subtle">/ month</span>
-                          </div>
-                          {cheapest && (
-                            <Pill tone="verify" dot>
-                              Cheapest here
-                            </Pill>
-                          )}
-                        </div>
-
-                        {group.quotes.length > 1 && !cheapest && (
-                          <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
-                            +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month over
-                            the cheapest here
-                          </p>
-                        )}
-
-                        {quote.riskLabel &&
-                          typeof quote.riskZar === "number" &&
-                          quote.riskZar > 0 && (
-                            <p className="mt-2 flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
-                              <span>{quote.riskLabel}</span>
-                              <span className="figure text-ink-muted">
-                                {formatZar(quote.riskZar)}
-                              </span>
+                          {quote.finePrintCatch && (
+                            <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout leading-relaxed text-ink">
+                              {keepMoneyTogether(quote.finePrintCatch)}
                             </p>
                           )}
 
-                        <div className="mt-3 flex flex-wrap items-center gap-1">
-                          {quote.evidence && (
+                          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+                            <div className="flex items-baseline gap-1.5">
+                              <Figure value={formatZar(quote.monthlyZar)} size="figure" />
+                              <span className="text-caption text-ink-subtle">/ month</span>
+                            </div>
+                            {cheapest && (
+                              <Pill tone="verify" dot>
+                                Cheapest here
+                              </Pill>
+                            )}
+                          </div>
+
+                          {group.quotes.length > 1 && !cheapest && (
+                            <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
+                              +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month
+                              over the cheapest here
+                            </p>
+                          )}
+
+                          {quote.riskLabel &&
+                            typeof quote.riskZar === "number" &&
+                            quote.riskZar > 0 && (
+                              <p className="mt-2 flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
+                                <span>{quote.riskLabel}</span>
+                                <span className="figure text-ink-muted">
+                                  {formatZar(quote.riskZar)}
+                                </span>
+                              </p>
+                            )}
+
+                          <div className="mt-3 flex flex-wrap items-center gap-1">
+                            {quote.evidence && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => onReopen(quote)}
+                                icon={<ArrowRight aria-hidden className="size-4" />}
+                              >
+                                Reopen
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => onReopen(quote)}
-                              icon={<ArrowRight aria-hidden className="size-4" />}
+                              loading={downloading === key}
+                              onClick={() => void download(quote)}
+                              icon={<DownloadSimple aria-hidden className="size-4" />}
                             >
-                              Reopen
+                              {downloaded === key ? "Download again" : "Download schedule"}
                             </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            loading={downloading === key}
-                            onClick={() => void download(quote)}
-                            icon={<DownloadSimple aria-hidden className="size-4" />}
-                          >
-                            {downloaded === key ? "Download again" : "Download schedule"}
-                          </Button>
-                        </div>
-                      </article>
-                    </motion.li>
-                  );
-                })}
+                          </div>
+                        </article>
+                      </motion.li>
+                    );
+                  })}
+                </AnimatePresence>
               </ul>
             </motion.section>
           ))}

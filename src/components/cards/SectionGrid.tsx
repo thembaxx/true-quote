@@ -14,14 +14,14 @@ import {
   type ReactNode,
 } from "react";
 import { CaretLeft, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { duration, ease, spring } from "@/lib/motion";
 
 /** The fields a rendered card publishes for the phone pagination count. */
 type CardRow = {
@@ -265,8 +265,8 @@ export function SectionGrid({
       aria-label={heading || undefined}
       className={
         wrapsGrid
-          ? "section-grid flex w-full scroll-mt-24 flex-col gap-3"
-          : "section-grid flex w-full scroll-mt-24 flex-col gap-6"
+          ? "section-grid relative flex w-full scroll-mt-24 flex-col gap-3"
+          : "section-grid relative flex w-full scroll-mt-24 flex-col gap-6"
       }
     >
       {wrapsGrid ? (
@@ -334,32 +334,44 @@ export function SectionGrid({
         </p>
       )}
 
-      {items.length === 0 && streaming ? (
-        <div aria-hidden className="grid gap-4 sm:grid-cols-2">
-          {[0, 1].map((index) => (
-            <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-3">
-              <div className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
-                <Skeleton className="size-14 shrink-0 rounded-tile" />
-                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                  <Skeleton className="h-2.5 w-24" />
-                  <Skeleton className="h-5 w-3/5" />
+      {/* Pop the placeholder out of flow on exit so the first card takes its
+          place immediately while the skeleton fades over it. */}
+      <AnimatePresence initial={false} mode="popLayout">
+        {items.length === 0 && streaming && (
+          <motion.div
+            key="deck-skeleton"
+            aria-hidden
+            exit={{ opacity: 0 }}
+            transition={{ duration: duration.micro, ease: ease.out }}
+            className="grid w-full gap-4 sm:grid-cols-2"
+          >
+            {[0, 1].map((index) => (
+              <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-3">
+                <div className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+                  <Skeleton className="size-14 shrink-0 rounded-tile" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                    <Skeleton className="h-2.5 w-24" />
+                    <Skeleton className="h-5 w-3/5" />
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-col gap-2 rounded-row bg-inset px-4 py-3.5">
-                <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-2.5 w-full" />
-                <Skeleton className="h-2.5 w-4/5" />
-              </div>
-              <div className="rounded-row bg-inset px-4 py-3.5">
-                <Skeleton className="h-9 w-2/5" />
-              </div>
-              <div className="mt-auto flex min-h-11 items-center rounded-row bg-inset px-4">
-                <Skeleton className="h-3 w-20" />
-              </div>
-            </Card>
-          ))}
-        </div>
-      ) : items.length === 0 ? (
+                <div className="flex flex-col gap-2 rounded-row bg-inset px-4 py-3.5">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-2.5 w-full" />
+                  <Skeleton className="h-2.5 w-4/5" />
+                </div>
+                <div className="rounded-row bg-inset px-4 py-3.5">
+                  <Skeleton className="h-9 w-2/5" />
+                </div>
+                <div className="mt-auto flex min-h-11 items-center rounded-row bg-inset px-4">
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              </Card>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {items.length === 0 && !streaming ? (
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -388,7 +400,7 @@ export function SectionGrid({
             Adjust and ask again
           </button>
         </motion.div>
-      ) : (
+      ) : items.length > 0 ? (
         <>
           <motion.div
             ref={scroller}
@@ -454,7 +466,7 @@ export function SectionGrid({
             </>
           )}
         </>
-      )}
+      ) : null}
     </section>
   );
 }

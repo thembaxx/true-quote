@@ -94,8 +94,11 @@ export function VerificationPill({
 
   if (!ok) {
     return (
-      <div
+      <motion.div
         role="alert"
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={spring.gentle}
         className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-3 shadow-link-widget"
       >
         <div className="flex flex-col gap-2 rounded-row bg-warn-soft/45 px-4 py-3.5">
@@ -131,32 +134,38 @@ export function VerificationPill({
             {retrying ? "Comparing again" : "Compare again"}
           </motion.button>
         )}
-      </div>
+      </motion.div>
     );
   }
 
   return (
     <>
-      <motion.button
-        type="button"
-        onClick={() => setOpen(true)}
-        whileTap={press}
-        transition={spring.snappy}
-        className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full border border-line/60 bg-shell px-4 py-2 text-caption text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={spring.gentle}
       >
-        <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
-        <span className="text-left tabular-nums">
-          <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
-          <span> · {plural(calls, "source")}</span>
-          {warnings.length > 0 && (
-            <span className="font-medium text-warn"> · {warnings.length} note</span>
-          )}
-        </span>
-        <CaretRight
-          aria-hidden
-          className="size-3.5 text-ink-subtle transition-transform duration-short group-hover:translate-x-0.5 group-hover:text-ink"
-        />
-      </motion.button>
+        <motion.button
+          type="button"
+          onClick={() => setOpen(true)}
+          whileTap={press}
+          transition={spring.snappy}
+          className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full border border-line/60 bg-shell px-4 py-2 text-caption text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
+          <span className="text-left tabular-nums">
+            <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
+            <span> · {plural(calls, "source")}</span>
+            {warnings.length > 0 && (
+              <span className="font-medium text-warn"> · {warnings.length} note</span>
+            )}
+          </span>
+          <CaretRight
+            aria-hidden
+            className="size-3.5 text-ink-subtle transition-transform duration-short group-hover:translate-x-0.5 group-hover:text-ink"
+          />
+        </motion.button>
+      </motion.div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="What was matched">
         <div className="flex flex-col gap-4 pb-2">
