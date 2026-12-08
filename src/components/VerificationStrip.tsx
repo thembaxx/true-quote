@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowClockwise, CaretRight, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CATEGORY_SOURCE, type DeskCategory } from "@/lib/categories";
@@ -22,6 +23,8 @@ interface SourceLine {
   key: string;
   label: string;
   detail?: string;
+  /** Publisher behind the line, for its tile; absent on category fallbacks. */
+  publisher?: string;
 }
 
 /**
@@ -47,6 +50,7 @@ function sourceLines(offers: readonly ReceiptOffer[]): SourceLine[] {
         detail: source.published
           ? `effective ${formatEffectiveDate(source.meta.effectiveFrom)}`
           : `revalidated ${formatEffectiveDate(source.meta.effectiveFrom)}`,
+        publisher: source.publisher,
       });
       continue;
     }
@@ -174,9 +178,12 @@ export function VerificationPill({
               {sources.slice(0, MAX_SOURCES).map((source) => (
                 <li
                   key={source.key}
-                  className="flex items-baseline justify-between gap-4 py-2.5 text-footnote leading-relaxed"
+                  className="flex items-center justify-between gap-4 py-2.5 text-footnote leading-relaxed"
                 >
-                  <span className="font-medium text-ink">{source.label}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {source.publisher && <ProviderTile name={source.publisher} size="sm" />}
+                    <span className="font-medium text-ink">{source.label}</span>
+                  </span>
                   {source.detail && (
                     <span className="shrink-0 text-right tabular-nums text-ink-muted">
                       {source.detail}

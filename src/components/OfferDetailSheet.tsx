@@ -66,12 +66,32 @@ export function OfferDetailSheet() {
     closeOffer();
   };
 
+  const footer = offer ? (
+    blocked ? (
+      <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-footnote text-ink">
+        <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+        <span>The rate table does not back this figure, so it cannot be locked.</span>
+      </p>
+    ) : (
+      <Button
+        fullWidth
+        className="h-14"
+        onClick={lock}
+        icon={<Lock aria-hidden className="size-4" />}
+        aria-label={`Lock quote for ${offer.provider} ${offer.name}`}
+      >
+        Lock quote
+      </Button>
+    )
+  ) : undefined;
+
   return (
     <Sheet
       open={Boolean(offer)}
       onClose={closeOffer}
       title={offer ? `${offer.provider} ${offer.name}` : "Offer details"}
       hideHeaderTitle
+      footer={footer}
     >
       {offer && (
         <motion.div
@@ -144,27 +164,6 @@ export function OfferDetailSheet() {
           )}
 
           <RateCardNote productId={offer.productId} className="px-2" />
-
-          {blocked ? (
-            <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-footnote text-ink">
-              <WarningCircle
-                aria-hidden
-                className="mt-0.5 size-4 shrink-0 text-warn"
-                weight="fill"
-              />
-              <span>The rate table does not back this figure, so it cannot be locked.</span>
-            </p>
-          ) : (
-            <Button
-              fullWidth
-              className="h-14"
-              onClick={lock}
-              icon={<Lock aria-hidden className="size-4" />}
-              aria-label={`Lock quote for ${offer.provider} ${offer.name}`}
-            >
-              Lock quote
-            </Button>
-          )}
         </motion.div>
       )}
     </Sheet>

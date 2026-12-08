@@ -33,6 +33,7 @@ export function Sheet({
   children,
   snap = "auto",
   hideHeaderTitle = false,
+  footer,
 }: {
   open: boolean;
   onClose: () => void;
@@ -44,6 +45,9 @@ export function Sheet({
   /** Hero sheets (offer detail) name themselves in the content; the title
    * stays as the dialog's accessible name but is not drawn in the header. */
   hideHeaderTitle?: boolean;
+  /** Pinned action bar at the sheet's foot, below the scroll area, so the
+   * one commit action (Lock quote) stays reachable at any scroll depth. */
+  footer?: ReactNode;
 }) {
   const dragControls = useDragControls();
   const dragY = useMotionValue(0);
@@ -158,7 +162,9 @@ export function Sheet({
                   >
                     <div
                       data-material="surface"
-                      className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line/70 bg-shell/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6"
+                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6 ${
+                        hideHeaderTitle ? "" : "border-b border-line/70"
+                      }`}
                     >
                       <Dialog.Title
                         className={
@@ -183,6 +189,11 @@ export function Sheet({
                     </div>
                     <div className="pt-4">{children}</div>
                   </div>
+                  {footer && (
+                    <div className="shrink-0 border-t border-line/70 bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+                      {footer}
+                    </div>
+                  )}
                 </motion.div>
               </motion.div>
             </Dialog.Content>

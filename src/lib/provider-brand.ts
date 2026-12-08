@@ -23,6 +23,22 @@ export function providerInitials(name: string): string {
   return word.slice(0, 2).toUpperCase();
 }
 
+/**
+ * The one-letter monogram a large tile draws (Klarna-style): the first letter
+ * of the provider's name, except short acronyms (FNB) which stay whole —
+ * they are the mark. Large tiles read as logos at a glance where two small
+ * letters read as a label.
+ */
+export function providerMonogram(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  const first = words[0];
+  if (words.length === 1 && first.length <= 3 && first === first.toUpperCase()) {
+    return first.toUpperCase();
+  }
+  return first[0].toUpperCase();
+}
+
 /** "Discovery Health" -> "discoveryhealth": the lookup key for the brand table. */
 function slugOf(name: string): string {
   return name

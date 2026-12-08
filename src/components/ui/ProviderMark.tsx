@@ -1,19 +1,26 @@
-import { providerBrand, providerInitials, providerPaletteSlot } from "@/lib/provider-brand";
+import {
+  providerBrand,
+  providerInitials,
+  providerMonogram,
+  providerPaletteSlot,
+} from "@/lib/provider-brand";
 
 // Re-exported for callers that already read initials from here; the pure
 // helpers themselves live in lib/provider-brand so the PDF schedule can
 // draw the same tile without importing a component module.
-export { providerBrand, providerInitials, providerPaletteSlot };
+export { providerBrand, providerInitials, providerMonogram, providerPaletteSlot };
 
 export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
 
 const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
-  // 28px inline mark (marquee, captions): initials shrink with the tile, so
+  // 36px inline mark (marquee, captions): initials shrink with the tile, so
   // the mark stays a solid coloured squircle instead of crammed 10px text.
-  sm: { box: "size-7 rounded-xs", text: "text-[10px]" },
+  sm: { box: "size-9 rounded-xs", text: "text-[12px]" },
   md: { box: "size-12 rounded-tile", text: "text-[15px]" },
-  lg: { box: "size-14 rounded-tile", text: "text-[17px]" },
-  hero: { box: "size-16 rounded-tile", text: "text-[22px]" },
+  // Large tiles draw the one-letter monogram at logo scale (see
+  // providerMonogram); acronyms stay whole at a step smaller.
+  lg: { box: "size-14 rounded-tile", text: "text-[21px]" },
+  hero: { box: "size-16 rounded-tile", text: "text-[27px]" },
 };
 
 /**
@@ -33,7 +40,7 @@ export function ProviderTile({
   className?: string;
 }) {
   const brand = providerBrand(name);
-  const initials = providerInitials(name);
+  const mark = size === "lg" || size === "hero" ? providerMonogram(name) : providerInitials(name);
   const { box, text } = TILE_CLASSES[size];
   return (
     <span
@@ -42,14 +49,14 @@ export function ProviderTile({
       data-palette={brand ? undefined : providerPaletteSlot(name)}
       className={`provider-tile squircle grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
     >
-      {initials}
+      {mark}
     </span>
   );
 }
 
 /**
  * The small inline mark. Kept for the marquee and caption rows; it now draws
- * the same solid squircle as ProviderTile (28px) instead of bare initials,
+ * the same solid squircle as ProviderTile (36px) instead of bare initials,
  * which at 16-20px read as a smudge rather than an icon.
  */
 export function ProviderMark({

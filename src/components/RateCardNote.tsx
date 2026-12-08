@@ -4,6 +4,7 @@ import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
 import { MEDICAL_PLANS, type MedicalPlan } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import {
   indicativeDatasetIsCurrent,
   isPublishedRateCard,
@@ -72,15 +73,16 @@ export function RateCardNote({
 
   return (
     <div
-      className={`flex items-start gap-2 text-caption leading-relaxed text-ink-muted ${className}`}
+      className={`flex items-start gap-3 text-caption leading-relaxed text-ink-muted ${className}`}
     >
-      <SealCheck
-        aria-hidden
-        className={`mt-0.5 size-3.5 shrink-0 ${current ? "text-verify" : "text-warn"}`}
-        weight="fill"
-      />
+      <ProviderTile name={publisher} size="sm" className="mt-0.5" />
       <div className="min-w-0">
         <p>
+          <SealCheck
+            aria-hidden
+            className={`mr-1 inline size-3.5 align-[-2px] ${current ? "text-verify" : "text-warn"}`}
+            weight="fill"
+          />
           <span className="font-medium text-ink">{publisher}</span>{" "}
           {published ? "rate card" : "indicative dataset"} · effective{" "}
           <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>

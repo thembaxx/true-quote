@@ -1,7 +1,7 @@
 "use client";
 
-import { CaretRight, Check, WarningCircle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { CaretRight, Check, Eye, WarningCircle } from "@phosphor-icons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
@@ -44,6 +44,7 @@ export function AnnualCostCard({
   rank?: number;
 }) {
   const { openOffer } = useOfferDetail();
+  const reduce = useReducedMotion();
   const total = Math.max(annualPremiumZar + annualShortfallZar, 1);
   const premiumShare = Math.round((annualPremiumZar / total) * 100);
 
@@ -65,7 +66,10 @@ export function AnnualCostCard({
     });
 
   return (
-    <article
+    <motion.article
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(6px)" }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={spring.gentle}
       data-surface="card"
       data-card-row={JSON.stringify({
         productId,
@@ -147,7 +151,12 @@ export function AnnualCostCard({
         aria-hidden
         className="mt-auto flex min-h-11 items-center justify-between rounded-row bg-inset px-4"
       >
-        <span className="text-callout font-medium text-ink">View details</span>
+        <span className="flex items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-xs bg-shell text-ink-subtle">
+            <Eye className="size-4" />
+          </span>
+          <span className="text-callout font-medium text-ink">View details</span>
+        </span>
         <CaretRight className="size-4 text-ink-subtle" />
       </div>
 
@@ -159,6 +168,6 @@ export function AnnualCostCard({
       >
         <span className="sr-only">View details for the full catch and lock</span>
       </button>
-    </article>
+    </motion.article>
   );
 }

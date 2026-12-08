@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   BookmarkSimple,
+  Check,
   CheckCircle,
   DownloadSimple,
   MinusCircle,
@@ -383,6 +384,29 @@ export function LockQuoteSheet({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={spring.gentle}
               >
+                <ol
+                  aria-label="How this quote was saved"
+                  className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-caption"
+                >
+                  {["Compared", "Checked", "Saved"].map((label, index) => (
+                    <motion.li
+                      key={label}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ ...spring.gentle, delay: index * 0.09 }}
+                      className="flex items-center gap-1.5"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid size-5 place-items-center rounded-full bg-accent-fill text-on-accent"
+                      >
+                        <Check weight="bold" className="size-3" />
+                      </span>
+                      <span className="font-medium text-ink">{label}</span>
+                      {index < 2 && <span aria-hidden className="mx-0.5 h-px w-5 bg-line-strong" />}
+                    </motion.li>
+                  ))}
+                </ol>
                 <Receipt
                   reference={bound.reference}
                   issuedAt={bound.at}

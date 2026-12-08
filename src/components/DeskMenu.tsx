@@ -232,11 +232,10 @@ export function DeskMenu({
             transition={spring.snappy}
             className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-row bg-inset px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="inline-flex items-center gap-2">
-              <UserCircle
-                aria-hidden
-                className="size-[18px] text-ink-subtle transition-colors duration-short group-hover:text-ink"
-              />
+            <span className="inline-flex items-center gap-2.5">
+              <span className="grid size-8 place-items-center rounded-xs bg-shell text-ink-subtle transition-colors duration-short group-hover:text-ink">
+                <UserCircle aria-hidden className="size-4.5" />
+              </span>
               {hasDetails ? "Edit your details" : "Add your details"}
             </span>
             <CaretDown

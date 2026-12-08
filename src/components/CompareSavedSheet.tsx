@@ -15,6 +15,88 @@ import { CATEGORY_LABEL } from "@/lib/categories";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
 
 /**
+ * The aligned figures for one group, side by side: monthly, and the risk
+ * amount when every quote in the group carries one. Values are copied from
+ * the saved quotes exactly as kept; the full catch stays on each card
+ * below, so the matrix never hides a material term behind a column.
+ * Groups of more than four fall back to the cards alone.
+ */
+function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boolean }) {
+  const quotes = group.quotes;
+  if (quotes.length < 2 || quotes.length > 4) return null;
+
+  const hasRisk = quotes.every((quote) => typeof quote.riskZar === "number" && quote.riskZar > 0);
+  const riskLabel = hasRisk ? (quotes[0].riskLabel ?? "Risk amount") : null;
+  const cheapestKey = savedQuoteKey(group.cheapest);
+
+  const allRows: { label: string; values: string[]; monthly?: boolean }[] = [
+    { label: "Monthly", values: quotes.map((quote) => formatZar(quote.monthlyZar)), monthly: true },
+    ...(hasRisk && riskLabel
+      ? [
+          {
+            label: riskLabel,
+            values: quotes.map((quote) => formatZar(quote.riskZar ?? 0)),
+          },
+        ]
+      : []),
+  ];
+  const rows = diffOnly ? allRows.filter((row) => new Set(row.values).size > 1) : allRows;
+
+  return (
+    <div className="rounded-row bg-inset px-4 py-3.5">
+      <table className="w-full border-collapse">
+        <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="w-[8.5rem]" aria-hidden />
+            {quotes.map((quote) => (
+              <th key={savedQuoteKey(quote)} scope="col" className="px-1 pb-2 align-top">
+                <span className="flex flex-col items-center gap-1.5">
+                  <ProviderTile name={quote.provider} size="sm" />
+                  <span className="text-center text-caption font-medium leading-tight text-ink">
+                    {quote.provider}
+                  </span>
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label} className="border-t border-line/70">
+              <th
+                scope="row"
+                className="py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+              >
+                {row.label}
+              </th>
+              {row.values.map((value, index) => (
+                <td key={index} className="px-1 py-2.5 text-center">
+                  <span
+                    className={
+                      row.monthly && savedQuoteKey(quotes[index]) === cheapestKey
+                        ? "figure text-callout font-semibold text-verify"
+                        : "figure text-callout text-ink"
+                    }
+                  >
+                    {value}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length === 0 ? (
+        <p className="pt-1 text-caption text-ink-muted">All compared figures are the same here.</p>
+      ) : (
+        <p className="pt-2 text-caption text-ink-subtle">Full catches stay on each card below.</p>
+      )}
+    </div>
+  );
+}
+
+/**
  * The compare shelf, side by side. Each row is a quote the server already
  * approved for this turn, so the sheet never introduces a figure the rate
  * table did not return: it sorts, names the spread, and gets out of the way.
@@ -40,6 +122,7 @@ export function CompareSavedSheet({
   const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [diffOnly, setDiffOnly] = useState(false);
 
   const download = async (quote: SavedQuote) => {
     const key = savedQuoteKey(quote);
@@ -134,7 +217,7 @@ export function CompareSavedSheet({
               aria-labelledby={`saved-group-${group.category}`}
               className="flex flex-col gap-2.5"
             >
-              <div className="flex items-baseline justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <h3
                   id={`saved-group-${group.category}`}
                   className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle"
@@ -142,13 +225,29 @@ export function CompareSavedSheet({
                   {CATEGORY_LABEL[group.category]}
                 </h3>
                 {group.quotes.length > 1 && (
-                  <p className="text-caption tabular-nums text-ink-muted">
-                    {group.spreadZar > 0
-                      ? `${formatZar(group.spreadZar)} a month apart`
-                      : "Same monthly price"}
-                  </p>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <p className="text-caption tabular-nums text-ink-muted">
+                      {group.spreadZar > 0
+                        ? `${formatZar(group.spreadZar)} a month apart`
+                        : "Same monthly price"}
+                    </p>
+                    <button
+                      type="button"
+                      aria-pressed={diffOnly}
+                      onClick={() => setDiffOnly((value) => !value)}
+                      className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-colors duration-short focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        diffOnly
+                          ? "border-accent/40 bg-shell text-ink"
+                          : "border-line/60 bg-shell/60 text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      Differences only
+                    </button>
+                  </span>
                 )}
               </div>
+
+              <CompareMatrix group={group} diffOnly={diffOnly} />
 
               <ul className="flex flex-col gap-2.5">
                 {group.quotes.map((quote) => {

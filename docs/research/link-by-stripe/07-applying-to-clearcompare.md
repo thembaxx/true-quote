@@ -119,6 +119,25 @@
 > provider tile identity moved to `src/lib/provider-brand.ts` so the PDF
 > schedule draws the same coloured tile as the desk.
 >
+> **Phase 9 — monogram tiles, pinned sheet CTA, compare matrix (2026-12-08).**
+> Provider tiles at lg/hero now draw a one-letter monogram at logo scale
+> (acronyms like FNB stay whole); marquee tiles grow 28→36px; the verification
+> receipt sources and `RateCardNote` carry tiles too, so no surface renders a
+> provider as bare text. `Sheet` gains a pinned footer bar: the offer drawer’s
+> Lock quote (or its blocked warning) stays reachable at any scroll depth,
+> and hero sheets drop the header rule. The saved-quotes shelf gains a
+> side-by-side figures matrix per group (monthly, plus the risk amount when
+> every quote carries one; cheapest monthly in verify green) with a
+> Differences-only toggle that hides identical rows — catches stay on the
+> cards below. Menu rows (card View-details, desk menu) gain icon tiles.
+> Cards and the inline hero land with a 6px un-blur (reduced-motion: opacity
+> only); the lock sheet’s saved state stages Compared → Checked → Saved above
+> the receipt. Screenshots: `assets/prototype/phase9-*.png`. easyui.site was
+> surveyed (142 components): no logo component exists; Smart Comparison’s
+> differences-filter pattern and Payment Status’s staged lifecycle were
+> borrowed as patterns, SkeletonReveal as the landing treatment; Animated
+> Number remains deliberately unused (count-up paints unpriced figures).
+>
 > **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
 > cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,

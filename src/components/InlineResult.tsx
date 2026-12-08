@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -39,6 +39,9 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  * catch in an inset row before the highlight, same order as the full card.
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
+  const reduce = useReducedMotion();
+  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(6px)" };
+  const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" };
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
@@ -53,8 +56,8 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       <motion.section
         data-inline-result=""
         aria-label="Short answer"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={enter}
+        animate={settled}
         transition={spring.gentle}
         className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
       >
@@ -113,8 +116,8 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
     <motion.section
       data-inline-result=""
       aria-label="Short answer"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={enter}
+      animate={settled}
       transition={spring.gentle}
       className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-3 shadow-link-widget"
     >
