@@ -28,6 +28,7 @@
     "check:compare": "node scripts/compare-check.mjs",
     "check:assumptions": "node scripts/assumptions-check.mjs",
     "check:privacy": "node scripts/privacy-check.mjs",
+    "check:ratelimit": "node scripts/rate-limit-check.mjs",
     "signals": "node scripts/signals.mjs",
     "rate-cards": "node scripts/rate-cards.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",

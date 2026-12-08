@@ -68,6 +68,14 @@ multi-instance serving remains future work in
 [`plans/014-deployable-store.md`](plans/014-deployable-store.md); until it lands, do not
 run more than one instance against one store, and do not scale out behind a load balancer.
 
+Two guardrails protect the paid endpoint itself. Comparisons are limited per connection
+(default 20 a minute, `RATE_LIMIT_PER_MINUTE`): over the limit the endpoint answers 429
+with `Retry-After` before any model spend, counted in process memory, so the limit is
+per instance and resets on restart. And when a stream fails because the configured model
+ID itself is gone, that model is retired for the life of the process and later requests,
+including the caller's retry of the failed turn, use `GEMINI_FALLBACK_MODEL`
+(default `gemini-3.5-flash`); quota, network and auth failures never retire a model.
+
 ## The loop
 
 1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results and
@@ -107,6 +115,7 @@ pnpm check:properties   # 12 properties over 250 generated cases each
 pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # 20 rules of the lock/bind loop
 pnpm check:saved        # 20 compare-shelf rules on the live module
+pnpm check:ratelimit    # 9 guardrail rules: per-connection limit and model retirement
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 ```
 

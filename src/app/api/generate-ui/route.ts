@@ -16,14 +16,42 @@ import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
+import { clientIp, createRateLimiter, parseRateLimitPerMinute } from "@/lib/rate-limit";
+import { createModelSelector, modelIdsFromEnv } from "@/lib/model-fallback";
 
 export const maxDuration = 60;
+
+/**
+ * One limiter and one model selector per process. The limiter counts per
+ * connection (see rate-limit.ts for what that does and does not promise);
+ * the selector retires the primary model the first time a stream fails
+ * because the ID itself is gone, so the caller's retry lands on the
+ * fallback instead of the same dead ID (see model-fallback.ts).
+ */
+const limiter = createRateLimiter({
+  limit: parseRateLimitPerMinute(process.env.RATE_LIMIT_PER_MINUTE),
+});
+const modelIds = modelIdsFromEnv();
+const models = createModelSelector(modelIds.primary, modelIds.fallback);
 
 export async function POST(req: Request): Promise<Response> {
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return Response.json(
       { error: "Comparisons need GOOGLE_GENERATIVE_AI_API_KEY on the server." },
       { status: 503 },
+    );
+  }
+
+  // Before any body parsing or model spend: a connection over its window
+  // gets a plain 429 it can back off from, whatever it sent.
+  const decision = limiter.allow(clientIp(req.headers));
+  if (!decision.allowed) {
+    return Response.json(
+      { error: "Too many comparisons from this connection. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+      },
     );
   }
 
@@ -34,8 +62,9 @@ export async function POST(req: Request): Promise<Response> {
   const messages = Array.isArray(body?.messages) ? (body.messages as UIMessage[]) : [];
 
   // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
-  // keys created after the cut-over), so the ID is overridable from the environment.
-  const modelId = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+  // keys created after the cut-over), so the ID is overridable from the environment and
+  // the selector retires a dead primary in favour of the fallback (see model-fallback.ts).
+  const modelId = models.current();
 
   // A turn that has not supplied a required detail must not be priced with an
   // invented one. Read the person's own words, then close the tools for the
@@ -78,6 +107,13 @@ export async function POST(req: Request): Promise<Response> {
     system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
     messages: await convertToModelMessages(messages),
     tools,
+    onError: ({ error }) => {
+      if (models.noteError(error)) {
+        console.error(
+          `[model] ${modelId} is unavailable; subsequent requests use ${models.current()}.`,
+        );
+      }
+    },
     stopWhen: stepCountIs(8),
     prepareStep:
       missing.length > 0 || unpriceable || declined
