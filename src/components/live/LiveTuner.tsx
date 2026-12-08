@@ -2,16 +2,50 @@
 
 import { useMemo } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
+import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
 import { Sheet } from "@/components/ui/Sheet";
-import { MedicalLivePanel, type MedicalLiveInput } from "./MedicalLivePanel";
-import { InsuranceLivePanel, type InsuranceLiveInput } from "./InsuranceLivePanel";
-import { CreditLivePanel, type CreditLiveInput } from "./CreditLivePanel";
-import { HouseholdLivePanel, type HouseholdLiveInput } from "./HouseholdLivePanel";
-import { CreditCardLivePanel, type CreditCardLiveInput } from "./CreditCardLivePanel";
-import { HomeLoanLivePanel, type HomeLoanLiveInput } from "./HomeLoanLivePanel";
-import { SimulateLivePanel, type SimulateLiveInput } from "./SimulateLivePanel";
+import type { MedicalLiveInput } from "./MedicalLivePanel";
+import type { InsuranceLiveInput } from "./InsuranceLivePanel";
+import type { CreditLiveInput } from "./CreditLivePanel";
+import type { HouseholdLiveInput } from "./HouseholdLivePanel";
+import type { CreditCardLiveInput } from "./CreditCardLivePanel";
+import type { HomeLoanLiveInput } from "./HomeLoanLivePanel";
+import type { SimulateLiveInput } from "./SimulateLivePanel";
+
+/**
+ * Panels load on first use: each pulls its engine and rate tables, which
+ * the desk's first paint should not pay for on a low-end phone. Types stay
+ * static (erased at runtime); the code splits per panel.
+ */
+const MedicalLivePanel = dynamic(
+  () => import("./MedicalLivePanel").then((m) => m.MedicalLivePanel),
+  { ssr: false },
+);
+const InsuranceLivePanel = dynamic(
+  () => import("./InsuranceLivePanel").then((m) => m.InsuranceLivePanel),
+  { ssr: false },
+);
+const CreditLivePanel = dynamic(() => import("./CreditLivePanel").then((m) => m.CreditLivePanel), {
+  ssr: false,
+});
+const HouseholdLivePanel = dynamic(
+  () => import("./HouseholdLivePanel").then((m) => m.HouseholdLivePanel),
+  { ssr: false },
+);
+const CreditCardLivePanel = dynamic(
+  () => import("./CreditCardLivePanel").then((m) => m.CreditCardLivePanel),
+  { ssr: false },
+);
+const HomeLoanLivePanel = dynamic(
+  () => import("./HomeLoanLivePanel").then((m) => m.HomeLoanLivePanel),
+  { ssr: false },
+);
+const SimulateLivePanel = dynamic(
+  () => import("./SimulateLivePanel").then((m) => m.SimulateLivePanel),
+  { ssr: false },
+);
 
 const medicalInput = z.object({
   children: z.number(),

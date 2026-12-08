@@ -3,7 +3,7 @@
 
 import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const DATA = await mkdtemp(join(tmpdir(), "truequote-decisions-"));
 process.env.DATA_DIR = DATA;
 
-const { openRunJournal, readTurnsFrom, recordTurn } = await import("../src/lib/runs.ts");
+const { openRunJournal, pruneJournalRetention, readTurnsFrom, recordTurn } =
+  await import("../src/lib/runs.ts");
 const { DECISION_WINDOW_MS, appendDecision, confirmDecision, proposeDecision, readDecisionsFrom } =
   await import("../src/lib/decisions.ts");
 const { closeStore, store } = await import("../src/lib/db.ts");
@@ -513,6 +514,38 @@ const CASES = [
       }
       assert.equal(readTurnsFrom(store()).length, turns, "no turn row survived the rollback");
       assert.equal((await readEvents()).length, events, "no turn event survived the rollback");
+    },
+  ],
+  [
+    "retention prunes old turns and stream files, keeps recent ones",
+    async () => {
+      const oldAt = NOW - 40 * 24 * 60 * 60 * 1000;
+      await recordTurn({
+        turnId: "turn_ancient",
+        chatId: CHAT,
+        at: oldAt,
+        ok: true,
+        figures: 1,
+        traced: 1,
+        calls: 1,
+        errorCount: 0,
+        rows: ROWS,
+      });
+      const streams = join(DATA, "streams");
+      await mkdir(streams, { recursive: true });
+      const ancient = join(streams, "ancientchat.sse");
+      const fresh = join(streams, "freshchat.sse");
+      await writeFile(ancient, "data: {}\n", "utf8");
+      await writeFile(fresh, "data: {}\n", "utf8");
+      const oldDate = new Date(oldAt);
+      await utimes(ancient, oldDate, oldDate);
+
+      const pruned = await pruneJournalRetention(NOW, 30);
+      assert.ok(pruned.turns >= 1, "the ancient turn should be pruned");
+      assert.ok(pruned.files >= 1, "the ancient stream file should be pruned");
+      const ids = readTurnsFrom(store()).map((turn) => turn.turnId);
+      assert.ok(!ids.includes("turn_ancient"), "ancient turn survived pruning");
+      assert.ok(ids.includes("turn_ok"), "recent turn was pruned");
     },
   ],
 ];

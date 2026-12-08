@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
@@ -163,6 +163,56 @@ export async function recordTurn(turn: TurnRecord): Promise<void> {
   insertTurn(store(), turn);
 }
 
+const DEFAULT_RETENTION_DAYS = 30;
+
+export function journalRetentionDays(value: string | undefined): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_RETENTION_DAYS;
+  return Math.min(Math.max(parsed, 1), 365);
+}
+
+/**
+ * Deletes journal stream files and turn records older than the retention
+ * window. Turns are evidence for locks, and locks expire in minutes, so a
+ * month-old turn has no remaining use — keeping it only grows the store
+ * that holds redacted-but-sensitive intake data. Runs once per process,
+ * kicked off from openRunJournal.
+ */
+export async function pruneJournalRetention(
+  nowMs: number = Date.now(),
+  retentionDays: number = journalRetentionDays(process.env.JOURNAL_RETENTION_DAYS),
+): Promise<{ files: number; turns: number }> {
+  const cutoff = nowMs - retentionDays * 24 * 60 * 60 * 1000;
+  let files = 0;
+  try {
+    const entries = await readdir(streamsDir());
+    for (const entry of entries) {
+      if (!entry.endsWith(".sse") && !entry.endsWith(".done")) continue;
+      const path = `${streamsDir()}/${entry}`;
+      const info = await stat(path).catch(() => null);
+      if (info && info.mtimeMs < cutoff) {
+        await rm(path, { force: true });
+        files += 1;
+      }
+    }
+  } catch {
+    // No streams directory yet: nothing to prune.
+  }
+  const result = store().prepare("DELETE FROM turns WHERE at < ?").run(cutoff) as {
+    changes?: number | bigint;
+  };
+  return { files, turns: Number(result.changes ?? 0) };
+}
+
+let retentionKickedOff = false;
+function kickOffRetention(): void {
+  if (retentionKickedOff) return;
+  retentionKickedOff = true;
+  void pruneJournalRetention().catch((error: unknown) => {
+    console.error("journal retention prune failed", error);
+  });
+}
+
 /** Every turn, oldest first. Exported so the checks can assert on the journal itself. */
 export function readTurnsFrom(db: DatabaseSync): TurnRecord[] {
   const rows = db.prepare("SELECT body FROM turns ORDER BY at, rowid").all() as { body: string }[];
@@ -212,6 +262,7 @@ export async function openRunJournal(
   chatId: string,
   options: RunJournalOptions = {},
 ): Promise<RunJournal> {
+  kickOffRetention();
   await mkdir(streamsDir(), { recursive: true });
   const file = streamFile(chatId);
   await writeFile(file, "", "utf8");
