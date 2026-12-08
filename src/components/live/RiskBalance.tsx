@@ -68,7 +68,7 @@ export function RiskBalance({
   return (
     <section
       aria-label={title}
-      className="card-specular rounded-card border border-line bg-surface p-4"
+      className="squircle rounded-row border border-line/60 bg-shell p-4 shadow-link-widget"
     >
       <p className="text-caption font-medium text-ink-subtle">{title}</p>
 

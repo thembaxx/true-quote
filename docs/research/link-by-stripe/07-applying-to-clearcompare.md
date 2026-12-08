@@ -86,6 +86,39 @@
 > datasets (revalidated Dec 2026, no invented source link) exactly as medical
 > names scheme rate cards.
 >
+> **Phase 8 — Link-by-Spotify shell system on the quote desk (2026-12-08).**
+> The desk page goes grey (`--color-page`) and every quote surface becomes a
+> white shell (`--color-shell`, radius 28) holding inset-grey rows
+> (`--color-inset`, radius 20): provider row, catch row, figure row, details
+> row. Provider tiles are now solid squircles coloured per provider from a
+> brand table in globals.css (`ProviderTile`; initials drawn locally, no logo
+> fetch — there never were logo files to load, and the old small marks were
+> bare 10px initials that read as missing icons). Offer detail is a centred
+> hero sheet (tile, name, centred amount, label/value rows); the lock sheet,
+> saved-quotes shelf, verification receipt, audit feed, error and empty
+> states, and skeletons all use the shell grammar. Insurance and credit live
+> panels now show the selected option's catch and detail rows through the
+> same shell as medical (excess/annual/cover; cost of credit/fees), and every
+> live option row carries its provider tile. Verified live in the browser
+> light theme: home marquee tiles, loading shell, medical/insurance/credit
+> cards and live panels, offer hero drawer, lock sheet, inline hero.
+>
+> **Phase 8 verification + cleanup (2026-12-08).** Dark theme and true 390px
+> passes screenshot-verified (`assets/prototype/phase8-{home,cards}-dark.png`,
+> `phase8-{home,cards}-mobile390.png`, plus light home/cards/detail/what-if):
+> shell hierarchy holds in dark (page → shell → inset steps), the phone deck
+> peeks with no horizontal overflow. `pnpm check` 528/528 (new page/shell/
+> inset contrast pairs included), typecheck + lint clean, production build
+> passes, e2e 6/6 against the running dev server (CI mode refused while that
+> server held port 3000). Lighthouse was re-attempted locally and could not
+> launch a browser on this machine (no Chrome installed; Edge refuses the
+> debugging port chrome-launcher needs), so the phase-5 scores stand; the
+> contrast pairs it would re-check are covered by `check:contrast`. Cleanup:
+> the live panels' selected-detail shell is one shared component
+> (`SelectedDetailShell`), the unused prototype-era `QuoteRow` is deleted,
+> provider tile identity moved to `src/lib/provider-brand.ts` so the PDF
+> schedule draws the same coloured tile as the desk.
+>
 > **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
 > cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,

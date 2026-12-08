@@ -29,7 +29,7 @@ export function AssumptionBar({
       {chips.map((chip) => (
         <span
           key={chip.key}
-          className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-2.5 text-caption text-ink-muted"
+          className="inline-flex min-h-8 items-center rounded-full border border-line/60 bg-shell px-2.5 text-caption text-ink-muted shadow-link-widget"
         >
           {chip.label}
         </span>

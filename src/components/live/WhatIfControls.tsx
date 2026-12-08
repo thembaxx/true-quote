@@ -21,7 +21,7 @@ export function WhatIfControls({
   children: ReactNode;
 }) {
   return (
-    <div className="card-specular flex flex-col gap-4 rounded-card border border-line bg-surface-raised/80 p-4 sm:p-5">
+    <div className="squircle flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5">
       {(summary || onReset) && (
         <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
           {summary && (

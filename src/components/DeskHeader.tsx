@@ -56,7 +56,7 @@ export function DeskHeader({
     <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
       <div
         data-material="chrome"
-        className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 rounded-control border border-line bg-canvas/82 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8"
+        className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell/85 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8"
       >
         <Link
           href="/"
@@ -80,7 +80,7 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-2.5 text-footnote font-medium text-ink-muted shadow-rest transition-colors duration-short hover:border-edge hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-2.5 text-footnote font-medium text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
@@ -108,7 +108,7 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-footnote font-medium text-ink-muted shadow-rest transition-colors duration-short hover:border-edge hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-3 text-footnote font-medium text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <Plus aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">New</span>
@@ -144,7 +144,7 @@ export function DeskHeader({
               role="region"
               aria-label="Confirm new comparison"
               tabIndex={-1}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-surface px-3.5 py-3 shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="squircle flex flex-wrap items-center justify-between gap-3 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <p className="max-w-[52ch] text-footnote leading-relaxed text-ink-muted">
                 Start a new comparison? This clears the conversation in this tab. Quotes you kept

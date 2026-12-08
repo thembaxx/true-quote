@@ -92,25 +92,27 @@ export function VerificationPill({
     return (
       <div
         role="alert"
-        className="flex flex-col gap-2.5 rounded-card border border-warn/30 bg-warn-soft/35 p-4"
+        className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-3 shadow-link-widget"
       >
-        <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
-          <WarningCircle aria-hidden className="size-4" weight="fill" />
-          Unverified · do not lock
-        </p>
-        <p className="text-callout leading-relaxed text-ink">
-          {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn
-          cannot be locked.
-        </p>
-        {findings.length > 0 && (
-          <ul className="flex list-disc flex-col gap-0.5 pl-5 text-caption text-ink-muted">
-            {findings.slice(0, 3).map((finding) => (
-              <li key={`${finding.code}-${finding.message}`}>
-                {keepMoneyTogether(finding.message)}
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="flex flex-col gap-2 rounded-row bg-warn-soft/45 px-4 py-3.5">
+          <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
+            <WarningCircle aria-hidden className="size-4" weight="fill" />
+            Unverified · do not lock
+          </p>
+          <p className="text-callout leading-relaxed text-ink">
+            {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn
+            cannot be locked.
+          </p>
+          {findings.length > 0 && (
+            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-caption text-ink-muted">
+              {findings.slice(0, 3).map((finding) => (
+                <li key={`${finding.code}-${finding.message}`}>
+                  {keepMoneyTogether(finding.message)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {onRetry && (
           <motion.button
             type="button"
@@ -119,7 +121,7 @@ export function VerificationPill({
             aria-busy={retrying}
             whileTap={retrying ? undefined : press}
             transition={spring.snappy}
-            className="mt-0.5 inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-warn/40 bg-surface px-4 text-footnote font-semibold text-ink transition-colors duration-short hover:border-warn/70 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mx-1 mb-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-warn/40 bg-shell px-4 text-footnote font-semibold text-ink transition-colors duration-short hover:border-warn/70 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowClockwise aria-hidden className="size-4" weight="bold" />
             {retrying ? "Comparing again" : "Compare again"}
@@ -136,7 +138,7 @@ export function VerificationPill({
         onClick={() => setOpen(true)}
         whileTap={press}
         transition={spring.snappy}
-        className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-control border border-line bg-surface px-3.5 py-2 text-caption text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full border border-line/60 bg-shell px-4 py-2 text-caption text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
         <span className="text-left tabular-nums">
@@ -154,7 +156,7 @@ export function VerificationPill({
 
       <Sheet open={open} onClose={() => setOpen(false)} title="What was checked">
         <div className="flex flex-col gap-4 pb-2">
-          <div className="flex items-center gap-2.5 rounded-input border border-verify/30 bg-verify-soft/60 px-3.5 py-3">
+          <div className="flex items-center gap-2.5 rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5">
             <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
             <div>
               <p className="text-callout font-semibold text-ink">
@@ -168,11 +170,18 @@ export function VerificationPill({
 
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">Source</p>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4">
               {sources.slice(0, MAX_SOURCES).map((source) => (
-                <li key={source.key} className="text-footnote leading-relaxed text-ink-muted">
+                <li
+                  key={source.key}
+                  className="flex items-baseline justify-between gap-4 py-2.5 text-footnote leading-relaxed"
+                >
                   <span className="font-medium text-ink">{source.label}</span>
-                  {source.detail && <span className="tabular-nums"> · {source.detail}</span>}
+                  {source.detail && (
+                    <span className="shrink-0 text-right tabular-nums text-ink-muted">
+                      {source.detail}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

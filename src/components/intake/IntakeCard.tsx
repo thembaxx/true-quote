@@ -210,7 +210,7 @@ export function IntakeCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular flex w-full flex-col gap-4 rounded-card border border-line bg-surface-raised p-card sm:p-card-md"
+      className="squircle flex w-full flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">
@@ -364,7 +364,7 @@ export function IntakeCard({
               </p>
             </div>
 
-            <ul className="flex flex-col rounded-control border border-line bg-surface/60 px-3.5">
+            <ul className="flex flex-col rounded-row bg-inset px-4">
               {steps.map((id, index) => (
                 <motion.li
                   key={id}

@@ -19,6 +19,13 @@
   --color-canvas-deep: #fafafa; /* Link neutral50 */
   --color-surface: #f5f5f5; /* Link neutral100 */
   --color-surface-raised: #ffffff; /* Link neutral0 */
+  /* Link-by-Spotify shell system (quote page): the desk sits on a grey page,
+   * each quote is a white shell card, and rows inside it are inset grey.
+   * page #f5f5f5 · shell white · inset #f5f5f5, so a shell reads as a card
+   * lifted off the page and its rows read as wells pressed into the shell. */
+  --color-page: #f5f5f5; /* Link neutral100 */
+  --color-shell: #ffffff; /* Link neutral0 */
+  --color-inset: #f5f5f5; /* Link neutral100 */
   --color-muted: #e5e5e5; /* Link neutral200 */
   --color-line: #e5e5e5; /* Link borderLight hairline (decorative) */
   --color-line-strong: #d4d4d4; /* Link borderPrimary (decorative) */
@@ -134,6 +141,10 @@
   --radius-card: 1rem;
   --radius-sheet: 1.75rem;
   --radius-card-sm: 0.75rem;
+  /* Link-by-Spotify shell geometry: rows inside a shell card, and the
+   * squircle provider tiles that lead them. */
+  --radius-row: 1.25rem;
+  --radius-tile: 1rem;
   --radius-xs: 0.5rem; /* Link marketing Xs: segmented thumbs, composer buttons */
   --radius-mini: 0.25rem; /* provider marks, skeleton bars, inline-link focus */
 
@@ -195,6 +206,9 @@
   --color-canvas-deep: #050506;
   --color-surface: #1c1c1e; /* neutral card */
   --color-surface-raised: #2c2c2e; /* neutral raised card */
+  --color-page: #0a0a0c; /* page behind the shells */
+  --color-shell: #1c1c1e; /* shell card surface */
+  --color-inset: #2c2c2e; /* rows pressed into the shell */
   --color-muted: #2c2c2e;
   --color-line: rgb(235 235 245 / 0.18); /* decorative hairline */
   --color-line-strong: rgb(235 235 245 / 0.32);
@@ -419,6 +433,84 @@ p {
  * alone is the fallback. Pair with a rounded-* utility. */
 .squircle {
   corner-shape: squircle;
+}
+
+/* ---- Provider tiles --------------------------------------------------------
+ * A provider's initials in a solid squircle, coloured from the small brand
+ * table below. The tile is drawn, never fetched: there are no provider logo
+ * files to load (a hotlinked logo would cost privacy and bandwidth, and a
+ * broken one reads as a missing icon), and the provider's name always sits
+ * beside the tile as text. Colours are the provider's dominant brand colour
+ * with a foreground chosen to keep the initials legible; they are constant
+ * across themes, like a logo. Unknown providers fall back to a hashed
+ * palette slot so their tile still renders, distinct from its neighbours. */
+.provider-tile {
+  background-color: #334155;
+  color: #ffffff;
+}
+.provider-tile[data-brand="bonitas"] {
+  background-color: #00755f;
+}
+.provider-tile[data-brand="discovery"] {
+  background-color: #001e41;
+}
+.provider-tile[data-brand="momentum"] {
+  background-color: #003876;
+}
+.provider-tile[data-brand="medihelp"] {
+  background-color: #c63a14;
+}
+.provider-tile[data-brand="bestmed"] {
+  background-color: #5b2d90;
+}
+.provider-tile[data-brand="outsurance"] {
+  background-color: #ce0e2d;
+}
+.provider-tile[data-brand="kingprice"] {
+  background-color: #ff6712;
+  color: #241300;
+}
+.provider-tile[data-brand="santam"] {
+  background-color: #005eb8;
+}
+.provider-tile[data-brand="naked"] {
+  background-color: #111111;
+}
+.provider-tile[data-brand="capitec"] {
+  background-color: #0072bc;
+}
+.provider-tile[data-brand="gotyme"] {
+  background-color: #3d1d73;
+}
+.provider-tile[data-brand="nedbank"] {
+  background-color: #007a33;
+}
+.provider-tile[data-brand="fnb"] {
+  background-color: #00665e;
+}
+.provider-tile[data-palette="0"] {
+  background-color: #1f3a5f;
+}
+.provider-tile[data-palette="1"] {
+  background-color: #7a1f2b;
+}
+.provider-tile[data-palette="2"] {
+  background-color: #8a5a00;
+}
+.provider-tile[data-palette="3"] {
+  background-color: #264653;
+}
+.provider-tile[data-palette="4"] {
+  background-color: #6d28d9;
+}
+.provider-tile[data-palette="5"] {
+  background-color: #9a3412;
+}
+.provider-tile[data-palette="6"] {
+  background-color: #0f766e;
+}
+.provider-tile[data-palette="7"] {
+  background-color: #334155;
 }
 
 /* ---- Motion -------------------------------------------------------------

@@ -32,6 +32,7 @@ export function Sheet({
   title,
   children,
   snap = "auto",
+  hideHeaderTitle = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -40,6 +41,9 @@ export function Sheet({
   children: ReactNode;
   /** `auto` fits the content; `tall` fills most of the viewport (what-if). */
   snap?: "auto" | "tall";
+  /** Hero sheets (offer detail) name themselves in the content; the title
+   * stays as the dialog's accessible name but is not drawn in the header. */
+  hideHeaderTitle?: boolean;
 }) {
   const dragControls = useDragControls();
   const dragY = useMotionValue(0);
@@ -131,7 +135,7 @@ export function Sheet({
                   dragElastic={{ top: 0, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
-                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line bg-surface text-ink shadow-overlay ${
+                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line/60 bg-shell text-ink shadow-overlay ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
                 >
@@ -154,9 +158,15 @@ export function Sheet({
                   >
                     <div
                       data-material="surface"
-                      className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6"
+                      className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 border-b border-line/70 bg-shell/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6"
                     >
-                      <Dialog.Title className="text-title-3 font-semibold tracking-[-0.02em] text-ink">
+                      <Dialog.Title
+                        className={
+                          hideHeaderTitle
+                            ? "sr-only"
+                            : "text-title-3 font-semibold tracking-[-0.02em] text-ink"
+                        }
+                      >
                         {title}
                       </Dialog.Title>
                       <Dialog.Close asChild>

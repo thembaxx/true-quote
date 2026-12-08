@@ -90,7 +90,7 @@ export function EmptyState({
             onClick={() => onPick(suggestion.prompt)}
             whileTap={cardPress}
             transition={spring.tactile}
-            className="squircle inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-callout font-medium text-ink transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="squircle inline-flex min-h-11 items-center rounded-full border border-line/60 bg-shell px-4 text-callout font-medium text-ink shadow-link-widget transition-colors duration-short ease-ui hover:border-edge hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {suggestion.label}
           </motion.button>

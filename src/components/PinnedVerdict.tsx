@@ -33,7 +33,7 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex min-h-11 items-center gap-3 rounded-full border border-line bg-surface/90 px-3.5 shadow-link-widget backdrop-blur-md"
+      className="relative z-30 flex min-h-11 items-center gap-3 rounded-full border border-line/60 bg-shell/92 px-3.5 shadow-link-widget backdrop-blur-md"
     >
       <motion.button
         type="button"

@@ -222,19 +222,21 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
+        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
       >
-        <p className="text-callout font-semibold text-ink">
-          This comparison couldn&apos;t be laid out
-        </p>
-        <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
-          The answer came back in a shape we could not read, so nothing here is treated as a quote.
-          Ask again and it will be rebuilt from the rate tables.
-        </p>
+        <div className="flex w-full flex-col gap-3 rounded-row bg-inset px-4 py-3.5">
+          <p className="text-callout font-semibold text-ink">
+            This comparison couldn&apos;t be laid out
+          </p>
+          <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
+            The answer came back in a shape we could not read, so nothing here is treated as a
+            quote. Ask again and it will be rebuilt from the rate tables.
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => document.getElementById("intent")?.focus()}
-          className="inline-flex min-h-11 items-center rounded-control border border-edge bg-surface px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </button>
@@ -268,7 +270,7 @@ export function SectionGrid({
           </header>
         )
       ) : (
-        <header className="flex flex-col gap-1.5 border-b border-line pb-5">
+        <header className="flex flex-col gap-1.5 px-1">
           <div className="min-w-0">
             {heading && (
               <h2 className="text-balance font-sans text-title-3 font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
@@ -320,21 +322,25 @@ export function SectionGrid({
       {items.length === 0 && streaming ? (
         <div aria-hidden className="grid gap-4 sm:grid-cols-2">
           {[0, 1].map((index) => (
-            <Card key={index} className="flex min-h-[260px] flex-col gap-4 p-card sm:p-card-md">
-              <div className="flex items-start gap-3">
-                <Skeleton className="size-12 shrink-0 rounded-card-sm" />
-                <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-1">
+            <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-3">
+              <div className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+                <Skeleton className="size-14 shrink-0 rounded-tile" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                   <Skeleton className="h-2.5 w-24" />
                   <Skeleton className="h-5 w-3/5" />
                 </div>
               </div>
-              <div className="flex flex-col gap-2 border-l-2 border-line pl-3">
+              <div className="flex flex-col gap-2 rounded-row bg-inset px-4 py-3.5">
                 <Skeleton className="h-3 w-16" />
                 <Skeleton className="h-2.5 w-full" />
                 <Skeleton className="h-2.5 w-4/5" />
               </div>
-              <Skeleton className="h-9 w-2/5" />
-              <Skeleton className="mt-auto h-11 w-28 self-end rounded-control" />
+              <div className="rounded-row bg-inset px-4 py-3.5">
+                <Skeleton className="h-9 w-2/5" />
+              </div>
+              <div className="mt-auto flex min-h-11 items-center rounded-row bg-inset px-4">
+                <Skeleton className="h-3 w-20" />
+              </div>
             </Card>
           ))}
         </div>
@@ -343,19 +349,26 @@ export function SectionGrid({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={spring.gentle}
-          className="flex flex-col items-start gap-3 rounded-card border border-dashed border-line-strong bg-muted/40 p-5"
+          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
         >
-          <MagnifyingGlass aria-hidden className="size-5 text-ink-subtle" weight="duotone" />
-          <div className="flex flex-col gap-1">
-            <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
-            <p className="max-w-[44ch] text-body text-ink-muted">
-              Raise the budget or change your details below and the options will fill in.
-            </p>
+          <div className="flex w-full flex-col items-start gap-3 rounded-row bg-inset px-4 py-3.5">
+            <span
+              aria-hidden
+              className="grid size-14 place-items-center rounded-tile bg-muted text-ink-subtle"
+            >
+              <MagnifyingGlass className="size-6" weight="duotone" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
+              <p className="max-w-[44ch] text-body text-ink-muted">
+                Raise the budget or change your details below and the options will fill in.
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => document.getElementById("intent")?.focus()}
-            className="inline-flex min-h-11 items-center rounded-control border border-edge bg-surface px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Adjust and ask again
           </button>

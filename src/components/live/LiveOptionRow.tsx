@@ -3,6 +3,7 @@
 import { Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { cardPress, spring } from "@/lib/motion";
 
 /** One selectable option in the live comparison list. */
@@ -14,6 +15,7 @@ export function LiveOptionRow({
   selected,
   selectionId,
   onSelect,
+  provider,
 }: {
   title: string;
   subtitle: string;
@@ -23,6 +25,8 @@ export function LiveOptionRow({
   /** Shared by every row in one list so the selection can travel between them. */
   selectionId: string;
   onSelect: () => void;
+  /** Drawn as the row's tile; the name still travels in `title` as text. */
+  provider?: string;
 }) {
   return (
     <motion.button
@@ -31,43 +35,43 @@ export function LiveOptionRow({
       aria-pressed={selected}
       whileTap={cardPress}
       transition={spring.tactile}
-      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-card-sm border border-line bg-surface px-4 py-3.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group/row relative flex w-full items-center gap-3 overflow-hidden rounded-row border border-line/60 bg-shell px-3.5 py-3 text-left shadow-link-widget transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {selected && (
         <motion.span
           aria-hidden
           layoutId={selectionId}
           transition={spring.snappy}
-          className="pointer-events-none absolute inset-0 rounded-card-sm bg-accent/[0.06] ring-1 ring-inset ring-accent/40"
+          className="pointer-events-none absolute inset-0 rounded-row bg-accent/[0.06] ring-1 ring-inset ring-accent/40"
         />
       )}
 
-      <span className="relative flex min-w-0 items-center gap-2.5">
-        <span
-          aria-hidden
-          className={`grid size-4.5 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
-            selected
-              ? "border-accent-fill bg-accent-fill text-on-accent"
-              : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
-          }`}
-        >
-          <motion.span
-            initial={false}
-            animate={{ scale: selected ? 1 : 0.4, opacity: selected ? 1 : 0 }}
-            transition={spring.bouncy}
-          >
-            <Check weight="bold" className="size-2.5" />
-          </motion.span>
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-callout font-medium text-ink">{title}</span>
-          <span className="block truncate text-footnote text-ink-muted">{subtitle}</span>
-        </span>
+      {provider && <ProviderTile name={provider} size="md" className="relative" />}
+      <span className="relative min-w-0 flex-1">
+        <span className="block truncate text-callout font-medium text-ink">{title}</span>
+        <span className="block truncate text-footnote text-ink-muted">{subtitle}</span>
       </span>
 
       <span className="relative shrink-0 text-right">
         <Figure value={amount} size="row" className="justify-end text-ink" />
         {amountNote && <span className="block text-caption text-ink-subtle">{amountNote}</span>}
+      </span>
+
+      <span
+        aria-hidden
+        className={`relative grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+          selected
+            ? "border-accent-fill bg-accent-fill text-on-accent"
+            : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
+        }`}
+      >
+        <motion.span
+          initial={false}
+          animate={{ scale: selected ? 1 : 0.4, opacity: selected ? 1 : 0 }}
+          transition={spring.bouncy}
+        >
+          <Check weight="bold" className="size-3" />
+        </motion.span>
       </span>
     </motion.button>
   );

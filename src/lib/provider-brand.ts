@@ -1,0 +1,104 @@
+/**
+ * Provider tile identity, pure and client-safe: the initials a tile draws,
+ * the brand-table key it colours from, and the RGB pair behind that colour.
+ * The web tile (`.provider-tile` in globals.css) and the PDF schedule tile
+ * both read from here — keep the CSS hex values and `PROVIDER_TILE_RGB` in
+ * step, in both files, same change.
+ */
+
+export type Rgb = [number, number, number];
+
+const WHITE: Rgb = [255, 255, 255];
+
+/**
+ * Two letters that read as the provider: word initials, or the first two
+ * letters. Short all-caps words are acronyms worth keeping whole (FNB).
+ */
+export function providerInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
+  const word = words[0];
+  if (word.length <= 3 && word === word.toUpperCase()) return word.toUpperCase();
+  return word.slice(0, 2).toUpperCase();
+}
+
+/** "Discovery Health" -> "discoveryhealth": the lookup key for the brand table. */
+function slugOf(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * The brand-table key for a provider name, matched on the full name first
+ * and then on its first word (a plan string like "Bonitas BonStart Plus"
+ * still tiles as Bonitas). Null for a provider the table does not know.
+ */
+const BRAND_SLUGS = new Map<string, string>([
+  ["bonitas", "bonitas"],
+  ["discoveryhealth", "discovery"],
+  ["discovery", "discovery"],
+  ["momentumhealth", "momentum"],
+  ["momentum", "momentum"],
+  ["medihelp", "medihelp"],
+  ["bestmed", "bestmed"],
+  ["outsurance", "outsurance"],
+  ["kingprice", "kingprice"],
+  ["santam", "santam"],
+  ["naked", "naked"],
+  ["capitec", "capitec"],
+  ["gotyme", "gotyme"],
+  ["nedbank", "nedbank"],
+  ["fnb", "fnb"],
+]);
+
+export function providerBrand(name: string): string | null {
+  const full = slugOf(name);
+  const firstWord = slugOf(name.trim().split(/\s+/)[0] ?? "");
+  return BRAND_SLUGS.get(full) ?? BRAND_SLUGS.get(firstWord) ?? null;
+}
+
+/** A stable palette slot (0-7) for a provider the brand table does not know. */
+export function providerPaletteSlot(name: string): number {
+  let hash = 0;
+  for (const char of slugOf(name)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % 8;
+}
+
+/** Brand tile colours, mirrored from the `.provider-tile` rules in globals.css. */
+export const PROVIDER_TILE_RGB: Record<string, { bg: Rgb; fg: Rgb }> = {
+  bonitas: { bg: [0, 117, 95], fg: WHITE },
+  discovery: { bg: [0, 30, 65], fg: WHITE },
+  momentum: { bg: [0, 56, 118], fg: WHITE },
+  medihelp: { bg: [198, 58, 20], fg: WHITE },
+  bestmed: { bg: [91, 45, 144], fg: WHITE },
+  outsurance: { bg: [206, 14, 45], fg: WHITE },
+  kingprice: { bg: [255, 103, 18], fg: [36, 19, 0] },
+  santam: { bg: [0, 94, 184], fg: WHITE },
+  naked: { bg: [17, 17, 17], fg: WHITE },
+  capitec: { bg: [0, 114, 188], fg: WHITE },
+  gotyme: { bg: [61, 29, 115], fg: WHITE },
+  nedbank: { bg: [0, 122, 51], fg: WHITE },
+  fnb: { bg: [0, 102, 94], fg: WHITE },
+};
+
+/** Fallback palette, mirrored from the `[data-palette]` rules in globals.css. */
+export const PROVIDER_PALETTE_RGB: { bg: Rgb; fg: Rgb }[] = [
+  { bg: [31, 58, 95], fg: WHITE },
+  { bg: [122, 31, 43], fg: WHITE },
+  { bg: [138, 90, 0], fg: WHITE },
+  { bg: [38, 70, 83], fg: WHITE },
+  { bg: [109, 40, 217], fg: WHITE },
+  { bg: [154, 52, 18], fg: WHITE },
+  { bg: [15, 118, 110], fg: WHITE },
+  { bg: [51, 65, 85], fg: WHITE },
+];
+
+/** The tile colours for a provider name, brand table first, palette second. */
+export function providerTileColors(name: string): { bg: Rgb; fg: Rgb } {
+  const brand = providerBrand(name);
+  if (brand) return PROVIDER_TILE_RGB[brand];
+  return PROVIDER_PALETTE_RGB[providerPaletteSlot(name)];
+}

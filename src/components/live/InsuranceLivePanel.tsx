@@ -6,6 +6,7 @@ import { INSURANCE_PLANS, type InsuranceProduct } from "@/lib/data/insurance-pla
 import { formatZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
+import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
@@ -146,14 +147,33 @@ export function InsuranceLivePanel({
             selected={quote.planId === selected?.planId}
             selectionId={selectionId}
             onSelect={() => setSelectedId(quote.planId)}
+            provider={quote.provider}
           />
         ))}
       </div>
 
       {plan && selected && (
         <>
-          <p className="text-body text-ink-muted">{plan.highlight}</p>
-          <div className="border-t border-line pt-4">
+          <SelectedDetailShell>
+            <CatchCard text={selected.finePrintCatch} />
+            <DetailCard
+              rows={[
+                {
+                  label: "Excess per claim",
+                  value: formatZar(selected.excessZar),
+                  warn: true,
+                  hint: "What you pay on each claim, before the insurer pays the rest.",
+                },
+                { label: "Annual premium", value: formatZar(annualPremiumZar) },
+                {
+                  label: "Cover",
+                  value: `${PRODUCT_LABEL[initial.product]} · ${formatZar(sumInsured)}`,
+                },
+              ]}
+            />
+            <p className="px-1 text-footnote leading-relaxed text-ink-muted">{plan.highlight}</p>
+          </SelectedDetailShell>
+          <div>
             <LockQuoteButton
               productId={selected.planId}
               category="insurance"

@@ -1,31 +1,68 @@
-/**
- * Two letters that read as the provider: word initials, or the first two letters.
- * Exported so Link-style 48px tiles (QuoteRow, ProductComparisonCard) draw
- * the same mark as ProviderMark instead of re-deriving it.
- */
-export function providerInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "?";
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-  const word = words[0];
-  if (word === word.toUpperCase()) return word.slice(0, 3);
-  return word.slice(0, 2).toUpperCase();
-}
+import { providerBrand, providerInitials, providerPaletteSlot } from "@/lib/provider-brand";
+
+// Re-exported for callers that already read initials from here; the pure
+// helpers themselves live in lib/provider-brand so the PDF schedule can
+// draw the same tile without importing a component module.
+export { providerBrand, providerInitials, providerPaletteSlot };
+
+export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
+
+const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
+  // 28px inline mark (marquee, captions): initials shrink with the tile, so
+  // the mark stays a solid coloured squircle instead of crammed 10px text.
+  sm: { box: "size-7 rounded-xs", text: "text-[10px]" },
+  md: { box: "size-12 rounded-tile", text: "text-[15px]" },
+  lg: { box: "size-14 rounded-tile", text: "text-[17px]" },
+  hero: { box: "size-16 rounded-tile", text: "text-[22px]" },
+};
 
 /**
- * A provider's mark in a squircle, drawn from its name. No network request is
- * made: the mark is decorative, and the provider name is always adjacent as
- * text, so a logo fetch would only cost privacy and bandwidth.
+ * A provider's mark in a solid squircle. Drawn from its name — no network
+ * request is made and no logo file is fetched, because there are none to
+ * load: the tile is decorative, and the provider name is always adjacent as
+ * text. Colour comes from the brand table in globals.css (`.provider-tile`),
+ * with a hashed palette fallback for names the table does not know.
  */
-export function ProviderMark({ name, className = "size-5" }: { name: string; className?: string }) {
+export function ProviderTile({
+  name,
+  size = "md",
+  className = "",
+}: {
+  name: string;
+  size?: ProviderTileSize;
+  className?: string;
+}) {
+  const brand = providerBrand(name);
+  const initials = providerInitials(name);
+  const { box, text } = TILE_CLASSES[size];
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-mini text-ink-subtle ${className}`}
+      data-brand={brand ?? undefined}
+      data-palette={brand ? undefined : providerPaletteSlot(name)}
+      className={`provider-tile squircle grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
     >
-      <span className="text-[10px] font-semibold leading-none tracking-[-0.02em]">
-        {providerInitials(name)}
-      </span>
+      {initials}
     </span>
   );
+}
+
+/**
+ * The small inline mark. Kept for the marquee and caption rows; it now draws
+ * the same solid squircle as ProviderTile (28px) instead of bare initials,
+ * which at 16-20px read as a smudge rather than an icon.
+ */
+export function ProviderMark({
+  name,
+  className = "",
+  size = "sm",
+}: {
+  name: string;
+  className?: string;
+  size?: ProviderTileSize;
+}) {
+  // Legacy callers passed size-4/size-5 utilities; the tile owns its box
+  // size now, so only non-size classes survive.
+  const extra = className.replace(/\bsize-\d+\b/g, "").trim();
+  return <ProviderTile name={name} size={size} className={extra} />;
 }

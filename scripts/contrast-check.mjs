@@ -161,6 +161,19 @@ const PAIRS = [
   ["text", "color-accent", "color-surface-raised"],
   ["text", "color-ink", "color-canvas-deep"],
   ["text", "color-ink-muted", "color-canvas-deep"],
+  // Link-by-Spotify shell system: grey page, white shell, inset-grey rows.
+  ["text", "color-ink", "color-page"],
+  ["text", "color-ink", "color-shell"],
+  ["text", "color-ink", "color-inset"],
+  ["text", "color-ink-muted", "color-page"],
+  ["text", "color-ink-muted", "color-shell"],
+  ["text", "color-ink-muted", "color-inset"],
+  ["text", "color-ink-subtle", "color-page"],
+  ["text", "color-ink-subtle", "color-shell"],
+  ["text", "color-ink-subtle", "color-inset"],
+  ["ui", "color-accent", "color-inset"],
+  ["ui", "color-accent", "color-page"],
+  ["ui", "color-edge", "color-inset"],
   // Borders and indicators that carry meaning. Decorative hairlines are
   // excluded: --color-line / --color-line-strong do not need 3:1.
   ["ui", "color-edge", "color-canvas"],

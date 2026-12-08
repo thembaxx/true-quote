@@ -6,7 +6,7 @@ import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@ph
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -82,7 +82,7 @@ export function CompareSavedSheet({
         {confirmClear && (
           <div
             role="alert"
-            className="flex flex-col gap-3 rounded-card border border-warn/35 bg-warn-soft/40 p-4"
+            className="flex flex-col gap-3 rounded-row border border-warn/35 bg-warn-soft/40 p-4"
           >
             <div className="flex flex-col gap-1">
               <p className="text-callout font-semibold text-ink">
@@ -112,7 +112,7 @@ export function CompareSavedSheet({
         )}
 
         {groups.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-surface/50 px-5 py-10 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong bg-inset px-5 py-10 text-center">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
             <p className="max-w-[34ch] text-footnote leading-relaxed text-ink-muted">
@@ -156,16 +156,18 @@ export function CompareSavedSheet({
                   const cheapest = group.quotes.length > 1 && key === savedQuoteKey(group.cheapest);
                   return (
                     <motion.li key={key} layout transition={spring.gentle}>
-                      <article className="rounded-card border border-line bg-surface p-4">
+                      <article className="rounded-row bg-inset p-4">
                         <header className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
-                              <ProviderMark name={quote.provider} className="size-4" />
-                              <span className="min-w-0 break-words">{quote.provider}</span>
-                            </p>
-                            <h4 className="mt-1 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
-                              {quote.name}
-                            </h4>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <ProviderTile name={quote.provider} size="md" />
+                            <div className="min-w-0">
+                              <p className="min-w-0 break-words text-caption text-ink-subtle">
+                                {quote.provider}
+                              </p>
+                              <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+                                {quote.name}
+                              </h4>
+                            </div>
                           </div>
                           <button
                             type="button"

@@ -3,6 +3,7 @@ import type { LockedQuote } from "@/components/quote-context";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { providerInitials, providerTileColors } from "@/lib/provider-brand";
 
 export interface QuoteScheduleBound {
   reference: string;
@@ -208,17 +209,32 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.text(CATEGORY[quote.category].toUpperCase(), M, y, { charSpace: 0.3 });
   y += 7;
 
+  // Provider tile beside the plan name: the same solid squircle the desk
+  // draws (brand colour and initials from lib/provider-brand), so the
+  // schedule carries the provider's mark without any logo file.
+  const tile = providerTileColors(quote.provider);
+  const tileSize = 12;
+  const textX = M + tileSize + 4;
+  doc.setFillColor(...tile.bg);
+  doc.roundedRect(M, y - 5.8, tileSize, tileSize, 2.2, 2.2, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...tile.fg);
+  doc.text(providerInitials(quote.provider), M + tileSize / 2, y + 1.9, {
+    align: "center",
+  });
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
   doc.setTextColor(...INK);
-  const nameLines = doc.splitTextToSize(quote.name, W) as string[];
-  doc.text(nameLines, M, y);
+  const nameLines = doc.splitTextToSize(quote.name, W - (textX - M)) as string[];
+  doc.text(nameLines, textX, y);
   y += nameLines.length * 6.2;
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...MUTED);
-  doc.text(quote.provider, M, y);
+  doc.text(quote.provider, textX, y);
   y += 9;
 
   // Figures

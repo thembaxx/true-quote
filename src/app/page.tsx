@@ -555,7 +555,7 @@ export default function QuoteDesk() {
             Skip to the comparison
           </a>
 
-          <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+          <div className="flex min-h-dvh flex-col bg-page text-ink">
             <div className="flex min-h-dvh min-w-0 flex-col">
               <DeskHeader
                 onNewComparison={newComparison}
@@ -604,7 +604,7 @@ export default function QuoteDesk() {
                               transition={spring.gentle}
                               className="flex w-full scroll-mt-24 justify-end"
                             >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-card rounded-br-xs border border-line/70 bg-surface-raised px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-rest sm:max-w-[78%]">
+                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-link-widget sm:max-w-[78%]">
                                 {keepMoneyTogether(text)}
                               </p>
                             </motion.div>
@@ -643,7 +643,7 @@ export default function QuoteDesk() {
                       {status === "ready" && latestHalted && (
                         <p
                           role="status"
-                          className="rounded-input border border-line bg-muted/50 px-3.5 py-2.5 text-footnote text-ink-muted"
+                          className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
                         >
                           Stopped before the check finished. Nothing from this turn can be locked.
                         </p>
@@ -665,7 +665,7 @@ export default function QuoteDesk() {
               {hasMessages && (
                 <div
                   data-material="chrome"
-                  className="sticky bottom-0 z-20 border-t border-line/70 bg-canvas/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150"
+                  className="sticky bottom-0 z-20 bg-page/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150"
                 >
                   <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-12">
                     <p className="sr-only" role="status" aria-live="polite">
@@ -703,7 +703,7 @@ export default function QuoteDesk() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 4 }}
                                 transition={spring.gentle}
-                                className="mb-2 flex items-start gap-2 rounded-control border border-warn/35 bg-warn-soft/70 px-3.5 py-2.5 text-footnote text-ink"
+                                className="mb-2 flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/70 px-4 py-3 text-footnote text-ink"
                               >
                                 <WarningCircle
                                   className="mt-px size-4 shrink-0 text-warn"

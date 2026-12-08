@@ -7,9 +7,10 @@ import type {
 } from "react";
 
 /**
- * The one card surface: white in light, a lightness step in dark, hairline
- * border. Padding stays with the caller so a row card and a full card can
- * share it.
+ * The one card surface: a shell card on the grey quote page — white in
+ * light, a lightness step in dark, hairline border, soft widget shadow.
+ * Rows inside a shell are inset grey (`bg-inset rounded-row`); padding
+ * stays with the caller so a row card and a full card can share it.
  */
 export function Card({
   children,
@@ -47,7 +48,7 @@ export function Card({
       role={role}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
-      className={`squircle rounded-card border border-line bg-surface ${className}`}
+      className={`squircle rounded-sheet border border-line/60 bg-shell shadow-link-widget ${className}`}
     >
       {children}
     </Tag>

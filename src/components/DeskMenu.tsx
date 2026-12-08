@@ -230,7 +230,7 @@ export function DeskMenu({
             aria-controls="menu-details-fields"
             whileTap={{ scale: 0.985 }}
             transition={spring.snappy}
-            className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-control border border-line bg-surface px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:border-edge hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-row bg-inset px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="inline-flex items-center gap-2">
               <UserCircle
@@ -257,10 +257,7 @@ export function DeskMenu({
           </div>
         </section>
 
-        <section
-          aria-labelledby="menu-theme"
-          className="flex flex-col gap-3 border-t border-line pt-5"
-        >
+        <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>
             <h3
               id="menu-theme"

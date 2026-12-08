@@ -9,10 +9,10 @@ import {
   searchMedical,
 } from "@/lib/engine/medical";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
-import { MetricCard } from "@/components/cards/MetricCard";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
 import type { Profile } from "@/lib/profile";
+import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
@@ -132,28 +132,32 @@ export function MedicalLivePanel({
             selected={option.planId === selected?.planId}
             selectionId={selectionId}
             onSelect={() => setSelectedId(option.planId)}
+            provider={option.scheme}
           />
         ))}
       </div>
 
       {plan && selected && (
         <>
-          <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-            <MetricCard
-              variant="row"
-              label="Expected co-payment"
-              value={formatZar(eventShare(plan, "gp_visit"))}
-              hint="Your share of a R750 GP visit at the scheme rate."
-              tone="amber"
+          <SelectedDetailShell>
+            <CatchCard text={selected.finePrintCatch} />
+            <DetailCard
+              rows={[
+                {
+                  label: "Expected co-payment",
+                  value: formatZar(eventShare(plan, "gp_visit")),
+                  warn: true,
+                  hint: "Your share of a R750 GP visit at the scheme rate.",
+                },
+                {
+                  label: "Network hospitals",
+                  value: "Not yet available",
+                  hint: "Networks change often and differ by province. Check the scheme's own hospital list.",
+                },
+              ]}
             />
-            <MetricCard
-              variant="row"
-              label="Network hospitals"
-              value="Not yet available"
-              hint="Networks change often and differ by province. Check the scheme's own hospital list."
-            />
-          </div>
-          <div className="border-t border-line pt-4">
+          </SelectedDetailShell>
+          <div>
             <LockQuoteButton
               productId={selected.planId}
               category="medical"

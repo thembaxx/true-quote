@@ -6,6 +6,7 @@ import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
 import { clamp } from "@/lib/numbers";
 import type { Profile } from "@/lib/profile";
+import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
@@ -148,6 +149,7 @@ export function CreditLivePanel({
               selected={option.offerId === selected?.offerId}
               selectionId={selectionId}
               onSelect={() => setSelectedId(option.offerId)}
+              provider={option.lender}
             />
           ))}
         </div>
@@ -155,33 +157,36 @@ export function CreditLivePanel({
 
       {selected && (
         <>
-          <dl className="grid grid-cols-3 gap-2 rounded-control border border-line bg-surface-raised/60 px-3.5 py-3 text-caption">
-            <div>
-              <dt className="text-ink-subtle">Service fee</dt>
-              <dd className="figure mt-0.5 text-ink">
-                {formatZar(selected.monthlyServiceFeeZar)}
-                <span className="text-ink-subtle">/mo</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-ink-subtle">Credit life</dt>
-              <dd className="figure mt-0.5 text-ink">
-                {formatZar(selected.monthlyCreditLifeZar)}
-                <span className="text-ink-subtle">/mo</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-ink-subtle">Initiation</dt>
-              <dd className="figure mt-0.5 text-ink">{formatZar(selected.initiationFeeZar)}</dd>
-            </div>
-          </dl>
-          {profile.selfEmployed && (
-            <p className="text-body text-ink-muted">
-              Self-employed income is assessed on bank statements and tax returns, and some lenders
-              price that risk differently.
-            </p>
-          )}
-          <div className="border-t border-line pt-4">
+          <SelectedDetailShell>
+            <CatchCard text={selected.finePrintCatch} />
+            <DetailCard
+              rows={[
+                {
+                  label: "Cost of credit",
+                  value: formatZar(selected.totalCostZar),
+                  warn: true,
+                  hint: "Interest, NCA-capped fees and credit life over the term.",
+                },
+                { label: "Interest rate", value: `${selected.annualRatePct}% a year` },
+                {
+                  label: "Service fee",
+                  value: `${formatZar(selected.monthlyServiceFeeZar)}/mo`,
+                },
+                {
+                  label: "Credit life",
+                  value: `${formatZar(selected.monthlyCreditLifeZar)}/mo`,
+                },
+                { label: "Initiation fee", value: formatZar(selected.initiationFeeZar) },
+              ]}
+            />
+            {profile.selfEmployed && (
+              <p className="px-1 text-footnote leading-relaxed text-ink-muted">
+                Self-employed income is assessed on bank statements and tax returns, and some
+                lenders price that risk differently.
+              </p>
+            )}
+          </SelectedDetailShell>
+          <div>
             <LockQuoteButton
               productId={selected.offerId}
               category="credit"

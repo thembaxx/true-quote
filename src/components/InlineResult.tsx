@@ -5,7 +5,7 @@ import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -18,9 +18,13 @@ type FigureView = "month" | "year";
 
 function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-caption text-ink-subtle">{metric.label}</dt>
-      <dd className="text-callout font-semibold leading-snug text-ink">{metric.value}</dd>
+    <div className="flex flex-col gap-1 py-2.5">
+      <div className="flex items-baseline justify-between gap-4">
+        <dt className="text-footnote text-ink-muted">{metric.label}</dt>
+        <dd className="text-right text-callout font-semibold leading-snug text-ink">
+          {metric.value}
+        </dd>
+      </div>
       {metric.hint && <p className="text-caption leading-relaxed text-ink-muted">{metric.hint}</p>}
     </div>
   );
@@ -31,6 +35,8 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
+ * Presented as a centred hero shell — provider tile, name, amount — with the
+ * catch in an inset row before the highlight, same order as the full card.
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const hasAnnual = Boolean(
@@ -50,45 +56,45 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="card-specular squircle my-6 rounded-card border border-line bg-surface p-card sm:p-card-md"
+        className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
       >
         {summary.metrics.length > 0 ? (
-          <div className="flex flex-col gap-4">
+          <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
             {summary.metrics.map((item, index) => (
-              <div
-                key={`${item.label}-${index}`}
-                className={index === 0 ? "" : "border-t border-line pt-4"}
-              >
+              <div key={`${item.label}-${index}`} className="flex flex-col gap-1 py-2.5">
                 <p className="text-caption leading-none text-ink-subtle">{item.label}</p>
                 {isFigureValue(item.value) ? (
-                  <Figure value={item.value} size="figure" className="mt-2 text-ink" />
+                  <Figure value={item.value} size="figure" className="mt-1 text-ink" />
                 ) : (
-                  <p className="mt-3 max-w-[62ch] text-pretty text-body leading-relaxed text-ink">
+                  <p className="mt-1 max-w-[62ch] text-pretty text-body leading-relaxed text-ink">
                     {keepMoneyTogether(item.value)}
                   </p>
                 )}
                 {item.hint && (
-                  <p className="mt-2 max-w-[52ch] text-callout leading-relaxed text-ink-muted">
+                  <p className="mt-0.5 max-w-[52ch] text-callout leading-relaxed text-ink-muted">
                     {item.hint}
                   </p>
                 )}
               </div>
             ))}
-          </div>
+          </dl>
         ) : summary.scenario ? (
-          <div>
-            <p className="text-caption leading-none text-ink-subtle">
-              {summary.scenario.plan} · {summary.scenario.scenario}
-            </p>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
-              <span className="text-caption text-ink-subtle">out of pocket</span>
-              <span className="text-caption text-ink-muted">
+          <div className="flex flex-col items-center gap-3 rounded-row bg-inset px-4 py-5 text-center">
+            <ProviderTile name={summary.scenario.plan.split(/\s+/)[0]} size="hero" />
+            <div>
+              <p className="text-caption leading-none text-ink-subtle">
+                {summary.scenario.plan} · {summary.scenario.scenario}
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+                <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
+                <span className="text-caption text-ink-subtle">out of pocket</span>
+              </div>
+              <p className="mt-1 text-caption text-ink-muted">
                 on a {formatZar(summary.scenario.typicalCostZar)} benchmark bill
-              </span>
+              </p>
             </div>
             {summary.scenario.caveat && (
-              <p className="mt-3 max-w-[56ch] text-caption leading-relaxed text-ink-muted">
+              <p className="max-w-[56ch] text-pretty text-caption leading-relaxed text-ink-muted">
                 {keepMoneyTogether(summary.scenario.caveat)}
               </p>
             )}
@@ -110,9 +116,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="card-specular squircle my-6 rounded-card border border-accent/35 bg-surface p-card sm:p-card-md"
+      className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-3 shadow-link-widget"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 pt-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
           <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
           <span className="font-semibold text-verify">
@@ -133,51 +139,45 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-        <div className="min-w-0">
-          <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
-            <ProviderMark name={best.provider} className="size-5" />
-            <span className="min-w-0 break-words">{best.provider}</span>
+      <div className="flex flex-col items-center gap-2 rounded-row bg-inset px-4 pb-5 pt-5 text-center">
+        <ProviderTile name={best.provider} size="hero" />
+        <h3 className="mt-1 max-w-[24ch] text-balance font-sans text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+          {best.provider}
+        </h3>
+        <p className="text-callout leading-snug text-ink-muted">{best.name}</p>
+        {summary.count > 1 && (
+          <p className="text-caption text-ink-muted">
+            {summary.basis === "rank" ? `Best of ${summary.count}` : `Lowest of ${summary.count}`}
           </p>
-          <h3 className="mt-1.5 max-w-[24ch] text-balance font-sans text-[clamp(1.35rem,3vw,1.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-            {best.name}
-          </h3>
-          {summary.count > 1 && (
-            <p className="mt-1 text-caption text-ink-muted">
-              {summary.basis === "rank" ? `Best of ${summary.count}` : `Lowest of ${summary.count}`}
-            </p>
-          )}
-        </div>
+        )}
 
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          {hasAnnual && (
-            <AnimatedTabs
-              tabs={[
-                { id: "month", label: "Monthly" },
-                { id: "year", label: "Yearly" },
-              ]}
-              activeTab={view}
-              onChange={(next) => setView(next as FigureView)}
-              renderContent={false}
-              ariaLabel="Show monthly or yearly figure"
-              className="shrink-0"
-            />
-          )}
-          <div className="flex items-baseline gap-2">
-            <Figure value={formatZar(price)} size="figure" className="text-ink" />
-            <span className="text-caption text-ink-subtle">/ {unit}</span>
-          </div>
-          {view === "year" && best.annualShortfallZar !== undefined && (
-            <p className="text-caption tabular-nums text-ink-muted">
-              incl. {formatZar(best.annualShortfallZar)} expected care
-            </p>
-          )}
+        {hasAnnual && (
+          <AnimatedTabs
+            tabs={[
+              { id: "month", label: "Monthly" },
+              { id: "year", label: "Yearly" },
+            ]}
+            activeTab={view}
+            onChange={(next) => setView(next as FigureView)}
+            renderContent={false}
+            ariaLabel="Show monthly or yearly figure"
+            className="mt-2 shrink-0"
+          />
+        )}
+        <div className="mt-1.5 flex items-baseline justify-center gap-2">
+          <Figure value={formatZar(price)} size="figure" className="text-ink" />
+          <span className="text-caption text-ink-subtle">/ {unit}</span>
         </div>
+        {view === "year" && best.annualShortfallZar !== undefined && (
+          <p className="text-caption tabular-nums text-ink-muted">
+            incl. {formatZar(best.annualShortfallZar)} expected care
+          </p>
+        )}
       </div>
 
       {/* Catch before the highlight: the flattering line never outruns the
-          fine print (phase-2 Link migration, same order as the full card). */}
-      <div className="mt-4 border-l-2 border-warn/40 pl-3">
+          fine print (same order as the full card). */}
+      <div className="rounded-row bg-inset px-4 py-3.5">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
@@ -190,21 +190,21 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       </div>
 
       {best.highlight && (
-        <p className="mt-4 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
+        <p className="flex items-start gap-2 px-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
       {summary.metrics.length > 0 && (
-        <dl className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
+        <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
           ))}
         </dl>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-3 text-caption text-ink-subtle">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2 pb-1 text-caption text-ink-subtle">
         {CATEGORY_SOURCE[best.category]}
       </div>
     </motion.section>

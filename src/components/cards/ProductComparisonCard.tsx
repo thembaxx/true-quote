@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Check, WarningCircle } from "@phosphor-icons/react";
+import { CaretRight, Check, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
-import { providerInitials } from "@/components/ui/ProviderMark";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { priceScopeNote } from "@/lib/price-scope";
 
 const BASIS: Record<QuoteCategory, string> = {
@@ -17,13 +17,11 @@ const BASIS: Record<QuoteCategory, string> = {
 };
 
 /**
- * One priced offer. The card is the summary; the whole surface opens the
- * detail drawer, where the full catch and the lock live.
- *
- * Phase-2 Link migration: a 48px provider tile (Link row atom) and the
- * catch directly under the header — before the figure, per AGENTS.md
- * ("before the flattering number"). The figure the engine priced is
- * unchanged; only its position on the card moved.
+ * One priced offer as a shell card: a white packet on the grey desk with
+ * inset rows stacked inside it — the provider row first, then the catch,
+ * then the figure. The catch sits before the flattering number, per
+ * AGENTS.md. The whole card is the one action (a stretched button): it
+ * opens the detail drawer, where the full catch and the lock live.
  */
 export function ProductComparisonCard({
   productId,
@@ -72,31 +70,27 @@ export function ProductComparisonCard({
         finePrintCatch,
         rank,
       })}
-      className="card-specular squircle relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md"
+      className="squircle relative flex h-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
     >
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 items-start gap-3">
-          <span
-            aria-hidden
-            className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
-          >
-            {providerInitials(provider)}
-          </span>
-          <div className="min-w-0">
-            <p className="break-words text-caption text-ink-subtle">{provider}</p>
-            <h3 className="mt-1 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+      <header className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+        <ProviderTile name={provider} size="lg" />
+        <div className="min-w-0 flex-1">
+          <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+            <span className="block break-words">{provider}</span>
+            <span className="block break-words text-footnote font-normal leading-snug text-ink-muted">
               {name}
-            </h3>
-          </div>
+            </span>
+          </h3>
         </div>
         {rank ? (
-          <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
+          <span aria-hidden className="shrink-0 text-caption tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
+        <CaretRight aria-hidden className="size-4 shrink-0 text-ink-subtle" />
       </header>
 
-      <div className="mt-4 border-l-2 border-warn/40 pl-3">
+      <div className="rounded-row bg-inset px-4 py-3.5">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
@@ -106,33 +100,36 @@ export function ProductComparisonCard({
         </p>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-x-2.5 border-t border-line pt-4">
+      <div className="rounded-row bg-inset px-4 py-3.5">
         <MoneyPair
           primary={formatZar(monthlyZar)}
           cadence="/ month"
           caption={priceScopeNote(category).short}
         />
+        {highlight && (
+          <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted">
+            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+            <span>{keepMoneyTogether(highlight)}</span>
+          </p>
+        )}
       </div>
 
-      {highlight && (
-        <p className="mt-4 flex gap-2 text-footnote leading-relaxed text-ink-muted">
-          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
-          <span>{keepMoneyTogether(highlight)}</span>
-        </p>
-      )}
-
-      <div className="mt-auto pt-5">
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={open}
-            className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-caption font-medium text-accent transition-colors duration-short hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            View details
-            <ArrowUpRight aria-hidden className="size-3.5" />
-          </button>
-        </div>
+      <div
+        aria-hidden
+        className="mt-auto flex min-h-11 items-center justify-between rounded-row bg-inset px-4"
+      >
+        <span className="text-callout font-medium text-ink">View details</span>
+        <CaretRight className="size-4 text-ink-subtle" />
       </div>
+
+      <button
+        type="button"
+        onClick={open}
+        aria-label={`View details for ${provider} ${name}`}
+        className="absolute inset-0 z-10 cursor-pointer rounded-sheet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span className="sr-only">View details for the full catch and lock</span>
+      </button>
     </article>
   );
 }

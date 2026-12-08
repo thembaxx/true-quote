@@ -57,7 +57,7 @@ export function UnderwritingAuditFeed({
           exit={{ opacity: 0, y: -4 }}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-line bg-surface px-3 text-footnote text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-line/60 bg-shell px-4 text-footnote text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ShieldCheck aria-hidden className="size-4 text-verify" weight="fill" />
           <span className="tabular-nums">How this was checked · {tableLabel}</span>
@@ -72,7 +72,7 @@ export function UnderwritingAuditFeed({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={spring.gentle}
-          className="relative w-full overflow-hidden rounded-card border border-line bg-surface"
+          className="squircle relative w-full overflow-hidden rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
         >
           {active && (
             <span
@@ -84,7 +84,7 @@ export function UnderwritingAuditFeed({
             {summary}
           </p>
 
-          <header className="relative flex items-center justify-between gap-3 border-b border-line px-4 py-3.5">
+          <header className="relative flex items-center justify-between gap-3 px-2 py-2">
             <div className="flex min-w-0 items-center gap-2.5">
               {active ? (
                 <Dots tone="verify" className="mt-0.5 shrink-0" />
@@ -124,9 +124,9 @@ export function UnderwritingAuditFeed({
             </div>
           </header>
 
-          <ol className="flex flex-col divide-y divide-line/60">
+          <ol className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4">
             {calls.length === 0 ? (
-              <li className="flex items-start gap-3 px-4 py-3.5">
+              <li className="flex items-start gap-3 py-3.5">
                 <Dots tone="accent" className="mt-1 shrink-0" />
                 <div>
                   <p className="text-callout text-ink">Reading your question</p>
@@ -142,7 +142,7 @@ export function UnderwritingAuditFeed({
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.2, delay: Math.min(idx, 5) * 0.04, ease: ease.out }}
-                  className="flex items-start gap-3 px-4 py-3.5"
+                  className="flex items-start gap-3 py-3.5"
                 >
                   <span className="mt-0.5 shrink-0">
                     {call.state === "failed" ? (
@@ -172,7 +172,7 @@ export function UnderwritingAuditFeed({
           </ol>
 
           {failed && (
-            <footer className="flex items-start gap-1.5 border-t border-line/60 px-4 py-2.5 text-caption text-ink-subtle">
+            <footer className="flex items-start gap-1.5 px-2 pb-1 pt-2.5 text-caption text-ink-subtle">
               <WarningCircle
                 aria-hidden
                 className="mt-px size-3.5 shrink-0 text-warn"

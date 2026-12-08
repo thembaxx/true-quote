@@ -29,7 +29,7 @@ export function MetricCard({
 
   if (variant === "row") {
     return (
-      <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-0">
+      <div className="flex items-baseline justify-between gap-4 py-2.5">
         <span className="text-footnote text-ink-muted">{label}</span>
         {isFigure ? (
           <Figure value={value} size="row" tone={toneName} />
@@ -43,38 +43,33 @@ export function MetricCard({
   }
 
   return (
-    <Card
-      as="article"
-      className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-card sm:p-card-md"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-caption font-medium leading-none text-ink-subtle">{label}</p>
-        {tone !== "neutral" && (
-          <span
-            className={
-              "inline-flex shrink-0 items-center gap-1 text-micro font-semibold " +
-              (tone === "emerald" ? "text-verify" : "text-warn")
-            }
-          >
-            {tone === "emerald" ? (
-              <SealCheck aria-hidden className="size-3.5" weight="fill" />
-            ) : (
-              <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-            )}
-            {tone === "emerald" ? "Good" : "Watch"}
-          </span>
+    <Card as="article" className="flex h-full flex-col gap-3 p-3">
+      <div className="flex flex-1 flex-col gap-2.5 rounded-row bg-inset px-4 py-3.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-caption font-medium leading-none text-ink-subtle">{label}</p>
+          {tone !== "neutral" && (
+            <span
+              className={
+                "inline-flex shrink-0 items-center gap-1 text-micro font-semibold " +
+                (tone === "emerald" ? "text-verify" : "text-warn")
+              }
+            >
+              {tone === "emerald" ? (
+                <SealCheck aria-hidden className="size-3.5" weight="fill" />
+              ) : (
+                <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+              )}
+              {tone === "emerald" ? "Good" : "Watch"}
+            </span>
+          )}
+        </div>
+        {isFigure ? (
+          <Figure value={value} size="figure" tone={toneName} />
+        ) : (
+          <p className="text-pretty text-body leading-relaxed text-ink">{value}</p>
         )}
       </div>
-      {isFigure ? (
-        <Figure value={value} size="figure" tone={toneName} />
-      ) : (
-        <p className="text-pretty text-body leading-relaxed text-ink">{value}</p>
-      )}
-      {hint && (
-        <p className="mt-auto border-t border-line pt-3 text-footnote leading-relaxed text-ink-muted">
-          {hint}
-        </p>
-      )}
+      {hint && <p className="px-2 pb-1 text-footnote leading-relaxed text-ink-muted">{hint}</p>}
     </Card>
   );
 }

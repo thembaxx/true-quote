@@ -54,7 +54,7 @@ export function Receipt({
   });
 
   return (
-    <div className="card-specular rounded-card border border-line bg-surface-raised p-4">
+    <div className="squircle rounded-row border border-line/60 bg-shell p-4 shadow-link-widget">
       <div className="flex items-center gap-3">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
           <motion.span
@@ -75,7 +75,7 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-3 rounded-control border border-line bg-canvas-deep/50 px-3.5 py-2.5">
+      <div className="mt-3.5 flex items-center justify-between gap-3 rounded-row bg-inset px-4 py-3">
         <div className="min-w-0">
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
@@ -96,7 +96,7 @@ export function Receipt({
                 ? "Copy sample reference"
                 : "Copy quote reference"
           }
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line/60 bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (
