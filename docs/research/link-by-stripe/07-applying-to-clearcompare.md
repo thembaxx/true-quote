@@ -1,0 +1,108 @@
+# 07 — Applying Link to ClearCompare (src/app/globals.css today: Apple-system palette, Geist, accent `#0066cc`)
+
+> **Phase 1 implemented 2026-12-08.** Tokens remapped in `src/app/globals.css`
+> (light + dark, brand scale, Link radii/shadows/motion additions) and
+> `src/lib/motion.ts` (press `.99`, `ease.house`/`ease.bounce`, stagger 40ms;
+> `Button.tsx` comment updated). New components: `src/components/ui/QuoteRow.tsx`,
+> Prototype page at `/link-prototype`
+> (`src/app/link-prototype/page.tsx`, not linked from navigation) with
+> `src/components/ui/ContactConsent.tsx` in the existing `Sheet`.
+> Verification: `pnpm check` — 15 checks, 469 cases, 0 failing (contrast
+> 50/50 in both themes); typecheck + oxlint clean; page screenshotted in
+> light/dark and with the sheet open + Approve clicked —
+> `assets/prototype/{light-rows,light-darkband,consent-sheet,dark-rows}.png`.
+>
+> **Phase 2 implemented 2026-12-08.** Radii migrated globally
+> (`--radius-card` 24→16px, `--radius-sheet` 24→28px; prototype alias tokens
+> removed). `ProductComparisonCard`: 48px Link tile + catch moved above the
+> figure. `InlineResult`: catch now precedes the highlight. `LiveOptionRow`:
+> token radius, 16px title / 15px subtitle, row-size figure.
+> `CompareSavedSheet`: catch promoted from muted footnote to ink callout
+> under the header. `ProviderMark` now exports `providerInitials` for tiles.
+> Verified again: `pnpm check` 469/469, typecheck + lint clean, real card and
+> live rows screenshotted on `/link-prototype` —
+> `assets/prototype/{phase2-card,phase2-live-rows}.png`.
+>
+> **Phase 3 implemented 2026-12-08.** `Figure` rewritten as Link's digit
+> roller (per-digit enter/leave, ±8px direction-aware, blur 8px→0, bounce
+> ease, .15s, 80ms stagger between changed digits, right-aligned across
+> thousands boundaries; reduced-motion snaps; sr-only settled value kept).
+> The numeric count tween is gone, so intermediate values the rate table
+> never priced are never painted. `LockQuoteSheet` and `OfferDetailSheet`
+> headers migrated: 48px provider tile + catch directly under the header,
+> before the figure band. Roller verified live on `/link-prototype` via
+> Web Animations probe (9 running digit animations incl. stagger-delayed
+> entrances; `AnimatePresence initial={false}` bug found and fixed — it
+> suppresses all enter animations). `pnpm check` 469/469, lint/typecheck
+> clean after the fix.
+>
+> **Phase 4 implemented 2026-12-08.** All 23 arbitrary `rounded-[…px]`
+> values swept to tokens (new `--radius-xs` 8px / `--radius-mini` 4px).
+> Intake fields and select triggers now use the 55px `--spacing-field`
+> height (measured 55px in browser). Invalid fields run Link's
+> CodePuncher shake (`field-error-shake`, 8/−6/4px, house ease, 320ms) via
+> class only — no remount, focus/caret survive, error text always
+> accompanies it; verified running via Web Animations probe.
+> `DeskHeader` is now Link's floating pill bar (inset, hairline border,
+> widget shadow, frosted; scroll-divider removed). Screenshots:
+> `assets/prototype/{phase4-header,phase4-intake-invalid}.png`.
+> `pnpm check` 469/469, typecheck + lint clean.
+
+Repo constraints that outrank any Link pattern (AGENTS.md): **16px body minimum, 44px targets, lead with the catch, contact opt-in unchecked, never invent a figure, no hover-only affordance, no dead end.** `pnpm check` (`check:contrast` etc.) is the contract. Motion is already allowlisted and installed (`motion` ^15, `scripts/agent-text-check.mjs:30`) — the same engine link.com ships.
+
+## 1. Token mapping (proposed, phase 1 — CSS only)
+
+| Role (current token) | Current | Link-based value | Why / evidence |
+|---|---|---|---|
+| `--color-canvas` | `#ffffff` | `#ffffff` (keep) | Link surface neutral0 |
+| `--color-canvas-deep` / `--color-surface` | `#f2f2f7` | `#fafafa` / `#f5f5f5` (neutral50/100) | Link offset/panel greys (sampled in screenshots) |
+| `--color-line` | `rgb(60 60 67/.29)` | hairline `#e5e5e5`; meaningful edges `#d4d4d4` (≥3:1 vs white ✓) | Link borderLight/Primary; app list hairlines |
+| `--color-ink` | `#000000` | `#171717` (neutral900) | Link text primary (marketing + app) |
+| `--color-ink-muted` | `#48484a` | `#404040` (neutral700) | app textColorSecondary |
+| `--color-accent` (text) | `#0066cc` | `#008545` (brand500, 4.73:1 ✓) — **not** `#00d66f`/`#00c767` as text (1.94/2.24:1 ✗) | §04.1 computed contrast |
+| `--color-accent-fill` | `#0066cc` | `#00d66f` (brand200) with **ink `#011e0f` text** (9.09:1 ✓) | Link "Pay with Link" button, footer CTAs |
+| `--color-on-accent` | `#ffffff` | `#011e0f` on green fill; white only on ink/dark fills | `--colorTextOnAction: brand900` |
+| `--color-warn` | `#d70015` | keep deepened red for text (Link critical `#e61947` alone is ~4.6:1 — verify with `check:contrast` before adopting) | app critical500 |
+| `--color-verify` | `#146b2a` | `#008545` aligns (AA ✓) | brand500 doubles as success |
+| Dark sections | — | bg `#011e0f`, cards `#1e382b`, muted text `#8c9992`, borders `#354c40` | agents/footer (§01, §04.2) |
+| Radius (new tokens) | — | card 16, sheet/hero-card 28, control 10–12, pill 999, icon-tile 12–16 | §04.5 |
+| Shadow (new tokens) | — | card `0 28px 56px rgba(23,23,23,.08)`; widget `0 10px 20px rgba(0,0,0,.04)`→hover `.08`; list hairline via inset shadow | §04.5 |
+
+Fonts: **keep Geist Sans/Mono** (Matter/MatterMono are commercial licences; Geist is already loaded and metrically close). Adopt Link's *behaviour*: weights 400/500/600 only, display tracking −0.03em→−0.01em by size, `tnum` for all figures, mono for reference codes. `--fieldHeight:55px` for primary inputs if redesign touches forms (also fixes 44px-target headroom).
+
+## 2. Surface patterns to adopt (phase 2)
+
+1. **The row atom (§03.1)** for comparison results: 48px insurer/product tile (radius 12) → two-line block (**catch line first** per AGENTS.md: excess/co-payment/fee in ink semibold, then product name) → premium right-aligned tabular. This is Link's merchant-row grammar with the catch promoted to line 1 — the one deliberate inversion.
+2. **Home pattern (§03.3):** greeting/title block with de-emphasised second line, then summary cards (Recent→"Your latest comparisons", Upcoming→"Renewals/expiries you asked about") — white cards radius 20–28, hairline-free, soft shadow. No invented data: empty states must say what's missing + next step.
+3. **Sectioned lists (§03.5/6):** Today/This week grouping → "You compared today / this week"; Active/Inactive → "Live quotes / Expired". Status colour discipline: red only for the warning fact (e.g. "Cancels Feb 17"-style), never whole rows.
+4. **Consent sheet (§03.7)** for the contact opt-in: itemised summary card (who/what/amount-estimate if known), expiry-style pill only if a real expiry exists, bottom **Decline / Approve** pair pinned — Decline first, equal width, 55px. No fake biometrics on web; if a passkey flow is ever added, copy the §03.7 sheet then.
+5. **Login/lead form (§03.8):** centred column on dark `#171717` *or* white — Link login is dark; ClearCompare forms on white with the 55px field + pill CTA reads better in daylight SA mobile contexts. Either way: one field per step, CTA disabled-until-valid with visible reason, footer legal links.
+6. **Dark hero/footer bands** `#011e0f` with `#1e382b` CTA cards + green pill buttons (§01.1/2.5) for section breaks — high contrast, cheap to render (no images).
+
+## 3. Motion adoption (phase 3 — use installed `motion`)
+
+Adopt verbatim (CSS vars in `@theme`, consumed by Tailwind + Motion):
+- `--duration-micro:80ms; --duration-quick:.15s; --duration-stagger:40ms; --ease-house:cubic-bezier(.2,1,.25,1); --ease-bounce:cubic-bezier(.34,1.36,.64,1)` (§05.1).
+- **Press feedback:** `active:scale-[.99]` `.3s` press transition on all primary buttons (Link's exact pressed scale) — instant, on pointer-down, never gated on navigation.
+- **Amount roller** for premium recalculation on filter change: per-digit enter/leave (`translateY(±8px)+blur(8px)+fade`, bounce ease, 80ms stagger) — figures change *visibly* when inputs change, which serves "never invent a figure": the user sees the number being recomputed, not swapped. Gate behind `prefers-reduced-motion` (instant swap + aria-live polite announcement of the new value).
+- **Error shake:** CodePuncher-shaped shake (8/−6/4px, ~300ms total) **plus** inline text error — shake alone is not communication (AGENTS.md).
+- **Reveal:** manifesto-style per-word/row stagger (15ms, y8→0, `[.19,.1,.22,1]`) for hero copy only; `.5s` screen-enter / `.3s` exit for route panels. No marquees/carousels carrying content (bandwidth + no-hover-only rules) — if a merchant-style orbit is ever used, it must be decorative with all items reachable statically.
+- **Reduced motion:** one `@media (prefers-reduced-motion: reduce)` zeroes duration tokens (Stripe HDS pattern, §05.5).
+
+## 4. What NOT to copy
+
+- **12–14px app body sizes** — below the 16px floor; remap roles up (§04.4). Link's 14px nav buttons also fail the 44px target rule here — keep 44px+.
+- **Pre-checked save/contact consent** (§06.2) — ClearCompare: unchecked opt-in, explicit Approve on the consent sheet.
+- **"Hey, Jane" personalisation with invented names/data**, the fox avatar, Link/Stripe marks, merchant logos — reference only; Link Marks licence covers accepting Link payments, not ClearCompare chrome.
+- **Green small text on white** (`#00d66f`/`#00c767`), and blurple `#533afd` CTAs — wrong system for this surface (that's Stripe corporate, §04 end).
+- **The 90-days/300M-style marketing claims** — never invent figures; SA-specific claims need rate-table sources.
+- **Hover radius-morph hero CTA** as the *only* affordance — hover states may enhance, never gate (touch-first).
+
+## 5. Implementation checklist
+
+1. `[ ]` globals.css: add Link tokens (brand 200/300/500/850/900, radius scale, shadows, motion vars, dark-surface set) alongside existing roles; remap accent/surface/ink per §1; run `pnpm check` (contrast) — fix failures by deepening, note inline like the existing Apple-colour comments.
+2. `[ ]` Buttons: primary = green fill + `#011e0f` text, 55px field/button height where CTA is the step's commit, radius pill *or* 10px (pick pill for auth/lead forms, 10–12 for in-flow), press `scale(.99)`.
+3. `[ ]` Result rows rebuilt to the §03.1 atom with catch-first line; `tnum` everywhere figures appear.
+4. `[ ]` Consent sheet component (bottom-pinned Decline/Approve, summary rows, mono reference codes — Geist Mono).
+5. `[ ]` Motion tokens consumed by `motion` transitions; amount-roller `AnimatedFigure` component with reduced-motion + aria-live behaviour; error-shake utility paired with text errors.
+6. `[ ]` Verify on 360px-wide viewport, throttled network, keyboard-only, and `prefers-reduced-motion`; screenshot-compare against `assets/appstore-hires/` frames.
