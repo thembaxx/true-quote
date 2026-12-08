@@ -1,19 +1,36 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+export interface LegalTocItem {
+  id: string;
+  label: string;
+}
+
+export interface LegalTerm {
+  term: string;
+  definition: string;
+}
+
 /**
  * Shared shell for the legal pages: one readable column, a way back to the desk,
- * and typography for plain prose written as children.
+ * a numbered contents nav with anchor links, an optional defined-terms glossary
+ * (Link privacy-page pattern, research doc 08 §4), and typography for plain
+ * prose written as children. Section headings in children carry the matching
+ * `id`s from `toc`.
  */
 export function LegalPage({
   title,
   updated,
   intro,
+  toc,
+  terms,
   children,
 }: {
   title: string;
   updated: string;
   intro: string;
+  toc?: readonly LegalTocItem[];
+  terms?: readonly LegalTerm[];
   children: ReactNode;
 }) {
   return (
@@ -31,7 +48,54 @@ export function LegalPage({
       <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
       <p className="mt-6 text-body leading-relaxed text-ink-muted">{intro}</p>
 
-      <div className="mt-8 flex flex-col gap-5 text-body leading-relaxed text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-4 [&_h2]:font-serif [&_h2]:text-title-3 [&_h2]:font-normal [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+      {toc && toc.length > 0 && (
+        <nav
+          aria-label="Contents"
+          className="mt-8 rounded-card border border-line bg-surface p-5 shadow-link-widget"
+        >
+          <h2 className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
+            Contents
+          </h2>
+          <ol className="mt-2 flex flex-col">
+            {toc.map((item, index) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="flex min-h-11 items-center gap-3 rounded-control px-2 text-callout text-ink transition-colors duration-short hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span aria-hidden className="tabular-nums text-caption text-ink-subtle">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      {terms && terms.length > 0 && (
+        <section aria-labelledby="defined-terms" className="mt-10">
+          <h2
+            id="defined-terms"
+            className="scroll-mt-24 font-serif text-title-3 font-normal text-ink"
+          >
+            Defined terms
+          </h2>
+          <dl className="mt-4 flex flex-col gap-4">
+            {terms.map((entry) => (
+              <div key={entry.term}>
+                <dt className="font-semibold text-ink">{entry.term}</dt>
+                <dd className="mt-1 text-body leading-relaxed text-ink-muted">
+                  {entry.definition}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <div className="mt-8 flex flex-col gap-5 text-body leading-relaxed text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-4 [&_h2]:scroll-mt-24 [&_h2]:font-serif [&_h2]:text-title-3 [&_h2]:font-normal [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
         {children}
       </div>
     </main>

@@ -116,6 +116,15 @@ export function EmptyState({
           ·
         </span>
         <Link
+          href="/help"
+          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Help
+        </Link>
+        <span aria-hidden className="text-ink-subtle/60">
+          ·
+        </span>
+        <Link
           href="/data-usage"
           className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >

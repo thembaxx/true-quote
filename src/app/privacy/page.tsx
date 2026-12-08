@@ -13,8 +13,45 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       updated="December 2026"
       intro="True Quote compares South African medical aid, cover and loans. This page says what the quote desk collects, where it is kept, and what you can do about it. You can compare without an account, without a phone number and without giving us your contact details."
+      toc={[
+        { id: "defined-terms", label: "Defined terms" },
+        { id: "what-you-share", label: "What you share" },
+        { id: "what-we-do-not-ask-for", label: "What we do not ask for" },
+        { id: "where-it-is-kept", label: "Where it is kept" },
+        { id: "who-else-sees-it", label: "Who else sees it" },
+        { id: "your-choices", label: "Your choices" },
+        { id: "your-rights", label: "Your rights" },
+        { id: "changes", label: "Changes" },
+      ]}
+      terms={[
+        {
+          term: "The desk",
+          definition:
+            "True Quote's comparison screens — the entry screen, intake card, comparison cards and lock sheet where the work happens.",
+        },
+        {
+          term: "Rate table",
+          definition:
+            "The published premium and rate tables True Quote prices from. Every figure on a card traces to a rate-table line, and a figure the tables cannot back is refused.",
+        },
+        {
+          term: "Intake card",
+          definition:
+            "The follow-up questions the desk asks before it can price a comparison, such as age, province, household, dependants and income. Declining it still gets a general answer, just not a priced one.",
+        },
+        {
+          term: "Dated summary",
+          definition:
+            "The saved record of a comparison — the rate-table rows used, a server-issued reference and the date — kept so the quote can be re-checked later. It records what you saw; it is not an application.",
+        },
+        {
+          term: "Callback",
+          definition:
+            "Your optional request for one call from a provider. It is off by default, and your contact details are shared only when you ask for it.",
+        },
+      ]}
     >
-      <h2>What you share</h2>
+      <h2 id="what-you-share">What you share</h2>
       <ul>
         <li>The question you type on the entry screen.</li>
         <li>
@@ -29,13 +66,13 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>What we do not ask for</h2>
+      <h2 id="what-we-do-not-ask-for">What we do not ask for</h2>
       <p>
         No account, no phone number to compare, and no ID number, bank details or medical records.
         Contact is never the price of admission.
       </p>
 
-      <h2>Where it is kept</h2>
+      <h2 id="where-it-is-kept">Where it is kept</h2>
       <ul>
         <li>
           <strong>In this tab.</strong> The comparison id, the conversation and your intake draft
@@ -57,7 +94,7 @@ export default function PrivacyPage() {
         the rate tables, with the same storage periods.
       </p>
 
-      <h2>Who else sees it</h2>
+      <h2 id="who-else-sees-it">Who else sees it</h2>
       <ul>
         <li>
           The AI model provider, Google, receives your question and the details in it so it can
@@ -70,7 +107,7 @@ export default function PrivacyPage() {
         <li>There are no advertising or analytics trackers on the quote desk.</li>
       </ul>
 
-      <h2>Your choices</h2>
+      <h2 id="your-choices">Your choices</h2>
       <ul>
         <li>
           <strong>New comparison</strong> in the header clears this tab&apos;s conversation and
@@ -83,7 +120,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Your rights</h2>
+      <h2 id="your-rights">Your rights</h2>
       <p>
         South Africa&apos;s Protection of Personal Information Act (POPIA) gives you the right to
         know what personal information is held about you, and to ask for it to be corrected or
@@ -92,7 +129,7 @@ export default function PrivacyPage() {
         you make a request through the contact details provided with your quote.
       </p>
 
-      <h2>Changes</h2>
+      <h2 id="changes">Changes</h2>
       <p>
         This policy describes the current build. When the desk starts keeping something new, this
         page is updated first, not after.
