@@ -256,7 +256,7 @@ export function IntakeCard({
         )}
       </header>
 
-      <AnimatePresence mode="wait" custom={direction} initial={false}>
+      <AnimatePresence mode="popLayout" custom={direction} initial={false}>
         {phase === "form" && currentId ? (
           <motion.div
             key={`step:${currentId}`}
@@ -401,11 +401,8 @@ export function IntakeCard({
 
             <ul className="flex flex-col rounded-row bg-inset px-4">
               {steps.map((id, index) => (
-                <motion.li
+                <li
                   key={id}
-                  initial={reduce ? false : { opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.18, delay: Math.min(index, 5) * 0.03, ease: ease.out }}
                   className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
                 >
                   <div className="min-w-0">
@@ -424,7 +421,7 @@ export function IntakeCard({
                     <PencilSimple aria-hidden className="size-3.5" />
                     Edit
                   </button>
-                </motion.li>
+                </li>
               ))}
             </ul>
 

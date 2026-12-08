@@ -639,10 +639,13 @@ export default function QuoteDesk() {
                           );
                         }
                         return (
+                          // Opacity only: the cards inside carry the movement.
+                          // A rising wrapper plus rising cards is two entrances
+                          // for one arrival.
                           <motion.div
                             key={message.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             transition={spring.gentle}
                             className="min-w-0"
                           >

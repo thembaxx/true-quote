@@ -44,7 +44,7 @@ export function UnderwritingAuditFeed({
       : "Matching figures to their sources";
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="popLayout" initial={false}>
       {finished && !open ? (
         <motion.button
           key="audit-collapsed"
@@ -136,12 +136,12 @@ export function UnderwritingAuditFeed({
                 </div>
               </li>
             ) : (
-              calls.map((call, idx) => (
+              calls.map((call) => (
                 <motion.li
                   key={call.id}
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.2, delay: Math.min(idx, 5) * 0.04, ease: ease.out }}
+                  transition={{ duration: 0.2, ease: ease.out }}
                   className="flex items-start gap-3 py-3.5"
                 >
                   <span className="mt-0.5 shrink-0">

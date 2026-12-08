@@ -142,9 +142,9 @@ export function AssistantReply({
 
   return (
     <OfferDetailProvider>
-      <article className="flex flex-col gap-3">
+      <article className="relative flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={statusKey}
               aria-live="polite"
@@ -184,6 +184,22 @@ export function AssistantReply({
         <UnderwritingAuditFeed message={message} streaming={streaming} />
 
         <AssumptionBar chips={chips} onChange={onChangeDetails} />
+
+        {/* The placeholder sits in the deck's slot: it fades out over the
+            first real cards as they enter, in the place they land. */}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {streaming && spec && !checkable && (
+            <motion.div
+              key="result-skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+            >
+              <ResultSkeleton />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
@@ -235,19 +251,6 @@ export function AssistantReply({
             verified={!halted && !streaming && (report ? report.ok : true)}
           />
         </div>
-        {/* The placeholder fades while the first real card enters, so the
-            handoff never blinks through an empty frame. */}
-        <AnimatePresence initial={false}>
-          {streaming && spec && !checkable && (
-            <motion.div
-              key="result-skeleton"
-              exit={{ opacity: 0 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-            >
-              <ResultSkeleton />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </article>
     </OfferDetailProvider>
   );

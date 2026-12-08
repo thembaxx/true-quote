@@ -11,7 +11,7 @@ import {
 } from "react";
 import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { press, spring } from "@/lib/motion";
+import { ease, press, spring } from "@/lib/motion";
 
 const MAX_FIELD_HEIGHT = 128;
 const COMPACT_QUERY = "(max-width: 359px)";
@@ -127,18 +127,18 @@ export function IntentBar({
 
   return (
     <div className={shell}>
-      <div className={width}>
-        <AnimatePresence mode="wait" initial={false}>
+      <div className={`${width} relative`}>
+        <AnimatePresence mode="popLayout" initial={false}>
           {showCollapsed ? (
             <motion.button
               key="collapsed-bar"
               type="button"
               onClick={expand}
-              initial={{ opacity: 0, y: 10, scale: 0.985 }}
+              initial={{ opacity: 0, y: 6, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.985 }}
+              exit={{ opacity: 0, y: 4, scale: 0.99 }}
               whileTap={press}
-              transition={spring.gentle}
+              transition={{ duration: 0.16, ease: ease.out }}
               className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-row border border-edge bg-shell px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-2.5 text-ink-muted">
@@ -155,10 +155,10 @@ export function IntentBar({
           ) : (
             <motion.div
               key="expanded-bar"
-              initial={dock === "docked" ? { opacity: 0, y: 10 } : false}
+              initial={dock === "docked" ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={spring.gentle}
+              exit={{ opacity: 0, y: 5 }}
+              transition={{ duration: 0.18, ease: ease.out }}
               className="flex flex-col gap-1.5"
             >
               <AnimatePresence initial={false}>

@@ -207,7 +207,7 @@ export function CompareSavedSheet({
           </div>
         )}
 
-        <AnimatePresence initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           {groups.map((group) => (
             <motion.section
               key={group.category}
@@ -250,7 +250,7 @@ export function CompareSavedSheet({
               <CompareMatrix group={group} diffOnly={diffOnly} />
 
               <ul className="flex flex-col gap-2.5">
-                <AnimatePresence initial={false}>
+                <AnimatePresence mode="popLayout" initial={false}>
                   {group.quotes.map((quote) => {
                     const key = savedQuoteKey(quote);
                     const cheapest =

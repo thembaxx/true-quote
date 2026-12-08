@@ -11,8 +11,9 @@
  */
 
 export const spring = {
-  /** Press, toggle, segmented indicator, micro-interactions. */
-  snappy: { type: "spring", stiffness: 520, damping: 36, mass: 0.6 },
+  /** Press, toggle, segmented indicator, micro-interactions. Settles in
+   * ~180ms: press feedback is read on contact, not watched to completion. */
+  snappy: { type: "spring", stiffness: 700, damping: 40, mass: 0.6 },
   /** Cards, layout shifts, pinned bar, crossfades. */
   gentle: { type: "spring", stiffness: 320, damping: 30, mass: 0.8 },
   /** Modal sheets & drawers — authoritative Apple-style detent. */

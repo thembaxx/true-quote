@@ -25,8 +25,10 @@ const TONE_CLASS: Record<FigureTone, string> = {
 /**
  * Link's animated-amount roller (docs/research/link-by-stripe/05 §2): when a
  * digit changes, the new digit enters from 8px on the direction of travel
- * with opacity 0 and an 8px blur, settling on the bounce ease over .15s;
- * the old digit leaves the opposite way. Changed digits stagger by 80ms.
+ * with opacity 0, settling on the bounce ease over .12s; the old digit
+ * leaves the opposite way. Changed digits stagger by 35ms, capped so the
+ * whole roll settles in ~260ms: while a What-if slider scrubs, the readout
+ * must never lag seconds behind the value it is reading.
  * Digits align from the right, so crossing a thousands boundary still
  * rolls place-by-place. Replaces the old numeric count tween: intermediate
  * values the rate table never priced are never painted.
@@ -50,12 +52,12 @@ export function Figure({
 }) {
   const reduced = useReducedMotion();
   // Previous settled value, held for one animation window (max stagger
-  // .4s + .15s roll, settled at .65s) so changed digits can roll against
+  // .14s + .12s roll, settled at ~.26s) so changed digits can roll against
   // it, then advanced. Rapid changes extend the window via the cleanup.
   const [prevValue, setPrevValue] = useState(value);
   useEffect(() => {
     if (prevValue === value) return;
-    const id = setTimeout(() => setPrevValue(value), 650);
+    const id = setTimeout(() => setPrevValue(value), 300);
     return () => clearTimeout(id);
   }, [value, prevValue]);
 
@@ -90,7 +92,7 @@ export function Figure({
         </span>
       );
     }
-    const delay = Math.min((changedAt.get(slot) ?? 0) * 0.08, 0.4);
+    const delay = Math.min((changedAt.get(slot) ?? 0) * 0.035, 0.14);
     return (
       <span key={`slot${slot}`} className="relative inline-block">
         <AnimatePresence mode="popLayout">
@@ -100,7 +102,7 @@ export function Figure({
             initial={{ y: dir * 8, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: dir * -8, opacity: 0 }}
-            transition={{ duration: 0.15, ease: ease.bounce, delay }}
+            transition={{ duration: 0.12, ease: ease.bounce, delay }}
           >
             {ch}
           </motion.span>

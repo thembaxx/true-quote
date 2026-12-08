@@ -43,6 +43,15 @@ const itemVariants = {
   },
 };
 
+/** The headline block fades only: WordReveal already rises word by word. */
+const fadeVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.3, ease: ease.out },
+  },
+};
+
 /**
  * The first run: decisive headline, inline composer, and three scenario badges.
  * Zero contact gate, immediate path into the math.
@@ -62,7 +71,7 @@ export function EmptyState({
       animate="visible"
       className="mx-auto flex w-full max-w-[48rem] flex-1 flex-col justify-center pb-16 pt-8 sm:pb-20 sm:pt-10"
     >
-      <motion.div variants={itemVariants} className="flex flex-col items-center text-center">
+      <motion.div variants={fadeVariants} className="flex flex-col items-center text-center">
         <h1
           id="start-heading"
           className="max-w-[16ch] text-balance font-serif text-[clamp(2.25rem,4.4vw,3.35rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ink"

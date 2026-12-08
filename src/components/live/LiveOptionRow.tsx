@@ -68,7 +68,7 @@ export function LiveOptionRow({
         <motion.span
           initial={false}
           animate={{ scale: selected ? 1 : 0.4, opacity: selected ? 1 : 0 }}
-          transition={spring.bouncy}
+          transition={spring.snappy}
         >
           <Check weight="bold" className="size-3" />
         </motion.span>

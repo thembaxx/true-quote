@@ -74,7 +74,7 @@ export function Toggle({
             layout
             transition={spring.snappy}
             className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[transform,background-color] duration-150",
+              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[scale,background-color] duration-150",
               !disabled && "group-active/toggle:scale-x-[1.16]",
               checked ? "origin-right bg-on-accent" : "origin-left bg-surface-raised",
             )}
