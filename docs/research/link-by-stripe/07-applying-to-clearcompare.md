@@ -47,6 +47,17 @@
 > widget shadow, frosted; scroll-divider removed). Screenshots:
 > `assets/prototype/{phase4-header,phase4-intake-invalid}.png`.
 > `pnpm check` 469/469, typecheck + lint clean.
+>
+> **Real-flow verification 2026-12-08 (commits 15885e2 + 82e4663).** Drove the
+> live app end to end: home → Medical aid chip → intake (Just me / None) →
+> comparison cards → View details → Lock quote, plus the What-If budget
+> slider. All migrated surfaces render as designed in light and dark:
+> catch-first cards with 48px tiles, detail sheet (tile → catch → figure),
+> lock sheet (tile → catch Callout → figure band → actions), green slider
+> tracks, selected-row wash. Screenshots:
+> `assets/prototype/real-flow-{cards,whatif,detail-sheet,lock-sheet,lock-sheet-dark}.png`.
+> No defects found. (First model run was interrupted mid-reply and correctly
+> blocked locking; retry completed normally — unrelated to design changes.)
 
 Repo constraints that outrank any Link pattern (AGENTS.md): **16px body minimum, 44px targets, lead with the catch, contact opt-in unchecked, never invent a figure, no hover-only affordance, no dead end.** `pnpm check` (`check:contrast` etc.) is the contract. Motion is already allowlisted and installed (`motion` ^15, `scripts/agent-text-check.mjs:30`) — the same engine link.com ships.
 
