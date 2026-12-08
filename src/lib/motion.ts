@@ -44,6 +44,8 @@ export const ease = {
   house: [0.2, 1, 0.25, 1] as const,
   /** Link value-change bounce (amount digits, checks). */
   bounce: [0.34, 1.36, 0.64, 1] as const,
+  /** Link manifesto word-reveal curve (docs/research/link-by-stripe/05). */
+  reveal: [0.19, 0.1, 0.22, 1] as const,
 } as const;
 
 /** Press feedback: Link's pressed scale (.99) — a hint of pressure, not a squash. */

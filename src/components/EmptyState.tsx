@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
+import { ProviderMarquee } from "@/components/ui/ProviderMarquee";
+import { WordReveal } from "@/components/ui/WordReveal";
 
 const SUGGESTIONS = [
   {
@@ -64,7 +66,7 @@ export function EmptyState({
           id="start-heading"
           className="max-w-[16ch] text-balance font-serif text-[clamp(2.25rem,4.4vw,3.35rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ink"
         >
-          What are we comparing?
+          <WordReveal text="What are we comparing?" />
         </h1>
         <p className="mt-4 text-callout leading-relaxed text-ink-muted">
           Ask once. Compare medical aid, cover and loans.
@@ -93,6 +95,10 @@ export function EmptyState({
             {suggestion.label}
           </motion.button>
         ))}
+      </motion.div>
+
+      <motion.div variants={itemVariants} className="mt-10">
+        <ProviderMarquee />
       </motion.div>
 
       <motion.nav
