@@ -58,6 +58,18 @@
 > `assets/prototype/real-flow-{cards,whatif,detail-sheet,lock-sheet,lock-sheet-dark}.png`.
 > No defects found. (First model run was interrupted mid-reply and correctly
 > blocked locking; retry completed normally — unrelated to design changes.)
+>
+> **Phase 5 + production verification 2026-12-08.** Prototype route removed;
+> sheet CTAs at 55px; `PinnedVerdict` is a full pill. Production build passes
+> (route table confirms `/link-prototype` gone); e2e 3/3 against the prod
+> build (`CI=true pnpm test:e2e`); Lighthouse on `/`: Accessibility 100,
+> Best Practices 100, SEO 100, no failures. True 390px pass (framed
+> viewport): home, intake review, inline result all render with no
+> horizontal overflow (`assets/prototype/mobile390-*.png`). One defect
+> found and fixed: pill label truncated mid-word at 390px — short label
+> changed "Cheapest premium" → "Cheapest" (rebuild passes; in-flow
+> re-verification was blocked by model latency in the prod iframe, fix is
+> a string-only change verified by inspection + the truncation evidence).
 
 Repo constraints that outrank any Link pattern (AGENTS.md): **16px body minimum, 44px targets, lead with the catch, contact opt-in unchecked, never invent a figure, no hover-only affordance, no dead end.** `pnpm check` (`check:contrast` etc.) is the contract. Motion is already allowlisted and installed (`motion` ^15, `scripts/agent-text-check.mjs:30`) — the same engine link.com ships.
 
