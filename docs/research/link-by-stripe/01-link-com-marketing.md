@@ -81,6 +81,76 @@ Below: "How it works" (48px white) + green-outline tag pill `Agent payments`; tw
 
 Hero demo merchant list (DOCS/DOM): Notion Plus $12.00 monthly · Ride to airport $20.00 · ChatGPT Plus $20.00 monthly · Perplexity Pro $20.00 · Handmade rug $130.00. Email field shows `jane.diaz@example.com`; saved methods `AMEX Gold Card — Personal card ****4242`, `Chase Card — Debit card ****1234`, `Bank account ****4565`; CTA row `Pay with [link]` / `Confirm`.
 
+## 5b. Website-only learnings (second pass, 2026-12-08 — measured + HeaderNav CSS)
+
+Corrections to estimates above from raw CSS: footer CTA cards are
+`border-radius: Xs (8px)`, height 240px (200px small), bg brand850, padding
+16, gap 24 — not ~16px radius. Demo stages are radius **8px** panels;
+the radius-28 element is the product card *inside* them. Nav bar measured
+937×79px at 1000px viewport: 1px `#e5e5e5`, radius 8px, padding 16px,
+top 10px, **no shadow**.
+
+**Button system (HeaderNav CSS, verbatim).** Root padding 6px×16px,
+radius Sm 10px. Variants: primary = brand900 text on **brand300**,
+hover **brightens to brand200**; secondary = white on brand900, hover
+brand850; darkSecondary hover `#354c40`; tertiary = neutral100 bg +
+neutral200 border, hover neutral200. **Every button morphs radius
+10px → Lg 28px on hover** (`.2s ease-in-out`); the footer "Built by
+Stripe" pill reverse-morphs 90px → 8px. Inline links: underline,
+offset 2px, colour `.15s linear`. This hover-brighten + radius-morph is
+marketing-only — the app's buttons keep a fixed radius (app CSS).
+
+**Section rhythm (measured heights at 1000×700).** Hero 700 (≈100dvh−96),
+merchants dark band 720, feature grid 916, sticky accordion 2082 (the
+scroll length *is* the storytelling), manifesto 372 + footer CTA 430.
+Alternating light/dark beats: white hero → dark orbit → white features →
+light demo stages → dark manifesto/footer.
+
+**Layout.** 24-col grid, max-width 1800, margin 64/gutter 16 (≤1024:
+24/10; ≤900: 12 cols; ≤600: 8 cols, margin 12), header offset 96px.
+Feature cards invert the usual order: text max-width 400px, image
+max-width 340px *below* text inside the same card.
+
+**Motion (website engine = Motion.js declarative sequences, no CSS
+keyframes except shimmer/spinner).** Hero loop (`loopDelay 1000`):
+logo-pill morph .5s → card scale 0→1 .75s → merchant scroll 5×80px/2.4s →
+pay press .95 .4s → grow 222→284 .6s → typed email (colour sweep
+`#171717→#5eee97→#171717`, .2s/char, 24ms stagger) → methods slide
+−184px/1.2s → Confirm→spinner crossfade .1s → collapse 140px → paid-tick
+fade .6s. Merchants band: velocity marquee (`idleVelocity .4`,
+`initialVelocity 3`) + scroll-linked clip reveal (radius 112→8px,
+scale .6→1, y −250→0). Accordion: sticky text at top 96px, `whileInView`
+fade .3s, border `scaleX` .6s delay .2, viewport margin −192px.
+Manifesto: per-word fade/y8, **15ms stagger**, .7s, ease `[.19,.1,.22,1]`.
+Agents: WebGL point-sprite canvas masked by the Link logo (simplex
+noise .56/100/.6, mouse-fluid brush), chat typing **20ms/char**, chat
+column exit `blur(4px)` 1s, Face-ID clip reveal .3s + stroke-draw 1s +
+check .75s. Protections: tile fan-in .4s stagger −.3, shield pops
+delay .2+.2i, benefit list rotates y 0/−70/−140. Draggable badge:
+elastic .2, spring `bounceStiffness 500 / bounceDamping 20`. Copy chips:
+spring `{bounce .1, visualDuration .2}`, reset after 4s. Reduced motion
+hard-sets every sequence to its final state and stops loops.
+
+**UX patterns unique to the website.** (1) Every claim gets an animated
+product proof ending in a **Replay** pill. (2) Scrollytelling accordion:
+text sticks, stage swaps. (3) Cover-flow orbit: one merchant pill lit at
+the disc's equator, neighbours dim. (4) Audience-split footer trio
+(consumer / business / agents). (5) Two-panel terminal with click-to-copy
+command chips. (6) Mono type = machine/agent voice, sans = human.
+(7) Country/language popover in the nav (flag sprite, radius-16 popover).
+Stripe.com's Link page is a *different* system (Twilight gradient,
+Söhne light weights, 1080px dashed-guide layout, DOM phone animation) —
+consumer vs corporate palettes are deliberately separate.
+
+**Still unapplied candidates for ClearCompare:** button hover radius-morph
++ brighten; sticky accordion for explainer/legal pages; word-stagger
+empty-state heading; scroll-linked clip reveal on results; provider
+marquee from the real rate tables (static under reduced motion);
+halftone dot-fade + tilted-tile graphics (CSS-only); copy-chip spring
+feedback on the Share action. Not candidates: WebGL binary canvas
+(bandwidth), draggable badge (gimmick at our scale), Twilight gradients
+(wrong palette family).
+
 ## 6. Layout tokens (marketing CSS)
 
 `--layoutColumnCount:24; --layoutMargin:64px; --layoutGutter:16px; --layoutMaxWidth:1800px; --headerNavOffset:96px`. Breakpoints: ≤1024px margin 24/gutter 10; ≤900px 12 cols; ≤600px 8 cols/margin 12. Hero-mock measures: `--fieldHeight:55px; --paymentMethodHeight:92px; --merchantItemHeight:100px; --merchantItemInnerHeight:60px`; hero card spacing xs8/sm16/md20/lg24.
