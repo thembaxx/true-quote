@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { HelpGraphic } from "@/components/ui/HelpGraphic";
 
 export const metadata: Metadata = {
   title: "Help & frequently asked questions",
@@ -32,7 +33,12 @@ export default function HelpPage() {
         way to reach us.
       </p>
 
+      {/* Agents-card graphic language (research doc 08 §8): halftone dot
+          fade with two tilted tiles — CSS only, no image requests. */}
+      <HelpGraphic />
+
       <div className="mt-8">
+        <h2 className="sr-only">Frequently asked questions</h2>
         <FaqAccordion
           items={[
             {

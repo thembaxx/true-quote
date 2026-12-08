@@ -56,6 +56,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
               role="region"
               aria-labelledby={buttonId}
               data-open={open}
+              inert={!open}
               className="reveal"
             >
               <div className="px-5">

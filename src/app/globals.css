@@ -652,6 +652,20 @@ p {
   animation-play-state: paused;
 }
 
+/* ---- Halftone dot fade (Link agents-card graphic, research doc 08) -------
+ * Dot grid masked by a radial gradient: dense at centre, dissolving at
+ * the edges. Decorative layers only. */
+.halftone-dots {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-ink) 20%, transparent) 1.5px,
+    transparent 1.6px
+  );
+  background-size: 14px 14px;
+  mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 72%);
+}
+
 /* ---- Sheet motion (Radix data-state) ------------------------------------ */
 
 @keyframes overlay-fade-in {
