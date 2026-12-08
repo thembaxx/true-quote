@@ -220,7 +220,7 @@ export function AssistantReply({
           <LiveTuner
             message={message}
             profile={profile}
-            verified={!halted && (report ? report.ok : true)}
+            verified={!halted && !streaming && (report ? report.ok : true)}
           />
         </div>
         {streaming && spec && !checkable && <ResultSkeleton />}
