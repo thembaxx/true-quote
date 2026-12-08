@@ -26,6 +26,8 @@ design on Link by Stripe's iOS app — surfaces, motion, animations, everything.
 
 ## Assets (`assets/`)
 
+> Purged in the 2026-12-08 repo cleanup (the Markdown above is kept; image embeds in `02`/`03`/`07` now dangle). Recover any PNG from git history at commit `2b6a387`, e.g. `git show 2b6a387:docs/research/link-by-stripe/assets/appstore/iphone-1.png`.
+
 - `appstore/` — 5 iPhone screenshots at 392×696 (Lookup API set) + 512px app icon.
 - `appstore-hires/` — same 5 at 600×1300 (live listing set, `iPhone_1284x2778_US_*`).
 - `link-com/` — 11 Stripe CDN images from link.com (4 3D feature renders, 3 card tiles, 4 protection product shots).

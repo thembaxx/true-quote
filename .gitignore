@@ -51,3 +51,6 @@ yarn-error.log*
 # local demo signals
 /.data/
 next-env.d.ts
+
+# local agent settings (machine-specific, never commit)
+/.claude/settings.local.json

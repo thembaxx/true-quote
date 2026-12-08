@@ -1,4 +1,6 @@
-# Redesign 2026 — visual evidence
+# Redesign 2026 - visual evidence
+
+> Screenshots purged in the 2026-12-08 repo cleanup; the file tables below are a historical index only. Recover any PNG from git history at commit `2b6a387` (e.g. `git show 2b6a387:design/redesign-2026/<file>`). The prose — direction, decisions, checks — is unchanged.
 
 Final visual QA for the 2026 redesign of `/` and `/quote`. Screenshots are evidence, not fixtures: generated comparisons differ between runs, so a captured card set is one verified arrangement, not a golden output.
 
@@ -147,4 +149,4 @@ inline     13/13 rules
 - Output is nondeterministic. Figures, plan order and the number of cards can change between runs even when every check passes. The screenshots show one accepted generation; the verifier, not the image, decides whether a lock is allowed.
 - On phones the fixed pinned verdict and composer are part of the design. Viewport screenshots cannot show the whole result beneath them, so the 320 evidence is deliberately paired.
 - A callback request is stored as a decision attribute. The current profile and decision schema do not collect a phone number or email, so the sheet's “one provider may call you once” copy describes the recorded intent, not a completed contact handoff. Collecting contact details would be a separate schema and consent change.
-- Screenshot files are untracked. The source, build and checks above are the reviewable change set.
+- Screenshot files were purged from the repo in the 2026-12-08 cleanup and are recoverable from git history at `2b6a387`. The source, build and checks above are the reviewable change set.
