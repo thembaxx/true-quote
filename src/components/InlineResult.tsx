@@ -175,13 +175,8 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         </div>
       </div>
 
-      {best.highlight && (
-        <p className="mt-4 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
-          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
-          <span>{keepMoneyTogether(best.highlight)}</span>
-        </p>
-      )}
-
+      {/* Catch before the highlight: the flattering line never outruns the
+          fine print (phase-2 Link migration, same order as the full card). */}
       <div className="mt-4 border-l-2 border-warn/40 pl-3">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
@@ -193,6 +188,13 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             : "No further catch was returned with this row."}
         </p>
       </div>
+
+      {best.highlight && (
+        <p className="mt-4 flex items-start gap-2 text-footnote leading-relaxed text-ink-muted">
+          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+          <span>{keepMoneyTogether(best.highlight)}</span>
+        </p>
+      )}
 
       {summary.metrics.length > 0 && (
         <dl className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">

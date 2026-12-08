@@ -708,7 +708,7 @@ export default function QuoteDesk() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 4 }}
                                 transition={spring.gentle}
-                                className="mb-2 flex items-start gap-2 rounded-[10px] border border-warn/35 bg-warn-soft/70 px-3.5 py-2.5 text-footnote text-ink"
+                                className="mb-2 flex items-start gap-2 rounded-control border border-warn/35 bg-warn-soft/70 px-3.5 py-2.5 text-footnote text-ink"
                               >
                                 <WarningCircle
                                   className="mt-px size-4 shrink-0 text-warn"

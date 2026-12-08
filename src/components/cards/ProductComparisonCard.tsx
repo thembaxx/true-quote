@@ -7,7 +7,7 @@ import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { providerInitials } from "@/components/ui/ProviderMark";
 import { priceScopeNote } from "@/lib/price-scope";
 
 const BASIS: Record<QuoteCategory, string> = {
@@ -19,6 +19,11 @@ const BASIS: Record<QuoteCategory, string> = {
 /**
  * One priced offer. The card is the summary; the whole surface opens the
  * detail drawer, where the full catch and the lock live.
+ *
+ * Phase-2 Link migration: a 48px provider tile (Link row atom) and the
+ * catch directly under the header — before the figure, per AGENTS.md
+ * ("before the flattering number"). The figure the engine priced is
+ * unchanged; only its position on the card moved.
  */
 export function ProductComparisonCard({
   productId,
@@ -70,11 +75,16 @@ export function ProductComparisonCard({
       className="card-specular squircle relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md"
     >
       <header className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="break-words text-caption text-ink-subtle">{provider}</p>
-          <div className="mt-2 flex min-w-0 items-start gap-2">
-            <ProviderMark name={provider} className="mt-0.5 size-5" />
-            <h3 className="font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden
+            className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
+          >
+            {providerInitials(provider)}
+          </span>
+          <div className="min-w-0">
+            <p className="break-words text-caption text-ink-subtle">{provider}</p>
+            <h3 className="mt-1 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
               {name}
             </h3>
           </div>
@@ -85,6 +95,16 @@ export function ProductComparisonCard({
           </span>
         ) : null}
       </header>
+
+      <div className="mt-4 border-l-2 border-warn/40 pl-3">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          The catch
+        </p>
+        <p className="mt-1.5 text-pretty text-callout leading-[1.48] text-ink">
+          {keepMoneyTogether(finePrintCatch)}
+        </p>
+      </div>
 
       <div className="mt-5 flex flex-wrap items-start justify-between gap-x-2.5 border-t border-line pt-4">
         <MoneyPair
@@ -102,16 +122,7 @@ export function ProductComparisonCard({
       )}
 
       <div className="mt-auto pt-5">
-        <div className="border-l-2 border-warn/40 pl-3">
-          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
-            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-            The catch
-          </p>
-          <p className="mt-1.5 text-pretty text-callout leading-[1.48] text-ink">
-            {keepMoneyTogether(finePrintCatch)}
-          </p>
-        </div>
-        <div className="mt-2 flex justify-end">
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={open}

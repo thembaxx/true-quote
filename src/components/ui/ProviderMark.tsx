@@ -1,7 +1,9 @@
 /**
  * Two letters that read as the provider: word initials, or the first two letters.
+ * Exported so Link-style 48px tiles (QuoteRow, ProductComparisonCard) draw
+ * the same mark as ProviderMark instead of re-deriving it.
  */
-function initials(name: string): string {
+export function providerInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "?";
   if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
@@ -19,10 +21,10 @@ export function ProviderMark({ name, className = "size-5" }: { name: string; cla
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-[4px] text-ink-subtle ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-mini text-ink-subtle ${className}`}
     >
       <span className="text-[10px] font-semibold leading-none tracking-[-0.02em]">
-        {initials(name)}
+        {providerInitials(name)}
       </span>
     </span>
   );

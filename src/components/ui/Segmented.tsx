@@ -51,7 +51,7 @@ export function Segmented<V extends string>({
             key={option.value}
             value={option.value}
             className={cn(
-              "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-[7px] px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-xs px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               checked ? "text-ink" : "text-ink-muted hover:text-ink",
             )}
           >
@@ -60,7 +60,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-[7px] border border-line/80 bg-surface-raised shadow-rest"
+                className="absolute inset-0 rounded-xs border border-line/80 bg-surface-raised shadow-rest"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">

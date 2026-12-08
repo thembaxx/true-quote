@@ -177,6 +177,12 @@ export function CompareSavedSheet({
                           </button>
                         </header>
 
+                        {quote.finePrintCatch && (
+                          <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout leading-relaxed text-ink">
+                            {keepMoneyTogether(quote.finePrintCatch)}
+                          </p>
+                        )}
+
                         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
                           <div className="flex items-baseline gap-1.5">
                             <Figure value={formatZar(quote.monthlyZar)} size="figure" />
@@ -193,12 +199,6 @@ export function CompareSavedSheet({
                           <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
                             +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month over
                             the cheapest here
-                          </p>
-                        )}
-
-                        {quote.finePrintCatch && (
-                          <p className="mt-2 text-pretty text-footnote leading-relaxed text-ink-muted">
-                            {keepMoneyTogether(quote.finePrintCatch)}
                           </p>
                         )}
 

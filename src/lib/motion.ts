@@ -29,6 +29,7 @@ export const spring = {
 
 export const duration = {
   micro: 0.12,
+  quick: 0.15,
   short: 0.2,
   medium: 0.32,
   long: 0.48,
@@ -39,16 +40,20 @@ export const ease = {
   out: [0.16, 1, 0.3, 1] as const,
   /** Smooth symmetric curve for moves and exits. */
   inOut: [0.32, 0.72, 0, 1] as const,
+  /** Link house curve for screen moves (docs/research/link-by-stripe/05). */
+  house: [0.2, 1, 0.25, 1] as const,
+  /** Link value-change bounce (amount digits, checks). */
+  bounce: [0.34, 1.36, 0.64, 1] as const,
 } as const;
 
-/** Press feedback: a crisp detent that reads as physical pressure. */
-export const press = { scale: 0.975 } as const;
+/** Press feedback: Link's pressed scale (.99) — a hint of pressure, not a squash. */
+export const press = { scale: 0.99 } as const;
 
 /** Card press feedback: subtle depth compression without swimming. */
 export const cardPress = { scale: 0.988 } as const;
 
 /** Stagger step between items in a list or grid arrival. */
-export const STAGGER_MS = 45;
+export const STAGGER_MS = 40;
 
 /** Maximum items that get their own stagger step; the rest arrive together. */
 export const STAGGER_MAX_ITEMS = 6;

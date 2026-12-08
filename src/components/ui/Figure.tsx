@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { animate, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
 export type FigureTone = "ink" | "accent" | "warn" | "verify";
@@ -15,44 +15,24 @@ const SIZE: Record<FigureSize, string> = {
   caption: "text-caption",
 };
 
-const TONE: Record<FigureTone, string> = {
+const TONE_CLASS: Record<FigureTone, string> = {
   ink: "text-ink",
   accent: "text-accent",
   warn: "text-warn",
   verify: "text-verify",
 };
 
-// The number may already carry thousands separators, as ZAR does with a space.
-const NUMBER = /^([^\d]*)(\d[\d,]*(?:[\s\u00A0\u202F]\d{3})*(?:\.\d+)?)([\s\S]*)$/;
-
-/** Splits a value such as "R2 613.36" into prefix, number, suffix so the number can tween. */
-function parse(text: string) {
-  const m = NUMBER.exec(text);
-  if (!m) return null;
-  const decimals = (m[2].split(".")[1] ?? "").length;
-  const separator = m[2].match(/[,\u00A0\u202F ]/)?.[0] ?? ",";
-  return {
-    pre: m[1],
-    n: Number(m[2].replace(/[,\s\u00A0\u202F]/g, "")),
-    post: m[3],
-    decimals,
-    separator,
-  };
-}
-
-function format(n: number, decimals: number, separator: string): string {
-  const text = n.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-  return separator === "," ? text : text.replace(/,/g, separator);
-}
-
 /**
- * A rand figure: Geist, tabular, on one line. Tweens only when the
- * value's shape stays the same and the number actually changes, so a
- * streaming arrival slides instead of snapping, and a different currency
- * shape never cross-fades numbers.
+ * Link's animated-amount roller (docs/research/link-by-stripe/05 §2): when a
+ * digit changes, the new digit enters from 8px on the direction of travel
+ * with opacity 0 and an 8px blur, settling on the bounce ease over .15s;
+ * the old digit leaves the opposite way. Changed digits stagger by 80ms.
+ * Digits align from the right, so crossing a thousands boundary still
+ * rolls place-by-place. Replaces the old numeric count tween: intermediate
+ * values the rate table never priced are never painted.
+ *
+ * Accessibility: the rolling node stays out of the accessibility tree and
+ * the settled value is announced once from sr-only text.
  */
 export function Figure({
   value,
@@ -68,54 +48,71 @@ export function Figure({
   post?: string;
   className?: string;
 }) {
-  const valueRef = useRef<HTMLSpanElement>(null);
-  const previous = useRef(value);
-  // The last painted number, so an interrupted tween continues from what is on
-  // screen instead of jumping back to the previous target.
-  const painted = useRef<number | null>(null);
   const reduced = useReducedMotion();
-
+  // Previous settled value, held for one animation window (max stagger
+  // .4s + .15s roll, settled at .65s) so changed digits can roll against
+  // it, then advanced. Rapid changes extend the window via the cleanup.
+  const [prevValue, setPrevValue] = useState(value);
   useEffect(() => {
-    const el = valueRef.current;
-    if (!el) return;
-    const from = parse(previous.current);
-    const to = parse(value);
-    previous.current = value;
-    if (!from || !to || from.pre !== to.pre || from.post !== to.post || reduced) {
-      painted.current = null;
-      el.textContent = value;
-      return;
+    if (prevValue === value) return;
+    const id = setTimeout(() => setPrevValue(value), 650);
+    return () => clearTimeout(id);
+  }, [value, prevValue]);
+
+  const digits = [...value].filter((ch) => /\d/.test(ch));
+  const prevDigits = [...prevValue].filter((ch) => /\d/.test(ch));
+
+  const numeric = (text: string) => Number(text.replace(/[^\d.]/g, ""));
+  const dir = numeric(value) >= numeric(prevValue) ? 1 : -1;
+
+  // Stagger only the digits that actually changed, left to right.
+  const changedAt = new Map<number, number>();
+  let changedCount = 0;
+  digits.forEach((digit, i) => {
+    const fromRight = digits.length - 1 - i;
+    const before = prevDigits[prevDigits.length - 1 - fromRight];
+    if (before !== undefined && before !== digit) {
+      changedAt.set(i, changedCount);
+      changedCount += 1;
     }
-    const start = painted.current ?? from.n;
-    if (start === to.n) {
-      painted.current = to.n;
-      el.textContent = value;
-      return;
+  });
+
+  let digitIndex = -1;
+  const rendered = [...value].map((ch, i) => {
+    if (!/\d/.test(ch)) return <span key={`c${i}`}>{ch}</span>;
+    digitIndex += 1;
+    const slot = digitIndex;
+    const fromRight = digits.length - 1 - slot;
+    if (reduced || !changedAt.has(slot)) {
+      return (
+        <span key={`d${slot}-${ch}`} className="inline-block">
+          {ch}
+        </span>
+      );
     }
-    const controls = animate(start, to.n, {
-      ...spring.figure,
-      onUpdate: (n) => {
-        painted.current = n;
-        el.textContent = to.pre + format(n, to.decimals, to.separator) + to.post;
-      },
-      onComplete: () => {
-        painted.current = to.n;
-        el.textContent = value;
-      },
-    });
-    return () => controls.stop();
-  }, [value, reduced]);
+    const delay = Math.min((changedAt.get(slot) ?? 0) * 0.08, 0.4);
+    return (
+      <span key={`slot${slot}`} className="relative inline-block">
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={`${fromRight}-${ch}`}
+            className="inline-block"
+            initial={{ y: dir * 8, opacity: 0, filter: "blur(8px)" }}
+            animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+            exit={{ y: dir * -8, opacity: 0, filter: "blur(8px)" }}
+            transition={{ duration: 0.15, ease: ease.bounce, delay }}
+          >
+            {ch}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    );
+  });
 
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-2 whitespace-nowrap ${className}`}>
-      {/* The tween writes every frame, so the visible node stays out of the
-          accessibility tree and the final value is read once from sr-only. */}
-      <span
-        ref={valueRef}
-        aria-hidden
-        className={`figure font-semibold ${SIZE[size]} ${TONE[tone]}`}
-      >
-        {value}
+      <span aria-hidden className={`figure font-semibold ${SIZE[size]} ${TONE_CLASS[tone]}`}>
+        {rendered}
       </span>
       <span className="sr-only">{value}</span>
       {post && <span className="font-sans text-footnote text-ink-muted">{post}</span>}

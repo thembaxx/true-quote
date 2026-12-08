@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Wordmark } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
@@ -11,9 +11,10 @@ import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 /**
- * Scroll-reactive frosted chrome for the desk: the app name on the left, the
- * new-comparison control and the menu on the right. A hairline border softly
- * surfaces as content scrolls beneath it.
+ * Floating-pill chrome for the desk (Link nav pattern, research doc 01 §1):
+ * a frosted bar inset from the viewport edges with a hairline border and
+ * soft widget shadow, the app name left, new-comparison and menu right.
+ * Content scrolls beneath the translucent bar.
  */
 export function DeskHeader({
   onNewComparison,
@@ -31,8 +32,6 @@ export function DeskHeader({
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
 }) {
-  const { scrollY } = useScroll();
-  const dividerOpacity = useTransform(scrollY, [0, 20], [0, 1]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const confirmRef = useRef<HTMLDivElement>(null);
@@ -54,11 +53,11 @@ export function DeskHeader({
   }, [confirmNew]);
 
   return (
-    <header
-      data-material="chrome"
-      className="sticky top-0 z-40 bg-canvas/82 backdrop-blur-2xl backdrop-saturate-150"
-    >
-      <div className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 px-5 sm:px-8">
+    <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
+      <div
+        data-material="chrome"
+        className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 rounded-control border border-line bg-canvas/82 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8"
+      >
         <Link
           href="/"
           aria-label="True Quote home"
@@ -138,7 +137,7 @@ export function DeskHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={spring.gentle}
-            className="mx-auto w-full max-w-[86rem] px-5 pb-3 sm:px-8"
+            className="mx-auto w-full max-w-[86rem] pb-3 pt-2"
           >
             <div
               ref={confirmRef}
@@ -176,11 +175,6 @@ export function DeskHeader({
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.div
-        aria-hidden
-        style={{ opacity: dividerOpacity }}
-        className="pointer-events-none h-px w-full bg-line"
-      />
       <DeskMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}

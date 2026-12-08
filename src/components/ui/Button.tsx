@@ -43,7 +43,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
 }
 
 /**
- * The one button. Squashes to 0.97 on press and settles with spring.snappy.
+ * The one button. Presses to 0.99 (Link's pressed scale) and settles with spring.snappy.
  * A loading button keeps its label and adds a spinner, so its width and
  * accessible name stay stable while the work is pending.
  */

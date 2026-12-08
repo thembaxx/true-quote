@@ -75,7 +75,7 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-3 rounded-[10px] border border-line bg-canvas-deep/50 px-3.5 py-2.5">
+      <div className="mt-3.5 flex items-center justify-between gap-3 rounded-control border border-line bg-canvas-deep/50 px-3.5 py-2.5">
         <div className="min-w-0">
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}

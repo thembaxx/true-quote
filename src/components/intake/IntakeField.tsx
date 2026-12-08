@@ -14,7 +14,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { IntakeSelect } from "./IntakeSelect";
 
 const INPUT =
-  "min-h-11 w-full rounded-control border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
+  "min-h-field w-full rounded-control border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
@@ -71,6 +71,10 @@ export function IntakeField({
 }) {
   const field = FIELDS[id];
   const baseId = useId();
+  // Link CodePuncher shake on becoming invalid (globals .field-error-shake).
+  // Class-only: the node never remounts, so focus/caret survive; the error
+  // text rendered by the caller always accompanies the shake.
+  const shake = invalid ? "field-error-shake" : "";
 
   if (field.control === "date") {
     const text = typeof value === "string" ? value : "";
@@ -84,7 +88,7 @@ export function IntakeField({
     }
 
     return (
-      <div className="flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 ${shake}`}>
         <input
           type="date"
           value={text}
@@ -117,7 +121,7 @@ export function IntakeField({
           aria-label={field.label}
           aria-describedby={describedBy}
           data-invalid={invalid || undefined}
-          className="flex flex-wrap gap-2"
+          className={`flex flex-wrap gap-2 ${shake}`}
         >
           {quick.map((option) => (
             <button
@@ -143,7 +147,7 @@ export function IntakeField({
         aria-label={field.label}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
-        className="flex items-center gap-3"
+        className={`flex items-center gap-3 ${shake}`}
       >
         <button
           type="button"
@@ -181,7 +185,7 @@ export function IntakeField({
         aria-label={field.label}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
-        className="flex flex-col gap-2"
+        className={`flex flex-col gap-2 ${shake}`}
       >
         {Array.from({ length: children }, (_, index) => {
           const inputId = `${baseId}-age-${index}`;
@@ -222,26 +226,30 @@ export function IntakeField({
 
   if (field.control === "select") {
     return (
-      <IntakeSelect
-        label={field.label}
-        options={field.options ?? []}
-        value={typeof value === "string" ? value : undefined}
-        onChange={onChange}
-        placeholder={`Choose ${field.label.toLowerCase()}`}
-        describedBy={describedBy}
-        invalid={invalid}
-      />
+      <div className={shake}>
+        <IntakeSelect
+          label={field.label}
+          options={field.options ?? []}
+          value={typeof value === "string" ? value : undefined}
+          onChange={onChange}
+          placeholder={`Choose ${field.label.toLowerCase()}`}
+          describedBy={describedBy}
+          invalid={invalid}
+        />
+      </div>
     );
   }
 
   if (field.control === "toggle") {
     return (
-      <Toggle
-        checked={value === true}
-        onChange={(checked) => onChange(checked)}
-        label={field.label}
-        trailing={value === true ? "Yes" : "No"}
-      />
+      <div className={shake}>
+        <Toggle
+          checked={value === true}
+          onChange={(checked) => onChange(checked)}
+          label={field.label}
+          trailing={value === true ? "Yes" : "No"}
+        />
+      </div>
     );
   }
 
@@ -251,7 +259,7 @@ export function IntakeField({
   const amount = typeof value === "number" ? value : undefined;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col gap-2 ${shake}`}>
       <div className="relative">
         <span
           aria-hidden

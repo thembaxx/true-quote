@@ -31,14 +31,14 @@ export function LiveOptionRow({
       aria-pressed={selected}
       whileTap={cardPress}
       transition={spring.tactile}
-      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-[12px] border border-line bg-surface px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group/row relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-card-sm border border-line bg-surface px-4 py-3.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {selected && (
         <motion.span
           aria-hidden
           layoutId={selectionId}
           transition={spring.snappy}
-          className="pointer-events-none absolute inset-0 rounded-[12px] bg-accent/[0.06] ring-1 ring-inset ring-accent/40"
+          className="pointer-events-none absolute inset-0 rounded-card-sm bg-accent/[0.06] ring-1 ring-inset ring-accent/40"
         />
       )}
 
@@ -60,13 +60,13 @@ export function LiveOptionRow({
           </motion.span>
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-control font-medium text-ink">{title}</span>
-          <span className="block truncate text-meta text-ink-muted">{subtitle}</span>
+          <span className="block truncate text-callout font-medium text-ink">{title}</span>
+          <span className="block truncate text-footnote text-ink-muted">{subtitle}</span>
         </span>
       </span>
 
       <span className="relative shrink-0 text-right">
-        <Figure value={amount} size="control" className="justify-end text-ink" />
+        <Figure value={amount} size="row" className="justify-end text-ink" />
         {amountNote && <span className="block text-caption text-ink-subtle">{amountNote}</span>}
       </span>
     </motion.button>

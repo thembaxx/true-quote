@@ -20,7 +20,7 @@ import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { providerInitials } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
 import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
@@ -219,16 +219,26 @@ export function LockQuoteSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Lock quote" snap="tall">
       <div className="flex flex-col gap-4 pb-1">
-        <header className="flex flex-col gap-1">
-          <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-          <h2 className="text-title-2 font-serif font-normal tracking-[-0.01em] text-ink">
-            {quote.name}
-          </h2>
-          <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
-            <ProviderMark name={quote.provider} className="size-5" />
-            <span className="min-w-0 break-words">{quote.provider}</span>
-          </p>
+        {/* Link tile header (phase 3): 48px provider tile beside the
+            name/provider stack; the catch Callout follows immediately,
+            before the figure band. */}
+        <header className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
+          >
+            {providerInitials(quote.provider)}
+          </span>
+          <div className="min-w-0">
+            <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
+            <h2 className="mt-1 text-title-2 font-serif font-normal tracking-[-0.01em] text-ink">
+              {quote.name}
+            </h2>
+            <p className="mt-1 min-w-0 break-words text-callout text-ink-muted">{quote.provider}</p>
+          </div>
         </header>
+
+        {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
 
         <div className="flex flex-wrap items-end justify-between gap-3 border-y border-line py-3.5">
           <div className="flex min-w-0 flex-col gap-1">
@@ -279,8 +289,6 @@ export function LockQuoteSheet({
             {copied ? "Quote summary copied to the clipboard." : ""}
           </p>
         </div>
-
-        {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
 
         {quote.riskLabel && typeof quote.riskZar === "number" && quote.riskZar > 0 && (
           <div className="flex items-baseline justify-between gap-4 border-y border-line py-3">
@@ -374,7 +382,7 @@ export function LockQuoteSheet({
                   stamped
                 />
                 {bound.details && Object.keys(bound.details).length > 0 && (
-                  <dl className="mt-3 flex flex-col gap-1.5 rounded-[10px] border border-line bg-surface/60 px-3.5 py-3">
+                  <dl className="mt-3 flex flex-col gap-1.5 rounded-control border border-line bg-surface/60 px-3.5 py-3">
                     {Object.entries(bound.details).map(([id, value]) => (
                       <div key={id} className="flex items-baseline justify-between gap-3">
                         <dt className="text-caption text-ink-subtle">
@@ -468,7 +476,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-[10px] border border-line bg-muted/40 p-3 text-footnote leading-relaxed text-ink"
+              className="flex items-start gap-2 rounded-control border border-line bg-muted/40 p-3 text-footnote leading-relaxed text-ink"
             >
               {callbackRecorded ? (
                 <CheckCircle
@@ -506,7 +514,7 @@ export function LockQuoteSheet({
                 exit={{ opacity: 0, y: -4 }}
                 transition={spring.gentle}
               >
-                <div className="flex flex-col gap-2 rounded-[10px] border border-accent/30 bg-accent-soft/40 p-3.5">
+                <div className="flex flex-col gap-2 rounded-control border border-accent/30 bg-accent-soft/40 p-3.5">
                   <p className="text-footnote leading-relaxed text-ink">
                     I agree that True Quote may share this comparison with one licensed FSP or
                     NCR-registered provider, and that they may call me once about it. Saving the

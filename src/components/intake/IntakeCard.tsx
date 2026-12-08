@@ -364,7 +364,7 @@ export function IntakeCard({
               </p>
             </div>
 
-            <ul className="flex flex-col rounded-[10px] border border-line bg-surface/60 px-3.5">
+            <ul className="flex flex-col rounded-control border border-line bg-surface/60 px-3.5">
               {steps.map((id, index) => (
                 <motion.li
                   key={id}

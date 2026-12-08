@@ -3,42 +3,63 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Apple's system palette, mapped onto this app's roles -----
-   * Values follow Apple's iOS system colours for the light appearance; the
-   * dark appearance lives in [data-theme="dark"] below. Where a literal
-   * system colour misses the WCAG thresholds this project enforces, it is
-   * deepened the minimum amount and the adjustment is noted inline.
+  /* ---- Colour: Link by Stripe palette, mapped onto this app's roles -----
+   * Values are Stripe's shipped Link tokens (research archive:
+   * docs/research/link-by-stripe/04-design-tokens.md): brand green #00d66f
+   * as the action fill with #011e0f text (9.09:1), brand #008545 when green
+   * must read as text on white (4.73:1 — #00d66f as text would be 1.94:1),
+   * and the neutral ramp #171717…#f5f5f5. The dark appearance lives in
+   * [data-theme="dark"] below. Where a literal token misses the WCAG
+   * thresholds this project enforces, it is adjusted the minimum amount
+   * and the adjustment is noted inline.
    * Semantic tokens only; components never reference a hex value. Every
    * pair is checked by `check:contrast`.
    * -------------------------------------------------------------------- */
-  --color-canvas: #ffffff; /* systemBackground */
-  --color-canvas-deep: #f2f2f7; /* systemGroupedBackground */
-  --color-surface: #f2f2f7; /* secondarySystemBackground */
-  --color-surface-raised: #ffffff; /* tertiarySystemBackground */
-  --color-muted: #e5e5ea; /* systemGray5 */
-  --color-line: rgb(60 60 67 / 0.29); /* separator */
-  --color-line-strong: rgb(60 60 67 / 0.45); /* separator, emphasised */
+  --color-canvas: #ffffff; /* Link neutral0 */
+  --color-canvas-deep: #fafafa; /* Link neutral50 */
+  --color-surface: #f5f5f5; /* Link neutral100 */
+  --color-surface-raised: #ffffff; /* Link neutral0 */
+  --color-muted: #e5e5e5; /* Link neutral200 */
+  --color-line: #e5e5e5; /* Link borderLight hairline (decorative) */
+  --color-line-strong: #d4d4d4; /* Link borderPrimary (decorative) */
   /* Meaningful boundaries: input borders, selected indicators, table rules.
-   * Clears 3:1 against canvas and surface (WCAG 1.4.11). Apple's
-   * opaqueSeparator is too faint for that job, so this stays a stronger grey.
-   * Decorative hairlines use --color-line / --color-line-strong. */
-  --color-edge: #7c7c80;
-  --color-ink: #000000; /* label */
-  --color-ink-muted: #48484a; /* secondaryLabel, deepened to clear 4.5:1 */
-  --color-ink-subtle: #69696e; /* tertiaryLabel, deepened to clear 4.5:1 */
+   * Clears 3:1 against canvas and surface (WCAG 1.4.11). Link's #d4d4d4
+   * border is too faint for that job, so this stays Link neutral500, which
+   * clears 3:1 on both canvas and surface. Decorative hairlines use
+   * --color-line / --color-line-strong. */
+  --color-edge: #737373; /* Link neutral500 */
+  --color-ink: #171717; /* Link neutral900 */
+  --color-ink-muted: #404040; /* Link neutral700, clears 4.5:1 */
+  --color-ink-subtle: #525252; /* Link neutral600, clears 4.5:1 */
   /* Quaternary: disabled and decorative text only. Never a sentence the user
    * is expected to read. */
-  --color-ink-faint: #c7c7cc; /* quaternaryLabel */
-  --color-accent: #0066cc; /* systemBlue, deepened to clear 4.5:1 as text */
-  --color-accent-fill: #0066cc;
-  --color-accent-deep: #004c99;
-  --color-accent-soft: #e3effc;
-  --color-on-accent: #ffffff;
-  --color-warn: #d70015; /* systemRed, deepened to clear 4.5:1 as text */
+  --color-ink-faint: #a3a3a3; /* Link neutral400 */
+  --color-accent: #008545; /* Link brand500: green that clears 4.5:1 as text */
+  --color-accent-fill: #00d66f; /* Link brand200 */
+  --color-accent-deep: #006635; /* Link brand600 */
+  --color-accent-soft: #eafff1; /* brand25 lightened one step so accent text clears 4.5:1 on it */
+  --color-on-accent: #011e0f; /* Link brand900: ink on the green fill (9.09:1) */
+  --color-warn: #d70015; /* deepened to clear 4.5:1 as text */
   --color-warn-soft: #ffebe9;
-  --color-verify: #146b2a; /* systemGreen, deepened to clear 4.5:1 as text */
-  --color-verify-soft: #e7f6ea;
+  --color-verify: #008545; /* Link brand500, clears 4.5:1 as text */
+  --color-verify-soft: #eafff1; /* as accent-soft above */
   --color-sun: #ffcc00; /* systemYellow */
+
+  /* ---- Link brand scale (reference: docs/research/link-by-stripe/04) ----
+   * Available to components as bg-brand-200 etc. Green is a fill with
+   * #011e0f text, or brand500 as text — never brand200/300 as small text. */
+  --color-brand-25: #e6ffed;
+  --color-brand-50: #b3fecf;
+  --color-brand-100: #5eee97;
+  --color-brand-200: #00d66f;
+  --color-brand-300: #00c767;
+  --color-brand-400: #00a355;
+  --color-brand-500: #008545;
+  --color-brand-600: #006635;
+  --color-brand-700: #034f28;
+  --color-brand-800: #023b1e;
+  --color-brand-850: #1e382b; /* dark-section card surface */
+  --color-brand-900: #011e0f; /* dark page surface / ink on green */
 
   --font-sans:
     var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -102,11 +123,19 @@
   --text-title--line-height: 1.35;
   --text-title--letter-spacing: -0.015em;
 
-  /* ---- Shape (concentric system: r_inner = r_outer - padding) ----------- */
+  /* ---- Shape -------------------------------------------------------------
+   * Phase 2 (Link migration): card 16px and sheet 28px are Link's radii
+   * (docs/research/link-by-stripe/04 §5); control/input stay 10px (Link Sm)
+   * and tiles use card-sm 12px. The concentric Apple system this replaced
+   * (card 24px) is gone; inner elements inset by card padding are
+   * unaffected at these radii. */
   --radius-control: 0.625rem;
   --radius-input: 0.625rem;
-  --radius-card: 1.5rem;
-  --radius-sheet: 1.5rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.75rem;
+  --radius-card-sm: 0.75rem;
+  --radius-xs: 0.5rem; /* Link marketing Xs: segmented thumbs, composer buttons */
+  --radius-mini: 0.25rem; /* provider marks, skeleton bars, inline-link focus */
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-gutter: 1.25rem;
@@ -125,6 +154,9 @@
   --shadow-rest: 0 1px 2px rgb(15 15 15 / 0.04), 0 4px 12px -6px rgb(15 15 15 / 0.06);
   --shadow-lift: 0 2px 6px rgb(15 15 15 / 0.05), 0 20px 44px -22px rgb(15 15 15 / 0.16);
   --shadow-overlay: 0 24px 80px -20px rgb(15 15 15 / 0.36), 0 4px 16px -4px rgb(15 15 15 / 0.12);
+  /* Link shadows (phase 1): one soft ink-tinted card shadow. */
+  --shadow-link-card: 0 28px 56px rgb(23 23 23 / 0.08);
+  --shadow-link-widget: 0 10px 20px rgb(0 0 0 / 0.04);
 
   /* ---- Motion (CSS side; the JS side lives in src/lib/motion.ts) -------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -134,6 +166,13 @@
   --duration-short: 200ms;
   --duration-medium: 320ms;
   --duration-long: 480ms;
+  /* Link additions (phase 1): house curve + bounce for value changes, and
+   * the 80ms/150ms steps. Existing tokens above are unchanged. */
+  --ease-house: cubic-bezier(0.2, 1, 0.25, 1);
+  --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --duration-link-micro: 80ms;
+  --duration-link-quick: 150ms;
+  --spacing-field: 3.4375rem; /* Link field/button height: 55px */
 }
 
 /* Declared before the dark override so `[data-theme="dark"]` wins the cascade for
@@ -142,34 +181,35 @@
   color-scheme: light;
 }
 
-/* ---- Dark: Apple's dark appearance. Base surfaces stay near-black and each
- * raised layer steps lighter; separators and text are drawn in white at low
- * alpha so they adapt over any surface. The accent brightens, while the fill
- * that carries white text stays deep enough to clear 4.5:1. -------------- */
+/* ---- Dark: Link's dark appearance. Base is brand900 #011e0f, raised
+ * layers step through brand850 #1e382b; the green fill keeps ink text in
+ * both themes (9.09:1). Link's muted-on-dark #8c9992 only reaches 3.79:1
+ * on the raised surface, so secondary inks are lightened the minimum
+ * amount to clear 4.5:1 — see check:contrast. --------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #000000; /* systemBackground */
-  --color-canvas-deep: #0a0a0c;
-  --color-surface: #1c1c1e; /* secondarySystemBackground */
-  --color-surface-raised: #2c2c2e; /* tertiarySystemBackground */
-  --color-muted: #2c2c2e; /* systemGray5 */
-  --color-line: rgb(84 84 88 / 0.6); /* separator */
-  --color-line-strong: rgb(84 84 88 / 0.9);
-  --color-edge: #8e8e93; /* systemGray */
-  --color-ink: #ffffff; /* label */
-  --color-ink-muted: #d1d1d6; /* secondaryLabel, raised to clear 4.5:1 */
-  --color-ink-subtle: #a1a1a6; /* tertiaryLabel, raised to clear 4.5:1 */
-  --color-ink-faint: #48484a; /* quaternaryLabel: disabled and decorative */
-  --color-accent: #4da3ff; /* systemBlue, lightened to clear 4.5:1 on raised */
-  --color-accent-fill: #0066cc; /* deep enough to carry white text */
-  --color-accent-deep: #0a84ff;
-  --color-accent-soft: #0a2a4a;
-  --color-on-accent: #ffffff;
-  --color-warn: #ff6b61; /* systemRed, lightened to clear 4.5:1 on its wash */
+  --color-canvas: #011e0f; /* brand900 */
+  --color-canvas-deep: #01170b; /* agents stage surface */
+  --color-surface: #1e382b; /* brand850 */
+  --color-surface-raised: #274033; /* brand850 raised one step */
+  --color-muted: #1e382b; /* brand850 */
+  --color-line: rgb(159 176 165 / 0.35); /* decorative hairline */
+  --color-line-strong: rgb(159 176 165 / 0.55);
+  --color-edge: #9fb0a5; /* lightened muted-on-dark, clears 3:1 as a boundary */
+  --color-ink: #ffffff;
+  --color-ink-muted: #b6c4ba; /* #8c9992 lightened to clear 4.5:1 on raised */
+  --color-ink-subtle: #a8b8ae; /* lighter than Link muted-on-dark, same reason */
+  --color-ink-faint: #6d8274; /* disabled and decorative only */
+  --color-accent: #00d66f; /* brand200: clears 4.5:1 as text on dark surfaces */
+  --color-accent-fill: #00d66f; /* brand200 in both themes */
+  --color-accent-deep: #5eee97; /* brand100 */
+  --color-accent-soft: #023b1e; /* brand800 */
+  --color-on-accent: #011e0f;
+  --color-warn: #ff6b61; /* lightened to clear 4.5:1 on its wash */
   --color-warn-soft: #3a1713;
-  --color-verify: #30d158; /* systemGreen */
-  --color-verify-soft: #0f2a18;
+  --color-verify: #00d66f; /* brand200 */
+  --color-verify-soft: #023b1e; /* brand800 */
   --color-sun: #ffd60a; /* systemYellow */
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
@@ -321,7 +361,8 @@ p {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--color-accent-fill) 50%, transparent);
+  color: var(--color-on-accent);
 }
 
 :focus-visible {
@@ -557,6 +598,32 @@ p {
     var(--color-ink) 10px 13px,
     transparent 13px 14px
   );
+}
+
+/* ---- Field error shake (Link CodePuncherErrorShake, docs/05 §2) ----------
+ * Applied when a field becomes invalid; the node never remounts, so focus
+ * and caret survive. The global reduced-motion block collapses this to
+ * its settled state. The error text always accompanies it. */
+@keyframes field-error-shake {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(8px);
+  }
+  45% {
+    transform: translateX(-6px);
+  }
+  70% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.field-error-shake {
+  animation: field-error-shake 320ms cubic-bezier(0.2, 1, 0.25, 1);
 }
 
 /* ---- Sheet motion (Radix data-state) ------------------------------------ */

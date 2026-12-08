@@ -4,7 +4,7 @@ import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { providerInitials } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { RateCardNote } from "@/components/RateCardNote";
@@ -72,16 +72,36 @@ export function OfferDetailSheet() {
           transition={spring.gentle}
           className="flex flex-col gap-5 pb-1"
         >
-          <header className="flex flex-col gap-1.5">
-            <p className="text-caption text-ink-subtle">
-              {CATEGORY_LABEL[offer.category]}
-              {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
-            </p>
-            <p className="flex min-w-0 items-center gap-2 text-callout text-ink-muted">
-              <ProviderMark name={offer.provider} className="size-5" />
-              <span className="min-w-0 break-words">{offer.provider}</span>
-            </p>
+          {/* Link tile header (phase 3): 48px provider tile beside the
+              provider/category stack; the catch follows immediately,
+              before the figure band. */}
+          <header className="flex items-start gap-3">
+            <span
+              aria-hidden
+              className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
+            >
+              {providerInitials(offer.provider)}
+            </span>
+            <div className="min-w-0">
+              <p className="text-callout font-medium text-ink">{offer.provider}</p>
+              <p className="mt-0.5 text-caption text-ink-subtle">
+                {CATEGORY_LABEL[offer.category]}
+                {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
+              </p>
+            </div>
           </header>
+
+          <div className="border-l-2 border-warn/40 pl-3">
+            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+              The catch
+            </p>
+            <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
+              {offer.finePrintCatch
+                ? keepMoneyTogether(offer.finePrintCatch)
+                : "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."}
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-baseline gap-x-2 border-y border-line py-4">
             <Figure value={formatZar(hero)} size="figure" className="text-ink" />
@@ -111,18 +131,6 @@ export function OfferDetailSheet() {
             </p>
           )}
 
-          <div className="border-l-2 border-warn/40 pl-3">
-            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
-              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-              The catch
-            </p>
-            <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
-              {offer.finePrintCatch
-                ? keepMoneyTogether(offer.finePrintCatch)
-                : "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."}
-            </p>
-          </div>
-
           {(offer.source || offer.basis) && (
             <div className="flex flex-col gap-1 text-caption leading-relaxed text-ink-muted">
               {offer.basis && <p>{offer.basis}</p>}
@@ -135,7 +143,7 @@ export function OfferDetailSheet() {
           <RateCardNote productId={offer.productId} className="border-t border-line pt-4" />
 
           {blocked ? (
-            <p className="flex items-start gap-2 rounded-[10px] border border-warn/30 bg-warn-soft/40 px-3.5 py-2.5 text-footnote text-ink">
+            <p className="flex items-start gap-2 rounded-control border border-warn/30 bg-warn-soft/40 px-3.5 py-2.5 text-footnote text-ink">
               <WarningCircle
                 aria-hidden
                 className="mt-0.5 size-4 shrink-0 text-warn"

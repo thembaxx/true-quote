@@ -139,7 +139,7 @@ export function IntentBar({
               exit={{ opacity: 0, y: 6, scale: 0.985 }}
               whileTap={press}
               transition={spring.gentle}
-              className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-card border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-2.5 text-ink-muted">
                 <ArrowUp aria-hidden className="size-4" weight="bold" />
@@ -147,7 +147,7 @@ export function IntentBar({
               </span>
               <span
                 aria-hidden
-                className="grid size-8 place-items-center rounded-[8px] bg-accent-fill text-on-accent"
+                className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent"
               >
                 <ArrowUp className="size-4" weight="bold" />
               </span>
@@ -182,7 +182,7 @@ export function IntentBar({
               <form
                 onSubmit={handleForm}
                 aria-busy={busy}
-                className="card-specular group/composer relative flex items-end gap-1.5 rounded-[14px] border border-edge bg-surface-raised p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+                className="card-specular group/composer relative flex items-end gap-1.5 rounded-card border border-edge bg-surface-raised p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
               >
                 <label htmlFor="intent" className="sr-only">
                   Describe what you need to compare
@@ -196,7 +196,7 @@ export function IntentBar({
                     title="What if"
                     whileTap={press}
                     transition={spring.snappy}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-[9px] text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <SlidersHorizontal aria-hidden className="size-4" />
                   </motion.button>
@@ -231,7 +231,7 @@ export function IntentBar({
                       exit={{ opacity: 0, scale: 0.85 }}
                       whileTap={onStop ? press : undefined}
                       transition={spring.snappy}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-[9px] bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Stop aria-hidden className="size-3.5" weight="fill" />
                     </motion.button>
@@ -246,7 +246,7 @@ export function IntentBar({
                       exit={{ opacity: 0, scale: 0.85 }}
                       whileTap={value.trim() ? press : undefined}
                       transition={spring.snappy}
-                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-[9px] transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         value.trim()
                           ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
                           : "bg-muted text-ink-subtle"
