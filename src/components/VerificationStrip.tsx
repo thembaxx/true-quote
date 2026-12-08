@@ -101,11 +101,11 @@ export function VerificationPill({
         <div className="flex flex-col gap-2 rounded-row bg-warn-soft/45 px-4 py-3.5">
           <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
             <WarningCircle aria-hidden className="size-4" weight="fill" />
-            Unverified · do not lock
+            Unmatched · do not shortlist
           </p>
           <p className="text-callout leading-relaxed text-ink">
-            {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn
-            cannot be shortlisted.
+            {plural(errors.length, "figure")} did not match their source datasets. Quotes on this
+            turn cannot be shortlisted.
           </p>
           {findings.length > 0 && (
             <ul className="flex list-disc flex-col gap-0.5 pl-5 text-caption text-ink-muted">
@@ -146,8 +146,8 @@ export function VerificationPill({
       >
         <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
         <span className="text-left tabular-nums">
-          <span className="font-medium text-ink">Checked {plural(traced, "figure")}</span>
-          <span> · {plural(calls, "table")}</span>
+          <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
+          <span> · {plural(calls, "source")}</span>
           {warnings.length > 0 && (
             <span className="font-medium text-warn"> · {warnings.length} note</span>
           )}
@@ -158,13 +158,13 @@ export function VerificationPill({
         />
       </motion.button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="What was checked">
+      <Sheet open={open} onClose={() => setOpen(false)} title="What was matched">
         <div className="flex flex-col gap-4 pb-2">
           <div className="flex items-center gap-2.5 rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5">
             <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
             <div>
               <p className="text-callout font-semibold text-ink">
-                Every figure traces to a rate table.
+                Every figure matches the dataset behind it.
               </p>
               <p className="text-caption tabular-nums text-ink-muted">
                 {plural(traced, "figure")} re-derived from {plural(calls, "tool result")}.
@@ -200,11 +200,11 @@ export function VerificationPill({
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-caption font-semibold text-ink-subtle">How it is checked</p>
+            <p className="text-caption font-semibold text-ink-subtle">How matching works</p>
             <p className="text-body leading-relaxed text-ink-muted">
               The cards are built only from the tool results in this turn. Before a quote can be
-              locked, the same figures are re-derived on the server; a number that cannot be traced
-              is refused there too.
+              shortlisted, the same figures are re-derived on the server; a number that cannot be
+              traced is refused there too.
             </p>
           </div>
 
@@ -222,8 +222,9 @@ export function VerificationPill({
           )}
 
           <p className="text-caption text-ink-subtle">
-            Indicative rate tables. A locked quote still needs underwriting, and credit needs an NCA
-            affordability assessment.
+            Medical figures come from published scheme rate cards; insurance and credit figures are
+            indicative and are not live quotes from the named provider. A shortlisted quote still
+            needs underwriting, and credit needs an NCA affordability assessment.
           </p>
         </div>
       </Sheet>

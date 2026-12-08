@@ -175,7 +175,7 @@ function fromHousehold(output: unknown): TurnSummary | null {
 
   return {
     category: "household",
-    headlineLabel: "Household annual total",
+    headlineLabel: "Cheapest-line household total",
     headlineZar: annual,
     cadence: "a year",
     countLabel: countLabel(lines, "line", "lines"),

@@ -17,6 +17,7 @@ const checks = [
   ["intake", await import("./intake-check.mjs")],
   ["compare", await import("./compare-check.mjs")],
   ["coverage", await import("./field-coverage-check.mjs")],
+  ["freeze", await import("./freeze-check.mjs")],
   ["assumptions", await import("./assumptions-check.mjs")],
   ["privacy", await import("./privacy-check.mjs")],
   ["ratelimit", await import("./rate-limit-check.mjs")],

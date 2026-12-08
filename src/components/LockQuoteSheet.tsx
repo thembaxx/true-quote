@@ -388,7 +388,7 @@ export function LockQuoteSheet({
                   aria-label="How this quote was saved"
                   className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-caption"
                 >
-                  {["Compared", "Checked", "Saved"].map((label, index) => (
+                  {["Compared", "Matched", "Saved"].map((label, index) => (
                     <motion.li
                       key={label}
                       initial={{ opacity: 0, y: 4 }}
@@ -572,8 +572,9 @@ export function LockQuoteSheet({
 
         <p className="flex items-start gap-1.5 px-1 text-caption leading-relaxed text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative rate tables. Underwriting and final acceptance sit with the provider; credit
-          needs an NCA affordability assessment.
+          Indicative figures where the dataset is indicative — not live provider quotes.
+          Underwriting and final acceptance sit with the provider; credit needs an NCA affordability
+          assessment.
         </p>
       </div>
     </Sheet>

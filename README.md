@@ -118,6 +118,7 @@ pnpm check:saved        # 20 compare-shelf rules on the live module
 pnpm check:ratelimit    # 9 guardrail rules: per-connection limit and model retirement
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 pnpm check:coverage     # every tool field is rendered by the catalog or allowlisted
+pnpm check:freeze       # tool/component surface matches the archived freeze
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
@@ -235,6 +236,7 @@ version every change is judged against.
   its 24-month review window. Final terms require
   underwriting and, for credit, an NCA affordability assessment.
 - Simulations use benchmark costs, not a quote for specific treatment.
-- The dataset has no hospital network list and no rate card version, so the assistant does
-  not name hospitals or claim a price is live. Both are on the impossible list with the
-  check that would unblock them.
+- The dataset has no hospital network list, waiting-period or day-to-day limit tables yet
+  (the structured fields exist; values wait on sourced scheme documents), so the assistant
+  does not name hospitals or claim a price is live. The network list is on the impossible
+  list with the check that would unblock it.

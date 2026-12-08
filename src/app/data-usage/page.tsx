@@ -25,7 +25,7 @@ export default function DataUsagePage() {
         {
           term: "Rate table",
           definition:
-            "True Quote's published premium and rate tables — the only source of prices on the desk.",
+            "The published medical scheme rate cards and clearly labelled indicative datasets behind every figure on the desk.",
         },
         {
           term: "Replay log",
@@ -46,8 +46,9 @@ export default function DataUsagePage() {
           decides which cards to show, which follow-up questions to ask and how to read your intent.
         </li>
         <li>
-          It does not set prices. Every rand comes from True Quote&apos;s rate tables, and a figure
-          the tables cannot back is refused before it reaches the screen.
+          It does not set prices. Every rand comes from True Quote&apos;s source datasets —
+          published medical rate cards, and clearly labelled indicative datasets for insurance and
+          credit. A figure the datasets cannot back is refused before it reaches the screen.
         </li>
         <li>
           Your income is used in the affordability math shown to you, and is redacted from the
@@ -67,8 +68,9 @@ export default function DataUsagePage() {
         </li>
         <li>
           <strong>The server</strong> keeps the finished turn, the rate-table rows it used and the
-          stream journal, so a reload can reconnect and a shortlisted quote can be re-checked. These are
-          tied to a random comparison id, not to a person.
+          stream journal, so a reload can reconnect and a shortlisted quote can be re-checked. These
+          are tied to a random comparison id, not to a person, and turn records and stream journals
+          are deleted after 30 days.
         </li>
         <li>
           <strong>Callback details</strong> are stored with the decision only when you ask for a

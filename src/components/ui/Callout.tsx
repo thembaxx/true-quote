@@ -20,7 +20,7 @@ const TONE: Record<
     surface: "rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5",
     text: "text-ink",
     icon: <SealCheck weight="fill" aria-hidden className="size-3.5 shrink-0 text-verify" />,
-    label: "Checked",
+    label: "Matched",
   },
   info: {
     surface: "rounded-row bg-inset px-4 py-3.5",

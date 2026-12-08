@@ -352,8 +352,8 @@ export function CompareSavedSheet({
         )}
 
         <p className="border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
-          Indicative rate tables. Every row was checked against the rate table that priced it;
-          underwriting and final acceptance still sit with the provider.
+          Every row was matched to the dataset that priced it; indicative rows are not live provider
+          quotes. underwriting and final acceptance still sit with the provider.
         </p>
       </div>
     </Sheet>

@@ -58,6 +58,18 @@ decision, kill rate. Product measures still to be collected with real users:
 - Any feature that makes an indicative figure read as a live provider quote
   is removed or relabelled before further work ships.
 
+## Frozen surface
+
+The tool and component surface is frozen while the freeze gates above are
+open. `pnpm check:freeze` enforces this list mechanically: adding a tool or
+a catalog component requires editing this block *and* adding a decision-log
+entry below, in the same change. That friction is the point.
+
+<!-- frozen-surface:start -->
+tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
+components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, IntakeCard, MetricCard, ProductComparisonCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
+<!-- frozen-surface:end -->
+
 ## Decision log
 
 - 2026-12-09 — Builder primacy: priced cards are built deterministically
@@ -71,3 +83,6 @@ decision, kill rate. Product measures still to be collected with real users:
   nothing is bound with a provider by this app.
 - Feature freeze until user comprehension testing and a legal/POPIA review
   (licensing, disclosures, retention of journalled intake data) are done.
+- 2026-12-09 — Freeze enforced mechanically (`check:freeze`); verification
+  language changed from "checked against rate tables" to "matched to source
+  datasets", with published vs indicative stated wherever a figure appears.

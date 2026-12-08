@@ -59,27 +59,29 @@ export default function HelpPage() {
               {
                 question: "Where do the prices come from?",
                 teaser:
-                  "From True Quote's rate tables. The AI model arranges the cards; it never sets a price.",
+                  "From True Quote's source datasets. The AI model arranges the cards; it never sets a price.",
                 answer: (
                   <p>
-                    Every rand on a card traces to a rate-table line, and the same check runs on the
-                    server before a quote can be locked. A figure the tables cannot back is refused
-                    before it reaches the screen, and quotes from an unverified turn cannot be
-                    locked at all. The <Link href="/data-usage">Data Usage</Link> page follows one
-                    question from the model to the tables.
+                    Every rand on a card matches a line in the dataset behind it — published scheme
+                    rate cards for medical aid, clearly labelled indicative datasets elsewhere — and
+                    the same match runs on the server before a quote can be shortlisted. A figure
+                    the datasets cannot back is refused before it reaches the screen, and quotes
+                    from an unmatched turn cannot be shortlisted at all. The{" "}
+                    <Link href="/data-usage">Data Usage</Link> page follows one question from the
+                    model to the datasets.
                   </p>
                 ),
               },
               {
-                question: "What does locking a quote do?",
+                question: "What does shortlisting a quote do?",
                 teaser:
                   "It saves a dated record of the comparison you saw. It is not an application.",
                 answer: (
                   <p>
-                    Locking stores the comparison with a server-issued reference and the date, and
-                    lets you download a PDF schedule. Underwriting and final acceptance still sit
-                    with the provider, and credit comparisons still need an affordability assessment
-                    — an indicative premium or instalment is not an offer.
+                    Shortlisting stores the comparison with a server-issued reference and the date,
+                    and lets you download a PDF schedule. Underwriting and final acceptance still
+                    sit with the provider, and credit comparisons still need an affordability
+                    assessment — an indicative premium or instalment is not an offer.
                   </p>
                 ),
               },
@@ -103,9 +105,9 @@ export default function HelpPage() {
                   <p>
                     The conversation and intake draft live in session storage until you close the
                     tab. Saved quotes and your theme stay on this device until you clear them. The
-                    server keeps the finished turn and its rate-table rows so a shortlisted quote can be
-                    re-checked; income figures are redacted from that record. Periods per item are
-                    listed on the <Link href="/data-usage">Data Usage</Link> page.
+                    server keeps the finished turn and its rate-table rows so a shortlisted quote
+                    can be re-checked; income figures are redacted from that record. Periods per
+                    item are listed on the <Link href="/data-usage">Data Usage</Link> page.
                   </p>
                 ),
               },

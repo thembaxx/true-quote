@@ -245,7 +245,7 @@ export function SectionGrid({
           </p>
           <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
             The answer came back in a shape we could not read, so nothing here is treated as a
-            quote. Ask again and it will be rebuilt from the rate tables.
+            quote. Ask again and it will be rebuilt from the source datasets.
           </p>
         </div>
         <button

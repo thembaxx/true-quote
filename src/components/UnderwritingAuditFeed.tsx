@@ -36,12 +36,12 @@ export function UnderwritingAuditFeed({
 
   if (calls.length === 0 && !active) return null;
 
-  const tableLabel = `${calls.length} rate table${calls.length === 1 ? "" : "s"}`;
+  const tableLabel = `${calls.length} source${calls.length === 1 ? "" : "s"}`;
   const summary = failed
     ? "Rate table read did not finish"
     : finished
       ? `Read ${tableLabel}`
-      : "Reading the rate tables";
+      : "Matching figures to their sources";
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -94,7 +94,7 @@ export function UnderwritingAuditFeed({
               <div className="min-w-0">
                 <p className="text-footnote font-semibold text-ink">
                   {active
-                    ? "Reading the rate tables"
+                    ? "Matching figures to their sources"
                     : failed
                       ? "Read did not finish"
                       : "How this was checked"}
@@ -111,7 +111,7 @@ export function UnderwritingAuditFeed({
                 <motion.button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Collapse rate table detail"
+                  aria-label="Collapse source detail"
                   aria-expanded={true}
                   aria-controls={sectionId}
                   whileTap={press}
@@ -131,7 +131,7 @@ export function UnderwritingAuditFeed({
                 <div>
                   <p className="text-callout text-ink">Reading your question</p>
                   <p className="mt-0.5 text-caption text-ink-muted">
-                    Matching it to the medical, insurance and credit rate tables.
+                    Matching it to the medical, insurance and credit source datasets.
                   </p>
                 </div>
               </li>

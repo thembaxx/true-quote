@@ -133,11 +133,11 @@ export function AssistantReply({
     : halted
       ? "Stopped early"
       : report && !report.ok
-        ? "Check failed"
+        ? "Match failed"
         : awaitingDetails
           ? "Waiting for details"
           : checked
-            ? "Checked"
+            ? "Matched"
             : "Answer only";
 
   return (

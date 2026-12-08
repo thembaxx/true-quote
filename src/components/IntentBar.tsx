@@ -117,7 +117,7 @@ export function IntentBar({
   const status = busy
     ? streaming
       ? "Comparing live"
-      : "Checking rate tables"
+      : "Matching figures"
     : value.trim()
       ? "Enter to send · Shift + Enter for a new line"
       : "";

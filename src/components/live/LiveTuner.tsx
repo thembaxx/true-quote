@@ -251,8 +251,8 @@ export function LiveTuner({
             What if?
           </h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
-            Move one number. The premium and the catch rebalance on this device, from the same rate
-            tables.
+            Move one number. The premium and the catch rebalance on this device, from the same
+            datasets — indicative where the dataset is indicative.
           </p>
         </div>
       </div>
@@ -279,8 +279,8 @@ export function WhatIfSheet({
     <Sheet open={open} onClose={onClose} title="What if?" snap="tall">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-body leading-relaxed text-ink-muted">
-          Move one number. The figures recompute on this device from the same rate tables. Nothing
-          is sent back to the model.
+          Move one number. The figures recompute on this device from the same datasets — indicative
+          where the dataset is indicative, never a live quote. Nothing is sent back to the model.
         </p>
         {message ? (
           <LiveTuner message={message} profile={profile} verified={verified} variant="sheet" />

@@ -31,7 +31,7 @@ test("help accordion expands answers in place", async ({ app, screen }) => {
 
   await prices.click();
   await expect(prices).toHaveAttribute("aria-expanded", "true");
-  await expect(screen.getByText(/Every rand on a card traces/)).toBeVisible();
+  await expect(screen.getByText(/Every rand on a card matches a line/)).toBeVisible();
 });
 
 test("privacy contents links jump to their sections", async ({ app, screen, browser }) => {

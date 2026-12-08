@@ -70,7 +70,7 @@ export function OfferDetailSheet() {
     blocked ? (
       <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-footnote text-ink">
         <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
-        <span>The rate table does not back this figure, so it cannot be shortlisted.</span>
+        <span>Its source dataset does not back this figure, so it cannot be shortlisted.</span>
       </p>
     ) : (
       <Button

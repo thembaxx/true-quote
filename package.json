@@ -28,6 +28,7 @@
     "check:intake": "node scripts/intake-check.mjs",
     "check:compare": "node scripts/compare-check.mjs",
     "check:coverage": "node scripts/field-coverage-check.mjs",
+    "check:freeze": "node scripts/freeze-check.mjs",
     "check:assumptions": "node scripts/assumptions-check.mjs",
     "check:privacy": "node scripts/privacy-check.mjs",
     "check:ratelimit": "node scripts/rate-limit-check.mjs",
