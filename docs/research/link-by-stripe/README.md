@@ -22,6 +22,7 @@ design on Link by Stripe's iOS app — surfaces, motion, animations, everything.
 5. [05-motion.md](05-motion.md) — motion tokens (durations/easings), every keyframe decoded, marketing-page animation sequences observed frame by frame.
 6. [06-checkout-flows.md](06-checkout-flows.md) — user flows: OTP autofill checkout, payment-method switchers, protections claims, agent spend lifecycle, discrepancies between sources.
 7. [07-applying-to-clearcompare.md](07-applying-to-clearcompare.md) — mapping Link tokens onto this repo's current Apple-system palette, conflicts with repo rules (16px floor, 44px targets, lead-with-the-catch), implementation checklist.
+8. [08-website-deep-dive.md](08-website-deep-dive.md) — beyond the app: link.com's own Lighthouse audit (89/100/83 — worse than our app), mobile breakpoints, help-centre and legal IA, merchant-page proof architecture, geo-gating, performance engineering, illustration art direction.
 
 ## Assets (`assets/`)
 
