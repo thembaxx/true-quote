@@ -70,6 +70,15 @@
 > changed "Cheapest premium" → "Cheapest" (rebuild passes; in-flow
 > re-verification was blocked by model latency in the prod iframe, fix is
 > a string-only change verified by inspection + the truncation evidence).
+>
+> **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
+> The phase-1 dark theme tinted every surface green (canvas brand900,
+> cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,
+> surface #1C1C1E, raised #2C2C2E, white-alpha hairlines, neutral inks).
+> Link green now appears only as accent: fills, accent/verify text,
+> washes (#12351F), and explicit brand moments via `--color-brand-*`
+> (provider tiles). All 50 contrast pairs pass in both themes; `pnpm
+> check` 477/477. Screenshots: `assets/prototype/dark-neutral-{home,cards}.png`.
 
 Repo constraints that outrank any Link pattern (AGENTS.md): **16px body minimum, 44px targets, lead with the catch, contact opt-in unchecked, never invent a figure, no hover-only affordance, no dead end.** `pnpm check` (`check:contrast` etc.) is the contract. Motion is already allowlisted and installed (`motion` ^15, `scripts/agent-text-check.mjs:30`) — the same engine link.com ships.
 
