@@ -1,9 +1,11 @@
 import type { InsurancePlan } from "./insurance-plans";
+import { INDICATIVE_2026_META } from "./rate-card";
 
 /** Contents and term life entries. Combined into INSURANCE_PLANS in insurance-plans.ts. */
 export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   {
     id: "naked-contents",
+    ...INDICATIVE_2026_META,
     provider: "Naked",
     plan: "Contents",
     product: "contents",
@@ -16,6 +18,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   },
   {
     id: "santam-contents",
+    ...INDICATIVE_2026_META,
     provider: "Santam",
     plan: "Contents",
     product: "contents",
@@ -28,6 +31,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   },
   {
     id: "outsurance-life",
+    ...INDICATIVE_2026_META,
     provider: "OUTsurance",
     plan: "Term Life",
     product: "life",
@@ -40,6 +44,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   },
   {
     id: "king-price-life",
+    ...INDICATIVE_2026_META,
     provider: "King Price",
     plan: "Term Life",
     product: "life",
@@ -52,6 +57,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   },
   {
     id: "santam-life",
+    ...INDICATIVE_2026_META,
     provider: "Santam",
     plan: "Term Life",
     product: "life",

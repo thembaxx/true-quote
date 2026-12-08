@@ -1,14 +1,18 @@
 import { PERSONAL_INSURANCE_PLANS } from "./insurance-plans-personal";
+import type { RateCardMeta } from "./rate-card";
+import { INDICATIVE_2026_META } from "./rate-card";
 
 /**
  * Indicative South African short-term and life insurance dataset.
  * ratePerMille = annual premium per R1 000 of sum insured (before minimum premium
  * and age surcharge). Rates are illustrative; real quotes depend on risk profile.
+ * Every row carries the indicative dataset vintage from `./rate-card`; there is
+ * no published rate card behind these figures, so `sourceUrl` stays null.
  */
 
 export type InsuranceProduct = "car" | "building" | "contents" | "life";
 
-export interface InsurancePlan {
+export interface InsurancePlan extends RateCardMeta {
   id: string;
   provider: string;
   plan: string;
@@ -25,6 +29,7 @@ export interface InsurancePlan {
 const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   {
     id: "outsurance-car",
+    ...INDICATIVE_2026_META,
     provider: "OUTsurance",
     plan: "Car Comprehensive",
     product: "car",
@@ -37,6 +42,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "king-price-car",
+    ...INDICATIVE_2026_META,
     provider: "King Price",
     plan: "Car Comprehensive",
     product: "car",
@@ -50,6 +56,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "santam-car",
+    ...INDICATIVE_2026_META,
     provider: "Santam",
     plan: "Car Comprehensive",
     product: "car",
@@ -63,6 +70,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "naked-car",
+    ...INDICATIVE_2026_META,
     provider: "Naked",
     plan: "Car Essentials",
     product: "car",
@@ -75,6 +83,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "outsurance-home",
+    ...INDICATIVE_2026_META,
     provider: "OUTsurance",
     plan: "Home Building",
     product: "building",
@@ -87,6 +96,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "king-price-home",
+    ...INDICATIVE_2026_META,
     provider: "King Price",
     plan: "Home Building",
     product: "building",
@@ -99,6 +109,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
   },
   {
     id: "santam-home",
+    ...INDICATIVE_2026_META,
     provider: "Santam",
     plan: "Home Building",
     product: "building",

@@ -138,7 +138,7 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
   return {
     options,
     assumptions: [
-      "Premiums are each scheme's published 2026 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
+      "Premiums are each scheme's published 2027 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and waiting periods are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "Actual premiums depend on the scheme's current rate card, network and underwriting.",
@@ -308,7 +308,7 @@ export function searchMedicalYear(
     mix,
     assumptions: [
       `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
-      "Premiums are each scheme's published 2026 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
+      "Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",

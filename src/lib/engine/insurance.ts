@@ -48,6 +48,10 @@ export interface InsuranceQuote {
   withinBudget: boolean;
   highlight: string;
   finePrintCatch: string;
+  /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string | null;
 }
 
 export function searchInsurance(input: {
@@ -70,6 +74,9 @@ export function searchInsurance(input: {
           input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
         highlight: p.highlight,
         finePrintCatch: p.finePrintCatch,
+        effectiveFrom: p.effectiveFrom,
+        rateCardVersion: p.rateCardVersion,
+        sourceUrl: p.sourceUrl,
       };
     })
     .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
@@ -79,6 +86,7 @@ export function searchInsurance(input: {
     caveats: [
       "Indicative premiums only. Final quotes require a full risk assessment by the insurer.",
       "Sum insured should match replacement or rebuild value to avoid underinsurance penalties.",
+      "This price uses the sum insured and age only, so an assessed quote that also weighs the driver, suburb and claims history can differ materially.",
     ],
   };
 }

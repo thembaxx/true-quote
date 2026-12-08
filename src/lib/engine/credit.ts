@@ -20,6 +20,10 @@ export interface CreditOptionResult {
   totalCostZar: number;
   withinBudget: boolean;
   finePrintCatch: string;
+  /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string | null;
 }
 
 export function creditOption(offer: CreditOffer, principal: number, termMonths: number) {
@@ -46,6 +50,9 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
     initiationFeeZar: toZar(initiationCents),
     totalCostZar: toZar(totalRepayableCents - principalCents),
     finePrintCatch: offer.finePrintCatch,
+    effectiveFrom: offer.effectiveFrom,
+    rateCardVersion: offer.rateCardVersion,
+    sourceUrl: offer.sourceUrl,
   };
 }
 

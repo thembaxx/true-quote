@@ -1,0 +1,23 @@
+# Plan 014 Option A: a single instance whose store lives on a named volume.
+# The key is passed through from the host environment, never committed:
+#   GOOGLE_GENERATIVE_AI_API_KEY=... docker compose up -d --build
+services:
+  truequote:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+    volumes:
+      - truequote-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  truequote-data:

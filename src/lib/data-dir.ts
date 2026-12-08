@@ -13,11 +13,33 @@ import { join } from "node:path";
  * comparisons working. Temp is per instance, so a lock that lands on another instance
  * is refused as an unknown turn rather than checked against nothing.
  */
-const isServerless = (): boolean =>
-  Boolean(process.env.VERCEL) ||
-  Boolean(process.env.NETLIFY) ||
-  Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
-  Boolean(process.env.AWS_EXECUTION_ENV);
+const isServerless = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  Boolean(env.VERCEL) ||
+  Boolean(env.NETLIFY) ||
+  Boolean(env.AWS_LAMBDA_FUNCTION_NAME) ||
+  Boolean(env.AWS_EXECUTION_ENV);
+
+export type StoreMode = "configured" | "project" | "temp-fallback";
+
+/**
+ * Where the store sits, and whether it survives the process. A configured
+ * `DATA_DIR` and the project directory persist across instances only when
+ * the host mounts real storage there; the serverless temp fallback does
+ * not, which is exactly the failure `/api/health` exists to surface. Pure
+ * over its env argument so the checks can classify every deploy shape.
+ */
+export function storeModeFor(env: NodeJS.ProcessEnv = process.env): {
+  mode: StoreMode;
+  persistent: boolean;
+} {
+  if (env.DATA_DIR?.trim()) return { mode: "configured", persistent: true };
+  if (isServerless(env)) return { mode: "temp-fallback", persistent: false };
+  return { mode: "project", persistent: true };
+}
+
+export function storeMode(): { mode: StoreMode; persistent: boolean } {
+  return storeModeFor(process.env);
+}
 
 let warned = false;
 

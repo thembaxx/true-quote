@@ -182,19 +182,31 @@ const CASES = [
     },
   ],
   [
-    "chronic spend raises the annual shortfall where cover is partial",
+    "more GP visits raise the annual shortfall where GP cover is none",
     () => {
-      // MedMove covers chronic medication at 70%, so the wasted spend is visible.
-      const plan = MEDICAL_PLANS.find((row) => row.id === "medihelp-medmove");
-      assert.ok(plan);
-      const base = annualShortfall(plan);
-      const higher = annualShortfall(plan, {
-        gpVisitsPerYear: 4,
+      // Beat1 and Evolve pay no out-of-hospital GP benefit from risk, so each
+      // extra modelled visit adds the full benchmark cost; MedMove's CDL
+      // chronic cover is in full, so chronic spend alone moves nothing.
+      const beat1 = MEDICAL_PLANS.find((row) => row.id === "bestmed-beat1");
+      const medmove = MEDICAL_PLANS.find((row) => row.id === "medihelp-medmove");
+      assert.ok(beat1 && medmove);
+      const base = annualShortfall(beat1);
+      const higher = annualShortfall(beat1, {
+        gpVisitsPerYear: 10,
         specialistVisitsPerYear: 2,
-        chronicMonthlyZar: 9000,
+        chronicMonthlyZar: 1250,
       });
       assert.ok(higher > base);
-      near(higher - base, (9000 - 1250) * 0.3 * 12, "chronic gap");
+      near(higher - base, 6 * 750, "extra GP visits at no cover");
+      assert.equal(
+        annualShortfall(medmove, {
+          gpVisitsPerYear: 4,
+          specialistVisitsPerYear: 2,
+          chronicMonthlyZar: 9000,
+        }),
+        annualShortfall(medmove),
+        "CDL chronic cover in full: spend alone adds no shortfall",
+      );
     },
   ],
   [
@@ -278,9 +290,18 @@ const CASES = [
         monthlyBudgetZar: 50_000,
         loan: { principalZar: ceiling + 1000, termMonths: 12 },
       });
-      assert.ok(result.unpriced.some((row) => row.category === "credit"), "credit not named");
-      assert.ok(result.caveats.some((line) => /omit.*credit/i.test(line)), "no caveat");
-      assert.ok(result.parts.every((part) => part.category !== "credit"), "credit was priced");
+      assert.ok(
+        result.unpriced.some((row) => row.category === "credit"),
+        "credit not named",
+      );
+      assert.ok(
+        result.caveats.some((line) => /omit.*credit/i.test(line)),
+        "no caveat",
+      );
+      assert.ok(
+        result.parts.every((part) => part.category !== "credit"),
+        "credit was priced",
+      );
     },
   ],
   [

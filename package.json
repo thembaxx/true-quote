@@ -16,6 +16,7 @@
     "test:e2e:list": "e2e list",
     "check:grounding": "node scripts/grounding-check.mjs",
     "check:engines": "node scripts/engine-check.mjs",
+    "check:freshness": "node scripts/freshness-check.mjs",
     "check:summary": "node scripts/summary-check.mjs",
     "check:pdf": "node scripts/pdf-check.mjs",
     "check:properties": "node scripts/property-check.mjs",
@@ -28,6 +29,7 @@
     "check:assumptions": "node scripts/assumptions-check.mjs",
     "check:privacy": "node scripts/privacy-check.mjs",
     "signals": "node scripts/signals.mjs",
+    "rate-cards": "node scripts/rate-cards.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",
     "check:agents": "node scripts/agent-text-check.mjs",
     "audit:agents": "node scripts/agent-text-audit.mjs"

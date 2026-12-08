@@ -1,22 +1,33 @@
 /**
  * South African medical scheme dataset.
  *
- * Every contribution is a published 2026 rate-card figure, read from the
+ * Every contribution is a published 2027 rate-card figure, read from the
  * scheme's own document (the URL on each row). Medical schemes are community
  * rated under the Medical Schemes Act 131 of 1998, s29(1)(n): contributions may
  * vary only by income and number of dependants, never by a member's age or
  * health. A row therefore carries a principal, an adult-dependant and a child
  * contribution, and nothing is loaded on top for age.
  *
- * The 2026 benefit year begins on 1 January unless the scheme's rate table says
- * otherwise. Discovery Health's 2026 table is effective from 1 April 2026,
- * because its 2025 rates ran from January to March.
+ * The 2027 benefit year begins on 1 January for every row here. Discovery
+ * Health aligned its year to January from 2027 (its 2026 rates ran from
+ * 1 April), so its 2027 table takes effect on 1 January 2027 like the rest.
+ *
+ * Cover percentages were re-verified against the schemes' 2027 benefit
+ * guides in December 2026. Each bucket is the share of the scheme rate paid
+ * for a typical benchmark event (see SCENARIOS), so a fixed co-payment
+ * becomes a percentage of that benchmark and visit or rand limits that a
+ * percentage cannot express are stated in the fine-print catch instead.
  *
  * What this dataset does not carry: network hospital lists, day-to-day limits,
  * savings balances, waiting periods, late-joiner penalties or student extensions
  * beyond a scheme's child age. Those are on IMPOSSIBLE.md or stated as
  * assumptions in the engine.
  */
+
+import type { RateCardMeta } from "./rate-card";
+import { publishedRateCardIsCurrent } from "./rate-card";
+
+export type { RateCardMeta } from "./rate-card";
 
 export type MedicalScenario =
   | "gp_visit"
@@ -68,17 +79,13 @@ export interface CoverPct {
   chronicMeds: number;
 }
 
-/** Where a row's figures come from, so a stale table can be named and retired. */
-export interface RateCardMeta {
-  /** First day the published contributions apply, ISO 8601 date. */
-  effectiveFrom: string;
-  /** The scheme document and version the row was read from. */
-  rateCardVersion: string;
-  /** The scheme's own document, so any figure can be re-checked. */
-  sourceUrl: string;
-}
-
+/**
+ * Where a row's figures come from, so a stale table can be named and retired.
+ * Defined once in `./rate-card` and shared with the indicative datasets; a
+ * medical row is published, so its `sourceUrl` is never null.
+ */
 export interface MedicalPlan extends RateCardMeta {
+  sourceUrl: string;
   id: string;
   scheme: string;
   plan: string;
@@ -109,9 +116,7 @@ export interface MedicalPlan extends RateCardMeta {
  * trusted and `pnpm check` fails until the data is refreshed.
  */
 export function rateCardIsCurrent(plan: MedicalPlan, now: Date = new Date()): boolean {
-  const effective = new Date(`${plan.effectiveFrom}T00:00:00Z`);
-  if (Number.isNaN(effective.getTime())) return false;
-  return effective.getUTCFullYear() >= now.getUTCFullYear();
+  return publishedRateCardIsCurrent(plan, now);
 }
 
 export const MEDICAL_PLANS: MedicalPlan[] = [
@@ -120,91 +125,91 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     scheme: "Bonitas",
     plan: "BonStart Plus",
     tier: "hospital-only",
-    principalMonthlyZar: 2040,
-    adultDependantMonthlyZar: 1940,
-    childMonthlyZar: 899,
-    childRateBelowAge: 25, // "dependants up to age 24 pay child rates"
-    effectiveFrom: "2026-01-01", // 2026 benefit year; the rate table does not restate the date
-    rateCardVersion: "Bonitas 2026 Contribution Increase Comparison",
+    principalMonthlyZar: 2189,
+    adultDependantMonthlyZar: 2082,
+    childMonthlyZar: 965,
+    childRateBelowAge: 25, // "dependants up to age 24 pay child rates" (2027 plan brochure)
+    effectiveFrom: "2027-01-01", // 2027 benefit year; the comparison table does not restate the date
+    rateCardVersion: "Bonitas 2027 Contribution Increase Comparison",
     sourceUrl:
-      "https://www.bonitas.co.za/wp-content/uploads/2025/09/2026-Contribution_Increase_Comparison-3.pdf",
-    cover: { gp: 0, specialist: 0, dayClinic: 80, hospital: 100, chronicMeds: 100 },
+      "https://www.bonitas.co.za/wp-content/uploads/2026/09/2027_Contribution_Increase_Comparison.pdf",
+    cover: { gp: 89, specialist: 82, dayClinic: 100, hospital: 99, chronicMeds: 100 },
     highlight: "Strong in-hospital cover with a lower monthly premium.",
     finePrintCatch:
-      "Hospital-focused: R0 day-to-day benefit. GP and specialist visits are paid in full by you, and day-clinic cover pays 80% of the scheme rate.",
+      "Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.",
   },
   {
     id: "discovery-essential-smart",
     scheme: "Discovery Health",
     plan: "Essential Smart",
     tier: "saver",
-    principalMonthlyZar: 2161,
-    adultDependantMonthlyZar: 2161,
-    childMonthlyZar: 2161,
+    principalMonthlyZar: 2332,
+    adultDependantMonthlyZar: 2332,
+    childMonthlyZar: 2332,
     maxChargedChildren: 3,
-    effectiveFrom: "2026-04-01", // stated on the rate table
-    rateCardVersion: "DHMS Annexure A(b) 2026 rate table, first submission (26 09 2025)",
+    effectiveFrom: "2027-01-01", // 2027 contributions take effect 1 January 2027 (scheme year aligned to January)
+    rateCardVersion: "Discovery Health Medical Scheme 2027 contributions table",
     sourceUrl:
-      "https://www.discovery.co.za/assets/discoverycoza/medical-aid/about-dhms/annexure-ab-rate-table-first-submission.pdf",
-    cover: { gp: 70, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
+      "https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/contribution-table.pdf",
+    cover: { gp: 82, specialist: 0, dayClinic: 100, hospital: 92, chronicMeds: 100 },
     highlight: "Partial day-to-day cover with wellness-linked benefits.",
     finePrintCatch:
-      "GP and specialist cover is partial, so the balance is yours. Wellness-linked benefits depend on engagement and the scheme's current rules. A maximum of three children are charged.",
+      "Smart network GPs carry a R135 co-payment per visit; specialist visits are not a defined benefit (limited Personal Health Fund cover only). Hospital admission carries an R8 050 upfront payment; day surgery is covered only for defined Day Surgery Network procedures. Three children are charged.",
   },
   {
     id: "momentum-evolve",
     scheme: "Momentum Health",
     plan: "Evolve",
-    tier: "comprehensive",
-    principalMonthlyZar: 2029,
-    adultDependantMonthlyZar: 2029,
-    childMonthlyZar: 2029,
+    tier: "hospital-only",
+    principalMonthlyZar: 2176,
+    adultDependantMonthlyZar: 2176,
+    childMonthlyZar: 2176,
     maxChargedChildren: 3,
-    childRateBelowAge: 21, // "child rates apply to child dependants younger than 21"
-    effectiveFrom: "2026-01-01", // 2026 benefit year; the brochure does not restate the date
-    rateCardVersion: "Momentum Medical Scheme 2026 brochure, individual contributions",
+    childRateBelowAge: 21, // "child rates apply to child dependants younger than 21" (2027 brochure)
+    effectiveFrom: "2027-01-01", // 2027 benefit year; the brochure does not restate the date
+    rateCardVersion: "Momentum Medical Scheme 2027 brochure, individual contributions",
     sourceUrl:
-      "https://www.classmed.co.za/wp-content/uploads/2025/10/Momentum-Health-Brochure-2026.pdf",
-    cover: { gp: 80, specialist: 70, dayClinic: 100, hospital: 100, chronicMeds: 100 },
-    highlight: "Broader day-to-day cover with full day-clinic benefit.",
+      "https://eb.aon.co.za/media/q22npnhe/2027_momentum_medical_scheme_marketing_brochure.pdf",
+    cover: { gp: 0, specialist: 0, dayClinic: 90, hospital: 98, chronicMeds: 100 },
+    highlight: "Full hospital cover at Evolve Network hospitals with no overall annual limit.",
     finePrintCatch:
-      "Premiums rise with each dependant, and 70% specialist cover still leaves a balance to pay. Up to three children are charged.",
+      "No day-to-day cover from risk: face-to-face GP and specialist visits are yours unless you buy HealthSaver (4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation, and chronic medicine must be obtained at State facilities. Up to three children charged.",
   },
   {
     id: "medihelp-medmove",
     scheme: "Medihelp",
     plan: "MedMove",
     tier: "hospital-only",
-    principalMonthlyZar: 1734,
-    adultDependantMonthlyZar: 1734,
-    childMonthlyZar: 1734,
-    childRateBelowAge: 26, // "child dependant <26 years"
-    effectiveFrom: "2026-01-01", // per Medihelp's 2026 contribution increase notice
-    rateCardVersion: "Medihelp MedMove! 2026 summary of plan benefits (MHKF001, Sept 2025)",
+    principalMonthlyZar: 1848,
+    adultDependantMonthlyZar: 1848,
+    childMonthlyZar: 1848,
+    childRateBelowAge: 26, // "child dependant <26 years" (2027 Member Guide)
+    effectiveFrom: "2027-01-01", // 2027 benefit year, per the 2027 Member Guide
+    rateCardVersion: "Medihelp 2027 Member Guide, monthly contributions",
     sourceUrl:
-      "https://www.classmed.co.za/wp-content/uploads/2025/10/Medihelp-Medmove-Summary-2026.pdf",
-    cover: { gp: 0, specialist: 0, dayClinic: 70, hospital: 100, chronicMeds: 70 },
+      "https://www.medihelp.co.za/docs/default-source/about-medihelp-2027/guides/member-guide-2027-lr.pdf",
+    cover: { gp: 81, specialist: 69, dayClinic: 100, hospital: 100, chronicMeds: 100 },
     highlight: "Lowest premium with full hospital cover.",
     finePrintCatch:
-      "No day-to-day benefit: GP and specialist visits are paid in full by you, day-clinic cover pays 70% of the scheme rate, and chronic medication is covered at 70%.",
+      "Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.",
   },
   {
     id: "bestmed-beat1",
     scheme: "Bestmed",
     plan: "Beat1",
-    tier: "saver",
-    principalMonthlyZar: 2523,
-    adultDependantMonthlyZar: 1959,
-    childMonthlyZar: 1061,
+    tier: "hospital-only",
+    principalMonthlyZar: 2712,
+    adultDependantMonthlyZar: 2106,
+    childMonthlyZar: 1109,
     maxChargedChildren: 3,
-    childRateBelowAge: 25, // "child dependants up to the age of 24"
-    effectiveFrom: "2026-01-01", // "payable from 1 January 2026" in Annexure A
-    rateCardVersion: "Bestmed 2026 Annexure A - Contribution Rules, A.5 Beat1",
+    childRateBelowAge: 25, // "dependants under the age of 24 years are regarded as child dependants" (2027 brochure)
+    effectiveFrom: "2027-01-01", // 2027 benefit year (brochure updated September 2026)
+    rateCardVersion: "Bestmed Beat1 Product Brochure 2027 (updated September 2026)",
     sourceUrl:
-      "https://www.bestmed.co.za/-/media/project/bestmed/downloads/scheme-rules/rules-2026/2026-annexure-a---contribution-rules.pdf",
-    cover: { gp: 60, specialist: 60, dayClinic: 90, hospital: 100, chronicMeds: 100 },
-    highlight: "Balanced mid-range option with partial day-to-day cover.",
+      "https://www.bestmed.co.za/-/media/project/bestmed/downloads/member_guides/2027/beat/beat-1-product-brochure-2027.pdf",
+    cover: { gp: 0, specialist: 0, dayClinic: 100, hospital: 100, chronicMeds: 100 },
+    highlight: "Hospital cover at 100% of scheme tariff with no savings account.",
     finePrintCatch:
-      "Non-network hospitals can trigger co-payments. Check the network list before you sign. Up to three children are charged.",
+      "Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine is covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered. Specialised scans share a R21 757 family limit.",
   },
 ];

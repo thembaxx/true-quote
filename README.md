@@ -54,6 +54,20 @@ The store and the journals are files, which is the one thing to plan for:
 Read-only hosts are handled: if the journal cannot be opened the answer still streams, and
 a turn with no journal cannot lock. The failure is logged, not hidden.
 
+`GET /api/health` makes the deploy shape observable: it answers 200 when the store sits in
+`DATA_DIR` or the project directory, and 503 in the serverless temp-fallback shape, where a
+lock recorded on one instance would be refused on another. It names no directory and reads
+no figures.
+
+The shipped deploy shape is one instance with durable disk (plan 014, Option A): the
+`Dockerfile` runs the standalone build with `DATA_DIR=/data`, and `docker-compose.yml`
+mounts a named volume there, passes the API key through from the host environment and
+health-checks `/api/health`. Run it with `docker compose up -d --build`, then confirm the
+health route answers 200 before sending traffic. A database-backed store for
+multi-instance serving remains future work in
+[`plans/014-deployable-store.md`](plans/014-deployable-store.md); until it lands, do not
+run more than one instance against one store, and do not scale out behind a load balancer.
+
 ## The loop
 
 1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results and
@@ -86,6 +100,7 @@ after 30 days and has its own Clear.
 pnpm check              # everything below, in order
 pnpm check:grounding    # 23 replay cases through the verifier
 pnpm check:engines      # 22 money invariants on the live engines
+pnpm check:freshness    # 9 provenance rules: every row dated, stale rows fail
 pnpm check:summary      # 8 annual-summary rules on the live derivation
 pnpm check:pdf          # 3 PDF-schedule rules on the generated document
 pnpm check:properties   # 12 properties over 250 generated cases each
@@ -128,6 +143,30 @@ a turn the server never journalled is refused.
 probe; a `resolved` entry must still pass it. The day a blocked probe starts passing,
 `pnpm check` fails and tells you to move the entry.
 
+## Refreshing the rate tables
+
+Run `pnpm rate-cards` to see every dataset grouped by publisher, marked stale, due soon
+(within 90 days) or current, with the day it lapses and the publisher document behind it.
+It is read-only and exits 1 only when something is already stale; `--now=2027-03-01`
+previews a future date and `--json` prints the rows as data. `pnpm check:freshness` is
+the gate that fails; this script is how you find out what to refresh before it does.
+
+Start in September, not January. The documents behind the current medical rows were
+published around September of the prior year (see each row's `rateCardVersion` and
+`sourceUrl`), and a card lapses the moment its year turns. Discovery's year starts in
+April; the others in January. The indicative insurance and credit vintage lapses on its
+own 24-month review clock.
+
+Every refreshed row needs all five provenance facts copied from the publisher's own
+document: the figures per dependant class, any child-age or charged-child rule, the
+effective date, the document version, and the document URL. A row whose publisher
+document cannot be read does not ship; it stays indicative with no source URL rather
+than carrying an invented one. For the indicative datasets, revalidation means recording
+the choice in the data file header: either source published rows the same way, or
+re-date the vintage with a note of who revalidated it and against what. Bumping a date
+without that note is the one forbidden move. The full procedure is
+[`plans/013-rate-card-refresh-pipeline.md`](plans/013-rate-card-refresh-pipeline.md).
+
 ## Signals
 
 ```sh
@@ -155,27 +194,32 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 
 ## Layout
 
-| Path                             | Role                                                      |
-| -------------------------------- | --------------------------------------------------------- |
-| `src/lib/engine`                 | Pure money engines: medical, insurance, credit, household |
-| `src/lib/tools.ts`               | The six tools the model may call                          |
-| `src/lib/catalog.ts`             | json-render catalog, one prop per tool field              |
-| `src/components/cards`           | The cards, including `AnnualCostCard`                     |
-| `src/lib/verify/grounding.ts`    | The verifier, import-free so it runs anywhere             |
-| `src/lib/db.ts`                  | The store: one SQLite file, a transaction per commitment  |
-| `src/lib/saved-quotes.ts`        | The compare shelf: saved quotes, grouping, storage        |
-| `src/lib/runs.ts`                | The run journal: frames, the recorded turn, resume        |
-| `src/lib/decisions.ts`           | Proposal and confirmation of a lock, server-side          |
-| `src/app/api/decision`           | Proposes and confirms a quote from the journal            |
-| `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab                       |
-| `scripts/`                       | The checks and the signals report                         |
+| Path                             | Role                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| `src/lib/engine`                 | Pure money engines: medical, insurance, credit, household                           |
+| `src/lib/data/rate-card.ts`      | Row provenance: published cards vs the indicative vintage, and both freshness rules |
+| `src/lib/tools.ts`               | The six tools the model may call                                                    |
+| `src/lib/catalog.ts`             | json-render catalog, one prop per tool field                                        |
+| `src/components/cards`           | The cards, including `AnnualCostCard`                                               |
+| `src/lib/verify/grounding.ts`    | The verifier, import-free so it runs anywhere                                       |
+| `src/lib/db.ts`                  | The store: one SQLite file, a transaction per commitment                            |
+| `src/lib/saved-quotes.ts`        | The compare shelf: saved quotes, grouping, storage                                  |
+| `src/lib/runs.ts`                | The run journal: frames, the recorded turn, resume                                  |
+| `src/lib/decisions.ts`           | Proposal and confirmation of a lock, server-side                                    |
+| `src/app/api/decision`           | Proposes and confirms a quote from the journal                                      |
+| `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab                                                 |
+| `scripts/`                       | The checks and the signals report                                                   |
 
 ## Honesty rules
 
-- Medical contributions are each scheme's published 2026 community rates, with an effective
+- Medical contributions are each scheme's published 2027 community rates, with an effective
   date, document version and source URL on every row. Insurance and credit figures are
-  indicative 2025 rates. Final terms require underwriting and, for credit, an NCA
-  affordability assessment.
+  indicative rates revalidated in Dec 2026 against the current NCA caps and published
+  market ranges (the review is recorded in `src/lib/data/rate-card.ts`): those rows carry
+  the dataset vintage and version with no source URL, because there is no published rate
+  card behind them to cite, and the freshness check fails them once the vintage leaves
+  its 24-month review window. Final terms require
+  underwriting and, for credit, an NCA affordability assessment.
 - Simulations use benchmark costs, not a quote for specific treatment.
 - The dataset has no hospital network list and no rate card version, so the assistant does
   not name hospitals or claim a price is live. Both are on the impossible list with the

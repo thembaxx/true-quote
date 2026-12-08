@@ -1,16 +1,21 @@
+import type { RateCardMeta } from "./rate-card";
+import { INDICATIVE_2026_META } from "./rate-card";
+
 /**
  * Indicative South African personal loan dataset.
  * Rates are illustrative. Real offers depend on an NCA affordability assessment.
+ * Every row carries the indicative dataset vintage from `./rate-card`; there is
+ * no published rate card behind these figures, so `sourceUrl` stays null.
  */
 
-/** NCA maximum initiation fee (incl. VAT) for a credit agreement, 2025 cap. */
+/** NCA maximum initiation fee (incl. VAT); cap confirmed current at the Dec 2026 revalidation. */
 export const NCA_INITIATION_CAP_ZAR = 1207.5;
-/** NCA maximum monthly service fee (incl. VAT), 2025 cap. */
+/** NCA maximum monthly service fee (incl. VAT); cap confirmed current at the Dec 2026 revalidation. */
 export const NCA_SERVICE_FEE_CAP_ZAR = 69;
 /** Flat approximation of credit life premium, as a % of principal per month. */
 export const CREDIT_LIFE_MONTHLY_PCT = 0.06;
 
-export interface CreditOffer {
+export interface CreditOffer extends RateCardMeta {
   id: string;
   lender: string;
   product: string;
@@ -30,6 +35,7 @@ export interface CreditOffer {
 export const CREDIT_OFFERS: CreditOffer[] = [
   {
     id: "capitec-personal-loan",
+    ...INDICATIVE_2026_META,
     lender: "Capitec",
     product: "Personal Loan",
     annualRatePct: 21.5,
@@ -44,6 +50,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
   },
   {
     id: "tyme-personal-loan",
+    ...INDICATIVE_2026_META,
     lender: "TymeBank",
     product: "Personal Loan",
     annualRatePct: 22,
@@ -57,6 +64,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
   },
   {
     id: "nedbank-personal-loan",
+    ...INDICATIVE_2026_META,
     lender: "Nedbank",
     product: "Personal Loan",
     annualRatePct: 18.75,
@@ -70,6 +78,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
   },
   {
     id: "fnb-personal-loan",
+    ...INDICATIVE_2026_META,
     lender: "FNB",
     product: "Personal Loan",
     annualRatePct: 19.25,

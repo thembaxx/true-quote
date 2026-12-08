@@ -5,20 +5,20 @@ with no context from the audit can follow it. No source files were modified.
 
 ## Plans
 
-| # | Title | Severity | Status | Depends on |
-| --- | --- | --- | --- | --- |
-| 001 | Animate progress fills with transforms | HIGH | DONE | — |
-| 002 | Move the risk-balance bars with transforms | HIGH | DONE | — |
-| 003 | Replace the streaming shimmer's background-position sweep | MEDIUM | DONE | — |
-| 004 | Reveal disclosures with opacity and transform, not height | MEDIUM | DONE | — |
-| 005 | Bring the empty-state card entrance back under budget | MEDIUM | DONE | — |
-| 006 | Scope the reduced-motion override to movement | MEDIUM | DONE | Verify after 001–005, 007, 009 |
-| 007 | Make the intake step change interruptible | MEDIUM | DONE | — |
-| 008 | Replace four hardcoded motion values with tokens | LOW | DONE | — |
-| 009 | Grow the toggle thumb with scale, not width | LOW | DONE | — |
-| 010 | Animate saved quotes leaving the compare shelf | LOW (additive) | DONE | — |
-| 011 | Reveal the new-comparison confirmation, and return focus | LOW (additive) | DONE | Focus behaviour added in `DeskHeader.tsx` |
-| 012 | Pop the compare count badge when a quote is saved | LOW (additive) | DONE | — |
+| #   | Title                                                     | Severity       | Status | Depends on                                |
+| --- | --------------------------------------------------------- | -------------- | ------ | ----------------------------------------- |
+| 001 | Animate progress fills with transforms                    | HIGH           | DONE   | —                                         |
+| 002 | Move the risk-balance bars with transforms                | HIGH           | DONE   | —                                         |
+| 003 | Replace the streaming shimmer's background-position sweep | MEDIUM         | DONE   | —                                         |
+| 004 | Reveal disclosures with opacity and transform, not height | MEDIUM         | DONE   | —                                         |
+| 005 | Bring the empty-state card entrance back under budget     | MEDIUM         | DONE   | —                                         |
+| 006 | Scope the reduced-motion override to movement             | MEDIUM         | DONE   | Verify after 001–005, 007, 009            |
+| 007 | Make the intake step change interruptible                 | MEDIUM         | DONE   | —                                         |
+| 008 | Replace four hardcoded motion values with tokens          | LOW            | DONE   | —                                         |
+| 009 | Grow the toggle thumb with scale, not width               | LOW            | DONE   | —                                         |
+| 010 | Animate saved quotes leaving the compare shelf            | LOW (additive) | DONE   | —                                         |
+| 011 | Reveal the new-comparison confirmation, and return focus  | LOW (additive) | DONE   | Focus behaviour added in `DeskHeader.tsx` |
+| 012 | Pop the compare count badge when a quote is saved         | LOW (additive) | DONE   | —                                         |
 
 ## Recommended execution order
 
@@ -42,5 +42,12 @@ with no context from the audit can follow it. No source files were modified.
 
 ## Status
 
-All plans are `DONE`. Update this table (and the plan's own Status line) to `DOING` / `DONE` as
+All animation plans above are `DONE`. Update this table (and the plan's own Status line) to `DOING` / `DONE` as
 they are executed.
+
+## Phase 1 roadmap plans (from the 2026-12-08 feature review)
+
+| #   | Title                            | Status                                                                                                           | Depends on |
+| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |
+| 013 | Rate-card refresh pipeline       | DONE (pipeline + 2027 refresh, revalidation, benefit re-verification) — next: 2028 refresh from Sep 2027         | —          |
+| 014 | Deployable store beyond one file | DONE — Option A (persistent volume, Dockerfile + compose) shipped 2026-12-08; Option B documented as future work | —          |
