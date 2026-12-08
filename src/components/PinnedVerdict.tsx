@@ -10,7 +10,7 @@ import type { TurnSummary } from "@/lib/turn-summary";
 function shortHeadlineLabel(label: string) {
   return label
     .replace("Cheapest annual cost of care", "Cheapest annual care")
-    .replace("Cheapest annual premium", "Cheapest premium")
+    .replace("Cheapest annual premium", "Cheapest")
     .replace("Household annual total", "Household annual")
     .replace("Expected annual care gap", "Annual care gap")
     .replace("Lowest cost of credit", "Lowest credit cost");
