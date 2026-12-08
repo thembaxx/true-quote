@@ -436,6 +436,24 @@ p {
   corner-shape: squircle;
 }
 
+/* The radius tokens are the squircle system: every card, sheet, inset row
+ * and control sized by them takes the superellipse where supported, so a
+ * surface cannot forget it by omitting the paired class (`.squircle` above
+ * remains for arbitrary radii, e.g. the provider tiles). Pills
+ * (`rounded-full`) are deliberately outside the token set and stay round. */
+.rounded-control,
+.rounded-input,
+.rounded-card,
+.rounded-card-sm,
+.rounded-sheet,
+.rounded-t-sheet,
+.rounded-row,
+.rounded-tile,
+.rounded-xs,
+.rounded-t-xs {
+  corner-shape: squircle;
+}
+
 /* ---- Provider tiles --------------------------------------------------------
  * A provider's initials in a solid squircle, coloured from the small brand
  * table below. The tile is drawn, never fetched: there are no provider logo
@@ -639,6 +657,44 @@ p {
   .result-grid[data-columns="2"] > .section-grid,
   .result-grid[data-columns="3"] > .section-grid {
     flex-basis: 100%;
+  }
+}
+
+/* Compact deck cards on phones: the header, the catch and the figure stay
+ * visible (the catch still leads the price, per the desk rules); attribute
+ * rows, budget/cover lines, provenance and highlight wait behind the
+ * footer's Show details toggle, which expands the card in place. Expanded,
+ * the card also offers the detail sheet (the lock path) as its own tap.
+ * Wider surfaces keep the full card with the whole card as the tap target
+ * (`.card-stretched-open`), so these toggles stay hidden there. */
+.card-expand-toggle,
+.card-sheet-open {
+  display: none;
+}
+
+@container (max-width: 40rem) {
+  .result-grid [data-card-more] {
+    display: none;
+  }
+
+  .result-grid [data-expanded="true"] [data-card-more] {
+    display: block;
+  }
+
+  .card-expand-toggle {
+    display: inline-flex;
+  }
+
+  .result-grid [data-expanded="true"] .card-sheet-open {
+    display: inline-flex;
+  }
+
+  .card-desktop-footer {
+    display: none;
+  }
+
+  .card-stretched-open {
+    display: none;
   }
 }
 
