@@ -120,10 +120,16 @@ export function IntakeCard({
   // would have had to guess.
   const [declined, setDeclined] = useState(false);
 
+  const sectionRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     if (lastFocusKey.current === focusKey) return;
     lastFocusKey.current = focusKey;
     headingRef.current?.focus();
+    // Reveal the step's controls above the docked composer (the section's
+    // scroll margin reserves that height), instead of leaving the primary
+    // button sitting under the frosted bar until the person scrolls.
+    sectionRef.current?.scrollIntoView({ block: "nearest" });
   }, [focusKey]);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
@@ -206,13 +212,40 @@ export function IntakeCard({
   const canSkip = Boolean(currentId && !FIELDS[currentId].required && currentEmpty);
   const hasDraft = Boolean(draftKey) && Object.keys(answers).length > 0;
 
+  // Once the answers are sent (or the person declines), the card has done its
+  // work: it collapses to one line in the transcript instead of keeping the
+  // whole form on screen above the answer it produced. The shared values
+  // themselves ride in the transcript's details summary beside it.
+  if (submitted || declined) {
+    return (
+      <motion.section
+        aria-labelledby={titleId}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={spring.gentle}
+        className="squircle flex w-full flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget"
+      >
+        <h2 id={titleId} className="flex items-center gap-2 text-callout font-semibold text-ink">
+          <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
+          {title}
+        </h2>
+        <p role="status" className="text-footnote leading-relaxed text-ink-muted">
+          {declined
+            ? "Details skipped. Nothing was priced from this card."
+            : "Shared for this comparison."}
+        </p>
+      </motion.section>
+    );
+  }
+
   return (
     <motion.section
+      ref={sectionRef}
       aria-labelledby={titleId}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
+      className="squircle flex w-full scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">

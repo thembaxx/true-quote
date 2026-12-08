@@ -10,6 +10,7 @@ import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
+import { BudgetControl, budgetSubtitle } from "./BudgetControl";
 
 export interface CreditCardLiveInput {
   balanceZar: number;
@@ -23,6 +24,7 @@ const PAYMENT_MIN = 100;
 const PAYMENT_MAX = 50000;
 const BUDGET_MIN = 500;
 const BUDGET_MAX = 50000;
+const SUGGESTED_BUDGET = 3000;
 
 /** Recomputes card payoff time and cost as balance, payment and budget change. */
 export function CreditCardLivePanel({
@@ -38,8 +40,10 @@ export function CreditCardLivePanel({
   const [payment, setPayment] = useState(
     clamp(initial.monthlyPaymentZar, PAYMENT_MIN, PAYMENT_MAX),
   );
-  const [budget, setBudget] = useState(
-    clamp(initial.monthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
+  const [budget, setBudget] = useState<number | null>(
+    initial.monthlyBudgetZar === undefined
+      ? null
+      : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
@@ -47,7 +51,11 @@ export function CreditCardLivePanel({
   const reset = () => {
     setBalance(clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX));
     setPayment(clamp(initial.monthlyPaymentZar, PAYMENT_MIN, PAYMENT_MAX));
-    setBudget(clamp(initial.monthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX));
+    setBudget(
+      initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+    );
     setSelectedId(null);
   };
 
@@ -56,7 +64,7 @@ export function CreditCardLivePanel({
       searchCreditCard({
         balanceZar: balance,
         monthlyPaymentZar: payment,
-        monthlyBudgetZar: budget,
+        ...(budget === null ? {} : { monthlyBudgetZar: budget }),
       }),
     [balance, payment, budget],
   );
@@ -100,14 +108,13 @@ export function CreditCardLivePanel({
           onChange={setPayment}
           format={formatZar}
         />
-        <Slider
-          label="Monthly budget"
-          value={budget}
+        <BudgetControl
+          budget={budget}
+          onChange={setBudget}
           min={BUDGET_MIN}
           max={BUDGET_MAX}
           step={100}
-          onChange={setBudget}
-          format={formatZar}
+          suggested={SUGGESTED_BUDGET}
         />
       </WhatIfControls>
 
@@ -132,7 +139,7 @@ export function CreditCardLivePanel({
             <LiveOptionRow
               key={option.offerId}
               title={`${option.lender} ${option.product}`}
-              subtitle={option.withinBudget ? "Within budget" : "Over your budget"}
+              subtitle={budgetSubtitle(option.withinBudget)}
               amount={formatZar(option.totalCostZar)}
               amountNote={`${option.monthsToSettle} months to settle`}
               selected={option.offerId === selected?.offerId}
@@ -171,7 +178,11 @@ export function CreditCardLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyPaymentZar}
-              inputs={{ balanceZar: balance, monthlyPaymentZar: payment, monthlyBudgetZar: budget }}
+              inputs={{
+                balanceZar: balance,
+                monthlyPaymentZar: payment,
+                ...(budget === null ? {} : { monthlyBudgetZar: budget }),
+              }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Cost to settle"
               riskZar={selected.totalCostZar}

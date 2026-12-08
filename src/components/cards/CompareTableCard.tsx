@@ -45,7 +45,7 @@ export function CompareTableCard({
         <h3 className="text-callout font-semibold leading-snug text-ink">
           {title ?? "How they differ"}
         </h3>
-        <p className="mt-1 text-caption leading-relaxed text-ink-muted">
+        <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
           Prices are on the cards above. These are the terms behind them.
         </p>
       </div>

@@ -10,6 +10,7 @@ import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
+import { BudgetControl, budgetSubtitle } from "./BudgetControl";
 
 export interface HomeLoanLiveInput {
   principalZar: number;
@@ -23,6 +24,7 @@ const TERM_MIN = 60;
 const TERM_MAX = 360;
 const BUDGET_MIN = 500;
 const BUDGET_MAX = 100000;
+const SUGGESTED_BUDGET = 20000;
 
 function formatTerm(months: number): string {
   if (months % 12 === 0) return `${months / 12} years`;
@@ -43,8 +45,10 @@ export function HomeLoanLivePanel({
     clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX),
   );
   const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
-  const [budget, setBudget] = useState(
-    clamp(initial.monthlyBudgetZar ?? 20000, BUDGET_MIN, BUDGET_MAX),
+  const [budget, setBudget] = useState<number | null>(
+    initial.monthlyBudgetZar === undefined
+      ? null
+      : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
@@ -52,7 +56,11 @@ export function HomeLoanLivePanel({
   const reset = () => {
     setPrincipal(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
     setTerm(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
-    setBudget(clamp(initial.monthlyBudgetZar ?? 20000, BUDGET_MIN, BUDGET_MAX));
+    setBudget(
+      initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+    );
     setSelectedId(null);
   };
 
@@ -61,7 +69,7 @@ export function HomeLoanLivePanel({
       searchHomeLoan({
         principalZar: principal,
         termMonths: term,
-        monthlyBudgetZar: budget,
+        ...(budget === null ? {} : { monthlyBudgetZar: budget }),
       }),
     [principal, term, budget],
   );
@@ -106,14 +114,13 @@ export function HomeLoanLivePanel({
           onChange={setTerm}
           format={formatTerm}
         />
-        <Slider
-          label="Monthly budget"
-          value={budget}
+        <BudgetControl
+          budget={budget}
+          onChange={setBudget}
           min={BUDGET_MIN}
           max={BUDGET_MAX}
           step={500}
-          onChange={setBudget}
-          format={formatZar}
+          suggested={SUGGESTED_BUDGET}
         />
       </WhatIfControls>
 
@@ -137,7 +144,7 @@ export function HomeLoanLivePanel({
             <LiveOptionRow
               key={option.offerId}
               title={`${option.lender} ${option.product}`}
-              subtitle={option.withinBudget ? "Within budget" : "Over your budget"}
+              subtitle={budgetSubtitle(option.withinBudget)}
               amount={formatZar(option.monthlyTotalZar)}
               amountNote={`${option.annualRatePct}% a year`}
               selected={option.offerId === selected?.offerId}
@@ -177,7 +184,11 @@ export function HomeLoanLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyTotalZar}
-              inputs={{ principalZar: principal, termMonths: term, monthlyBudgetZar: budget }}
+              inputs={{
+                principalZar: principal,
+                termMonths: term,
+                ...(budget === null ? {} : { monthlyBudgetZar: budget }),
+              }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Cost of credit, over the term"
               riskZar={selected.totalCostZar}

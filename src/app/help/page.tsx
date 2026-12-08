@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { HelpGraphic } from "@/components/ui/HelpGraphic";
+import { ContactNote } from "@/components/ContactNote";
 
 export const metadata: Metadata = {
   title: "Help & frequently asked questions",
@@ -30,8 +31,7 @@ export default function HelpPage() {
         </h1>
         <p className="mt-6 max-w-[62ch] text-body leading-relaxed text-ink-muted">
           Short answers first, detail on tap. Anything here that does not match what the desk does,
-          the behaviour you can see wins — and the contact details provided with your quote are the
-          way to reach us.
+          the behaviour you can see wins.
         </p>
 
         {/* Agents-card graphic language (research doc 08 §8): halftone dot
@@ -91,9 +91,9 @@ export default function HelpPage() {
                 answer: (
                   <p>
                     Nothing is sent to a provider unless you ask for a callback. When you do, your
-                    contact details are stored with the dated summary and shared with one licensed
-                    provider for that one call. Leaving the box unticked means no provider ever
-                    receives your details.
+                    contact details are stored with the dated summary and shared with the provider
+                    of the quote you shortlisted, for that one call. Leaving the box unticked means
+                    no provider ever receives your details.
                   </p>
                 ),
               },
@@ -124,7 +124,7 @@ export default function HelpPage() {
               },
               {
                 question: "The reply was cut off or looked unverified. What now?",
-                teaser: "Nothing cut off can be locked. Ask again and check what follows.",
+                teaser: "Nothing cut off can be shortlisted. Ask again and check what follows.",
                 answer: (
                   <p>
                     If a reply is interrupted, the desk says so plainly and blocks locking for that
@@ -154,8 +154,8 @@ export default function HelpPage() {
           >
             Data Usage
           </Link>{" "}
-          pages cover what is kept and who sees it; for anything else, use the contact details
-          provided with your quote.
+          pages cover what is kept and who sees it. For anything else,{" "}
+          <ContactNote variant="help" />
         </p>
       </main>
     </div>

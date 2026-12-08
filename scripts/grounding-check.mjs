@@ -675,6 +675,27 @@ const CASES = [
     expect: { ok: false, codes: ["attribute_mismatch"] },
   },
   {
+    name: "a budget flag cannot be shown when no budget was given",
+    spec: build([{ withinBudget: true }]),
+    parts: [
+      { type: "text", text: "Cheapest hospital plans for you and one child." },
+      {
+        type: "tool-searchMedicalPlans",
+        output: {
+          inputs: { children: 1 },
+          options: MEDICAL_CALL.output.options.map((row) => {
+            const copy = { ...row };
+            delete copy.withinBudget;
+            return copy;
+          }),
+          assumptions: [],
+        },
+      },
+      SIMULATE_CALL,
+    ],
+    expect: { ok: false, codes: ["attribute_mismatch"] },
+  },
+  {
     name: "a section title cannot invent a figure",
     spec: (() => {
       const spec = build();

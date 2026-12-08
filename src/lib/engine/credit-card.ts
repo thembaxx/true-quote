@@ -13,7 +13,8 @@ export interface CreditCardOptionResult {
   monthsToSettle: number;
   totalCostZar: number;
   totalRepayableZar: number;
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
   finePrintCatch: string;
   effectiveFrom: string;
   rateCardVersion: string;
@@ -81,8 +82,9 @@ export function searchCreditCard(input: {
       monthsToSettle: payoff.months,
       totalCostZar: toZar(payoff.totalPaidCents - toCents(input.balanceZar)),
       totalRepayableZar: toZar(payoff.totalPaidCents),
-      withinBudget:
-        input.monthlyBudgetZar === undefined || input.monthlyPaymentZar <= input.monthlyBudgetZar,
+      ...(input.monthlyBudgetZar === undefined
+        ? {}
+        : { withinBudget: input.monthlyPaymentZar <= input.monthlyBudgetZar }),
       finePrintCatch: offer.finePrintCatch,
       effectiveFrom: offer.effectiveFrom,
       rateCardVersion: offer.rateCardVersion,

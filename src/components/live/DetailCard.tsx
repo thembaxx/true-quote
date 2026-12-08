@@ -62,7 +62,7 @@ export function DetailCard({ rows }: { rows: DetailRow[] }) {
   );
 }
 
-/** The selected option's catch, shown before anything can be locked. */
+/** The selected option's catch, shown before anything can be shortlisted. */
 export function CatchCard({ text }: { text?: string }) {
   if (!text) return null;
   return <Callout tone="catch">{text}</Callout>;

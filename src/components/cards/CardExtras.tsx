@@ -26,7 +26,7 @@ export function ProvenanceLine({ productId }: { productId: string }) {
   if (!source) return null;
   const { meta, published } = source;
   return (
-    <p className="text-caption leading-relaxed text-ink-subtle">
+    <p className="text-callout leading-relaxed text-ink-subtle">
       {published ? "Rate card" : "Indicative rates — not a live quote from this provider"} ·{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
@@ -52,7 +52,7 @@ export function CoverLine({ cover }: { cover: CoverShares }) {
     parts.push(`Chronic meds ${cover.chronicMedsCoverPct}%`);
   if (parts.length === 0) return null;
   return (
-    <p className="text-caption leading-relaxed text-ink-muted">
+    <p className="text-callout leading-relaxed text-ink-muted">
       Scheme pays: <span className="tabular-nums">{parts.join(" · ")}</span>
     </p>
   );
@@ -155,7 +155,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
       {rows.map((row) => (
         <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
           <dt className="text-caption text-ink-muted">{row.label}</dt>
-          <dd className="figure text-right text-caption text-ink">{row.value}</dd>
+          <dd className="figure text-right text-footnote text-ink">{row.value}</dd>
         </div>
       ))}
     </dl>

@@ -27,7 +27,8 @@ export interface CreditOptionResult {
   initiationFeeZar: number;
   totalCostZar: number;
   totalRepayableZar: number;
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
   finePrintCatch: string;
   /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
   effectiveFrom: string;
@@ -101,8 +102,9 @@ export function searchCredit(input: {
       const opt = creditOption(o, input.principalZar, input.termMonths);
       return {
         ...opt,
-        withinBudget:
-          input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
+        ...(input.monthlyBudgetZar === undefined
+          ? {}
+          : { withinBudget: opt.monthlyTotalZar <= input.monthlyBudgetZar }),
       };
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))

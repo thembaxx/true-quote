@@ -73,7 +73,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     minPrincipalZar: 5000,
     maxPrincipalZar: 300000,
     maxTermMonths: 72,
-    highlight: "Lowest annual rate in this group at 18.75%.",
+    highlight: "Annual rate of 18.75%.",
     finePrintCatch: "Credit life insurance is added to the monthly repayment and is optional.",
   },
   {
@@ -87,7 +87,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
     minPrincipalZar: 5000,
     maxPrincipalZar: 250000,
     maxTermMonths: 72,
-    highlight: "Lowest initiation fee in this group at R1 150.",
+    highlight: "Initiation fee of R1 150.",
     finePrintCatch: "Rate is subject to affordability. Loans under R5 000 are not offered.",
   },
 ];

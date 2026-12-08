@@ -698,6 +698,73 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
   ].join("\n");
 }
 
+/** One intake line as a person would say it, keyed by the tool input name. */
+function detailPhrase(key: string, rawValue: string): string | null {
+  const value = rawValue.split(" (")[0].trim();
+  const count = Number(value);
+  switch (key) {
+    case "ageYears": {
+      const age = /^(\d+)/.exec(value)?.[1];
+      return age ? `Age ${age}` : null;
+    }
+    case "children":
+      return Number.isFinite(count) ? (count === 1 ? "1 child" : `${count} children`) : null;
+    case "adults":
+      return Number.isFinite(count) ? (count === 1 ? "1 adult" : `${count} adults`) : null;
+    case "childAges":
+      return value ? `Children aged ${value}` : null;
+    case "monthlyIncomeZar": {
+      const amount = /R[\d\s]+/.exec(value)?.[0].trim();
+      return amount ? `Income ${amount} a month` : null;
+    }
+    case "chronicMonthlyZar":
+      return value ? `Chronic medication ${value} a month` : null;
+    case "province":
+      return value ? `Province ${value}` : null;
+    case "selfEmployed":
+      return /^yes\b/i.test(value) ? "Self-employed" : "Not self-employed";
+    case "sumInsuredZar":
+      return value ? `Cover ${value}` : null;
+    case "principalZar":
+      return value ? `Loan ${value}` : null;
+    case "termMonths":
+      return value ? `${value} month term` : null;
+    case "balanceZar":
+      return value ? `Card balance ${value}` : null;
+    case "monthlyPaymentZar":
+      return value ? `Card payment ${value} a month` : null;
+    default:
+      return value || null;
+  }
+}
+
+/**
+ * What a sent message should look like in the transcript. The wire format
+ * carries machine text — the composed intake lines with tool input names, and
+ * the appended Profile line — so the person never reads instructions meant
+ * for the model. The server payload is unchanged; only the rendering parses
+ * it back into the words the person actually said or shared.
+ */
+export function userFacingText(text: string): string {
+  const withoutProfile = text.replace(/\n\nProfile: [\s\S]*$/, "").trim();
+
+  if (!withoutProfile.startsWith("Details from the intake card:")) {
+    return withoutProfile;
+  }
+
+  const phrases: string[] = [];
+  for (const line of withoutProfile.split("\n")) {
+    const match = /^-\s+([A-Za-z]+):\s+(.+)$/.exec(line.trim());
+    if (!match) continue;
+    const phrase = detailPhrase(match[1], match[2]);
+    if (phrase) phrases.push(phrase);
+  }
+
+  return phrases.length > 0
+    ? `Details shared: ${phrases.join(" · ")}`
+    : "Details shared for this comparison";
+}
+
 /* -------------------------------------------------------------------------- */
 /* Turn guard                                                                  */
 /* -------------------------------------------------------------------------- */

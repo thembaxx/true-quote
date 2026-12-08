@@ -40,8 +40,8 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const reduce = useReducedMotion();
-  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(6px)" };
-  const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" };
+  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
+  const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),

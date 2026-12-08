@@ -155,7 +155,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     sourceUrl:
       "https://www.bonitas.co.za/wp-content/uploads/2026/09/2027_Contribution_Increase_Comparison.pdf",
     cover: { gp: 89, specialist: 82, dayClinic: 100, hospital: 99, chronicMeds: 100 },
-    highlight: "Strong in-hospital cover with a lower monthly premium.",
+    highlight: "Strong in-hospital cover at 99% of scheme tariff.",
     finePrintCatch:
       "Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.",
     gpCopayZar: 80,
@@ -219,7 +219,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     sourceUrl:
       "https://www.medihelp.co.za/docs/default-source/about-medihelp-2027/guides/member-guide-2027-lr.pdf",
     cover: { gp: 81, specialist: 69, dayClinic: 100, hospital: 100, chronicMeds: 100 },
-    highlight: "Lowest premium with full hospital cover.",
+    highlight: "Hospital cover at 100% of scheme tariff.",
     finePrintCatch:
       "Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.",
     gpCopayZar: 140,

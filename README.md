@@ -40,7 +40,10 @@ that version; `engines` in `package.json` records it). Install with `pnpm instal
 managers.
 
 Set `GOOGLE_GENERATIVE_AI_API_KEY` in the host's environment. `.env.example` lists it and
-the two optional overrides.
+the two optional overrides. Set `NEXT_PUBLIC_CONTACT_EMAIL` too (see `.env.example`):
+it is the operator channel printed on the Privacy and Help pages and the PDF schedule,
+and POPIA rights requests have nowhere to go until it is set. It is inlined at build
+time, so rebuild after changing it.
 
 The store and the journals are files, which is the one thing to plan for:
 

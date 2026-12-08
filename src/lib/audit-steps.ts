@@ -317,7 +317,7 @@ export function auditStepsFor(tool: AuditToolName, input: AuditInput): AuditStep
           id: "rank",
           tag: "Annual total",
           label: "Ranking plans by the annual total",
-          detail: "Premium plus care gap, cheapest year first. Indicative, not a locked price.",
+          detail: "Premium plus care gap, cheapest year first. Indicative, not a live quote.",
         },
       ];
 

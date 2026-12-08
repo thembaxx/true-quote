@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import {
   providerBrand,
   providerInitials,
+  providerLogoAspect,
   providerLogoPath,
   providerMonogram,
   providerPaletteSlot,
@@ -13,6 +14,19 @@ import {
 export { providerBrand, providerInitials, providerMonogram, providerPaletteSlot };
 
 export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
+
+/**
+ * Logo lockups keep their own shape: a wide wordmark (Capitec, GoTyme)
+ * squeezed into the square monogram box shrank to an illegible sliver on a
+ * white tile. The logo box matches the monogram height but hugs the artwork
+ * width, capped so a name beside it always keeps room.
+ */
+const LOGO_CLASSES: Record<ProviderTileSize, string> = {
+  sm: "h-9 w-auto max-w-[6.5rem] px-1.5",
+  md: "h-12 w-auto max-w-[8rem] px-2",
+  lg: "h-14 w-auto max-w-[9.5rem] px-2.5",
+  hero: "h-16 w-auto max-w-[11rem] px-3",
+};
 
 const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
   // 36px inline mark (marquee, captions): initials shrink with the tile, so
@@ -49,12 +63,14 @@ export function ProviderTile({
   const { box, text } = TILE_CLASSES[size];
 
   if (logo) {
+    const aspect = providerLogoAspect(name);
     return (
       <motion.span
         aria-hidden
         data-brand={brand ?? undefined}
         layoutId={layoutId}
-        className={`provider-logo-tile squircle grid shrink-0 place-items-center overflow-hidden border border-line/60 ${box} ${className}`}
+        style={aspect ? { aspectRatio: aspect } : undefined}
+        className={`provider-logo-tile squircle grid shrink-0 place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
       >
         {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
         <img
@@ -63,7 +79,7 @@ export function ProviderTile({
           draggable={false}
           loading="lazy"
           decoding="async"
-          className={`size-full object-contain ${size === "sm" ? "p-1" : "p-[16%]"}`}
+          className="h-full w-full object-contain"
         />
       </motion.span>
     );

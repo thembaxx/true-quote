@@ -47,7 +47,8 @@ export interface InsuranceQuote {
   /** Twelve monthly premiums implied by the monthly figure; no claims gap is modelled. */
   annualPremiumZar: number;
   excessZar: number;
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
   highlight: string;
   finePrintCatch: string;
   /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
@@ -77,8 +78,9 @@ export function searchInsurance(input: {
         monthlyPremiumZar,
         annualPremiumZar: insuranceAnnual(p, input.sumInsuredZar, ageYears),
         excessZar: p.excessZar,
-        withinBudget:
-          input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+        ...(input.maxMonthlyBudgetZar === undefined
+          ? {}
+          : { withinBudget: monthlyPremiumZar <= input.maxMonthlyBudgetZar }),
         highlight: p.highlight,
         finePrintCatch: p.finePrintCatch,
         effectiveFrom: p.effectiveFrom,

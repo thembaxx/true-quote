@@ -20,7 +20,13 @@ import {
   type LockEvidence,
   type LockedQuote,
 } from "@/components/quote-context";
-import { composeDetailsMessage, FIELDS, type FieldId, type IntakeAnswers } from "@/lib/intake";
+import {
+  composeDetailsMessage,
+  FIELDS,
+  userFacingText,
+  type FieldId,
+  type IntakeAnswers,
+} from "@/lib/intake";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
 import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
@@ -627,7 +633,7 @@ export default function QuoteDesk() {
                               className="flex w-full scroll-mt-24 justify-end"
                             >
                               <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-link-widget sm:max-w-[78%]">
-                                {keepMoneyTogether(text)}
+                                {keepMoneyTogether(userFacingText(text))}
                               </p>
                             </motion.div>
                           );
@@ -667,7 +673,8 @@ export default function QuoteDesk() {
                           role="status"
                           className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
                         >
-                          Stopped before the check finished. Nothing from this turn can be locked.
+                          Stopped before the check finished. Nothing from this turn can be
+                          shortlisted.
                         </p>
                       )}
                       {error && (

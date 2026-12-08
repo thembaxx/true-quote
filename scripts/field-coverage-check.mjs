@@ -50,12 +50,20 @@ const HANDLED_ELSEWHERE = {
 };
 
 const SAMPLES = [
-  ["searchMedicalPlans", { children: 1, adults: 2 }],
-  ["planMedicalYear", { children: 1, adults: 2 }],
-  ["searchInsuranceQuotes", { product: "car", sumInsuredZar: 300000, ageYears: 40 }],
-  ["calculateCreditOptions", { principalZar: 50000, termMonths: 36 }],
-  ["calculateCreditCardOptions", { balanceZar: 40000, monthlyPaymentZar: 2500 }],
-  ["calculateHomeLoanOptions", { principalZar: 2000000, termMonths: 240 }],
+  // Budgets are passed so the budget verdict field exists to be covered: with
+  // no budget stated the engines now omit it rather than inventing one.
+  ["searchMedicalPlans", { children: 1, adults: 2, maxMonthlyBudgetZar: 8000 }],
+  ["planMedicalYear", { children: 1, adults: 2, maxMonthlyBudgetZar: 8000 }],
+  [
+    "searchInsuranceQuotes",
+    { product: "car", sumInsuredZar: 300000, ageYears: 40, maxMonthlyBudgetZar: 800 },
+  ],
+  ["calculateCreditOptions", { principalZar: 50000, termMonths: 36, monthlyBudgetZar: 3000 }],
+  [
+    "calculateCreditCardOptions",
+    { balanceZar: 40000, monthlyPaymentZar: 2500, monthlyBudgetZar: 3000 },
+  ],
+  ["calculateHomeLoanOptions", { principalZar: 2000000, termMonths: 240, monthlyBudgetZar: 25000 }],
   ["simulateOutOfPocket", { planId: MEDICAL_PLANS[0].id, scenario: "gp_visit" }],
   [
     "planHousehold",

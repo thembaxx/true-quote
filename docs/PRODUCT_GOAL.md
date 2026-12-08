@@ -86,3 +86,20 @@ components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCa
 - 2026-12-09 — Freeze enforced mechanically (`check:freeze`); verification
   language changed from "checked against rate tables" to "matched to source
   datasets", with published vs indicative stated wherever a figure appears.
+- 2026-12-09 — Budget verdicts are tri-state. Engines omit `withinBudget`
+  when no budget was given (previously every option read "Within budget" with
+  no budget stated, and the What-if panels seeded an invented budget that
+  could contradict the cards). The verifier now flags a budget flag shown
+  against a row that carries none; What-if budgets are opt-in.
+- 2026-12-09 — Dataset copy states row facts only. Static superlatives
+  ("lowest premium", "highest rate in this group") were false for some
+  households and are banned by `check:engines`; ranking belongs to the
+  sorted results.
+- 2026-12-09 — Transcript honesty: machine-composed intake/profile lines
+  render as human summaries, and a submitted intake card collapses to one
+  line above the answer it produced.
+- 2026-12-09 — Operator contact is configuration, not copy. The Privacy and
+  Help pages and the PDF schedule print `NEXT_PUBLIC_CONTACT_EMAIL` when
+  set and say plainly when it is not; callback consent names the provider
+  of the quote. The email must be set before public launch (POPIA rights
+  requests need a reachable channel).

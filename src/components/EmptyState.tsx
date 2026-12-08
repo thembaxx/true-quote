@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
 import { ProviderMarquee } from "@/components/ui/ProviderMarquee";
 import { WordReveal } from "@/components/ui/WordReveal";
+import { datasetScopeLine } from "@/lib/dataset-scope";
 
 const SUGGESTIONS = [
   {
@@ -96,6 +97,14 @@ export function EmptyState({
           </motion.button>
         ))}
       </motion.div>
+
+      <motion.p
+        variants={itemVariants}
+        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote leading-relaxed text-ink-muted"
+      >
+        Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
+        cards; the rest are indicative and labelled on every card.
+      </motion.p>
 
       <motion.div variants={itemVariants} className="mt-10">
         <ProviderMarquee />

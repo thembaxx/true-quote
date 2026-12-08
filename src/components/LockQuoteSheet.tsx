@@ -501,7 +501,7 @@ export function LockQuoteSheet({
               <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
                 {bound
                   ? "This choice is stored with the dated summary and cannot be changed after saving."
-                  : "Off by default. Turning it on shares this comparison with one licensed FSP or NCR-registered provider."}
+                  : `Off by default. Turning it on shares this comparison with ${quote.provider}, the provider of this quote, so they may call you once about it.`}
               </p>
             </div>
           </div>
@@ -549,9 +549,8 @@ export function LockQuoteSheet({
               >
                 <div className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5">
                   <p className="text-footnote leading-relaxed text-ink">
-                    I agree that True Quote may share this comparison with one licensed FSP or
-                    NCR-registered provider, and that they may call me once about it. Saving the
-                    summary records this request.
+                    I agree that True Quote may share this comparison with {quote.provider}, and
+                    that they may call me once about it. Saving the summary records this request.
                   </p>
                   <p className="text-caption text-ink-muted">
                     You can turn this off again before saving the summary. How a callback request is

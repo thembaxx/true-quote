@@ -133,6 +133,22 @@ export function IntakeField({
               {quickLabel(id, option)}
             </button>
           ))}
+          {/* The stepper behind the quick row reaches higher (6 adults, 10
+              children); say so, or a larger household reads the row as a cap. */}
+          {config.max > (quick[quick.length - 1] ?? config.min) && (
+            <button
+              type="button"
+              onClick={() =>
+                onChange(
+                  Math.min(config.max, (quick[quick.length - 1] ?? config.min) + config.step),
+                )
+              }
+              aria-label={`More than ${field.label.toLowerCase()}`}
+              className="inline-flex min-h-11 items-center rounded-control border border-dashed border-line bg-surface px-4 text-footnote font-medium text-ink-muted transition-colors duration-short hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              More
+            </button>
+          )}
         </div>
       );
     }

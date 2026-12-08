@@ -101,8 +101,8 @@ export function AnnualCostCard({
 
   return (
     <motion.article
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, filter: "blur(6px)" }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
       data-surface="card"
       data-card-row={JSON.stringify({
@@ -169,7 +169,7 @@ export function AnnualCostCard({
               transition={{ ...spring.gentle, delay: 0.06 }}
             />
           </div>
-          <p className="mt-2 text-caption tabular-nums leading-relaxed text-ink-subtle">
+          <p className="mt-2 text-footnote tabular-nums leading-relaxed text-ink-subtle">
             Premiums {premiumShare}% · expected care {100 - premiumShare}%
           </p>
         </div>

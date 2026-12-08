@@ -22,6 +22,8 @@ const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
   await import("../src/lib/data/credit-offers.ts");
 const { creditOption, searchCredit } = await import("../src/lib/engine/credit.ts");
 const { searchHomeLoan } = await import("../src/lib/engine/home-loan.ts");
+const { HOME_LOAN_OFFERS } = await import("../src/lib/data/home-loans.ts");
+const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { searchCreditCard, cardPayoff } = await import("../src/lib/engine/credit-card.ts");
 const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
 const { householdTotal } = await import("../src/lib/engine/household.ts");
@@ -547,6 +549,58 @@ const CASES = [
       const stale = { ...MEDICAL_PLANS[0], effectiveFrom: "2025-12-31" };
       assert.equal(rateCardIsCurrent(stale, new Date("2026-01-01T00:00:00Z")), false);
       assert.equal(rateCardIsCurrent(stale, new Date("2025-12-31T00:00:00Z")), true);
+    },
+  ],
+  [
+    "with no budget given, no option claims to be within one",
+    () => {
+      // A budget verdict against a budget nobody stated is an invented figure:
+      // the flag is absent, and a stated budget is the only thing that sets it.
+      for (const option of searchMedical({ children: 2, adults: 2 }).options) {
+        assert.equal(option.withinBudget, undefined, option.planId);
+      }
+      for (const option of searchMedicalYear({ children: 2, adults: 2 }).options) {
+        assert.equal(option.withinBudget, undefined, option.planId);
+      }
+      for (const quote of searchInsurance({ product: "car", sumInsuredZar: 250000 }).quotes) {
+        assert.equal(quote.withinBudget, undefined, quote.planId);
+      }
+      for (const option of searchCredit({ principalZar: 50000, termMonths: 24 }).options) {
+        assert.equal(option.withinBudget, undefined, option.offerId);
+      }
+      for (const option of searchCreditCard({ balanceZar: 10000, monthlyPaymentZar: 1000 })
+        .options) {
+        assert.equal(option.withinBudget, undefined, option.offerId);
+      }
+      for (const option of searchHomeLoan({ principalZar: 1000000, termMonths: 240 }).options) {
+        assert.equal(option.withinBudget, undefined, option.offerId);
+      }
+      // And a stated budget still produces the verdict, both ways.
+      const priced = searchMedical({ children: 0, maxMonthlyBudgetZar: 1 }).options[0];
+      assert.equal(priced.withinBudget, false);
+      const roomy = searchMedical({ children: 0, maxMonthlyBudgetZar: 100000 }).options[0];
+      assert.equal(roomy.withinBudget, true);
+    },
+  ],
+  [
+    "no dataset copy ranks rows against each other",
+    () => {
+      // A superlative in static copy ("lowest premium", "highest rate in this
+      // group") is a claim about an outcome that depends on the household:
+      // it was false for at least one real configuration. Rows state their own
+      // figures; ranking belongs to the sorted results, never to the copy.
+      const ranking = /\b(lowest|highest|cheapest|largest)\b|in this group/i;
+      const rows = [
+        ...MEDICAL_PLANS,
+        ...INSURANCE_PLANS,
+        ...CREDIT_OFFERS,
+        ...CREDIT_CARD_OFFERS,
+        ...HOME_LOAN_OFFERS,
+      ];
+      for (const row of rows) {
+        assert.ok(!ranking.test(row.highlight), `${row.id} highlight: ${row.highlight}`);
+        assert.ok(!ranking.test(row.finePrintCatch), `${row.id} catch: ${row.finePrintCatch}`);
+      }
     },
   ],
 ];

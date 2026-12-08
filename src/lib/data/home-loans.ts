@@ -51,7 +51,7 @@ export const HOME_LOAN_OFFERS: HomeLoanOffer[] = [
     maxPrincipalZar: 8000000,
     minTermMonths: 60,
     maxTermMonths: 360,
-    highlight: "Lowest annual rate in this group at 11.25%.",
+    highlight: "Annual rate of 11.25%.",
     finePrintCatch:
       "A deposit may be required. Bond registration and transfer costs are extra and not in this figure.",
   },
@@ -81,8 +81,7 @@ export const HOME_LOAN_OFFERS: HomeLoanOffer[] = [
     maxPrincipalZar: 12000000,
     minTermMonths: 60,
     maxTermMonths: 360,
-    highlight: "Largest loan amounts in this group.",
-    finePrintCatch:
-      "Highest rate in this group. A credit assessment and a valuation of the property are required first.",
+    highlight: "Loans up to R12 000 000.",
+    finePrintCatch: "A credit assessment and a valuation of the property are required first.",
   },
 ];

@@ -1,0 +1,72 @@
+"use client";
+
+import { formatZar } from "@/lib/engine/money";
+import { Slider } from "@/components/ui/Slider";
+import { Toggle } from "@/components/ui/Toggle";
+
+/**
+ * The budget verdict for one option row. An absent verdict means the person
+ * gave no budget — the row says so instead of claiming a budget it invented.
+ */
+export function budgetSubtitle(withinBudget: boolean | undefined): string {
+  if (withinBudget === undefined) return "No budget set";
+  return withinBudget ? "Within budget" : "Over your budget";
+}
+
+/**
+ * Budget entry for a What-if panel. Unset until the person turns it on: a
+ * budget they never stated must never mark the options. Turning it on seeds
+ * the slider at `suggested` — a starting point they move, not a verdict.
+ */
+export function BudgetControl({
+  budget,
+  onChange,
+  min,
+  max,
+  step = 100,
+  suggested,
+}: {
+  budget: number | null;
+  onChange: (budget: number | null) => void;
+  min: number;
+  max: number;
+  step?: number;
+  /** The value the slider starts at when the person enables a budget. */
+  suggested: number;
+}) {
+  if (budget === null) {
+    return (
+      <Toggle
+        checked={false}
+        onChange={(checked) => {
+          if (checked) onChange(suggested);
+        }}
+        label="Monthly budget"
+        description="No budget set. Turn this on to mark options against your own budget."
+        trailing="Off"
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col">
+      <Slider
+        label="Monthly budget"
+        value={budget}
+        min={min}
+        max={max}
+        step={step}
+        onChange={onChange}
+        format={formatZar}
+      />
+      <button
+        type="button"
+        onClick={() => onChange(null)}
+        aria-label={`Remove the ${formatZar(budget)} a month budget`}
+        className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Remove budget
+      </button>
+    </div>
+  );
+}

@@ -97,9 +97,9 @@ export function Figure({
           <motion.span
             key={`${fromRight}-${ch}`}
             className="inline-block"
-            initial={{ y: dir * 8, opacity: 0, filter: "blur(8px)" }}
-            animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-            exit={{ y: dir * -8, opacity: 0, filter: "blur(8px)" }}
+            initial={{ y: dir * 8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: dir * -8, opacity: 0 }}
             transition={{ duration: 0.15, ease: ease.bounce, delay }}
           >
             {ch}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { ContactNote } from "@/components/ContactNote";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -27,7 +28,7 @@ export default function PrivacyPage() {
         {
           term: "The desk",
           definition:
-            "True Quote's comparison screens — the entry screen, intake card, comparison cards and lock sheet where the work happens.",
+            "True Quote's comparison screens — the entry screen, intake card, comparison cards and shortlist sheet where the work happens.",
         },
         {
           term: "Rate table",
@@ -125,8 +126,8 @@ export default function PrivacyPage() {
         South Africa&apos;s Protection of Personal Information Act (POPIA) gives you the right to
         know what personal information is held about you, and to ask for it to be corrected or
         deleted. Because there is no account, a stored turn is identified by the comparison id kept
-        in this tab (the <code>truequote.chat</code> entry in session storage). Quote that id when
-        you make a request through the contact details provided with your quote.
+        in this tab (the <code>truequote.chat</code> entry in session storage).{" "}
+        <ContactNote variant="rights" />
       </p>
 
       <h2 id="changes">Changes</h2>

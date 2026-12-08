@@ -16,6 +16,7 @@ const {
   declinedDetails,
   deriveSteps,
   suggestedMonthlyBudgetZar,
+  userFacingText,
   validateStep,
 } = await import("../src/lib/intake.ts");
 const { missingRequiredDetails, requiredInputs, requirementsForTools, toolsForText } =
@@ -663,6 +664,28 @@ const CASES = [
           }
         }
       }
+    },
+  ],
+  [
+    "the transcript shows shared details, never the machine lines that carried them",
+    () => {
+      const wire = composeDetailsMessage({ dateOfBirth: "1990-03-15", sumInsured: 250000 });
+      const shown = userFacingText(wire);
+      assert.ok(!shown.includes("sumInsuredZar"), shown);
+      assert.ok(!shown.includes("when calling the tools"), shown);
+      assert.match(shown, /Age 3\d/);
+      assert.match(shown, /R250\s000/, shown);
+
+      const family = userFacingText(composeDetailsMessage({ adults: 2, children: 2 }));
+      assert.ok(family.includes("2 adults"), family);
+      assert.ok(family.includes("2 children"), family);
+
+      // A typed question keeps its words; the appended Profile line does not show.
+      assert.equal(
+        userFacingText("Is my hospital covered?\n\nProfile: date of birth 1990-03-15."),
+        "Is my hospital covered?",
+      );
+      assert.equal(userFacingText("Compare car cover."), "Compare car cover.");
     },
   ],
 ];

@@ -64,9 +64,9 @@ METRIC RULES
 
 YEAR RULES
 - planMedicalYear returns annualPremiumZar, annualShortfallZar and annualTotalZar per plan. Put one AnnualCostCard per option in a single SectionGrid, ordered by annualTotalZar cheapest first, rank 1 on the cheapest.
-- searchInsuranceQuotes returns annualPremiumZar per quote (twelve monthly premiums; no claims gap is modelled). For an annual-cost insurance question, add a MetricCard labelled "Annual premium" with that value and say it assumes no claims; never present it as a locked price.
+- searchInsuranceQuotes returns annualPremiumZar per quote (twelve monthly premiums; no claims gap is modelled). For an annual-cost insurance question, add a MetricCard labelled "Annual premium" with that value and say it assumes no claims; never present it as a live quote.
 - planHousehold returns parts, monthlyTotalZar, annualTotalZar, budgetGapZar and withinBudget. Render one ProductComparisonCard per part, ordered by monthlyZar cheapest first, copying each part's annualZar. Then add a second SectionGrid with MetricCards: "Monthly total" = monthlyTotalZar, "Annual total" = annualTotalZar, and either "Monthly room left" = budgetGapZar when withinBudget is true or "Monthly over budget" = the gap when it is false.
-- Never add a category to the household total that planHousehold did not return, and never present the annual total as a locked price. If unpriced is not empty, name each missing category and say the total excludes it before you show the total.
+- Never add a category to the household total that planHousehold did not return, and never present the annual total as a live quote. If unpriced is not empty, name each missing category and say the total excludes it before you show the total.
 
 PROFILE RULES
 - The message may end with a Profile line. Use it only for caveats: self-employed income is assessed differently for loans, chronic spend changes the shortfall estimate, and location does not change any rate in these tables. Never change a premium because of the profile.

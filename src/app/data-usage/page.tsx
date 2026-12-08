@@ -101,9 +101,9 @@ export default function DataUsagePage() {
       <h2 id="keeping-it-honest">Keeping it honest</h2>
       <p>
         Every figure on a card can be traced to a rate-table line, and the same check runs on the
-        server before a quote can be locked. If something here does not match what the desk does,
-        the behaviour you can see wins, and we want to hear about it through the contact details
-        provided with your quote.
+        server before a quote can be shortlisted. If something here does not match what the desk
+        does, the behaviour you can see wins, and we want to hear about it through the contact
+        details provided with your quote.
       </p>
     </LegalPage>
   );

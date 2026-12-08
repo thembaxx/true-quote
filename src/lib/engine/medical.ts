@@ -100,7 +100,8 @@ export interface MedicalOption {
   plan: string;
   tier: MedicalPlan["tier"];
   monthlyPremiumZar: number;
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
   highlight: string;
   finePrintCatch: string;
   effectiveFrom: string;
@@ -142,8 +143,9 @@ export function searchMedical(input: MedicalSearchInput): {
       plan: p.plan,
       tier: p.tier,
       monthlyPremiumZar,
-      withinBudget:
-        input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+      ...(input.maxMonthlyBudgetZar === undefined
+        ? {}
+        : { withinBudget: monthlyPremiumZar <= input.maxMonthlyBudgetZar }),
       highlight: p.highlight,
       finePrintCatch: p.finePrintCatch,
       effectiveFrom: p.effectiveFrom,
@@ -282,7 +284,8 @@ export interface MedicalYearCost {
 }
 
 export interface MedicalYearOption extends MedicalYearCost {
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
 }
 
 /** Twelve months of premiums plus the expected out-of-pocket gap for the event mix. */
@@ -359,9 +362,9 @@ export function searchMedicalYear(
     const cost = medicalYearForHousehold(plan, input, mix);
     return {
       ...cost,
-      withinBudget:
-        input.maxMonthlyBudgetZar === undefined ||
-        cost.monthlyPremiumZar <= input.maxMonthlyBudgetZar,
+      ...(input.maxMonthlyBudgetZar === undefined
+        ? {}
+        : { withinBudget: cost.monthlyPremiumZar <= input.maxMonthlyBudgetZar }),
     };
   }).sort((a, b) => a.annualTotalZar - b.annualTotalZar);
 

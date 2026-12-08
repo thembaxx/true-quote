@@ -18,7 +18,8 @@ export interface HomeLoanOptionResult {
   monthlyTotalZar: number;
   totalCostZar: number;
   totalRepayableZar: number;
-  withinBudget: boolean;
+  /** Absent when no budget was given: there is nothing to be within. */
+  withinBudget?: boolean;
   finePrintCatch: string;
   effectiveFrom: string;
   rateCardVersion: string;
@@ -97,8 +98,9 @@ export function searchHomeLoan(input: {
       const opt = homeLoanOption(o, input.principalZar, input.termMonths);
       return {
         ...opt,
-        withinBudget:
-          input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
+        ...(input.monthlyBudgetZar === undefined
+          ? {}
+          : { withinBudget: opt.monthlyTotalZar <= input.monthlyBudgetZar }),
       };
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))

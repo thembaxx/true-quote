@@ -4,6 +4,7 @@ import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
 import { providerInitials, providerTileColors } from "@/lib/provider-brand";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
 
 export interface QuoteScheduleBound {
   reference: string;
@@ -395,12 +396,21 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setTextColor(...SUBTLE);
   doc.text(
     bound
-      ? `True Quote \u00b7 Bound cover ${bound.reference}`
-      : "True Quote \u00b7 Indicative rates \u00b7 Not a bound quote",
+      ? `True Quote \u00b7 Shortlisted quote ${bound.reference}`
+      : "True Quote \u00b7 Indicative rates \u00b7 Not a live quote",
     M,
     287,
   );
   doc.text("Page 1 of 1", RIGHT, 287, { align: "right" });
+  // The operator channel, when the build configures one: the schedule is the
+  // document a person keeps, so it is where a rights request starts.
+  if (CONTACT_EMAIL) {
+    doc.text(
+      `Questions or a POPIA request: ${CONTACT_EMAIL}${CONTACT_PHONE ? ` \u00b7 ${CONTACT_PHONE}` : ""}`,
+      M,
+      291.5,
+    );
+  }
 }
 
 export function scheduleFileName(quote: LockedQuote): string {

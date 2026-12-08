@@ -77,9 +77,10 @@
   --font-serif: var(--font-geist-serif), ui-serif, "New York", Georgia, "Times New Roman", serif;
 
   /* ---- Type ramp ---------------------------------------------------------
-   * One size per role. Reading copy never drops below 17px; the smallest
-   * token (--text-micro) is for timestamps and reference codes
-   * only, never for a sentence the user is expected to read.
+   * One size per role. Body and reading copy sit at 16-17px (body/callout);
+   * footnote (15px) carries secondary sentences and attribute values;
+   * caption (13px) is labels only, never a sentence; the smallest token
+   * (--text-micro) is for timestamps and reference codes only.
    * Fluid sizes reach their upper bound at 1280px.
    * -------------------------------------------------------------------- */
   --text-large-title: clamp(2.75rem, 1.9rem + 4.2vw, 5.25rem);

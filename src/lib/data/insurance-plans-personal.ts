@@ -26,7 +26,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 90,
     excessZar: 800,
     over60SurchargePct: 0,
-    highlight: "Lowest contents excess at R800.",
+    highlight: "Contents excess of R800.",
     finePrintCatch: "Valuables above the single-item limit must be scheduled separately.",
   },
   {
@@ -52,7 +52,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 140,
     excessZar: 0,
     over60SurchargePct: 40,
-    highlight: "Lowest life rate at R3.60 per R1 000 of cover a year.",
+    highlight: "R3.60 per R1 000 of cover a year.",
     finePrintCatch: "Underwriting may require medical questions. Non-disclosure can void a claim.",
   },
   {
@@ -66,7 +66,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     excessZar: 0,
     over60SurchargePct: 30,
     highlight: "R4.60 per R1 000 of cover a year.",
-    finePrintCatch: "Highest rate in this group. Cover increases are subject to underwriting.",
+    finePrintCatch: "Cover increases are subject to underwriting.",
   },
   {
     id: "naked-phone",
@@ -93,8 +93,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     excessZar: 1000,
     over60SurchargePct: 0,
     highlight: "R78.00 per R1 000 of phone value a year, excess R1 000.",
-    finePrintCatch:
-      "Highest rate in this group. The phone must be less than 24 months old when cover starts.",
+    finePrintCatch: "The phone must be less than 24 months old when cover starts.",
   },
   {
     id: "outsurance-phone",
@@ -106,8 +105,7 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     minMonthlyZar: 60,
     excessZar: 500,
     over60SurchargePct: 0,
-    highlight: "Lowest phone excess at R500.",
-    finePrintCatch:
-      "Highest premium in this group. Accessories are covered only when scheduled on the policy.",
+    highlight: "Phone excess of R500.",
+    finePrintCatch: "Accessories are covered only when scheduled on the policy.",
   },
 ];

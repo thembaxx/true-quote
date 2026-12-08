@@ -281,7 +281,7 @@ export async function proposeDecision(request: {
       : "The rate table did not back every figure in that answer";
     return blocked(
       "unverified_turn",
-      `${reason}, so nothing in it can be locked. Ask again and check what follows.`,
+      `${reason}, so nothing in it can be shortlisted. Ask again and check what follows.`,
       { at, turnId: turn.turnId, turnOk: turn.ok, turnAt: turn.at, quote },
     );
   }
@@ -291,7 +291,7 @@ export async function proposeDecision(request: {
   if (!row) {
     return blocked(
       "unknown_product",
-      "That product was never priced in this comparison, so there is no rate-table row to lock.",
+      "That product was never priced in this comparison, so there is no rate-table row to shortlist against.",
       { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
     );
   }

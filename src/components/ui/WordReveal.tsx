@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { STAGGER_MS, ease } from "@/lib/motion";
 
@@ -26,17 +27,21 @@ export function WordReveal({ text }: { text: string }) {
         className="inline"
       >
         {words.map((word, i) => (
-          <motion.span
-            key={`${word}-${i}`}
-            variants={{
-              hidden: { opacity: 0, y: 8 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: ease.reveal } },
-            }}
-            className="inline-block"
-          >
-            {word}
-            {i < words.length - 1 ? " " : ""}
-          </motion.span>
+          // The space is a sibling text node, not trailing text inside the
+          // inline-block: trailing space at the end of an inline-block is
+          // collapsed away, which ran the words together ("Whatarew…").
+          <Fragment key={`${word}-${i}`}>
+            <motion.span
+              variants={{
+                hidden: { opacity: 0, y: 8 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: ease.reveal } },
+              }}
+              className="inline-block"
+            >
+              {word}
+            </motion.span>
+            {i < words.length - 1 ? " " : null}
+          </Fragment>
         ))}
       </motion.span>
     </>

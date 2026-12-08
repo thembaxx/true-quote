@@ -11,6 +11,7 @@ import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
+import { BudgetControl, budgetSubtitle } from "./BudgetControl";
 
 export interface InsuranceLiveInput {
   product: InsuranceProduct;
@@ -24,6 +25,7 @@ const AGE_MIN = 18;
 const AGE_MAX = 80;
 const BUDGET_MIN = 100;
 const BUDGET_MAX = 5000;
+const SUGGESTED_BUDGET = 1000;
 
 const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; step: number }> = {
   car: { min: 50000, max: 1500000, step: 5000 },
@@ -54,8 +56,10 @@ export function InsuranceLivePanel({
   const range = SUM_INSURED_RANGE[initial.product];
   const [sumInsured, setSumInsured] = useState(clamp(initial.sumInsuredZar, range.min, range.max));
   const [age, setAge] = useState(clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX));
-  const [budget, setBudget] = useState(
-    clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX),
+  const [budget, setBudget] = useState<number | null>(
+    initial.maxMonthlyBudgetZar === undefined
+      ? null
+      : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
@@ -63,7 +67,11 @@ export function InsuranceLivePanel({
   const reset = () => {
     setSumInsured(clamp(initial.sumInsuredZar, range.min, range.max));
     setAge(clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX));
-    setBudget(clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX));
+    setBudget(
+      initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+    );
     setSelectedId(null);
   };
 
@@ -73,7 +81,7 @@ export function InsuranceLivePanel({
         product: initial.product,
         sumInsuredZar: sumInsured,
         ageYears: age,
-        maxMonthlyBudgetZar: budget,
+        ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
       }),
     [initial.product, sumInsured, age, budget],
   );
@@ -118,14 +126,13 @@ export function InsuranceLivePanel({
           max={AGE_MAX}
           onChange={setAge}
         />
-        <Slider
-          label="Monthly budget"
-          value={budget}
+        <BudgetControl
+          budget={budget}
+          onChange={setBudget}
           min={BUDGET_MIN}
           max={BUDGET_MAX}
           step={50}
-          onChange={setBudget}
-          format={formatZar}
+          suggested={SUGGESTED_BUDGET}
         />
       </WhatIfControls>
 
@@ -144,7 +151,7 @@ export function InsuranceLivePanel({
           <LiveOptionRow
             key={quote.planId}
             title={`${quote.provider} ${quote.plan}`}
-            subtitle={quote.withinBudget ? "Within budget" : "Over your budget"}
+            subtitle={budgetSubtitle(quote.withinBudget)}
             amount={formatZar(quote.monthlyPremiumZar)}
             amountNote={`excess ${formatZar(quote.excessZar)}`}
             selected={quote.planId === selected?.planId}
@@ -187,7 +194,7 @@ export function InsuranceLivePanel({
                 product: initial.product,
                 sumInsuredZar: sumInsured,
                 ageYears: age,
-                maxMonthlyBudgetZar: budget,
+                ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
               }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Excess per claim"

@@ -65,9 +65,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 200,
     excessZar: 2000,
     over60SurchargePct: 10,
-    highlight: "Lowest car excess at R2 000.",
-    finePrintCatch:
-      "Highest premium in this group. Cover limits apply to accessories and aftermarket fittings.",
+    highlight: "Car excess of R2 000.",
+    finePrintCatch: "Cover limits apply to accessories and aftermarket fittings.",
   },
   {
     id: "naked-car",
@@ -79,8 +78,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 150,
     excessZar: 3500,
     over60SurchargePct: 5,
-    highlight: "Lowest car rate at R17.00 per R1 000 of vehicle value a year.",
-    finePrintCatch: "Highest excess of R3 500. Cover is third-party-plus for some vehicle values.",
+    highlight: "R17.00 per R1 000 of vehicle value a year.",
+    finePrintCatch: "Excess of R3 500. Cover is third-party-plus for some vehicle values.",
   },
   {
     id: "outsurance-home",
@@ -92,7 +91,7 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 120,
     excessZar: 1500,
     over60SurchargePct: 0,
-    highlight: "R2.40 per R1 000 of building value a year, the lowest home rate.",
+    highlight: "R2.40 per R1 000 of building value a year.",
     finePrintCatch: "Building must be rebuilt to the sum insured. Underinsurance reduces payouts.",
   },
   {
@@ -118,8 +117,8 @@ const VEHICLE_AND_HOME_PLANS: InsurancePlan[] = [
     minMonthlyZar: 130,
     excessZar: 1200,
     over60SurchargePct: 0,
-    highlight: "Lowest excess for building claims.",
-    finePrintCatch: "Highest rate in this group. Subsidence cover may be limited in older suburbs.",
+    highlight: "Building excess of R1 200.",
+    finePrintCatch: "Subsidence cover may be limited in older suburbs.",
   },
 ];
 

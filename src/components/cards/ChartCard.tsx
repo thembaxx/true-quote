@@ -123,7 +123,7 @@ export function ChartCard({
           </span>
         </div>
         {caption && (
-          <p className="mt-2 border-t border-line/70 pt-2 text-caption leading-relaxed text-ink-subtle">
+          <p className="mt-2 border-t border-line/70 pt-2 text-footnote leading-relaxed text-ink-subtle">
             {keepMoneyTogether(caption)}
           </p>
         )}

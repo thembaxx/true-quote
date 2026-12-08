@@ -296,7 +296,7 @@ export function SectionGrid({
             {displayMeta && (
               <p
                 className={
-                  "mt-1 text-caption leading-relaxed text-ink-muted " +
+                  "mt-1 text-footnote leading-relaxed text-ink-muted " +
                   (subtitle ? "hidden max-[359px]:block" : "")
                 }
               >

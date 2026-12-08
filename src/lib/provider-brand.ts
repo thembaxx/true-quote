@@ -134,6 +134,27 @@ export function providerLogoPath(name: string): string | null {
   return brand ? (PROVIDER_LOGO_PATHS[brand] ?? null) : null;
 }
 
+/**
+ * Intrinsic width/height of each sourced logo asset, from the asset itself.
+ * The tile sizes from this ratio instead of guessing from the image box: a
+ * wide wordmark in a height-only box collapses or crops, which is how the
+ * marquee shipped blank Capitec and GoTyme tiles.
+ */
+export const PROVIDER_LOGO_ASPECT: Record<string, string> = {
+  capitec: "300 / 52",
+  fnb: "204 / 70",
+  gotyme: "960 / 303",
+  kingprice: "256 / 159",
+  nedbank: "1 / 1",
+  outsurance: "1 / 1",
+};
+
+/** The aspect-ratio for a provider's logo tile, or null for the monogram. */
+export function providerLogoAspect(name: string): string | null {
+  const brand = providerBrand(name);
+  return brand ? (PROVIDER_LOGO_ASPECT[brand] ?? null) : null;
+}
+
 /** The tile colours for a provider name, brand table first, palette second. */
 export function providerTileColors(name: string): { bg: Rgb; fg: Rgb } {
   const brand = providerBrand(name);

@@ -18,6 +18,7 @@ import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
+import { BudgetControl, budgetSubtitle } from "./BudgetControl";
 
 export interface MedicalLiveInput {
   children: number;
@@ -35,6 +36,7 @@ const CHILD_MAX = 10;
 const ADULT_MAX = 6;
 const BUDGET_MIN = 500;
 const BUDGET_MAX = 10000;
+const SUGGESTED_BUDGET = 3000;
 const CHRONIC_MAX = 10000;
 
 /**
@@ -60,8 +62,10 @@ export function MedicalLivePanel({
 }) {
   const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
   const [adults, setAdults] = useState(clamp(initial.adults ?? 1, 1, ADULT_MAX));
-  const [budget, setBudget] = useState(
-    clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
+  const [budget, setBudget] = useState<number | null>(
+    initial.maxMonthlyBudgetZar === undefined
+      ? null
+      : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
   );
   const [gpVisits, setGpVisits] = useState(
     clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
@@ -81,7 +85,11 @@ export function MedicalLivePanel({
   const reset = () => {
     setChildren(clamp(initial.children, 0, CHILD_MAX));
     setAdults(clamp(initial.adults ?? 1, 1, ADULT_MAX));
-    setBudget(clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX));
+    setBudget(
+      initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+    );
     setGpVisits(clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24));
     setSpecialistVisits(
       clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
@@ -110,7 +118,7 @@ export function MedicalLivePanel({
       ...(initial.creditableCoverYears !== undefined
         ? { creditableCoverYears: initial.creditableCoverYears }
         : {}),
-      maxMonthlyBudgetZar: budget,
+      ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
     }),
     [children, adults, budget, initial.childAges, initial.ageYears, initial.creditableCoverYears],
   );
@@ -140,7 +148,7 @@ export function MedicalLivePanel({
   const lockInputs: Record<string, unknown> = {
     children,
     adults,
-    maxMonthlyBudgetZar: budget,
+    ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
     ...mix,
     ...(initial.childAges && initial.childAges.length === children
       ? { childAges: initial.childAges }
@@ -199,14 +207,13 @@ export function MedicalLivePanel({
           onChange={setChildren}
           format={(value) => (value === 1 ? "1 child" : `${value} children`)}
         />
-        <Slider
-          label="Monthly budget"
-          value={budget}
+        <BudgetControl
+          budget={budget}
+          onChange={setBudget}
           min={BUDGET_MIN}
           max={BUDGET_MAX}
           step={100}
-          onChange={setBudget}
-          format={formatZar}
+          suggested={SUGGESTED_BUDGET}
         />
         <Slider
           label="GP visits a year"
@@ -249,7 +256,7 @@ export function MedicalLivePanel({
           <LiveOptionRow
             key={option.planId}
             title={`${option.scheme} ${option.plan}`}
-            subtitle={option.withinBudget ? "Within budget" : "Over your budget"}
+            subtitle={budgetSubtitle(option.withinBudget)}
             amount={formatZar(
               annual
                 ? (yearlyById.get(option.planId)?.annualTotalZar ?? option.monthlyPremiumZar * 12)

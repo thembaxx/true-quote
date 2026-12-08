@@ -32,7 +32,7 @@ export const CREDIT_CARD_OFFERS: CreditCardOffer[] = [
     monthlyFeeZar: 75,
     minLimitZar: 3000,
     maxLimitZar: 150000,
-    highlight: "Limits up to R150 000 in this group.",
+    highlight: "Limits up to R150 000.",
     finePrintCatch:
       "Interest is charged on the outstanding balance. Paying only the minimum stretches the debt for years.",
   },
@@ -45,7 +45,7 @@ export const CREDIT_CARD_OFFERS: CreditCardOffer[] = [
     monthlyFeeZar: 45,
     minLimitZar: 2000,
     maxLimitZar: 100000,
-    highlight: "Lowest monthly fee in this group at R45.",
+    highlight: "Monthly fee of R45.",
     finePrintCatch:
       "Cash advances attract interest from the day of withdrawal, with no interest-free period.",
   },
@@ -58,7 +58,7 @@ export const CREDIT_CARD_OFFERS: CreditCardOffer[] = [
     monthlyFeeZar: 60,
     minLimitZar: 1000,
     maxLimitZar: 80000,
-    highlight: "Lowest annual rate in this group at 19.5%.",
+    highlight: "Annual rate of 19.5%.",
     finePrintCatch:
       "The limit is assessed on affordability. Interest applies to the full outstanding balance.",
   },

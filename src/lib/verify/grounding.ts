@@ -857,8 +857,18 @@ export function verifySpec(
       }
     }
 
-    if (typeof props.withinBudget === "boolean" && row.withinBudget !== undefined) {
-      if (props.withinBudget !== row.withinBudget) {
+    if (typeof props.withinBudget === "boolean") {
+      if (row.withinBudget === undefined) {
+        // No budget was given for this row, so a budget verdict on the card
+        // would be inventing the person's budget for them.
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message: `A budget flag is shown for ${row.name}, but no budget was given to measure it against.`,
+        });
+      } else if (props.withinBudget !== row.withinBudget) {
         record({
           code: "attribute_mismatch",
           severity: "error",
