@@ -181,35 +181,37 @@
   color-scheme: light;
 }
 
-/* ---- Dark: Link's dark appearance. Base is brand900 #011e0f, raised
- * layers step through brand850 #1e382b; the green fill keeps ink text in
- * both themes (9.09:1). Link's muted-on-dark #8c9992 only reaches 3.79:1
- * on the raised surface, so secondary inks are lightened the minimum
- * amount to clear 4.5:1 — see check:contrast. --------------------------- */
+/* ---- Dark: neutral surfaces, green accents (revised 2026-12-08) -------
+ * The first Link migration tinted every dark surface green (canvas
+ * brand900, cards brand850); the result read overly green. Surfaces are
+ * now neutral near-blacks and greys; Link green survives only where it
+ * earns its place — accent fills/text, verify, and explicit brand moments
+ * via the --color-brand-* tokens (provider tiles). The green fill keeps
+ * ink text in both themes (9.09:1 on #00d66f). -------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #011e0f; /* brand900 */
-  --color-canvas-deep: #01170b; /* agents stage surface */
-  --color-surface: #1e382b; /* brand850 */
-  --color-surface-raised: #274033; /* brand850 raised one step */
-  --color-muted: #1e382b; /* brand850 */
-  --color-line: rgb(159 176 165 / 0.35); /* decorative hairline */
-  --color-line-strong: rgb(159 176 165 / 0.55);
-  --color-edge: #9fb0a5; /* lightened muted-on-dark, clears 3:1 as a boundary */
+  --color-canvas: #0a0a0c; /* neutral black */
+  --color-canvas-deep: #050506;
+  --color-surface: #1c1c1e; /* neutral card */
+  --color-surface-raised: #2c2c2e; /* neutral raised card */
+  --color-muted: #2c2c2e;
+  --color-line: rgb(235 235 245 / 0.18); /* decorative hairline */
+  --color-line-strong: rgb(235 235 245 / 0.32);
+  --color-edge: #8e8e93; /* neutral boundary, clears 3:1 */
   --color-ink: #ffffff;
-  --color-ink-muted: #b6c4ba; /* #8c9992 lightened to clear 4.5:1 on raised */
-  --color-ink-subtle: #a8b8ae; /* lighter than Link muted-on-dark, same reason */
-  --color-ink-faint: #6d8274; /* disabled and decorative only */
+  --color-ink-muted: #d1d1d6;
+  --color-ink-subtle: #a1a1a6;
+  --color-ink-faint: #6e6e73; /* disabled and decorative only */
   --color-accent: #00d66f; /* brand200: clears 4.5:1 as text on dark surfaces */
   --color-accent-fill: #00d66f; /* brand200 in both themes */
   --color-accent-deep: #5eee97; /* brand100 */
-  --color-accent-soft: #023b1e; /* brand800 */
+  --color-accent-soft: #12351f; /* dark green wash for the green accent only */
   --color-on-accent: #011e0f;
   --color-warn: #ff6b61; /* lightened to clear 4.5:1 on its wash */
   --color-warn-soft: #3a1713;
   --color-verify: #00d66f; /* brand200 */
-  --color-verify-soft: #023b1e; /* brand800 */
+  --color-verify-soft: #12351f;
   --color-sun: #ffd60a; /* systemYellow */
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
