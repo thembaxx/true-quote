@@ -93,7 +93,7 @@ export const PROVIDERS: readonly ProviderRule[] = [
     beforeLock: ["selfEmployed"],
   },
   {
-    name: "TymeBank",
+    name: "GoTyme",
     category: "credit",
     tools: ["calculateCreditOptions"],
     beforeQuote: [],

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowClockwise, CaretRight, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Sheet } from "@/components/ui/Sheet";
-import { formatEffectiveDate, medicalRateCard } from "@/components/RateCardNote";
+import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CATEGORY_SOURCE, type DeskCategory } from "@/lib/categories";
 import type { VerificationReport } from "@/lib/verify/grounding";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -24,22 +24,29 @@ interface SourceLine {
   detail?: string;
 }
 
-/** At most one line per scheme rate card, and one per other rate table. */
+/**
+ * At most one line per published rate card (per scheme and vintage), and one
+ * per indicative dataset vintage, so insurance and credit receipts name
+ * their table the way medical receipts name the scheme card.
+ */
 function sourceLines(offers: readonly ReceiptOffer[]): SourceLine[] {
   const seen = new Set<string>();
   const lines: SourceLine[] = [];
 
   for (const offer of offers) {
-    if (offer.category === "medical") {
-      const plan = medicalRateCard(offer.productId);
-      if (!plan) continue;
-      const key = `medical:${plan.scheme}:${plan.effectiveFrom}`;
+    const source = rateCardFor(offer.productId);
+    if (source) {
+      const key = `${offer.category}:${source.publisher}:${source.meta.effectiveFrom}`;
       if (seen.has(key)) continue;
       seen.add(key);
       lines.push({
         key,
-        label: `${plan.scheme} rate card`,
-        detail: `effective ${formatEffectiveDate(plan.effectiveFrom)}`,
+        label: source.published
+          ? `${source.publisher} rate card`
+          : `${source.publisher} indicative dataset`,
+        detail: source.published
+          ? `effective ${formatEffectiveDate(source.meta.effectiveFrom)}`
+          : `revalidated ${formatEffectiveDate(source.meta.effectiveFrom)}`,
       });
       continue;
     }

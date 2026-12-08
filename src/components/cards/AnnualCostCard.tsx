@@ -1,17 +1,24 @@
 "use client";
 
-import { ArrowUpRight, Check } from "@phosphor-icons/react";
+import { ArrowUpRight, Check, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
+import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { Callout } from "@/components/ui/Callout";
 import { MoneyPair } from "@/components/ui/MoneyPair";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { providerInitials } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 
-/** One plan over twelve months: premiums plus the year's expected out-of-pocket gap. */
+/**
+ * One plan over twelve months: premiums plus the year's expected out-of-pocket gap.
+ *
+ * Same grammar as ProductComparisonCard (Link row atom, phase 2): a 48px
+ * provider tile and the catch directly under the header, before the
+ * flattering annual figure. The breakdown bar splits that figure into its
+ * premium and care-gap shares; it moves by transform only.
+ */
 export function AnnualCostCard({
   productId,
   category,
@@ -73,20 +80,37 @@ export function AnnualCostCard({
       })}
       className="card-specular squircle relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface p-card sm:p-card-md"
     >
-      <header className="flex items-start justify-between gap-3">
-        <p className="flex min-w-0 items-center gap-1.5 text-caption text-ink-subtle">
-          <ProviderMark name={provider} className="size-5" />
-          <span className="min-w-0 break-words">{provider}</span>
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            aria-hidden
+            className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
+          >
+            {providerInitials(provider)}
+          </span>
+          <div className="min-w-0">
+            <p className="break-words text-caption text-ink-subtle">{provider}</p>
+            <h3 className="mt-1 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              {name}
+            </h3>
+          </div>
+        </div>
         {rank ? (
           <span aria-hidden className="text-caption tabular-nums text-ink-subtle">
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
       </header>
-      <h3 className="mt-2 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-        {name}
-      </h3>
+
+      <div className="mt-4 border-l-2 border-warn/40 pl-3">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          The catch
+        </p>
+        <p className="mt-1.5 text-pretty text-callout leading-[1.48] text-ink">
+          {keepMoneyTogether(finePrintCatch)}
+        </p>
+      </div>
 
       <div className="mt-5 flex flex-wrap items-start justify-between gap-x-2.5 border-t border-line pt-4">
         <MoneyPair
@@ -122,13 +146,12 @@ export function AnnualCostCard({
       {highlight && (
         <p className="mt-4 flex gap-2 text-footnote leading-relaxed text-ink-muted">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
-          <span>{highlight}</span>
+          <span>{keepMoneyTogether(highlight)}</span>
         </p>
       )}
 
       <div className="mt-auto pt-5">
-        <Callout tone="catch">{finePrintCatch}</Callout>
-        <div className="mt-2 flex justify-end">
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={open}

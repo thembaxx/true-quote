@@ -30,7 +30,12 @@ export function UnavailableCard({
       className="card-specular flex w-full flex-col gap-3.5 rounded-card border border-line bg-surface-raised p-card sm:p-card-md"
     >
       <div className="flex items-start gap-3">
-        <Compass aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-subtle" weight="duotone" />
+        <span
+          aria-hidden
+          className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-muted text-ink-subtle"
+        >
+          <Compass aria-hidden className="size-5" weight="duotone" />
+        </span>
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
           <p className="text-pretty break-words text-body leading-relaxed text-ink-muted">

@@ -44,6 +44,8 @@ export interface InsuranceQuote {
   plan: string;
   product: InsuranceProduct;
   monthlyPremiumZar: number;
+  /** Twelve monthly premiums implied by the monthly figure; no claims gap is modelled. */
+  annualPremiumZar: number;
   excessZar: number;
   withinBudget: boolean;
   highlight: string;
@@ -69,6 +71,7 @@ export function searchInsurance(input: {
         plan: p.plan,
         product: p.product,
         monthlyPremiumZar,
+        annualPremiumZar: insuranceAnnual(p, input.sumInsuredZar, input.ageYears),
         excessZar: p.excessZar,
         withinBudget:
           input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,

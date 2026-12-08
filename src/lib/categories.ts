@@ -17,6 +17,6 @@ export const CATEGORY_LABEL: Record<DeskCategory, string> = {
 /** The rate table behind each category, phrased the same way wherever it is cited. */
 export const CATEGORY_SOURCE: Record<DeskCategory, string> = {
   medical: "medical scheme rate table",
-  insurance: "2025 insurance rate table",
-  credit: "2025 personal loan rate table",
+  insurance: "indicative insurance dataset",
+  credit: "indicative personal loan dataset",
 };

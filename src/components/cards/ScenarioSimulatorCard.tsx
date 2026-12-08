@@ -3,6 +3,7 @@
 import { Card } from "@/components/ui/Card";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
+import { providerInitials } from "@/components/ui/ProviderMark";
 import { formatZar } from "@/lib/engine/money";
 
 /** What a single health event would cost the household, with the benchmark stated. */
@@ -36,12 +37,22 @@ export function ScenarioSimulatorCard({
       as="article"
       className="card-specular flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-card sm:p-card-md"
     >
-      <header>
-        <p className="text-caption leading-none text-ink-subtle">{scenario}</p>
-        <h3 className="mt-2 font-sans text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-          {plan}
-        </h3>
+      <header className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="grid size-12 shrink-0 place-items-center rounded-card-sm bg-brand-900 text-[15px] font-semibold tracking-[-0.02em] text-brand-200"
+        >
+          {providerInitials(plan)}
+        </span>
+        <div className="min-w-0">
+          <p className="text-caption leading-none text-ink-subtle">{scenario}</p>
+          <h3 className="mt-1 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+            {plan}
+          </h3>
+        </div>
       </header>
+
+      <Callout tone="catch">{caveat}</Callout>
 
       <dl className="flex flex-col gap-2 border-y border-line py-3 text-callout">
         {rows.map((row) => (
@@ -54,8 +65,6 @@ export function ScenarioSimulatorCard({
           </div>
         ))}
       </dl>
-
-      <Callout tone="catch">{caveat}</Callout>
     </Card>
   );
 }

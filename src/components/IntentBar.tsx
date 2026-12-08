@@ -139,7 +139,7 @@ export function IntentBar({
               exit={{ opacity: 0, y: 6, scale: 0.985 }}
               whileTap={press}
               transition={spring.gentle}
-              className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-card border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-card-sm border border-edge bg-surface-raised px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-2.5 text-ink-muted">
                 <ArrowUp aria-hidden className="size-4" weight="bold" />
@@ -182,7 +182,7 @@ export function IntentBar({
               <form
                 onSubmit={handleForm}
                 aria-busy={busy}
-                className="card-specular group/composer relative flex items-end gap-1.5 rounded-card border border-edge bg-surface-raised p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+                className="card-specular group/composer relative flex items-end gap-1.5 rounded-card-sm border border-edge bg-surface-raised p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
               >
                 <label htmlFor="intent" className="sr-only">
                   Describe what you need to compare

@@ -256,7 +256,7 @@ export function SectionGrid({
         (heading || subtitle) && (
           <header className="hidden flex-col gap-1 sm:flex">
             {heading && (
-              <h2 className="text-balance font-serif text-[1.625rem] font-normal leading-[1.15] tracking-[-0.015em] text-ink">
+              <h2 className="text-balance font-sans text-title-3 font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
                 {displayHeading}
               </h2>
             )}
@@ -271,7 +271,7 @@ export function SectionGrid({
         <header className="flex flex-col gap-1.5 border-b border-line pb-5">
           <div className="min-w-0">
             {heading && (
-              <h2 className="text-balance font-serif text-[1.375rem] font-normal leading-[1.15] tracking-[-0.01em] text-ink">
+              <h2 className="text-balance font-sans text-title-3 font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
@@ -320,15 +320,21 @@ export function SectionGrid({
       {items.length === 0 && streaming ? (
         <div aria-hidden className="grid gap-4 sm:grid-cols-2">
           {[0, 1].map((index) => (
-            <Card key={index} className="flex min-h-[260px] flex-col gap-4 p-5">
-              <Skeleton className="h-2.5 w-24" />
-              <Skeleton className="h-5 w-3/5" />
-              <Skeleton className="h-9 w-2/5" />
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-4/5" />
+            <Card key={index} className="flex min-h-[260px] flex-col gap-4 p-card sm:p-card-md">
+              <div className="flex items-start gap-3">
+                <Skeleton className="size-12 shrink-0 rounded-card-sm" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-1">
+                  <Skeleton className="h-2.5 w-24" />
+                  <Skeleton className="h-5 w-3/5" />
+                </div>
               </div>
-              <Skeleton className="mt-auto h-14 w-full rounded-input" />
+              <div className="flex flex-col gap-2 border-l-2 border-line pl-3">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-2.5 w-full" />
+                <Skeleton className="h-2.5 w-4/5" />
+              </div>
+              <Skeleton className="h-9 w-2/5" />
+              <Skeleton className="mt-auto h-11 w-28 self-end rounded-control" />
             </Card>
           ))}
         </div>

@@ -51,7 +51,7 @@ export const CREDIT_OFFERS: CreditOffer[] = [
   {
     id: "tyme-personal-loan",
     ...INDICATIVE_2026_META,
-    lender: "TymeBank",
+    lender: "GoTyme",
     product: "Personal Loan",
     annualRatePct: 22,
     initiationFeeZar: 1207.5,

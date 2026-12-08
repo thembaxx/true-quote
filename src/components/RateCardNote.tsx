@@ -1,20 +1,17 @@
-import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
-import { MEDICAL_PLANS, rateCardIsCurrent, type MedicalPlan } from "@/lib/data/medical-schemes";
+"use client";
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
+import { MEDICAL_PLANS, type MedicalPlan } from "@/lib/data/medical-schemes";
+import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import {
+  indicativeDatasetIsCurrent,
+  isPublishedRateCard,
+  publishedRateCardIsCurrent,
+  type RateCardMeta,
+} from "@/lib/data/rate-card";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-04-01" -> "1 Apr 2026", without a locale that could differ by runtime. */
 export function formatEffectiveDate(iso: string): string {
@@ -23,15 +20,43 @@ export function formatEffectiveDate(iso: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-/** The dated rate card behind a medical product, or null for another category. */
+/** The provenance behind one product, whichever table priced it. */
+export interface RateCardSource {
+  publisher: string;
+  meta: RateCardMeta;
+  /** True when a publisher document stands behind the row (medical today). */
+  published: boolean;
+}
+
+/** The rate row behind a product in any category, or null when unknown. */
+export function rateCardFor(productId: string): RateCardSource | null {
+  const medical = MEDICAL_PLANS.find((plan) => plan.id === productId);
+  if (medical) return { publisher: medical.scheme, meta: medical, published: true };
+  const insurance = INSURANCE_PLANS.find((plan) => plan.id === productId);
+  if (insurance) {
+    return {
+      publisher: insurance.provider,
+      meta: insurance,
+      published: isPublishedRateCard(insurance),
+    };
+  }
+  const credit = CREDIT_OFFERS.find((offer) => offer.id === productId);
+  if (credit) {
+    return { publisher: credit.lender, meta: credit, published: isPublishedRateCard(credit) };
+  }
+  return null;
+}
+
+/** Kept for callers that only ever priced medical aid. */
 export function medicalRateCard(productId: string): MedicalPlan | null {
   return MEDICAL_PLANS.find((plan) => plan.id === productId) ?? null;
 }
 
 /**
- * Where a medical figure comes from: the scheme, the effective date and the
- * document the row was read from, with a link to the scheme's own rate table.
- * Renders nothing for insurance or credit, whose sources are shown elsewhere.
+ * Where a figure comes from: the publisher, the effective date and the
+ * document or dataset version behind the row. Published rows link to the
+ * publisher's own table; indicative rows state plainly that there is no
+ * published table to open, instead of rendering nothing.
  */
 export function RateCardNote({
   productId,
@@ -40,9 +65,10 @@ export function RateCardNote({
   productId: string;
   className?: string;
 }) {
-  const plan = medicalRateCard(productId);
-  if (!plan) return null;
-  const current = rateCardIsCurrent(plan);
+  const source = rateCardFor(productId);
+  if (!source) return null;
+  const { publisher, meta, published } = source;
+  const current = published ? publishedRateCardIsCurrent(meta) : indicativeDatasetIsCurrent(meta);
 
   return (
     <div
@@ -55,20 +81,27 @@ export function RateCardNote({
       />
       <div className="min-w-0">
         <p>
-          <span className="font-medium text-ink">{plan.scheme}</span> rate card · effective{" "}
-          <span className="tabular-nums">{formatEffectiveDate(plan.effectiveFrom)}</span>
-          {current ? "" : " · this card may be out of date"}
+          <span className="font-medium text-ink">{publisher}</span>{" "}
+          {published ? "rate card" : "indicative dataset"} · effective{" "}
+          <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
+          {current ? "" : " · this may be out of date"}
         </p>
-        <p className="text-ink-subtle">{plan.rateCardVersion}</p>
-        <a
-          href={plan.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Open the scheme&apos;s rate table
-          <ArrowSquareOut aria-hidden className="size-3.5" />
-        </a>
+        <p className="text-ink-subtle">{meta.rateCardVersion}</p>
+        {published && meta.sourceUrl ? (
+          <a
+            href={meta.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Open the publisher&apos;s rate table
+            <ArrowSquareOut aria-hidden className="size-3.5" />
+          </a>
+        ) : (
+          <p className="mt-1 text-ink-subtle">
+            No published rate table behind this figure — the rates are illustrative.
+          </p>
+        )}
       </div>
     </div>
   );

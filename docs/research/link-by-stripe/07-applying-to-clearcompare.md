@@ -71,6 +71,21 @@
 > re-verification was blocked by model latency in the prod iframe, fix is
 > a string-only change verified by inspection + the truncation evidence).
 >
+> **Phase 7 — remaining quote surfaces completed (2026-12-08).** `AnnualCostCard`
+> rebuilt to the phase-2 grammar (48px tile, catch before the annual figure —
+> it previously led with the figure and buried the catch at the foot);
+> `ScenarioSimulatorCard` gains the tile and its benchmark caveat leads;
+> `UnavailableCard` gets the quiet tile treatment; `MetricCard`'s tone badge
+> moves from an arbitrary 10px to the `text-micro` token. Loading: both
+> skeletons now mirror the offer-card anatomy (tile, catch rail, figure,
+> action) instead of generic blocks, so cards land without layout shift.
+> Chat: user bubble tail and composer radii move from arbitrary/card radii to
+> the `xs`/`card-sm` tokens (Link field radius 12). Section headings move from
+> Geist Serif to Link's sans heading (20px/600 class). Provenance parity:
+> `RateCardNote` and the verification receipt now name insurance/credit
+> datasets (revalidated Dec 2026, no invented source link) exactly as medical
+> names scheme rate cards.
+>
 > **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
 > cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,
@@ -84,23 +99,23 @@ Repo constraints that outrank any Link pattern (AGENTS.md): **16px body minimum,
 
 ## 1. Token mapping (proposed, phase 1 — CSS only)
 
-| Role (current token) | Current | Link-based value | Why / evidence |
-|---|---|---|---|
-| `--color-canvas` | `#ffffff` | `#ffffff` (keep) | Link surface neutral0 |
-| `--color-canvas-deep` / `--color-surface` | `#f2f2f7` | `#fafafa` / `#f5f5f5` (neutral50/100) | Link offset/panel greys (sampled in screenshots) |
-| `--color-line` | `rgb(60 60 67/.29)` | hairline `#e5e5e5`; meaningful edges `#d4d4d4` (≥3:1 vs white ✓) | Link borderLight/Primary; app list hairlines |
-| `--color-ink` | `#000000` | `#171717` (neutral900) | Link text primary (marketing + app) |
-| `--color-ink-muted` | `#48484a` | `#404040` (neutral700) | app textColorSecondary |
-| `--color-accent` (text) | `#0066cc` | `#008545` (brand500, 4.73:1 ✓) — **not** `#00d66f`/`#00c767` as text (1.94/2.24:1 ✗) | §04.1 computed contrast |
-| `--color-accent-fill` | `#0066cc` | `#00d66f` (brand200) with **ink `#011e0f` text** (9.09:1 ✓) | Link "Pay with Link" button, footer CTAs |
-| `--color-on-accent` | `#ffffff` | `#011e0f` on green fill; white only on ink/dark fills | `--colorTextOnAction: brand900` |
-| `--color-warn` | `#d70015` | keep deepened red for text (Link critical `#e61947` alone is ~4.6:1 — verify with `check:contrast` before adopting) | app critical500 |
-| `--color-verify` | `#146b2a` | `#008545` aligns (AA ✓) | brand500 doubles as success |
-| Dark sections | — | bg `#011e0f`, cards `#1e382b`, muted text `#8c9992`, borders `#354c40` | agents/footer (§01, §04.2) |
-| Radius (new tokens) | — | card 16, sheet/hero-card 28, control 10–12, pill 999, icon-tile 12–16 | §04.5 |
-| Shadow (new tokens) | — | card `0 28px 56px rgba(23,23,23,.08)`; widget `0 10px 20px rgba(0,0,0,.04)`→hover `.08`; list hairline via inset shadow | §04.5 |
+| Role (current token)                      | Current             | Link-based value                                                                                                        | Why / evidence                                   |
+| ----------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `--color-canvas`                          | `#ffffff`           | `#ffffff` (keep)                                                                                                        | Link surface neutral0                            |
+| `--color-canvas-deep` / `--color-surface` | `#f2f2f7`           | `#fafafa` / `#f5f5f5` (neutral50/100)                                                                                   | Link offset/panel greys (sampled in screenshots) |
+| `--color-line`                            | `rgb(60 60 67/.29)` | hairline `#e5e5e5`; meaningful edges `#d4d4d4` (≥3:1 vs white ✓)                                                        | Link borderLight/Primary; app list hairlines     |
+| `--color-ink`                             | `#000000`           | `#171717` (neutral900)                                                                                                  | Link text primary (marketing + app)              |
+| `--color-ink-muted`                       | `#48484a`           | `#404040` (neutral700)                                                                                                  | app textColorSecondary                           |
+| `--color-accent` (text)                   | `#0066cc`           | `#008545` (brand500, 4.73:1 ✓) — **not** `#00d66f`/`#00c767` as text (1.94/2.24:1 ✗)                                    | §04.1 computed contrast                          |
+| `--color-accent-fill`                     | `#0066cc`           | `#00d66f` (brand200) with **ink `#011e0f` text** (9.09:1 ✓)                                                             | Link "Pay with Link" button, footer CTAs         |
+| `--color-on-accent`                       | `#ffffff`           | `#011e0f` on green fill; white only on ink/dark fills                                                                   | `--colorTextOnAction: brand900`                  |
+| `--color-warn`                            | `#d70015`           | keep deepened red for text (Link critical `#e61947` alone is ~4.6:1 — verify with `check:contrast` before adopting)     | app critical500                                  |
+| `--color-verify`                          | `#146b2a`           | `#008545` aligns (AA ✓)                                                                                                 | brand500 doubles as success                      |
+| Dark sections                             | —                   | bg `#011e0f`, cards `#1e382b`, muted text `#8c9992`, borders `#354c40`                                                  | agents/footer (§01, §04.2)                       |
+| Radius (new tokens)                       | —                   | card 16, sheet/hero-card 28, control 10–12, pill 999, icon-tile 12–16                                                   | §04.5                                            |
+| Shadow (new tokens)                       | —                   | card `0 28px 56px rgba(23,23,23,.08)`; widget `0 10px 20px rgba(0,0,0,.04)`→hover `.08`; list hairline via inset shadow | §04.5                                            |
 
-Fonts: **keep Geist Sans/Mono** (Matter/MatterMono are commercial licences; Geist is already loaded and metrically close). Adopt Link's *behaviour*: weights 400/500/600 only, display tracking −0.03em→−0.01em by size, `tnum` for all figures, mono for reference codes. `--fieldHeight:55px` for primary inputs if redesign touches forms (also fixes 44px-target headroom).
+Fonts: **keep Geist Sans/Mono** (Matter/MatterMono are commercial licences; Geist is already loaded and metrically close). Adopt Link's _behaviour_: weights 400/500/600 only, display tracking −0.03em→−0.01em by size, `tnum` for all figures, mono for reference codes. `--fieldHeight:55px` for primary inputs if redesign touches forms (also fixes 44px-target headroom).
 
 ## 2. Surface patterns to adopt (phase 2)
 
@@ -108,15 +123,16 @@ Fonts: **keep Geist Sans/Mono** (Matter/MatterMono are commercial licences; Geis
 2. **Home pattern (§03.3):** greeting/title block with de-emphasised second line, then summary cards (Recent→"Your latest comparisons", Upcoming→"Renewals/expiries you asked about") — white cards radius 20–28, hairline-free, soft shadow. No invented data: empty states must say what's missing + next step.
 3. **Sectioned lists (§03.5/6):** Today/This week grouping → "You compared today / this week"; Active/Inactive → "Live quotes / Expired". Status colour discipline: red only for the warning fact (e.g. "Cancels Feb 17"-style), never whole rows.
 4. **Consent sheet (§03.7)** for the contact opt-in: itemised summary card (who/what/amount-estimate if known), expiry-style pill only if a real expiry exists, bottom **Decline / Approve** pair pinned — Decline first, equal width, 55px. No fake biometrics on web; if a passkey flow is ever added, copy the §03.7 sheet then.
-5. **Login/lead form (§03.8):** centred column on dark `#171717` *or* white — Link login is dark; ClearCompare forms on white with the 55px field + pill CTA reads better in daylight SA mobile contexts. Either way: one field per step, CTA disabled-until-valid with visible reason, footer legal links.
+5. **Login/lead form (§03.8):** centred column on dark `#171717` _or_ white — Link login is dark; ClearCompare forms on white with the 55px field + pill CTA reads better in daylight SA mobile contexts. Either way: one field per step, CTA disabled-until-valid with visible reason, footer legal links.
 6. **Dark hero/footer bands** `#011e0f` with `#1e382b` CTA cards + green pill buttons (§01.1/2.5) for section breaks — high contrast, cheap to render (no images).
 
 ## 3. Motion adoption (phase 3 — use installed `motion`)
 
 Adopt verbatim (CSS vars in `@theme`, consumed by Tailwind + Motion):
+
 - `--duration-micro:80ms; --duration-quick:.15s; --duration-stagger:40ms; --ease-house:cubic-bezier(.2,1,.25,1); --ease-bounce:cubic-bezier(.34,1.36,.64,1)` (§05.1).
 - **Press feedback:** `active:scale-[.99]` `.3s` press transition on all primary buttons (Link's exact pressed scale) — instant, on pointer-down, never gated on navigation.
-- **Amount roller** for premium recalculation on filter change: per-digit enter/leave (`translateY(±8px)+blur(8px)+fade`, bounce ease, 80ms stagger) — figures change *visibly* when inputs change, which serves "never invent a figure": the user sees the number being recomputed, not swapped. Gate behind `prefers-reduced-motion` (instant swap + aria-live polite announcement of the new value).
+- **Amount roller** for premium recalculation on filter change: per-digit enter/leave (`translateY(±8px)+blur(8px)+fade`, bounce ease, 80ms stagger) — figures change _visibly_ when inputs change, which serves "never invent a figure": the user sees the number being recomputed, not swapped. Gate behind `prefers-reduced-motion` (instant swap + aria-live polite announcement of the new value).
 - **Error shake:** CodePuncher-shaped shake (8/−6/4px, ~300ms total) **plus** inline text error — shake alone is not communication (AGENTS.md).
 - **Reveal:** manifesto-style per-word/row stagger (15ms, y8→0, `[.19,.1,.22,1]`) for hero copy only; `.5s` screen-enter / `.3s` exit for route panels. No marquees/carousels carrying content (bandwidth + no-hover-only rules) — if a merchant-style orbit is ever used, it must be decorative with all items reachable statically.
 - **Reduced motion:** one `@media (prefers-reduced-motion: reduce)` zeroes duration tokens (Stripe HDS pattern, §05.5).
@@ -128,12 +144,12 @@ Adopt verbatim (CSS vars in `@theme`, consumed by Tailwind + Motion):
 - **"Hey, Jane" personalisation with invented names/data**, the fox avatar, Link/Stripe marks, merchant logos — reference only; Link Marks licence covers accepting Link payments, not ClearCompare chrome.
 - **Green small text on white** (`#00d66f`/`#00c767`), and blurple `#533afd` CTAs — wrong system for this surface (that's Stripe corporate, §04 end).
 - **The 90-days/300M-style marketing claims** — never invent figures; SA-specific claims need rate-table sources.
-- **Hover radius-morph hero CTA** as the *only* affordance — hover states may enhance, never gate (touch-first).
+- **Hover radius-morph hero CTA** as the _only_ affordance — hover states may enhance, never gate (touch-first).
 
 ## 5. Implementation checklist
 
 1. `[ ]` globals.css: add Link tokens (brand 200/300/500/850/900, radius scale, shadows, motion vars, dark-surface set) alongside existing roles; remap accent/surface/ink per §1; run `pnpm check` (contrast) — fix failures by deepening, note inline like the existing Apple-colour comments.
-2. `[ ]` Buttons: primary = green fill + `#011e0f` text, 55px field/button height where CTA is the step's commit, radius pill *or* 10px (pick pill for auth/lead forms, 10–12 for in-flow), press `scale(.99)`.
+2. `[ ]` Buttons: primary = green fill + `#011e0f` text, 55px field/button height where CTA is the step's commit, radius pill _or_ 10px (pick pill for auth/lead forms, 10–12 for in-flow), press `scale(.99)`.
 3. `[ ]` Result rows rebuilt to the §03.1 atom with catch-first line; `tnum` everywhere figures appear.
 4. `[ ]` Consent sheet component (bottom-pinned Decline/Approve, summary rows, mono reference codes — Geist Mono).
 5. `[ ]` Motion tokens consumed by `motion` transitions; amount-roller `AnimatedFigure` component with reduced-motion + aria-live behaviour; error-shake utility paired with text errors.
