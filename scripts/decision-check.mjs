@@ -9,9 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// The store resolves DATA_DIR lazily, so it is set before the first import that opens a
-// journal or the store, and the checks get their own throwaway directory.
-const DATA = await mkdtemp(join(tmpdir(), "clearcompare-decisions-"));
+// The store resolves DATA_DIR lazily, so it is set before the first import that opens
+// the store, and the checks get their own throwaway directory.
+const DATA = await mkdtemp(join(tmpdir(), "truequote-decisions-"));
 process.env.DATA_DIR = DATA;
 
 const { openRunJournal, readTurnsFrom, recordTurn } = await import("../src/lib/runs.ts");
@@ -25,7 +25,7 @@ const { searchMedical } = await import("../src/lib/engine/medical.ts");
 
 const CHAT = "checkchat";
 const NOW = Date.now();
-const STORE = join(DATA, "clearcompare.db");
+const STORE = join(DATA, "truequote.db");
 
 /** Makes one kind of event fail on insert, from a second connection, like a full disk. */
 function failEvent(trigger, name) {

@@ -40,7 +40,6 @@ import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
 const CHAT_KEY = "truequote.chat";
-const LEGACY_CHAT_KEY = "clearcompare.chat";
 const PENDING_PROMPT_KEY = "truequote.pending";
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -84,8 +83,7 @@ function ensureChatId(): string {
   }
 
   try {
-    const saved =
-      window.sessionStorage.getItem(CHAT_KEY) ?? window.sessionStorage.getItem(LEGACY_CHAT_KEY);
+    const saved = window.sessionStorage.getItem(CHAT_KEY);
     if (saved && SAFE_ID.test(saved)) return saved;
   } catch {
     // Private mode can refuse storage; the run below still works for this page view.
@@ -106,9 +104,7 @@ function messagesKey(chatId: string): string {
 
 function readMessages(chatId: string): UIMessage[] {
   try {
-    const raw =
-      window.sessionStorage.getItem(messagesKey(chatId)) ??
-      window.sessionStorage.getItem(`clearcompare.messages.${chatId}`);
+    const raw = window.sessionStorage.getItem(messagesKey(chatId));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     return Array.isArray(parsed) ? (parsed as UIMessage[]) : [];
   } catch {
@@ -403,7 +399,6 @@ export default function QuoteDesk() {
     // lose quotes they saved when starting the next comparison. It has its own Clear.
     try {
       window.sessionStorage.removeItem(CHAT_KEY);
-      window.sessionStorage.removeItem(LEGACY_CHAT_KEY);
       window.sessionStorage.removeItem(PENDING_PROMPT_KEY);
     } catch {
       // A refused store still gets a clean page on the redirect below.

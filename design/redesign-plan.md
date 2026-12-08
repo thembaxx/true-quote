@@ -83,8 +83,8 @@ Copied from the existing brief because every phase is checked against them.
 - Contact is opt-in. Comparison is never gated behind a phone number.
 - `finePrintCatch` stays a required catalog prop, visible on the card, compared character
   for character by the verifier.
-- Preserve `/quote` behaviour, storage keys (`truequote.chat`, legacy `clearcompare.chat`,
-  `truequote.pending`), API routes (`/api/generate-ui`, `/api/generate-ui/resume`,
+- Preserve `/quote` behaviour, storage keys (`truequote.chat`, `truequote.pending`),
+  API routes (`/api/generate-ui`, `/api/generate-ui/resume`,
   `/api/decision`) and the verification gate.
 - The landing prompt stays a **native GET form** (`action="/quote"`, `method="get"`, input
   `name="q"`). No `router.push`.

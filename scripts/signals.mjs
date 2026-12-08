@@ -27,7 +27,7 @@ export async function run() {
   const events = await readEvents();
   const signals = summarise(events);
 
-  console.log(`signals from ${join(dataDir(), "clearcompare.db")}`);
+  console.log(`signals from ${join(dataDir(), "truequote.db")}`);
 
   if (signals.turns === 0) {
     console.log("  No turns recorded yet. Ask one question in the app, then run pnpm signals.");

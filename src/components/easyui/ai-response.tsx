@@ -138,24 +138,8 @@ const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).jo
 
 async function copyText(text: string): Promise<boolean> {
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* fall through */
-  }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.readOnly = true;
-    ta.setAttribute("aria-hidden", "true");
-    Object.assign(ta.style, { position: "fixed", left: "-9999px", top: "0" });
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     return false;
   }

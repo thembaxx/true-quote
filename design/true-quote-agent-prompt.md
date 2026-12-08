@@ -16,7 +16,7 @@ The interface should feel **warm, human, exact and quietly confident**: a cream-
 - Never invent a figure, provider claim, testimonial, customer count, live network name or hospital name.
 - Rates are **indicative 2025 rates**, not a live rate card or a bound policy. Final underwriting and NCA affordability checks still apply. Say this in visible fine print, not only in a modal.
 - Contact is opt-in. Comparison is never gated behind a phone number.
-- Preserve `/quote` behaviour, the storage keys (`truequote.chat`, legacy `clearcompare.chat`, `truequote.pending`), the API routes (`/api/generate-ui`, `/api/decision`) and the verification gate.
+- Preserve `/quote` behaviour, the storage keys (`truequote.chat`, `truequote.pending`), the API routes (`/api/generate-ui`, `/api/decision`) and the verification gate.
 - The landing prompt must remain a **native GET form** posting `q` to `/quote` (`action="/quote"`, `method="get"`, input `name="q"`). Do not replace it with `router.push`. The native navigation guarantees one app instance and fixes an auto-send/chat-id race.
 - Keep the JSONL streaming architecture and the six-card catalogue. This is a redesign, not a product rewrite.
 

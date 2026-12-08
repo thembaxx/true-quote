@@ -131,7 +131,7 @@ probe; a `resolved` entry must still pass it. The day a blocked probe starts pas
 ## Signals
 
 ```sh
-pnpm signals            # read .data/clearcompare.db
+pnpm signals            # read .data/truequote.db
 pnpm signals --reset # clear the local log
 ```
 
