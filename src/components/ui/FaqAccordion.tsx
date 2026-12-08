@@ -21,7 +21,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
   const baseId = useId();
 
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-surface-raised shadow-link-widget">
+    <div className="squircle overflow-hidden rounded-sheet border border-line/60 bg-shell shadow-link-widget">
       {items.map((item, index) => {
         const open = openIndex === index;
         const buttonId = `${baseId}-q-${index}`;

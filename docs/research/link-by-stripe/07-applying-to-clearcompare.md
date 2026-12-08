@@ -138,6 +138,34 @@
 > borrowed as patterns, SkeletonReveal as the landing treatment; Animated
 > Number remains deliberately unused (count-up paints unpriced figures).
 >
+> **Phase 10 — real logos where sourced, morphing tile, verification (2026-12-08).**
+> Six providers now draw their real mark on a white tile (`public/providers/`):
+> Capitec, FNB, GoTyme, King Price, Nedbank (N symbol) and OUTsurance — sourced
+> from Wikimedia Commons uploads and visually verified before adoption
+> (several near-miss candidates were rejected on sight: BestMed Respiratory,
+> Discovery Home & Health, Medihelp Hospitals, Momentum Metropolitan,
+> Nedbank Namibia — wrong entities). Bonitas, Discovery Health, Medihelp,
+> Momentum Health, Bestmed, Santam and Naked keep monograms; no confident
+> Commons asset exists for them. King Price’s fallback colour corrected to
+> its brand red in both token tables. Card tiles morph into the detail
+> drawer’s hero tile via a shared `layoutId` (same product id); end states,
+> open and close, verified clean. Legal/help pages join the grey page
+> system (contents/FAQ cards on shells). Phase 9’s new surfaces verified in
+> dark and at 390px (compare matrix fits, sticky footer pins on mobile,
+> dark monograms hold). e2e grows to 8 tests (menu theme persistence,
+> seeded compare matrix + Differences-only). Lighthouse finally ran against
+> the production build (downloaded Chromium; no system Chrome on this
+> machine): Performance 71, Accessibility 100, Best Practices 100,
+> SEO 100 — one binary failure (valid-source-maps; prod ships none by
+> design). The run caught a real defect, fixed same phase: `WordReveal`
+> put `aria-label` on a generic span (axe aria-prohibited-attr), now the
+> sr-only-text pattern. Performance drag is total blocking time under
+> Lighthouse throttling with ~174KiB unused JS in the first-load chunk —
+> recorded as the next perf target, not chased this phase. Cleanup: unused
+> `easyui/animated-number.tsx` deleted, `ProviderMark` wrapper removed
+> (marquee draws `ProviderTile` directly). Screenshots:
+> `assets/prototype/phase10-*.png`.
+>
 > **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
 > cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,

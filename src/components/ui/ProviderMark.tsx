@@ -1,6 +1,8 @@
+import { motion } from "motion/react";
 import {
   providerBrand,
   providerInitials,
+  providerLogoPath,
   providerMonogram,
   providerPaletteSlot,
 } from "@/lib/provider-brand";
@@ -24,52 +26,59 @@ const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
 };
 
 /**
- * A provider's mark in a solid squircle. Drawn from its name — no network
- * request is made and no logo file is fetched, because there are none to
- * load: the tile is decorative, and the provider name is always adjacent as
- * text. Colour comes from the brand table in globals.css (`.provider-tile`),
- * with a hashed palette fallback for names the table does not know.
+ * A provider's mark in a squircle. Where a real logo asset was sourced with
+ * confidence (see PROVIDER_LOGO_PATHS in lib/provider-brand), the tile draws
+ * it on white; otherwise it draws initials in the brand colour. Either way
+ * the mark is decorative — no third-party fetch, and the provider name is
+ * always adjacent as text. `layoutId` lets a card tile morph into the
+ * detail drawer's hero tile (Phase 10).
  */
 export function ProviderTile({
   name,
   size = "md",
   className = "",
+  layoutId,
 }: {
   name: string;
   size?: ProviderTileSize;
   className?: string;
+  layoutId?: string;
 }) {
   const brand = providerBrand(name);
-  const mark = size === "lg" || size === "hero" ? providerMonogram(name) : providerInitials(name);
+  const logo = providerLogoPath(name);
   const { box, text } = TILE_CLASSES[size];
+
+  if (logo) {
+    return (
+      <motion.span
+        aria-hidden
+        data-brand={brand ?? undefined}
+        layoutId={layoutId}
+        className={`provider-logo-tile squircle grid shrink-0 place-items-center overflow-hidden border border-line/60 ${box} ${className}`}
+      >
+        {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
+        <img
+          src={logo}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+          className={`size-full object-contain ${size === "sm" ? "p-1" : "p-[16%]"}`}
+        />
+      </motion.span>
+    );
+  }
+
+  const mark = size === "lg" || size === "hero" ? providerMonogram(name) : providerInitials(name);
   return (
-    <span
+    <motion.span
       aria-hidden
       data-brand={brand ?? undefined}
       data-palette={brand ? undefined : providerPaletteSlot(name)}
+      layoutId={layoutId}
       className={`provider-tile squircle grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
     >
       {mark}
-    </span>
+    </motion.span>
   );
-}
-
-/**
- * The small inline mark. Kept for the marquee and caption rows; it now draws
- * the same solid squircle as ProviderTile (36px) instead of bare initials,
- * which at 16-20px read as a smudge rather than an icon.
- */
-export function ProviderMark({
-  name,
-  className = "",
-  size = "sm",
-}: {
-  name: string;
-  className?: string;
-  size?: ProviderTileSize;
-}) {
-  // Legacy callers passed size-4/size-5 utilities; the tile owns its box
-  // size now, so only non-size classes survive.
-  const extra = className.replace(/\bsize-\d+\b/g, "").trim();
-  return <ProviderTile name={name} size={size} className={extra} />;
 }

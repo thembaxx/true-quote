@@ -14,7 +14,8 @@ export function WordReveal({ text }: { text: string }) {
   const words = text.split(" ");
   if (reduced) return <>{text}</>;
   return (
-    <span aria-label={text}>
+    <>
+      <span className="sr-only">{text}</span>
       <motion.span
         aria-hidden
         initial="hidden"
@@ -34,10 +35,10 @@ export function WordReveal({ text }: { text: string }) {
             className="inline-block"
           >
             {word}
-            {i < words.length - 1 ? " " : ""}
+            {i < words.length - 1 ? " " : ""}
           </motion.span>
         ))}
       </motion.span>
-    </span>
+    </>
   );
 }

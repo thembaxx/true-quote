@@ -1,5 +1,5 @@
 import { PROVIDERS } from "@/lib/providers";
-import { ProviderMark } from "@/components/ui/ProviderMark";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 
 /**
  * Provider trust strip (Link merchants-band pattern, research doc 01 §5b):
@@ -24,7 +24,7 @@ export function ProviderMarquee() {
             key={`${provider.name}-${i}`}
             className="flex shrink-0 items-center gap-2 whitespace-nowrap text-callout text-ink-subtle"
           >
-            <ProviderMark name={provider.name} className="size-5" />
+            <ProviderTile name={provider.name} size="sm" />
             {provider.name}
           </span>
         ))}

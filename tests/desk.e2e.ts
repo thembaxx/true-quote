@@ -56,3 +56,93 @@ test("/quote redirects to the desk", async ({ app, browser }) => {
   await expect(browser).toHaveURL("/");
   await expect(browser).toHaveTitle(/True Quote|ClearCompare/i);
 });
+
+test("the menu switches appearance and it persists", async ({ app, screen, browser }) => {
+  await app.open("/");
+
+  await screen.getByRole("button", "Open menu").click();
+  await expect(screen.getByRole("dialog")).toBeVisible();
+  await expect(screen.getByRole("heading", "Your details")).toBeVisible();
+
+  await screen.getByRole("radio", { name: "Dark" }).click();
+  const theme = await browser.evaluate(() => document.documentElement.dataset.theme ?? null);
+  await expect(theme).toBe("dark");
+
+  await app.open("/");
+  const themeAfterReload = await browser.evaluate(
+    () => document.documentElement.dataset.theme ?? null,
+  );
+  await expect(themeAfterReload).toBe("dark");
+});
+
+test("saved quotes compare side by side, differences only on request", async ({
+  app,
+  screen,
+  browser,
+}) => {
+  await app.open("/");
+  const now = Date.now();
+  await browser.evaluate(
+    (seed: string) => {
+      localStorage.setItem("truequote.saved", seed);
+      return null;
+    },
+    JSON.stringify([
+      {
+        productId: "med-a",
+        category: "medical",
+        provider: "Bonitas",
+        name: "BonStart Plus",
+        monthlyZar: 4119,
+        savedAt: now,
+        finePrintCatch: "GP co-payment applies after the tenth visit.",
+        riskLabel: "Expected out-of-pocket, year",
+        riskZar: 900,
+      },
+      {
+        productId: "med-b",
+        category: "medical",
+        provider: "Medihelp",
+        name: "MedMove",
+        monthlyZar: 5544,
+        savedAt: now,
+        finePrintCatch: "Specialist visits share R1 100 per family a year.",
+        riskLabel: "Expected out-of-pocket, year",
+        riskZar: 900,
+      },
+      {
+        productId: "med-c",
+        category: "medical",
+        provider: "Discovery Health",
+        name: "Essential Smart",
+        monthlyZar: 6996,
+        savedAt: now,
+        finePrintCatch: "Chronic medicine from DSP only or 30% co-payment.",
+        riskLabel: "Expected out-of-pocket, year",
+        riskZar: 900,
+      },
+    ]),
+  );
+  await app.open("/");
+
+  await screen.getByRole("button", /Compare 3 saved/).click();
+  await expect(screen.getByRole("heading", "Saved quotes")).toBeVisible();
+
+  const matrixText = await browser.evaluate(
+    () => document.querySelector("table")?.textContent?.replace(/\s+/g, " ") ?? "",
+  );
+  await expect(matrixText).toContain("Monthly");
+  await expect(matrixText).toContain("R4 119");
+
+  const toggle = screen.getByRole("button", "Differences only");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  const filteredText = await browser.evaluate(
+    () => document.querySelector("table")?.textContent?.replace(/\s+/g, " ") ?? "",
+  );
+  // The identical risk row (R900 everywhere) is filtered out of the matrix.
+  await expect(filteredText).not.toContain("Expected out-of-pocket");
+  await expect(filteredText).toContain("Monthly");
+});

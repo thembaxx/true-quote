@@ -102,7 +102,11 @@ export function OfferDetailSheet() {
           className="flex flex-col gap-3 pb-1 pt-2"
         >
           <header className="flex flex-col items-center gap-2 px-4 text-center">
-            <ProviderTile name={offer.provider} size="hero" />
+            <ProviderTile
+              name={offer.provider}
+              size="hero"
+              layoutId={`offer-tile-${offer.productId}`}
+            />
             <h2 className="mt-1 text-balance font-sans text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
               {offer.provider}
             </h2>

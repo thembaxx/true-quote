@@ -467,8 +467,7 @@ p {
   background-color: #ce0e2d;
 }
 .provider-tile[data-brand="kingprice"] {
-  background-color: #ff6712;
-  color: #241300;
+  background-color: #d22630;
 }
 .provider-tile[data-brand="santam"] {
   background-color: #005eb8;
@@ -511,6 +510,13 @@ p {
 }
 .provider-tile[data-palette="7"] {
   background-color: #334155;
+}
+
+/* Logo tiles draw the provider's real mark on white in both themes: the
+ * artwork is authored for light surfaces, and a white tile keeps it legible
+ * where a dark shell would swallow navy/dark wordmarks. */
+.provider-logo-tile {
+  background-color: #ffffff;
 }
 
 /* ---- Motion -------------------------------------------------------------

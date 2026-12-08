@@ -79,7 +79,7 @@ export function ProductComparisonCard({
       className="squircle relative flex h-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
     >
       <header className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
-        <ProviderTile name={provider} size="lg" />
+        <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
         <div className="min-w-0 flex-1">
           <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
             <span className="block break-words">{provider}</span>

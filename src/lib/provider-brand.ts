@@ -91,7 +91,7 @@ export const PROVIDER_TILE_RGB: Record<string, { bg: Rgb; fg: Rgb }> = {
   medihelp: { bg: [198, 58, 20], fg: WHITE },
   bestmed: { bg: [91, 45, 144], fg: WHITE },
   outsurance: { bg: [206, 14, 45], fg: WHITE },
-  kingprice: { bg: [255, 103, 18], fg: [36, 19, 0] },
+  kingprice: { bg: [210, 38, 48], fg: WHITE },
   santam: { bg: [0, 94, 184], fg: WHITE },
   naked: { bg: [17, 17, 17], fg: WHITE },
   capitec: { bg: [0, 114, 188], fg: WHITE },
@@ -111,6 +111,28 @@ export const PROVIDER_PALETTE_RGB: { bg: Rgb; fg: Rgb }[] = [
   { bg: [15, 118, 110], fg: WHITE },
   { bg: [51, 65, 85], fg: WHITE },
 ];
+
+/**
+ * Real logo assets for brands whose mark could be sourced confidently
+ * (Wikimedia Commons uploads, visually verified against the provider).
+ * Brands without a verified asset keep the monogram tile — a wrong-entity
+ * logo (a hospital arm or a foreign namesake) is worse than initials.
+ * Sources are recorded in docs/research/link-by-stripe/07 (Phase 10).
+ */
+export const PROVIDER_LOGO_PATHS: Record<string, string> = {
+  capitec: "/providers/capitec.svg",
+  fnb: "/providers/fnb.svg",
+  gotyme: "/providers/gotyme.png",
+  kingprice: "/providers/kingprice.png",
+  nedbank: "/providers/nedbank.jpg",
+  outsurance: "/providers/outsurance.png",
+};
+
+/** The logo asset path for a provider name, or null to draw the monogram. */
+export function providerLogoPath(name: string): string | null {
+  const brand = providerBrand(name);
+  return brand ? (PROVIDER_LOGO_PATHS[brand] ?? null) : null;
+}
 
 /** The tile colours for a provider name, brand table first, palette second. */
 export function providerTileColors(name: string): { bg: Rgb; fg: Rgb } {
