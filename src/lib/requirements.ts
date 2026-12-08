@@ -2,6 +2,7 @@ import { z } from "zod";
 import { FIELD_IDS, FIELDS, declinedDetails, type FieldId, type ToolName } from "@/lib/intake";
 import { tools } from "@/lib/tools";
 import { providerQuoteFields } from "@/lib/providers";
+import { isUnsupportedProductAsk, productsForText } from "@/lib/products";
 
 /**
  * What a turn needs before it can be priced.
@@ -19,6 +20,8 @@ export const PRE_QUOTE_TOOLS = [
   "searchMedicalPlans",
   "searchInsuranceQuotes",
   "calculateCreditOptions",
+  "calculateCreditCardOptions",
+  "calculateHomeLoanOptions",
   "planMedicalYear",
   "planHousehold",
 ] as const satisfies readonly ToolName[];
@@ -32,6 +35,8 @@ const TOOL_SCHEMAS: Record<PreQuoteTool, z.ZodType> = {
   searchMedicalPlans: asZod(tools.searchMedicalPlans.inputSchema),
   searchInsuranceQuotes: asZod(tools.searchInsuranceQuotes.inputSchema),
   calculateCreditOptions: asZod(tools.calculateCreditOptions.inputSchema),
+  calculateCreditCardOptions: asZod(tools.calculateCreditCardOptions.inputSchema),
+  calculateHomeLoanOptions: asZod(tools.calculateHomeLoanOptions.inputSchema),
   planMedicalYear: asZod(tools.planMedicalYear.inputSchema),
   planHousehold: asZod(tools.planHousehold.inputSchema),
 };
@@ -86,19 +91,19 @@ export function requirementsForTools(selected: readonly ToolName[]): Requirement
 /* Intent                                                                      */
 /* -------------------------------------------------------------------------- */
 
-const MEDICAL = /\b(medical|medical aid|hospital plan|hospital cover|scheme|health cover)\b/;
-const INSURANCE = /\b(insurance|car cover|home cover|contents|life cover)\b/;
-const CREDIT = /\b(loan|credit|borrow|finance)\b/;
 const HOUSEHOLD = /\b(household|everything|all together|combined)\b/;
 
-/** Which pricing tools the person's own words point at. */
+/**
+ * Which pricing tools the person's own words point at, from the product
+ * registry: specific products win their spans, so "home loan" prices as a
+ * bond and "credit card" as revolving credit, never as a personal loan.
+ */
 export function toolsForText(text: string): ToolName[] {
-  const lower = text.toLowerCase();
   const selected: ToolName[] = [];
-  if (MEDICAL.test(lower)) selected.push("searchMedicalPlans");
-  if (INSURANCE.test(lower)) selected.push("searchInsuranceQuotes");
-  if (CREDIT.test(lower)) selected.push("calculateCreditOptions");
-  if (HOUSEHOLD.test(lower)) selected.push("planHousehold");
+  for (const product of productsForText(text)) {
+    if (!selected.includes(product.tool)) selected.push(product.tool);
+  }
+  if (HOUSEHOLD.test(text.toLowerCase())) selected.push("planHousehold");
   return selected;
 }
 
@@ -114,9 +119,12 @@ function isPricingRequest(text: string): boolean {
     ) ||
     /\b(my|me|i|we|our|family)\b/.test(lower) ||
     /\bfor\s+(?:r\s?)?\d/i.test(lower) ||
-    // A rand amount plus a borrowing word is a request for a figure, even when
+    // A rand amount plus a borrowing product is a request for a figure, even when
     // no other pricing word appears, as in "Car loan for a R300 000 car".
-    (RAND_AMOUNT.test(text) && CREDIT.test(lower))
+    (RAND_AMOUNT.test(text) &&
+      productsForText(text).some(
+        (product) => product.category === "credit" || product.id === "phone-insurance",
+      ))
   );
 }
 
@@ -207,9 +215,15 @@ const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   childAges: [/\bchild ages?\b/i],
   creditableCoverYears: [/\b(?:years? of )?(?:scheme|medical aid|medical scheme) cover\b/i],
   monthlyIncome: [RAND_AMOUNT, /\bbudget\b/i, /\bincome\b/i],
-  sumInsured: [RAND_AMOUNT],
-  loanAmount: [RAND_AMOUNT],
+  sumInsured: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
+  loanAmount: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
   loanTerm: [TERM_EVIDENCE],
+  cardBalance: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
+  cardPayment: [
+    RAND_AMOUNT,
+    /\bmonthly payment\b/i,
+    /\bpay(?:ing)?\b[^.]{0,24}\b(?:a|per) month\b/i,
+  ],
 };
 
 /** The fields the message already supplies, read from its wording. */
@@ -240,6 +254,19 @@ export function missingFields(selected: readonly ToolName[], text: string): Fiel
     if (!known.has(field)) missing.add(field);
   }
 
+  // Age is optional in the insurance schema because phone premiums do not
+  // depend on it; every other insurance product still needs a date of birth
+  // before it can be priced honestly (over-60 surcharges, life pricing).
+  if (selected.includes("searchInsuranceQuotes") && !known.has("dateOfBirth")) {
+    const insuranceProducts = productsForText(text).filter(
+      (product) => product.category === "insurance",
+    );
+    const needsAge =
+      insuranceProducts.length === 0 ||
+      insuranceProducts.some((product) => product.insuranceProduct !== "phone");
+    if (needsAge) missing.add("dateOfBirth");
+  }
+
   const medical =
     selected.includes("searchMedicalPlans") ||
     selected.includes("planMedicalYear") ||
@@ -263,6 +290,9 @@ export function missingFields(selected: readonly ToolName[], text: string): Fiel
  * it never repeats the card and never forces a tool.
  */
 export function missingRequiredDetails(text: string): FieldId[] {
+  // An unsupported product is refused by the route, never intake-gated into
+  // a neighbouring product's form.
+  if (isUnsupportedProductAsk(text)) return [];
   const selected = toolsForText(text);
   if (selected.length === 0) return [];
   if (declinedDetails(text)) return [];

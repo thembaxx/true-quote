@@ -34,7 +34,9 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
     id === "monthlyIncome" ||
     id === "chronicSpend" ||
     id === "sumInsured" ||
-    id === "loanAmount"
+    id === "loanAmount" ||
+    id === "cardBalance" ||
+    id === "cardPayment"
   ) {
     return formatZar(Number(value));
   }

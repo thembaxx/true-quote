@@ -5,7 +5,7 @@ import {
   type MedicalPlan,
   type MedicalScenario,
 } from "@/lib/data/medical-schemes";
-import { formatZar, pctOfCents, round2, toCents, toZar } from "./money";
+import { formatZar, matchesProvider, pctOfCents, round2, toCents, toZar } from "./money";
 
 /** The people a medical premium covers. Under community rating only the counts matter. */
 export interface MedicalHousehold {
@@ -108,9 +108,28 @@ export interface MedicalOption {
   sourceUrl: string;
   lateJoinerPenaltyPct: number;
   lateJoinerPenaltyZar: number;
+  /** Share of the scheme rate paid per benefit bucket, for side-by-side comparison. */
+  gpCoverPct: number;
+  specialistCoverPct: number;
+  dayClinicCoverPct: number;
+  admissionCoverPct: number;
+  chronicMedsCoverPct: number;
+  /** Per-event co-payments the benefit guide states as rand amounts, when it states them. */
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
 }
 
-export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: number }): {
+export interface MedicalSearchInput extends MedicalHousehold {
+  maxMonthlyBudgetZar?: number;
+  providers?: string[];
+  tiers?: Array<MedicalPlan["tier"]>;
+  limit?: number;
+}
+
+export function searchMedical(input: MedicalSearchInput): {
   options: MedicalOption[];
   assumptions: string[];
 } {
@@ -132,16 +151,34 @@ export function searchMedical(input: MedicalHousehold & { maxMonthlyBudgetZar?: 
       sourceUrl: p.sourceUrl,
       lateJoinerPenaltyPct: penalty.pct,
       lateJoinerPenaltyZar: toZar(penalty.cents),
+      gpCoverPct: p.cover.gp,
+      specialistCoverPct: p.cover.specialist,
+      dayClinicCoverPct: p.cover.dayClinic,
+      admissionCoverPct: p.cover.hospital,
+      chronicMedsCoverPct: p.cover.chronicMeds,
+      ...(p.gpCopayZar !== undefined ? { gpCopayZar: p.gpCopayZar } : {}),
+      ...(p.specialistCopayZar !== undefined ? { specialistCopayZar: p.specialistCopayZar } : {}),
+      ...(p.admissionCopayZar !== undefined ? { admissionCopayZar: p.admissionCopayZar } : {}),
+      ...(p.dayToDayNote !== undefined ? { dayToDayNote: p.dayToDayNote } : {}),
+      ...(p.waitingPeriodNote !== undefined ? { waitingPeriodNote: p.waitingPeriodNote } : {}),
     };
   }).sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
 
+  const filtered = options
+    .filter((option) => matchesProvider(option.scheme, input.providers))
+    .filter(
+      (option) => !input.tiers || input.tiers.length === 0 || input.tiers.includes(option.tier),
+    )
+    .slice(0, input.limit);
+
   return {
-    options,
+    options: filtered,
     assumptions: [
       "Premiums are each scheme's published 2027 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and waiting periods are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "Actual premiums depend on the scheme's current rate card, network and underwriting.",
+      `Showing ${filtered.length} of ${MEDICAL_PLANS.length} medical plans in this dataset.`,
     ],
   };
 }
@@ -232,6 +269,16 @@ export interface MedicalYearCost {
   sourceUrl: string;
   lateJoinerPenaltyPct: number;
   lateJoinerPenaltyZar: number;
+  gpCoverPct: number;
+  specialistCoverPct: number;
+  dayClinicCoverPct: number;
+  admissionCoverPct: number;
+  chronicMedsCoverPct: number;
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
 }
 
 export interface MedicalYearOption extends MedicalYearCost {
@@ -264,6 +311,18 @@ function medicalYearForHousehold(
     sourceUrl: plan.sourceUrl,
     lateJoinerPenaltyPct: penalty.pct,
     lateJoinerPenaltyZar: toZar(penalty.cents),
+    gpCoverPct: plan.cover.gp,
+    specialistCoverPct: plan.cover.specialist,
+    dayClinicCoverPct: plan.cover.dayClinic,
+    admissionCoverPct: plan.cover.hospital,
+    chronicMedsCoverPct: plan.cover.chronicMeds,
+    ...(plan.gpCopayZar !== undefined ? { gpCopayZar: plan.gpCopayZar } : {}),
+    ...(plan.specialistCopayZar !== undefined
+      ? { specialistCopayZar: plan.specialistCopayZar }
+      : {}),
+    ...(plan.admissionCopayZar !== undefined ? { admissionCopayZar: plan.admissionCopayZar } : {}),
+    ...(plan.dayToDayNote !== undefined ? { dayToDayNote: plan.dayToDayNote } : {}),
+    ...(plan.waitingPeriodNote !== undefined ? { waitingPeriodNote: plan.waitingPeriodNote } : {}),
   };
 }
 
@@ -284,6 +343,9 @@ export function searchMedicalYear(
     gpVisitsPerYear?: number;
     specialistVisitsPerYear?: number;
     chronicMonthlyZar?: number;
+    providers?: string[];
+    tiers?: Array<MedicalPlan["tier"]>;
+    limit?: number;
   },
 ): { options: MedicalYearOption[]; mix: EventMix; assumptions: string[] } {
   const mix: EventMix = {
@@ -303,8 +365,15 @@ export function searchMedicalYear(
     };
   }).sort((a, b) => a.annualTotalZar - b.annualTotalZar);
 
+  const filtered = options
+    .filter((option) => matchesProvider(option.scheme, input.providers))
+    .filter(
+      (option) => !input.tiers || input.tiers.length === 0 || input.tiers.includes(option.tier),
+    )
+    .slice(0, input.limit);
+
   return {
-    options,
+    options: filtered,
     mix,
     assumptions: [
       `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
@@ -312,6 +381,7 @@ export function searchMedicalYear(
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
+      `Showing ${filtered.length} of ${MEDICAL_PLANS.length} medical plans in this dataset.`,
     ],
   };
 }

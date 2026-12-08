@@ -26,6 +26,7 @@ import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
+import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
@@ -74,14 +75,25 @@ export function AssistantReply({
   // A spec that resolves its own values in the browser cannot be traced, so it is reported
   // and left unrendered rather than shown as though the rate table had backed it.
   const checkable = specIsCheckable(spec);
+  // Server-built primacy: on a finished turn the spec of record is resolved
+  // by the shared builder — built from the tool results, with any valid
+  // model extras grafted on — the same resolution the journal records, so
+  // what is shown is what can lock. While streaming, the model's live spec
+  // renders as it arrives.
+  const pendingEarly = working || streaming;
+  const renderedSpec = useMemo(
+    () => (pendingEarly ? spec : resolveRenderedSpec(spec, message.parts)),
+    [spec, message.parts, pendingEarly],
+  );
+  const renderedCheckable = renderedSpec ? specIsCheckable(renderedSpec) : false;
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
-  const report = spec && !streaming ? verifySpec(spec, message.parts) : null;
-  const inline = spec && checkable ? readInlineSummary(spec) : null;
+  const report = renderedSpec && !streaming ? verifySpec(renderedSpec, message.parts) : null;
+  const inline = renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null;
   const showInline = Boolean(inline && report?.ok);
   // A projected comparison still needs its full deck. A single offer, a prose
   // answer or a scenario is already complete above, so its card would repeat it.
   const showDeck = Boolean(
-    spec && checkable && (!showInline || (inline?.best && inline.count > 1)),
+    renderedSpec && renderedCheckable && (!showInline || (inline?.best && inline.count > 1)),
   );
   const deckId = `options-${message.id}`;
 
@@ -190,7 +202,7 @@ export function AssistantReply({
               showInline && inline && <InlineResult summary={inline} />
             )}
 
-            {showDeck && spec && (
+            {showDeck && renderedSpec && (
               <div id={deckId} className="scroll-mt-24">
                 <IntakeProvider
                   chatId={intake.chatId}
@@ -198,8 +210,8 @@ export function AssistantReply({
                   onSubmit={intake.onSubmit}
                   onDecline={intake.onDecline}
                 >
-                  <JSONUIProvider registry={registry} initialState={spec.state}>
-                    <Renderer spec={spec} registry={registry} loading={streaming} />
+                  <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
+                    <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
                   </JSONUIProvider>
                 </IntakeProvider>
               </div>

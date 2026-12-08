@@ -30,7 +30,7 @@ export default function DataUsagePage() {
         {
           term: "Replay log",
           definition:
-            "The stored record of a finished turn and the rate-table rows it used, kept so a locked quote can be re-checked later. Income figures are redacted before a turn is written to it.",
+            "The stored record of a finished turn and the rate-table rows it used, kept so a shortlisted quote can be re-checked later. Income figures are redacted before a turn is written to it.",
         },
         {
           term: "Stream journal",
@@ -67,7 +67,7 @@ export default function DataUsagePage() {
         </li>
         <li>
           <strong>The server</strong> keeps the finished turn, the rate-table rows it used and the
-          stream journal, so a reload can reconnect and a locked quote can be re-checked. These are
+          stream journal, so a reload can reconnect and a shortlisted quote can be re-checked. These are
           tied to a random comparison id, not to a person.
         </li>
         <li>

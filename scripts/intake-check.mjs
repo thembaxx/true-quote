@@ -26,9 +26,16 @@ const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
 const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { PERSONAL_INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans-personal.ts");
 const { CREDIT_OFFERS } = await import("../src/lib/data/credit-offers.ts");
+const { HOME_LOAN_OFFERS } = await import("../src/lib/data/home-loans.ts");
+const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
 const { formatZar } = await import("../src/lib/engine/money.ts");
-const { medicalSearchSchema, insuranceSearchSchema, creditSearchSchema } =
-  await import("../src/lib/inputs.ts");
+const {
+  medicalSearchSchema,
+  insuranceSearchSchema,
+  creditSearchSchema,
+  creditCardSearchSchema,
+  homeLoanSearchSchema,
+} = await import("../src/lib/inputs.ts");
 const { tools } = await import("../src/lib/tools.ts");
 
 // The three search schemas live in inputs.ts. The remaining tool schemas live in
@@ -37,6 +44,8 @@ const TOOL_SCHEMAS = {
   searchMedicalPlans: medicalSearchSchema,
   searchInsuranceQuotes: insuranceSearchSchema,
   calculateCreditOptions: creditSearchSchema,
+  calculateCreditCardOptions: creditCardSearchSchema,
+  calculateHomeLoanOptions: homeLoanSearchSchema,
   simulateOutOfPocket: tools.simulateOutOfPocket.inputSchema,
   planMedicalYear: tools.planMedicalYear.inputSchema,
   planHousehold: tools.planHousehold.inputSchema,
@@ -127,14 +136,22 @@ const CASES = [
   [
     "loan amount and term stay inside the engine ranges",
     () => {
+      // One amount/term field serves personal loans and home loans, so the
+      // intake range spans both; each tool schema applies its own ceiling.
       assert.equal(validateStep("loanAmount", 500)?.code, "out_of_range");
-      assert.equal(validateStep("loanAmount", 500_001)?.code, "out_of_range");
+      assert.equal(validateStep("loanAmount", 12_000_001)?.code, "out_of_range");
+      assert.equal(validateStep("loanAmount", 500_001), null);
       assert.equal(validateStep("loanAmount", "abc")?.code, "invalid");
       assert.equal(validateStep("loanAmount", "R50 000"), null);
       assert.equal(validateStep("loanTerm", 5)?.code, "out_of_range");
-      assert.equal(validateStep("loanTerm", 73)?.code, "out_of_range");
+      assert.equal(validateStep("loanTerm", 361)?.code, "out_of_range");
+      assert.equal(validateStep("loanTerm", 73), null);
       assert.equal(validateStep("loanTerm", 12.5)?.code, "invalid");
-      assert.equal(validateStep("loanTerm", 24), null);
+      assert.equal(validateStep("loanTerm", 240), null);
+      assert.equal(validateStep("cardBalance", 50)?.code, "out_of_range");
+      assert.equal(validateStep("cardBalance", 40_000), null);
+      assert.equal(validateStep("cardPayment", "abc")?.code, "invalid");
+      assert.equal(validateStep("cardPayment", 2_500), null);
     },
   ],
   [
@@ -206,9 +223,7 @@ const CASES = [
   [
     "a loan term follows its amount, and a count keeps every listed step",
     () => {
-      assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 0 }), [
-        "loanAmount",
-      ]);
+      assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 0 }), ["loanAmount"]);
       assert.deepEqual(deriveSteps(["loanAmount", "loanTerm"], { loanAmount: 50_000 }), [
         "loanAmount",
         "loanTerm",
@@ -310,7 +325,10 @@ const CASES = [
   [
     "a stated adult and no children need nothing more",
     () => {
-      assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult with no children."), []);
+      assert.deepEqual(
+        missingRequiredDetails("Compare medical aid for 1 adult with no children."),
+        [],
+      );
     },
   ],
   [
@@ -524,11 +542,10 @@ const CASES = [
     "required inputs are read from the tool schemas",
     () => {
       assert.deepEqual(requiredInputs("searchMedicalPlans"), ["children"]);
-      assert.deepEqual(requiredInputs("searchInsuranceQuotes"), [
-        "product",
-        "sumInsuredZar",
-        "ageYears",
-      ]);
+      // ageYears is optional in the schema (phone cover does not price on
+      // age); the gate still requires a date of birth for every other
+      // insurance product — see missingFields.
+      assert.deepEqual(requiredInputs("searchInsuranceQuotes"), ["product", "sumInsuredZar"]);
       assert.deepEqual(requiredInputs("calculateCreditOptions"), ["principalZar", "termMonths"]);
     },
   ],
@@ -562,6 +579,8 @@ const CASES = [
         ...INSURANCE_PLANS.map((plan) => plan.provider),
         ...PERSONAL_INSURANCE_PLANS.map((plan) => plan.provider),
         ...CREDIT_OFFERS.map((offer) => offer.lender),
+        ...HOME_LOAN_OFFERS.map((offer) => offer.lender),
+        ...CREDIT_CARD_OFFERS.map((offer) => offer.issuer),
       ]);
       const names = PROVIDERS.map((rule) => rule.name);
       assert.equal(new Set(names).size, names.length, "a provider has two rules");
@@ -575,6 +594,45 @@ const CASES = [
       assert.deepEqual(toolsForText("Personal loan for R50 000"), ["calculateCreditOptions"]);
       assert.deepEqual(toolsForText("Compare medical aid for my family"), ["searchMedicalPlans"]);
       assert.deepEqual(toolsForText("What is a hospital plan?"), ["searchMedicalPlans"]);
+      // Specific products win their spans over generic loan/insurance words.
+      assert.deepEqual(toolsForText("Compare credit cards with low fees"), [
+        "calculateCreditCardOptions",
+      ]);
+      assert.deepEqual(toolsForText("What would a home loan cost?"), ["calculateHomeLoanOptions"]);
+      assert.deepEqual(toolsForText("Insurance for my phone"), ["searchInsuranceQuotes"]);
+      // Negated products do not route; the affirmed one does.
+      assert.deepEqual(toolsForText("I don't want a home loan, just a personal loan"), [
+        "calculateCreditOptions",
+      ]);
+      assert.deepEqual(toolsForText("Not car insurance, phone insurance please"), [
+        "searchInsuranceQuotes",
+      ]);
+      assert.deepEqual(toolsForText("Compare a home loan and a personal loan"), [
+        "calculateHomeLoanOptions",
+        "calculateCreditOptions",
+      ]);
+    },
+  ],
+  [
+    "new products ask for their own missing details, never a neighbour's tool",
+    () => {
+      assert.deepEqual(missingRequiredDetails("Compare credit cards"), [
+        "cardBalance",
+        "cardPayment",
+      ]);
+      const home = missingRequiredDetails("Home loan for R2 million over 20 years");
+      assert.ok(!home.includes("loanAmount"), "a stated R2 million counts as given");
+      assert.deepEqual(missingRequiredDetails("Home loan quotes please"), [
+        "loanAmount",
+        "loanTerm",
+      ]);
+      assert.ok(cannotBePricedWithTools("Pet insurance quotes please"));
+      assert.deepEqual(missingRequiredDetails("Pet insurance quotes please"), []);
+      assert.deepEqual(missingRequiredDetails("Insurance for my phone worth R12 000"), []);
+      assert.ok(
+        missingRequiredDetails("Car insurance for my car worth R300 000").includes("dateOfBirth"),
+        "car insurance still needs a date of birth",
+      );
     },
   ],
   [

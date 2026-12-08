@@ -21,7 +21,11 @@ const { searchInsurance } = await import("../src/lib/engine/insurance.ts");
 const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
   await import("../src/lib/data/credit-offers.ts");
 const { creditOption, searchCredit } = await import("../src/lib/engine/credit.ts");
+const { searchHomeLoan } = await import("../src/lib/engine/home-loan.ts");
+const { searchCreditCard, cardPayoff } = await import("../src/lib/engine/credit-card.ts");
+const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
 const { householdTotal } = await import("../src/lib/engine/household.ts");
+const { formatZar } = await import("../src/lib/engine/money.ts");
 
 const near = (actual, expected, label) =>
   assert.ok(Math.abs(actual - expected) <= 0.005, `${label}: expected ${expected}, got ${actual}`);
@@ -279,6 +283,148 @@ const CASES = [
       const option = creditOption(greedy, 50000, 24);
       assert.equal(option.initiationFeeZar, NCA_INITIATION_CAP_ZAR);
       assert.equal(option.monthlyServiceFeeZar, NCA_SERVICE_FEE_CAP_ZAR);
+    },
+  ],
+  [
+    "provider, tier and limit filters narrow every search the same way",
+    () => {
+      const saverOnly = searchMedical({ children: 1, tiers: ["saver"] }).options;
+      assert.ok(saverOnly.length >= 1 && saverOnly.every((o) => o.tier === "saver"));
+      const bonitas = searchMedical({ children: 1, providers: ["Bonitas"] }).options;
+      assert.equal(bonitas.length, 1);
+      assert.equal(bonitas[0].scheme, "Bonitas");
+      const discovery = searchMedical({ children: 1, providers: ["discovery"] }).options;
+      assert.ok(discovery.every((o) => o.scheme === "Discovery Health"));
+      const two = searchMedical({ children: 1, limit: 2 }).options;
+      assert.equal(two.length, 2);
+      assert.ok(two[1].monthlyPremiumZar >= two[0].monthlyPremiumZar);
+
+      const nakedPhone = searchInsurance({
+        product: "phone",
+        sumInsuredZar: 12000,
+        ageYears: 35,
+        providers: ["Naked"],
+      }).quotes;
+      assert.equal(nakedPhone.length, 1);
+      assert.equal(nakedPhone[0].provider, "Naked");
+
+      const oneLoan = searchCredit({ principalZar: 50000, termMonths: 36, limit: 1 }).options;
+      assert.equal(oneLoan.length, 1);
+      const oneHome = searchHomeLoan({
+        principalZar: 2000000,
+        termMonths: 240,
+        providers: ["FNB"],
+      }).options;
+      assert.equal(oneHome.length, 1);
+      assert.equal(oneHome[0].lender, "FNB");
+    },
+  ],
+  [
+    "structured co-payments appear verbatim in the plan's own fine print",
+    () => {
+      for (const plan of MEDICAL_PLANS) {
+        for (const [field, value] of [
+          ["gpCopayZar", plan.gpCopayZar],
+          ["specialistCopayZar", plan.specialistCopayZar],
+          ["admissionCopayZar", plan.admissionCopayZar],
+        ]) {
+          if (value === undefined) continue;
+          const squash = (s) => s.replace(/[\s\u00a0\u202f]+/g, "");
+          assert.ok(
+            squash(plan.finePrintCatch).includes(squash(formatZar(value))),
+            `${plan.id} ${field}=${value} is not stated in its fine print`,
+          );
+        }
+      }
+      for (const plan of MEDICAL_PLANS) {
+        if (plan.dayToDayNote !== undefined) {
+          assert.ok(
+            plan.finePrintCatch.includes(plan.dayToDayNote),
+            `${plan.id} dayToDayNote is not verbatim from its fine print`,
+          );
+        }
+        if (plan.waitingPeriodNote !== undefined) {
+          assert.ok(
+            plan.finePrintCatch.includes(plan.waitingPeriodNote),
+            `${plan.id} waitingPeriodNote is not verbatim from its fine print`,
+          );
+        }
+      }
+      const bonitas = searchMedical({ children: 0 }).options.find(
+        (option) => option.planId === "bonitas-bonstart-plus",
+      );
+      assert.equal(bonitas.gpCopayZar, 80);
+      assert.equal(bonitas.admissionCopayZar, 1290);
+      assert.equal(bonitas.dayToDayNote, "Network GP visits unlimited");
+    },
+  ],
+  [
+    "home loan totals add up and the balance trend settles at the term end",
+    () => {
+      const { options } = searchHomeLoan({ principalZar: 2_000_000, termMonths: 240 });
+      assert.ok(options.length > 0);
+      for (const option of options) {
+        near(option.monthlyTotalZar, option.monthlyInstalmentZar, "home loan monthly total");
+        near(option.totalRepayableZar, option.monthlyTotalZar * 240, "home loan total repayable");
+        assert.ok(option.totalCostZar > 0, "home loan cost of credit must be positive");
+        assert.ok(option.balanceTrend.length >= 3);
+        assert.equal(option.balanceTrend[0].balanceZar, 2_000_000);
+        assert.equal(option.balanceTrend.at(-1).balanceZar, 0);
+        for (let i = 1; i < option.balanceTrend.length; i += 1) {
+          assert.ok(
+            option.balanceTrend[i].balanceZar <= option.balanceTrend[i - 1].balanceZar,
+            "home loan balance must never rise",
+          );
+        }
+        assert.equal(option.balanceTrendRateUp.length, option.balanceTrend.length);
+        assert.equal(option.balanceTrendRateUp.at(-1).balanceZar, 0);
+        option.balanceTrendRateUp.forEach((point, i) => {
+          assert.equal(point.label, option.balanceTrend[i].label);
+          assert.ok(
+            point.balanceZar >= option.balanceTrend[i].balanceZar - 0.005,
+            "the +2% scenario balance must never sit below the base path",
+          );
+        });
+      }
+      for (let i = 1; i < options.length; i += 1) {
+        assert.ok(options[i].totalCostZar >= options[i - 1].totalCostZar);
+      }
+    },
+  ],
+  [
+    "credit card payoff settles, and a payment under interest plus fee never does",
+    () => {
+      const { options } = searchCreditCard({ balanceZar: 40000, monthlyPaymentZar: 2500 });
+      assert.ok(options.length > 0);
+      for (const option of options) {
+        assert.ok(option.monthsToSettle > 0 && option.monthsToSettle <= 600);
+        assert.ok(option.totalCostZar > 0, "card cost must be positive");
+        near(option.totalRepayableZar, 40000 + option.totalCostZar, "card total repayable");
+        assert.equal(option.balanceTrend.at(-1).balanceZar, 0);
+      }
+      const tiny = searchCreditCard({ balanceZar: 100000, monthlyPaymentZar: 500 });
+      assert.equal(tiny.options.length, 0);
+      assert.ok(tiny.neverSettlesCount > 0 || tiny.excludedCount > 0);
+      const payoff = cardPayoff(CREDIT_CARD_OFFERS[0], 10000, 100);
+      assert.equal(payoff.settleable, false);
+    },
+  ],
+  [
+    "phone insurance quotes exist and are sorted cheapest first, with or without age",
+    () => {
+      const { quotes } = searchInsurance({ product: "phone", sumInsuredZar: 12000, ageYears: 35 });
+      const ageless = searchInsurance({ product: "phone", sumInsuredZar: 12000 });
+      assert.deepEqual(
+        ageless.quotes.map((q) => q.monthlyPremiumZar),
+        quotes.map((q) => q.monthlyPremiumZar),
+        "phone premiums must not depend on the age default",
+      );
+      assert.ok(ageless.caveats.some((line) => /age was not collected/i.test(line)));
+      assert.ok(quotes.length >= 2, "phone quotes missing");
+      assert.ok(quotes.every((quote) => quote.product === "phone"));
+      for (let i = 1; i < quotes.length; i += 1) {
+        assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
+      }
     },
   ],
   [

@@ -107,6 +107,27 @@ export interface MedicalPlan extends RateCardMeta {
   cover: CoverPct;
   highlight: string;
   finePrintCatch: string;
+  /**
+   * Co-payments stated in the plan's own benefit guide, where the guide
+   * states them as a per-event rand amount. Absent when the guide states no
+   * such amount (a percentage, a shared family limit, or no benefit) —
+   * never derived from the cover percentage.
+   */
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  /**
+   * How day-to-day cover works, as a short phrase taken verbatim from the
+   * plan's fine print above. Absent only when the guide states nothing.
+   */
+  dayToDayNote?: string;
+  /**
+   * Waiting-period terms stated in the plan's own documents. No row carries
+   * this yet: the guides read for these five plans state waiting periods in
+   * scheme rules documents not yet loaded, and inventing months would break
+   * the provenance rule. The field exists so sourced values slot in.
+   */
+  waitingPeriodNote?: string;
 }
 
 /**
@@ -137,6 +158,10 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     highlight: "Strong in-hospital cover with a lower monthly premium.",
     finePrintCatch:
       "Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.",
+    gpCopayZar: 80,
+    specialistCopayZar: 285,
+    admissionCopayZar: 1290,
+    dayToDayNote: "Network GP visits unlimited",
   },
   {
     id: "discovery-essential-smart",
@@ -155,6 +180,9 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     highlight: "Partial day-to-day cover with wellness-linked benefits.",
     finePrintCatch:
       "Smart network GPs carry a R135 co-payment per visit; specialist visits are not a defined benefit (limited Personal Health Fund cover only). Hospital admission carries an R8 050 upfront payment; day surgery is covered only for defined Day Surgery Network procedures. Three children are charged.",
+    gpCopayZar: 135,
+    admissionCopayZar: 8050,
+    dayToDayNote: "Smart network GPs",
   },
   {
     id: "momentum-evolve",
@@ -174,6 +202,8 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     highlight: "Full hospital cover at Evolve Network hospitals with no overall annual limit.",
     finePrintCatch:
       "No day-to-day cover from risk: face-to-face GP and specialist visits are yours unless you buy HealthSaver (4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation, and chronic medicine must be obtained at State facilities. Up to three children charged.",
+    admissionCopayZar: 2100,
+    dayToDayNote: "No day-to-day cover from risk",
   },
   {
     id: "medihelp-medmove",
@@ -192,6 +222,8 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     highlight: "Lowest premium with full hospital cover.",
     finePrintCatch:
       "Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.",
+    gpCopayZar: 140,
+    dayToDayNote: "Network GP visits unlimited",
   },
   {
     id: "bestmed-beat1",
@@ -211,5 +243,6 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     highlight: "Hospital cover at 100% of scheme tariff with no savings account.",
     finePrintCatch:
       "Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine is covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered. Specialised scans share a R21 757 family limit.",
+    dayToDayNote: "Hospital plan only",
   },
 ];

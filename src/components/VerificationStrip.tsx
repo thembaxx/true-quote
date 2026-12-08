@@ -105,7 +105,7 @@ export function VerificationPill({
           </p>
           <p className="text-callout leading-relaxed text-ink">
             {plural(errors.length, "figure")} did not match the rate tables. Quotes on this turn
-            cannot be locked.
+            cannot be shortlisted.
           </p>
           {findings.length > 0 && (
             <ul className="flex list-disc flex-col gap-0.5 pl-5 text-caption text-ink-muted">

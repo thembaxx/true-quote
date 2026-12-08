@@ -36,6 +36,7 @@ import {
   writeSavedQuotes,
   type SavedQuote,
 } from "@/lib/saved-quotes";
+import { REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -300,7 +301,11 @@ export default function QuoteDesk() {
             },
             live:
               evidence?.kind === "live"
-                ? { category: evidence.category, inputs: evidence.inputs }
+                ? {
+                    category: evidence.category,
+                    ...(evidence.liveKind ? { liveKind: evidence.liveKind } : {}),
+                    inputs: evidence.inputs,
+                  }
                 : undefined,
           }),
         });
@@ -385,7 +390,12 @@ export default function QuoteDesk() {
         evidence?.kind === "turn"
           ? { kind: "turn", turnId: evidence.turnId }
           : evidence?.kind === "live"
-            ? { kind: "live", category: evidence.category, inputs: evidence.inputs }
+            ? {
+                kind: "live",
+                category: evidence.category,
+                ...(evidence.liveKind ? { liveKind: evidence.liveKind } : {}),
+                inputs: evidence.inputs,
+              }
             : undefined,
       );
     },
@@ -447,6 +457,18 @@ export default function QuoteDesk() {
       text: "I cannot share those details. Answer generally and do not price anything.",
     });
   }, [sendMessage]);
+
+  // A generated follow-up (RefineButton or a catalog action) sends its text
+  // exactly like a typed intent: same profile line, same intake guard.
+  useEffect(() => {
+    const onRefine = (event: Event) => {
+      if (status === "streaming" || status === "submitted") return;
+      const text = (event as CustomEvent<RefineQueryDetail>).detail?.promptText?.trim();
+      if (text) submitIntent(text);
+    };
+    window.addEventListener(REFINE_QUERY_EVENT, onRefine);
+    return () => window.removeEventListener(REFINE_QUERY_EVENT, onRefine);
+  }, [status, submitIntent]);
 
   // A question chosen on the entry screen goes straight into the comparison. The guard is
   // set before sending, so Strict Mode and a re-render cannot submit it twice.

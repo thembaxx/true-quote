@@ -9,11 +9,15 @@ import {
 } from "@/lib/engine/medical";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchCredit } from "@/lib/engine/credit";
+import { searchCreditCard } from "@/lib/engine/credit-card";
+import { searchHomeLoan } from "@/lib/engine/home-loan";
 import { householdTotal } from "@/lib/engine/household";
 import {
   INSURANCE_PRODUCTS,
   PLAN_IDS,
+  creditCardSearchSchema,
   creditSearchSchema,
+  homeLoanSearchSchema,
   insuranceSearchSchema,
   medicalMemberFields,
   medicalSearchSchema,
@@ -32,82 +36,97 @@ const simulateSchema = z.object({
     .describe("Healthcare scenario to simulate"),
 });
 
-const yearSchema = z
-  .object({
-    ...medicalMemberFields,
-    maxMonthlyBudgetZar: z
-      .number()
-      .min(0)
-      .optional()
-      .describe("Optional monthly premium ceiling in ZAR"),
-    gpVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(24)
-      .optional()
-      .describe("GP visits in a year, default 4"),
-    specialistVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(12)
-      .optional()
-      .describe("Specialist visits in a year, default 2"),
-    chronicMonthlyZar: z
-      .number()
-      .min(0)
-      .max(100_000)
-      .optional()
-      .describe("What the household spends on chronic medication each month, in ZAR"),
-  });
+const yearSchema = z.object({
+  ...medicalMemberFields,
+  maxMonthlyBudgetZar: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("Optional monthly premium ceiling in ZAR"),
+  gpVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(24)
+    .optional()
+    .describe("GP visits in a year, default 4"),
+  specialistVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(12)
+    .optional()
+    .describe("Specialist visits in a year, default 2"),
+  chronicMonthlyZar: z
+    .number()
+    .min(0)
+    .max(100_000)
+    .optional()
+    .describe("What the household spends on chronic medication each month, in ZAR"),
+  providers: z
+    .array(z.string().min(1).max(60))
+    .max(10)
+    .optional()
+    .describe("Only these schemes, when the person names them"),
+  tiers: z
+    .array(z.enum(["hospital-only", "saver", "comprehensive"]))
+    .max(3)
+    .optional()
+    .describe("Only these plan tiers, when the person asks for a tier"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .optional()
+    .describe("At most this many options, cheapest annual total first; omit to return every match"),
+});
 
-const householdSchema = z
-  .object({
-    ...medicalMemberFields,
-    monthlyBudgetZar: z
-      .number()
-      .min(0)
-      .max(1_000_000)
-      .describe("What the household can spend in total each month, in ZAR"),
-    gpVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(24)
-      .optional()
-      .describe("GP visits in a year, default 4"),
-    specialistVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(12)
-      .optional()
-      .describe("Specialist visits in a year, default 2"),
-    chronicMonthlyZar: z
-      .number()
-      .min(0)
-      .max(100_000)
-      .optional()
-      .describe("Monthly chronic medication spend in ZAR"),
-    insurance: z
-      .object({
-        product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
-        sumInsuredZar: z.number().min(1000).max(100_000_000).describe("Sum insured in ZAR"),
-        ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
-      })
-      .optional()
-      .describe(
-        "Include insurance in the total when the household carries a short-term or life policy",
-      ),
-    loan: z
-      .object({
-        principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
-        termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
-      })
-      .optional()
-      .describe("Include a personal loan in the total when the household is borrowing"),
-  });
+const householdSchema = z.object({
+  ...medicalMemberFields,
+  monthlyBudgetZar: z
+    .number()
+    .min(0)
+    .max(1_000_000)
+    .describe("What the household can spend in total each month, in ZAR"),
+  gpVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(24)
+    .optional()
+    .describe("GP visits in a year, default 4"),
+  specialistVisitsPerYear: z
+    .number()
+    .int()
+    .min(0)
+    .max(12)
+    .optional()
+    .describe("Specialist visits in a year, default 2"),
+  chronicMonthlyZar: z
+    .number()
+    .min(0)
+    .max(100_000)
+    .optional()
+    .describe("Monthly chronic medication spend in ZAR"),
+  insurance: z
+    .object({
+      product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
+      sumInsuredZar: z.number().min(1000).max(100_000_000).describe("Sum insured in ZAR"),
+      ageYears: z.number().int().min(18).max(100).describe("Age of the policyholder"),
+    })
+    .optional()
+    .describe(
+      "Include insurance in the total when the household carries a short-term or life policy",
+    ),
+  loan: z
+    .object({
+      principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
+      termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
+    })
+    .optional()
+    .describe("Include a personal loan in the total when the household is borrowing"),
+});
 
 export const searchMedicalPlans = tool({
   description:
@@ -128,6 +147,20 @@ export const calculateCreditOptions = tool({
     "Calculate personal loan options for an amount and term, including NCA-capped fees, credit life and total cost.",
   inputSchema: creditSchema,
   execute: async (input) => ({ inputs: input, ...searchCredit(input) }),
+});
+
+export const calculateCreditCardOptions = tool({
+  description:
+    "Price settling an outstanding credit card balance at a fixed monthly payment: months to settle, total cost and the balance over time. This is revolving card credit, never a personal loan.",
+  inputSchema: creditCardSearchSchema,
+  execute: async (input) => ({ inputs: input, ...searchCreditCard(input) }),
+});
+
+export const calculateHomeLoanOptions = tool({
+  description:
+    "Calculate home loan (bond) options for a property loan amount and long term, including total cost and the balance over time. Registration and transfer costs are not in these figures.",
+  inputSchema: homeLoanSearchSchema,
+  execute: async (input) => ({ inputs: input, ...searchHomeLoan(input) }),
 });
 
 export const simulateOutOfPocket = tool({
@@ -165,6 +198,8 @@ export const tools = {
   searchMedicalPlans,
   searchInsuranceQuotes,
   calculateCreditOptions,
+  calculateCreditCardOptions,
+  calculateHomeLoanOptions,
   simulateOutOfPocket,
   planMedicalYear,
   planHousehold,

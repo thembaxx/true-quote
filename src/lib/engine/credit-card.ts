@@ -1,0 +1,116 @@
+import { CREDIT_CARD_OFFERS, type CreditCardOffer } from "@/lib/data/credit-cards";
+import { balanceTrend, matchesProvider, toCents, toZar, type BalancePoint } from "./money";
+
+const MAX_MONTHS = 600;
+
+export interface CreditCardOptionResult {
+  offerId: string;
+  lender: string;
+  product: string;
+  annualRatePct: number;
+  monthlyFeeZar: number;
+  monthlyPaymentZar: number;
+  monthsToSettle: number;
+  totalCostZar: number;
+  totalRepayableZar: number;
+  withinBudget: boolean;
+  finePrintCatch: string;
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string | null;
+  /** Balance snapshots while paying the fixed amount, month 0 to settlement. */
+  balanceTrend: BalancePoint[];
+}
+
+/** Months and total cost of settling `balanceZar` paying `monthlyPaymentZar` a month. */
+export function cardPayoff(
+  offer: CreditCardOffer,
+  balanceZar: number,
+  monthlyPaymentZar: number,
+): { months: number; totalPaidCents: number; settleable: boolean } {
+  const monthlyRate = offer.annualRatePct / 100 / 12;
+  const feeCents = toCents(offer.monthlyFeeZar);
+  const paymentCents = toCents(monthlyPaymentZar);
+  let balanceCents = toCents(balanceZar);
+  let totalPaidCents = 0;
+  for (let month = 1; month <= MAX_MONTHS; month += 1) {
+    const interestCents = Math.round(balanceCents * monthlyRate);
+    const dueCents = balanceCents + interestCents + feeCents;
+    const paidCents = Math.min(paymentCents, dueCents);
+    if (month === 1 && paidCents <= interestCents + feeCents && balanceCents > 0) {
+      return { months: 0, totalPaidCents: 0, settleable: false };
+    }
+    totalPaidCents += paidCents;
+    balanceCents = dueCents - paidCents;
+    if (balanceCents <= 0) return { months: month, totalPaidCents, settleable: true };
+  }
+  return { months: MAX_MONTHS, totalPaidCents, settleable: false };
+}
+
+export function searchCreditCard(input: {
+  balanceZar: number;
+  monthlyPaymentZar: number;
+  monthlyBudgetZar?: number;
+  providers?: string[];
+  limit?: number;
+}): {
+  options: CreditCardOptionResult[];
+  excludedCount: number;
+  neverSettlesCount: number;
+  caveats: string[];
+} {
+  const inRange = CREDIT_CARD_OFFERS.filter(
+    (o) => input.balanceZar >= o.minLimitZar && input.balanceZar <= o.maxLimitZar,
+  );
+  const options: CreditCardOptionResult[] = [];
+  let neverSettlesCount = 0;
+  for (const offer of inRange) {
+    const payoff = cardPayoff(offer, input.balanceZar, input.monthlyPaymentZar);
+    if (!payoff.settleable) {
+      neverSettlesCount += 1;
+      continue;
+    }
+    const step = Math.max(1, Math.ceil(payoff.months / 12));
+    options.push({
+      offerId: offer.id,
+      lender: offer.issuer,
+      product: offer.product,
+      annualRatePct: offer.annualRatePct,
+      monthlyFeeZar: offer.monthlyFeeZar,
+      monthlyPaymentZar: input.monthlyPaymentZar,
+      monthsToSettle: payoff.months,
+      totalCostZar: toZar(payoff.totalPaidCents - toCents(input.balanceZar)),
+      totalRepayableZar: toZar(payoff.totalPaidCents),
+      withinBudget:
+        input.monthlyBudgetZar === undefined || input.monthlyPaymentZar <= input.monthlyBudgetZar,
+      finePrintCatch: offer.finePrintCatch,
+      effectiveFrom: offer.effectiveFrom,
+      rateCardVersion: offer.rateCardVersion,
+      sourceUrl: offer.sourceUrl,
+      balanceTrend: balanceTrend(
+        toCents(input.balanceZar),
+        offer.annualRatePct,
+        toCents(input.monthlyPaymentZar),
+        payoff.months,
+        step,
+        toCents(offer.monthlyFeeZar),
+      ),
+    });
+  }
+  options.sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
+  const filtered = options
+    .filter((option) => matchesProvider(option.lender, input.providers))
+    .slice(0, input.limit);
+
+  return {
+    options: filtered,
+    excludedCount: CREDIT_CARD_OFFERS.length - inRange.length,
+    neverSettlesCount,
+    caveats: [
+      "Indicative cards only. The limit and rate depend on an affordability and credit assessment.",
+      "Figures assume you pay the same amount every month and spend nothing more on the card.",
+      "Paying only the minimum usually costs far more than paying a fixed amount: interest compounds on the outstanding balance.",
+      `Showing ${options.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset.`,
+    ],
+  };
+}

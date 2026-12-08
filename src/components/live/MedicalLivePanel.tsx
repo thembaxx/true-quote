@@ -3,10 +3,11 @@
 import { useId, useMemo, useState } from "react";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import {
-  annualShortfall,
   DEFAULT_EVENT_MIX,
+  annualShortfall,
   eventShare,
   searchMedical,
+  searchMedicalYear,
 } from "@/lib/engine/medical";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
@@ -20,58 +21,135 @@ import { WhatIfControls } from "./WhatIfControls";
 
 export interface MedicalLiveInput {
   children: number;
+  adults?: number;
+  childAges?: number[];
+  ageYears?: number;
+  creditableCoverYears?: number;
   maxMonthlyBudgetZar?: number;
+  gpVisitsPerYear?: number;
+  specialistVisitsPerYear?: number;
+  chronicMonthlyZar?: number;
 }
 
 const CHILD_MAX = 10;
+const ADULT_MAX = 6;
 const BUDGET_MIN = 500;
 const BUDGET_MAX = 10000;
+const CHRONIC_MAX = 10000;
 
-/** Recomputes medical aid premiums and cover gaps on the device as the sliders move. */
+/**
+ * Recomputes medical premiums and cover gaps on the device as the sliders
+ * move. Monthly mode prices with `searchMedical`; annual mode (a
+ * planMedicalYear turn) prices the whole year with `searchMedicalYear`, so
+ * the hero figure is the annual total. Every input the turn was priced with
+ * is carried through: adults, child ages and the late-joiner inputs pass to
+ * the engines and into the lock evidence unchanged.
+ */
 export function MedicalLivePanel({
   initial,
   profile,
   turnId,
   verified = true,
+  annual = false,
 }: {
   initial: MedicalLiveInput;
   profile: Profile;
   turnId?: string | null;
   verified?: boolean;
+  annual?: boolean;
 }) {
   const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
+  const [adults, setAdults] = useState(clamp(initial.adults ?? 1, 1, ADULT_MAX));
   const [budget, setBudget] = useState(
     clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX),
   );
+  const [gpVisits, setGpVisits] = useState(
+    clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+  );
+  const [specialistVisits, setSpecialistVisits] = useState(
+    clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+  );
+  const chronicInitial =
+    initial.chronicMonthlyZar ??
+    (profile.chronicMonthlyZar > 0
+      ? profile.chronicMonthlyZar
+      : DEFAULT_EVENT_MIX.chronicMonthlyZar);
+  const [chronicZar, setChronicZar] = useState(clamp(chronicInitial, 0, CHRONIC_MAX));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
 
   const reset = () => {
     setChildren(clamp(initial.children, 0, CHILD_MAX));
+    setAdults(clamp(initial.adults ?? 1, 1, ADULT_MAX));
     setBudget(clamp(initial.maxMonthlyBudgetZar ?? 3000, BUDGET_MIN, BUDGET_MAX));
+    setGpVisits(clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24));
+    setSpecialistVisits(
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+    );
+    setChronicZar(clamp(chronicInitial, 0, CHRONIC_MAX));
     setSelectedId(null);
   };
 
-  const { options } = useMemo(
-    () => searchMedical({ children, maxMonthlyBudgetZar: budget }),
-    [children, budget],
+  const mix = useMemo(
+    () => ({
+      gpVisitsPerYear: gpVisits,
+      specialistVisitsPerYear: specialistVisits,
+      chronicMonthlyZar: chronicZar,
+    }),
+    [gpVisits, specialistVisits, chronicZar],
   );
 
+  const household = useMemo(
+    () => ({
+      children,
+      adults,
+      ...(initial.childAges && initial.childAges.length === children
+        ? { childAges: initial.childAges }
+        : {}),
+      ...(initial.ageYears !== undefined ? { ageYears: initial.ageYears } : {}),
+      ...(initial.creditableCoverYears !== undefined
+        ? { creditableCoverYears: initial.creditableCoverYears }
+        : {}),
+      maxMonthlyBudgetZar: budget,
+    }),
+    [children, adults, budget, initial.childAges, initial.ageYears, initial.creditableCoverYears],
+  );
+
+  const monthly = useMemo(() => searchMedical(household), [household]);
+  const yearly = useMemo(() => searchMedicalYear({ ...household, ...mix }), [household, mix]);
+
+  const options = annual ? yearly.options : monthly.options;
   const selected = options.find((option) => option.planId === selectedId) ?? options[0];
   const plan = MEDICAL_PLANS.find((item) => item.id === selected?.planId);
-  const userChronicZar = profile.chronicMonthlyZar > 0;
-  const chronicZar = userChronicZar
-    ? profile.chronicMonthlyZar
-    : DEFAULT_EVENT_MIX.chronicMonthlyZar;
+  const yearlyById = new Map(yearly.options.map((option) => [option.planId, option]));
+  const yearlySelected = selected ? yearlyById.get(selected.planId) : undefined;
 
-  const annualPremiumZar = selected ? toZar(toCents(selected.monthlyPremiumZar) * 12) : 0;
-  const annualCareZar = plan
-    ? annualShortfall(plan, {
-        gpVisitsPerYear: 4,
-        specialistVisitsPerYear: 2,
-        chronicMonthlyZar: chronicZar,
-      })
-    : 0;
+  const selectedMonthly: number | undefined = selected?.monthlyPremiumZar;
+  const annualPremiumZar = annual
+    ? (yearlySelected?.annualPremiumZar ?? 0)
+    : selectedMonthly !== undefined
+      ? toZar(toCents(selectedMonthly) * 12)
+      : 0;
+  const annualCareZar = annual
+    ? (yearlySelected?.annualShortfallZar ?? 0)
+    : plan
+      ? annualShortfall(plan, mix)
+      : 0;
+  const annualTotalZar = yearlySelected?.annualTotalZar ?? annualPremiumZar + annualCareZar;
+
+  const lockInputs: Record<string, unknown> = {
+    children,
+    adults,
+    maxMonthlyBudgetZar: budget,
+    ...mix,
+    ...(initial.childAges && initial.childAges.length === children
+      ? { childAges: initial.childAges }
+      : {}),
+    ...(initial.ageYears !== undefined ? { ageYears: initial.ageYears } : {}),
+    ...(initial.creditableCoverYears !== undefined
+      ? { creditableCoverYears: initial.creditableCoverYears }
+      : {}),
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -80,19 +158,39 @@ export function MedicalLivePanel({
           plan && selected ? (
             <>
               <span className="font-medium text-ink">
-                {selected.scheme} {selected.plan}
+                {plan.scheme} {plan.plan}
               </span>
               <span className="text-ink-subtle"> · </span>
-              <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
-              <span className="text-ink-subtle"> / mo</span>
-              <span className="text-ink-subtle"> · </span>
-              <span className="figure text-warn">{formatZar(annualCareZar)}</span>
-              <span className="whitespace-nowrap text-ink-subtle"> a year out-of-pocket</span>
+              {annual ? (
+                <>
+                  <span className="figure text-ink">{formatZar(annualTotalZar)}</span>
+                  <span className="text-ink-subtle"> / year · </span>
+                  <span className="whitespace-nowrap text-ink-subtle">
+                    {formatZar(selectedMonthly ?? 0)} a month
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="figure text-ink">{formatZar(selectedMonthly ?? 0)}</span>
+                  <span className="text-ink-subtle"> / mo</span>
+                  <span className="text-ink-subtle"> · </span>
+                  <span className="figure text-warn">{formatZar(annualCareZar)}</span>
+                  <span className="whitespace-nowrap text-ink-subtle"> a year out-of-pocket</span>
+                </>
+              )}
             </>
           ) : null
         }
         onReset={reset}
       >
+        <Slider
+          label="Adults"
+          value={adults}
+          min={1}
+          max={ADULT_MAX}
+          onChange={setAdults}
+          format={(value) => (value === 1 ? "1 adult" : `${value} adults`)}
+        />
         <Slider
           label="Children"
           value={children}
@@ -110,6 +208,31 @@ export function MedicalLivePanel({
           onChange={setBudget}
           format={formatZar}
         />
+        <Slider
+          label="GP visits a year"
+          value={gpVisits}
+          min={0}
+          max={24}
+          onChange={setGpVisits}
+          format={(value) => `${value}`}
+        />
+        <Slider
+          label="Specialist visits a year"
+          value={specialistVisits}
+          min={0}
+          max={12}
+          onChange={setSpecialistVisits}
+          format={(value) => `${value}`}
+        />
+        <Slider
+          label="Chronic medication a month"
+          value={chronicZar}
+          min={0}
+          max={CHRONIC_MAX}
+          step={50}
+          onChange={setChronicZar}
+          format={formatZar}
+        />
       </WhatIfControls>
 
       {plan && selected && (
@@ -117,7 +240,7 @@ export function MedicalLivePanel({
           title="Premium vs out-of-pocket"
           left={{ label: "Annual premium", amountZar: annualPremiumZar }}
           right={{ label: "Expected out-of-pocket, year", amountZar: annualCareZar }}
-          caption={`Assumes 4 GP visits, 2 specialist visits and ${formatZar(chronicZar)} of chronic medication a month. The premium is payable whether or not you claim.`}
+          caption={`Assumes ${gpVisits} GP visits, ${specialistVisits} specialist visits and ${formatZar(chronicZar)} of chronic medication a month. The premium is payable whether or not you claim.`}
         />
       )}
 
@@ -127,8 +250,12 @@ export function MedicalLivePanel({
             key={option.planId}
             title={`${option.scheme} ${option.plan}`}
             subtitle={option.withinBudget ? "Within budget" : "Over your budget"}
-            amount={formatZar(option.monthlyPremiumZar)}
-            amountNote="a month"
+            amount={formatZar(
+              annual
+                ? (yearlyById.get(option.planId)?.annualTotalZar ?? option.monthlyPremiumZar * 12)
+                : option.monthlyPremiumZar,
+            )}
+            amountNote={annual ? "a year" : "a month"}
             selected={option.planId === selected?.planId}
             selectionId={selectionId}
             onSelect={() => setSelectedId(option.planId)}
@@ -163,8 +290,8 @@ export function MedicalLivePanel({
               category="medical"
               provider={selected.scheme}
               name={selected.plan}
-              monthlyZar={selected.monthlyPremiumZar}
-              inputs={{ children, maxMonthlyBudgetZar: budget }}
+              monthlyZar={selectedMonthly ?? 0}
+              inputs={lockInputs}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Expected out-of-pocket, year"
               riskZar={annualCareZar}

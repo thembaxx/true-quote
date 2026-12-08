@@ -1,0 +1,250 @@
+/**
+ * The product registry: every priced thing the desk can quote, by category.
+ *
+ * A product is a priced subcategory inside one of the three lock categories
+ * (medical / insurance / credit). Routing, intake gating and the system
+ * prompt read this list instead of re-typing keywords per module, and an
+ * ask that names no product here is refused rather than mapped to the
+ * closest engine. Adding a product is: a registry entry, a dataset, an
+ * engine (or an engine arm), and check fixtures — the cards, compare table,
+ * lock loop and saved shelf already handle any product in these categories.
+ */
+
+export type DeskCategoryId = "medical" | "insurance" | "credit";
+
+export const INSURANCE_PRODUCTS = ["car", "building", "contents", "life", "phone"] as const;
+export type InsuranceProductId = (typeof INSURANCE_PRODUCTS)[number];
+
+export type ProductToolName =
+  | "searchMedicalPlans"
+  | "planMedicalYear"
+  | "searchInsuranceQuotes"
+  | "calculateCreditOptions"
+  | "calculateCreditCardOptions"
+  | "calculateHomeLoanOptions"
+  | "planHousehold";
+
+export interface ProductDef {
+  id: string;
+  category: DeskCategoryId;
+  label: string;
+  tool: ProductToolName;
+  /** Insurance product id when the product prices through the insurance engine. */
+  insuranceProduct?: InsuranceProductId;
+  /** Lowercase phrases that point at this product, most specific first in the list order. */
+  keywords: readonly string[];
+}
+
+/**
+ * Order matters: specific products are matched before generic ones, so
+ * "home loan" and "credit card" win over the bare word "loan"/"credit",
+ * and "phone insurance" wins over "insurance".
+ */
+export const PRODUCTS: readonly ProductDef[] = [
+  {
+    id: "home-loan",
+    category: "credit",
+    label: "Home loan",
+    tool: "calculateHomeLoanOptions",
+    keywords: ["home loan", "bond", "mortgage", "home finance"],
+  },
+  {
+    id: "credit-card",
+    category: "credit",
+    label: "Credit card",
+    tool: "calculateCreditCardOptions",
+    keywords: ["credit card"],
+  },
+  {
+    id: "phone-insurance",
+    category: "insurance",
+    label: "Phone insurance",
+    tool: "searchInsuranceQuotes",
+    insuranceProduct: "phone",
+    keywords: [
+      "phone insurance",
+      "phone cover",
+      "gadget insurance",
+      "gadget cover",
+      "cellphone insurance",
+    ],
+  },
+  {
+    id: "medical-aid",
+    category: "medical",
+    label: "Medical aid",
+    tool: "searchMedicalPlans",
+    keywords: [
+      "medical aid",
+      "medical scheme",
+      "hospital plan",
+      "hospital cover",
+      "health cover",
+      "medical",
+    ],
+  },
+  {
+    id: "car-insurance",
+    category: "insurance",
+    label: "Car insurance",
+    tool: "searchInsuranceQuotes",
+    insuranceProduct: "car",
+    keywords: ["car insurance", "car cover", "vehicle insurance", "vehicle cover"],
+  },
+  {
+    id: "building-insurance",
+    category: "insurance",
+    label: "Home building insurance",
+    tool: "searchInsuranceQuotes",
+    insuranceProduct: "building",
+    keywords: ["building insurance", "home cover", "building cover", "home insurance"],
+  },
+  {
+    id: "contents-insurance",
+    category: "insurance",
+    label: "Home contents insurance",
+    tool: "searchInsuranceQuotes",
+    insuranceProduct: "contents",
+    keywords: ["contents insurance", "contents cover", "household contents"],
+  },
+  {
+    id: "life-insurance",
+    category: "insurance",
+    label: "Life insurance",
+    tool: "searchInsuranceQuotes",
+    insuranceProduct: "life",
+    keywords: ["life insurance", "life cover", "term life"],
+  },
+  {
+    id: "personal-loan",
+    category: "credit",
+    label: "Personal loan",
+    tool: "calculateCreditOptions",
+    keywords: [
+      "personal loan",
+      "car loan",
+      "vehicle finance",
+      "loan",
+      "borrow",
+      "credit",
+      "finance",
+    ],
+  },
+  {
+    id: "generic-insurance",
+    category: "insurance",
+    label: "Insurance",
+    tool: "searchInsuranceQuotes",
+    keywords: ["insurance", "cover"],
+  },
+];
+
+/** Priced asks the datasets cannot answer yet. Refused, never mapped to a neighbour. */
+export const UNSUPPORTED_PRODUCT_PATTERNS: readonly RegExp[] = [
+  /\bpet insurance\b/i,
+  /\btravel insurance\b/i,
+  /\bgap cover\b/i,
+  /\bfuneral cover\b/i,
+  /\bincome protection\b/i,
+  /\bdisability cover\b/i,
+];
+
+export function isUnsupportedProductAsk(text: string): boolean {
+  return UNSUPPORTED_PRODUCT_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function hasBoundaries(lower: string, index: number, keyword: string): boolean {
+  const before = index === 0 ? " " : lower[index - 1];
+  const afterIndex = index + keyword.length;
+  const after = afterIndex >= lower.length ? " " : lower[afterIndex];
+  const boundary = (char: string) => !/[a-z0-9]/.test(char);
+  // A trailing plural s still counts as the same word: "credit cards".
+  const pluralBoundary =
+    after === "s" && (afterIndex + 1 >= lower.length || boundary(lower[afterIndex + 1]));
+  return boundary(before) && (boundary(after) || pluralBoundary);
+}
+
+const NEGATION = /\b(not|no|never|without|don't|dont|do not)\b/;
+
+/**
+ * Whether the words just before a keyword negate it ("not a home loan,
+ * just a personal loan"). Only the last four words of the current clause
+ * count, so an earlier "no children" never negates a later product.
+ */
+function isNegated(lower: string, index: number): boolean {
+  const clauseStart = Math.max(
+    lower.lastIndexOf(".", index - 1),
+    lower.lastIndexOf(",", index - 1),
+    lower.lastIndexOf(";", index - 1),
+    index - 48,
+  );
+  const tail = lower
+    .slice(clauseStart + 1, index)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-4)
+    .join(" ");
+  return NEGATION.test(tail);
+}
+
+/**
+ * The products a message points at, most specific first. A generic keyword
+ * ("insurance", "loan") only counts when no specific product matched the
+ * same span, so "phone insurance" never also yields "car insurance".
+ * Negated mentions ("not a bond — a personal loan") do not count.
+ */
+export function productsForText(text: string): ProductDef[] {
+  const lower = text.toLowerCase();
+  const matched: { def: ProductDef; index: number; length: number }[] = [];
+  for (const def of PRODUCTS) {
+    for (const keyword of def.keywords) {
+      let from = 0;
+      let affirmed = -1;
+      for (;;) {
+        const at = lower.indexOf(keyword, from);
+        if (at === -1) break;
+        if (hasBoundaries(lower, at, keyword) && !isNegated(lower, at)) {
+          affirmed = at;
+          break;
+        }
+        from = at + keyword.length;
+      }
+      if (affirmed !== -1) {
+        matched.push({ def, index: affirmed, length: keyword.length });
+        break;
+      }
+    }
+  }
+  // Proximity phrasing the keyword list cannot spell: "insurance for my
+  // phone" in either word order, within one clause.
+  const phoneDef = PRODUCTS.find((def) => def.id === "phone-insurance");
+  if (phoneDef && !matched.some((hit) => hit.def === phoneDef)) {
+    for (const pattern of [
+      /\b(phone|cellphone|gadget)\b[^.;]{0,40}\b(insurance|cover|insured|insure)\b/,
+      /\b(insurance|cover|insure)\b[^.;]{0,40}\b(phone|cellphone|gadget)\b/,
+    ]) {
+      const found = pattern.exec(lower);
+      if (found && !isNegated(lower, found.index)) {
+        matched.push({ def: phoneDef, index: found.index, length: found[0].length });
+        break;
+      }
+    }
+  }
+  matched.sort((a, b) => a.index - b.index || b.length - a.length);
+  const kept: ProductDef[] = [];
+  const claimed: { start: number; end: number }[] = [];
+  for (const hit of matched) {
+    const start = hit.index;
+    const end = hit.index + hit.length;
+    const overlaps = claimed.some((span) => start < span.end && end > span.start);
+    if (overlaps) continue;
+    claimed.push({ start, end });
+    if (!kept.includes(hit.def)) kept.push(hit.def);
+  }
+  return kept;
+}
+
+export function productById(id: string): ProductDef | null {
+  return PRODUCTS.find((def) => def.id === id) ?? null;
+}

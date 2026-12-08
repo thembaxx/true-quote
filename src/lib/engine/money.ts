@@ -24,6 +24,42 @@ export function pctOfCents(cents: number, pct: number): number {
   return Math.round((cents * pct) / 100);
 }
 
+export interface BalancePoint {
+  /** Snapshot label, e.g. "Month 12". */
+  label: string;
+  balanceZar: number;
+}
+
+/**
+ * Balance snapshots for a chart: simulate month by month (interest on the
+ * opening balance, then the payment) and snapshot every `stepMonths`, always
+ * ending at the settled balance. Deterministic integer-cent maths, the same
+ * inputs the instalment figures are computed from.
+ */
+export function balanceTrend(
+  principalCents: number,
+  annualRatePct: number,
+  monthlyPaymentCents: number,
+  months: number,
+  stepMonths: number,
+  monthlyFeeCents = 0,
+): BalancePoint[] {
+  const monthlyRate = annualRatePct / 100 / 12;
+  const points: BalancePoint[] = [{ label: "Month 0", balanceZar: toZar(principalCents) }];
+  let balanceCents = principalCents;
+  for (let month = 1; month <= months && balanceCents > 0; month += 1) {
+    const interestCents = Math.round(balanceCents * monthlyRate);
+    const dueCents = balanceCents + interestCents + monthlyFeeCents;
+    // The final month settles whatever rounding left, as a real schedule does.
+    const paymentCents = month === months ? dueCents : Math.min(monthlyPaymentCents, dueCents);
+    balanceCents = dueCents - paymentCents;
+    if (month % stepMonths === 0 || balanceCents <= 0) {
+      points.push({ label: `Month ${month}`, balanceZar: toZar(Math.max(balanceCents, 0)) });
+    }
+  }
+  return points;
+}
+
 /** Monthly instalment in cents for an amortising loan (standard annuity formula). */
 export function amortizedPaymentCents(
   principalCents: number,
@@ -33,6 +69,19 @@ export function amortizedPaymentCents(
   const monthlyRate = annualRatePct / 100 / 12;
   if (monthlyRate === 0) return Math.round(principalCents / months);
   return Math.round((principalCents * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months)));
+}
+
+/**
+ * Whether a provider name matches a person-named filter list. Matching is
+ * on the normalised full name ("Discovery Health") or its first word
+ * ("Discovery"), so a named provider narrows the search without the caller
+ * needing the table's exact spelling.
+ */
+export function matchesProvider(name: string, providers?: readonly string[]): boolean {
+  if (!providers || providers.length === 0) return true;
+  const norm = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const wanted = providers.map(norm);
+  return wanted.includes(norm(name)) || wanted.includes(norm(name.trim().split(/\s+/)[0] ?? ""));
 }
 
 /** Rounds a ZAR figure to two decimals. Percentages and shares only; money sums are cents. */

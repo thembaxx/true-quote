@@ -1,6 +1,7 @@
 import { PERSONAL_INSURANCE_PLANS } from "./insurance-plans-personal";
 import type { RateCardMeta } from "./rate-card";
 import { INDICATIVE_2026_META } from "./rate-card";
+import type { InsuranceProductId } from "@/lib/products";
 
 /**
  * Indicative South African short-term and life insurance dataset.
@@ -10,7 +11,7 @@ import { INDICATIVE_2026_META } from "./rate-card";
  * no published rate card behind these figures, so `sourceUrl` stays null.
  */
 
-export type InsuranceProduct = "car" | "building" | "contents" | "life";
+export type InsuranceProduct = InsuranceProductId;
 
 export interface InsurancePlan extends RateCardMeta {
   id: string;

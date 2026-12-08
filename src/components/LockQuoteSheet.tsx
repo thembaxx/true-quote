@@ -197,7 +197,7 @@ export function LockQuoteSheet({
         setError(
           typeof payload?.error === "string"
             ? payload.error
-            : "The server did not bind this quote. Try again.",
+            : "The server did not record this shortlist. Try again.",
         );
         return;
       }
@@ -218,7 +218,7 @@ export function LockQuoteSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Lock quote" snap="tall">
+    <Sheet open={open} onClose={onClose} title="Shortlist quote" snap="tall">
       <div className="flex flex-col gap-4 pb-1">
         {/* Link tile header (phase 3): 48px provider tile beside the
             name/provider stack; the catch Callout follows immediately,

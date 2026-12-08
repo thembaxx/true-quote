@@ -23,7 +23,10 @@ export type FindingCode =
   | "rank_mismatch"
   | "arithmetic_mismatch"
   | "untraceable_layout"
-  | "untraced_prose";
+  | "untraced_prose"
+  | "attribute_mismatch"
+  | "untraced_caveat"
+  | "compare_product_mismatch";
 
 /** The three rate tables a card can be priced from, as the tool that returned it knows it. */
 export type Category = "medical" | "insurance" | "credit";
@@ -115,9 +118,7 @@ function defers(element: CheckElement): boolean {
     if (Array.isArray(node)) return node.some((entry) => walk(entry, depth + 1));
     if (!isRecord(node)) return false;
     if (DEFERRED_KEYS.some((key) => key in node)) return true;
-    return Object.entries(node).some(
-      ([key, value]) => key !== "visible" && walk(value, depth + 1),
-    );
+    return Object.entries(node).some(([key, value]) => key !== "visible" && walk(value, depth + 1));
   };
 
   return walk(element, 0);
@@ -326,12 +327,42 @@ export interface RateRow {
   finePrintCatch: string;
   /** The rate table it came from, so a card cannot relabel a premium as a loan instalment. */
   category?: Category;
+  /** Structured attributes a card may copy, when the tool result carried them. */
+  withinBudget?: boolean;
+  tier?: string;
+  excessZar?: number;
+  annualPremiumZar?: number;
+  annualZar?: number;
+  totalCostZar?: number;
+  gpCoverPct?: number;
+  specialistCoverPct?: number;
+  dayClinicCoverPct?: number;
+  admissionCoverPct?: number;
+  chronicMedsCoverPct?: number;
+  annualRatePct?: number;
+  monthlyInstalmentZar?: number;
+  monthlyServiceFeeZar?: number;
+  monthlyCreditLifeZar?: number;
+  initiationFeeZar?: number;
+  lateJoinerPenaltyZar?: number;
+  lateJoinerPenaltyPct?: number;
+  totalRepayableZar?: number;
+  monthsToSettle?: number;
+  monthlyFeeZar?: number;
+  highlight?: string;
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
 }
 
 /** Which table a tool reads, so a row knows its own category even when it does not say. */
 function categoryOfTool(partType: string): Category | undefined {
   if (/medical/i.test(partType)) return "medical";
   if (/insurance/i.test(partType)) return "insurance";
+  // Home loans price through the credit category; credit cards match /credit/i.
+  if (/homeloan/i.test(partType)) return "credit";
   if (/credit/i.test(partType)) return "credit";
   return undefined;
 }
@@ -370,10 +401,16 @@ function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | 
           ? item.name
           : "";
   const monthlyZar =
-    asNumber(item.monthlyZar) ?? asNumber(item.monthlyPremiumZar) ?? asNumber(item.monthlyTotalZar);
+    asNumber(item.monthlyZar) ??
+    asNumber(item.monthlyPremiumZar) ??
+    asNumber(item.monthlyTotalZar) ??
+    asNumber(item.monthlyPaymentZar);
 
   if (!productId || !provider || !name || monthlyZar === null) return null;
   const category = isCategory(item.category) ? item.category : fallback;
+  const num = (key: string): number | null => asNumber(item[key]);
+  const attribute = <K extends keyof RateRow>(key: K, value: RateRow[K] | null | undefined) =>
+    value === null || value === undefined ? {} : { [key]: value };
   return {
     productId,
     provider,
@@ -381,6 +418,36 @@ function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | 
     monthlyZar,
     finePrintCatch: typeof item.finePrintCatch === "string" ? item.finePrintCatch : "",
     ...(category ? { category } : {}),
+    ...attribute("withinBudget", typeof item.withinBudget === "boolean" ? item.withinBudget : null),
+    ...attribute("tier", typeof item.tier === "string" ? item.tier : null),
+    ...attribute("excessZar", num("excessZar")),
+    ...attribute("annualPremiumZar", num("annualPremiumZar")),
+    ...attribute("annualZar", num("annualZar")),
+    ...attribute("totalCostZar", num("totalCostZar")),
+    ...attribute("gpCoverPct", num("gpCoverPct")),
+    ...attribute("specialistCoverPct", num("specialistCoverPct")),
+    ...attribute("dayClinicCoverPct", num("dayClinicCoverPct")),
+    ...attribute("admissionCoverPct", num("admissionCoverPct")),
+    ...attribute("chronicMedsCoverPct", num("chronicMedsCoverPct")),
+    ...attribute("annualRatePct", num("annualRatePct")),
+    ...attribute("monthlyInstalmentZar", num("monthlyInstalmentZar")),
+    ...attribute("monthlyServiceFeeZar", num("monthlyServiceFeeZar")),
+    ...attribute("monthlyCreditLifeZar", num("monthlyCreditLifeZar")),
+    ...attribute("initiationFeeZar", num("initiationFeeZar")),
+    ...attribute("lateJoinerPenaltyZar", num("lateJoinerPenaltyZar")),
+    ...attribute("lateJoinerPenaltyPct", num("lateJoinerPenaltyPct")),
+    ...attribute("totalRepayableZar", num("totalRepayableZar")),
+    ...attribute("monthsToSettle", num("monthsToSettle")),
+    ...attribute("monthlyFeeZar", num("monthlyFeeZar")),
+    ...attribute("highlight", typeof item.highlight === "string" ? item.highlight : null),
+    ...attribute("gpCopayZar", num("gpCopayZar")),
+    ...attribute("specialistCopayZar", num("specialistCopayZar")),
+    ...attribute("admissionCopayZar", num("admissionCopayZar")),
+    ...attribute("dayToDayNote", typeof item.dayToDayNote === "string" ? item.dayToDayNote : null),
+    ...attribute(
+      "waitingPeriodNote",
+      typeof item.waitingPeriodNote === "string" ? item.waitingPeriodNote : null,
+    ),
   };
 }
 
@@ -401,6 +468,10 @@ interface Grounding {
   simulations: SimulationRow[];
   /** Every number that appeared anywhere in a tool result, in cents. */
   amounts: Set<number>;
+  /** Tool caveat and assumption strings, normalised, that a CaveatsCard may copy. */
+  caveats: Set<string>;
+  /** Trend point labels a ChartCard may use, normalised. */
+  trendLabels: Set<string>;
   calls: number;
 }
 
@@ -418,17 +489,82 @@ function collect(node: unknown, grounding: Grounding, depth: number, fallback?: 
   if (!isRecord(node)) return;
 
   const row = readRow(node, fallback);
-  if (row && !grounding.rows.has(row.productId)) grounding.rows.set(row.productId, row);
+  if (row) {
+    const existing = grounding.rows.get(row.productId);
+    if (!existing) {
+      grounding.rows.set(row.productId, row);
+    } else {
+      // The same product priced by a later tool in the turn (monthly search,
+      // then the year plan) carries attributes the first row did not. Fill
+      // only the gaps: price, provider, name and fine print stay with the
+      // first row, so a later row cannot quietly rewrite them.
+      const optional = [
+        "withinBudget",
+        "tier",
+        "excessZar",
+        "annualPremiumZar",
+        "annualZar",
+        "totalCostZar",
+        "gpCoverPct",
+        "specialistCoverPct",
+        "dayClinicCoverPct",
+        "admissionCoverPct",
+        "chronicMedsCoverPct",
+        "annualRatePct",
+        "monthlyInstalmentZar",
+        "monthlyServiceFeeZar",
+        "monthlyCreditLifeZar",
+        "initiationFeeZar",
+        "lateJoinerPenaltyZar",
+        "lateJoinerPenaltyPct",
+        "totalRepayableZar",
+        "monthsToSettle",
+        "monthlyFeeZar",
+        "highlight",
+        "gpCopayZar",
+        "specialistCopayZar",
+        "admissionCopayZar",
+        "dayToDayNote",
+        "waitingPeriodNote",
+      ] as const;
+      for (const key of optional) {
+        if (existing[key] === undefined && row[key] !== undefined) {
+          (existing as unknown as Record<string, unknown>)[key] = row[key];
+        }
+      }
+      if (existing.category === undefined && row.category !== undefined) {
+        existing.category = row.category;
+      }
+    }
+  }
 
   const simulation = readSimulation(node);
   if (simulation) grounding.simulations.push(simulation);
 
-  for (const value of Object.values(node)) collect(value, grounding, depth + 1, fallback);
+  if (typeof node.label === "string" && asNumber(node.balanceZar) !== null) {
+    grounding.trendLabels.add(normalise(node.label));
+  }
+
+  for (const [key, value] of Object.entries(node)) {
+    if ((key === "assumptions" || key === "caveats") && Array.isArray(value)) {
+      for (const entry of value) {
+        if (typeof entry === "string") grounding.caveats.add(normalise(entry));
+      }
+    }
+    collect(value, grounding, depth + 1, fallback);
+  }
 }
 
 /** The rate rows and figures a set of tool results backs. */
 export function readGrounding(parts: readonly CheckPart[]): Grounding {
-  const grounding: Grounding = { rows: new Map(), simulations: [], amounts: new Set(), calls: 0 };
+  const grounding: Grounding = {
+    rows: new Map(),
+    simulations: [],
+    amounts: new Set(),
+    caveats: new Set(),
+    trendLabels: new Set(),
+    calls: 0,
+  };
 
   for (const part of parts) {
     if (!part.type.startsWith("tool-")) continue;
@@ -450,8 +586,7 @@ export function readGrounding(parts: readonly CheckPart[]): Grounding {
 const rand = (amount: number): string => `R${amount.toLocaleString("en-ZA")}`;
 
 /** A rand amount written in prose: R2 040, R1 207.50, R500. */
-const RAND_IN_PROSE =
-  /\bR\s?(\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)/g;
+const RAND_IN_PROSE = /\bR\s?(\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?)/g;
 
 /** "2 040" -> 2040; "1 207,50" or "1 207.50" -> 1207.5. */
 function proseRand(raw: string): number | null {
@@ -534,6 +669,12 @@ export function verifySpec(
     return false;
   };
 
+  /** Any figure in displayed free text must be one a tool result returned. */
+  const checkTextFigures = (key: string, text: unknown): void => {
+    if (typeof text !== "string") return;
+    for (const figure of readFigures(text)) checkFigure(key, "Figure", figure);
+  };
+
   const checkOffer = (key: string, props: Record<string, unknown>): void => {
     const productId = typeof props.productId === "string" ? props.productId : "";
     const row = grounding.rows.get(productId);
@@ -603,6 +744,23 @@ export function verifySpec(
       });
     }
 
+    // The highlight is displayed sales copy: it must be the row's own
+    // highlight, never rewritten with a saving the table did not state.
+    if (typeof props.highlight === "string" && props.highlight.trim() !== "") {
+      if (row.highlight === undefined || normalise(props.highlight) !== normalise(row.highlight)) {
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message:
+            row.highlight === undefined
+              ? `A highlight is shown for ${row.name}, but its rate table row carries none.`
+              : `Highlight does not match the rate table row for ${row.name}.`,
+        });
+      }
+    }
+
     if (typeof props.finePrintCatch === "string" && row.finePrintCatch !== "") {
       if (normalise(props.finePrintCatch) !== normalise(row.finePrintCatch)) {
         record({
@@ -611,6 +769,102 @@ export function verifySpec(
           element: key,
           productId,
           message: "Fine print does not match the rate table row.",
+        });
+      }
+    }
+
+    // Structured attributes are copied too, so they are checked with the same
+    // strictness as the price: a wrong excess or cover share is a wrong card.
+    const numericAttributes = [
+      ["excessZar", "Excess"],
+      ["annualPremiumZar", "Annual premium"],
+      ["annualZar", "Annual amount"],
+      ["totalCostZar", "Total cost of credit"],
+      ["gpCoverPct", "GP cover share"],
+      ["specialistCoverPct", "Specialist cover share"],
+      ["dayClinicCoverPct", "Day clinic cover share"],
+      ["admissionCoverPct", "Hospital cover share"],
+      ["chronicMedsCoverPct", "Chronic medicine cover share"],
+      ["annualRatePct", "Interest rate"],
+      ["monthlyInstalmentZar", "Instalment"],
+      ["monthlyServiceFeeZar", "Service fee"],
+      ["monthlyCreditLifeZar", "Credit life"],
+      ["initiationFeeZar", "Initiation fee"],
+      ["lateJoinerPenaltyZar", "Late-joiner penalty"],
+      ["lateJoinerPenaltyPct", "Late-joiner penalty share"],
+      ["totalRepayableZar", "Total repayable"],
+      ["monthsToSettle", "Months to settle"],
+      ["monthlyFeeZar", "Account fee"],
+      ["gpCopayZar", "GP co-payment"],
+      ["specialistCopayZar", "Specialist co-payment"],
+      ["admissionCopayZar", "Hospital admission co-payment"],
+    ] as const;
+    const formatAttribute = (prop: string, value: number): string =>
+      prop === "monthsToSettle"
+        ? `${value} months`
+        : prop.endsWith("Pct")
+          ? `${value}%`
+          : rand(value);
+    for (const [prop, label] of numericAttributes) {
+      if (!(prop in props) || isDynamic(props[prop])) continue;
+      const shown = asNumber(props[prop]);
+      const expected = row[prop];
+      if (shown === null || expected === undefined || cents(shown) !== cents(expected)) {
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message:
+            expected === undefined
+              ? `${label} is shown, but the rate table row for ${row.name} carries no ${label.toLowerCase()}.`
+              : shown === null
+                ? `${label} is not a number, but the rate table row says ${formatAttribute(prop, expected)}.`
+                : `${label} shows ${formatAttribute(prop, shown)} but the rate table row says ${formatAttribute(prop, expected)}.`,
+        });
+      }
+    }
+
+    for (const [prop, label] of [
+      ["dayToDayNote", "Day-to-day note"],
+      ["waitingPeriodNote", "Waiting-period note"],
+    ] as const) {
+      if (typeof props[prop] !== "string" || props[prop].trim() === "") continue;
+      const expected = row[prop];
+      if (expected === undefined || normalise(props[prop]) !== normalise(expected)) {
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message:
+            expected === undefined
+              ? `${label} is shown for ${row.name}, but its rate table row carries none.`
+              : `${label} does not match the rate table row for ${row.name}.`,
+        });
+      }
+    }
+
+    if (typeof props.tier === "string" && row.tier !== undefined) {
+      if (normalise(props.tier) !== normalise(row.tier)) {
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message: `Tier "${props.tier}" does not match the source row, ${row.tier}.`,
+        });
+      }
+    }
+
+    if (typeof props.withinBudget === "boolean" && row.withinBudget !== undefined) {
+      if (props.withinBudget !== row.withinBudget) {
+        record({
+          code: "attribute_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message: `Budget flag does not match the source row for ${row.name}.`,
         });
       }
     }
@@ -669,7 +923,119 @@ export function verifySpec(
         : typeof props.value === "number"
           ? String(props.value)
           : "";
+    // The typed twin of the display text: when present it is what the card
+    // renders, so it is checked as a number and the legacy string is not
+    // parsed. String-only metrics (older turns) keep the parsed check.
+    const amount = isDynamic(props.amountZar) ? null : asNumber(props.amountZar);
+    if (amount !== null) {
+      checkFigure(key, "Figure", amount);
+      checkTextFigures(key, props.hint);
+      return;
+    }
     for (const figure of readFigures(value)) checkFigure(key, "Figure", figure);
+    checkTextFigures(key, props.hint);
+  };
+
+  const checkCaveats = (key: string, props: Record<string, unknown>): void => {
+    const items = Array.isArray(props.items) ? props.items : [];
+    for (const item of items) {
+      if (typeof item !== "string") continue;
+      if (!grounding.caveats.has(normalise(item))) {
+        record({
+          code: "untraced_caveat",
+          severity: "error",
+          element: key,
+          message:
+            "A caveat on this card was not returned by a rate table in this turn, so it cannot be shown as a table caveat.",
+        });
+      }
+    }
+  };
+
+  const checkCompareTable = (key: string, props: Record<string, unknown>): void => {
+    const ids = Array.isArray(props.productIds)
+      ? props.productIds.filter((id): id is string => typeof id === "string")
+      : [];
+    const category = isCategory(props.category) ? props.category : null;
+    if (ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length) {
+      record({
+        code: "compare_product_mismatch",
+        severity: "error",
+        element: key,
+        message: "This comparison table must name between two and four different offers.",
+      });
+      return;
+    }
+    for (const productId of ids) {
+      const row = grounding.rows.get(productId);
+      figures += 1;
+      if (!row || (category && row.category && row.category !== category)) {
+        record({
+          code: "compare_product_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message: category
+            ? `Offer "${productId}" is not a ${category} row in this turn, so it cannot enter this comparison table.`
+            : `Offer "${productId}" is not in any tool result in this turn.`,
+        });
+      } else {
+        traced += 1;
+      }
+    }
+  };
+
+  const checkChart = (key: string, props: Record<string, unknown>): void => {
+    // Every plotted point is a figure: it must be a number a tool result in
+    // this turn carried (the balanceTrend series), checked point by point.
+    const points = Array.isArray(props.points) ? props.points : [];
+    if (points.length < 2 || points.length > 36) {
+      record({
+        code: "untraced_figure",
+        severity: "error",
+        element: key,
+        message: "This chart must plot between two and 36 returned points.",
+      });
+      return;
+    }
+    const comparisonPoints = Array.isArray(props.comparisonPoints) ? props.comparisonPoints : [];
+    if (
+      comparisonPoints.length > 0 &&
+      (comparisonPoints.length < 2 || comparisonPoints.length > 36)
+    ) {
+      record({
+        code: "untraced_figure",
+        severity: "error",
+        element: key,
+        message: "This chart's comparison must also plot between two and 36 returned points.",
+      });
+      return;
+    }
+    for (const point of [...points, ...comparisonPoints]) {
+      if (!isRecord(point)) continue;
+      if (typeof point.label === "string" && !grounding.trendLabels.has(normalise(point.label))) {
+        record({
+          code: "untraced_figure",
+          severity: "error",
+          element: key,
+          message: `Chart label "${point.label}" was not returned by a rate table trend in this turn.`,
+        });
+      }
+      if (isDynamic(point.valueZar)) continue;
+      const value = asNumber(point.valueZar);
+      if (value !== null) checkFigure(key, "Chart point", value);
+    }
+    checkTextFigures(key, props.title);
+    checkTextFigures(key, props.subtitle);
+    checkTextFigures(key, props.seriesLabel);
+    checkTextFigures(key, props.caption);
+  };
+
+  const checkRefine = (key: string, props: Record<string, unknown>): void => {
+    // A follow-up prompt is the person's next turn, written by the model: any
+    // figure in it must be a figure this turn's tables returned.
+    const prompt = typeof props.promptText === "string" ? props.promptText : "";
+    for (const figure of readFigures(prompt)) checkFigure(key, "Figure", figure);
   };
 
   const checkSimulation = (key: string, props: Record<string, unknown>): void => {
@@ -716,6 +1082,28 @@ export function verifySpec(
           element: key,
           message: `${label} of ${rand(value)} does not match the simulation row for ${plan} (${rand(expected)}).`,
         });
+      }
+    }
+
+    if (!isDynamic(props.outOfPocketSharePct)) {
+      const share = asNumber(props.outOfPocketSharePct);
+      if (share !== null) {
+        if (!source) {
+          checkFigure(key, "Your share", share);
+        } else {
+          const expected =
+            Math.round((source.outOfPocketZar / source.typicalCostZar) * 10000) / 100;
+          figures += 1;
+          if (Math.round(share * 100) === Math.round(expected * 100)) traced += 1;
+          else {
+            record({
+              code: "untraced_figure",
+              severity: "error",
+              element: key,
+              message: `Your share of ${share}% does not match the simulation row for ${plan} (${expected}%).`,
+            });
+          }
+        }
       }
     }
   };
@@ -779,7 +1167,8 @@ export function verifySpec(
     }
   };
 
-  for (const [key, element] of Object.entries(elements)) {    if (!element || typeof element.type !== "string") continue;
+  for (const [key, element] of Object.entries(elements)) {
+    if (!element || typeof element.type !== "string") continue;
     const props = isRecord(element.props) ? element.props : {};
 
     if (defers(element)) {
@@ -802,7 +1191,31 @@ export function verifySpec(
     if (element.type === "AnnualCostCard") checkAnnual(key, props);
     else if (element.type === "MetricCard") checkMetric(key, props);
     else if (element.type === "ScenarioSimulatorCard") checkSimulation(key, props);
-    else if (element.type === "SectionGrid") checkGrid(key, element.children ?? []);
+    else if (element.type === "SectionGrid") {
+      checkGrid(key, element.children ?? []);
+      checkTextFigures(key, props.title);
+      checkTextFigures(key, props.subtitle);
+    } else if (element.type === "CaveatsCard") {
+      checkCaveats(key, props);
+      checkTextFigures(key, props.title);
+    } else if (element.type === "CompareTableCard") {
+      checkCompareTable(key, props);
+      checkTextFigures(key, props.title);
+    } else if (element.type === "RefineButton") checkRefine(key, props);
+    else if (element.type === "ChartCard") checkChart(key, props);
+    else if (element.type === "IntakeCard") {
+      // An intake card carries no figures by rule; any figure in its text
+      // must still trace to a tool result from this turn.
+      checkTextFigures(key, props.title);
+      checkTextFigures(key, props.intro);
+    } else if (element.type === "UnavailableCard") {
+      checkTextFigures(key, props.title);
+      checkTextFigures(key, props.reason);
+      checkTextFigures(key, props.canStill);
+      checkTextFigures(key, props.nextStep);
+    } else if (element.type === "ActionButton") {
+      checkTextFigures(key, props.label);
+    }
   }
 
   if (grounding.calls > 0) {

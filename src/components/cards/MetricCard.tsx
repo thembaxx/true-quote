@@ -3,6 +3,14 @@
 import { SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { Card } from "@/components/ui/Card";
 import { Figure } from "@/components/ui/Figure";
+import { formatZar } from "@/lib/engine/money";
+
+const CADENCE_LABEL = {
+  month: "/ month",
+  year: "/ year",
+  term: "over the term",
+  once: "once-off",
+} as const;
 
 const TONE = {
   emerald: "verify",
@@ -14,28 +22,41 @@ const TONE = {
 export function MetricCard({
   label,
   value,
+  amountZar,
+  cadence,
   hint,
   tone = "neutral",
   variant = "card",
 }: {
   label: string;
   value: string;
+  /** Typed twin of `value`: when present the figure is formatted from this number. */
+  amountZar?: number;
+  cadence?: "month" | "year" | "term" | "once";
   hint?: string;
   tone?: "emerald" | "amber" | "neutral";
   variant?: "card" | "row";
 }) {
   const toneName = TONE[tone];
-  const isFigure = value.length <= 48 && !/[.!?]\s/.test(value);
+  // The typed amount wins over parsing the display text; the string stays as
+  // the accessible rendering for turns emitted before amountZar existed.
+  const displayValue =
+    amountZar !== undefined
+      ? cadence
+        ? `${formatZar(amountZar)} ${CADENCE_LABEL[cadence]}`
+        : formatZar(amountZar)
+      : value;
+  const isFigure = displayValue.length <= 48 && !/[.!?]\s/.test(displayValue);
 
   if (variant === "row") {
     return (
       <div className="flex items-baseline justify-between gap-4 py-2.5">
         <span className="text-footnote text-ink-muted">{label}</span>
         {isFigure ? (
-          <Figure value={value} size="row" tone={toneName} />
+          <Figure value={displayValue} size="row" tone={toneName} />
         ) : (
           <span className="max-w-[34ch] text-right text-footnote leading-snug text-ink">
-            {value}
+            {displayValue}
           </span>
         )}
       </div>
@@ -64,9 +85,9 @@ export function MetricCard({
           )}
         </div>
         {isFigure ? (
-          <Figure value={value} size="figure" tone={toneName} />
+          <Figure value={displayValue} size="figure" tone={toneName} />
         ) : (
-          <p className="text-pretty text-body leading-relaxed text-ink">{value}</p>
+          <p className="text-pretty text-body leading-relaxed text-ink">{displayValue}</p>
         )}
       </div>
       {hint && <p className="px-2 pb-1 text-footnote leading-relaxed text-ink-muted">{hint}</p>}

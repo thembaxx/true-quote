@@ -1,0 +1,192 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { searchHomeLoan } from "@/lib/engine/home-loan";
+import { formatZar } from "@/lib/engine/money";
+import { Slider } from "@/components/ui/Slider";
+import { clamp } from "@/lib/numbers";
+import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
+import { LiveOptionRow } from "./LiveOptionRow";
+import { LockQuoteButton } from "./LockQuoteButton";
+import { RiskBalance } from "./RiskBalance";
+import { WhatIfControls } from "./WhatIfControls";
+
+export interface HomeLoanLiveInput {
+  principalZar: number;
+  termMonths: number;
+  monthlyBudgetZar?: number;
+}
+
+const PRINCIPAL_MIN = 100000;
+const PRINCIPAL_MAX = 12000000;
+const TERM_MIN = 60;
+const TERM_MAX = 360;
+const BUDGET_MIN = 500;
+const BUDGET_MAX = 100000;
+
+function formatTerm(months: number): string {
+  if (months % 12 === 0) return `${months / 12} years`;
+  return `${months} months`;
+}
+
+/** Recomputes home loan instalments and total cost as amount, term and budget change. */
+export function HomeLoanLivePanel({
+  initial,
+  turnId,
+  verified = true,
+}: {
+  initial: HomeLoanLiveInput;
+  turnId?: string | null;
+  verified?: boolean;
+}) {
+  const [principal, setPrincipal] = useState(
+    clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX),
+  );
+  const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
+  const [budget, setBudget] = useState(
+    clamp(initial.monthlyBudgetZar ?? 20000, BUDGET_MIN, BUDGET_MAX),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectionId = useId();
+
+  const reset = () => {
+    setPrincipal(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));
+    setTerm(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
+    setBudget(clamp(initial.monthlyBudgetZar ?? 20000, BUDGET_MIN, BUDGET_MAX));
+    setSelectedId(null);
+  };
+
+  const { options } = useMemo(
+    () =>
+      searchHomeLoan({
+        principalZar: principal,
+        termMonths: term,
+        monthlyBudgetZar: budget,
+      }),
+    [principal, term, budget],
+  );
+
+  const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <WhatIfControls
+        summary={
+          selected ? (
+            <>
+              <span className="font-medium text-ink">
+                {selected.lender} {selected.product}
+              </span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-ink">{formatZar(selected.monthlyTotalZar)}</span>
+              <span className="text-ink-subtle">/mo</span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-warn">{formatZar(selected.totalCostZar)}</span>
+              <span className="text-ink-subtle"> cost of credit</span>
+            </>
+          ) : null
+        }
+        onReset={reset}
+      >
+        <Slider
+          label="Loan amount"
+          value={principal}
+          min={PRINCIPAL_MIN}
+          max={PRINCIPAL_MAX}
+          step={10000}
+          onChange={setPrincipal}
+          format={formatZar}
+        />
+        <Slider
+          label="Term"
+          value={term}
+          min={TERM_MIN}
+          max={TERM_MAX}
+          step={12}
+          onChange={setTerm}
+          format={formatTerm}
+        />
+        <Slider
+          label="Monthly budget"
+          value={budget}
+          min={BUDGET_MIN}
+          max={BUDGET_MAX}
+          step={500}
+          onChange={setBudget}
+          format={formatZar}
+        />
+      </WhatIfControls>
+
+      {selected && (
+        <RiskBalance
+          title="Loan vs cost of credit"
+          left={{ label: "Loan amount", amountZar: principal }}
+          right={{ label: "Cost of credit, over the term", amountZar: selected.totalCostZar }}
+          caption={`${formatZar(selected.totalRepayableZar)} repayable over ${formatTerm(term)}. Registration and transfer costs are extra.`}
+        />
+      )}
+
+      {options.length === 0 ? (
+        <p className="text-body text-ink-muted">
+          No lender in this dataset prices that amount over that term. Try a smaller loan or a
+          longer term.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {options.map((option) => (
+            <LiveOptionRow
+              key={option.offerId}
+              title={`${option.lender} ${option.product}`}
+              subtitle={option.withinBudget ? "Within budget" : "Over your budget"}
+              amount={formatZar(option.monthlyTotalZar)}
+              amountNote={`${option.annualRatePct}% a year`}
+              selected={option.offerId === selected?.offerId}
+              selectionId={selectionId}
+              onSelect={() => setSelectedId(option.offerId)}
+              provider={option.lender}
+            />
+          ))}
+        </div>
+      )}
+
+      {selected && (
+        <>
+          <SelectedDetailShell>
+            <CatchCard text={selected.finePrintCatch} />
+            <DetailCard
+              rows={[
+                {
+                  label: "Cost of credit",
+                  value: formatZar(selected.totalCostZar),
+                  warn: true,
+                  hint: "Interest over the full term. Registration costs are extra.",
+                },
+                { label: "Interest rate", value: `${selected.annualRatePct}% a year` },
+                { label: "Total repayable", value: formatZar(selected.totalRepayableZar) },
+                ...(selected.monthlyFeeZar > 0
+                  ? [{ label: "Account fee", value: `${formatZar(selected.monthlyFeeZar)}/mo` }]
+                  : []),
+              ]}
+            />
+          </SelectedDetailShell>
+          <div>
+            <LockQuoteButton
+              productId={selected.offerId}
+              category="credit"
+              liveKind="home-loan"
+              provider={selected.lender}
+              name={selected.product}
+              monthlyZar={selected.monthlyTotalZar}
+              inputs={{ principalZar: principal, termMonths: term, monthlyBudgetZar: budget }}
+              finePrintCatch={selected.finePrintCatch}
+              riskLabel="Cost of credit, over the term"
+              riskZar={selected.totalCostZar}
+              turnId={turnId}
+              disabled={!verified}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

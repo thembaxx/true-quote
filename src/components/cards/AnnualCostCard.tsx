@@ -10,6 +10,12 @@ import { useOfferDetail } from "@/components/offer-detail-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
+import {
+  AttributeRows,
+  CoverLine,
+  ProvenanceLine,
+  WithinBudgetPill,
+} from "@/components/cards/CardExtras";
 
 /**
  * One plan over twelve months: premiums plus the year's expected
@@ -30,6 +36,20 @@ export function AnnualCostCard({
   highlight,
   finePrintCatch,
   rank,
+  withinBudget,
+  tier,
+  lateJoinerPenaltyPct,
+  lateJoinerPenaltyZar,
+  gpCopayZar,
+  specialistCopayZar,
+  admissionCopayZar,
+  dayToDayNote,
+  waitingPeriodNote,
+  gpCoverPct,
+  specialistCoverPct,
+  dayClinicCoverPct,
+  admissionCoverPct,
+  chronicMedsCoverPct,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -42,6 +62,20 @@ export function AnnualCostCard({
   highlight?: string;
   finePrintCatch: string;
   rank?: number;
+  withinBudget?: boolean;
+  tier?: "hospital-only" | "saver" | "comprehensive";
+  lateJoinerPenaltyPct?: number;
+  lateJoinerPenaltyZar?: number;
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
+  gpCoverPct?: number;
+  specialistCoverPct?: number;
+  dayClinicCoverPct?: number;
+  admissionCoverPct?: number;
+  chronicMedsCoverPct?: number;
 }) {
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
@@ -138,6 +172,31 @@ export function AnnualCostCard({
           <p className="mt-2 text-caption tabular-nums leading-relaxed text-ink-subtle">
             Premiums {premiumShare}% · expected care {100 - premiumShare}%
           </p>
+        </div>
+        <AttributeRows
+          attributes={{
+            tier,
+            lateJoinerPenaltyZar,
+            lateJoinerPenaltyPct,
+            gpCopayZar,
+            specialistCopayZar,
+            admissionCopayZar,
+            dayToDayNote,
+            waitingPeriodNote,
+          }}
+        />
+        <div className="mt-2.5 flex flex-col gap-1">
+          <WithinBudgetPill withinBudget={withinBudget} />
+          <CoverLine
+            cover={{
+              gpCoverPct,
+              specialistCoverPct,
+              dayClinicCoverPct,
+              admissionCoverPct,
+              chronicMedsCoverPct,
+            }}
+          />
+          <ProvenanceLine productId={productId} />
         </div>
         {highlight && (
           <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted">

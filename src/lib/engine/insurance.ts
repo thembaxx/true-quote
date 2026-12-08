@@ -3,7 +3,7 @@ import {
   type InsurancePlan,
   type InsuranceProduct,
 } from "@/lib/data/insurance-plans";
-import { toCents, toZar } from "./money";
+import { matchesProvider, toCents, toZar } from "./money";
 
 const MONTHS_PER_YEAR = 12;
 
@@ -59,19 +59,23 @@ export interface InsuranceQuote {
 export function searchInsurance(input: {
   product: InsuranceProduct;
   sumInsuredZar: number;
-  ageYears: number;
+  /** Optional only where age cannot move the price (phone rows carry no age surcharge). */
+  ageYears?: number;
   maxMonthlyBudgetZar?: number;
+  providers?: string[];
+  limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
+  const ageYears = input.ageYears ?? 30;
   const quotes = INSURANCE_PLANS.filter((p) => p.product === input.product)
     .map((p) => {
-      const monthlyPremiumZar = insuranceMonthly(p, input.sumInsuredZar, input.ageYears);
+      const monthlyPremiumZar = insuranceMonthly(p, input.sumInsuredZar, ageYears);
       return {
         planId: p.id,
         provider: p.provider,
         plan: p.plan,
         product: p.product,
         monthlyPremiumZar,
-        annualPremiumZar: insuranceAnnual(p, input.sumInsuredZar, input.ageYears),
+        annualPremiumZar: insuranceAnnual(p, input.sumInsuredZar, ageYears),
         excessZar: p.excessZar,
         withinBudget:
           input.maxMonthlyBudgetZar === undefined || monthlyPremiumZar <= input.maxMonthlyBudgetZar,
@@ -82,7 +86,9 @@ export function searchInsurance(input: {
         sourceUrl: p.sourceUrl,
       };
     })
-    .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
+    .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar)
+    .filter((quote) => matchesProvider(quote.provider, input.providers))
+    .slice(0, input.limit);
 
   return {
     quotes,
@@ -90,6 +96,12 @@ export function searchInsurance(input: {
       "Indicative premiums only. Final quotes require a full risk assessment by the insurer.",
       "Sum insured should match replacement or rebuild value to avoid underinsurance penalties.",
       "This price uses the sum insured and age only, so an assessed quote that also weighs the driver, suburb and claims history can differ materially.",
+      ...(input.ageYears === undefined
+        ? [
+            "Age was not collected for this quote: phone premiums in this dataset do not depend on age.",
+          ]
+        : []),
+      `Showing ${quotes.length} of ${INSURANCE_PLANS.filter((p) => p.product === input.product).length} ${input.product} plans in this dataset.`,
     ],
   };
 }

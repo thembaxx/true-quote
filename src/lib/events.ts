@@ -32,7 +32,7 @@ export interface Signals {
   binds: number;
   /** Locks taken on an answer that had already failed the check. Should stay at 0. */
   locksFromUnverifiedTurns: number;
-  /** Share of failed answers that never produced a locked quote. */
+  /** Share of failed answers that never produced a shortlisted quote. */
   killRate: number | null;
 }
 

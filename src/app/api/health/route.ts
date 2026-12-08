@@ -4,7 +4,7 @@ import { storeMode } from "@/lib/data-dir";
 /**
  * Deploy truth, not app truth. A serverless host without `DATA_DIR` keeps
  * comparisons answering from the temp directory, but a turn recorded on one
- * instance cannot be locked on another, so this route answers 503 in that
+ * instance cannot be shortlisted on another, so this route answers 503 in that
  * shape instead of letting the misconfiguration surface as refused locks.
  * It names no directory and reads no figures.
  *

@@ -313,6 +313,83 @@ function fromCredit(output: unknown): TurnSummary | null {
   };
 }
 
+function fromHomeLoan(output: unknown): TurnSummary | null {
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const costs = rows.map((option) => numberAt(option, "totalCostZar")).filter(isNumber);
+  if (costs.length === 0) return null;
+  const cheapest = Math.min(...costs);
+  const dearest = Math.max(...costs);
+  const cheapestOffer = offer(
+    rows.find((row) => numberAt(row, "totalCostZar") === cheapest) ?? {},
+    "credit",
+    "offerId",
+    "lender",
+    "product",
+    "monthlyTotalZar",
+  );
+  const term = numberAt(inputsOf(output), "termMonths");
+  return {
+    category: "credit",
+    headlineLabel: "Lowest home loan cost",
+    headlineZar: cheapest,
+    cadence: term ? `over ${term} months` : "over the term",
+    countLabel: countLabel(costs.length, "offer", "offers"),
+    count: costs.length,
+    averageZar: averageOf(costs),
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
+    basis: "Interest over the full term. Registration and transfer costs are extra.",
+    source: "home loan rate table",
+    ...(dearest > cheapest
+      ? {
+          note: {
+            zar: dearest - cheapest,
+            label: "below the dearest offer over the term",
+            tone: "gain" as const,
+          },
+        }
+      : {}),
+  };
+}
+
+function fromCreditCard(output: unknown): TurnSummary | null {
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const costs = rows.map((option) => numberAt(option, "totalCostZar")).filter(isNumber);
+  if (costs.length === 0) return null;
+  const cheapest = Math.min(...costs);
+  const dearest = Math.max(...costs);
+  const cheapestRow = rows.find((row) => numberAt(row, "totalCostZar") === cheapest) ?? {};
+  const cheapestOffer = offer(
+    cheapestRow,
+    "credit",
+    "offerId",
+    "lender",
+    "product",
+    "monthlyPaymentZar",
+  );
+  const months = numberAt(cheapestRow, "monthsToSettle");
+  return {
+    category: "credit",
+    headlineLabel: "Lowest card payoff cost",
+    headlineZar: cheapest,
+    cadence: months ? `over ${months} months` : "to settle",
+    countLabel: countLabel(costs.length, "card", "cards"),
+    count: costs.length,
+    averageZar: averageOf(costs),
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
+    basis: "Interest and fees while paying the fixed amount every month.",
+    source: "credit card rate table",
+    ...(dearest > cheapest
+      ? {
+          note: {
+            zar: dearest - cheapest,
+            label: "below the dearest card to settle",
+            tone: "gain" as const,
+          },
+        }
+      : {}),
+  };
+}
+
 function fromScenario(output: unknown): TurnSummary | null {
   const annual = numberAt(output, "annualShortfallZar");
   if (annual === null) return null;
@@ -354,6 +431,8 @@ export function readTurnSummary(message: UIMessage | null | undefined): TurnSumm
     fromMedicalSearch(outputs.get("searchMedicalPlans")) ??
     fromInsuranceSearch(outputs.get("searchInsuranceQuotes")) ??
     fromCredit(outputs.get("calculateCreditOptions")) ??
+    fromHomeLoan(outputs.get("calculateHomeLoanOptions")) ??
+    fromCreditCard(outputs.get("calculateCreditCardOptions")) ??
     fromScenario(outputs.get("simulateOutOfPocket"))
   );
 }

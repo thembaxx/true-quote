@@ -21,6 +21,8 @@ const { closeStore, store } = await import("../src/lib/db.ts");
 const { readEvents } = await import("../src/lib/event-store.ts");
 const { summarise } = await import("../src/lib/events.ts");
 const { searchCredit } = await import("../src/lib/engine/credit.ts");
+const { searchHomeLoan } = await import("../src/lib/engine/home-loan.ts");
+const { searchCreditCard } = await import("../src/lib/engine/credit-card.ts");
 const { searchMedical } = await import("../src/lib/engine/medical.ts");
 
 const CHAT = "checkchat";
@@ -233,6 +235,40 @@ const CASES = [
         }),
       });
       assert.equal(loan.status, "proposed");
+
+      const home = searchHomeLoan({ principalZar: 2000000, termMonths: 240 }).options[0];
+      const homeLoan = await propose({
+        live: {
+          category: "credit",
+          liveKind: "home-loan",
+          inputs: { principalZar: 2000000, termMonths: 240 },
+        },
+        quote: quote({
+          productId: home.offerId,
+          category: "credit",
+          provider: home.lender,
+          name: home.product,
+          monthlyZar: home.monthlyTotalZar,
+        }),
+      });
+      assert.equal(homeLoan.status, "proposed");
+
+      const card = searchCreditCard({ balanceZar: 40000, monthlyPaymentZar: 2500 }).options[0];
+      const cardLock = await propose({
+        live: {
+          category: "credit",
+          liveKind: "credit-card",
+          inputs: { balanceZar: 40000, monthlyPaymentZar: 2500 },
+        },
+        quote: quote({
+          productId: card.offerId,
+          category: "credit",
+          provider: card.lender,
+          name: card.product,
+          monthlyZar: card.monthlyPaymentZar,
+        }),
+      });
+      assert.equal(cardLock.status, "proposed");
     },
   ],
   [

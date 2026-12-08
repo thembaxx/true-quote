@@ -13,6 +13,7 @@ export function ScenarioSimulatorCard({
   typicalCostZar,
   medicalAidPaysZar,
   outOfPocketZar,
+  outOfPocketSharePct,
   caveat,
 }: {
   plan: string;
@@ -20,6 +21,7 @@ export function ScenarioSimulatorCard({
   typicalCostZar: number;
   medicalAidPaysZar: number;
   outOfPocketZar: number;
+  outOfPocketSharePct?: number;
   caveat: string;
 }) {
   const rows = [
@@ -30,6 +32,15 @@ export function ScenarioSimulatorCard({
       value: formatZar(outOfPocketZar),
       tone: outOfPocketZar > 0 ? ("warn" as const) : ("verify" as const),
     },
+    ...(outOfPocketSharePct !== undefined
+      ? [
+          {
+            label: "Your share of the bill",
+            value: `${outOfPocketSharePct}%`,
+            tone: outOfPocketSharePct > 0 ? ("warn" as const) : ("verify" as const),
+          },
+        ]
+      : []),
   ];
 
   return (

@@ -231,6 +231,36 @@ const CASES = [
     },
   ],
   [
+    "live credit evidence keeps its engine kind through the round trip",
+    () => {
+      const store = storage();
+      const evidence = {
+        kind: "live",
+        category: "credit",
+        liveKind: "home-loan",
+        inputs: { principalZar: 2000000, termMonths: 240 },
+      };
+      writeSavedQuotes(store, [quote({ evidence })]);
+      assert.deepEqual(readSavedQuotes(store)[0].evidence, evidence);
+
+      const bogus = storage({
+        [savedQuotesStorageKey()]: JSON.stringify([
+          quote({
+            evidence: {
+              kind: "live",
+              category: "credit",
+              liveKind: "payday",
+              inputs: { principalZar: 1000 },
+            },
+          }),
+        ]),
+      });
+      const kept = readSavedQuotes(bogus)[0].evidence;
+      assert.equal(kept.kind, "live");
+      assert.equal(kept.liveKind, undefined, "an unknown liveKind must not survive");
+    },
+  ],
+  [
     "malformed evidence is dropped but the quote stays",
     () => {
       const store = storage({

@@ -1,7 +1,7 @@
 import type { InsurancePlan } from "./insurance-plans";
 import { INDICATIVE_2026_META } from "./rate-card";
 
-/** Contents and term life entries. Combined into INSURANCE_PLANS in insurance-plans.ts. */
+/** Contents, term life and phone entries. Combined into INSURANCE_PLANS in insurance-plans.ts. */
 export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
   {
     id: "naked-contents",
@@ -67,5 +67,47 @@ export const PERSONAL_INSURANCE_PLANS: InsurancePlan[] = [
     over60SurchargePct: 30,
     highlight: "R4.60 per R1 000 of cover a year.",
     finePrintCatch: "Highest rate in this group. Cover increases are subject to underwriting.",
+  },
+  {
+    id: "naked-phone",
+    ...INDICATIVE_2026_META,
+    provider: "Naked",
+    plan: "Phone Cover",
+    product: "phone",
+    ratePerMille: 66,
+    minMonthlyZar: 45,
+    excessZar: 750,
+    over60SurchargePct: 0,
+    highlight: "R66.00 per R1 000 of phone value a year, excess R750.",
+    finePrintCatch:
+      "Excess of R750 applies to each claim. Theft cover needs the phone locked with a PIN or biometric.",
+  },
+  {
+    id: "santam-phone",
+    ...INDICATIVE_2026_META,
+    provider: "Santam",
+    plan: "Gadget Cover",
+    product: "phone",
+    ratePerMille: 78,
+    minMonthlyZar: 55,
+    excessZar: 1000,
+    over60SurchargePct: 0,
+    highlight: "R78.00 per R1 000 of phone value a year, excess R1 000.",
+    finePrintCatch:
+      "Highest rate in this group. The phone must be less than 24 months old when cover starts.",
+  },
+  {
+    id: "outsurance-phone",
+    ...INDICATIVE_2026_META,
+    provider: "OUTsurance",
+    plan: "Phone Cover",
+    product: "phone",
+    ratePerMille: 84,
+    minMonthlyZar: 60,
+    excessZar: 500,
+    over60SurchargePct: 0,
+    highlight: "Lowest phone excess at R500.",
+    finePrintCatch:
+      "Highest premium in this group. Accessories are covered only when scheduled on the policy.",
   },
 ];

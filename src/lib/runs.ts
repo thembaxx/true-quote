@@ -6,6 +6,7 @@ import { dataDir } from "@/lib/data-dir";
 import { redactText } from "@/lib/redact";
 import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
+import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 
 /** Journals. Streams stay JSONL frames on disk; turns and events live in the store. */
 const streamsDir = (): string => join(dataDir(), "streams");
@@ -55,6 +56,7 @@ export interface RunChunk {
   toolName?: string;
   output?: unknown;
   data?: unknown;
+  errorText?: string;
 }
 
 interface Evidence {
@@ -102,6 +104,9 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
     case "error":
       // A cut-short reply is not evidence, even if the cards it managed to emit look fine.
       evidence.aborted = true;
+      console.error(
+        `[run] turn ${evidence.turnId ?? "?"} stream error: ${String(chunk.errorText ?? "unknown").slice(0, 300)}`,
+      );
       return;
     case "finish":
       if (chunk.finishReason === "error") evidence.aborted = true;
@@ -111,7 +116,24 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
 
 function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | null {
   if (evidence.turnId === null) return null;
-  const report = verifySpec(evidence.spec, evidence.parts);
+  let report = verifySpec(evidence.spec, evidence.parts);
+  // The spec of record is resolved by the shared builder (built primacy,
+  // valid model extras grafted) — the same resolution the browser renders —
+  // so the recorded turn and the shown cards stay the same evidence.
+  if (!evidence.aborted) {
+    const effective = resolveRenderedSpec(evidence.spec, evidence.parts);
+    if (effective && effective !== evidence.spec) {
+      const effectiveReport = verifySpec(effective, evidence.parts);
+      if (effectiveReport.ok && effectiveReport.figures > 0) {
+        if (!report.ok) {
+          console.info(
+            `[deterministic-spec] turn ${evidence.turnId}: model spec failed grounding, rebuilt from tool results`,
+          );
+        }
+        report = effectiveReport;
+      }
+    }
+  }
   const grounding = readGrounding(evidence.parts);
   return {
     turnId: evidence.turnId,

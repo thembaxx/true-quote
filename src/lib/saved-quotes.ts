@@ -12,7 +12,12 @@ export type SavedQuoteCategory = "medical" | "insurance" | "credit";
 /** Where the figure came from, so the shelf can propose it again with fresh evidence. */
 export type SavedQuoteEvidence =
   | { kind: "turn"; turnId: string }
-  | { kind: "live"; category: SavedQuoteCategory; inputs: Record<string, unknown> };
+  | {
+      kind: "live";
+      category: SavedQuoteCategory;
+      liveKind?: "personal-loan" | "credit-card" | "home-loan";
+      inputs: Record<string, unknown>;
+    };
 
 /** The snapshot kept on the shelf: exactly what the card showed, plus when and from where. */
 export interface SavedQuote {
@@ -121,7 +126,16 @@ function evidenceOf(value: unknown): SavedQuoteEvidence | undefined {
     return { kind: "turn", turnId: value.turnId };
   }
   if (value.kind === "live" && isCategory(value.category) && isRecord(value.inputs)) {
-    return { kind: "live", category: value.category, inputs: value.inputs };
+    const liveKind =
+      value.liveKind === "credit-card" || value.liveKind === "home-loan"
+        ? value.liveKind
+        : undefined;
+    return {
+      kind: "live",
+      category: value.category,
+      ...(liveKind ? { liveKind } : {}),
+      inputs: value.inputs,
+    };
   }
   return undefined;
 }
@@ -167,7 +181,10 @@ function quoteOf(value: unknown): SavedQuote | null {
  * Reads the shelf, dropping anything malformed, duplicated or past its retention
  * window. Never throws.
  */
-export function readSavedQuotes(storage: SavedQuoteStorage, now: number = Date.now()): SavedQuote[] {
+export function readSavedQuotes(
+  storage: SavedQuoteStorage,
+  now: number = Date.now(),
+): SavedQuote[] {
   try {
     const raw = storage.getItem(savedQuotesStorageKey());
     if (!raw) return [];
@@ -198,17 +215,10 @@ export function readSavedQuotes(storage: SavedQuoteStorage, now: number = Date.n
  * Writes the shelf, or removes the key when it is empty. Returns false when the
  * device refuses storage; the caller keeps the list in memory either way.
  */
-export function writeSavedQuotes(
-  storage: SavedQuoteStorage,
-  list: readonly SavedQuote[],
-): boolean {
+export function writeSavedQuotes(storage: SavedQuoteStorage, list: readonly SavedQuote[]): boolean {
   try {
     if (list.length === 0) storage.removeItem(savedQuotesStorageKey());
-    else
-      storage.setItem(
-        savedQuotesStorageKey(),
-        JSON.stringify(list.slice(0, MAX_SAVED_QUOTES)),
-      );
+    else storage.setItem(savedQuotesStorageKey(), JSON.stringify(list.slice(0, MAX_SAVED_QUOTES)));
     return true;
   } catch {
     return false;

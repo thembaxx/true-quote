@@ -11,6 +11,12 @@ import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { priceScopeNote } from "@/lib/price-scope";
+import {
+  AttributeRows,
+  CoverLine,
+  ProvenanceLine,
+  WithinBudgetPill,
+} from "@/components/cards/CardExtras";
 
 const BASIS: Record<QuoteCategory, string> = {
   medical: "Indicative monthly premium, before the scheme's rules and waiting periods.",
@@ -34,6 +40,32 @@ export function ProductComparisonCard({
   highlight,
   finePrintCatch,
   rank,
+  withinBudget,
+  tier,
+  excessZar,
+  annualPremiumZar,
+  annualZar,
+  totalCostZar,
+  annualRatePct,
+  monthlyInstalmentZar,
+  monthlyServiceFeeZar,
+  monthlyCreditLifeZar,
+  initiationFeeZar,
+  lateJoinerPenaltyPct,
+  lateJoinerPenaltyZar,
+  totalRepayableZar,
+  monthsToSettle,
+  monthlyFeeZar,
+  gpCopayZar,
+  specialistCopayZar,
+  admissionCopayZar,
+  dayToDayNote,
+  waitingPeriodNote,
+  gpCoverPct,
+  specialistCoverPct,
+  dayClinicCoverPct,
+  admissionCoverPct,
+  chronicMedsCoverPct,
 }: {
   productId: string;
   category: QuoteCategory;
@@ -43,9 +75,58 @@ export function ProductComparisonCard({
   highlight?: string;
   finePrintCatch: string;
   rank?: number;
+  withinBudget?: boolean;
+  tier?: "hospital-only" | "saver" | "comprehensive";
+  excessZar?: number;
+  annualPremiumZar?: number;
+  annualZar?: number;
+  totalCostZar?: number;
+  annualRatePct?: number;
+  monthlyInstalmentZar?: number;
+  monthlyServiceFeeZar?: number;
+  monthlyCreditLifeZar?: number;
+  initiationFeeZar?: number;
+  lateJoinerPenaltyPct?: number;
+  lateJoinerPenaltyZar?: number;
+  totalRepayableZar?: number;
+  monthsToSettle?: number;
+  monthlyFeeZar?: number;
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  admissionCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
+  gpCoverPct?: number;
+  specialistCoverPct?: number;
+  dayClinicCoverPct?: number;
+  admissionCoverPct?: number;
+  chronicMedsCoverPct?: number;
 }) {
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
+
+  const detailRows: { label: string; value: string }[] = [];
+  if (excessZar !== undefined)
+    detailRows.push({ label: "Excess per claim", value: formatZar(excessZar) });
+  if (annualPremiumZar !== undefined)
+    detailRows.push({ label: "Annual premium", value: formatZar(annualPremiumZar) });
+  if (annualZar !== undefined)
+    detailRows.push({ label: "Over a year", value: formatZar(annualZar) });
+  if (annualRatePct !== undefined)
+    detailRows.push({ label: "Interest rate a year", value: `${annualRatePct}%` });
+  if (monthlyServiceFeeZar !== undefined)
+    detailRows.push({ label: "Service fee a month", value: formatZar(monthlyServiceFeeZar) });
+  if (monthlyCreditLifeZar !== undefined)
+    detailRows.push({ label: "Credit life a month", value: formatZar(monthlyCreditLifeZar) });
+  if (initiationFeeZar !== undefined)
+    detailRows.push({ label: "Initiation fee once-off", value: formatZar(initiationFeeZar) });
+  if (lateJoinerPenaltyZar !== undefined && lateJoinerPenaltyZar > 0)
+    detailRows.push({
+      label: "Late-joiner penalty a month",
+      value: formatZar(lateJoinerPenaltyZar),
+    });
+  if (totalCostZar !== undefined)
+    detailRows.push({ label: "Cost of credit", value: formatZar(totalCostZar) });
 
   const open = () =>
     openOffer({
@@ -59,6 +140,7 @@ export function ProductComparisonCard({
       rank,
       basis: BASIS[category],
       source: CATEGORY_SOURCE[category],
+      ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
   return (
@@ -112,6 +194,43 @@ export function ProductComparisonCard({
           cadence="/ month"
           caption={priceScopeNote(category).short}
         />
+        <AttributeRows
+          attributes={{
+            tier,
+            excessZar,
+            annualPremiumZar,
+            annualZar,
+            totalCostZar,
+            annualRatePct,
+            monthlyInstalmentZar,
+            monthlyServiceFeeZar,
+            monthlyCreditLifeZar,
+            initiationFeeZar,
+            lateJoinerPenaltyZar,
+            lateJoinerPenaltyPct,
+            totalRepayableZar,
+            monthsToSettle,
+            monthlyFeeZar,
+            gpCopayZar,
+            specialistCopayZar,
+            admissionCopayZar,
+            dayToDayNote,
+            waitingPeriodNote,
+          }}
+        />
+        <div className="mt-2.5 flex flex-col gap-1">
+          <WithinBudgetPill withinBudget={withinBudget} />
+          <CoverLine
+            cover={{
+              gpCoverPct,
+              specialistCoverPct,
+              dayClinicCoverPct,
+              admissionCoverPct,
+              chronicMedsCoverPct,
+            }}
+          />
+          <ProvenanceLine productId={productId} />
+        </div>
         {highlight && (
           <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted">
             <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />

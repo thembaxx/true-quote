@@ -5,7 +5,15 @@ import {
   NCA_SERVICE_FEE_CAP_ZAR,
   type CreditOffer,
 } from "@/lib/data/credit-offers";
-import { amortizedPaymentCents, pctOfCents, toCents, toZar } from "./money";
+import {
+  amortizedPaymentCents,
+  balanceTrend,
+  matchesProvider,
+  pctOfCents,
+  toCents,
+  toZar,
+  type BalancePoint,
+} from "./money";
 
 export interface CreditOptionResult {
   offerId: string;
@@ -18,12 +26,15 @@ export interface CreditOptionResult {
   monthlyTotalZar: number;
   initiationFeeZar: number;
   totalCostZar: number;
+  totalRepayableZar: number;
   withinBudget: boolean;
   finePrintCatch: string;
   /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string | null;
+  /** Balance snapshots for a chart, month 0 to the end of the term. */
+  balanceTrend: BalancePoint[];
 }
 
 export function creditOption(offer: CreditOffer, principal: number, termMonths: number) {
@@ -49,10 +60,19 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
     monthlyTotalZar: toZar(monthlyTotalCents),
     initiationFeeZar: toZar(initiationCents),
     totalCostZar: toZar(totalRepayableCents - principalCents),
+    totalRepayableZar: toZar(totalRepayableCents),
     finePrintCatch: offer.finePrintCatch,
     effectiveFrom: offer.effectiveFrom,
     rateCardVersion: offer.rateCardVersion,
     sourceUrl: offer.sourceUrl,
+    balanceTrend: balanceTrend(
+      principalCents,
+      offer.annualRatePct,
+      monthlyTotalCents,
+      termMonths,
+      Math.max(1, Math.ceil(termMonths / 8)),
+      serviceCents + creditLifeCents,
+    ),
   };
 }
 
@@ -60,6 +80,8 @@ export function searchCredit(input: {
   principalZar: number;
   termMonths: number;
   monthlyBudgetZar?: number;
+  providers?: string[];
+  limit?: number;
 }): {
   options: CreditOptionResult[];
   excludedCount: number;
@@ -83,7 +105,9 @@ export function searchCredit(input: {
           input.monthlyBudgetZar === undefined || opt.monthlyTotalZar <= input.monthlyBudgetZar,
       };
     })
-    .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
+    .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))
+    .filter((option) => matchesProvider(option.lender, input.providers))
+    .slice(0, input.limit);
 
   return {
     options,
@@ -94,6 +118,7 @@ export function searchCredit(input: {
       "Indicative offers only. Final rates depend on an NCA affordability assessment and credit score.",
       `Initiation fee capped at R${NCA_INITIATION_CAP_ZAR} and service fee at R${NCA_SERVICE_FEE_CAP_ZAR} per month (NCA caps).`,
       "Credit life is a flat estimate of 0.06% of principal per month and is optional.",
+      `Showing ${options.length} of ${CREDIT_OFFERS.length} personal loan offers in this dataset.`,
     ],
   };
 }

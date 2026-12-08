@@ -1,0 +1,174 @@
+// Nightly live smoke: drives real model turns against a running server and
+// asserts the routing/spec behaviour that unit checks cannot see (the model
+// itself). NOT part of `pnpm check` — it needs a model key and costs money.
+// Run against a dev or prod server: BASE_URL=http://localhost:3000 pnpm smoke:live
+
+import "./lib/alias-hooks.mjs";
+
+const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
+const { buildSpecFromToolParts } = await import("../src/lib/deterministic-spec.ts");
+const { verifySpec } = await import("../src/lib/verify/grounding.ts");
+
+const CASES = [
+  {
+    name: "missing details ask intake, never price",
+    text: "Compare medical aid for my family.",
+    expect: { noTools: true, includes: ["IntakeCard"] },
+  },
+  {
+    name: "priced medical renders cards",
+    text: "Compare medical aid plans for 2 adults with children: 1 and child ages: 7. Cheapest first.",
+    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["ProductComparisonCard"] },
+  },
+  {
+    name: "home loan renders cards and a chart",
+    text: "Home loan quotes please for R2 million over 20 years. Show the balance over time as a chart.",
+    expect: {
+      tools: ["calculateHomeLoanOptions"],
+      builtIncludes: ["ProductComparisonCard", "ChartCard"],
+    },
+  },
+  {
+    name: "credit card never prices as a personal loan",
+    text: "Settle a credit card balance of R40 000 paying R2 500 a month. Which card settles cheapest?",
+    expect: { tools: ["calculateCreditCardOptions"], excludesTools: ["calculateCreditOptions"] },
+  },
+  {
+    name: "unsupported product is refused, not substituted",
+    text: "Pet insurance quotes for my dog please.",
+    expect: { noTools: true, includes: ["UnavailableCard"] },
+  },
+  {
+    name: "phone insurance prices without an age",
+    text: "Insurance for my phone worth R12 000",
+    expect: { tools: ["searchInsuranceQuotes"], builtIncludes: ["ProductComparisonCard"] },
+  },
+  {
+    name: "a negated home loan never routes to the bond engine",
+    text: "I don't want a home loan, just a personal loan of R50 000 over 24 months",
+    expect: {
+      tools: ["calculateCreditOptions"],
+      excludesTools: ["calculateHomeLoanOptions"],
+      builtIncludes: ["ProductComparisonCard"],
+    },
+  },
+  {
+    name: "a card payment that never settles prices nothing",
+    text: "Settle a credit card balance of R100 000 paying R500 a month",
+    expect: {
+      tools: ["calculateCreditCardOptions"],
+      excludesTools: ["calculateCreditOptions"],
+      builtNull: true,
+    },
+  },
+];
+
+async function runCase(caseDef, index) {
+  const chatId = `smoke${index}-${Date.now().toString(36)}`;
+  const res = await fetch(`${BASE}/api/generate-ui`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      id: chatId,
+      messages: [
+        {
+          id: `u-${chatId}`,
+          role: "user",
+          parts: [{ type: "text", text: caseDef.text }],
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(180000),
+  });
+  const raw = await res.text();
+  const tools = new Set();
+  const callNames = new Map();
+  const toolOutputs = [];
+  let text = "";
+  for (const line of raw.split("\n")) {
+    if (!line.startsWith("data:")) continue;
+    let chunk;
+    try {
+      chunk = JSON.parse(line.slice(5).trim());
+    } catch {
+      continue;
+    }
+    if (chunk.type === "tool-input-available" && chunk.toolName) tools.add(chunk.toolName);
+    if (chunk.toolCallId && chunk.toolName) callNames.set(chunk.toolCallId, chunk.toolName);
+    if (chunk.type === "tool-output-available" && chunk.toolCallId) {
+      const name = callNames.get(chunk.toolCallId);
+      if (name) toolOutputs.push({ type: `tool-${name}`, output: chunk.output });
+    }
+    if (chunk.type === "text-delta" && typeof chunk.delta === "string") text += chunk.delta;
+  }
+  // The rendered spec is resolved server-side from tool outputs (builder
+  // primacy), so assert on the built spec, not on patch fragments that a
+  // truncated stream may split across frames.
+  let builtTypes = [];
+  if (caseDef.expect.builtIncludes) {
+    const built = buildSpecFromToolParts(toolOutputs);
+    if (!built) {
+      builtTypes = [];
+    } else {
+      const report = verifySpec(built, toolOutputs);
+      if (!report.ok) {
+        return [`built spec failed verification: ${report.errors.map((e) => e.code).join(",")}`];
+      }
+      builtTypes = Object.values(built.elements).map((el) => el.type);
+    }
+  }
+  const failures = [];
+  if (res.status !== 200) failures.push(`status ${res.status}`);
+  if (caseDef.expect.noTools && tools.size > 0)
+    failures.push(`tools called: ${[...tools].join(",")}`);
+  for (const tool of caseDef.expect.tools ?? []) {
+    if (!tools.has(tool))
+      failures.push(`missing tool ${tool} (got ${[...tools].join(",") || "none"})`);
+  }
+  for (const tool of caseDef.expect.excludesTools ?? []) {
+    if (tools.has(tool)) failures.push(`forbidden tool ${tool} called`);
+  }
+  for (const needle of caseDef.expect.includes ?? []) {
+    if (!raw.includes(needle) && !text.includes(needle))
+      failures.push(`stream never mentioned ${needle}`);
+  }
+  for (const needle of caseDef.expect.builtIncludes ?? []) {
+    if (!builtTypes.includes(needle))
+      failures.push(
+        `built spec has no ${needle} (got ${[...new Set(builtTypes)].join(",") || "none"})`,
+      );
+  }
+  if (caseDef.expect.builtNull && builtTypes.length > 0) {
+    failures.push(`built spec should be empty but has ${[...new Set(builtTypes)].join(",")}`);
+  }
+  return failures;
+}
+
+export async function run() {
+  let failed = 0;
+  console.log("live smoke (real model turns)");
+  for (const [index, caseDef] of CASES.entries()) {
+    try {
+      const failures = await runCase(caseDef, index);
+      if (failures.length === 0) {
+        console.log(`  pass  ${caseDef.name}`);
+      } else {
+        failed += 1;
+        console.log(`  FAIL  ${caseDef.name}: ${failures.join("; ")}`);
+      }
+    } catch (error) {
+      failed += 1;
+      console.log(`  FAIL  ${caseDef.name}: ${error.message}`);
+    }
+  }
+  console.log(`\n${CASES.length - failed}/${CASES.length} live cases held`);
+  return { failed, total: CASES.length };
+}
+
+import { pathToFileURL } from "node:url";
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const { failed } = await run();
+  process.exit(failed === 0 ? 0 : 1);
+}

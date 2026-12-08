@@ -1,5 +1,6 @@
 import { formatZar } from "@/lib/engine/money";
 import { PROVINCES, type Profile } from "@/lib/profile";
+import { isUnsupportedProductAsk } from "@/lib/products";
 
 /**
  * Intake field registry.
@@ -25,6 +26,8 @@ export const FIELD_IDS = [
   "sumInsured",
   "loanAmount",
   "loanTerm",
+  "cardBalance",
+  "cardPayment",
 ] as const;
 
 export type FieldId = (typeof FIELD_IDS)[number];
@@ -45,6 +48,8 @@ export interface IntakeAnswers {
   sumInsured?: number;
   loanAmount?: number;
   loanTerm?: number;
+  cardBalance?: number;
+  cardPayment?: number;
 }
 
 export type IntakeErrorCode = "required" | "invalid" | "too_young" | "future" | "out_of_range";
@@ -61,6 +66,8 @@ export type ToolName =
   | "searchMedicalPlans"
   | "searchInsuranceQuotes"
   | "calculateCreditOptions"
+  | "calculateCreditCardOptions"
+  | "calculateHomeLoanOptions"
   | "simulateOutOfPocket"
   | "planMedicalYear"
   | "planHousehold";
@@ -303,9 +310,11 @@ function validateSumInsured(value: IntakeValue): IntakeError | null {
 }
 
 function validateLoanAmount(value: IntakeValue): IntakeError | null {
+  // One amount field serves personal loans and home loans; each tool schema
+  // applies its own ceiling when the turn is priced.
   return validateNumberRange("loanAmount", value, {
     min: 1_000,
-    max: 500_000,
+    max: 12_000_000,
     label: "Loan amount",
   });
 }
@@ -313,9 +322,25 @@ function validateLoanAmount(value: IntakeValue): IntakeError | null {
 function validateLoanTerm(value: IntakeValue): IntakeError | null {
   return validateNumberRange("loanTerm", value, {
     min: 6,
-    max: 72,
+    max: 360,
     integer: true,
     label: "Loan term in months",
+  });
+}
+
+function validateCardBalance(value: IntakeValue): IntakeError | null {
+  return validateNumberRange("cardBalance", value, {
+    min: 100,
+    max: 1_000_000,
+    label: "Card balance",
+  });
+}
+
+function validateCardPayment(value: IntakeValue): IntakeError | null {
+  return validateNumberRange("cardPayment", value, {
+    min: 100,
+    max: 1_000_000,
+    label: "Monthly card payment",
   });
 }
 
@@ -335,12 +360,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     toolMappings: [
       {
         input: "ageYears",
-        tools: [
-          "searchMedicalPlans",
-          "planMedicalYear",
-          "planHousehold",
-          "searchInsuranceQuotes",
-        ],
+        tools: ["searchMedicalPlans", "planMedicalYear", "planHousehold", "searchInsuranceQuotes"],
         note: "ageFromDateOfBirth",
       },
     ],
@@ -376,8 +396,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "childAges",
     label: "Child ages",
     question: "How old are the children on your cover?",
-    helper:
-      "One age per child. A dependant at or over the scheme's child age pays the adult rate.",
+    helper: "One age per child. A dependant at or over the scheme's child age pays the adult rate.",
     control: "ages",
     required: false,
     profileKey: null,
@@ -473,23 +492,55 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "loanAmount",
     label: "Loan amount",
     question: "How much do you want to borrow?",
-    helper: "R1 000 to R500 000.",
+    helper: "The amount for this loan or bond.",
     control: "money",
     required: false,
     profileKey: null,
-    toolMappings: [{ input: "principalZar", tools: ["calculateCreditOptions", "planHousehold"] }],
+    toolMappings: [
+      {
+        input: "principalZar",
+        tools: ["calculateCreditOptions", "calculateHomeLoanOptions", "planHousehold"],
+      },
+    ],
     validate: validateLoanAmount,
   },
   loanTerm: {
     id: "loanTerm",
     label: "Loan term",
     question: "Over how many months?",
-    helper: "6 to 72 months.",
+    helper: "Months to repay over.",
     control: "stepper",
     required: false,
     profileKey: null,
-    toolMappings: [{ input: "termMonths", tools: ["calculateCreditOptions", "planHousehold"] }],
+    toolMappings: [
+      {
+        input: "termMonths",
+        tools: ["calculateCreditOptions", "calculateHomeLoanOptions", "planHousehold"],
+      },
+    ],
     validate: validateLoanTerm,
+  },
+  cardBalance: {
+    id: "cardBalance",
+    label: "Card balance",
+    question: "What balance do you want to settle?",
+    helper: "The amount owing on the card today.",
+    control: "money",
+    required: true,
+    profileKey: null,
+    toolMappings: [{ input: "balanceZar", tools: ["calculateCreditCardOptions"] }],
+    validate: validateCardBalance,
+  },
+  cardPayment: {
+    id: "cardPayment",
+    label: "Monthly card payment",
+    question: "What can you pay each month?",
+    helper: "The same amount every month until the balance settles.",
+    control: "money",
+    required: true,
+    profileKey: null,
+    toolMappings: [{ input: "monthlyPaymentZar", tools: ["calculateCreditCardOptions"] }],
+    validate: validateCardPayment,
   },
 };
 
@@ -630,6 +681,14 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
     lines.push(`- termMonths: ${answers.loanTerm}`);
   }
 
+  if (isPositiveNumber(answers.cardBalance)) {
+    lines.push(`- balanceZar: ${formatZar(answers.cardBalance as number)}`);
+  }
+
+  if (isPositiveNumber(answers.cardPayment)) {
+    lines.push(`- monthlyPaymentZar: ${formatZar(answers.cardPayment as number)}`);
+  }
+
   if (lines.length === 0) return "No details collected yet.";
 
   return [
@@ -665,5 +724,8 @@ const UNPRICEABLE = [
  * so the model cannot quietly price a guessed age on its way to a "no".
  */
 export function cannotBePricedWithTools(text: string): boolean {
+  // Named products with no dataset are refused here, from the product
+  // registry, so a new unsupported ask is one registry line.
+  if (isUnsupportedProductAsk(text)) return true;
   return UNPRICEABLE.some((pattern) => pattern.test(text));
 }

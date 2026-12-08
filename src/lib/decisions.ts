@@ -2,11 +2,19 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { insertEvent, store } from "@/lib/db";
 import { searchCredit } from "@/lib/engine/credit";
+import { searchCreditCard } from "@/lib/engine/credit-card";
+import { searchHomeLoan } from "@/lib/engine/home-loan";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchMedical } from "@/lib/engine/medical";
 import type { AppEvent } from "@/lib/events";
 import { recordEvent } from "@/lib/event-store";
-import { creditSearchSchema, insuranceSearchSchema, medicalSearchSchema } from "@/lib/inputs";
+import {
+  creditCardSearchSchema,
+  creditSearchSchema,
+  homeLoanSearchSchema,
+  insuranceSearchSchema,
+  medicalSearchSchema,
+} from "@/lib/inputs";
 import { FIELDS, validateStep, type FieldId } from "@/lib/intake";
 import { providerLockFields } from "@/lib/providers";
 import { waitForTurn, type TurnRecord } from "@/lib/runs";
@@ -26,11 +34,28 @@ export const quoteSchema = z.object({
 export type Quote = z.infer<typeof quoteSchema>;
 export type QuoteCategory = Quote["category"];
 
+/** Which credit engine a live panel's inputs belong to. */
+export type CreditLiveKind = "personal-loan" | "credit-card" | "home-loan";
+
 /** The inputs a live panel is showing, so the server can re-derive its rows. */
-export const liveInputSchema = z.discriminatedUnion("category", [
+export const liveInputSchema = z.union([
   z.object({ category: z.literal("medical"), inputs: medicalSearchSchema }),
   z.object({ category: z.literal("insurance"), inputs: insuranceSearchSchema }),
-  z.object({ category: z.literal("credit"), inputs: creditSearchSchema }),
+  z.object({
+    category: z.literal("credit"),
+    liveKind: z.literal("personal-loan").optional(),
+    inputs: creditSearchSchema,
+  }),
+  z.object({
+    category: z.literal("credit"),
+    liveKind: z.literal("credit-card"),
+    inputs: creditCardSearchSchema,
+  }),
+  z.object({
+    category: z.literal("credit"),
+    liveKind: z.literal("home-loan"),
+    inputs: homeLoanSearchSchema,
+  }),
 ]);
 
 export type LiveInput = z.infer<typeof liveInputSchema>;
@@ -168,6 +193,26 @@ function liveRows(live: LiveInput): RateRow[] {
       category: live.category,
     }));
   }
+  if ("liveKind" in live && live.liveKind === "credit-card") {
+    return searchCreditCard(live.inputs).options.map((option) => ({
+      productId: option.offerId,
+      provider: option.lender,
+      name: option.product,
+      monthlyZar: option.monthlyPaymentZar,
+      finePrintCatch: option.finePrintCatch,
+      category: live.category,
+    }));
+  }
+  if ("liveKind" in live && live.liveKind === "home-loan") {
+    return searchHomeLoan(live.inputs).options.map((option) => ({
+      productId: option.offerId,
+      provider: option.lender,
+      name: option.product,
+      monthlyZar: option.monthlyTotalZar,
+      finePrintCatch: option.finePrintCatch,
+      category: live.category,
+    }));
+  }
   return searchCredit(live.inputs).options.map((option) => ({
     productId: option.offerId,
     provider: option.lender,
@@ -226,7 +271,7 @@ export async function proposeDecision(request: {
   if (request.turnId && !turn) {
     return blocked(
       "unknown_turn",
-      "That answer is not on the server record, so its figures cannot be locked. Ask for the comparison again.",
+      "That answer is not on the server record, so its figures cannot be shortlisted. Ask for the comparison again.",
       { at, turnId: request.turnId, quote },
     );
   }
@@ -253,7 +298,7 @@ export async function proposeDecision(request: {
   if (cents(row.monthlyZar) !== cents(quote.monthlyZar)) {
     return blocked(
       "price_mismatch",
-      `The rate table prices ${row.provider} ${row.name} at ${rand(row.monthlyZar)} a month, not ${rand(quote.monthlyZar)}. Locking this card would post a figure that does not exist.`,
+      `The rate table prices ${row.provider} ${row.name} at ${rand(row.monthlyZar)} a month, not ${rand(quote.monthlyZar)}. Shortlisting this card would post a figure that does not exist.`,
       { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
     );
   }

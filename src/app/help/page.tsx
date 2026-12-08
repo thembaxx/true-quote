@@ -103,7 +103,7 @@ export default function HelpPage() {
                   <p>
                     The conversation and intake draft live in session storage until you close the
                     tab. Saved quotes and your theme stay on this device until you clear them. The
-                    server keeps the finished turn and its rate-table rows so a locked quote can be
+                    server keeps the finished turn and its rate-table rows so a shortlisted quote can be
                     re-checked; income figures are redacted from that record. Periods per item are
                     listed on the <Link href="/data-usage">Data Usage</Link> page.
                   </p>

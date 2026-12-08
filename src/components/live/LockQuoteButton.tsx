@@ -12,6 +12,7 @@ export function LockQuoteButton({
   name,
   monthlyZar,
   inputs,
+  liveKind,
   finePrintCatch,
   riskLabel,
   riskZar,
@@ -25,6 +26,8 @@ export function LockQuoteButton({
   monthlyZar: number;
   /** The slider values behind this figure, so the server can re-derive it. */
   inputs: Record<string, unknown>;
+  /** Which credit engine the inputs belong to; absent means personal loan. */
+  liveKind?: "personal-loan" | "credit-card" | "home-loan";
   /** The visible material terms, carried into the PDF schedule. */
   finePrintCatch?: string;
   riskLabel?: string;
@@ -51,7 +54,7 @@ export function LockQuoteButton({
             riskLabel,
             riskZar,
           },
-          { kind: "live", category, inputs, turnId },
+          { kind: "live", category, ...(liveKind ? { liveKind } : {}), inputs, turnId },
         )
       }
     >
@@ -60,7 +63,7 @@ export function LockQuoteButton({
       ) : (
         <Lock className="size-4" aria-hidden />
       )}
-      {disabled ? "Unverified, cannot lock" : "Lock this quote"}
+      {disabled ? "Unverified, cannot shortlist" : "Shortlist this quote"}
     </PressButton>
   );
 }

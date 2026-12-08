@@ -70,7 +70,7 @@ export function OfferDetailSheet() {
     blocked ? (
       <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-footnote text-ink">
         <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
-        <span>The rate table does not back this figure, so it cannot be locked.</span>
+        <span>The rate table does not back this figure, so it cannot be shortlisted.</span>
       </p>
     ) : (
       <Button
@@ -78,9 +78,9 @@ export function OfferDetailSheet() {
         className="h-14"
         onClick={lock}
         icon={<Lock aria-hidden className="size-4" />}
-        aria-label={`Lock quote for ${offer.provider} ${offer.name}`}
+        aria-label={`Shortlist quote for ${offer.provider} ${offer.name}`}
       >
-        Lock quote
+        Shortlist quote
       </Button>
     )
   ) : undefined;

@@ -106,7 +106,7 @@ after 30 days and has its own Clear.
 
 ```sh
 pnpm check              # everything below, in order
-pnpm check:grounding    # 23 replay cases through the verifier
+pnpm check:grounding    # 48 replay cases through the verifier
 pnpm check:engines      # 22 money invariants on the live engines
 pnpm check:freshness    # 9 provenance rules: every row dated, stale rows fail
 pnpm check:summary      # 8 annual-summary rules on the live derivation
@@ -117,6 +117,7 @@ pnpm check:decisions    # 20 rules of the lock/bind loop
 pnpm check:saved        # 20 compare-shelf rules on the live module
 pnpm check:ratelimit    # 9 guardrail rules: per-connection limit and model retirement
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
+pnpm check:coverage     # every tool field is rendered by the catalog or allowlisted
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
@@ -218,6 +219,10 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 | `src/app/api/decision`           | Proposes and confirms a quote from the journal                                      |
 | `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab                                                 |
 | `scripts/`                       | The checks and the signals report                                                   |
+
+The product goal, non-goals and success measures are archived in
+[`docs/PRODUCT_GOAL.md`](docs/PRODUCT_GOAL.md); `AGENTS.md` carries the short
+version every change is judged against.
 
 ## Honesty rules
 

@@ -6,6 +6,9 @@ import { pathToFileURL } from "node:url";
 
 // Dynamic, because static imports are linked before the alias hooks run.
 const { verifySpec } = await import("../src/lib/verify/grounding.ts");
+const { buildSpecFromToolParts, resolveRenderedSpec } =
+  await import("../src/lib/deterministic-spec.ts");
+const { tools } = await import("../src/lib/tools.ts");
 
 const MEDICAL_CALL = {
   type: "tool-searchMedicalPlans",
@@ -19,6 +22,8 @@ const MEDICAL_CALL = {
         tier: "hospital-only",
         monthlyPremiumZar: 2210,
         withinBudget: true,
+        gpCoverPct: 81,
+        admissionCoverPct: 100,
         highlight: "Lowest premium with full hospital cover.",
         finePrintCatch:
           "No day-to-day benefit: GP and specialist visits are paid in full by you, and day-clinic cover pays 70% of the scheme rate.",
@@ -30,6 +35,8 @@ const MEDICAL_CALL = {
         tier: "hospital-only",
         monthlyPremiumZar: 2650,
         withinBudget: true,
+        gpCoverPct: 89,
+        admissionCoverPct: 99,
         highlight: "Strong in-hospital cover with a lower monthly premium.",
         finePrintCatch:
           "Hospital-focused: R0 day-to-day benefit. GP and specialist visits are paid in full by you, and day-clinic cover pays 80% of the scheme rate.",
@@ -102,6 +109,26 @@ const YEAR_CALL = {
     ],
     mix: { gpVisitsPerYear: 4, specialistVisitsPerYear: 2, chronicMonthlyZar: 1250 },
     assumptions: ["Twelve months of premiums plus out-of-pocket for a typical year of care."],
+  },
+};
+
+const CREDIT_CALL = {
+  type: "tool-calculateCreditOptions",
+  output: {
+    options: [
+      {
+        offerId: "fnb-personal-loan",
+        lender: "FNB",
+        product: "Personal Loan",
+        monthlyTotalZar: 2500,
+        finePrintCatch: "Rate depends on your credit profile.",
+        balanceTrend: [
+          { label: "Month 0", balanceZar: 50000 },
+          { label: "Month 12", balanceZar: 30000 },
+          { label: "Month 24", balanceZar: 0 },
+        ],
+      },
+    ],
   },
 };
 
@@ -424,7 +451,10 @@ const CASES = [
     })(),
     parts: [
       ...PARTS,
-      { type: "tool-searchMedicalPlans", output: { inputs: { monthlyBudgetZar: 12_345 }, options: [] } },
+      {
+        type: "tool-searchMedicalPlans",
+        output: { inputs: { monthlyBudgetZar: 12_345 }, options: [] },
+      },
     ],
     expect: { ok: false, codes: ["untraced_figure"] },
   },
@@ -464,6 +494,331 @@ const CASES = [
     spec: null,
     parts: [{ type: "text", text: "Tell me your age and I will compare." }],
     expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a typed metric amount is traced as a number",
+    spec: (() => {
+      const spec = build();
+      spec.elements["metric-1"].props = {
+        label: "Co-payment",
+        value: "R750",
+        amountZar: 750,
+        cadence: "once",
+      };
+      return spec;
+    })(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a typed metric amount cannot drift from the table",
+    spec: (() => {
+      const spec = build();
+      spec.elements["metric-1"].props = {
+        label: "Co-payment",
+        value: "R750",
+        amountZar: 749,
+        cadence: "once",
+      };
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "structured cover attributes pass when copied",
+    spec: build([
+      { gpCoverPct: 81, admissionCoverPct: 100, tier: "hospital-only", withinBudget: true },
+    ]),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a structured attribute cannot drift",
+    spec: build([{ gpCoverPct: 0 }]),
+    expect: { ok: false, codes: ["attribute_mismatch"] },
+  },
+  {
+    name: "an attribute the row does not carry cannot be shown",
+    spec: build([{ excessZar: 2500 }]),
+    expect: { ok: false, codes: ["attribute_mismatch"] },
+  },
+  {
+    name: "a caveat copied from the tool passes",
+    spec: build(CARDS, {
+      caveats: {
+        type: "CaveatsCard",
+        props: { items: [MEDICAL_CALL.output.assumptions[0]] },
+      },
+    }),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a caveat the tool never returned is refused",
+    spec: build(CARDS, {
+      caveats: {
+        type: "CaveatsCard",
+        props: { items: ["Premiums are guaranteed for life."] },
+      },
+    }),
+    expect: { ok: false, codes: ["untraced_caveat"] },
+  },
+  {
+    name: "a comparison table over priced rows passes",
+    spec: build(CARDS, {
+      compare: {
+        type: "CompareTableCard",
+        props: {
+          category: "medical",
+          productIds: ["medihelp-medmove", "bonitas-bonstart-plus"],
+        },
+      },
+    }),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a comparison table cannot enter rows from another table",
+    spec: build(CARDS, {
+      compare: {
+        type: "CompareTableCard",
+        props: {
+          category: "credit",
+          productIds: ["medihelp-medmove", "bonitas-bonstart-plus"],
+        },
+      },
+    }),
+    expect: { ok: false, codes: ["compare_product_mismatch", "compare_product_mismatch"] },
+  },
+  {
+    name: "a comparison table needs two different offers",
+    spec: build(CARDS, {
+      compare: {
+        type: "CompareTableCard",
+        props: { category: "medical", productIds: ["medihelp-medmove"] },
+      },
+    }),
+    expect: { ok: false, codes: ["compare_product_mismatch"] },
+  },
+  {
+    name: "a refine prompt without figures passes",
+    spec: build(CARDS, {
+      refine: {
+        type: "RefineButton",
+        props: {
+          label: "What would a GP visit cost?",
+          promptText: "What would a GP visit cost out of pocket on Medihelp MedMove?",
+        },
+      },
+    }),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a chart over returned points passes",
+    spec: build(CARDS, {
+      chart: {
+        type: "ChartCard",
+        props: {
+          title: "Balance over time",
+          points: [
+            { label: "Month 0", valueZar: 50000 },
+            { label: "Month 12", valueZar: 30000 },
+          ],
+        },
+      },
+    }),
+    parts: [...PARTS, CREDIT_CALL],
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a chart cannot invent a point",
+    spec: build(CARDS, {
+      chart: {
+        type: "ChartCard",
+        props: {
+          points: [
+            { label: "Month 0", valueZar: 50000 },
+            { label: "Month 12", valueZar: 9999 },
+          ],
+        },
+      },
+    }),
+    parts: [...PARTS, CREDIT_CALL],
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "a chart cannot invent its labels",
+    spec: build(CARDS, {
+      chart: {
+        type: "ChartCard",
+        props: {
+          points: [
+            { label: "Year 2099", valueZar: 50000 },
+            { label: "Judgement day", valueZar: 30000 },
+          ],
+        },
+      },
+    }),
+    parts: [...PARTS, CREDIT_CALL],
+    expect: { ok: false, codes: ["untraced_figure", "untraced_figure"] },
+  },
+  {
+    name: "a chart needs at least two points",
+    spec: build(CARDS, {
+      chart: {
+        type: "ChartCard",
+        props: { points: [{ label: "Month 0", valueZar: 50000 }] },
+      },
+    }),
+    parts: [...PARTS, CREDIT_CALL],
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "a highlight cannot rewrite the row's own highlight",
+    spec: build([{ highlight: "Save R999 a month with MedMove!" }]),
+    expect: { ok: false, codes: ["attribute_mismatch"] },
+  },
+  {
+    name: "a section title cannot invent a figure",
+    spec: (() => {
+      const spec = build();
+      spec.elements["grid-1"].props.title = "Plans from R8 888 a month";
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "a metric hint cannot invent a figure",
+    spec: (() => {
+      const spec = build();
+      spec.elements["metric-1"].props.hint = "Was R7 777 last year.";
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "an unavailable card cannot invent a figure",
+    spec: build(CARDS, {
+      unavailable: {
+        type: "UnavailableCard",
+        props: { title: "Nope", reason: "Plans cost R6 666 here." },
+      },
+    }),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
+  {
+    name: "a server-built spec verifies from tool results alone",
+    spec: buildSpecFromToolParts(PARTS),
+    parts: PARTS,
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a server-built home loan spec with chart verifies",
+    spec: buildSpecFromToolParts([
+      {
+        type: "tool-calculateHomeLoanOptions",
+        output: await tools.calculateHomeLoanOptions.execute(
+          { principalZar: 2000000, termMonths: 240 },
+          {},
+        ),
+      },
+    ]),
+    parts: [
+      {
+        type: "tool-calculateHomeLoanOptions",
+        output: await tools.calculateHomeLoanOptions.execute(
+          { principalZar: 2000000, termMonths: 240 },
+          {},
+        ),
+      },
+    ],
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "the builder skips a broken row instead of zero-filling it",
+    spec: buildSpecFromToolParts([
+      {
+        type: "tool-searchMedicalPlans",
+        output: {
+          options: [
+            {
+              planId: "medihelp-medmove",
+              scheme: "Medihelp",
+              plan: "MedMove",
+              monthlyPremiumZar: 2210,
+              finePrintCatch: "GP visits are paid in full by you.",
+            },
+            {
+              planId: "broken-row",
+              scheme: "Broken",
+              plan: "Row",
+              // no monthlyPremiumZar: a zero-filled card would fail grounding
+              finePrintCatch: "Missing its price.",
+            },
+          ],
+        },
+      },
+    ]),
+    parts: [
+      {
+        type: "tool-searchMedicalPlans",
+        output: {
+          options: [
+            {
+              planId: "medihelp-medmove",
+              scheme: "Medihelp",
+              plan: "MedMove",
+              monthlyPremiumZar: 2210,
+              finePrintCatch: "GP visits are paid in full by you.",
+            },
+            {
+              planId: "broken-row",
+              scheme: "Broken",
+              plan: "Row",
+              finePrintCatch: "Missing its price.",
+            },
+          ],
+        },
+      },
+    ],
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "builder primacy replaces a wrong model price, keeps a valid compare table",
+    spec: resolveRenderedSpec(
+      build([{ monthlyZar: 2190 }], {
+        compare: {
+          type: "CompareTableCard",
+          props: {
+            category: "medical",
+            productIds: ["medihelp-medmove", "bonitas-bonstart-plus"],
+          },
+        },
+      }),
+      PARTS,
+    ),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a grafted title with an invented figure is dropped, not shown",
+    spec: resolveRenderedSpec(
+      (() => {
+        const spec = build();
+        spec.elements["grid-1"].props.title = "Plans from R8 888 a month";
+        return spec;
+      })(),
+      PARTS,
+    ),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    name: "a refine prompt cannot invent a figure",
+    spec: build(CARDS, {
+      refine: {
+        type: "RefineButton",
+        props: {
+          label: "Cheaper plans",
+          promptText: "Show me plans under R999 a month.",
+        },
+      },
+    }),
+    expect: { ok: false, codes: ["untraced_figure"] },
   },
 ];
 

@@ -1,0 +1,109 @@
+"use client";
+
+import { Card } from "@/components/ui/Card";
+import { ProviderTile } from "@/components/ui/ProviderMark";
+import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
+import { formatZar } from "@/lib/engine/money";
+import type { Category } from "@/lib/verify/grounding";
+
+function formatValue(key: string, format: string, value: string | number | null): string {
+  if (value === null) return "Not published";
+  if (key === "ratePerMille") return `R${value}`;
+  if (format === "money") return formatZar(Number(value));
+  if (key.endsWith("Pct")) return `${value}%`;
+  return String(value);
+}
+
+/**
+ * The attribute comparison under the priced cards. The model supplies only
+ * the offer ids, category and order; every cell is read from the rate row
+ * those ids name, so this table cannot show a figure the cards did not
+ * carry. Differing attributes lead; shared regulated terms (excess, fees,
+ * hospital cover) stay even when every offer matches.
+ */
+export function CompareTableCard({
+  title,
+  category,
+  productIds,
+  differencesOnly = true,
+}: {
+  title?: string;
+  category: Category;
+  productIds: string[];
+  differencesOnly?: boolean;
+}) {
+  const views = buildComparableOptions(category, productIds);
+  if (views.length < 2) return null;
+  const diff = compareViews(views);
+  const rows = differencesOnly
+    ? [...diff.differing, ...diff.shared.filter((row) => row.regulated)]
+    : [...diff.differing, ...diff.shared];
+
+  return (
+    <Card as="article" className="flex flex-col gap-3 p-3">
+      <div className="rounded-row bg-inset px-4 py-3.5">
+        <h3 className="text-callout font-semibold leading-snug text-ink">
+          {title ?? "How they differ"}
+        </h3>
+        <p className="mt-1 text-caption leading-relaxed text-ink-muted">
+          Prices are on the cards above. These are the terms behind them.
+        </p>
+      </div>
+      {rows.length === 0 ? (
+        <p className="px-2 pb-1 text-footnote leading-relaxed text-ink-muted">
+          No published differences between these offers.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse">
+            <caption className="sr-only">Attribute comparison of the priced offers</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="w-[9rem] align-bottom" aria-hidden />
+                {views.map((view) => (
+                  <th key={view.id} scope="col" className="px-1 pb-2 align-top">
+                    <span className="flex flex-col items-center gap-1.5">
+                      <ProviderTile name={view.provider} size="sm" />
+                      <span className="text-center text-caption font-medium leading-tight text-ink">
+                        {view.provider}
+                        <span className="block font-normal text-ink-muted">{view.name}</span>
+                      </span>
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.key} className="border-t border-line/70">
+                  <th
+                    scope="row"
+                    className="py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+                  >
+                    {row.label}
+                  </th>
+                  {views.map((view) => {
+                    const value = row.values[view.id] ?? null;
+                    return (
+                      <td key={view.id} className="px-1 py-2.5 text-center">
+                        <span
+                          className={
+                            value === null
+                              ? "text-caption text-ink-subtle"
+                              : "figure text-caption text-ink"
+                          }
+                        >
+                          {formatValue(row.key, row.format, value)}
+                        </span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}

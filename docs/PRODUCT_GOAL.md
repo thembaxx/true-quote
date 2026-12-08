@@ -1,0 +1,73 @@
+# Product goal archive
+
+The durable record of what True Quote is for, what it refuses to be, and how
+we will know whether it works. Product instructions may be questioned and
+revised; this goal is the constraint they are questioned against. The short
+version lives in `AGENTS.md` ("What this is" and "Judgment the checks cannot
+make"); this file is the fuller archive.
+
+## Goal
+
+A generative comparison UI for South Africans aged roughly 22–55 — from a
+first car loan to a family on a hospital plan — where a person describes a
+need in plain language and receives a comparison they can trust and act on,
+without surrendering contact details first.
+
+"Generative" means: intent in, the best *deterministic* view out. The model
+routes and arranges; typed engines over dated rate tables compute every
+figure; a verifier re-derives every displayed rand from those tables;
+shortlisting is re-checked server-side against the recorded turn.
+Generative freedom ends where a figure begins.
+
+## Non-goals
+
+- Not a broker, lender, scheme or underwriter. Shortlisting records a
+  decision; it does not bind cover, approve credit, or enrol anyone in a
+  medical scheme. Final terms always sit with the provider.
+- Not live pricing. Medical rows are published but dated; insurance and
+  credit rows are indicative, labelled as not a live quote from the named
+  provider, adjacent to the figure.
+- Not cross-category optimisation. A rand buys unlike things; the household
+  total is a cheapest-line floor to budget from, never a recommendation.
+- Not a general chatbot. Questions the data cannot price get an honest
+  refusal with a next step (`IMPOSSIBLE.md`), never the closest engine.
+- Not novel views for their own sake. A widget earns its place only if it
+  makes a verified comparison clearer (chart of a returned series, scenario
+  switcher). Decorative or generated imagery never carries a claim.
+
+## Success measures
+
+Engineering signals (already recorded): grounding revert rate, time to
+decision, kill rate. Product measures still to be collected with real users:
+
+- Comprehension: can the person state the catch and the annual/true cost
+  back correctly after using a comparison?
+- Task success: correct product shortlisted for their stated household,
+  within a mobile/low-bandwidth session.
+- Refusal correctness: unsupported asks refused, supported asks never
+  refused.
+- Coverage honesty: dataset size is stated wherever a sorted list implies
+  "the market".
+
+## Kill / pause criteria
+
+- A category pauses when its figures cannot be sourced to a dated document
+  or a labelled indicative review, or when freshness lapses.
+- A view pauses when live turns show it truncating or failing grounding at
+  a rate the deterministic builder cannot absorb.
+- Any feature that makes an indicative figure read as a live provider quote
+  is removed or relabelled before further work ships.
+
+## Decision log
+
+- 2026-12-09 — Builder primacy: priced cards are built deterministically
+  from tool results; the model emits extras and prose only. Live evidence:
+  model-composed specs failed grounding on 2 of 5 audited turns and long
+  literal specs truncated mid-stream.
+- 2026-12-09 — MediaCard pruned: provider identity already sits on every
+  card via sourced tiles; a standalone media card added trademark/asset
+  burden with no decision value.
+- 2026-12-09 — User-facing "lock/bind" renamed to shortlist language:
+  nothing is bound with a provider by this app.
+- Feature freeze until user comprehension testing and a legal/POPIA review
+  (licensing, disclosures, retention of journalled intake data) are done.

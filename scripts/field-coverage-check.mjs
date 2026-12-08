@@ -1,0 +1,129 @@
+// Every field a tool returns must be rendered by the catalog, or be named
+// here with where it is handled instead. A new engine field that no card can
+// show fails this check until it is wired into the catalog or allowlisted
+// with a reason. Run with `pnpm check:coverage`. No model, no network.
+
+import "./lib/alias-hooks.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+const { tools } = await import("../src/lib/tools.ts");
+const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
+
+/**
+ * Fields deliberately not copied by the model into a card, with the surface
+ * that handles them instead. Anything not here and not named in the catalog
+ * is a coverage failure.
+ */
+const HANDLED_ELSEWHERE = {
+  // Echoed tool arguments: read as assumption chips and What-if inputs,
+  // and excluded from grounding evidence by design.
+  inputs: "echoed arguments, shown as assumption chips and live-panel inputs",
+  mix: "echoed event mix, shown by the What-if sliders",
+  // Provenance is rendered by product-id lookup (ProvenanceLine and the
+  // detail drawer's rate-card note), never copied by the model.
+  effectiveFrom: "rendered by product-id lookup on the card",
+  rateCardVersion: "rendered by product-id lookup in the detail drawer",
+  sourceUrl: "linked by product-id lookup in the detail drawer",
+  // Tool caveats and assumptions are copied into CaveatsCard items.
+  assumptions: "copied into CaveatsCard items",
+  caveats: "copied into CaveatsCard items",
+  // Bounds for the no-offer path: named in prose beside an UnavailableCard.
+  maxPrincipalZar: "named in prose when no lender prices the request",
+  maxTermMonths: "named in prose when no lender prices the request",
+  excludedCount: "internal eligibility count, not a reader figure",
+  neverSettlesCount:
+    "cards that never settle at this payment, named in prose beside the UnavailableCard",
+  // Household categories the engines could not price: named in the answer
+  // before the total, and listed by the household What-if panel.
+  unpriced: "named before the household total and listed in the What-if panel",
+  // The simulation result's fine print rides on the offer card; this card
+  // carries the tool caveat instead.
+  finePrintCatchSimulate: "the scenario card carries the tool caveat instead",
+  // The row arrays themselves: rendered as the repeated offer cards.
+  options: "the row array rendered as repeated offer cards",
+  quotes: "the row array rendered as repeated offer cards",
+  parts: "the row array rendered as repeated household cards",
+};
+
+const SAMPLES = [
+  ["searchMedicalPlans", { children: 1, adults: 2 }],
+  ["planMedicalYear", { children: 1, adults: 2 }],
+  ["searchInsuranceQuotes", { product: "car", sumInsuredZar: 300000, ageYears: 40 }],
+  ["calculateCreditOptions", { principalZar: 50000, termMonths: 36 }],
+  ["calculateCreditCardOptions", { balanceZar: 40000, monthlyPaymentZar: 2500 }],
+  ["calculateHomeLoanOptions", { principalZar: 2000000, termMonths: 240 }],
+  ["simulateOutOfPocket", { planId: MEDICAL_PLANS[0].id, scenario: "gp_visit" }],
+  [
+    "planHousehold",
+    {
+      children: 1,
+      adults: 2,
+      monthlyBudgetZar: 9000,
+      insurance: { product: "car", sumInsuredZar: 300000, ageYears: 40 },
+      loan: { principalZar: 50000, termMonths: 36 },
+    },
+  ],
+];
+
+/** Keys of one tool result's rows (options/quotes/parts) plus its top level. */
+function fieldsOf(toolName, result) {
+  const keys = new Set(Object.keys(result));
+  for (const listKey of ["options", "quotes", "parts"]) {
+    const rows = result[listKey];
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      if (row && typeof row === "object") {
+        for (const key of Object.keys(row)) keys.add(key);
+      }
+    }
+  }
+  void toolName;
+  return keys;
+}
+
+export async function run() {
+  const catalog = readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
+  const problems = [];
+  let total = 0;
+
+  for (const [toolName, input] of SAMPLES) {
+    const result = await tools[toolName].execute(input, {});
+    for (const field of fieldsOf(toolName, result)) {
+      total += 1;
+      if (field === "finePrintCatch" && toolName === "simulateOutOfPocket") {
+        continue; // handled as finePrintCatchSimulate above
+      }
+      if (field in HANDLED_ELSEWHERE) continue;
+      if (!catalog.includes(field)) {
+        problems.push(
+          `${toolName} returns "${field}", which no catalog component names. Wire it into the catalog or allowlist it in field-coverage-check.mjs with where it is handled.`,
+        );
+      }
+    }
+  }
+
+  // The allowlist itself must stay honest: every entry names a real handling.
+  for (const [field, reason] of Object.entries(HANDLED_ELSEWHERE)) {
+    total += 1;
+    if (!reason || reason.length < 10) {
+      problems.push(`allowlisted field "${field}" has no real reason`);
+    }
+  }
+
+  console.log("field coverage check");
+  for (const problem of problems) console.log(`  FAIL  ${problem}`);
+  console.log(`\n${total - problems.length}/${total} tool fields are rendered or allowlisted`);
+  return { failed: problems.length, total };
+}
+
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
+) {
+  const { failed } = await run();
+  process.exit(failed === 0 ? 0 : 1);
+}

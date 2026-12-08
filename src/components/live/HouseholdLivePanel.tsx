@@ -1,0 +1,279 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { householdTotal, type HouseholdInput } from "@/lib/engine/household";
+import type { InsuranceProduct } from "@/lib/data/insurance-plans";
+import { DEFAULT_EVENT_MIX } from "@/lib/engine/medical";
+import { formatZar } from "@/lib/engine/money";
+import { Slider } from "@/components/ui/Slider";
+import { clamp } from "@/lib/numbers";
+import { DetailCard, SelectedDetailShell } from "./DetailCard";
+import { LockQuoteButton } from "./LockQuoteButton";
+import { WhatIfControls } from "./WhatIfControls";
+
+export type HouseholdLiveInput = HouseholdInput;
+
+const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; step: number }> = {
+  car: { min: 50000, max: 1500000, step: 5000 },
+  building: { min: 100000, max: 5000000, step: 25000 },
+  contents: { min: 20000, max: 1000000, step: 5000 },
+  life: { min: 50000, max: 2000000, step: 25000 },
+  phone: { min: 1000, max: 60000, step: 500 },
+};
+
+/**
+ * Recomputes the whole household total on the device. Each part locks through
+ * its own category engine (the decision endpoint re-derives that category
+ * from these same inputs), so a tweaked household figure is checked exactly
+ * like a tweaked single-category figure.
+ */
+export function HouseholdLivePanel({
+  initial,
+  turnId,
+  verified = true,
+}: {
+  initial: HouseholdLiveInput;
+  turnId?: string | null;
+  verified?: boolean;
+}) {
+  const [children, setChildren] = useState(clamp(initial.children, 0, 10));
+  const [adults, setAdults] = useState(clamp(initial.adults ?? 1, 1, 6));
+  const [budget, setBudget] = useState(clamp(initial.monthlyBudgetZar, 500, 50000));
+  const [gpVisits, setGpVisits] = useState(
+    clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+  );
+  const [specialistVisits, setSpecialistVisits] = useState(
+    clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+  );
+  const [chronicZar, setChronicZar] = useState(
+    clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 10000),
+  );
+  const insuranceRange = initial.insurance ? SUM_INSURED_RANGE[initial.insurance.product] : null;
+  const [sumInsured, setSumInsured] = useState(() =>
+    initial.insurance && insuranceRange
+      ? clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max)
+      : 0,
+  );
+  const [principal, setPrincipal] = useState(() =>
+    initial.loan ? clamp(initial.loan.principalZar, 1000, 300000) : 0,
+  );
+  const [term, setTerm] = useState(() =>
+    initial.loan ? clamp(initial.loan.termMonths, 6, 72) : 12,
+  );
+
+  const reset = () => {
+    setChildren(clamp(initial.children, 0, 10));
+    setAdults(clamp(initial.adults ?? 1, 1, 6));
+    setBudget(clamp(initial.monthlyBudgetZar, 500, 50000));
+    setGpVisits(clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24));
+    setSpecialistVisits(
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+    );
+    setChronicZar(
+      clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 10000),
+    );
+    if (initial.insurance && insuranceRange) {
+      setSumInsured(clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max));
+    }
+    if (initial.loan) {
+      setPrincipal(clamp(initial.loan.principalZar, 1000, 300000));
+      setTerm(clamp(initial.loan.termMonths, 6, 72));
+    }
+  };
+
+  const result = useMemo(
+    () =>
+      householdTotal({
+        children,
+        adults,
+        monthlyBudgetZar: budget,
+        gpVisitsPerYear: gpVisits,
+        specialistVisitsPerYear: specialistVisits,
+        chronicMonthlyZar: chronicZar,
+        ...(initial.insurance
+          ? {
+              insurance: {
+                product: initial.insurance.product,
+                sumInsuredZar: sumInsured,
+                ageYears: initial.insurance.ageYears,
+              },
+            }
+          : {}),
+        ...(initial.loan ? { loan: { principalZar: principal, termMonths: term } } : {}),
+      }),
+    [
+      children,
+      adults,
+      budget,
+      gpVisits,
+      specialistVisits,
+      chronicZar,
+      initial.insurance,
+      initial.loan,
+      sumInsured,
+      principal,
+      term,
+    ],
+  );
+
+  const lockInputsFor = (category: "medical" | "insurance" | "credit"): Record<string, unknown> => {
+    if (category === "medical") {
+      return { children, adults, maxMonthlyBudgetZar: budget };
+    }
+    if (category === "insurance" && initial.insurance) {
+      return {
+        product: initial.insurance.product,
+        sumInsuredZar: sumInsured,
+        ageYears: initial.insurance.ageYears,
+        maxMonthlyBudgetZar: budget,
+      };
+    }
+    return { principalZar: principal, termMonths: term, monthlyBudgetZar: budget };
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <WhatIfControls
+        summary={
+          <>
+            <span className="figure text-ink">{formatZar(result.monthlyTotalZar)}</span>
+            <span className="text-ink-subtle"> a month · </span>
+            <span className="figure text-ink">{formatZar(result.annualTotalZar)}</span>
+            <span className="text-ink-subtle"> a year</span>
+          </>
+        }
+        onReset={reset}
+      >
+        <Slider
+          label="Adults"
+          value={adults}
+          min={1}
+          max={6}
+          onChange={setAdults}
+          format={(v) => (v === 1 ? "1 adult" : `${v} adults`)}
+        />
+        <Slider
+          label="Children"
+          value={children}
+          min={0}
+          max={10}
+          onChange={setChildren}
+          format={(v) => (v === 1 ? "1 child" : `${v} children`)}
+        />
+        <Slider
+          label="Monthly budget"
+          value={budget}
+          min={500}
+          max={50000}
+          step={250}
+          onChange={setBudget}
+          format={formatZar}
+        />
+        <Slider
+          label="GP visits a year"
+          value={gpVisits}
+          min={0}
+          max={24}
+          onChange={setGpVisits}
+          format={(v) => `${v}`}
+        />
+        <Slider
+          label="Specialist visits a year"
+          value={specialistVisits}
+          min={0}
+          max={12}
+          onChange={setSpecialistVisits}
+          format={(v) => `${v}`}
+        />
+        <Slider
+          label="Chronic medication a month"
+          value={chronicZar}
+          min={0}
+          max={10000}
+          step={50}
+          onChange={setChronicZar}
+          format={formatZar}
+        />
+        {initial.insurance && insuranceRange && (
+          <Slider
+            label="Cover amount"
+            value={sumInsured}
+            min={insuranceRange.min}
+            max={insuranceRange.max}
+            step={insuranceRange.step}
+            onChange={setSumInsured}
+            format={formatZar}
+          />
+        )}
+        {initial.loan && (
+          <>
+            <Slider
+              label="Loan amount"
+              value={principal}
+              min={1000}
+              max={300000}
+              step={1000}
+              onChange={setPrincipal}
+              format={formatZar}
+            />
+            <Slider
+              label="Loan term"
+              value={term}
+              min={6}
+              max={72}
+              step={6}
+              onChange={setTerm}
+              format={(v) => (v % 12 === 0 ? `${v / 12} years` : `${v} months`)}
+            />
+          </>
+        )}
+      </WhatIfControls>
+
+      <SelectedDetailShell>
+        <DetailCard
+          rows={[
+            ...result.parts.map((part) => ({
+              label: `${part.provider} ${part.name}`,
+              value: `${formatZar(part.monthlyZar)}/mo`,
+              hint: `${formatZar(part.annualZar)} over a year. ${part.finePrintCatch}`,
+            })),
+            {
+              label: "Monthly total",
+              value: formatZar(result.monthlyTotalZar),
+              warn: !result.withinBudget,
+              hint: result.withinBudget
+                ? `${formatZar(result.budgetGapZar)} a month under your budget.`
+                : `${formatZar(Math.abs(result.budgetGapZar))} a month over your budget.`,
+            },
+            { label: "Annual total", value: formatZar(result.annualTotalZar) },
+          ]}
+        />
+        {result.unpriced.length > 0 && (
+          <p className="px-1 text-footnote leading-relaxed text-warn">
+            Not priced, so excluded from the total:{" "}
+            {result.unpriced.map((item) => item.reason).join(" ")}
+          </p>
+        )}
+      </SelectedDetailShell>
+
+      <div className="flex flex-col gap-2">
+        {result.parts.map((part) => (
+          <LockQuoteButton
+            key={`${part.category}:${part.productId}`}
+            productId={part.productId}
+            category={part.category}
+            provider={part.provider}
+            name={part.name}
+            monthlyZar={part.monthlyZar}
+            inputs={lockInputsFor(part.category)}
+            finePrintCatch={part.finePrintCatch}
+            riskLabel="Over a year"
+            riskZar={part.annualZar}
+            turnId={turnId}
+            disabled={!verified}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

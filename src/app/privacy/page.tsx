@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>On our server.</strong> A finished turn is recorded with the rate-table rows it
-          used, so a locked quote can still be checked later, and the stream is journalled so a
+          used, so a shortlisted quote can still be checked later, and the stream is journalled so a
           reload can reconnect. Records are keyed to a random id from your tab, not to your name.
           Income figures are redacted before a turn is written to the replay log.
         </li>

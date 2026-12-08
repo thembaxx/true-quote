@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import fc from "fast-check";
 
 const { diffOptions, summarisePrices } = await import("../src/lib/compare.ts");
+const { buildComparableOptions, compareViews } = await import("../src/lib/compare-attributes.ts");
 
 const RUNS = 250;
 const KEY_POOL = ["premium", "excess", "cover", "term", "network"];
@@ -323,6 +324,81 @@ const CASES = [
         ]),
         null,
       );
+    },
+  ],
+  [
+    "rate-table medical rows diff on cover shares, shared tier merges",
+    () => {
+      const views = buildComparableOptions("medical", [
+        "medihelp-medmove",
+        "bonitas-bonstart-plus",
+      ]);
+      assert.equal(views.length, 2);
+      const diff = compareViews(views);
+      const differingKeys = diff.differing.map((row) => row.key);
+      assert.ok(differingKeys.includes("gpCoverPct"), "GP cover differs and must be listed");
+      const sharedKeys = diff.shared.map((row) => row.key);
+      assert.ok(sharedKeys.includes("tier"), "both are hospital-only and must merge");
+      for (const view of views) {
+        const gp = view.option.attributes.find((attr) => attr.key === "gpCoverPct");
+        assert.equal(typeof gp.value, "number");
+      }
+    },
+  ],
+  [
+    "unknown and duplicate ids never enter the comparison",
+    () => {
+      const views = buildComparableOptions("medical", [
+        "medihelp-medmove",
+        "medihelp-medmove",
+        "no-such-plan",
+      ]);
+      assert.equal(views.length, 1);
+      assert.equal(views[0].id, "medihelp-medmove");
+      assert.deepEqual(buildComparableOptions("credit", ["nope"]), []);
+    },
+  ],
+  [
+    "insurance excess is a regulated differing attribute",
+    () => {
+      const views = buildComparableOptions("insurance", ["outsurance-car", "santam-car"]);
+      assert.equal(views.length, 2);
+      const diff = compareViews(views);
+      const excess = diff.differing.find((row) => row.key === "excessZar");
+      assert.ok(excess, "excess must be listed when it differs");
+      assert.equal(excess.regulated, true);
+      assert.equal(excess.values["outsurance-car"], 2500);
+      assert.equal(excess.values["santam-car"], 2000);
+    },
+  ],
+  [
+    "credit fees in the table are capped the way the engine caps them",
+    () => {
+      const views = buildComparableOptions("credit", ["capitec-personal-loan"]);
+      const attrs = views[0].option.attributes;
+      const initiation = attrs.find((attr) => attr.key === "initiationFeeZar");
+      const service = attrs.find((attr) => attr.key === "serviceFeeZar");
+      assert.equal(initiation.value, 1207.5);
+      assert.equal(service.value, 69);
+    },
+  ],
+  [
+    "phone, home loan and credit card rows enter the same table",
+    () => {
+      const phone = buildComparableOptions("insurance", ["naked-phone", "santam-phone"]);
+      assert.equal(phone.length, 2);
+      const phoneDiff = compareViews(phone);
+      assert.ok(phoneDiff.differing.some((row) => row.key === "excessZar"));
+
+      const home = buildComparableOptions("credit", ["fnb-home-loan", "nedbank-home-loan"]);
+      assert.equal(home.length, 2);
+      const homeAttrs = home[0].option.attributes.map((attr) => attr.key);
+      assert.ok(homeAttrs.includes("maxTermMonths"));
+
+      const card = buildComparableOptions("credit", ["fnb-credit-card", "capitec-credit-card"]);
+      assert.equal(card.length, 2);
+      const cardDiff = compareViews(card);
+      assert.ok(cardDiff.differing.some((row) => row.key === "annualRatePct"));
     },
   ],
   [

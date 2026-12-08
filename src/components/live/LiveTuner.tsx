@@ -8,17 +8,44 @@ import { Sheet } from "@/components/ui/Sheet";
 import { MedicalLivePanel, type MedicalLiveInput } from "./MedicalLivePanel";
 import { InsuranceLivePanel, type InsuranceLiveInput } from "./InsuranceLivePanel";
 import { CreditLivePanel, type CreditLiveInput } from "./CreditLivePanel";
+import { HouseholdLivePanel, type HouseholdLiveInput } from "./HouseholdLivePanel";
+import { CreditCardLivePanel, type CreditCardLiveInput } from "./CreditCardLivePanel";
+import { HomeLoanLivePanel, type HomeLoanLiveInput } from "./HomeLoanLivePanel";
+import { SimulateLivePanel, type SimulateLiveInput } from "./SimulateLivePanel";
 
 const medicalInput = z.object({
   children: z.number(),
   adults: z.number().optional(),
+  childAges: z.array(z.number()).optional(),
+  ageYears: z.number().optional(),
+  creditableCoverYears: z.number().optional(),
   maxMonthlyBudgetZar: z.number().optional(),
+  gpVisitsPerYear: z.number().optional(),
+  specialistVisitsPerYear: z.number().optional(),
+  chronicMonthlyZar: z.number().optional(),
+});
+
+const householdInput = z.object({
+  children: z.number(),
+  adults: z.number().optional(),
+  monthlyBudgetZar: z.number(),
+  gpVisitsPerYear: z.number().optional(),
+  specialistVisitsPerYear: z.number().optional(),
+  chronicMonthlyZar: z.number().optional(),
+  insurance: z
+    .object({
+      product: z.enum(["car", "building", "contents", "life", "phone"]),
+      sumInsuredZar: z.number(),
+      ageYears: z.number(),
+    })
+    .optional(),
+  loan: z.object({ principalZar: z.number(), termMonths: z.number() }).optional(),
 });
 
 const insuranceInput = z.object({
-  product: z.enum(["car", "building", "contents", "life"]),
+  product: z.enum(["car", "building", "contents", "life", "phone"]),
   sumInsuredZar: z.number(),
-  ageYears: z.number(),
+  ageYears: z.number().optional(),
   maxMonthlyBudgetZar: z.number().optional(),
 });
 
@@ -28,10 +55,38 @@ const creditInput = z.object({
   monthlyBudgetZar: z.number().optional(),
 });
 
+const creditCardInput = z.object({
+  balanceZar: z.number(),
+  monthlyPaymentZar: z.number(),
+  monthlyBudgetZar: z.number().optional(),
+});
+
+const homeLoanInput = z.object({
+  principalZar: z.number(),
+  termMonths: z.number(),
+  monthlyBudgetZar: z.number().optional(),
+});
+
+const simulateInput = z.object({
+  planId: z.string(),
+  scenario: z.enum([
+    "gp_visit",
+    "specialist",
+    "day_surgery",
+    "hospital_admission",
+    "chronic_medication",
+  ]),
+});
+
 type LiveInput =
   | { kind: "medical"; value: MedicalLiveInput }
+  | { kind: "medicalYear"; value: MedicalLiveInput }
+  | { kind: "household"; value: HouseholdLiveInput }
   | { kind: "insurance"; value: InsuranceLiveInput }
-  | { kind: "credit"; value: CreditLiveInput };
+  | { kind: "credit"; value: CreditLiveInput }
+  | { kind: "creditCard"; value: CreditCardLiveInput }
+  | { kind: "homeLoan"; value: HomeLoanLiveInput }
+  | { kind: "simulate"; value: SimulateLiveInput };
 
 /** Reads the inputs of a tool call in this turn. The live panel recomputes from them on the device. */
 function readInput(message: UIMessage): LiveInput | null {
@@ -43,6 +98,14 @@ function readInput(message: UIMessage): LiveInput | null {
       const parsed = medicalInput.safeParse(input);
       if (parsed.success) return { kind: "medical", value: parsed.data };
     }
+    if (part.type === "tool-planMedicalYear") {
+      const parsed = medicalInput.safeParse(input);
+      if (parsed.success) return { kind: "medicalYear", value: parsed.data };
+    }
+    if (part.type === "tool-planHousehold") {
+      const parsed = householdInput.safeParse(input);
+      if (parsed.success) return { kind: "household", value: parsed.data };
+    }
     if (part.type === "tool-searchInsuranceQuotes") {
       const parsed = insuranceInput.safeParse(input);
       if (parsed.success) return { kind: "insurance", value: parsed.data };
@@ -50,6 +113,18 @@ function readInput(message: UIMessage): LiveInput | null {
     if (part.type === "tool-calculateCreditOptions") {
       const parsed = creditInput.safeParse(input);
       if (parsed.success) return { kind: "credit", value: parsed.data };
+    }
+    if (part.type === "tool-calculateCreditCardOptions") {
+      const parsed = creditCardInput.safeParse(input);
+      if (parsed.success) return { kind: "creditCard", value: parsed.data };
+    }
+    if (part.type === "tool-calculateHomeLoanOptions") {
+      const parsed = homeLoanInput.safeParse(input);
+      if (parsed.success) return { kind: "homeLoan", value: parsed.data };
+    }
+    if (part.type === "tool-simulateOutOfPocket") {
+      const parsed = simulateInput.safeParse(input);
+      if (parsed.success) return { kind: "simulate", value: parsed.data };
     }
   }
   return null;
@@ -73,13 +148,17 @@ function Panel({
 }) {
   return (
     <>
-      {input.kind === "medical" && (
+      {(input.kind === "medical" || input.kind === "medicalYear") && (
         <MedicalLivePanel
           initial={input.value}
           profile={profile}
           turnId={message.id}
           verified={verified}
+          annual={input.kind === "medicalYear"}
         />
+      )}
+      {input.kind === "household" && (
+        <HouseholdLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
       {input.kind === "insurance" && (
         <InsuranceLivePanel initial={input.value} turnId={message.id} verified={verified} />
@@ -92,6 +171,13 @@ function Panel({
           verified={verified}
         />
       )}
+      {input.kind === "creditCard" && (
+        <CreditCardLivePanel initial={input.value} turnId={message.id} verified={verified} />
+      )}
+      {input.kind === "homeLoan" && (
+        <HomeLoanLivePanel initial={input.value} turnId={message.id} verified={verified} />
+      )}
+      {input.kind === "simulate" && <SimulateLivePanel initial={input.value} />}
     </>
   );
 }

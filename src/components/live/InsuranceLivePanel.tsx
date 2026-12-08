@@ -15,7 +15,8 @@ import { WhatIfControls } from "./WhatIfControls";
 export interface InsuranceLiveInput {
   product: InsuranceProduct;
   sumInsuredZar: number;
-  ageYears: number;
+  /** Absent for phone turns, whose premium does not depend on age. */
+  ageYears?: number;
   maxMonthlyBudgetZar?: number;
 }
 
@@ -29,6 +30,7 @@ const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; st
   building: { min: 100000, max: 5000000, step: 25000 },
   contents: { min: 20000, max: 1000000, step: 5000 },
   life: { min: 50000, max: 2000000, step: 25000 },
+  phone: { min: 1000, max: 60000, step: 500 },
 };
 
 const PRODUCT_LABEL: Record<InsuranceProduct, string> = {
@@ -36,6 +38,7 @@ const PRODUCT_LABEL: Record<InsuranceProduct, string> = {
   building: "Home building",
   contents: "Home contents",
   life: "Life cover",
+  phone: "Phone cover",
 };
 
 /** Recomputes premiums as the sum insured, age and budget change. */
@@ -50,7 +53,7 @@ export function InsuranceLivePanel({
 }) {
   const range = SUM_INSURED_RANGE[initial.product];
   const [sumInsured, setSumInsured] = useState(clamp(initial.sumInsuredZar, range.min, range.max));
-  const [age, setAge] = useState(clamp(initial.ageYears, AGE_MIN, AGE_MAX));
+  const [age, setAge] = useState(clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX));
   const [budget, setBudget] = useState(
     clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX),
   );
@@ -59,7 +62,7 @@ export function InsuranceLivePanel({
 
   const reset = () => {
     setSumInsured(clamp(initial.sumInsuredZar, range.min, range.max));
-    setAge(clamp(initial.ageYears, AGE_MIN, AGE_MAX));
+    setAge(clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX));
     setBudget(clamp(initial.maxMonthlyBudgetZar ?? 1000, BUDGET_MIN, BUDGET_MAX));
     setSelectedId(null);
   };

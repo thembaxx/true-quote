@@ -35,6 +35,20 @@ type CardRow = {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/**
+ * Full-width blocks that may sit inside a section but are not deck cards:
+ * they must not inflate the phone pagination count or the "Option n of m"
+ * position. Unknown element types still count, conservatively.
+ */
+const NON_DECK_TYPES = new Set(["RefineButton", "CaveatsCard", "ChartCard"]);
+
+function elementTypeOf(child: ReactNode): string | undefined {
+  if (!isValidElement(child)) return undefined;
+  const props = child.props as Record<string, unknown>;
+  const element = props.element as { type?: unknown } | undefined;
+  return typeof element?.type === "string" ? element.type : undefined;
+}
+
 /** The intake card is an input, not a comparison panel, so it owns its own frame. */
 function isIntakeCard(child: ReactNode): boolean {
   if (!isValidElement(child)) return false;
@@ -171,7 +185,8 @@ export function SectionGrid({
   // A repeated list arrives as one wrapper; the real card count lives in the DOM.
   // Both the phone pagination dots and the live position use the published cards,
   // not the wrapper, so five options still read as five.
-  const cardCount = repeatSection ? domRows.length : items.length;
+  const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
+  const cardCount = repeatSection ? domRows.length : deckCount > 0 ? deckCount : items.length;
 
   // The explicit difference across the section. Mixed card types (a monthly
   // premium beside an annual total) produce no summary rather than a wrong one.

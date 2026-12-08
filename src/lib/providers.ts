@@ -113,6 +113,20 @@ export const PROVIDERS: readonly ProviderRule[] = [
     beforeQuote: [],
     beforeLock: ["selfEmployed"],
   },
+  {
+    name: "Absa",
+    category: "credit",
+    tools: ["calculateHomeLoanOptions"],
+    beforeQuote: [],
+    beforeLock: ["selfEmployed"],
+  },
+  {
+    name: "Standard Bank",
+    category: "credit",
+    tools: ["calculateHomeLoanOptions"],
+    beforeQuote: [],
+    beforeLock: ["selfEmployed"],
+  },
 ];
 
 const PROVIDER_BY_NAME = new Map(PROVIDERS.map((rule) => [rule.name.toLowerCase(), rule]));
