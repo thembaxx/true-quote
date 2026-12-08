@@ -165,7 +165,7 @@ export function ProductComparisonCard({
         <div className="min-w-0 flex-1">
           <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
             <span className="block break-words">{provider}</span>
-            <span className="block break-words text-footnote font-normal leading-snug text-ink-muted">
+            <span className="block break-words hyphens-auto text-footnote font-normal leading-snug text-ink-muted">
               {name}
             </span>
           </h3>

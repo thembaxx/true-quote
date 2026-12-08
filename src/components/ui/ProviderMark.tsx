@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "motion/react";
 import {
   providerBrand,
@@ -22,10 +23,24 @@ export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
  * width, capped so a name beside it always keeps room.
  */
 const LOGO_CLASSES: Record<ProviderTileSize, string> = {
-  sm: "h-9 w-auto max-w-[6.5rem] px-1.5",
-  md: "h-12 w-auto max-w-[8rem] px-2",
-  lg: "h-14 w-auto max-w-[9.5rem] px-2.5",
-  hero: "h-16 w-auto max-w-[11rem] px-3",
+  sm: "h-9 w-auto max-w-[8rem]",
+  md: "h-12 w-auto max-w-[10rem]",
+  lg: "h-14 w-auto max-w-[10rem]",
+  hero: "h-16 w-auto max-w-[13rem]",
+};
+
+/**
+ * The breathing room lives on the image, not the tile: tile padding ate
+ * into the aspect-sized content box, so a square mark rendered at the
+ * tile width minus padding (22px inside a 36px tile) and a wide wordmark
+ * lost its height twice over. Padding on the img shrinks the
+ * object-contain box symmetrically instead.
+ */
+const LOGO_IMG_PADDING: Record<ProviderTileSize, string> = {
+  sm: "p-1",
+  md: "p-1.5",
+  lg: "p-2",
+  hero: "p-2.5",
 };
 
 const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
@@ -52,17 +67,28 @@ export function ProviderTile({
   size = "md",
   className = "",
   layoutId,
+  eager = false,
 }: {
   name: string;
   size?: ProviderTileSize;
   className?: string;
   layoutId?: string;
+  /**
+   * Above-the-fold tiles (the entry marquee) load eagerly: a lazy logo in
+   * a transform-animated overflow-hidden strip stays blank until it
+   * scrolls into the window, then pops in. Card tiles keep lazy loading.
+   */
+  eager?: boolean;
 }) {
   const brand = providerBrand(name);
   const logo = providerLogoPath(name);
   const { box, text } = TILE_CLASSES[size];
+  // A logo that fails to load (missing asset, refused fetch) must never
+  // leave a blank or broken tile: fall back to the monogram, which is
+  // drawn locally and cannot fail.
+  const [imgFailed, setImgFailed] = useState(false);
 
-  if (logo) {
+  if (logo && !imgFailed) {
     const aspect = providerLogoAspect(name);
     return (
       <motion.span
@@ -77,9 +103,11 @@ export function ProviderTile({
           src={logo}
           alt=""
           draggable={false}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
           decoding="async"
-          className="h-full w-full object-contain"
+          onError={() => setImgFailed(true)}
+          className={`h-full w-full object-contain ${LOGO_IMG_PADDING[size]}`}
         />
       </motion.span>
     );

@@ -47,7 +47,7 @@ export function LegalPage({
           {title}
         </h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
-        <p className="mt-6 text-body leading-relaxed text-ink-muted">{intro}</p>
+        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-ink-muted">{intro}</p>
 
         {toc && toc.length > 0 && (
           <nav
@@ -87,7 +87,7 @@ export function LegalPage({
               {terms.map((entry) => (
                 <div key={entry.term}>
                   <dt className="font-semibold text-ink">{entry.term}</dt>
-                  <dd className="mt-1 text-body leading-relaxed text-ink-muted">
+                  <dd className="mt-1 max-w-[72ch] text-body leading-relaxed text-ink-muted">
                     {entry.definition}
                   </dd>
                 </div>
@@ -96,7 +96,7 @@ export function LegalPage({
           </section>
         )}
 
-        <div className="mt-8 flex flex-col gap-5 text-body leading-relaxed text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-4 [&_h2]:scroll-mt-24 [&_h2]:font-serif [&_h2]:text-title-3 [&_h2]:font-normal [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+        <div className="mt-8 flex max-w-[72ch] flex-col gap-5 text-body leading-relaxed text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-4 [&_h2]:scroll-mt-24 [&_h2]:font-serif [&_h2]:text-title-3 [&_h2]:font-normal [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
           {children}
         </div>
       </main>

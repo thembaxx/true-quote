@@ -56,7 +56,7 @@ export function DeskHeader({
     <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
       <div
         data-material="chrome"
-        className="mx-auto flex h-14 w-full max-w-[86rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell/85 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8"
+        className="mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell/85 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8 lg:px-12 xl:max-w-[68rem]"
       >
         <Link
           href="/"
@@ -137,7 +137,7 @@ export function DeskHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={spring.gentle}
-            className="mx-auto w-full max-w-[86rem] pb-3 pt-2"
+            className="mx-auto w-full max-w-[52rem] pb-3 pt-2 xl:max-w-[68rem]"
           >
             <div
               ref={confirmRef}

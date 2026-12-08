@@ -566,9 +566,15 @@ export default function QuoteDesk() {
 
   const hasMessages = messages.length > 0;
   const bottomPadding = hasMessages ? (annualSummary ? "pb-48" : "pb-40") : "";
+  // One desk width, shared with the header pill so the chrome never
+  // stretches past the column it frames: 52rem beside the phone and laptop
+  // measures, 68rem from xl up, where the wider container lets a
+  // three-option deck sit three-abreast at a card's width (~317px) instead
+  // of squeezing to 275px (globals.css). The dock below stays narrower —
+  // a composer does not need the comparison deck's full measure.
   const mainClass =
     "mx-auto flex w-full flex-1 flex-col px-5 pb-12 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
-    "max-w-[52rem] " +
+    "max-w-[52rem] xl:max-w-[68rem] " +
     bottomPadding +
     (hasMessages ? "" : " justify-start");
 
@@ -632,7 +638,7 @@ export default function QuoteDesk() {
                               transition={spring.gentle}
                               className="flex w-full scroll-mt-24 justify-end"
                             >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-link-widget sm:max-w-[78%]">
+                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}
                               </p>
                             </motion.div>
@@ -699,13 +705,13 @@ export default function QuoteDesk() {
                   data-material="chrome"
                   className="sticky bottom-0 z-20 bg-page/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150"
                 >
-                  <div className="mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-12">
+                  <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                     <p className="sr-only" role="status" aria-live="polite">
                       {annualSummary
                         ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
                         : ""}
                     </p>
-                    <div className="mx-auto grid w-full max-w-[52rem]">
+                    <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
                       <div className="min-w-0">
                         <AnimatePresence initial={false}>
                           {annualSummary && (

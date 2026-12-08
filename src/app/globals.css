@@ -537,6 +537,23 @@ p {
   gap: 1.25rem;
 }
 
+/* A lone card in a one-column section keeps a card's measure instead of
+ * stretching to the desk width (736px at lg, 864px at xl): its label/value
+ * rows and catch text gain nothing beyond ~34rem. Multi-card sections
+ * promote to two/three columns below and override this cap; the phone
+ * deck below 40rem replaces the grid with a swipe row entirely. */
+.result-grid[data-columns="1"] {
+  grid-template-columns: minmax(0, 34rem);
+}
+
+/* …unless the lone child is itself a section wrapping a grid: the inner
+ * grid owns its width (and its own cap above), so the wrapper must span
+ * the desk or the inner deck would be squeezed into the card measure. */
+.result-grid[data-columns="1"]:has(> .section-grid),
+.result-grid[data-columns="1"]:has(> *:has(> .section-grid)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @container (min-width: 40.01rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"] {
@@ -568,8 +585,11 @@ p {
 
 /* A one-column section with three or more tiles still earns the third column
    once the reading surface is wide enough; the two-up fallback above must not
-   win the cascade at 56rem. */
-@container (min-width: 56rem) {
+   win the cascade. The breakpoint matches the three-column rule above: at
+   the xl desk width (68rem minus padding = 62rem of container) both fire,
+   at ~317px per card — the narrowest a comparison card can go before its
+   figure and provider line start wrapping mid-word. */
+@container (min-width: 52.01rem) {
   .result-grid[data-columns="1"]:has(> :nth-child(3)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

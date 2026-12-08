@@ -243,7 +243,7 @@ export function LiveTuner({
     <section
       id={`what-if-${message.id}`}
       aria-label="What if"
-      className="hidden scroll-mt-20 flex-col gap-5 md:flex"
+      className="hidden w-full max-w-[44rem] scroll-mt-20 flex-col gap-5 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

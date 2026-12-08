@@ -24,7 +24,7 @@ export function ProviderMarquee() {
             key={`${provider.name}-${i}`}
             className="flex shrink-0 items-center gap-2 whitespace-nowrap text-callout text-ink-subtle"
           >
-            <ProviderTile name={provider.name} size="sm" />
+            <ProviderTile name={provider.name} size="sm" eager />
             {provider.name}
           </span>
         ))}

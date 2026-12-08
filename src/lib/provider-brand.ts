@@ -125,7 +125,10 @@ export const PROVIDER_LOGO_PATHS: Record<string, string> = {
   gotyme: "/providers/gotyme.png",
   kingprice: "/providers/kingprice.png",
   nedbank: "/providers/nedbank.jpg",
-  outsurance: "/providers/outsurance.png",
+  // OUTsurance is deliberately absent: the only sourced asset was its
+  // lime app icon (purple disc, tiny type), which read as a broken tile
+  // at every size below hero. Its red monogram tile carries the brand
+  // better than an icon squeezed into a logo box.
 };
 
 /** The logo asset path for a provider name, or null to draw the monogram. */
@@ -145,8 +148,10 @@ export const PROVIDER_LOGO_ASPECT: Record<string, string> = {
   fnb: "204 / 70",
   gotyme: "960 / 303",
   kingprice: "256 / 159",
-  nedbank: "1 / 1",
-  outsurance: "1 / 1",
+  // The Nedbank JPEG is cropped to its mark (220x222 of the original
+  // 413x413 canvas was artwork; the rest was white), so the mark fills
+  // the tile instead of floating at half size inside it.
+  nedbank: "220 / 222",
 };
 
 /** The aspect-ratio for a provider's logo tile, or null for the monogram. */

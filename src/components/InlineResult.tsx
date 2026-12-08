@@ -59,7 +59,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+        className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
       >
         {summary.metrics.length > 0 ? (
           <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
@@ -119,7 +119,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="squircle my-6 flex flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-3 shadow-link-widget"
+      className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-3 shadow-link-widget"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-2 pt-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
