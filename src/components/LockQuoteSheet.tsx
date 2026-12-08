@@ -409,6 +409,7 @@ export function LockQuoteSheet({
                   onClick={() => void bind()}
                   loading={binding}
                   fullWidth
+                  className="h-14"
                   icon={<SealCheck aria-hidden className="size-4" />}
                 >
                   {binding ? "Saving record" : "Save dated summary"}

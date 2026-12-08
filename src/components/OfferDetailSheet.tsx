@@ -154,6 +154,7 @@ export function OfferDetailSheet() {
           ) : (
             <Button
               fullWidth
+              className="h-14"
               onClick={lock}
               icon={<Lock aria-hidden className="size-4" />}
               aria-label={`Lock quote for ${offer.provider} ${offer.name}`}

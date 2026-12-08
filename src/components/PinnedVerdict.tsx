@@ -17,8 +17,9 @@ function shortHeadlineLabel(label: string) {
 }
 
 /**
- * The verdict that stays in reach: one crisp 44px bar above the composer.
- * Clicking the verdict smoothly jumps back to the turn; the figure tweens live.
+ * The verdict that stays in reach: one crisp 44px pill above the composer
+ * (Link pill treatment, matching the floating desk header). Clicking the
+ * verdict smoothly jumps back to the turn; the figure rolls live.
  */
 export function PinnedVerdict({
   summary,
@@ -32,14 +33,14 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex min-h-11 items-center gap-3 rounded-control border border-line bg-surface/90 px-3 shadow-rest backdrop-blur-md"
+      className="relative z-30 flex min-h-11 items-center gap-3 rounded-full border border-line bg-surface/90 px-3.5 shadow-link-widget backdrop-blur-md"
     >
       <motion.button
         type="button"
         onClick={onJump}
         whileTap={press}
         transition={spring.snappy}
-        className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink">
           <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
