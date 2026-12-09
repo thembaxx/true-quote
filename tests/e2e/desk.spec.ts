@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send request" })).toBeDisabled();
@@ -74,7 +74,7 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
   // The full worked prompt lands in the composer for editing; nothing is sent.
   await expect(page.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
   await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
 });
 
 test("typing an intent enables sending", async ({ page }) => {
@@ -113,7 +113,7 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
 });
 

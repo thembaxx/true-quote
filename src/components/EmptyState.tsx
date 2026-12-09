@@ -3,68 +3,90 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { Bank, Car, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
 
+const SUGGESTION_ICONS = {
+  "medical-aid": Heartbeat,
+  "car-cover": Car,
+  "personal-loan": Bank,
+} as const;
+
 /**
- * The first run: decisive headline, inline composer, and three example chips
- * that fill the composer with a full worked prompt. Zero contact gate.
- * Settled on first paint with no entrance state: content is readable at
- * capture and under reduced motion, and interactive boxes measure at their
- * true size. Only press feedback on the chips animates.
+ * The first run, kept deliberately thin (the marketing site carries the
+ * explanation): one headline, one line of copy, the composer, and the
+ * three example prompts as stacked rows that fill the composer for
+ * editing. Zero contact gate. Settled on first paint with no entrance
+ * state: content is readable at capture and under reduced motion, and
+ * interactive boxes measure at their true size. Only press feedback
+ * on the rows animates.
  */
 export function EmptyState({ composer }: { composer: ReactNode }) {
   return (
     <section
       aria-labelledby="start-heading"
-      className="relative mx-auto flex w-full max-w-[52rem] flex-1 flex-col justify-center pb-10 pt-6 sm:pb-12 sm:pt-8"
+      className="relative mx-auto flex w-full max-w-[36rem] flex-1 flex-col justify-center pb-10 pt-6 sm:pb-12 sm:pt-8"
     >
       <div className="relative flex flex-col items-center text-center">
+        <p className="mb-5 inline-flex min-h-8 items-center rounded-full border border-line bg-shell px-3 text-footnote font-medium text-ink-muted">
+          Made for South Africa
+        </p>
         <h1
           id="start-heading"
-          className="max-w-[30ch] text-balance text-title-2 font-medium text-ink"
+          className="max-w-[24ch] text-balance text-title-1 font-medium text-ink"
         >
-          Medical aid, car cover, and personal loans in one place.
+          A <span className="text-accent">smarter</span> way to compare.
         </h1>
         <p className="mt-3 text-callout text-ink-muted">
-          <span className="font-medium text-ink">Ask once.</span> Compare side by side.
+          Compare side by side. See the catch first.
         </p>
       </div>
 
       <div className="relative mt-6">{composer}</div>
 
       <div
-        className="relative mt-5 flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap"
+        className="relative mt-3 flex flex-col gap-2"
         role="group"
         aria-label="Example comparisons"
       >
-        {ENTRY_SUGGESTIONS.map((suggestion) => (
-          <motion.button
-            key={suggestion.id}
-            type="button"
-            aria-label={`Fill the composer with: ${suggestion.prompt}`}
-            onClick={() => dispatchFillIntent(suggestion.prompt)}
-            whileTap={cardPress}
-            transition={spring.tactile}
-            className="squircle inline-flex min-h-12 shrink-0 items-center gap-2 rounded-row border border-line bg-shell px-3.5 text-callout font-medium text-ink transition-[background-color,border-color,color] duration-link-quick ease-strong-out tabular-nums [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <span>{suggestion.label}</span>
-          </motion.button>
-        ))}
+        {ENTRY_SUGGESTIONS.map((suggestion) => {
+          const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
+          return (
+            <motion.button
+              key={suggestion.id}
+              type="button"
+              aria-label={`Fill the composer with: ${suggestion.prompt}`}
+              onClick={() => dispatchFillIntent(suggestion.prompt)}
+              whileTap={cardPress}
+              transition={spring.tactile}
+              className="squircle inline-flex min-h-12 w-full items-center gap-3 rounded-row border border-line bg-shell px-3.5 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-ink"
+              >
+                {SuggestionIcon ? (
+                  <SuggestionIcon aria-hidden className="size-4" weight="regular" />
+                ) : null}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-callout font-medium text-ink">
+                {suggestion.label}
+              </span>
+              <span className="shrink-0 text-footnote tabular-nums text-ink-muted">
+                {suggestion.detail}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
 
-      <p className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted">
-        From dated datasets. Medical rates are published scheme cards; the rest are indicative.
-      </p>
-
-      <p className="mx-auto mt-5 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted">
-        {ENTRY_TRUST_LINE}
-      </p>
+      <p className="mt-6 text-center text-footnote text-ink-muted">{ENTRY_TRUST_LINE}</p>
 
       <nav
         aria-label="Legal"
-        className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
+        className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
       >
         {ENTRY_LEGAL_LINKS.map((link, index) => (
           <span key={link.href} className="inline-flex items-center gap-2">

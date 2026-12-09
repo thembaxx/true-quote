@@ -66,7 +66,7 @@ describe("desk", () => {
   test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
 
-    await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
+    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
     await expect(screen.getByRole("button", "Send request")).toBeDisabled();
@@ -83,7 +83,7 @@ describe("desk", () => {
       // The full worked prompt lands in the composer for editing; nothing is sent.
       await expect(screen.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
       await expect(screen.getByRole("button", "Send request")).toBeEnabled();
-      await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
+      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     },
   );
 
@@ -130,7 +130,7 @@ describe("desk", () => {
     await browser.setViewport({ width: 390, height: 844 });
     await app.open("/");
 
-    await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
+    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
   });
 

@@ -46,8 +46,7 @@ export const ENTRY_LEGAL_LINKS = [
 
 export const ENTRY_SAMPLE_NOTICE =
   "Sample prompts: amounts are editable examples, not quotes." as const;
-export const ENTRY_TRUST_LINE =
-  "No account needed, the catch shown first, nothing sent to a provider unless you ask." as const;
+export const ENTRY_TRUST_LINE = "No account needed." as const;
 export const ENTRY_TRACE_LINE = "Every figure traces to a dated rate table" as const;
 
 // Figures that must agree, checked wherever this module loads.

@@ -180,9 +180,7 @@ export function IntentBar({
     ? "Ask a follow-up"
     : dock === "docked"
       ? "Ask a follow-up…"
-      : compact
-        ? "Medical aid, car or loan…"
-        : "Medical aid, car cover or a loan…";
+      : "What are you comparing?";
 
   return (
     <div className={shell}>
