@@ -223,7 +223,7 @@ export function LockQuoteSheet({
         {/* Link tile header (phase 3): 48px provider tile beside the
             name/provider stack; the catch Callout follows immediately,
             before the figure band. */}
-        <header className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+        <header className="flex items-center gap-3.5">
           <ProviderTile name={quote.provider} size="lg" />
           <div className="min-w-0">
             <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
@@ -239,7 +239,7 @@ export function LockQuoteSheet({
         {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
 
         <div className="flex flex-col gap-3">
-          <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
+          <dl className="flex flex-col divide-y divide-line/70">
             <div className="flex items-baseline justify-between gap-4 py-2.5">
               <dt className="text-footnote text-ink-muted">Monthly premium · indicative</dt>
               <dd>
@@ -311,7 +311,7 @@ export function LockQuoteSheet({
         {!bound && lockFields.length > 0 && (
           <section
             aria-labelledby="lock-details"
-            className="flex flex-col gap-4 rounded-row bg-inset px-4 py-4"
+            className="flex flex-col gap-4 border-t border-line/70 pt-4"
           >
             <div>
               <h3
@@ -358,7 +358,7 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="save-record"
-          className="flex flex-col gap-3 rounded-row bg-inset px-4 py-4"
+          className="flex flex-col gap-3 border-t border-line/70 pt-4"
         >
           <div>
             <h3
@@ -483,7 +483,7 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="callback"
-          className="flex flex-col gap-3 rounded-row bg-inset px-4 py-4"
+          className="flex flex-col gap-3 border-t border-line/70 pt-4"
         >
           <div className="flex items-start gap-2.5">
             <PhoneCall

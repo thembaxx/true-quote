@@ -399,7 +399,7 @@ export function IntakeCard({
               </p>
             </div>
 
-            <ul className="flex flex-col rounded-row bg-inset px-4">
+            <ul className="flex flex-col border-t border-line/70">
               {steps.map((id, index) => (
                 <li
                   key={id}

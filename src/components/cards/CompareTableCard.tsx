@@ -41,7 +41,7 @@ export function CompareTableCard({
 
   return (
     <Card as="article" className="flex flex-col gap-3 p-3">
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">
           {title ?? "How they differ"}
         </h3>

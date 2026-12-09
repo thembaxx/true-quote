@@ -27,15 +27,15 @@ export interface DetailRow {
 }
 
 /**
- * The selected option's material terms, as an inset card of label/value rows
- * — the same packet grammar as the quote cards and detail drawer. Every
+ * The selected option's material terms, as label/value rows separated by
+ * hairlines — the same typographic grammar as the quote cards. Every
  * live panel (medical, insurance, credit) shows its selected option through
  * this one card, so a catch or an excess can never be lock-only fine print.
  */
 export function DetailCard({ rows }: { rows: DetailRow[] }) {
   if (rows.length === 0) return null;
   return (
-    <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
+    <dl className="flex flex-col divide-y divide-line/70">
       {rows.map((row) => (
         <div key={row.label} className="flex flex-col gap-0.5 py-2.5">
           <div className="flex items-baseline justify-between gap-4">

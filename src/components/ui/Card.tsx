@@ -9,8 +9,9 @@ import type {
 /**
  * The one card surface: a shell card on the grey quote page — white in
  * light, a lightness step in dark, hairline border, soft widget shadow.
- * Rows inside a shell are inset grey (`bg-inset rounded-row`); padding
- * stays with the caller so a row card and a full card can share it.
+ * Sections inside a shell separate by spacing, type and hairlines — no
+ * nested wells; padding stays with the caller so a row card and a full
+ * card can share it.
  */
 export function Card({
   children,

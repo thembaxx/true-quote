@@ -26,10 +26,12 @@ const BASIS: Record<QuoteCategory, string> = {
 };
 
 /**
- * One priced offer as a shell card: a white packet on the grey desk with
- * inset rows stacked inside it — the provider row first, then the catch,
- * then the figure. The catch sits before the flattering number, per
- * AGENTS.md. The whole card is the one action (a stretched button): it
+ * One priced offer as a shell card: a white surface on the grey desk with
+ * typographic sections stacked inside it — the provider row first, then
+ * the catch (clamped to two lines; the sheet carries it whole), then the
+ * figure. Sections separate by spacing and a hairline, never by nested
+ * wells. The catch sits before the flattering number, per AGENTS.md. The
+ * whole card is the one action (a stretched button) on wide surfaces: it
  * opens the detail drawer, where the full catch and the lock live.
  */
 export function ProductComparisonCard({
@@ -163,14 +165,14 @@ export function ProductComparisonCard({
         finePrintCatch,
         rank,
       })}
-      className="squircle relative flex h-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+      className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
     >
-      <header className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+      <header className="flex items-center gap-3.5 pb-4">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+          <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink max-sm:text-footnote">
             <span className="block break-words">{provider}</span>
-            <span className="block break-words hyphens-auto text-footnote font-normal leading-snug text-ink-muted">
+            <span className="block break-words hyphens-auto text-footnote font-normal leading-snug text-ink-muted max-sm:text-caption">
               {name}
             </span>
           </h3>
@@ -183,17 +185,17 @@ export function ProductComparisonCard({
         <CaretRight aria-hidden className="size-4 shrink-0 text-ink-subtle" />
       </header>
 
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div className="border-t border-line/70 py-4">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 text-pretty text-callout leading-[1.48] text-ink">
+        <p className="mt-1.5 line-clamp-2 text-pretty text-callout leading-[1.48] text-ink max-sm:text-footnote">
           {keepMoneyTogether(finePrintCatch)}
         </p>
       </div>
 
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div className="border-t border-line/70 py-4">
         <MoneyPair
           primary={formatZar(monthlyZar)}
           cadence="/ month"
@@ -238,7 +240,7 @@ export function ProductComparisonCard({
             <ProvenanceLine productId={productId} />
           </div>
           {highlight && (
-            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted">
+            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted max-sm:text-caption">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
@@ -246,7 +248,7 @@ export function ProductComparisonCard({
         </div>
       </div>
 
-      <div className="mt-auto flex min-h-11 items-center justify-between gap-2 rounded-row bg-inset px-4">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line/70 pt-3">
         <span aria-hidden className="card-desktop-footer flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-xs bg-shell text-ink-subtle">
             <Eye className="size-4" />
@@ -258,7 +260,7 @@ export function ProductComparisonCard({
           aria-expanded={expanded}
           aria-label={`${expanded ? "Show less" : "Show all details"} for ${provider} ${name}`}
           onClick={() => setExpanded((value) => !value)}
-          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:text-footnote"
         >
           {!expanded && (
             <span
@@ -279,7 +281,7 @@ export function ProductComparisonCard({
           type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:text-footnote"
         >
           View details
           <CaretRight aria-hidden className="size-4" />

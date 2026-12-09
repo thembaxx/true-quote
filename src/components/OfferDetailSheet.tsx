@@ -117,7 +117,7 @@ export function OfferDetailSheet() {
             </p>
           </header>
 
-          <div className="rounded-row bg-inset px-4 py-3.5">
+          <div className="border-t border-line/70 pt-4">
             <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
@@ -129,7 +129,7 @@ export function OfferDetailSheet() {
             </p>
           </div>
 
-          <div className="flex flex-col items-center gap-1 rounded-row bg-inset px-4 py-4 text-center">
+          <div className="flex flex-col items-center gap-1 py-2 text-center">
             <Figure value={formatZar(hero)} size="hero" className="justify-center text-ink" />
             <span className="text-caption text-ink-subtle">
               / {annual ? "year" : "month"} · indicative
@@ -137,7 +137,7 @@ export function OfferDetailSheet() {
           </div>
 
           {rows.length > 0 && (
-            <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5 text-callout">
+            <dl className="flex flex-col divide-y divide-line/70 text-callout">
               {rows.map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
                   <dt className="text-ink-muted">{row.label}</dt>

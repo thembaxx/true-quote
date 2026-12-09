@@ -29,7 +29,7 @@ export function UnavailableCard({
       transition={spring.gentle}
       className="squircle flex w-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
     >
-      <div className="flex items-start gap-3.5 rounded-row bg-inset px-4 py-3.5">
+      <div className="flex items-start gap-3.5">
         <span
           aria-hidden
           className="grid size-14 shrink-0 place-items-center rounded-tile bg-muted text-ink-subtle"
@@ -45,7 +45,7 @@ export function UnavailableCard({
       </div>
 
       {canStill && (
-        <div className="rounded-row bg-inset px-4 py-3.5">
+        <div className="border-t border-line/70 pt-4">
           <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
           <p className="mt-1.5 text-pretty break-words text-body leading-relaxed text-ink">
             {canStill}

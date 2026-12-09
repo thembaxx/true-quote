@@ -65,7 +65,7 @@ export function MetricCard({
 
   return (
     <Card as="article" className="flex h-full flex-col gap-3 p-3">
-      <div className="flex flex-1 flex-col gap-2.5 rounded-row bg-inset px-4 py-3.5">
+      <div className="flex flex-1 flex-col gap-2.5 px-1 py-1">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-caption font-medium leading-none text-ink-subtle">{label}</p>
           {tone !== "neutral" && (

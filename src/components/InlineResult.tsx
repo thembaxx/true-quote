@@ -62,7 +62,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
       >
         {summary.metrics.length > 0 ? (
-          <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
+          <dl className="flex flex-col divide-y divide-line/70">
             {summary.metrics.map((item, index) => (
               <div key={`${item.label}-${index}`} className="flex flex-col gap-1 py-2.5">
                 <p className="text-caption leading-none text-ink-subtle">{item.label}</p>
@@ -82,7 +82,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             ))}
           </dl>
         ) : summary.scenario ? (
-          <div className="flex flex-col items-center gap-3 rounded-row bg-inset px-4 py-5 text-center">
+          <div className="flex flex-col items-center gap-3 py-2 text-center">
             <ProviderTile name={summary.scenario.plan.split(/\s+/)[0]} size="hero" />
             <div>
               <p className="text-caption leading-none text-ink-subtle">
@@ -142,7 +142,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-2 rounded-row bg-inset px-4 pb-5 pt-5 text-center">
+      <div className="flex flex-col items-center gap-2 py-2 text-center">
         <ProviderTile name={best.provider} size="hero" />
         <h3 className="mt-1 max-w-[24ch] text-balance font-sans text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
           {best.provider}
@@ -202,7 +202,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
 
       {/* Catch before the highlight: the flattering line never outruns the
           fine print (same order as the full card). */}
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div className="border-t border-line/70 pt-4">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
@@ -222,7 +222,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       )}
 
       {summary.metrics.length > 0 && (
-        <dl className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4 py-1.5">
+        <dl className="flex flex-col divide-y divide-line/70">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
           ))}

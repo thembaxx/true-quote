@@ -15,23 +15,23 @@ export function ResultSkeleton() {
           key={i}
           className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
         >
-          <div className="flex items-center gap-3.5 rounded-row bg-inset px-4 py-3.5">
+          <div className="flex items-center gap-3.5">
             <Skeleton className="size-14 shrink-0 rounded-tile" />
             <div className="flex min-w-0 flex-1 flex-col gap-2.5">
               <Skeleton className="h-2.5 w-24" />
               <Skeleton className="h-5 w-3/5" />
             </div>
           </div>
-          <div className="flex flex-col gap-2 rounded-row bg-inset px-4 py-3.5">
+          <div className="flex flex-col gap-2">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />
           </div>
-          <div className="flex items-baseline gap-2.5 rounded-row bg-inset px-4 py-3.5">
+          <div className="flex items-baseline gap-2.5">
             <Skeleton className="h-8 w-32" />
             <Skeleton className="h-2.5 w-12" />
           </div>
-          <div className="flex min-h-11 items-center rounded-row bg-inset px-4">
+          <div className="flex min-h-11 items-center">
             <Skeleton className="h-3 w-20" />
           </div>
         </div>

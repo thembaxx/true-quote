@@ -32,6 +32,11 @@ product, so contact is never the price of admission.
 - Contact is opt-in and unchecked by default; it never gates a comparison.
 - Design for mobile and bandwidth: 16px body minimum, 44px targets, no hover-only
   affordance, no jargon the rate table does not use, no dead end without a next step.
+- Cards are part of the conversation, not inserts in it: they sit inside the
+  assistant turn's flow at the reply's surface, rhythm and alignment, so the
+  comparison reads as the message continuing — never as a detached deck or
+  app chrome pasted over the chat. If a card needs a frame to be found, the
+  layout around it is wrong.
 - A change that breaks one of these is the wrong change, however good it looks.
 
 Everything mechanically checkable lives in code. `pnpm check` is the contract; do not

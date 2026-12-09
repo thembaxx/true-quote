@@ -183,7 +183,7 @@ export function VerificationPill({
 
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">Source</p>
-            <ul className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4">
+            <ul className="flex flex-col divide-y divide-line/70">
               {sources.slice(0, MAX_SOURCES).map((source) => (
                 <li
                   key={source.key}

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
@@ -48,6 +49,60 @@ test("the desk renders at phone width", async ({ app, screen, browser }) => {
 
   await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
   await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
+});
+
+test("mobile result cards start compact and reveal everything on tap", async ({
+  app,
+  screen,
+  browser,
+}) => {
+  await browser.setViewport({ width: 390, height: 844 });
+  // A captured finished turn (details + priced assistant reply) seeded into
+  // tab storage, so the deck renders identically on every run with no model.
+  const fixture = JSON.parse(
+    readFileSync(new URL("./fixtures/medical-transcript.json", import.meta.url), "utf8"),
+  ) as { chatId: string; messages: unknown };
+
+  await app.open("/");
+  await browser.evaluate((seedJson: string) => {
+    const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+    sessionStorage.setItem("truequote.chat", seed.chatId);
+    sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+    return null;
+  }, JSON.stringify(fixture));
+  await app.open("/");
+
+  const toggle = screen.getByRole("button", {
+    name: "Show all details for Bonitas BonStart Plus",
+  });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+  const displayOf = () =>
+    browser.evaluate(() => {
+      const el = document.querySelector("[data-card-row] [data-card-more]");
+      return el ? getComputedStyle(el).display : "absent";
+    });
+  await expect(await displayOf()).toBe("none");
+
+  await toggle.click();
+  // The toggle relabels itself to "Show less …" once expanded.
+  await expect(
+    screen.getByRole("button", { name: "Show less for Bonitas BonStart Plus" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(await displayOf()).not.toBe("none");
+
+  await screen
+    .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
+    .click();
+  await expect(screen.getByRole("dialog")).toBeVisible();
+  await expect(screen.getByRole("button", { name: /Shortlist quote/ })).toBeVisible();
+  // The sheet carries the catch whole, beyond the card's two-line clamp.
+  const sheetHasFullCatch = await browser.evaluate(() => {
+    const dlg = document.querySelector('[role="dialog"]');
+    return Boolean(dlg?.textContent?.includes("authorisation after 10th"));
+  });
+  await expect(sheetHasFullCatch).toBe(true);
 });
 
 test("/quote redirects to the desk", async ({ app, browser }) => {

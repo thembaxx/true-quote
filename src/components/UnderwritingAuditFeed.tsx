@@ -124,7 +124,7 @@ export function UnderwritingAuditFeed({
             </div>
           </header>
 
-          <ol className="flex flex-col divide-y divide-line/70 rounded-row bg-inset px-4">
+          <ol className="flex flex-col divide-y divide-line/70">
             {calls.length === 0 ? (
               <li className="flex items-start gap-3 py-3.5">
                 <Dots tone="accent" className="mt-1 shrink-0" />

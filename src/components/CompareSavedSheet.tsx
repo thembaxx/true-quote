@@ -43,7 +43,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
   const rows = diffOnly ? allRows.filter((row) => new Set(row.values).size > 1) : allRows;
 
   return (
-    <div className="rounded-row bg-inset px-4 py-3.5">
+    <div>
       <table className="w-full border-collapse">
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
@@ -195,7 +195,7 @@ export function CompareSavedSheet({
         )}
 
         {groups.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong bg-inset px-5 py-10 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-center">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
             <p className="max-w-[34ch] text-footnote leading-relaxed text-ink-muted">
@@ -262,7 +262,7 @@ export function CompareSavedSheet({
                         exit={{ opacity: 0, scale: 0.98 }}
                         transition={spring.gentle}
                       >
-                        <article className="rounded-row bg-inset p-4">
+                        <article className="border-t border-line/70 pt-4">
                           <header className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
                               <ProviderTile name={quote.provider} size="md" />

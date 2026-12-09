@@ -19,7 +19,7 @@ export function CaveatsCard({
   if (items.length === 0) return null;
   return (
     <Card as="article" className="flex flex-col gap-3 p-3">
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div>
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           {title}

@@ -49,7 +49,7 @@ export function ChartCard({
 
   return (
     <Card as="article" className="flex flex-col gap-3 p-3">
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
         {subtitle && (
           <p className="mt-1 text-caption leading-relaxed text-ink-muted">
@@ -61,7 +61,7 @@ export function ChartCard({
         )}
       </div>
 
-      <div className="rounded-row bg-inset px-4 py-3.5">
+      <div>
         <div
           role="img"
           aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
