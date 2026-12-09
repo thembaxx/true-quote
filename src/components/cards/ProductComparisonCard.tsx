@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { CaretDown, CaretRight, CaretUp, Check, Eye, WarningCircle } from "@phosphor-icons/react";
+import { CaretRight, Check, Eye, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { spring } from "@/lib/motion";
@@ -31,12 +30,13 @@ const BASIS: Record<QuoteCategory, string> = {
  * typographic sections stacked inside it — the provider row first, then
  * the catch, then the figure and its structured costs. Sections separate
  * by spacing and a hairline, never by nested wells. The catch leads at
- * every width (three clamped lines on phones until the card expands) and
- * the charges (excess, co-payments, fees) stay visible always, per
+ * every width (three clamped lines on phones, whole in the detail sheet)
+ * and the charges (excess, co-payments, fees) stay visible always, per
  * AGENTS.md; only cover shares, provenance and the highlight wait behind
- * the phone deck's Show details toggle. The whole card is the one action
- * (a stretched button) on wide surfaces: it opens the detail drawer, where
- * the lock lives.
+ * the phone deck's View details button, which opens the same detail
+ * sheet the whole card (a stretched button) opens on wide surfaces,
+ * where the lock lives. One details surface, not an expand-then-open
+ * pair of taps.
  */
 export function ProductComparisonCard({
   productId,
@@ -112,9 +112,9 @@ export function ProductComparisonCard({
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
   useDeckRegistration({ productId, monthlyZar, finePrintCatch, provider, name });
-  // Phone decks start compact (globals.css hides `[data-card-more]` under
-  // 40rem until expanded); wider surfaces always show everything.
-  const [expanded, setExpanded] = useState(false);
+  // Phone decks are summary-only (globals.css hides `[data-card-more]`
+  // under 40rem; the detail sheet carries those lines); wider surfaces
+  // always show everything on the card.
 
   const detailRows: { label: string; value: string }[] = [];
   if (excessZar !== undefined)
@@ -138,6 +138,17 @@ export function ProductComparisonCard({
     });
   if (totalCostZar !== undefined)
     detailRows.push({ label: "Cost of credit", value: formatZar(totalCostZar) });
+  // The cover shares the phone card hides ride along to the sheet, so the
+  // one details surface really does carry everything the card withheld.
+  if (gpCoverPct !== undefined) detailRows.push({ label: "GP cover", value: `${gpCoverPct}%` });
+  if (specialistCoverPct !== undefined)
+    detailRows.push({ label: "Specialist cover", value: `${specialistCoverPct}%` });
+  if (dayClinicCoverPct !== undefined)
+    detailRows.push({ label: "Day clinic cover", value: `${dayClinicCoverPct}%` });
+  if (admissionCoverPct !== undefined)
+    detailRows.push({ label: "Hospital cover", value: `${admissionCoverPct}%` });
+  if (chronicMedsCoverPct !== undefined)
+    detailRows.push({ label: "Chronic meds cover", value: `${chronicMedsCoverPct}%` });
 
   const open = () =>
     openOffer({
@@ -159,7 +170,6 @@ export function ProductComparisonCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      data-expanded={expanded ? "true" : undefined}
       data-surface="card"
       data-deck-card=""
       className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
@@ -199,8 +209,9 @@ export function ProductComparisonCard({
           caption={priceScopeNote(category).short}
         />
         {/* Structured costs lead at every width: excess, co-payments and
-            fees are never behind the phone deck's toggle. Only cover
-            shares, provenance and the highlight collapse. */}
+            fees are never behind the phone deck's View details button.
+            Only cover shares, provenance and the highlight wait for the
+            sheet on phones (all three are in it). */}
         <AttributeRows
           attributes={{
             tier,
@@ -257,31 +268,9 @@ export function ProductComparisonCard({
         </span>
         <button
           type="button"
-          aria-expanded={expanded}
-          aria-label={`${expanded ? "Show less" : "Show all details"} for ${provider} ${name}`}
-          onClick={() => setExpanded((value) => !value)}
-          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {!expanded && (
-            <span
-              aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-xs bg-shell text-ink-subtle"
-            >
-              <Eye className="size-4" />
-            </span>
-          )}
-          <span className="whitespace-nowrap">{expanded ? "Show less" : "Show details"}</span>
-          {expanded ? (
-            <CaretUp aria-hidden className="size-4 shrink-0 text-ink-subtle" />
-          ) : (
-            <CaretDown aria-hidden className="ml-auto size-4 shrink-0 text-ink-subtle" />
-          )}
-        </button>
-        <button
-          type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="card-sheet-open min-h-11 flex-1 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           View details
           <CaretRight aria-hidden className="size-4" />

@@ -55,6 +55,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // Android Chrome: shrink the layout viewport when the keyboard opens
+  // (the default only shrinks the visual one), so the docked follow-up
+  // composer at the bottom of the page sits above the keyboard instead
+  // of underneath it. iOS ignores the directive and keeps its own model.
+  interactiveWidget: "resizes-content",
 };
 
 /**

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { CaretDown, CaretRight, CaretUp, Check, Eye, WarningCircle } from "@phosphor-icons/react";
+import { CaretRight, Check, Eye, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -24,7 +23,8 @@ import {
  * out-of-pocket gap. Same shell grammar as ProductComparisonCard — white
  * packet, inset rows, catch before the annual figure. The breakdown bar
  * splits that figure into its premium and care-gap shares; it moves by
- * transform only. The whole card opens the detail drawer.
+ * transform only. The whole card opens the detail drawer; on phones the
+ * footer's View details button is that same single tap (no expand step).
  */
 export function AnnualCostCard({
   productId,
@@ -89,11 +89,24 @@ export function AnnualCostCard({
     name,
     annualTotalZar,
   });
-  // Phone decks start compact (globals.css hides `[data-card-more]` under
-  // 40rem until expanded); wider surfaces always show everything.
-  const [expanded, setExpanded] = useState(false);
+  // Phone decks are summary-only (globals.css hides `[data-card-more]`
+  // under 40rem; the detail sheet carries those lines); wider surfaces
+  // always show everything on the card.
   const total = Math.max(annualPremiumZar + annualShortfallZar, 1);
   const premiumShare = Math.round((annualPremiumZar / total) * 100);
+
+  // The cover shares the phone card hides ride along to the sheet, so the
+  // one details surface really does carry everything the card withheld.
+  const coverRows: { label: string; value: string }[] = [];
+  if (gpCoverPct !== undefined) coverRows.push({ label: "GP cover", value: `${gpCoverPct}%` });
+  if (specialistCoverPct !== undefined)
+    coverRows.push({ label: "Specialist cover", value: `${specialistCoverPct}%` });
+  if (dayClinicCoverPct !== undefined)
+    coverRows.push({ label: "Day clinic cover", value: `${dayClinicCoverPct}%` });
+  if (admissionCoverPct !== undefined)
+    coverRows.push({ label: "Hospital cover", value: `${admissionCoverPct}%` });
+  if (chronicMedsCoverPct !== undefined)
+    coverRows.push({ label: "Chronic meds cover", value: `${chronicMedsCoverPct}%` });
 
   const open = () =>
     openOffer({
@@ -110,6 +123,7 @@ export function AnnualCostCard({
       rank,
       basis: "Twelve months of premiums plus the expected out-of-pocket care gap.",
       source: CATEGORY_SOURCE[category],
+      ...(coverRows.length > 0 ? { rows: coverRows } : {}),
     });
 
   return (
@@ -117,7 +131,6 @@ export function AnnualCostCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      data-expanded={expanded ? "true" : undefined}
       data-surface="card"
       data-deck-card=""
       className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
@@ -158,8 +171,8 @@ export function AnnualCostCard({
           secondaryLabel="premium / month"
         />
         {/* The premium/care split and the structured costs lead at every
-            width; only cover shares, provenance and the highlight collapse
-            behind the phone deck's toggle. */}
+            width; only cover shares, provenance and the highlight wait for
+            the sheet on phones (all three are in it). */}
         <div className="mt-3.5">
           <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
             <motion.span
@@ -225,31 +238,9 @@ export function AnnualCostCard({
         </span>
         <button
           type="button"
-          aria-expanded={expanded}
-          aria-label={`${expanded ? "Show less" : "Show all details"} for ${provider} ${name}`}
-          onClick={() => setExpanded((value) => !value)}
-          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {!expanded && (
-            <span
-              aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-xs bg-shell text-ink-subtle"
-            >
-              <Eye className="size-4" />
-            </span>
-          )}
-          <span className="whitespace-nowrap">{expanded ? "Show less" : "Show details"}</span>
-          {expanded ? (
-            <CaretUp aria-hidden className="size-4 shrink-0 text-ink-subtle" />
-          ) : (
-            <CaretDown aria-hidden className="ml-auto size-4 shrink-0 text-ink-subtle" />
-          )}
-        </button>
-        <button
-          type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="card-sheet-open min-h-11 flex-1 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           View details
           <CaretRight aria-hidden className="size-4" />

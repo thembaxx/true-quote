@@ -13,6 +13,22 @@ test("the desk renders its empty state", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send request" })).toBeDisabled();
 });
 
+// Seeds a finished turn so the desk renders its docked follow-up composer.
+async function seedTranscript(page: import("@playwright/test").Page) {
+  const fixture = JSON.parse(readFileSync("tests/fixtures/medical-transcript.json", "utf8")) as {
+    chatId: string;
+    messages: unknown;
+  };
+  await page.goto("/");
+  await page.evaluate((seedJson: string) => {
+    const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+    sessionStorage.setItem("truequote.chat", seed.chatId);
+    sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+    return null;
+  }, JSON.stringify(fixture));
+  await page.goto("/");
+}
+
 test("typing an intent enables sending", async ({ page }) => {
   await page.goto("/");
 
@@ -53,7 +69,72 @@ test("the desk renders at phone width", async ({ page }) => {
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
 });
 
-test("mobile result cards start compact and reveal everything on tap", async ({ page }) => {
+test("the docked follow-up pill is the field itself and keeps focus on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedTranscript(page);
+
+  // Scrolling down the results collapses the docked bar to its pill. The
+  // pill must be the textarea itself, already in the document: a real
+  // phone only raises its keyboard for a tap on an existing editable
+  // element, never for a field mounted after the tap and focused by script.
+  // An instant jump, like the end of a touch fling: the page's smooth
+  // scroll-behaviour would otherwise smear the delta under the bar's
+  // collapse threshold.
+  const field = page.getByLabel("Ask a follow-up", { exact: true });
+  await expect(field).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
+  await expect(page.getByRole("button", { name: "Send request" })).toHaveCount(0);
+
+  // The dev server's overlay badge parks over the bottom corner at phone
+  // widths and intercepts the tap point; production has no overlay.
+  await page.evaluate(() =>
+    document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
+  );
+  await field.click();
+
+  // The same node now holds focus, wears the expanded follow-up dress (not
+  // the entry placeholder) and offers the send button.
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+
+  // Focus and the keyboard opening scroll the page on a phone. That scroll
+  // must not collapse the bar back to the pill and drop the field.
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+
+  await field.pressSequentially("What if the excess is lower?");
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+});
+
+test("the follow-up starts collapsed at compact phone width", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await seedTranscript(page);
+
+  const field = page.getByLabel("Ask a follow-up", { exact: true });
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
+
+  // Same dev-overlay badge as above: it covers the bottom corner here.
+  await page.evaluate(() =>
+    document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
+  );
+  await field.click();
+
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+});
+
+test("mobile result cards keep the catch and charges on the card, full details one tap away", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // A captured finished turn (details + priced assistant reply) seeded into
   // tab storage, so the deck renders identically on every run with no model.
@@ -73,24 +154,30 @@ test("mobile result cards start compact and reveal everything on tap", async ({ 
   }, JSON.stringify(fixture));
   await page.goto("/");
 
-  const toggle = page.getByRole("button", {
-    name: "Show all details for Bonitas BonStart Plus",
+  // One details surface: the phone footer offers View details directly —
+  // no expand toggle to tap first, and no second "details" button after.
+  await expect(
+    page.getByRole("button", { name: "Show all details for Bonitas BonStart Plus" }),
+  ).toHaveCount(0);
+  const viewDetails = page.getByRole("button", {
+    name: "View details for Bonitas BonStart Plus and shortlist",
   });
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(viewDetails).toBeVisible();
 
   const displayOf = () =>
     page.evaluate(() => {
       const el = document.querySelector("[data-deck-card] [data-card-more]");
       return el ? getComputedStyle(el).display : "absent";
     });
+  // Cover shares, provenance and the highlight stay off the phone card;
+  // the sheet carries them (asserted below), the card does not.
   await expect(await displayOf()).toBe("none");
 
   // The desk rule: the catch and the structured charges lead the price at
   // every width. On a phone the catch prose clamps to three lines (it
   // would otherwise set the whole swipe row's height) — but the structured
-  // charges stay visible before any tap, and one tap expands the catch
-  // whole, in place.
+  // charges stay visible before any tap, and the whole catch is one tap
+  // away in the detail sheet.
   const catchVisibleWhole = await page.evaluate(() => {
     const card = document.querySelector("[data-deck-card]");
     // keepMoneyTogether swaps the space inside a grouped amount for a
@@ -114,30 +201,19 @@ test("mobile result cards start compact and reveal everything on tap", async ({ 
   });
   await expect(copayVisible).toBe(true);
 
-  await toggle.click();
-  // The toggle relabels itself to "Show less …" once expanded.
-  await expect(
-    page.getByRole("button", { name: "Show less for Bonitas BonStart Plus" }),
-  ).toHaveAttribute("aria-expanded", "true");
-  await expect(await displayOf()).not.toBe("none");
-  // Expanding releases the catch clamp in place: no second tap, no sheet.
-  const catchExpanded = await page.evaluate(() => {
-    const el = document.querySelector("[data-deck-card] [data-catch]");
-    return Boolean(el && el.scrollHeight <= el.clientHeight + 2);
-  });
-  await expect(catchExpanded).toBe(true);
-
-  await page
-    .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
-    .click();
+  await viewDetails.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("button", { name: /Shortlist quote/ })).toBeVisible();
-  // The sheet carries the catch whole as well.
+  // The sheet carries the catch whole, the highlight, and the cover shares
+  // the phone card withholds — Bonitas pays 89% of GP cover in the fixture.
   const sheetHasFullCatch = await page.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     return Boolean(dlg?.textContent?.includes("authorisation after 10th"));
   });
   await expect(sheetHasFullCatch).toBe(true);
+  await expect(page.getByRole("dialog").getByText("GP cover")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("89%")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(/Strong in-hospital cover/)).toBeVisible();
 });
 
 test("/quote redirects to the desk", async ({ page }) => {

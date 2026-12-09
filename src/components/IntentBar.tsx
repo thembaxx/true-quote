@@ -26,6 +26,14 @@ const getCompact = () => window.matchMedia(COMPACT_QUERY).matches;
  * One composer, two positions. Inline under the empty-state question, docked
  * to the bottom of the viewport once a comparison exists. While a run is in
  * flight the send button morphs cleanly into a stop control.
+ *
+ * The docked bar collapses to an "Ask a follow-up" pill while the results are
+ * scrolled, but the textarea itself never unmounts: collapsing only changes
+ * its dress (placeholder, icons, no send button). A real phone raises its
+ * keyboard only for a tap that lands on an editable element that already
+ * exists, so the pill is the textarea — the tap focuses it natively. The
+ * previous swap (button out, textarea in, focus deferred to a rAF) left the
+ * tap with nothing to focus, and the keyboard never came up.
  */
 export function IntentBar({
   busy,
@@ -47,6 +55,7 @@ export function IntentBar({
   const [value, setValue] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [compactOpen, setCompactOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const statusId = useId();
@@ -71,8 +80,14 @@ export function IntentBar({
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const next = window.scrollY;
-        if (next > last + 28 && next > 320) setCollapsed(true);
-        if (next < last - 28) setCollapsed(false);
+        // Focusing the field scrolls the page to bring it into view, and the
+        // keyboard opening scrolls it again. Collapsing on those scrolls
+        // would swap the pill back in mid-tap and drop the keyboard, so a
+        // focused field never collapses.
+        if (document.activeElement !== fieldRef.current) {
+          if (next > last + 28 && next > 320) setCollapsed(true);
+          if (next < last - 28) setCollapsed(false);
+        }
         last = next;
       });
     };
@@ -90,7 +105,11 @@ export function IntentBar({
     setValue("");
     setCollapsed(false);
     setCompactOpen(false);
-    fieldRef.current?.focus();
+    // On a compact phone the bar returns to its pill once the run finishes,
+    // so the keyboard goes away with the send. Everywhere else the field
+    // keeps focus, ready for the next follow-up.
+    if (dock === "docked" && compact) fieldRef.current?.blur();
+    else fieldRef.current?.focus();
   };
 
   const handleForm = (event: FormEvent<HTMLFormElement>) => {
@@ -105,14 +124,23 @@ export function IntentBar({
     }
   };
 
-  const expand = () => {
+  const handleFocus = () => {
+    setFocused(true);
     setCollapsed(false);
     setCompactOpen(true);
-    window.requestAnimationFrame(() => fieldRef.current?.focus());
   };
 
+  // Taps on the pill's icons and padding land on the form, not the textarea;
+  // focus the (already mounted) field inside the tap's own gesture so the
+  // keyboard still comes up.
+  const focusField = () => fieldRef.current?.focus();
+
   const showCollapsed =
-    dock === "docked" && !busy && !value.trim() && (collapsed || (compact && !compactOpen));
+    dock === "docked" &&
+    !busy &&
+    !focused &&
+    !value.trim() &&
+    (collapsed || (compact && !compactOpen));
 
   const status = busy
     ? streaming
@@ -125,141 +153,147 @@ export function IntentBar({
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
+  const formClassName = showCollapsed
+    ? "card-specular group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-short ease-ui hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+    : "card-specular group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
+
+  const fieldClassName = showCollapsed
+    ? "composer-field min-h-11 flex-1 resize-none bg-transparent py-2.5 text-callout font-medium text-ink outline-none placeholder:text-ink-muted"
+    : "composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle";
+
+  const placeholder = showCollapsed
+    ? "Ask a follow-up"
+    : dock === "docked"
+      ? "Ask a follow-up…"
+      : compact
+        ? "Medical aid, car or loan…"
+        : "Medical aid, car cover or a loan…";
+
   return (
     <div className={shell}>
       <div className={`${width} relative`}>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {showCollapsed ? (
-            <motion.button
-              key="collapsed-bar"
-              type="button"
-              onClick={expand}
-              initial={{ opacity: 0, y: 6, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 4, scale: 0.99 }}
-              whileTap={press}
-              transition={{ duration: 0.16, ease: ease.out }}
-              className="card-specular flex min-h-12 w-full items-center justify-between gap-3 rounded-row border border-edge bg-shell px-4 text-left text-callout font-medium text-ink transition-colors duration-short hover:border-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <span className="inline-flex items-center gap-2.5 text-ink-muted">
-                <ArrowUp aria-hidden className="size-4" weight="bold" />
-                Ask a follow-up
-              </span>
+        <motion.div
+          initial={dock === "docked" ? { opacity: 0, y: 8 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.18, ease: ease.out }}
+          className="flex flex-col gap-1.5"
+        >
+          <AnimatePresence initial={false}>
+            {dock === "docked" && (status || busy) && (
+              <motion.p
+                key="composer-status"
+                id={statusId}
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={{ duration: 0.16 }}
+                className="h-5 px-1 text-caption text-ink-subtle"
+              >
+                {status}
+              </motion.p>
+            )}
+          </AnimatePresence>
+
+          <form
+            onSubmit={handleForm}
+            onClick={showCollapsed ? focusField : undefined}
+            aria-busy={busy}
+            className={formClassName}
+          >
+            <label htmlFor="intent" className="sr-only">
+              {dock === "docked" ? "Ask a follow-up" : "Describe what you need to compare"}
+            </label>
+
+            {showCollapsed && (
               <span
                 aria-hidden
-                className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent"
+                className="pointer-events-none inline-flex shrink-0 items-center gap-2.5 text-ink-muted"
               >
                 <ArrowUp className="size-4" weight="bold" />
               </span>
-            </motion.button>
-          ) : (
-            <motion.div
-              key="expanded-bar"
-              initial={dock === "docked" ? { opacity: 0, y: 8 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 5 }}
-              transition={{ duration: 0.18, ease: ease.out }}
-              className="flex flex-col gap-1.5"
-            >
-              <AnimatePresence initial={false}>
-                {dock === "docked" && (status || busy) && (
-                  <motion.p
-                    key="composer-status"
-                    id={statusId}
-                    role="status"
-                    aria-live="polite"
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -2 }}
-                    transition={{ duration: 0.16 }}
-                    className="h-5 px-1 text-caption text-ink-subtle"
-                  >
-                    {status}
-                  </motion.p>
-                )}
-              </AnimatePresence>
+            )}
 
-              <form
-                onSubmit={handleForm}
-                aria-busy={busy}
-                className="card-specular group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+            {whatIfAvailable && onWhatIf && !showCollapsed && (
+              <motion.button
+                type="button"
+                onClick={onWhatIf}
+                aria-label="Open what-if controls"
+                title="What if"
+                whileTap={press}
+                transition={spring.snappy}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <label htmlFor="intent" className="sr-only">
-                  Describe what you need to compare
-                </label>
+                <SlidersHorizontal aria-hidden className="size-4" />
+              </motion.button>
+            )}
 
-                {whatIfAvailable && onWhatIf && (
+            <textarea
+              ref={fieldRef}
+              id="intent"
+              rows={1}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              onKeyDown={handleKeyDown}
+              onFocus={handleFocus}
+              onBlur={() => setFocused(false)}
+              readOnly={busy}
+              aria-describedby={dock === "docked" && status ? statusId : undefined}
+              placeholder={placeholder}
+              autoComplete="off"
+              enterKeyHint="send"
+              className={fieldClassName}
+            />
+
+            {showCollapsed ? (
+              <span
+                aria-hidden
+                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-xs bg-accent-fill text-on-accent"
+              >
+                <ArrowUp className="size-4" weight="bold" />
+              </span>
+            ) : (
+              <AnimatePresence mode="popLayout" initial={false}>
+                {busy ? (
                   <motion.button
+                    key="stop-btn"
                     type="button"
-                    onClick={onWhatIf}
-                    aria-label="Open what-if controls"
-                    title="What if"
-                    whileTap={press}
+                    onClick={onStop}
+                    aria-label="Stop this comparison"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    whileTap={onStop ? press : undefined}
                     transition={spring.snappy}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <SlidersHorizontal aria-hidden className="size-4" />
+                    <Stop aria-hidden className="size-3.5" weight="fill" />
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    key="send-btn"
+                    type="submit"
+                    disabled={!value.trim()}
+                    aria-label="Send request"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    whileTap={value.trim() ? press : undefined}
+                    transition={spring.snappy}
+                    className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      value.trim()
+                        ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
+                        : "bg-muted text-ink-subtle"
+                    }`}
+                  >
+                    <ArrowUp aria-hidden className="size-4" weight="bold" />
                   </motion.button>
                 )}
-
-                <textarea
-                  ref={fieldRef}
-                  id="intent"
-                  rows={1}
-                  value={value}
-                  onChange={(event) => setValue(event.target.value)}
-                  onKeyDown={handleKeyDown}
-                  readOnly={busy}
-                  aria-describedby={dock === "docked" && status ? statusId : undefined}
-                  placeholder={
-                    compact ? "Medical aid, car or loan…" : "Medical aid, car cover or a loan…"
-                  }
-                  autoComplete="off"
-                  enterKeyHint="send"
-                  className="composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle"
-                />
-
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {busy ? (
-                    <motion.button
-                      key="stop-btn"
-                      type="button"
-                      onClick={onStop}
-                      aria-label="Stop this comparison"
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      whileTap={onStop ? press : undefined}
-                      transition={spring.snappy}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <Stop aria-hidden className="size-3.5" weight="fill" />
-                    </motion.button>
-                  ) : (
-                    <motion.button
-                      key="send-btn"
-                      type="submit"
-                      disabled={!value.trim()}
-                      aria-label="Send request"
-                      initial={{ opacity: 0, scale: 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.85 }}
-                      whileTap={value.trim() ? press : undefined}
-                      transition={spring.snappy}
-                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        value.trim()
-                          ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
-                          : "bg-muted text-ink-subtle"
-                      }`}
-                    >
-                      <ArrowUp aria-hidden className="size-4" weight="bold" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </AnimatePresence>
+            )}
+          </form>
+        </motion.div>
       </div>
     </div>
   );
