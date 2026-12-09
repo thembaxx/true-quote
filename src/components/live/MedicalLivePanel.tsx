@@ -30,6 +30,7 @@ export interface MedicalLiveInput {
   gpVisitsPerYear?: number;
   specialistVisitsPerYear?: number;
   chronicMonthlyZar?: number;
+  admissionsPerYear?: number;
 }
 
 const CHILD_MAX = 10;
@@ -79,6 +80,12 @@ export function MedicalLivePanel({
       ? profile.chronicMonthlyZar
       : DEFAULT_EVENT_MIX.chronicMonthlyZar);
   const [chronicZar, setChronicZar] = useState(clamp(chronicInitial, 0, CHRONIC_MAX));
+  // Carried from the turn, not slider-tuned: admissions enter the annual
+  // gap only when the person stated an expectation, and the panel must not
+  // silently drop it from the lock evidence.
+  const [admissionsPerYear] = useState(
+    clamp(initial.admissionsPerYear ?? DEFAULT_EVENT_MIX.admissionsPerYear, 0, 5),
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectionId = useId();
 
@@ -103,8 +110,9 @@ export function MedicalLivePanel({
       gpVisitsPerYear: gpVisits,
       specialistVisitsPerYear: specialistVisits,
       chronicMonthlyZar: chronicZar,
+      admissionsPerYear,
     }),
-    [gpVisits, specialistVisits, chronicZar],
+    [gpVisits, specialistVisits, chronicZar, admissionsPerYear],
   );
 
   const household = useMemo(

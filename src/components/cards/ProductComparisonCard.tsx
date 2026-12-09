@@ -28,11 +28,14 @@ const BASIS: Record<QuoteCategory, string> = {
 /**
  * One priced offer as a shell card: a white surface on the grey desk with
  * typographic sections stacked inside it — the provider row first, then
- * the catch (clamped to two lines; the sheet carries it whole), then the
- * figure. Sections separate by spacing and a hairline, never by nested
- * wells. The catch sits before the flattering number, per AGENTS.md. The
- * whole card is the one action (a stretched button) on wide surfaces: it
- * opens the detail drawer, where the full catch and the lock live.
+ * the catch, then the figure and its structured costs. Sections separate
+ * by spacing and a hairline, never by nested wells. The catch leads at
+ * every width (three clamped lines on phones until the card expands) and
+ * the charges (excess, co-payments, fees) stay visible always, per
+ * AGENTS.md; only cover shares, provenance and the highlight wait behind
+ * the phone deck's Show details toggle. The whole card is the one action
+ * (a stretched button) on wide surfaces: it opens the detail drawer, where
+ * the lock lives.
  */
 export function ProductComparisonCard({
   productId,
@@ -190,7 +193,7 @@ export function ProductComparisonCard({
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 line-clamp-2 text-pretty text-callout text-ink">
+        <p data-catch className="mt-1.5 text-pretty text-callout text-ink">
           {keepMoneyTogether(finePrintCatch)}
         </p>
       </div>
@@ -201,33 +204,36 @@ export function ProductComparisonCard({
           cadence="/ month"
           caption={priceScopeNote(category).short}
         />
+        {/* Structured costs lead at every width: excess, co-payments and
+            fees are never behind the phone deck's toggle. Only cover
+            shares, provenance and the highlight collapse. */}
+        <AttributeRows
+          attributes={{
+            tier,
+            excessZar,
+            annualPremiumZar,
+            annualZar,
+            totalCostZar,
+            annualRatePct,
+            monthlyInstalmentZar,
+            monthlyServiceFeeZar,
+            monthlyCreditLifeZar,
+            initiationFeeZar,
+            lateJoinerPenaltyZar,
+            lateJoinerPenaltyPct,
+            totalRepayableZar,
+            monthsToSettle,
+            monthlyFeeZar,
+            gpCopayZar,
+            specialistCopayZar,
+            admissionCopayZar,
+            dayToDayNote,
+            waitingPeriodNote,
+          }}
+        />
+        <WithinBudgetPill withinBudget={withinBudget} />
         <div data-card-more>
-          <AttributeRows
-            attributes={{
-              tier,
-              excessZar,
-              annualPremiumZar,
-              annualZar,
-              totalCostZar,
-              annualRatePct,
-              monthlyInstalmentZar,
-              monthlyServiceFeeZar,
-              monthlyCreditLifeZar,
-              initiationFeeZar,
-              lateJoinerPenaltyZar,
-              lateJoinerPenaltyPct,
-              totalRepayableZar,
-              monthsToSettle,
-              monthlyFeeZar,
-              gpCopayZar,
-              specialistCopayZar,
-              admissionCopayZar,
-              dayToDayNote,
-              waitingPeriodNote,
-            }}
-          />
           <div className="mt-2.5 flex flex-col gap-1">
-            <WithinBudgetPill withinBudget={withinBudget} />
             <CoverLine
               cover={{
                 gpCoverPct,

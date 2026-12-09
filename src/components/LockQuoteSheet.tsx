@@ -352,6 +352,91 @@ export function LockQuoteSheet({
         )}
 
         <section
+          aria-labelledby="callback"
+          className="flex flex-col gap-3 border-t border-line/70 pt-4"
+        >
+          <div className="flex items-start gap-2.5">
+            <PhoneCall
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-accent"
+              weight="duotone"
+            />
+            <div>
+              <h3 id="callback" className="font-sans text-title-3 font-semibold text-ink">
+                One callback, only if you ask
+              </h3>
+              <p className="mt-1 text-footnote text-ink-muted">
+                {bound
+                  ? "This choice is stored with the dated summary and cannot be changed after saving."
+                  : `Off by default. Turning it on shares this comparison with ${quote.provider}, the provider of this quote, so they may call you once about it.`}
+              </p>
+            </div>
+          </div>
+
+          {bound ? (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-row border border-line/60 bg-shell px-4 py-3.5 text-footnote text-ink"
+            >
+              {callbackRecorded ? (
+                <CheckCircle
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-verify"
+                  weight="fill"
+                />
+              ) : (
+                <MinusCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
+              )}
+              <span>
+                <span className="font-semibold">
+                  {callbackRecorded ? "Callback requested. " : "No callback requested. "}
+                </span>
+                {callbackRecorded
+                  ? "One provider may call you once."
+                  : "Nothing was sent to a provider."}
+              </span>
+            </p>
+          ) : (
+            <Toggle
+              checked={callback}
+              onChange={setCallback}
+              label="I want one callback"
+              description="Off by default. Saving the summary records this choice."
+              trailing={callback ? "On" : "Off"}
+            />
+          )}
+
+          <AnimatePresence initial={false}>
+            {callback && !bound && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={spring.gentle}
+              >
+                <div className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5">
+                  <p className="text-footnote text-ink">
+                    I agree that True Quote may share this comparison with {quote.provider}, and
+                    that they may call me once about it. Saving the summary records this request.
+                  </p>
+                  <p className="text-footnote text-ink-muted">
+                    You can turn this off again before saving the summary. How a callback request is
+                    handled is described in the{" "}
+                    <Link
+                      href="/privacy"
+                      className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+
+        <section
           aria-labelledby="save-record"
           className="flex flex-col gap-3 border-t border-line/70 pt-4"
         >
@@ -471,91 +556,6 @@ export function LockQuoteSheet({
               {downloadError}
             </p>
           )}
-        </section>
-
-        <section
-          aria-labelledby="callback"
-          className="flex flex-col gap-3 border-t border-line/70 pt-4"
-        >
-          <div className="flex items-start gap-2.5">
-            <PhoneCall
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-accent"
-              weight="duotone"
-            />
-            <div>
-              <h3 id="callback" className="font-sans text-title-3 font-semibold text-ink">
-                One callback, only if you ask
-              </h3>
-              <p className="mt-1 text-footnote text-ink-muted">
-                {bound
-                  ? "This choice is stored with the dated summary and cannot be changed after saving."
-                  : `Off by default. Turning it on shares this comparison with ${quote.provider}, the provider of this quote, so they may call you once about it.`}
-              </p>
-            </div>
-          </div>
-
-          {bound ? (
-            <p
-              role="status"
-              className="flex items-start gap-2 rounded-row border border-line/60 bg-shell px-4 py-3.5 text-footnote text-ink"
-            >
-              {callbackRecorded ? (
-                <CheckCircle
-                  aria-hidden
-                  className="mt-0.5 size-4 shrink-0 text-verify"
-                  weight="fill"
-                />
-              ) : (
-                <MinusCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
-              )}
-              <span>
-                <span className="font-semibold">
-                  {callbackRecorded ? "Callback requested. " : "No callback requested. "}
-                </span>
-                {callbackRecorded
-                  ? "One provider may call you once."
-                  : "Nothing was sent to a provider."}
-              </span>
-            </p>
-          ) : (
-            <Toggle
-              checked={callback}
-              onChange={setCallback}
-              label="I want one callback"
-              description="Off by default. Saving the summary records this choice."
-              trailing={callback ? "On" : "Off"}
-            />
-          )}
-
-          <AnimatePresence initial={false}>
-            {callback && !bound && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={spring.gentle}
-              >
-                <div className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5">
-                  <p className="text-footnote text-ink">
-                    I agree that True Quote may share this comparison with {quote.provider}, and
-                    that they may call me once about it. Saving the summary records this request.
-                  </p>
-                  <p className="text-footnote text-ink-muted">
-                    You can turn this off again before saving the summary. How a callback request is
-                    handled is described in the{" "}
-                    <Link
-                      href="/privacy"
-                      className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      Privacy Policy
-                    </Link>
-                    .
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </section>
 
         <p className="flex items-start gap-1.5 px-1 text-footnote text-ink-subtle">

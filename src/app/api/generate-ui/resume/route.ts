@@ -1,8 +1,12 @@
 import { open } from "node:fs/promises";
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { isSafeId, streamFile, streamIsDone } from "@/lib/runs";
 
 export const maxDuration = 60;
+
+/** Reconnects are cheap but unbounded polling is not: a generous per-connection cap. */
+const limiter = createRateLimiter({ limit: 60 });
 
 /**
  * How long a reconnect tails the journal. A route cannot outlive its platform limit, and
@@ -22,6 +26,13 @@ const MAX_WAIT_MS = 55_000;
  * that arrived since the last poll rather than the whole answer every 100 ms.
  */
 export async function GET(request: Request): Promise<Response> {
+  const decision = limiter.allow(clientIp(request.headers));
+  if (!decision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+    });
+  }
   const chatId = new URL(request.url).searchParams.get("id");
   if (!isSafeId(chatId)) return new Response(null, { status: 400 });
 

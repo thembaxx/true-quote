@@ -58,66 +58,107 @@ export interface MedicalMemberInput {
   creditableCoverYears?: number;
 }
 
-export const medicalSearchSchema = z.object({
-  ...medicalMemberFields,
-  maxMonthlyBudgetZar: z
-    .number()
-    .min(0)
-    .optional()
-    .describe("Optional monthly premium ceiling in ZAR"),
-  providers: z
-    .array(z.string().min(1).max(60))
-    .max(10)
-    .optional()
-    .describe("Only these schemes, when the person names them"),
-  tiers: z
-    .array(z.enum(["hospital-only", "saver", "comprehensive"]))
-    .max(3)
-    .optional()
-    .describe("Only these plan tiers, when the person asks for a tier"),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(50)
-    .optional()
-    .describe("At most this many options, cheapest first; omit to return every match"),
-});
+/**
+ * Child ages, when given, must account for every child: a partial list
+ * silently priced the missing children at the child rate forever, whatever
+ * their real ages. No list at all stays valid (ages unknown, all children
+ * at the child rate, as the intake card states when it does not ask).
+ */
+export const childAgesRefinement = (
+  data: { children: number; childAges?: number[] },
+  ctx: z.RefinementCtx,
+): void => {
+  if (data.childAges !== undefined && data.childAges.length !== data.children) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["childAges"],
+      message: `childAges must list one age per child (${data.children} children, ${data.childAges.length} ages given), or be omitted entirely.`,
+    });
+  }
+};
 
-export const insuranceSearchSchema = z.object({
-  product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
-  sumInsuredZar: z
-    .number()
-    .min(1000)
-    .max(100_000_000)
-    .describe("Sum insured (car value, rebuild cost, contents value or life cover) in ZAR"),
-  ageYears: z
-    .number()
-    .int()
-    .min(18)
-    .max(100)
-    .optional()
-    .describe(
-      "Age of the policyholder (not needed for phone cover, whose premium does not depend on age)",
-    ),
-  maxMonthlyBudgetZar: z
-    .number()
-    .min(0)
-    .optional()
-    .describe("Optional monthly budget ceiling in ZAR"),
-  providers: z
-    .array(z.string().min(1).max(60))
-    .max(10)
-    .optional()
-    .describe("Only these insurers, when the person names them"),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(50)
-    .optional()
-    .describe("At most this many options, cheapest first; omit to return every match"),
-});
+export const medicalSearchSchema = z
+  .object({
+    ...medicalMemberFields,
+    maxMonthlyBudgetZar: z
+      .number()
+      .min(0)
+      .optional()
+      .describe("Optional monthly premium ceiling in ZAR"),
+    providers: z
+      .array(z.string().min(1).max(60))
+      .max(10)
+      .optional()
+      .describe("Only these schemes, when the person names them"),
+    tiers: z
+      .array(z.enum(["hospital-only", "saver", "comprehensive"]))
+      .max(3)
+      .optional()
+      .describe("Only these plan tiers, when the person asks for a tier"),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .optional()
+      .describe("At most this many options, cheapest first; omit to return every match"),
+  })
+  .superRefine(childAgesRefinement);
+
+/**
+ * Age moves every premium except phone cover's. Requiring it here (instead
+ * of defaulting it in the engine) is what stops a 70-year-old being priced
+ * as a 30-year-old by omission.
+ */
+export const insuranceAgeRefinement = (
+  data: { product: string; ageYears?: number },
+  ctx: z.RefinementCtx,
+): void => {
+  if (data.product !== "phone" && data.ageYears === undefined) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["ageYears"],
+      message: "Age is required for this cover; only phone premiums do not depend on age.",
+    });
+  }
+};
+
+export const insuranceSearchSchema = z
+  .object({
+    product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
+    sumInsuredZar: z
+      .number()
+      .min(1000)
+      .max(100_000_000)
+      .describe("Sum insured (car value, rebuild cost, contents value or life cover) in ZAR"),
+    ageYears: z
+      .number()
+      .int()
+      .min(18)
+      .max(100)
+      .optional()
+      .describe(
+        "Age of the policyholder (not needed for phone cover, whose premium does not depend on age)",
+      ),
+    maxMonthlyBudgetZar: z
+      .number()
+      .min(0)
+      .optional()
+      .describe("Optional monthly budget ceiling in ZAR"),
+    providers: z
+      .array(z.string().min(1).max(60))
+      .max(10)
+      .optional()
+      .describe("Only these insurers, when the person names them"),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .optional()
+      .describe("At most this many options, cheapest first; omit to return every match"),
+  })
+  .superRefine(insuranceAgeRefinement);
 
 export const creditSearchSchema = z.object({
   principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),

@@ -157,7 +157,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 89, specialist: 82, dayClinic: 100, hospital: 99, chronicMeds: 100 },
     highlight: "Strong in-hospital cover at 99% of scheme tariff.",
     finePrintCatch:
-      "Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.",
+      "Non-network hospital admission adds R13 230 (network: R1 290 co-payment). Specialist (GP-referred): 2 per family to R2 590, then R285 per visit. Chronic medicine from DSP only or 30% co-payment. Network GP visits unlimited (authorisation after 10th) at R80 per visit.",
     gpCopayZar: 80,
     specialistCopayZar: 285,
     admissionCopayZar: 1290,
@@ -179,7 +179,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 82, specialist: 0, dayClinic: 100, hospital: 92, chronicMeds: 100 },
     highlight: "Partial day-to-day cover with wellness-linked benefits.",
     finePrintCatch:
-      "Smart network GPs carry a R135 co-payment per visit; specialist visits are not a defined benefit (limited Personal Health Fund cover only). Hospital admission carries an R8 050 upfront payment; day surgery is covered only for defined Day Surgery Network procedures. Three children are charged.",
+      "Hospital admission carries an R8 050 upfront payment. Specialist visits are not a defined benefit (limited Personal Health Fund cover only). Day surgery only for defined Day Surgery Network procedures. Smart network GPs carry a R135 co-payment per visit. Three children are charged.",
     gpCopayZar: 135,
     admissionCopayZar: 8050,
     dayToDayNote: "Smart network GPs",
@@ -201,7 +201,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 0, specialist: 0, dayClinic: 90, hospital: 98, chronicMeds: 100 },
     highlight: "Full hospital cover at Evolve Network hospitals with no overall annual limit.",
     finePrintCatch:
-      "No day-to-day cover from risk: face-to-face GP and specialist visits are yours unless you buy HealthSaver (4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation, and chronic medicine must be obtained at State facilities. Up to three children charged.",
+      "No day-to-day cover from risk: face-to-face GP and specialist visits are yours (HealthSaver adds 4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation. Chronic medicine must be obtained at State facilities. Up to three children charged.",
     admissionCopayZar: 2100,
     dayToDayNote: "No day-to-day cover from risk",
   },
@@ -221,7 +221,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 81, specialist: 69, dayClinic: 100, hospital: 100, chronicMeds: 100 },
     highlight: "Hospital cover at 100% of scheme tariff.",
     finePrintCatch:
-      "Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.",
+      "Day procedures outside the day-procedure network leave first R13 520 to you. Specialist visits share R1 100 per family a year at network specialists. Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. R1 848 is the above-R900-income rate; students pay R864.",
     gpCopayZar: 140,
     dayToDayNote: "Network GP visits unlimited",
   },
@@ -242,7 +242,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     cover: { gp: 0, specialist: 0, dayClinic: 100, hospital: 100, chronicMeds: 100 },
     highlight: "Hospital cover at 100% of scheme tariff with no savings account.",
     finePrintCatch:
-      "Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine is covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered. Specialised scans share a R21 757 family limit.",
+      "Specialised scans share a R21 757 family limit. Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered.",
     dayToDayNote: "Hospital plan only",
   },
 ];

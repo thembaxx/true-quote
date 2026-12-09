@@ -52,7 +52,11 @@ export function AssistantReply({
 }) {
   const intake = useIntake();
   const text = readableText(getTextFromParts(message.parts));
-  const spec = buildSpecFromParts(message.parts);
+  // Memoised on the parts identity: during streaming the parts array is a
+  // new reference per token, but a finished turn's parts are stable, so the
+  // spec walk, the checkability expansion and verifySpec below run once per
+  // finished turn rather than once per render of the desk.
+  const spec = useMemo(() => buildSpecFromParts(message.parts), [message.parts]);
   // Every priced turn ran on tool inputs. They are stated in the open, from the
   // tool results themselves, so a chip cannot claim a value no engine used.
   const chips = useMemo(() => {
@@ -69,12 +73,16 @@ export function AssistantReply({
     return assumptionChips(inputs);
   }, [message.parts]);
   // An intake card asks for details; it carries no figures to check.
-  const hasIntake = Boolean(
-    spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
+  const hasIntake = useMemo(
+    () =>
+      Boolean(
+        spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
+      ),
+    [spec],
   );
   // A spec that resolves its own values in the browser cannot be traced, so it is reported
   // and left unrendered rather than shown as though the rate table had backed it.
-  const checkable = specIsCheckable(spec);
+  const checkable = useMemo(() => specIsCheckable(spec), [spec]);
   // Server-built primacy: on a finished turn the spec of record is resolved
   // by the shared builder — built from the tool results, with any valid
   // model extras grafted on — the same resolution the journal records, so
@@ -85,10 +93,19 @@ export function AssistantReply({
     () => (pendingEarly ? spec : resolveRenderedSpec(spec, message.parts)),
     [spec, message.parts, pendingEarly],
   );
-  const renderedCheckable = renderedSpec ? specIsCheckable(renderedSpec) : false;
+  const renderedCheckable = useMemo(
+    () => (renderedSpec ? specIsCheckable(renderedSpec) : false),
+    [renderedSpec],
+  );
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
-  const report = renderedSpec && !streaming ? verifySpec(renderedSpec, message.parts) : null;
-  const inline = renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null;
+  const report = useMemo(
+    () => (renderedSpec && !streaming ? verifySpec(renderedSpec, message.parts) : null),
+    [renderedSpec, streaming, message.parts],
+  );
+  const inline = useMemo(
+    () => (renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null),
+    [renderedSpec, renderedCheckable],
+  );
   const showInline = Boolean(inline && report?.ok);
   // A projected comparison still needs its full deck. A single offer, a prose
   // answer or a scenario is already complete above, so its card would repeat it.
@@ -105,12 +122,15 @@ export function AssistantReply({
   const failedCheck = Boolean(halted || (report && !report.ok));
   // A finished intake turn is waiting on the person, not checked against a table.
   const awaitingDetails = hasIntake && !pending;
-  const blocked = new Set<string>();
-  if (halted) blocked.add("*");
-  if (report && !report.ok) blocked.add("*");
-  for (const error of report?.errors ?? []) {
-    if (error.productId) blocked.add(error.productId);
-  }
+  const blocked = useMemo(() => {
+    const next = new Set<string>();
+    if (halted) next.add("*");
+    if (report && !report.ok) next.add("*");
+    for (const error of report?.errors ?? []) {
+      if (error.productId) next.add(error.productId);
+    }
+    return next;
+  }, [halted, report]);
 
   const statusKey = pending
     ? streaming

@@ -22,12 +22,18 @@ export interface HouseholdPart {
 
 export interface HouseholdInput {
   children: number;
+  /** Ages of the child dependants, one per child (schema-enforced). */
+  childAges?: number[];
   /** Total adults on the policy, including the main member. */
   adults?: number;
+  /** Principal member's age and prior cover, for the late-joiner penalty. */
+  ageYears?: number;
+  creditableCoverYears?: number;
   monthlyBudgetZar: number;
   gpVisitsPerYear?: number;
   specialistVisitsPerYear?: number;
   chronicMonthlyZar?: number;
+  admissionsPerYear?: number;
   insurance?: { product: InsuranceProduct; sumInsuredZar: number; ageYears: number };
   loan?: { principalZar: number; termMonths: number };
 }
@@ -99,10 +105,14 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
 
   const medical = searchMedicalYear({
     children: input.children,
+    childAges: input.childAges,
     adults: input.adults,
+    ageYears: input.ageYears,
+    creditableCoverYears: input.creditableCoverYears,
     gpVisitsPerYear: input.gpVisitsPerYear,
     specialistVisitsPerYear: input.specialistVisitsPerYear,
     chronicMonthlyZar: input.chronicMonthlyZar,
+    admissionsPerYear: input.admissionsPerYear,
   }).options[0];
 
   if (medical) {

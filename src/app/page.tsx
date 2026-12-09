@@ -228,26 +228,27 @@ export default function QuoteDesk() {
   const connectionLost =
     !online || (error instanceof Error && /fetch|network|connection|offline/i.test(error.message));
 
-  // The annual view is chrome, not model output, so it is derived from the latest turn's
-  // tool results and only shown once that turn's cards pass the same check as the cards.
-  // A failed or half-streamed turn keeps the previous schedule off screen.
-  const annualSummary = useMemo(() => {
-    if (status !== "ready") return null;
-    const latest = [...messages].reverse().find((message) => message.role === "assistant");
-    if (!latest) return null;
-
-    const spec = buildSpecFromParts(latest.parts);
-    if (!spec || !specIsCheckable(spec)) return null;
-    const report = verifySpec(spec, latest.parts);
-    if (!report.ok || report.figures === 0) return null;
-
-    return readTurnSummary(latest);
-  }, [messages, status]);
-
   const latestAssistant = useMemo(
     () => [...messages].reverse().find((message) => message.role === "assistant") ?? null,
     [messages],
   );
+
+  // One verification of the latest turn, shared by the annual view and the
+  // what-if gate below instead of re-derived per consumer.
+  const latestReport = useMemo(() => {
+    if (status !== "ready" || !latestAssistant) return null;
+    const spec = buildSpecFromParts(latestAssistant.parts);
+    if (!spec || !specIsCheckable(spec)) return null;
+    return verifySpec(spec, latestAssistant.parts);
+  }, [latestAssistant, status]);
+
+  // The annual view is chrome, not model output, so it is derived from the latest turn's
+  // tool results and only shown once that turn's cards pass the same check as the cards.
+  // A failed or half-streamed turn keeps the previous schedule off screen.
+  const annualSummary = useMemo(() => {
+    if (!latestAssistant || !latestReport?.ok || latestReport.figures === 0) return null;
+    return readTurnSummary(latestAssistant);
+  }, [latestAssistant, latestReport]);
 
   const latestSpec = useMemo(
     () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
@@ -270,11 +271,10 @@ export default function QuoteDesk() {
     return hasTunableInput(latestAssistant);
   }, [latestAssistant, status]);
 
-  const whatIfVerified = useMemo(() => {
-    if (status !== "ready" || !latestAssistant) return false;
-    const spec = buildSpecFromParts(latestAssistant.parts);
-    return Boolean(spec && specIsCheckable(spec) && verifySpec(spec, latestAssistant.parts).ok);
-  }, [latestAssistant, status]);
+  const whatIfVerified = useMemo(
+    () => status === "ready" && Boolean(latestReport?.ok),
+    [latestReport, status],
+  );
 
   const whatIfMessage = liveAvailable ? latestAssistant : null;
 

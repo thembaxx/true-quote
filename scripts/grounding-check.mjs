@@ -752,6 +752,33 @@ const CASES = [
     expect: { ok: true, codes: [] },
   },
   {
+    // Year call first (2 children), monthly call second (0): under
+    // first-row-wins the monthly cards were checked against the year's
+    // higher premiums and every one failed price_mismatch.
+    name: "one turn pricing the same plan twice verifies against both calls",
+    spec: buildSpecFromToolParts([
+      {
+        type: "tool-planMedicalYear",
+        output: await tools.planMedicalYear.execute({ children: 2 }, {}),
+      },
+      {
+        type: "tool-searchMedicalPlans",
+        output: await tools.searchMedicalPlans.execute({ children: 0 }, {}),
+      },
+    ]),
+    parts: [
+      {
+        type: "tool-planMedicalYear",
+        output: await tools.planMedicalYear.execute({ children: 2 }, {}),
+      },
+      {
+        type: "tool-searchMedicalPlans",
+        output: await tools.searchMedicalPlans.execute({ children: 0 }, {}),
+      },
+    ],
+    expect: { ok: true, codes: [] },
+  },
+  {
     name: "the builder skips a broken row instead of zero-filling it",
     spec: buildSpecFromToolParts([
       {

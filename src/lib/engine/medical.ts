@@ -35,13 +35,17 @@ export function lateJoinerPenaltyPct(age: number, creditableYears: number): numb
   return 75;
 }
 
-/** The penalty cents on the principal contribution, or 0 when it cannot be computed. */
+/**
+ * The penalty on the principal contribution, or null when it cannot be
+ * computed. Unknown history is absent, never a displayed R0: R0 reads as
+ * "assessed, no penalty", which is a claim nobody made.
+ */
 export function lateJoinerPenaltyCents(
   plan: MedicalPlan,
   household: MedicalHousehold,
-): { pct: number; cents: number } {
+): { pct: number; cents: number } | null {
   if (household.ageYears === undefined || household.creditableCoverYears === undefined) {
-    return { pct: 0, cents: 0 };
+    return null;
   }
   const pct = lateJoinerPenaltyPct(household.ageYears, household.creditableCoverYears);
   return { pct, cents: Math.round((toCents(plan.principalMonthlyZar) * pct) / 100) };
@@ -70,6 +74,11 @@ export function householdPremiumCents(plan: MedicalPlan, household: MedicalHouse
     const age = household.childAges?.[index];
     if (childAgeLimit !== undefined && age !== undefined && age >= childAgeLimit) {
       adultDependants += 1;
+    } else if (household.childAges !== undefined && age === undefined) {
+      // Ages were given but do not cover this child. The tool schemas reject
+      // a partial list, so this only guards direct engine calls: never price
+      // an unlisted child at the child rate on the strength of a sibling's age.
+      adultDependants += 1;
     } else {
       childDependants += 1;
     }
@@ -79,7 +88,7 @@ export function householdPremiumCents(plan: MedicalPlan, household: MedicalHouse
   const chargedChildren = Math.min(childDependants, plan.maxChargedChildren ?? childDependants);
   return (
     toCents(plan.principalMonthlyZar) +
-    lateJoinerPenaltyCents(plan, household).cents +
+    (lateJoinerPenaltyCents(plan, household)?.cents ?? 0) +
     toCents(plan.adultDependantMonthlyZar) * adultDependants +
     toCents(plan.childMonthlyZar) * chargedChildren
   );
@@ -107,8 +116,9 @@ export interface MedicalOption {
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string;
-  lateJoinerPenaltyPct: number;
-  lateJoinerPenaltyZar: number;
+  /** Absent when age and prior cover were not given: unknown is not R0. */
+  lateJoinerPenaltyPct?: number;
+  lateJoinerPenaltyZar?: number;
   /** Share of the scheme rate paid per benefit bucket, for side-by-side comparison. */
   gpCoverPct: number;
   specialistCoverPct: number;
@@ -151,8 +161,9 @@ export function searchMedical(input: MedicalSearchInput): {
       effectiveFrom: p.effectiveFrom,
       rateCardVersion: p.rateCardVersion,
       sourceUrl: p.sourceUrl,
-      lateJoinerPenaltyPct: penalty.pct,
-      lateJoinerPenaltyZar: toZar(penalty.cents),
+      ...(penalty
+        ? { lateJoinerPenaltyPct: penalty.pct, lateJoinerPenaltyZar: toZar(penalty.cents) }
+        : {}),
       gpCoverPct: p.cover.gp,
       specialistCoverPct: p.cover.specialist,
       dayClinicCoverPct: p.cover.dayClinic,
@@ -193,12 +204,37 @@ const COVER_KEY: Record<MedicalScenario, keyof CoverPct> = {
   chronic_medication: "chronicMeds",
 };
 
+/**
+ * What the member pays for one event, in cents. Where the plan's guide
+ * states the event as a fixed co-payment, that co-payment is the member
+ * share — pricing it instead as the residual of a cover percentage invented
+ * a different (and wrong) number for the same visit. Only buckets with no
+ * stated co-payment fall back to the cover-share residual.
+ */
+export function memberShareCents(
+  plan: MedicalPlan,
+  scenario: MedicalScenario,
+  costZar?: number,
+): number {
+  const costCents = toCents(costZar ?? SCENARIOS[scenario].typicalCostZar);
+  const copay =
+    scenario === "gp_visit"
+      ? plan.gpCopayZar
+      : scenario === "specialist"
+        ? plan.specialistCopayZar
+        : scenario === "hospital_admission"
+          ? plan.admissionCopayZar
+          : undefined;
+  if (copay !== undefined) return Math.min(toCents(copay), costCents);
+  const pct = plan.cover[COVER_KEY[scenario]];
+  return costCents - pctOfCents(costCents, pct);
+}
+
 export function outOfPocket(plan: MedicalPlan, scenario: MedicalScenario) {
   const { typicalCostZar, label } = SCENARIOS[scenario];
-  const pct = plan.cover[COVER_KEY[scenario]];
   const typicalCostCents = toCents(typicalCostZar);
-  const medicalAidPaysCents = pctOfCents(typicalCostCents, pct);
-  const outOfPocketCents = typicalCostCents - medicalAidPaysCents;
+  const outOfPocketCents = memberShareCents(plan, scenario, typicalCostZar);
+  const medicalAidPaysCents = typicalCostCents - outOfPocketCents;
   return {
     planId: plan.id,
     plan: `${plan.scheme} ${plan.plan}`,
@@ -217,23 +253,28 @@ export interface EventMix {
   specialistVisitsPerYear: number;
   /** What the household actually spends on chronic medication each month. */
   chronicMonthlyZar: number;
+  /**
+   * Hospital admissions expected in the year. Defaults to 0 — an admission
+   * frequency invented by the desk would move every plan's annual total by
+   * a guess — so admissions enter the gap only when stated.
+   */
+  admissionsPerYear: number;
 }
 
 export const DEFAULT_EVENT_MIX: EventMix = {
   gpVisitsPerYear: 4,
   specialistVisitsPerYear: 2,
   chronicMonthlyZar: SCENARIOS.chronic_medication.typicalCostZar,
+  admissionsPerYear: 0,
 };
 
-/** What the member pays for one event, the balance above the scheme rate, in cents. */
+/** What the member pays for one event, in cents (see memberShareCents). */
 export function eventShareCents(
   plan: MedicalPlan,
   scenario: MedicalScenario,
   costZar?: number,
 ): number {
-  const costCents = toCents(costZar ?? SCENARIOS[scenario].typicalCostZar);
-  const pct = plan.cover[COVER_KEY[scenario]];
-  return costCents - pctOfCents(costCents, pct);
+  return memberShareCents(plan, scenario, costZar);
 }
 
 /** What the member pays for one event, the balance above the scheme rate. */
@@ -246,7 +287,8 @@ export function annualShortfallCents(plan: MedicalPlan, mix: EventMix = DEFAULT_
   const gp = eventShareCents(plan, "gp_visit") * mix.gpVisitsPerYear;
   const specialist = eventShareCents(plan, "specialist") * mix.specialistVisitsPerYear;
   const chronic = eventShareCents(plan, "chronic_medication", mix.chronicMonthlyZar) * 12;
-  return gp + specialist + chronic;
+  const admissions = eventShareCents(plan, "hospital_admission") * mix.admissionsPerYear;
+  return gp + specialist + chronic + admissions;
 }
 
 /** Expected out-of-pocket over a year for a mix of events. */
@@ -269,8 +311,9 @@ export interface MedicalYearCost {
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string;
-  lateJoinerPenaltyPct: number;
-  lateJoinerPenaltyZar: number;
+  /** Absent when age and prior cover were not given: unknown is not R0. */
+  lateJoinerPenaltyPct?: number;
+  lateJoinerPenaltyZar?: number;
   gpCoverPct: number;
   specialistCoverPct: number;
   dayClinicCoverPct: number;
@@ -312,8 +355,9 @@ function medicalYearForHousehold(
     effectiveFrom: plan.effectiveFrom,
     rateCardVersion: plan.rateCardVersion,
     sourceUrl: plan.sourceUrl,
-    lateJoinerPenaltyPct: penalty.pct,
-    lateJoinerPenaltyZar: toZar(penalty.cents),
+    ...(penalty
+      ? { lateJoinerPenaltyPct: penalty.pct, lateJoinerPenaltyZar: toZar(penalty.cents) }
+      : {}),
     gpCoverPct: plan.cover.gp,
     specialistCoverPct: plan.cover.specialist,
     dayClinicCoverPct: plan.cover.dayClinic,
@@ -346,6 +390,7 @@ export function searchMedicalYear(
     gpVisitsPerYear?: number;
     specialistVisitsPerYear?: number;
     chronicMonthlyZar?: number;
+    admissionsPerYear?: number;
     providers?: string[];
     tiers?: Array<MedicalPlan["tier"]>;
     limit?: number;
@@ -356,6 +401,7 @@ export function searchMedicalYear(
     specialistVisitsPerYear:
       input.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear,
     chronicMonthlyZar: input.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar,
+    admissionsPerYear: input.admissionsPerYear ?? DEFAULT_EVENT_MIX.admissionsPerYear,
   };
 
   const options = MEDICAL_PLANS.map((plan) => {
@@ -379,7 +425,7 @@ export function searchMedicalYear(
     options: filtered,
     mix,
     assumptions: [
-      `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month.`,
+      `Twelve months of premiums plus out-of-pocket for ${mix.gpVisitsPerYear} GP visits, ${mix.specialistVisitsPerYear} specialist visits and ${formatZar(mix.chronicMonthlyZar)} of chronic medication a month${mix.admissionsPerYear > 0 ? `, plus ${mix.admissionsPerYear} hospital admission${mix.admissionsPerYear === 1 ? "" : "s"}` : "; hospital admissions are excluded because none were stated"}. Where a plan's guide states a co-payment for an event, that co-payment is the member share; otherwise the balance above the scheme rate is used.`,
       "Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",

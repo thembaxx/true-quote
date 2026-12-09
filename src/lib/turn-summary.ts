@@ -164,12 +164,16 @@ function fromHousehold(output: unknown): TurnSummary | null {
   const gap = numberAt(output, "budgetGapZar");
   const budget = numberAt(inputsOf(output), "monthlyBudgetZar");
 
+  // The annual gap is measured against twelve budgets, not by annualising
+  // the monthly gap: the annual total is not twelve monthly totals (it
+  // carries the care gap and once-off fees), so gap x 12 understated it.
+  const annualGap = budget !== null ? budget * 12 - annual : gap !== null ? gap * 12 : null;
   const note: SummaryNote | undefined =
-    gap !== null && gap !== 0
+    annualGap !== null && annualGap !== 0
       ? {
-          zar: Math.abs(gap) * 12,
-          label: gap > 0 ? "a year under your budget" : "a year over your budget",
-          tone: gap > 0 ? "gain" : "warn",
+          zar: Math.abs(annualGap),
+          label: annualGap > 0 ? "a year under your budget" : "a year over your budget",
+          tone: annualGap > 0 ? "gain" : "warn",
         }
       : undefined;
 

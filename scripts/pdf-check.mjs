@@ -93,7 +93,11 @@ const CASES = [
       assert.match(text, /R43 460\.00/);
       assert.match(text, /No day-to-day benefit/);
       assert.match(text, /Expected out-of-pocket, year/);
-      assert.match(text, /Checked by the decision endpoint/);
+      // The schedule is self-generated: it must not claim server checking,
+      // and the bearer decision id must never be printed into it.
+      assert.match(text, /Indicative comparison/);
+      assert.doesNotMatch(text, /Checked by the decision endpoint/);
+      assert.doesNotMatch(text, /0b07c648e6c04dec9152879edacb1d55/);
       assert.match(text, /medihelp-medmove/);
     },
   ],

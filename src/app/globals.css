@@ -627,13 +627,16 @@
   }
 }
 
-/* Compact deck cards on phones: the header, the catch and the figure stay
- * visible (the catch still leads the price, per the desk rules); attribute
- * rows, budget/cover lines, provenance and highlight wait behind the
- * footer's Show details toggle, which expands the card in place. Expanded,
- * the card also offers the detail sheet (the lock path) as its own tap.
- * Wider surfaces keep the full card with the whole card as the tap target
- * (`.card-stretched-open`), so these toggles stay hidden there. */
+/* Compact deck cards on phones: the header, the catch (first three lines
+ * until expanded — see the clamp below), the figure, its structured costs
+ * (excess, co-payments, fees) and the budget verdict stay visible — the
+ * catch and the charges lead the flattering number, per the desk rules.
+ * Only cover shares, provenance and the highlight (`[data-card-more]`)
+ * wait behind the footer's Show details toggle, which expands the card in
+ * place (catch included). Expanded, the card also offers the detail sheet
+ * (the lock path) as its own tap. Wider surfaces keep the full card with
+ * the whole card as the tap target (`.card-stretched-open`), so these
+ * toggles stay hidden there. */
 .card-expand-toggle,
 .card-sheet-open {
   display: none;
@@ -646,6 +649,23 @@
 
   .result-grid [data-expanded="true"] [data-card-more] {
     display: block;
+  }
+
+  /* The catch prose is the one unbounded block on a phone card (300+
+   * characters is ~7 lines and sets the whole swipe row's height), so it
+   * clamps to three lines until the card expands — in place, on the same
+   * toggle that reveals the rest. The structured charges below it are
+   * never clamped: they carry the always-visible material terms. */
+  .result-grid [data-catch] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .result-grid [data-expanded="true"] [data-catch] {
+    -webkit-line-clamp: unset;
+    overflow: visible;
   }
 
   .card-expand-toggle {

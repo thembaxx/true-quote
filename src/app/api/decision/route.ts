@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { confirmDecision, liveInputSchema, proposeDecision, quoteSchema } from "@/lib/decisions";
+import { clientIp, createRateLimiter, parseRateLimitPerMinute } from "@/lib/rate-limit";
 import { isSafeId } from "@/lib/runs";
+
+/** One limiter per process, shared by propose and confirm (see rate-limit.ts). */
+const limiter = createRateLimiter({
+  limit: parseRateLimitPerMinute(process.env.RATE_LIMIT_PER_MINUTE),
+});
 
 const requestSchema = z.discriminatedUnion("action", [
   z.object({
@@ -27,6 +33,18 @@ const requestSchema = z.discriminatedUnion("action", [
  * outcome lands in the event log, so timing and refusals are measurable.
  */
 export async function POST(request: Request): Promise<Response> {
+  // Before body parsing: proposal minting writes to the store, so it is
+  // limited like the paid endpoint it backs.
+  const decision = limiter.allow(clientIp(request.headers));
+  if (!decision.allowed) {
+    return Response.json(
+      { error: "Too many requests from this connection. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+      },
+    );
+  }
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "Malformed decision." }, { status: 400 });

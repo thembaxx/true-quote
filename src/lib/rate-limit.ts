@@ -1,16 +1,24 @@
 /**
- * Per-connection request guard for the paid model endpoint.
+ * Request guards for the paid model endpoint.
  *
- * A fixed window per client key, held in memory: enough to stop one
- * connection from spending the API key in a loop, honest about its limits.
- * The window lives in this process, so it resets on restart and counts per
+ * Two fixed windows, held in memory: a per-connection limit (one client
+ * cannot loop-spend the API key) and a global limit (the total model spend
+ * of the instance is capped even if every connection is a fresh identity).
+ * Both live in this process, so they reset on restart and count per
  * instance; the shipped deploy shape is a single instance (plan 014), and a
  * multi-instance deployment needs a shared store behind the same interface.
  * The client key comes from forwarding headers, which a proxy sets; behind
- * no proxy a client can spoof them, so this shapes abuse, not identity.
+ * no proxy a client can spoof them, so this shapes abuse, not identity. The
+ * key is the *last* hop a proxy chain appended: a client can forge earlier
+ * entries, but not the hop the nearest proxy added when it relayed the
+ * request — which is why deployments that accept forwarded headers must sit
+ * behind a proxy that sets them. The global cap is the backstop that holds
+ * even when the per-connection key is spoofed.
  */
 export const DEFAULT_RATE_LIMIT_PER_MINUTE = 20;
 export const MAX_RATE_LIMIT_PER_MINUTE = 600;
+export const DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE = 300;
+export const MAX_GLOBAL_RATE_LIMIT_PER_MINUTE = 6000;
 
 const MINUTE_MS = 60_000;
 
@@ -22,10 +30,29 @@ export function parseRateLimitPerMinute(value: string | undefined): number {
   return Math.min(Math.floor(parsed), MAX_RATE_LIMIT_PER_MINUTE);
 }
 
-/** The client key a hand-rolled proxy chain leaves in the forwarding headers. */
+/**
+ * An env override for the global (instance-wide) limit, within sane bounds,
+ * or the default. Never 0: that would shop-lock the desk.
+ */
+export function parseGlobalRateLimitPerMinute(value: string | undefined): number {
+  if (!value) return DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) return DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE;
+  return Math.min(Math.floor(parsed), MAX_GLOBAL_RATE_LIMIT_PER_MINUTE);
+}
+
+/**
+ * The client key a proxy chain leaves in the forwarding headers: the last
+ * (rightmost) hop, appended by the proxy closest to this server. Earlier
+ * entries are client-supplied and forgeable; keying on them let a caller
+ * rotate identities per request and never meet the per-connection limit.
+ */
 export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
+  const hops = headers.get("x-forwarded-for")?.split(",") ?? [];
+  for (let index = hops.length - 1; index >= 0; index -= 1) {
+    const hop = hops[index]?.trim();
+    if (hop) return hop;
+  }
   return headers.get("x-real-ip")?.trim() || "unknown";
 }
 
@@ -60,6 +87,9 @@ export function createRateLimiter(options: {
   return {
     allow(key: string): RateLimitDecision {
       const at = now();
+      // Expired windows are pruned on the request path, not only by sweep():
+      // rotating keys must not grow the map without bound between sweeps.
+      prune(at);
       let entry = windows.get(key);
       if (!entry || at - entry.windowStart >= windowMs) {
         entry = { windowStart: at, count: 0 };

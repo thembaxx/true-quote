@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 interface VerificationScope {
   /** Product ids whose figures failed the rate table check on this turn. */
@@ -23,11 +23,11 @@ export function VerifiedScope({
   turnId?: string | null;
   children: ReactNode;
 }) {
-  return (
-    <VerificationContext value={{ blocked, turnId: turnId ?? null }}>
-      {children}
-    </VerificationContext>
+  const value = useMemo<VerificationScope>(
+    () => ({ blocked, turnId: turnId ?? null }),
+    [blocked, turnId],
   );
+  return <VerificationContext value={value}>{children}</VerificationContext>;
 }
 
 /** True when this figure did not trace to a rate table. The server refuses the lock too. */

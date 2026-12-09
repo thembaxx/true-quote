@@ -66,18 +66,22 @@ const CASES = [
   [
     "a household budget gap is annualised and named",
     () => {
+      // Monthly gap R500 under budget, but the annual total is not twelve
+      // monthly totals: 12 x R17 500 = R210 000 plus R3 300 of care gap and
+      // once-off fees. Against twelve budgets (R216 000) the year is R2 700
+      // under — not the R6 000 that annualising the monthly gap would claim.
       const summary = readTurnSummary(
         message(
           tool("planHousehold", {
             inputs: { monthlyBudgetZar: 18000 },
-            annualTotalZar: 216000,
+            annualTotalZar: 213300,
             budgetGapZar: 500,
             parts: [{}, {}, {}],
           }),
         ),
       );
-      assert.equal(summary?.headlineZar, 216000);
-      assert.equal(summary?.note?.zar, 6000);
+      assert.equal(summary?.headlineZar, 213300);
+      assert.equal(summary?.note?.zar, 2700);
       assert.equal(summary?.note?.tone, "gain");
       assert.match(summary?.note?.label ?? "", /under your budget/);
     },

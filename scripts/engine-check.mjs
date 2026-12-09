@@ -13,10 +13,11 @@ const {
   householdPremiumCents,
   lateJoinerPenaltyCents,
   lateJoinerPenaltyPct,
+  outOfPocket,
   searchMedical,
   searchMedicalYear,
 } = await import("../src/lib/engine/medical.ts");
-const { medicalSearchSchema } = await import("../src/lib/inputs.ts");
+const { insuranceSearchSchema, medicalSearchSchema } = await import("../src/lib/inputs.ts");
 const { searchInsurance } = await import("../src/lib/engine/insurance.ts");
 const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
   await import("../src/lib/data/credit-offers.ts");
@@ -101,8 +102,9 @@ const CASES = [
       });
       assert.equal(penalty.pct, 75);
       assert.equal(penalty.cents, Math.round(Math.round(plan.principalMonthlyZar * 100) * 0.75));
-      // Unknown history prices no penalty rather than assuming none.
-      assert.equal(lateJoinerPenaltyCents(plan, { children: 0, ageYears: 60 }).pct, 0);
+      // Unknown history is absent, not a displayed R0 penalty.
+      assert.equal(lateJoinerPenaltyCents(plan, { children: 0, ageYears: 60 }), null);
+      assert.equal(lateJoinerPenaltyCents(plan, { children: 0 }), null);
     },
   ],
   [
@@ -201,6 +203,7 @@ const CASES = [
         gpVisitsPerYear: 10,
         specialistVisitsPerYear: 2,
         chronicMonthlyZar: 1250,
+        admissionsPerYear: 0,
       });
       assert.ok(higher > base);
       near(higher - base, 6 * 750, "extra GP visits at no cover");
@@ -209,6 +212,7 @@ const CASES = [
           gpVisitsPerYear: 4,
           specialistVisitsPerYear: 2,
           chronicMonthlyZar: 9000,
+          admissionsPerYear: 0,
         }),
         annualShortfall(medmove),
         "CDL chronic cover in full: spend alone adds no shortfall",
@@ -358,6 +362,61 @@ const CASES = [
       assert.equal(bonitas.gpCopayZar, 80);
       assert.equal(bonitas.admissionCopayZar, 1290);
       assert.equal(bonitas.dayToDayNote, "Network GP visits unlimited");
+    },
+  ],
+  [
+    "a stated co-payment prices the member share, not a cover-share residual",
+    () => {
+      const bonitas = MEDICAL_PLANS.find((row) => row.id === "bonitas-bonstart-plus");
+      const discovery = MEDICAL_PLANS.find((row) => row.id === "discovery-essential-smart");
+      assert.ok(bonitas && discovery);
+      // Guide-stated co-payments, not 11%/1% residuals of the benchmark.
+      assert.equal(outOfPocket(bonitas, "gp_visit").outOfPocketZar, 80);
+      assert.equal(outOfPocket(bonitas, "hospital_admission").outOfPocketZar, 1290);
+      assert.equal(outOfPocket(discovery, "hospital_admission").outOfPocketZar, 8050);
+      // Admissions enter the annual gap only when stated, at the co-payment.
+      const withAdmission = annualShortfall(bonitas, {
+        gpVisitsPerYear: 4,
+        specialistVisitsPerYear: 2,
+        chronicMonthlyZar: 1250,
+        admissionsPerYear: 1,
+      });
+      const without = annualShortfall(bonitas, {
+        gpVisitsPerYear: 4,
+        specialistVisitsPerYear: 2,
+        chronicMonthlyZar: 1250,
+        admissionsPerYear: 0,
+      });
+      near(withAdmission - without, 1290, "one stated admission at the network co-payment");
+    },
+  ],
+  [
+    "unknown history and partial child ages never masquerade as priced facts",
+    () => {
+      const option = searchMedical({ children: 2 }).options[0];
+      assert.equal(option.lateJoinerPenaltyZar, undefined);
+      assert.equal(option.lateJoinerPenaltyPct, undefined);
+      // Partial age lists are rejected at the shared schema boundary.
+      assert.equal(medicalSearchSchema.safeParse({ children: 3, childAges: [8] }).success, false);
+      assert.equal(medicalSearchSchema.safeParse({ children: 3 }).success, true);
+      assert.equal(
+        medicalSearchSchema.safeParse({ children: 3, childAges: [8, 9, 10] }).success,
+        true,
+      );
+      // Age is required for every insurance product except phone.
+      assert.equal(
+        insuranceSearchSchema.safeParse({ product: "car", sumInsuredZar: 300000 }).success,
+        false,
+      );
+      assert.equal(
+        insuranceSearchSchema.safeParse({ product: "phone", sumInsuredZar: 12000 }).success,
+        true,
+      );
+      assert.equal(
+        insuranceSearchSchema.safeParse({ product: "car", sumInsuredZar: 300000, ageYears: 40 })
+          .success,
+        true,
+      );
     },
   ],
   [

@@ -465,6 +465,13 @@ function readSimulation(item: Record<string, unknown>): SimulationRow | null {
 
 interface Grounding {
   rows: Map<string, RateRow>;
+  /**
+   * Every row read for a product, in call order. One turn can price the
+   * same product twice (monthly search, then the year plan) at different
+   * inputs; a card is checked against the call that produced it, not
+   * whichever row happened to be read first.
+   */
+  rowCandidates: Map<string, RateRow[]>;
   simulations: SimulationRow[];
   /** Every number that appeared anywhere in a tool result, in cents. */
   amounts: Set<number>;
@@ -490,6 +497,9 @@ function collect(node: unknown, grounding: Grounding, depth: number, fallback?: 
 
   const row = readRow(node, fallback);
   if (row) {
+    const candidates = grounding.rowCandidates.get(row.productId) ?? [];
+    if (candidates.length < 8) candidates.push(row);
+    grounding.rowCandidates.set(row.productId, candidates);
     const existing = grounding.rows.get(row.productId);
     if (!existing) {
       grounding.rows.set(row.productId, row);
@@ -559,6 +569,7 @@ function collect(node: unknown, grounding: Grounding, depth: number, fallback?: 
 export function readGrounding(parts: readonly CheckPart[]): Grounding {
   const grounding: Grounding = {
     rows: new Map(),
+    rowCandidates: new Map(),
     simulations: [],
     amounts: new Set(),
     caveats: new Set(),
@@ -675,9 +686,13 @@ export function verifySpec(
     for (const figure of readFigures(text)) checkFigure(key, "Figure", figure);
   };
 
-  const checkOffer = (key: string, props: Record<string, unknown>): void => {
+  // Set only while checkOfferBody runs as a trial against one candidate row
+  // (see checkOffer below); null in normal flow, where the merged row is used.
+  let candidateRow: RateRow | null = null;
+
+  const checkOfferBody = (key: string, props: Record<string, unknown>): void => {
     const productId = typeof props.productId === "string" ? props.productId : "";
-    const row = grounding.rows.get(productId);
+    const row = candidateRow ?? grounding.rows.get(productId);
 
     if (!row) {
       record({
@@ -878,6 +893,61 @@ export function verifySpec(
         });
       }
     }
+  };
+
+  /**
+   * A card is checked against the tool call that produced it. When one turn
+   * priced the same product more than once (the monthly search and the year
+   * plan, say), the first-read row cannot vouch for the second call's cards:
+   * each candidate row is tried and the card carries the findings of the
+   * row it matches best — a card matching no call still fails.
+   */
+  const checkOffer = (key: string, props: Record<string, unknown>): void => {
+    const productId = typeof props.productId === "string" ? props.productId : "";
+    const candidates = grounding.rowCandidates.get(productId) ?? [];
+    if (candidates.length <= 1) {
+      checkOfferBody(key, props);
+      return;
+    }
+    interface Trial {
+      errors: Finding[];
+      warnings: Finding[];
+      figures: number;
+      traced: number;
+    }
+    let best: Trial | null = null;
+    for (const candidate of candidates) {
+      const snap = { errors: errors.length, warnings: warnings.length, figures, traced };
+      candidateRow = candidate;
+      checkOfferBody(key, props);
+      candidateRow = null;
+      const trial: Trial = {
+        errors: errors.slice(snap.errors),
+        warnings: warnings.slice(snap.warnings),
+        figures: figures - snap.figures,
+        traced: traced - snap.traced,
+      };
+      errors.length = snap.errors;
+      warnings.length = snap.warnings;
+      figures = snap.figures;
+      traced = snap.traced;
+      if (
+        !best ||
+        trial.errors.length < best.errors.length ||
+        (trial.errors.length === best.errors.length && trial.warnings.length < best.warnings.length)
+      ) {
+        best = trial;
+      }
+      if (best.errors.length === 0) break;
+    }
+    if (!best) {
+      checkOfferBody(key, props);
+      return;
+    }
+    for (const finding of best.errors) record(finding);
+    for (const finding of best.warnings) record(finding);
+    figures += best.figures;
+    traced += best.traced;
   };
 
   /** A plan priced over twelve months: the three annual figures plus the arithmetic between them. */

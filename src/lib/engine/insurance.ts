@@ -66,7 +66,10 @@ export function searchInsurance(input: {
   providers?: string[];
   limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
-  const ageYears = input.ageYears ?? 30;
+  // No invented age: the schema requires age for every product except phone
+  // (whose rows carry no age surcharge, so the under-61 band applies). A
+  // missing age here can therefore only be phone cover or a direct call.
+  const ageYears = input.ageYears ?? 0;
   const quotes = INSURANCE_PLANS.filter((p) => p.product === input.product)
     .map((p) => {
       const monthlyPremiumZar = insuranceMonthly(p, input.sumInsuredZar, ageYears);
@@ -100,7 +103,7 @@ export function searchInsurance(input: {
       "This price uses the sum insured and age only, so an assessed quote that also weighs the driver, suburb and claims history can differ materially.",
       ...(input.ageYears === undefined
         ? [
-            "Age was not collected for this quote: phone premiums in this dataset do not depend on age.",
+            "Age was not collected for this quote, so it is priced in the under-61 band with no over-60 surcharge. Phone premiums in this dataset do not depend on age.",
           ]
         : []),
       `Showing ${quotes.length} of ${INSURANCE_PLANS.filter((p) => p.product === input.product).length} ${input.product} plans in this dataset.`,

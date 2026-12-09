@@ -145,7 +145,7 @@ export function AnnualCostCard({
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 line-clamp-2 text-pretty text-callout text-ink">
+        <p data-catch className="mt-1.5 text-pretty text-callout text-ink">
           {keepMoneyTogether(finePrintCatch)}
         </p>
       </div>
@@ -157,42 +157,45 @@ export function AnnualCostCard({
           secondary={formatZar(monthlyPremiumZar)}
           secondaryLabel="premium / month"
         />
-        <div data-card-more>
-          <div className="mt-3.5">
-            <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
-              <motion.span
-                className="h-full bg-accent-fill"
-                style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={spring.gentle}
-              />
-              <motion.span
-                className="h-full bg-warn"
-                style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ ...spring.gentle, delay: 0.06 }}
-              />
-            </div>
-            <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
-              Premiums {premiumShare}% · expected care {100 - premiumShare}%
-            </p>
+        {/* The premium/care split and the structured costs lead at every
+            width; only cover shares, provenance and the highlight collapse
+            behind the phone deck's toggle. */}
+        <div className="mt-3.5">
+          <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
+            <motion.span
+              className="h-full bg-accent-fill"
+              style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={spring.gentle}
+            />
+            <motion.span
+              className="h-full bg-warn"
+              style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ ...spring.gentle, delay: 0.06 }}
+            />
           </div>
-          <AttributeRows
-            attributes={{
-              tier,
-              lateJoinerPenaltyZar,
-              lateJoinerPenaltyPct,
-              gpCopayZar,
-              specialistCopayZar,
-              admissionCopayZar,
-              dayToDayNote,
-              waitingPeriodNote,
-            }}
-          />
+          <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
+            Premiums {premiumShare}% · expected care {100 - premiumShare}%
+          </p>
+        </div>
+        <AttributeRows
+          attributes={{
+            tier,
+            lateJoinerPenaltyZar,
+            lateJoinerPenaltyPct,
+            gpCopayZar,
+            specialistCopayZar,
+            admissionCopayZar,
+            dayToDayNote,
+            waitingPeriodNote,
+          }}
+        />
+        <WithinBudgetPill withinBudget={withinBudget} />
+        <div data-card-more>
           <div className="mt-2.5 flex flex-col gap-1">
-            <WithinBudgetPill withinBudget={withinBudget} />
             <CoverLine
               cover={{
                 gpCoverPct,

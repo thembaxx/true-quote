@@ -8,6 +8,7 @@ import {
   type UIMessage,
 } from "ai";
 import { after } from "next/server";
+import { z } from "zod";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
 import { cannotBePricedWithTools, declinedDetails } from "@/lib/intake";
@@ -16,23 +17,59 @@ import { incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
-import { clientIp, createRateLimiter, parseRateLimitPerMinute } from "@/lib/rate-limit";
+import {
+  clientIp,
+  createRateLimiter,
+  parseGlobalRateLimitPerMinute,
+  parseRateLimitPerMinute,
+} from "@/lib/rate-limit";
 import { createModelSelector, modelIdsFromEnv } from "@/lib/model-fallback";
 
 export const maxDuration = 60;
 
 /**
- * One limiter and one model selector per process. The limiter counts per
- * connection (see rate-limit.ts for what that does and does not promise);
- * the selector retires the primary model the first time a stream fails
- * because the ID itself is gone, so the caller's retry lands on the
- * fallback instead of the same dead ID (see model-fallback.ts).
+ * Two limiters and one model selector per process. The per-connection
+ * limiter counts per connection and the global limiter caps the instance's
+ * total model spend per minute even when connection keys are spoofed (see
+ * rate-limit.ts for what each does and does not promise); the selector
+ * retires the primary model the first time a stream fails because the ID
+ * itself is gone, so the caller's retry lands on the fallback instead of
+ * the same dead ID (see model-fallback.ts).
  */
 const limiter = createRateLimiter({
   limit: parseRateLimitPerMinute(process.env.RATE_LIMIT_PER_MINUTE),
 });
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
 const modelIds = modelIdsFromEnv();
 const models = createModelSelector(modelIds.primary, modelIds.fallback);
+
+/** Hard caps on the request body, checked before any model spend. */
+const MAX_BODY_BYTES = 1_048_576;
+const MAX_MESSAGES = 100;
+const MAX_PARTS_PER_MESSAGE = 50;
+const MAX_PART_TEXT_CHARS = 20_000;
+const MAX_OUTPUT_TOKENS = 8192;
+
+/**
+ * The shape the desk sends: a chat id and the transcript so far. Anything
+ * else is malformed rather than cast — the transcript is fed to the model,
+ * so its size and structure are bounded here as strictly as the tool inputs
+ * are. Part fields beyond type/text pass through untouched (tool results).
+ */
+const partSchema = z.looseObject({
+  type: z.string().min(1).max(64),
+  text: z.string().max(MAX_PART_TEXT_CHARS).optional(),
+});
+const messageSchema = z.looseObject({
+  role: z.enum(["user", "assistant", "system"]),
+  parts: z.array(partSchema).max(MAX_PARTS_PER_MESSAGE).optional(),
+});
+const bodySchema = z.object({
+  id: z.unknown().optional(),
+  messages: z.array(messageSchema).max(MAX_MESSAGES).optional(),
+});
 
 export async function POST(req: Request): Promise<Response> {
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
@@ -42,8 +79,20 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  // Before any body parsing or model spend: a connection over its window
-  // gets a plain 429 it can back off from, whatever it sent.
+  // Before any body parsing or model spend: the instance-wide cap first
+  // (it holds even when connection keys are spoofed), then the
+  // per-connection window. Over either gets a plain 429 with Retry-After
+  // that a caller can back off from, whatever it sent.
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return Response.json(
+      { error: "Too many comparisons right now. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+      },
+    );
+  }
   const decision = limiter.allow(clientIp(req.headers));
   if (!decision.allowed) {
     return Response.json(
@@ -55,11 +104,24 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
-  const body = (await req.json().catch(() => null)) as { id?: unknown; messages?: unknown } | null;
-  if (!isSafeId(body?.id)) {
+  const declaredBytes = Number(req.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredBytes) && declaredBytes > MAX_BODY_BYTES) {
+    return Response.json({ error: "That request is too large." }, { status: 413 });
+  }
+  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return Response.json({ error: "Malformed comparison request." }, { status: 400 });
+  }
+  const body = parsed.data;
+  if (!isSafeId(body.id)) {
     return Response.json({ error: "A chat id is required." }, { status: 400 });
   }
-  const messages = Array.isArray(body?.messages) ? (body.messages as UIMessage[]) : [];
+  // Normalise once: every message carries a parts array from here on, so the
+  // text reads below cannot throw on a part-less message.
+  const messages = (body.messages ?? []).map((message) => ({
+    ...message,
+    parts: message.parts ?? [],
+  })) as unknown as UIMessage[];
 
   // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
   // keys created after the cut-over), so the ID is overridable from the environment and
@@ -101,10 +163,18 @@ export async function POST(req: Request): Promise<Response> {
         ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
         : "";
 
+  let modelMessages;
+  try {
+    modelMessages = await convertToModelMessages(messages);
+  } catch {
+    return Response.json({ error: "Malformed comparison request." }, { status: 400 });
+  }
+
   const result = streamText({
     model: google(modelId),
     system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
-    messages: await convertToModelMessages(messages),
+    messages: modelMessages,
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
     tools,
     onError: ({ error }) => {
       if (models.noteError(error)) {

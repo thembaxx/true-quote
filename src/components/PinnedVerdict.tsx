@@ -48,6 +48,12 @@ export function PinnedVerdict({
         </span>
         <Figure value={formatZar(summary.headlineZar)} size="row" className="shrink-0 text-ink" />
         <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
+        {/* The basis travels with the figure: a pinned number never floats
+            free of what it includes. Truncated on narrow widths; the full
+            basis sits in the turn and in this button's accessible name. */}
+        <span className="hidden min-w-0 truncate text-caption text-ink-subtle lg:inline">
+          · {summary.basis}
+        </span>
         <ArrowUpRight
           aria-hidden
           className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:inline"

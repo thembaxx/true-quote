@@ -57,6 +57,7 @@ const medicalInput = z.object({
   gpVisitsPerYear: z.number().optional(),
   specialistVisitsPerYear: z.number().optional(),
   chronicMonthlyZar: z.number().optional(),
+  admissionsPerYear: z.number().optional(),
 });
 
 const householdInput = z.object({
@@ -66,6 +67,7 @@ const householdInput = z.object({
   gpVisitsPerYear: z.number().optional(),
   specialistVisitsPerYear: z.number().optional(),
   chronicMonthlyZar: z.number().optional(),
+  admissionsPerYear: z.number().optional(),
   insurance: z
     .object({
       product: z.enum(["car", "building", "contents", "life", "phone"]),

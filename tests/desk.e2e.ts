@@ -85,19 +85,53 @@ test("mobile result cards start compact and reveal everything on tap", async ({
     });
   await expect(await displayOf()).toBe("none");
 
+  // The desk rule: the catch and the structured charges lead the price at
+  // every width. On a phone the catch prose clamps to three lines (it
+  // would otherwise set the whole swipe row's height) — but the structured
+  // charges stay visible before any tap, and one tap expands the catch
+  // whole, in place.
+  const catchVisibleWhole = await browser.evaluate(() => {
+    const card = document.querySelector("[data-card-row]");
+    // keepMoneyTogether swaps the space inside a grouped amount for a
+    // non-breaking space; normalise before matching.
+    return Boolean(card?.textContent?.replace(/\u00a0/g, " ").includes("non-network adds R13 230"));
+  });
+  await expect(catchVisibleWhole).toBe(true);
+  const catchClamped = await browser.evaluate(() => {
+    const el = document.querySelector("[data-card-row] [data-catch]");
+    return Boolean(el && el.scrollHeight > el.clientHeight + 4);
+  });
+  await expect(catchClamped).toBe(true);
+  const copayVisible = await browser.evaluate(() => {
+    const matches = [...document.querySelectorAll("[data-card-row] dt")].filter(
+      (el) => el.textContent?.trim() === "GP co-payment",
+    );
+    return matches.some((dt) => {
+      const cs = getComputedStyle(dt);
+      return cs.display !== "none" && cs.visibility !== "hidden" && dt.getClientRects().length > 0;
+    });
+  });
+  await expect(copayVisible).toBe(true);
+
   await toggle.click();
   // The toggle relabels itself to "Show less …" once expanded.
   await expect(
     screen.getByRole("button", { name: "Show less for Bonitas BonStart Plus" }),
   ).toHaveAttribute("aria-expanded", "true");
   await expect(await displayOf()).not.toBe("none");
+  // Expanding releases the catch clamp in place: no second tap, no sheet.
+  const catchExpanded = await browser.evaluate(() => {
+    const el = document.querySelector("[data-card-row] [data-catch]");
+    return Boolean(el && el.scrollHeight <= el.clientHeight + 2);
+  });
+  await expect(catchExpanded).toBe(true);
 
   await screen
     .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
     .click();
   await expect(screen.getByRole("dialog")).toBeVisible();
   await expect(screen.getByRole("button", { name: /Shortlist quote/ })).toBeVisible();
-  // The sheet carries the catch whole, beyond the card's two-line clamp.
+  // The sheet carries the catch whole as well.
   const sheetHasFullCatch = await browser.evaluate(() => {
     const dlg = document.querySelector('[role="dialog"]');
     return Boolean(dlg?.textContent?.includes("authorisation after 10th"));

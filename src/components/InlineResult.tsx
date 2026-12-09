@@ -33,8 +33,8 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
- * Presented as a centred hero shell — provider tile, name, amount — with the
- * catch in an inset row before the highlight, same order as the full card.
+ * Presented as a centred hero shell — provider tile, name, then the catch,
+ * then the amount — same order as the full card.
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const reduce = useReducedMotion();
@@ -150,6 +150,20 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           </p>
         )}
 
+        {/* The catch precedes the figure itself: the flattering number
+            never outruns the fine print (same order as the full card). */}
+        <div className="w-full border-t border-line/70 pt-4 text-left">
+          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+            The catch
+          </p>
+          <p className="mt-1.5 max-w-[62ch] text-pretty text-callout text-ink">
+            {best.finePrintCatch
+              ? keepMoneyTogether(best.finePrintCatch)
+              : "No further catch was returned with this row."}
+          </p>
+        </div>
+
         {hasAnnual && (
           <AnimatedTabs
             tabs={[
@@ -194,20 +208,6 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             </motion.p>
           )}
         </AnimatePresence>
-      </div>
-
-      {/* Catch before the highlight: the flattering line never outruns the
-          fine print (same order as the full card). */}
-      <div className="border-t border-line/70 pt-4">
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
-          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-          The catch
-        </p>
-        <p className="mt-1.5 max-w-[62ch] text-pretty text-callout text-ink">
-          {best.finePrintCatch
-            ? keepMoneyTogether(best.finePrintCatch)
-            : "No further catch was returned with this row."}
-        </p>
       </div>
 
       {best.highlight && (

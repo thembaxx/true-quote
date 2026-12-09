@@ -340,18 +340,23 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   eyebrow(doc, "Basis and checks", y);
   y += 5;
 
+  // This schedule is generated on the person's device from the comparison
+  // they saw. It carries no server signature and no decision token: the
+  // server-side decision id is a bearer credential for the confirm call
+  // and does not belong in a document meant to be kept or shared.
   const rows: { label: string; value: string }[] = [
     { label: "Rate table", value: details.source },
     { label: "Source row", value: quote.productId },
-    { label: "Decision", value: quote.decisionId ?? "Not recorded" },
     {
       label: "Status",
-      value: quote.decisionId ? "Checked by the decision endpoint" : "Indicative comparison",
+      value: bound
+        ? "Shortlisted comparison — not a policy"
+        : "Indicative comparison — not a live quote",
     },
     ...(bound
       ? [
-          { label: "Policy reference", value: bound.reference },
-          { label: "Bound on", value: scheduleDate(bound.at) },
+          { label: "Shortlist reference", value: bound.reference },
+          { label: "Shortlisted on", value: scheduleDate(bound.at) },
         ]
       : []),
     ...inputRows(quote),
@@ -365,7 +370,11 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.5);
   doc.setTextColor(...VERIFY);
-  doc.text("Every quoted figure in this schedule was re-derived from the rate row.", M, y);
+  doc.text(
+    "Figures are copied from the comparison shown. Generated on your device — not signed.",
+    M,
+    y,
+  );
   y += 5;
 
   // Closing note
@@ -374,7 +383,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   y += 4.5;
 
   const boundLine = bound
-    ? `Cover is bound under reference ${bound.reference}.`
+    ? `Shortlisted under reference ${bound.reference}. Shortlisting does not bind cover with the provider.`
     : quote.category === "credit"
       ? "It is not a credit agreement."
       : "It is not a policy or a bound quote.";

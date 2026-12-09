@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { SavedQuote } from "@/lib/saved-quotes";
 
@@ -68,18 +68,18 @@ export function QuoteProvider({
   onUnsave?: (key: string) => void;
   children: ReactNode;
 }) {
-  return (
-    <QuoteContext
-      value={{
-        openQuote: onOpen,
-        saved,
-        saveQuote: onSave ?? (() => {}),
-        unsaveQuote: onUnsave ?? (() => {}),
-      }}
-    >
-      {children}
-    </QuoteContext>
+  // Memoised: the desk re-renders on every stream delta, and a fresh value
+  // object per render would re-render every consumer with it.
+  const value = useMemo<QuoteContextValue>(
+    () => ({
+      openQuote: onOpen,
+      saved,
+      saveQuote: onSave ?? (() => {}),
+      unsaveQuote: onUnsave ?? (() => {}),
+    }),
+    [onOpen, saved, onSave, onUnsave],
   );
+  return <QuoteContext value={value}>{children}</QuoteContext>;
 }
 
 export function useQuote(): QuoteContextValue {
@@ -118,9 +118,11 @@ export function IntakeProvider({
   onDecline?: () => void;
   children: ReactNode;
 }) {
-  return (
-    <IntakeContext value={{ chatId, messageId, onSubmit, onDecline }}>{children}</IntakeContext>
+  const value = useMemo<IntakeContextValue>(
+    () => ({ chatId, messageId, onSubmit, onDecline }),
+    [chatId, messageId, onSubmit, onDecline],
   );
+  return <IntakeContext value={value}>{children}</IntakeContext>;
 }
 
 export function useIntake(): IntakeContextValue {

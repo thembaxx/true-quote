@@ -298,11 +298,14 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
       });
       sectionIds.push(section(builder, "Insurance options", ids));
     } else if (tool === "calculateCreditOptions") {
+      // Ranked by total cost of credit, the same order the engine and the
+      // summary use — monthly instalment order crowned a loan that cost
+      // more over the term whenever initiation fees differed.
       const rows = sortedBy(
         rowsOf(output, ["options"]).filter((row) =>
           usableOffer(row, "offerId", "lender", "product", "monthlyTotalZar"),
         ),
-        "monthlyTotalZar",
+        "totalCostZar",
       );
       if (rows.length === 0) continue;
       const ids = rows.map((row, index) => {

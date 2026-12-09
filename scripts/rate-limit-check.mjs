@@ -7,10 +7,13 @@ import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const {
+  DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE,
   DEFAULT_RATE_LIMIT_PER_MINUTE,
+  MAX_GLOBAL_RATE_LIMIT_PER_MINUTE,
   MAX_RATE_LIMIT_PER_MINUTE,
   clientIp,
   createRateLimiter,
+  parseGlobalRateLimitPerMinute,
   parseRateLimitPerMinute,
 } = await import("../src/lib/rate-limit.ts");
 const { createModelSelector, isModelUnavailableError, modelIdsFromEnv } =
@@ -88,13 +91,41 @@ const CASES = [
     },
   ],
   [
-    "the client key is the first forwarded address, then x-real-ip, then unknown",
+    "the client key is the last forwarded address, then x-real-ip, then unknown",
     () => {
       const headers = (pairs) => new Headers(pairs);
-      assert.equal(clientIp(headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" })), "1.2.3.4");
+      // The rightmost hop is the one the nearest proxy appended; earlier
+      // entries are client-supplied and must not be keyed on.
+      assert.equal(clientIp(headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" })), "5.6.7.8");
       assert.equal(clientIp(headers({ "x-forwarded-for": "  9.9.9.9 " })), "9.9.9.9");
+      assert.equal(clientIp(headers({ "x-forwarded-for": "1.2.3.4, " })), "1.2.3.4");
       assert.equal(clientIp(headers({ "x-real-ip": "8.8.8.8" })), "8.8.8.8");
       assert.equal(clientIp(headers({})), "unknown");
+    },
+  ],
+  [
+    "allow() prunes expired windows on the request path, without sweep",
+    () => {
+      let now = 0;
+      const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: () => now });
+      limiter.allow("rotating-1");
+      limiter.allow("rotating-2");
+      assert.equal(limiter.size(), 2);
+      now += 1000;
+      // The next request from any key prunes the expired windows itself.
+      assert.equal(limiter.allow("rotating-3").allowed, true);
+      assert.equal(limiter.size(), 1);
+    },
+  ],
+  [
+    "the global env limit parses within bounds and never lands on zero",
+    () => {
+      assert.equal(parseGlobalRateLimitPerMinute(undefined), DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE);
+      assert.equal(parseGlobalRateLimitPerMinute("10"), 10);
+      assert.equal(parseGlobalRateLimitPerMinute("0"), DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE);
+      assert.equal(parseGlobalRateLimitPerMinute("-5"), DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE);
+      assert.equal(parseGlobalRateLimitPerMinute("many"), DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE);
+      assert.equal(parseGlobalRateLimitPerMinute("99999"), MAX_GLOBAL_RATE_LIMIT_PER_MINUTE);
     },
   ],
   [
