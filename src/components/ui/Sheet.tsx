@@ -24,7 +24,11 @@ import {
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
  * Behaviour (focus trap, Escape, outside press, focus restore) comes from the
- * Radix dialog; spring entrance/exit and drag-to-dismiss are ours.
+ * Radix dialog; spring entrance/exit and drag-to-dismiss are ours. The top
+ * edge takes the oversized 100px mid-card radius on phones, where the drag
+ * handle and header inset already sit clear of the arc; centred on desktop
+ * it steps down to the sheet radius so the header stays inside the surface.
+ * No shadow: the scrim and hairline carry the separation.
  */
 export function Sheet({
   open,
@@ -139,7 +143,7 @@ export function Sheet({
                   dragElastic={{ top: 0, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
-                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line/60 bg-shell text-ink shadow-overlay ${
+                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-card-mid border border-line/60 bg-shell text-ink ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
                 >
@@ -168,7 +172,7 @@ export function Sheet({
                     >
                       <Dialog.Title
                         className={
-                          hideHeaderTitle ? "sr-only" : "text-title-3 font-semibold text-ink"
+                          hideHeaderTitle ? "sr-only" : "text-title-3 font-normal text-ink"
                         }
                       >
                         {title}

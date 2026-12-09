@@ -147,6 +147,11 @@ const PAIRS = [
   ["ui", "color-accent", "color-surface"],
   ["text", "color-on-accent", "color-accent-fill"],
   ["text", "color-accent", "color-accent-soft"],
+  // Cash canvas pairings: constant on-green black on the green band (hero +
+  // nav, both themes), and the primary black pill with canvas text
+  // (inverted white-on-black in dark).
+  ["text", "color-on-green", "color-canvas-green"],
+  ["text", "color-canvas", "color-ink"],
   // Semantic states, with their washes.
   ["text", "color-warn", "color-warn-soft"],
   ["text", "color-ink", "color-warn-soft"],

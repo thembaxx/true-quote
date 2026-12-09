@@ -65,7 +65,7 @@ export function Toggle({
         className={cn(
           "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked
-            ? "justify-end border-accent-fill bg-accent-fill"
+            ? "justify-end border-ink bg-ink"
             : "justify-start border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
         )}
       >
@@ -74,9 +74,9 @@ export function Toggle({
             layout
             transition={spring.snappy}
             className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(23_22_15/0.28)] transition-[scale,background-color] duration-150",
+              "block size-6 rounded-full transition-[scale,background-color] duration-150",
               !disabled && "group-active/toggle:scale-x-[1.16]",
-              checked ? "origin-right bg-on-accent" : "origin-left bg-surface-raised",
+              checked ? "origin-right bg-canvas" : "origin-left bg-surface-raised",
             )}
           />
         </Switch.Thumb>

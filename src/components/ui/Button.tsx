@@ -9,19 +9,19 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
 
 /**
- * Variants. `primary` is the one accent fill on a screen; `secondary` is a
- * quiet outlined control; `ghost` is text-only; `danger` is reserved for
+ * Variants. `primary` is the black pill: Cash Green is the canvas, never a
+ * button fill on white, so the one dominant CTA is ink with canvas text
+ * (white on ink in the dark appearance, by the same tokens). `secondary` is
+ * a quiet outlined pill; `ghost` is text-only; `danger` is reserved for
  * destructive confirmation and does not exist on quote surfaces.
  */
 const VARIANT: Record<ButtonVariant, string> = {
-  primary:
-    "bg-accent-fill text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-faint",
+  primary: "bg-ink text-canvas enabled:hover:bg-ink/85 disabled:bg-muted disabled:text-ink-faint",
   secondary:
     "border border-edge bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
     "bg-transparent text-ink-muted enabled:hover:bg-muted enabled:hover:text-ink disabled:text-ink-faint/60",
-  danger:
-    "bg-warn text-on-accent enabled:hover:brightness-110 disabled:bg-muted disabled:text-ink-faint",
+  danger: "bg-warn text-canvas enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**
@@ -71,7 +71,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       whileTap={blocked ? undefined : press}
       transition={spring.snappy}
-      className={`relative inline-flex select-none items-center justify-center rounded-control font-semibold transition-[background-color,border-color,color,box-shadow] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`relative inline-flex select-none items-center justify-center rounded-control font-normal transition-[background-color,border-color,color] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {loading ? <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" /> : icon}

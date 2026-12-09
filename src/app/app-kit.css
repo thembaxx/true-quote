@@ -7,34 +7,36 @@
 
 /* ---------- tokens (replace with the dealt style) ---------- */
 :root {
-  /* names match the app sheet printed by draw.mjs --app */
-  --ground: #f5f5f5; /* QuoteDesk page ground (brand.json) */
-  --surface: #ffffff; /* panels and the work sheet */
-  --raised: #eeeeee; /* a filled inner well, hover rows */
-  --active: #eeeeee; /* the active nav pill */
-  --border: #e5e5e5; /* panel edges: about 1.2:1 on white */
+  /* names match the app sheet printed by draw.mjs --app; values follow the
+   * Cash App tokens in globals.css (this file's --primary is the black pill,
+   * not the green indicator fill). */
+  --ground: #ffffff; /* canvas-light page ground */
+  --surface: #f7f7f7; /* surface-app panels and the work sheet */
+  --raised: #ffffff; /* a filled inner well, hover rows */
+  --active: #f0f0f0; /* the active nav pill (divider-soft) */
+  --border: #e5e5e5; /* panel edges: hairline on white */
   --rule: #f0f0f0; /* row rules inside tables */
-  --control: #737373; /* meaningful control borders (brand edge step) */
-  --text: #171717;
-  --muted: #404040; /* secondary text, labels (4.5:1 or more on its ground) */
-  --faint: #525252; /* meta and placeholders: holds 4.5:1 on white and ground */
-  --accent: #008545; /* brand verified green: data, focus, the selected thing */
-  --primary: #00d66f; /* ready send fill (brand accent-fill; ink text on it passes 9:1) */
-  --primary-ink: #011e0f;
-  --positive: #008545;
+  --control: #737373; /* meaningful control borders (adjusted edge step) */
+  --text: #000000;
+  --muted: #595959; /* secondary text, labels (4.5:1 or more on its ground) */
+  --faint: #666666; /* meta and placeholders: holds 4.5:1 on white and ground */
+  --accent: #006e1a; /* text-safe Cash Green: data, focus, the selected thing */
+  --primary: #000000; /* primary pill fill: black, white text */
+  --primary-ink: #ffffff;
+  --positive: #006e1a;
   --negative: #d70015;
   --warning: #92400e; /* brand verify and warn steps */
-  --pill-positive-bg: #eafff1;
-  --pill-positive-ink: #011e0f;
+  --pill-positive-bg: #e6ffe9;
+  --pill-positive-ink: #005c15;
   --pill-negative-bg: #ffebe9;
   --pill-negative-ink: #831c1e;
   --pill-warning-bg: #fffbeb;
   --pill-warning-ink: #92400e;
-  --pill-neutral-bg: #eeeeee;
-  --pill-neutral-ink: #3d3d3d;
-  --chart-1: #171717;
+  --pill-neutral-bg: #f0f0f0;
+  --pill-neutral-ink: #404040;
+  --chart-1: #000000;
   --chart-2: #737373;
-  --chart-3: #008545;
+  --chart-3: #00e013; /* Cash Green indicator fill (never text on white) */
   --chart-muted: #cfd3d6;
   --chart-mark: var(--text); /* a marked period in Charts.diverging: the second tone */
   --chart-span: 0.06; /* opacity of a shaded span (a selling window, an outage) */
@@ -42,20 +44,20 @@
   --axis-ink: var(--muted); /* chart tick labels (charts.js) */
   --ink: var(--text);
 
-  --font: "Geist", system-ui, sans-serif;
+  --font: "Inter", "Cash Sans", "Helvetica Neue", sans-serif;
   --fs-title: 24px;
   --fs-section: 16px;
   --fs-kpi: 30px;
-  --fs-body: 14px;
+  --fs-body: 16px;
   --fs-small: 12px;
 
   --sidebar-width: 232px;
   --pad: 24px; /* canvas padding */
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
-  --radius-card: 8px; /* radius is bimodal: tight 4–8 (controls 6) or soft 16–24 (controls full); never 11–12 */
-  --radius-control: 6px;
-  --control-height: 36px; /* every control in the title and filter rows */
+  --radius-card: 40px; /* dense shell cards; the 100px mid-card tier lives in globals.css */
+  --radius-control: 999px; /* pill: every control is a pill */
+  --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */
 
@@ -78,11 +80,11 @@
   --faint: #949494;
   --primary: #ffffff;
   --primary-ink: #000000;
-  --positive: #3fc07a;
+  --positive: #00e013;
   --negative: #e5566f;
   --warning: #e5a93b; /* a green or yellow-green accent is also --positive */
-  --pill-positive-bg: #172a1d;
-  --pill-positive-ink: #3fc07a;
+  --pill-positive-bg: #0b2e16;
+  --pill-positive-ink: #00e013;
   --pill-negative-bg: #2c1a20;
   --pill-negative-ink: #e5566f;
   --pill-warning-bg: #2b2414;

@@ -164,7 +164,7 @@ function DetailsForm({
         onClick={save}
         whileTap={press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-accent-fill px-4 text-footnote font-semibold text-on-accent transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-footnote font-normal text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Save details
       </motion.button>

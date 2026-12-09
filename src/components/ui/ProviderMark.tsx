@@ -45,7 +45,7 @@ const LOGO_IMG_PADDING: Record<ProviderTileSize, string> = {
 
 const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
   // 36px inline mark (marquee, captions): initials shrink with the tile, so
-  // the mark stays a solid coloured squircle instead of crammed 10px text.
+  // the mark stays a solid coloured tile instead of crammed 10px text.
   sm: { box: "size-9 rounded-xs", text: "text-[12px]" },
   md: { box: "size-12 rounded-tile", text: "text-[15px]" },
   // Large tiles draw the one-letter monogram at logo scale (see
@@ -55,7 +55,7 @@ const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
 };
 
 /**
- * A provider's mark in a squircle. Where a real logo asset was sourced with
+ * A provider's mark in a circle (the avatar tier). Where a real logo asset was sourced with
  * confidence (see PROVIDER_LOGO_PATHS in lib/provider-brand), the tile draws
  * it on white; otherwise it draws initials in the brand colour. Either way
  * the mark is decorative — no third-party fetch, and the provider name is
@@ -120,7 +120,7 @@ export function ProviderTile({
       data-brand={brand ?? undefined}
       data-palette={brand ? undefined : providerPaletteSlot(name)}
       layoutId={layoutId}
-      className={`provider-tile squircle grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
+      className={`provider-tile grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
     >
       {mark}
     </motion.span>

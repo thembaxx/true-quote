@@ -1,19 +1,23 @@
 "use client";
 
-/** A paper receipt on an obsidian tile; the check is the product promise. */
+/**
+ * The brand-mark square: a Cash Green receipt on a black tile, the check
+ * (the product promise) cut through it in black. Constant across themes —
+ * the mark sits on the green nav band in both appearances.
+ */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
     <span className="inline-flex shrink-0">
       <svg viewBox="0 0 32 32" aria-hidden className={"shrink-0 " + className}>
-        <rect width="32" height="32" rx="7" className="fill-ink dark:fill-surface-raised" />
+        <rect width="32" height="32" rx="10" className="fill-mark-bg" />
         <path
           d="M9 7.5h14v16.4l-2.33-1.5-2.33 1.5-2.34-1.5-2.33 1.5L11.33 22.4 9 23.9V7.5Z"
-          className="fill-canvas dark:fill-ink"
+          className="fill-brand-mark"
         />
         <path
           d="m12.4 14.8 2.5 2.4 4.8-5.2"
           fill="none"
-          className="stroke-ink dark:stroke-surface-raised"
+          className="stroke-mark-ink"
           strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -24,14 +28,14 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={"font-sans font-semibold tracking-[-0.03em] " + className}>QuoteDesk</span>
-  );
+  return <span className={"font-sans font-normal tracking-[-0.03em] " + className}>QuoteDesk</span>;
 }
 
 export function Brand({ className = "" }: { className?: string }) {
   return (
-    <span className={"inline-flex items-center gap-2.5 text-ink " + className}>
+    // The lockup only appears on the canvas-green nav band, so its ink is
+    // the constant on-green black in both appearances.
+    <span className={"inline-flex items-center gap-2.5 text-on-green " + className}>
       <BrandMark className="size-7" />
       <Wordmark className="text-body" />
     </span>

@@ -169,11 +169,11 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const formClassName = showCollapsed
-    ? "card-specular squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
-    : "card-specular squircle group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
+    ? "group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+    : "group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
 
   const fieldClassName = showCollapsed
-    ? "composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-medium text-ink outline-none placeholder:text-ink-muted"
+    ? "composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
     : "composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle";
 
   const placeholder = showCollapsed
@@ -262,7 +262,7 @@ export function IntentBar({
             {showCollapsed ? (
               <span
                 aria-hidden
-                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-xs bg-accent-fill text-on-accent"
+                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-ink text-canvas"
               >
                 <ArrowUp className="size-4" weight="bold" />
               </span>
@@ -294,9 +294,9 @@ export function IntentBar({
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={value.trim() ? press : undefined}
                     transition={spring.snappy}
-                    className={`squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-[background-color,color,transform,border-radius,filter] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       value.trim()
-                        ? "bg-accent-fill text-on-accent shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110"
+                        ? "bg-ink text-canvas [@media(hover:hover)_and_(pointer:fine)]:hover:bg-ink/85"
                         : "bg-muted text-ink-subtle"
                     }`}
                   >

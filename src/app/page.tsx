@@ -663,17 +663,19 @@ export default function QuoteDesk() {
 
   const hasMessages = messages.length > 0;
   const bottomPadding = hasMessages ? (annualSummary ? "pb-48" : "pb-40") : "";
-  // One desk width, shared with the header pill so the chrome never
-  // stretches past the column it frames: 52rem beside the phone and laptop
-  // measures, 68rem from xl up, where the wider container lets a
-  // three-option deck sit three-abreast at a card's width (~317px) instead
-  // of squeezing to 275px (globals.css). The dock below stays narrower —
-  // a composer does not need the comparison deck's full measure.
-  const mainClass =
-    "mx-auto flex w-full flex-1 flex-col px-5 pb-12 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
-    "max-w-[52rem] xl:max-w-[68rem] " +
-    bottomPadding +
-    (hasMessages ? "" : " justify-start");
+  // One desk width, shared with the header so the chrome never stretches
+  // past the column it frames: 52rem beside the phone and laptop measures,
+  // 68rem from xl up, where the wider container lets a three-option deck sit
+  // three-above at a card's width (~317px) instead of squeezing to 275px
+  // (globals.css). The dock below stays narrower — a composer does not need
+  // the comparison deck's full measure. Before the first message the main
+  // column instead carries the full-bleed green hero band edge to edge (the
+  // canvas-as-voltage rule), with its own inset container in the render.
+  const mainClass = hasMessages
+    ? "mx-auto flex w-full flex-1 flex-col px-5 pb-12 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
+      "max-w-[52rem] xl:max-w-[68rem] " +
+      bottomPadding
+    : "flex w-full flex-1 flex-col outline-none";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -705,17 +707,21 @@ export default function QuoteDesk() {
               <main id="main" tabIndex={-1} className={mainClass}>
                 {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                 {!hasMessages && (
-                  <EmptyState
-                    composer={
-                      <IntentBar
-                        busy={busy}
-                        streaming={status === "streaming"}
-                        onSubmit={submitIntent}
-                        onStop={halt}
-                        dock="inline"
+                  <div className="flex flex-1 flex-col bg-canvas-green text-on-green">
+                    <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-band-y sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                      <EmptyState
+                        composer={
+                          <IntentBar
+                            busy={busy}
+                            streaming={status === "streaming"}
+                            onSubmit={submitIntent}
+                            onStop={halt}
+                            dock="inline"
+                          />
+                        }
                       />
-                    }
-                  />
+                    </div>
+                  </div>
                 )}
 
                 <div className={hasMessages ? "mt-2" : ""}>

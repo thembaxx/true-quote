@@ -5,10 +5,10 @@ import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
 
 /**
- * The white shell a selected option's catch and detail rows sit in. On the
- * grey desk page the inset wells need the shell around them to read as
- * wells; in the what-if sheet the border and shadow keep the shell lifted
- * off the white sheet. One shell for every live panel.
+ * The shell a selected option's catch and detail rows sit in. On the
+ * canvas-light desk page the white inset wells need the app-grey shell
+ * around them to read as wells; in the what-if sheet the border keeps the
+ * shell lifted off the sheet surface. One shell for every live panel.
  */
 export function SelectedDetailShell({ children }: { children: ReactNode }) {
   return (

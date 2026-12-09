@@ -12,10 +12,12 @@ import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 /**
- * Floating-pill chrome for the desk (Link nav pattern, research doc 01 §1):
- * a solid bar inset from the viewport edges with a hairline border and
- * soft widget shadow, the app name left, new-comparison and menu right.
- * The surface stays solid so scrolling beneath it costs no blur work.
+ * The top nav on the green canvas: a flat, full-bleed Cash Green band
+ * (the design's top-nav component) with the black brand-mark square left
+ * and pill actions right — white-outlined pills for the quiet actions, a
+ * black circle for the menu. Black text on green throughout (11.67:1). It
+ * stays solid and sticky, so scrolling beneath it costs no blur work, and
+ * on the entry screen it merges seamlessly into the green hero band below.
  */
 export function DeskHeader({
   onNewComparison,
@@ -54,11 +56,8 @@ export function DeskHeader({
   }, [confirmNew]);
 
   return (
-    <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
-      <div
-        data-material="chrome"
-        className="squircle mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-card border border-line bg-shell px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]"
-      >
+    <header className="sticky top-0 z-40 bg-canvas-green text-on-green">
+      <div className="mx-auto flex w-full max-w-[52rem] items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-12 xl:max-w-[68rem]">
         <Link
           href="/"
           aria-label="QuoteDesk home"
@@ -81,11 +80,11 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-2.5 text-footnote font-medium text-ink-muted transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-green-soft bg-transparent px-4 text-footnote font-normal text-on-green transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-green-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-ink">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-ink px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-canvas">
                   <RollCount value={savedCount} />
                 </span>
               </motion.button>
@@ -103,7 +102,7 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-3 text-footnote font-medium text-ink-muted transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-green-soft bg-transparent px-4 text-footnote font-normal text-on-green transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-green-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <Plus aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">New</span>
@@ -118,7 +117,7 @@ export function DeskHeader({
             title="Menu"
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <List aria-hidden className="size-5" weight="bold" />
           </motion.button>
@@ -139,7 +138,7 @@ export function DeskHeader({
               role="region"
               aria-label="Confirm new comparison"
               tabIndex={-1}
-              className="squircle flex flex-wrap items-center justify-between gap-3 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="squircle flex flex-wrap items-center justify-between gap-3 rounded-row border border-line/60 bg-shell px-4 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <p className="max-w-[52ch] text-footnote text-ink-muted">
                 Start a new comparison? This clears the conversation in this tab. Quotes you kept
