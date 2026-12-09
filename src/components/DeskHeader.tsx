@@ -62,7 +62,7 @@ export function DeskHeader({
         <Link
           href="/"
           aria-label="QuoteDesk home"
-          className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center rounded-control transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <Brand />
         </Link>
@@ -81,7 +81,7 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-2.5 text-footnote font-medium text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-2.5 text-footnote font-medium text-ink-muted transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
@@ -103,7 +103,7 @@ export function DeskHeader({
                 exit={{ opacity: 0, scale: 0.9, x: 6 }}
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-3 text-footnote font-medium text-ink-muted transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line/60 bg-inset px-3 text-footnote font-medium text-ink-muted transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <Plus aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">New</span>
@@ -118,7 +118,7 @@ export function DeskHeader({
             title="Menu"
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <List aria-hidden className="size-5" weight="bold" />
           </motion.button>

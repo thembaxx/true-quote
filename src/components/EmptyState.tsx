@@ -25,8 +25,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
           id="start-heading"
           className="max-w-[30ch] text-balance text-title-2 font-medium text-ink"
         >
-          Medical aid, car cover, and personal loans{" "}
-          <em className="font-medium text-accent-deep">in one place.</em>
+          Medical aid, car cover, and personal loans in one place.
         </h1>
         <p className="mt-3 text-callout text-ink-muted">
           <span className="font-medium text-ink">Ask once.</span> Compare side by side.
@@ -48,7 +47,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
             onClick={() => dispatchFillIntent(suggestion.prompt)}
             whileTap={cardPress}
             transition={spring.tactile}
-            className="squircle inline-flex min-h-12 shrink-0 items-center gap-2 rounded-row border border-line bg-shell px-3.5 text-callout font-medium text-ink transition-colors duration-short ease-ui tabular-nums hover:border-edge hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="squircle inline-flex min-h-12 shrink-0 items-center gap-2 rounded-row border border-line bg-shell px-3.5 text-callout font-medium text-ink transition-[background-color,border-color,color] duration-link-quick ease-strong-out tabular-nums [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span>{suggestion.label}</span>
           </motion.button>
@@ -76,7 +75,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
             ) : null}
             <Link
               href={link.href}
-              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-control px-1 underline-offset-4 transition-[color,transform] duration-link-quick ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {link.label}
             </Link>

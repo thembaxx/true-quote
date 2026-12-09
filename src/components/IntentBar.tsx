@@ -169,8 +169,8 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const formClassName = showCollapsed
-    ? "card-specular squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-short ease-ui hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
-    : "card-specular squircle group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-short ease-ui focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
+    ? "card-specular squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+    : "card-specular squircle group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
 
   const fieldClassName = showCollapsed
     ? "composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-medium text-ink outline-none placeholder:text-ink-muted"
@@ -238,7 +238,7 @@ export function IntentBar({
                 title="Adjust details"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <SlidersHorizontal aria-hidden className="size-4" />
               </motion.button>
@@ -281,7 +281,7 @@ export function IntentBar({
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={onStop ? press : undefined}
                     transition={spring.snappy}
-                    className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-ink text-canvas transition-[opacity,border-radius] duration-short hover:rounded-full hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-ink text-canvas transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Stop aria-hidden className="size-3.5" weight="fill" />
                   </motion.button>
@@ -296,9 +296,9 @@ export function IntentBar({
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={value.trim() ? press : undefined}
                     transition={spring.snappy}
-                    className={`squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-[background-color,color,transform,border-radius] duration-short ease-ui hover:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    className={`squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control transition-[background-color,color,transform,border-radius,filter] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       value.trim()
-                        ? "bg-accent-fill text-on-accent shadow-rest hover:brightness-110"
+                        ? "bg-accent-fill text-on-accent shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:brightness-110"
                         : "bg-muted text-ink-subtle"
                     }`}
                   >
