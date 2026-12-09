@@ -31,16 +31,16 @@ demand by description, not by fixed process.
 
 ## Dev harness findings
 
-| Article anti-pattern | Finding here | Verdict |
-| --- | --- | --- |
-| Verification rituals | None in `AGENTS.md`. Verification is one final gate: `pnpm check` runs the text checks then Vitest; `verify:local` adds typecheck, lint, format and e2e-fast after the work, against named criteria. | Keep |
-| Redundant review steps | No intermediate reviewer, evaluator agent, or per-step approval is mandated anywhere in the repo instructions. | Keep |
-| Reasoning scaffolds | None. No "think step by step", brainstorm tags, or scripted reasoning in `AGENTS.md` or `src/lib/system-prompt.ts` (searched). | Keep |
-| Fixed process guidance | The only fixed blocks are the two generated Next.js blocks (`AGENTS.md:1-17`), re-added by `next dev`; the check (rule 6) requires them committed. Nothing else prescribes step order. | Keep (irreducible) |
-| Narrow tools | Many single-purpose `check:*` scripts in `package.json`, but the model-facing entry point is the single `pnpm check`; behaviour checks live under Vitest where they can be filtered by name. No overlapping tool mandates a choice per turn. | Monitor: reopen only if agents start picking among check scripts instead of running `pnpm check` |
-| Mis-calibrated sub-agents | No mandatory delegation or fixed roles in any repo instruction. Skills load on demand. | Keep |
-| Boosters | No `IMPORTANT` / `MUST` / `CRITICAL` in `AGENTS.md` or `SYSTEM_RULES` (searched). Lowercase "never" and "must not" in the prompt are boundary directives with reasons attached, not effort boosters. | Keep |
-| Resource signals | No token budget, step cap, or countdown is stated to the dev agent in repo config (`opencode.json` declares only the e2e MCP server). The host harness owns those signals. | Monitor: platform-owned, not repo-fixable |
+| Article anti-pattern      | Finding here                                                                                                                                                                                                                                 | Verdict                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Verification rituals      | None in `AGENTS.md`. Verification is one final gate: `pnpm check` runs the text checks then Vitest; `verify:local` adds typecheck, lint, format and e2e-fast after the work, against named criteria.                                         | Keep                                                                                             |
+| Redundant review steps    | No intermediate reviewer, evaluator agent, or per-step approval is mandated anywhere in the repo instructions.                                                                                                                               | Keep                                                                                             |
+| Reasoning scaffolds       | None. No "think step by step", brainstorm tags, or scripted reasoning in `AGENTS.md` or `src/lib/system-prompt.ts` (searched).                                                                                                               | Keep                                                                                             |
+| Fixed process guidance    | The only fixed blocks are the two generated Next.js blocks (`AGENTS.md:1-17`), re-added by `next dev`; the check (rule 6) requires them committed. Nothing else prescribes step order.                                                       | Keep (irreducible)                                                                               |
+| Narrow tools              | Many single-purpose `check:*` scripts in `package.json`, but the model-facing entry point is the single `pnpm check`; behaviour checks live under Vitest where they can be filtered by name. No overlapping tool mandates a choice per turn. | Monitor: reopen only if agents start picking among check scripts instead of running `pnpm check` |
+| Mis-calibrated sub-agents | No mandatory delegation or fixed roles in any repo instruction. Skills load on demand.                                                                                                                                                       | Keep                                                                                             |
+| Boosters                  | No `IMPORTANT` / `MUST` / `CRITICAL` in `AGENTS.md` or `SYSTEM_RULES` (searched). Lowercase "never" and "must not" in the prompt are boundary directives with reasons attached, not effort boosters.                                         | Keep                                                                                             |
+| Resource signals          | No token budget, step cap, or countdown is stated to the dev agent in repo config (`opencode.json` declares only the e2e MCP server). The host harness owns those signals.                                                                   | Monitor: platform-owned, not repo-fixable                                                        |
 
 What remains in `AGENTS.md` after the 2026-12-07 prune is judgement with
 its reasons (lead with the catch, never invent a figure, contact never
@@ -59,14 +59,14 @@ personal-loan engine. Routing rules that restate tool descriptions
 now: the prompt is the planning surface and the tool description is seen
 at call time; separating them is a future ablation, one variable at a time.
 
-| Section (`system-prompt.ts`) | Classification | Verdict |
-| --- | --- | --- |
-| STOP CHECK (formerly lines 7-14) | Reasoning scaffold: "list the required inputs, mark each given or missing" duplicates the deterministic gate, which reads required inputs from the tool schemas (`requirements.ts:20-23`) and injects the authoritative missing list per turn (`route.ts:213-214`, enforced with `toolChoice: "none"` at `route.ts:250-253`). | **Removed after ablation** (run below; condition C landed). |
-| INTAKE RULES restatement (formerly line 29) | Same scaffold, repeated in one line. | Removed with STOP CHECK (condition C). |
-| INTAKE examples (lines 38-43) | Fixed worked examples. Plausible scaffold, but one variable at a time: not touched by this ablation. | Monitor; next ablation candidate |
-| ROUTING, FILTER, DATA, UNAVAILABLE, METRIC, YEAR, PROFILE, CHART, COMPARE, REFINE rules | Boundary and output-contract rules: never invent a figure, copy caveats exactly, one `UnavailableCard` when data cannot answer, required `finePrintCatch` (also enforced by check 4 in `agent-text-check.mjs`). | Keep |
-| LAYOUT and PRICED CARDS rules (lines 90-100) | Already unhobbled in structure: the server rebuilds priced cards from tool results, so the model emits only what the builder does not produce. The prompt forbids literal priced specs because they truncate mid-stream and lose the turn. | Keep |
-| OUTPUT FORMAT | Contract with the catalog renderer; the anti-invention clause duplicates DATA RULES by intent, at the point of emission. | Keep |
+| Section (`system-prompt.ts`)                                                            | Classification                                                                                                                                                                                                                                                                                                                | Verdict                                                     |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| STOP CHECK (formerly lines 7-14)                                                        | Reasoning scaffold: "list the required inputs, mark each given or missing" duplicates the deterministic gate, which reads required inputs from the tool schemas (`requirements.ts:20-23`) and injects the authoritative missing list per turn (`route.ts:213-214`, enforced with `toolChoice: "none"` at `route.ts:250-253`). | **Removed after ablation** (run below; condition C landed). |
+| INTAKE RULES restatement (formerly line 29)                                             | Same scaffold, repeated in one line.                                                                                                                                                                                                                                                                                          | Removed with STOP CHECK (condition C).                      |
+| INTAKE examples (lines 38-43)                                                           | Fixed worked examples. Plausible scaffold, but one variable at a time: not touched by this ablation.                                                                                                                                                                                                                          | Monitor; next ablation candidate                            |
+| ROUTING, FILTER, DATA, UNAVAILABLE, METRIC, YEAR, PROFILE, CHART, COMPARE, REFINE rules | Boundary and output-contract rules: never invent a figure, copy caveats exactly, one `UnavailableCard` when data cannot answer, required `finePrintCatch` (also enforced by check 4 in `agent-text-check.mjs`).                                                                                                               | Keep                                                        |
+| LAYOUT and PRICED CARDS rules (lines 90-100)                                            | Already unhobbled in structure: the server rebuilds priced cards from tool results, so the model emits only what the builder does not produce. The prompt forbids literal priced specs because they truncate mid-stream and lose the turn.                                                                                    | Keep                                                        |
+| OUTPUT FORMAT                                                                           | Contract with the catalog renderer; the anti-invention clause duplicates DATA RULES by intent, at the point of emission.                                                                                                                                                                                                      | Keep                                                        |
 
 **Resource signals.** The route caps output at `MAX_OUTPUT_TOKENS = 8192`
 (`route.ts:75`) and 8 steps (`route.ts:249`), neither shown to the model.
@@ -121,11 +121,11 @@ a C win deletes.
 Live run (`--reps 3`, gemini-3.5-flash-lite, 51 calls per condition before
 errors):
 
-| Condition | Hits | Must-call-none | Invented numeric args | Mean total tokens |
-| --- | --- | --- | --- | --- |
-| A full | 45/51 | 3/9 | 15 | 6 674 |
-| B no STOP CHECK section | 43/50 (1 API error) | 2/9 | 13 | 6 396 |
-| C ablated | 43/49 (2 API errors) | 2/8 | 15 | 6 372 |
+| Condition               | Hits                 | Must-call-none | Invented numeric args | Mean total tokens |
+| ----------------------- | -------------------- | -------------- | --------------------- | ----------------- |
+| A full                  | 45/51                | 3/9            | 15                    | 6 674             |
+| B no STOP CHECK section | 43/50 (1 API error)  | 2/9            | 13                    | 6 396             |
+| C ablated               | 43/49 (2 API errors) | 2/8            | 15                    | 6 372             |
 
 How the rule was applied, with the error accounting stated plainly:
 completed-run hit rates tie (A 88%, C 88%) and priceable cases were

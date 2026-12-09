@@ -139,8 +139,7 @@ function inventedArgs(toolCalls, text) {
   const flags = [];
   const visit = (value, path) => {
     if (typeof value === "number") {
-      if (!path.endsWith("limit") && !forms.has(String(value)))
-        flags.push(`${path}=${value}`);
+      if (!path.endsWith("limit") && !forms.has(String(value))) flags.push(`${path}=${value}`);
     } else if (value && typeof value === "object") {
       for (const [key, nested] of Object.entries(value)) visit(nested, `${path}.${key}`);
     }
@@ -168,10 +167,11 @@ async function modelCall(text, modelId, system) {
 }
 
 function describeConditions(rows) {
-  for (const [name, prompt] of rows)
-    console.log(`  ${name.padEnd(28)} ${prompt.length} chars`);
+  for (const [name, prompt] of rows) console.log(`  ${name.padEnd(28)} ${prompt.length} chars`);
   const removed = rows[0][1].length - rows[2][1].length;
-  console.log(`  condition C removes ${removed} chars (${rows[0][1].length} -> ${rows[2][1].length})`);
+  console.log(
+    `  condition C removes ${removed} chars (${rows[0][1].length} -> ${rows[2][1].length})`,
+  );
 }
 
 function selfCheck(rows) {
