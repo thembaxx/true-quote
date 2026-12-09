@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -10,7 +10,14 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchText } from "@/components/ui/CatchText";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
-import { DISMISS_OFFSET_PX, DISMISS_VELOCITY_PX_S, projectMomentum, spring } from "@/lib/motion";
+import {
+  DISMISS_OFFSET_PX,
+  DISMISS_VELOCITY_PX_S,
+  duration,
+  ease,
+  projectMomentum,
+  spring,
+} from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
@@ -145,6 +152,7 @@ export function CompareSavedSheet({
   // Swipe-to-remove is a fine-pointer gesture only (plans/017 item 8):
   // touch keeps the X buttons and trouble-free sheet scrolling.
   const finePointer = useFinePointer();
+  const reduce = useReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
 
   useEffect(
@@ -232,26 +240,32 @@ export function CompareSavedSheet({
           </div>
         )}
 
-        {removed && onRestore && (
-          <div
-            role="status"
-            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3"
-          >
-            <p className="text-footnote text-ink">
-              Removed {removed.provider} {removed.name}.
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                onRestore(removed);
-                setRemoved(null);
-              }}
+        <AnimatePresence initial={false}>
+          {removed && onRestore && (
+            <motion.div
+              role="status"
+              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : 4 }}
+              transition={{ duration: duration.short, ease: ease.out }}
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3"
             >
-              Undo
-            </Button>
-          </div>
-        )}
+              <p className="text-footnote text-ink">
+                Removed {removed.provider} {removed.name}.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  onRestore(removed);
+                  setRemoved(null);
+                }}
+              >
+                Undo
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {groups.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-center">
@@ -294,10 +308,10 @@ export function CompareSavedSheet({
                       type="button"
                       aria-pressed={diffOnly}
                       onClick={() => setDiffOnly((value) => !value)}
-                      className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-colors duration-short focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         diffOnly
                           ? "border-accent/40 bg-shell text-ink"
-                          : "border-line/60 bg-shell/60 text-ink-muted hover:text-ink"
+                          : "border-line/60 bg-shell/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                       }`}
                     >
                       Differences only
@@ -370,7 +384,7 @@ export function CompareSavedSheet({
                               type="button"
                               onClick={() => handleRemove(quote)}
                               aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                              className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               <X aria-hidden className="size-4" />
                             </button>

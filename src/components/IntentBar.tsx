@@ -222,9 +222,9 @@ export function IntentBar({
             {showCollapsed && (
               <span
                 aria-hidden
-                className="pointer-events-none inline-flex shrink-0 items-center gap-2.5 text-ink-muted"
+                className="pointer-events-none inline-flex shrink-0 items-center gap-2.5 text-ink"
               >
-                <ArrowUp className="size-4" weight="bold" />
+                <ArrowUp className="size-5" weight="bold" />
               </span>
             )}
 
@@ -236,9 +236,9 @@ export function IntentBar({
                 title="Adjust details"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <SlidersHorizontal aria-hidden className="size-4" />
+                <SlidersHorizontal aria-hidden className="size-5" />
               </motion.button>
             )}
 
@@ -294,7 +294,7 @@ export function IntentBar({
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={value.trim() ? press : undefined}
                     transition={spring.snappy}
-                    className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       value.trim()
                         ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                         : "bg-muted text-ink-subtle"

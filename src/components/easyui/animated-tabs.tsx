@@ -70,7 +70,7 @@ export function AnimatedTabs({
               onClick={() => handleTabClick(tab.id)}
               aria-pressed={active}
               className={cx(
-                "relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xs px-3.5 text-footnote font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xs px-3.5 text-footnote font-semibold transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 active ? "text-ink" : "text-ink-muted hover:text-ink",
               )}
             >

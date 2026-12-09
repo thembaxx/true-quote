@@ -207,7 +207,7 @@ export function SectionGrid({
         <button
           type="button"
           onClick={() => document.getElementById("intent")?.focus()}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </button>
@@ -375,7 +375,7 @@ export function SectionGrid({
             <button
               type="button"
               onClick={() => document.getElementById("intent")?.focus()}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
             </button>
@@ -407,7 +407,7 @@ export function SectionGrid({
                     onClick={() => scrollDeck(-1)}
                     disabled={active <= 0}
                     aria-label="Previous option"
-                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <CaretLeft aria-hidden className="size-4" weight="bold" />
                   </button>
@@ -435,7 +435,7 @@ export function SectionGrid({
                     onClick={() => scrollDeck(1)}
                     disabled={active >= cardCount - 1}
                     aria-label="Next option"
-                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <CaretRight aria-hidden className="size-4" weight="bold" />
                   </button>

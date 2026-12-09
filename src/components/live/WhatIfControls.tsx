@@ -29,7 +29,7 @@ export function WhatIfControls({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-medium text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-medium text-ink-muted transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <ArrowCounterClockwise aria-hidden className="size-3.5" />
               {resetLabel}

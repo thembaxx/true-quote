@@ -3,7 +3,7 @@
 import { Check, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import type { AuditStep } from "@/lib/audit-steps";
-import { ease } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 
 export type AuditRowState = "done" | "active" | "pending" | "failed";
 
@@ -11,9 +11,9 @@ function Marker({ state }: { state: AuditRowState }) {
   if (state === "done") {
     return (
       <motion.span
-        initial={{ scale: 0.6 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 520, damping: 28 }}
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={spring.figure}
         className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-verify text-white"
       >
         <Check aria-hidden weight="bold" className="size-2.5" />

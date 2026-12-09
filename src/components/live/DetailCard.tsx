@@ -1,8 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
+import { spring } from "@/lib/motion";
 
 /**
  * The shell a selected option's catch and detail rows sit in. On the
@@ -11,10 +13,18 @@ import { Figure } from "@/components/ui/Figure";
  * shell lifted off the sheet surface. One shell for every live panel.
  */
 export function SelectedDetailShell({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  // Layout-glide the shell when the selected plan’s catch changes its
+  // height; the content itself swaps instantly, so two plans’ fine print
+  // never crossfade into each other.
   return (
-    <div className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget">
+    <motion.div
+      layout={!reduce}
+      transition={spring.gentle}
+      className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }
 

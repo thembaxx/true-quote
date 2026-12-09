@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { CaretDown, Check, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
@@ -13,7 +13,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 import { useTheme, type ThemeMode } from "@/lib/theme";
 
@@ -85,6 +85,7 @@ function DetailsForm({
   const [answers, setAnswers] = useState<IntakeAnswers>(() => fromProfile(profile));
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [saved, setSaved] = useState(false);
+  const reduce = useReducedMotion();
   const fieldsRef = useRef<HTMLDivElement>(null);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
@@ -168,12 +169,21 @@ function DetailsForm({
       >
         Save details
       </motion.button>
-      {saved && (
-        <p role="status" className="flex items-start gap-1.5 text-footnote text-verify">
-          <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
-          Details saved. They are reused in your next comparison in this tab.
-        </p>
-      )}
+      <AnimatePresence initial={false}>
+        {saved && (
+          <motion.p
+            role="status"
+            initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduce ? 0 : 4 }}
+            transition={{ duration: duration.short, ease: ease.out }}
+            className="flex items-start gap-1.5 text-footnote text-verify"
+          >
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
+            Details saved. They are reused in your next comparison in this tab.
+          </motion.p>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

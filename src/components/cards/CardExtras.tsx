@@ -1,6 +1,10 @@
 "use client";
 
+import { useId, useRef, useState } from "react";
+import { WarningCircle } from "@phosphor-icons/react";
+import { useReducedMotion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
+import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
@@ -159,5 +163,96 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/**
+ * The catch, leading its card: three clamped lines on phones with a fade
+ * and an in-place expansion, whole at every wider width (globals.css owns
+ * the clamp). Expansion bridges the height change instead of teleporting
+ * it: the wrapper’s measured height animates over 280ms on the house
+ * ease-out while the clamp itself swaps underneath, so the text reflows
+ * rather than scaling. Reduced motion snaps, as elsewhere.
+ */
+export function CatchBlock({
+  text,
+  provider,
+  name,
+}: {
+  text: string;
+  provider: string;
+  name: string;
+}) {
+  const [catchExpanded, setCatchExpanded] = useState(false);
+  const catchId = useId();
+  const reduce = useReducedMotion();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<Animation | null>(null);
+  /** The phone clamp hides roughly everything past three lines; only then does the fade and the expand control earn their place. */
+  const catchClamps = text.length > 160;
+
+  const toggleCatch = () => {
+    const wrap = wrapRef.current;
+    const next = !catchExpanded;
+    if (!wrap || reduce) {
+      setCatchExpanded(next);
+      return;
+    }
+    const from = wrap.getBoundingClientRect().height;
+    animRef.current?.cancel();
+    setCatchExpanded(next);
+    requestAnimationFrame(() => {
+      if (!wrap.isConnected) return;
+      wrap.style.height = "";
+      const to = wrap.getBoundingClientRect().height;
+      wrap.style.height = `${from}px`;
+      const anim = wrap.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+        duration: 280,
+        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+      });
+      animRef.current = anim;
+      anim.onfinish = () => {
+        if (animRef.current === anim) wrap.style.height = "";
+      };
+    });
+  };
+
+  return (
+    <div
+      className="border-t border-line/70 py-4"
+      data-catch-expanded={catchExpanded ? "true" : "false"}
+    >
+      <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+        <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+        The catch
+      </p>
+      <div ref={wrapRef} className="relative overflow-hidden">
+        <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
+          <CatchText text={text} />
+        </p>
+        {catchClamps && !catchExpanded && (
+          <span
+            aria-hidden
+            className="catch-fade pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-shell to-transparent"
+          />
+        )}
+      </div>
+      {catchClamps && (
+        <button
+          type="button"
+          onClick={toggleCatch}
+          aria-expanded={catchExpanded}
+          aria-controls={catchId}
+          aria-label={
+            catchExpanded
+              ? `Show less of the catch for ${provider} ${name}`
+              : `Read full catch for ${provider} ${name}`
+          }
+          className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {catchExpanded ? "Show less" : "Read full catch"}
+        </button>
+      )}
+    </div>
   );
 }

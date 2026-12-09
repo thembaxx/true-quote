@@ -33,7 +33,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
       type={type}
       whileTap={press}
       transition={spring.snappy}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-footnote font-medium transition-[transform,background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-footnote font-medium transition-[background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {children}
