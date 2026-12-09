@@ -3,10 +3,13 @@
 // counts step exactly, and money sliders accept an exact typed amount.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { IntakeProvider } from "@/components/quote-context";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { Slider } from "@/components/ui/Slider";
 import { Stepper } from "@/components/ui/Stepper";
+import { DEFAULT_PROFILE } from "@/lib/profile";
 
 afterEach(() => {
   cleanup();
@@ -20,6 +23,68 @@ describe("loan term intake", () => {
     expect(onChange).toHaveBeenLastCalledWith(240);
     fireEvent.click(screen.getByRole("button", { name: "30 yr" }));
     expect(onChange).toHaveBeenLastCalledWith(360);
+  });
+});
+
+describe("IntakeCard with stated counts", () => {
+  it("asks only for the child ages and keeps the stated count as context", () => {
+    // jsdom has no layout scrolling; the card reveals each step by scrolling.
+    Element.prototype.scrollIntoView = vi.fn();
+    const onSubmit = vi.fn();
+    render(
+      <IntakeProvider
+        chatId={null}
+        onSubmit={onSubmit}
+        profile={DEFAULT_PROFILE}
+        stated={{ adults: 2, children: 2, province: "Gauteng" }}
+      >
+        <IntakeCard
+          title="Medical aid for your household"
+          fields={["childAges"]}
+          submitLabel="Compare plans"
+        />
+      </IntakeProvider>,
+    );
+
+    // The stated counts are context, never questions again.
+    expect(screen.queryByText("How many adults are on the policy?")).toBeNull();
+    expect(screen.queryByText("How many children are on your cover?")).toBeNull();
+
+    // Both age inputs render from the stated count of two.
+    fireEvent.change(screen.getByLabelText("Child 1 age"), { target: { value: "7" } });
+    // Typing the first age must not drop the count (and with it this input).
+    fireEvent.change(screen.getByLabelText("Child 2 age"), { target: { value: "9" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ childAges: [7, 9], children: 2, adults: 2 }),
+    );
+  });
+
+  it("offers review instead of a dead end when the stated count hides the only step", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const onSubmit = vi.fn();
+    render(
+      <IntakeProvider
+        chatId={null}
+        onSubmit={onSubmit}
+        profile={DEFAULT_PROFILE}
+        stated={{ adults: 2, children: 0 }}
+      >
+        <IntakeCard
+          title="Medical aid for your household"
+          fields={["childAges"]}
+          submitLabel="Compare plans"
+        />
+      </IntakeProvider>,
+    );
+
+    expect(screen.getByText("No extra details needed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ children: 0, adults: 2 }));
   });
 });
 

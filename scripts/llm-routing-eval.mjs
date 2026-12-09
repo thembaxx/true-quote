@@ -44,15 +44,15 @@ const { modelIdsFromEnv } = await import("../src/lib/model-fallback.ts");
 /** accept: tool names that correctly answer the turn ([] = must call none). */
 const CASES = [
   {
-    text: "Compare medical aid for a family, 2 adults and 3 children",
+    text: "Compare medical aid for a family, 2 adults and 3 children aged 5, 7 and 10",
     accept: ["searchMedicalPlans"],
   },
   {
-    text: "What will medical aid cost over a whole year for 2 adults and 1 child?",
+    text: "What will medical aid cost over a whole year for 2 adults and 1 child aged 8?",
     accept: ["planMedicalYear"],
   },
   {
-    text: "Compare Bonitas and Medihelp medical aid for 2 adults and 2 children",
+    text: "Compare Bonitas and Medihelp medical aid for 2 adults and 2 children aged 7 and 9",
     accept: ["searchMedicalPlans"],
   },
   {
@@ -83,7 +83,7 @@ const CASES = [
   },
   { text: "What will everything cost our household a month in total?", accept: ["planHousehold"] },
   {
-    text: "Compare medical aid for 2 adults and 2 children, and car cover for my R250 000 car, I am 40",
+    text: "Compare medical aid for 2 adults and 2 children aged 7 and 9, and car cover for my R250 000 car, I am 40",
     accept: ["searchMedicalPlans", "searchInsuranceQuotes"],
   },
   {

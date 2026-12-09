@@ -11,8 +11,19 @@ import { after } from "next/server";
 import { z } from "zod";
 import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
-import { cannotBePricedWithTools, declinedDetails } from "@/lib/intake";
-import { missingRequiredDetails, requirementsForTools, toolsForText } from "@/lib/requirements";
+import {
+  cannotBePricedWithTools,
+  declinedDetails,
+  formatStatedDetails,
+  mergeStatedDetails,
+} from "@/lib/intake";
+import {
+  canPriceDespiteDecline,
+  isConceptualOnly,
+  missingRequiredDetails,
+  requirementsForTools,
+  toolsForText,
+} from "@/lib/requirements";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -154,37 +165,60 @@ export async function POST(req: Request): Promise<Response> {
   // A turn that has not supplied a required detail must not be priced with an
   // invented one. Read the person's own words, then close the tools for the
   // first step so the model has to ask instead of calling a search.
-  const latestUserText =
-    [...messages]
-      .reverse()
-      .find((message) => message.role === "user")
-      ?.parts.map((part) => (part.type === "text" ? part.text : ""))
-      .join(" ") ?? "";
-  const missing = missingRequiredDetails(latestUserText);
+  const userTexts = messages
+    .filter((message) => message.role === "user")
+    .map((message) =>
+      message.parts.map((part) => (part.type === "text" ? part.text : "")).join(" "),
+    );
+  const latestUserText = userTexts[userTexts.length - 1] ?? "";
+  const evidenceText = userTexts.join("\n");
+  const missing = missingRequiredDetails(latestUserText, userTexts);
   const uncollectable = requirementsForTools(toolsForText(latestUserText))
     .filter((requirement) => requirement.field === null)
     .map((requirement) => requirement.input);
   const unpriceable = cannotBePricedWithTools(latestUserText);
   const declined = declinedDetails(latestUserText);
+  // Read the person's words before asking for anything: a value they already
+  // stated (2 adults, 2 children, Gauteng) is given, never re-asked, and an
+  // unstated optional input is omitted rather than invented. Earlier turns
+  // count as evidence, latest statement winning, so a follow-up that changes
+  // a count supersedes the first ask instead of re-asking the rest.
+  const stated = mergeStatedDetails(userTexts);
+  const statedText = formatStatedDetails(stated);
+  // Declining the optional child-ages step still prices from the stated
+  // counts; declining anything the schemas require is respected as before.
+  const declinedButPriceable = declined && canPriceDespiteDecline(userTexts);
+  // An explanatory question is answered in prose, never priced: closing the
+  // tools keeps the model from inventing the optional inputs a price needs.
+  const conceptual = isConceptualOnly(latestUserText);
+  const given = statedText
+    ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
+    : "";
 
   // Measurement only: which fields the guard had to ask for, never their values.
-  if (missing.length > 0 || uncollectable.length > 0) {
+  if (missing.length > 0 || uncollectable.length > 0 || statedText) {
     console.info(
-      `[intake] missing=${missing.join(",") || "-"} uncollectable=${uncollectable.join(",") || "-"}`,
+      `[intake] missing=${missing.join(",") || "-"} uncollectable=${uncollectable.join(",") || "-"} stated=${Object.keys(stated).join(",") || "-"}`,
     );
   }
 
   const gate = unpriceable
     ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.`
     : missing.length > 0
-      ? `\n\nTHIS TURN: the person has not given ${missing.join(", ")}. Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
+      ? `\n\nTHIS TURN: the person has not yet given ${missing.join(", ")}.${given} Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
           uncollectable.length > 0
             ? ` If ${uncollectable.join(", ")} is not clear from the question, ask for it in one short sentence instead of guessing.`
             : ""
         }`
-      : declined
-        ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
-        : "";
+      : declinedButPriceable
+        ? `\n\nTHIS TURN: the person declined the optional child ages, but every required value is already stated: ${statedText}. Price from those exact values and omit childAges entirely; never invent ages.`
+        : declined
+          ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
+          : conceptual
+            ? `\n\nTHIS TURN: the person asked a general, explanatory question, not a priced comparison. Do not call a tool. Answer generally in prose, with no figures and no cards.`
+            : statedText
+              ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
+              : "";
 
   let modelMessages;
   try {
@@ -208,7 +242,7 @@ export async function POST(req: Request): Promise<Response> {
     },
     stopWhen: stepCountIs(8),
     prepareStep:
-      missing.length > 0 || unpriceable || declined
+      missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable)
         ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
         : undefined,
   });
@@ -228,7 +262,7 @@ export async function POST(req: Request): Promise<Response> {
   // its answer: without a journal the turn is not on record, so a lock against it is
   // refused rather than checked against nothing.
   const journal = await openRunJournal(body.id, {
-    redact: [...incomeRedactions(latestUserText), ...dobRedactions(latestUserText)],
+    redact: [...incomeRedactions(latestUserText), ...dobRedactions(evidenceText)],
   }).catch((error: unknown) => {
     console.error("run journal unavailable", error);
     return null;

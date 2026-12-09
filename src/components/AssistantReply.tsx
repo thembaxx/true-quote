@@ -22,6 +22,7 @@ import { VerificationPill } from "@/components/VerificationStrip";
 import { StreamingScope } from "@/components/streaming-context";
 import { VerifiedScope } from "@/components/verify-context";
 import { IntakeProvider, useIntake } from "@/components/quote-context";
+import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
 import { readableText } from "@/lib/reply-text";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -38,6 +39,7 @@ export function AssistantReply({
   onRetry,
   retrying = false,
   onChangeDetails,
+  stated,
 }: {
   message: UIMessage;
   streaming: boolean;
@@ -49,6 +51,8 @@ export function AssistantReply({
   retrying?: boolean;
   /** Where the person can edit the details this turn used, when the turn is current. */
   onChangeDetails?: () => void;
+  /** Values the person's prompt already stated, seeding any intake card. */
+  stated?: IntakeAnswers;
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
@@ -266,6 +270,7 @@ export function AssistantReply({
                   onSubmit={intake.onSubmit}
                   onDecline={intake.onDecline}
                   profile={intake.profile}
+                  stated={stated}
                 >
                   <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
                     <Renderer spec={renderedSpec} registry={registry} loading={streaming} />

@@ -39,8 +39,44 @@ function seedFromProfile(
     else if (id === "chronicSpend" && typeof raw === "number" && raw > 0) seeded.chronicSpend = raw;
     else if (id === "selfEmployed" && raw === true) seeded.selfEmployed = true;
   }
+  // The ages control counts its inputs from the children answer, so a card
+  // that asks only for child ages still needs the count as context.
+  if (
+    fields.includes("childAges") &&
+    typeof profile.children === "number" &&
+    profile.children > 0
+  ) {
+    seeded.children = profile.children;
+  }
   return seeded;
 }
+
+/**
+ * Values the person's prompt already stated, over the profile seed: what they
+ * just said wins over what an earlier turn saved. They are context, not
+ * steps: the counts stay out of the questions but feed the controls that
+ * depend on them, such as how many child-age inputs to show.
+ */
+function seedFromStated(
+  profile: ReturnType<typeof useIntake>["profile"],
+  fields: readonly FieldId[],
+  stated?: IntakeAnswers,
+): IntakeAnswers {
+  const seeded = seedFromProfile(profile, fields);
+  if (!stated) return seeded;
+  for (const [rawId, value] of Object.entries(stated)) {
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    (seeded as Record<string, unknown>)[rawId] = value;
+  }
+  return seeded;
+}
+
+/** Answers a dependent step reads, kept even when they are not steps themselves. */
+const DEPENDENT_CONTEXT: Partial<Record<FieldId, readonly FieldId[]>> = {
+  childAges: ["children"],
+  loanTerm: ["loanAmount"],
+};
 
 function formatAnswer(id: FieldId, value: IntakeValue): string {
   if (value === undefined || value === null || value === "") return "Not provided";
@@ -115,11 +151,11 @@ export function IntakeCard({
   fields: FieldId[];
   submitLabel: string;
 }) {
-  const { chatId, messageId, onSubmit, onDecline, profile } = useIntake();
+  const { chatId, messageId, onSubmit, onDecline, profile, stated } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
   const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
-    useIntakeDraft(draftKey, seedFromProfile(profile, safeFields));
+    useIntakeDraft(draftKey, seedFromStated(profile, safeFields, stated));
   const steps = deriveSteps(safeFields, answers);
   const lastIndex = Math.max(steps.length - 1, 0);
   const stepIndex = Math.min(Math.max(step, 0), lastIndex);
@@ -161,8 +197,15 @@ export function IntakeCard({
       else (next as Record<string, unknown>)[id] = value;
 
       const nextSteps = deriveSteps(safeFields, next);
+      const keep = new Set<FieldId>(nextSteps);
+      for (const stepId of nextSteps) {
+        for (const contextId of DEPENDENT_CONTEXT[stepId] ?? []) keep.add(contextId);
+      }
+      // Values the prompt already stated are context too: they ride along on
+      // submit instead of being dropped the first time a step is answered.
+      for (const key of Object.keys(stated ?? {}) as FieldId[]) keep.add(key);
       for (const key of Object.keys(next) as FieldId[]) {
-        if (!nextSteps.includes(key)) delete next[key];
+        if (!keep.has(key)) delete next[key];
       }
       return next;
     });
@@ -380,6 +423,37 @@ export function IntakeCard({
                 icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
               >
                 {canSkip ? "Skip for now" : stepIndex === steps.length - 1 ? "Review" : "Continue"}
+              </Button>
+            </div>
+          </motion.div>
+        ) : phase === "form" && steps.length === 0 ? (
+          <motion.div
+            key="nothing-to-add"
+            custom={direction}
+            variants={reduce ? undefined : stepVariants}
+            initial={reduce ? { opacity: 0 } : "enter"}
+            animate={reduce ? { opacity: 1 } : "center"}
+            exit={reduce ? { opacity: 0 } : "exit"}
+            transition={reduce ? { duration: 0.1 } : spring.step}
+            className="flex flex-col gap-4"
+          >
+            <div className="flex flex-col">
+              <h3 className="text-title-3 font-semibold text-ink">No extra details needed</h3>
+              <p className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
+                The details already given cover this question.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <Button
+                fullWidth
+                onClick={() => {
+                  setDirection(1);
+                  setPhase("review");
+                }}
+                className="flex-1"
+                icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
+              >
+                Review
               </Button>
             </div>
           </motion.div>

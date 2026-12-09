@@ -43,9 +43,10 @@ export function useIntakeDraft(key: string | null, seed?: IntakeAnswers) {
   const [initial] = useState(() => readDraft(key));
   const [answers, setAnswers] = useState<IntakeAnswers>(() => {
     const drafted = initial?.answers;
-    // An empty stored draft carries no answers, so profile values already set
-    // in this tab may seed the card instead of asking again from blank.
-    if (drafted && Object.keys(drafted).length > 0) return drafted;
+    // A stored draft wins per answer, but the seed still fills what the draft
+    // never carried (stated counts a follow-up step depends on), instead of
+    // the card reopening with those context answers missing.
+    if (drafted && Object.keys(drafted).length > 0) return { ...(seed ?? {}), ...drafted };
     return seed ?? drafted ?? {};
   });
   const [step, setStep] = useState(initial?.step ?? 0);

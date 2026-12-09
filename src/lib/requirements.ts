@@ -1,5 +1,15 @@
 import { z } from "zod";
-import { FIELD_IDS, FIELDS, declinedDetails, type FieldId, type ToolName } from "@/lib/intake";
+import {
+  FIELD_IDS,
+  FIELDS,
+  declinedDetails,
+  mergeStatedDetails,
+  statedChildCount,
+  statedDetailsFromText,
+  type FieldId,
+  type StatedDetails,
+  type ToolName,
+} from "@/lib/intake";
 import { tools } from "@/lib/tools";
 import { providerQuoteFields } from "@/lib/providers";
 import { isUnsupportedProductAsk, productsForText } from "@/lib/products";
@@ -154,79 +164,22 @@ const AGE_EVIDENCE = [
   /\bmainMemberAge\s*[:=]\s*\d+/i,
 ];
 
-const ADULT_EVIDENCE = [
-  /\b(?:\d+|one|two|three|four|five|six)\s*adults?\b/i,
-  /\badults?\s*[:=]\s*\d+/i,
-  /\b(?:single|just me|only me)\b/i,
-];
-
-const CHILD_EVIDENCE = [
-  /\b(?:\d+|no|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b[^.\n]{0,24}\b(?:child|children|kid|kids|dependant|dependent)s?\b/i,
-  /\b(?:child|children|kid|kids|dependant|dependent)s?\b[^.\n]{0,24}\b(?:\d+|none|no|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/i,
-  /\bchildren\s*[:=]\s*\d+/i,
-  /\b(?:single|childless|no dependants?|no dependents?)\b/i,
-];
-
 const RAND_AMOUNT = /\b(?:R\s?)?\d{1,3}(?:[\s,]\d{3})+\b|\bR\s?\d{4,}\b|\b\d{4,}\b/i;
 const TERM_EVIDENCE = /\b\d+\s*(?:months?|years?)\b|\bterm\b/i;
 
-const COUNT_WORDS: Record<string, number> = {
-  no: 0,
-  none: 0,
-  zero: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-};
-
-const CHILD_NOUN = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/i;
-const NUMBER_WORD = /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi;
-
-function wordToNumber(raw: string): number | null {
-  const word = raw.toLowerCase();
-  if (word in COUNT_WORDS) return COUNT_WORDS[word];
-  const value = Number(word);
-  return Number.isFinite(value) ? value : null;
-}
+// The count readers live in intake.ts beside the stated-details extraction
+// that shares them, so the gate and the client seed from one reading.
+export { statedChildCount };
 
 /**
- * The count word nearest a noun, looking just before it first and just after it
- * second. "1 adult with no children" reads as zero children, not one.
- */
-function nearestCount(text: string, noun: RegExp): number | null {
-  const match = noun.exec(text);
-  if (!match) return null;
-  const before = text.slice(Math.max(0, match.index - 24), match.index);
-  const after = text.slice(match.index + match[0].length, match.index + match[0].length + 24);
-  const beforeCounts = [...before.matchAll(NUMBER_WORD)];
-  if (beforeCounts.length > 0) return wordToNumber(beforeCounts[beforeCounts.length - 1][1]);
-  const afterMatch = after.match(NUMBER_WORD);
-  // A global match returns whole matches only, so read the number itself.
-  return afterMatch ? wordToNumber(afterMatch[0]) : null;
-}
-
-/** How many children the message states, or null when it only hints at some. */
-export function statedChildCount(text: string): number | null {
-  if (/\b(?:childless|no dependants?|no dependents?)\b/i.test(text)) return 0;
-  return nearestCount(text, CHILD_NOUN);
-}
-
-/**
- * How one field can appear in the person's words. This is extraction, not the
- * decision: the decision is which required inputs remain after it.
+ * How one amount-like field can appear in the person's words. Counts and
+ * child ages are deliberately absent: loose patterns for them also match
+ * ranges, hedges and adult dependants, so only the mention extraction in
+ * intake.ts may supply those fields. This is extraction, not the decision:
+ * the decision is which required inputs remain after it.
  */
 const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   dateOfBirth: AGE_EVIDENCE,
-  children: CHILD_EVIDENCE,
-  adults: ADULT_EVIDENCE,
-  childAges: [/\bchild ages?\b/i],
   creditableCoverYears: [/\b(?:years? of )?(?:scheme|medical aid|medical scheme) cover\b/i],
   monthlyIncome: [RAND_AMOUNT, /\bbudget\b/i, /\bincome\b/i],
   sumInsured: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
@@ -240,12 +193,26 @@ const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   ],
 };
 
+/** Mark every field a structured stated reading supplies as known. */
+function addStatedToKnown(known: Set<FieldId>, stated: StatedDetails): void {
+  if (stated.adults !== undefined) known.add("adults");
+  if (stated.children !== undefined) known.add("children");
+  if (stated.childAges !== undefined) known.add("childAges");
+  if (stated.dateOfBirth !== undefined || stated.ageYears !== undefined) known.add("dateOfBirth");
+  if (stated.creditableCoverYears !== undefined) known.add("creditableCoverYears");
+  if (stated.province !== undefined) known.add("province");
+}
+
 /** The fields the message already supplies, read from its wording. */
 export function knownFields(text: string): Set<FieldId> {
   const known = new Set<FieldId>();
   for (const [id, patterns] of Object.entries(EVIDENCE) as [FieldId, readonly RegExp[]][]) {
     if (patterns.some((pattern) => pattern.test(text))) known.add(id);
   }
+  // The structured extraction is stricter than the evidence patterns: a count
+  // or a complete child-age list read from the words supplies its field even
+  // when the looser patterns above would miss it ("children aged 7 and 9").
+  addStatedToKnown(known, statedDetailsFromText(text));
   return known;
 }
 
@@ -253,12 +220,35 @@ export function knownFields(text: string): Set<FieldId> {
  * The required fields a turn has not supplied.
  *
  * Dependent follow-ups stay here rather than in the schemas: the engines price
- * extra adults and child ages, so once a medical card is needed the counts add
- * their age steps. A false positive only asks an extra question; a false
- * negative would put a made-up figure on the desk.
+ * extra adults and child ages, so a medical turn needs the adult count and,
+ * when there are children, their ages. Both are read from the person's words
+ * first: a stated value is never asked again, and an unstated child age is
+ * asked (the step is skippable) rather than left for the model to invent.
+ * A false positive only asks an extra question; a false negative would put
+ * a made-up figure on the desk.
  */
-export function missingFields(selected: readonly ToolName[], text: string): FieldId[] {
-  const known = knownFields(text);
+export function missingFields(
+  selected: readonly ToolName[],
+  text: string,
+  evidenceTexts?: readonly string[],
+): FieldId[] {
+  // Earlier turns in the same conversation are evidence too, latest winning
+  // per field: a follow-up that changes the child count supersedes the first
+  // ask, and fields it never mentions carry over instead of being re-asked.
+  // Amount evidence unions across turns; counts come only from the merged
+  // stated reading, never from a looser pattern in an earlier turn.
+  const evidence = evidenceTexts?.length ? evidenceTexts : [text];
+  const known = new Set<FieldId>();
+  for (const evidenceText of [...evidence, text]) {
+    for (const field of knownFields(evidenceText)) known.add(field);
+  }
+  const stated = mergeStatedDetails(evidence);
+  addStatedToKnown(known, stated);
+  // A count the merged reading deliberately leaves unstated (a range, a
+  // hedge) must not be resurrected by a single turn's looser reading.
+  if (stated.adults === undefined) known.delete("adults");
+  if (stated.children === undefined) known.delete("children");
+  if (stated.childAges === undefined) known.delete("childAges");
   const missing = new Set<FieldId>();
 
   for (const requirement of requirementsForTools(selected)) {
@@ -286,12 +276,21 @@ export function missingFields(selected: readonly ToolName[], text: string): Fiel
     selected.includes("planMedicalYear") ||
     selected.includes("planHousehold");
 
-  if (missing.size > 0 && medical) {
+  if (medical) {
     if (!known.has("adults")) missing.add("adults");
-    // A child-age step is hidden by the card when there are no children, so it can
-    // be requested up front; when the count is known to be zero it is not asked.
-    const childrenKnown = statedChildCount(text);
-    if (!known.has("children") || childrenKnown === null || childrenKnown > 0) {
+    // Child ages move the premium (a dependant at the scheme's child age pays
+    // the adult rate), so they are asked whenever children are on the cover
+    // and their ages were not stated. A count not yet given keeps the step
+    // too: the card hides it until the count says it applies. On a submitted
+    // details turn the step already had its chance and was skipped or left
+    // because every child pays the child rate, so it is not asked again.
+    const submittedDetails = text.trimStart().startsWith("Details from the intake card:");
+    const childrenCount = stated.children ?? statedChildCount(text);
+    if (
+      !submittedDetails &&
+      stated.childAges === undefined &&
+      (childrenCount === null || childrenCount > 0)
+    ) {
       missing.add("childAges");
     }
   }
@@ -300,16 +299,48 @@ export function missingFields(selected: readonly ToolName[], text: string): Fiel
 }
 
 /**
- * The guard the route runs on every turn. A decline is not a pricing request:
- * it never repeats the card and never forces a tool.
+ * An explanatory question ("Explain how medical aid works for 2 adults…") is
+ * not a pricing request, even when it mentions counts. A strong pricing verb
+ * anywhere in the turn still makes it one ("Explain the cost of…").
  */
-export function missingRequiredDetails(text: string): FieldId[] {
+const CONCEPTUAL_QUESTION =
+  /\b(?:explain|describe|how does|how do|how is|how are|what is|what are|what's|tell me about)\b/i;
+const STRONG_PRICING =
+  /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need)\b/i;
+
+export function isConceptualOnly(text: string): boolean {
+  return CONCEPTUAL_QUESTION.test(text) && !STRONG_PRICING.test(text);
+}
+
+/**
+ * The guard the route runs on every turn. A decline is not a pricing request:
+ * it never repeats the card and never forces a tool. `evidenceTexts` is the
+ * conversation's user texts in order; the latest text decides what is being
+ * asked, the whole conversation decides what is already known.
+ */
+export function missingRequiredDetails(text: string, evidenceTexts?: readonly string[]): FieldId[] {
   // An unsupported product is refused by the route, never intake-gated into
   // a neighbouring product's form.
   if (isUnsupportedProductAsk(text)) return [];
   const selected = toolsForText(text);
   if (selected.length === 0) return [];
   if (declinedDetails(text)) return [];
+  if (isConceptualOnly(text)) return [];
   if (!isPricingRequest(text)) return [];
-  return missingFields(selected, text);
+  return missingFields(selected, text, evidenceTexts);
+}
+
+/**
+ * Whether a decline can still be priced: every required value is already
+ * stated somewhere in the conversation and the only missing field is the
+ * skippable child-ages step. Declining that step means "leave the ages
+ * out", which the engine defines (every child at the child rate); declining
+ * anything the schemas require is still respected.
+ */
+export function canPriceDespiteDecline(evidenceTexts: readonly string[]): boolean {
+  const joined = evidenceTexts.join("\n");
+  const selected = toolsForText(joined);
+  if (selected.length === 0) return false;
+  const latest = evidenceTexts[evidenceTexts.length - 1] ?? joined;
+  return missingFields(selected, latest, evidenceTexts).every((field) => field === "childAges");
 }

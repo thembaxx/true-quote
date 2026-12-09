@@ -23,7 +23,11 @@ import {
 import {
   composeDetailsMessage,
   FIELDS,
+  mergeStatedDetails,
+  statedIntakeAnswers,
+  statedToIntakeAnswers,
   userFacingText,
+  withStated,
   type FieldId,
   type IntakeAnswers,
 } from "@/lib/intake";
@@ -138,6 +142,18 @@ const transport = new DefaultChatTransport({
 });
 
 const NO_SUBSCRIBE = () => () => {};
+
+/** The profile fields an intake answer (or a stated value) is stored under. */
+function profileWithAnswers(current: Profile, answers: IntakeAnswers): Profile {
+  const next: Profile = { ...current };
+  for (const [rawId, value] of Object.entries(answers)) {
+    const id = rawId as FieldId;
+    const key = FIELDS[id]?.profileKey;
+    if (!key || value === undefined || value === null || value === "") continue;
+    (next as unknown as Record<string, unknown>)[key] = value;
+  }
+  return next;
+}
 
 export default function QuoteDesk() {
   // The chat id lives in the tab, so it is read as an external store rather than minted in
@@ -448,6 +464,25 @@ export default function QuoteDesk() {
 
   const savedGroups = useMemo(() => groupSavedQuotes(saved), [saved]);
 
+  // What the conversation had stated by each assistant turn, latest statement
+  // winning per field, so an intake card on that turn seeds from the person's
+  // own words (this turn's and earlier turns') instead of asking again.
+  const statedByAssistantId = useMemo(() => {
+    const stated = new Map<string, IntakeAnswers>();
+    const userTexts: string[] = [];
+    for (const message of messages) {
+      if (message.role === "user") {
+        userTexts.push(
+          message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
+        );
+      } else if (userTexts.length > 0) {
+        const answers = statedToIntakeAnswers(mergeStatedDetails(userTexts));
+        if (Object.keys(answers).length > 0) stated.set(message.id, answers);
+      }
+    }
+    return stated;
+  }, [messages]);
+
   const newComparison = useCallback(() => {
     // The kept-quote shelf is device-wide and survives this, so a person does not
     // lose quotes they saved when starting the next comparison. It has its own Clear.
@@ -460,36 +495,48 @@ export default function QuoteDesk() {
     window.location.replace("/");
   }, []);
 
+  // Values a prompt states ("2 adults and 2 children in Gauteng") join the
+  // tab profile at send time, so later turns reuse them through the profile
+  // line and intake seeding instead of asking again. The profile state
+  // updates after this turn's message is composed; the server reads the
+  // typed words themselves for this turn regardless.
+  const absorbStatedProfile = useCallback((rawText: string) => {
+    const statedAnswers = statedIntakeAnswers(rawText);
+    if (Object.keys(statedAnswers).length === 0) return;
+    setProfile((current) => profileWithAnswers(current, statedAnswers));
+  }, []);
+
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
   const submitIntent = useCallback(
     (text: string) => {
       shouldScroll.current = true;
       setWhatIfOpen(false);
+      absorbStatedProfile(text);
       void sendMessage({ text: composeIntent(text, profile) });
     },
-    [profile, sendMessage],
+    [absorbStatedProfile, profile, sendMessage],
   );
 
   // The intake card hands its answers back here: the profile keeps what it can
   // reuse, and the assistant receives the same values as a details message.
+  // Values the conversation already stated ride along underneath the answers,
+  // so a card that asked only for child ages still submits the adult and
+  // child counts the person said at the start.
   const submitDetails = useCallback(
-    (answers: IntakeAnswers) => {
-      setProfile((current) => {
-        const next: Profile = { ...current };
-        for (const [rawId, value] of Object.entries(answers)) {
-          const id = rawId as FieldId;
-          const key = FIELDS[id]?.profileKey;
-          if (!key || value === undefined || value === null || value === "") continue;
-          (next as unknown as Record<string, unknown>)[key] = value;
-        }
-        return next;
-      });
+    (cardAnswers: IntakeAnswers) => {
+      const userTexts = messages
+        .filter((message) => message.role === "user")
+        .map((message) =>
+          message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
+        );
+      const answers = withStated(cardAnswers, mergeStatedDetails(userTexts));
+      setProfile((current) => profileWithAnswers(current, answers));
       shouldScroll.current = true;
       setWhatIfOpen(false);
       void sendMessage({ text: composeDetailsMessage(answers) });
     },
-    [sendMessage],
+    [messages, sendMessage],
   );
 
   // Declining the intake sends one plain instruction: answer without pricing,
@@ -538,8 +585,9 @@ export default function QuoteDesk() {
       // Nothing else to clear.
     }
     shouldScroll.current = true;
+    absorbStatedProfile(prompt);
     void sendMessage({ text: composeIntent(prompt, profile) });
-  }, [chatId, profile, sendMessage]);
+  }, [absorbStatedProfile, chatId, profile, sendMessage]);
 
   useEffect(() => {
     if (!shouldScroll.current) return;
@@ -702,6 +750,7 @@ export default function QuoteDesk() {
                               streaming={status === "streaming" && isLatest}
                               working={isLatest && status !== "ready"}
                               profile={profile}
+                              stated={statedByAssistantId.get(message.id)}
                               halted={haltedIds.has(message.id)}
                               onRetry={isLatest ? retry : undefined}
                               retrying={isLatest ? retrying : false}

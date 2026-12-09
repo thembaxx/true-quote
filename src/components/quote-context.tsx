@@ -100,6 +100,13 @@ export interface IntakeContextValue {
   onDecline?: () => void;
   /** Details already set in this tab, used to prefill a new intake card. */
   profile?: Profile;
+  /**
+   * Values extracted from the person's own prompt for this turn ("2 adults and
+   * 2 children in Gauteng"). They seed the card's controls, above all the
+   * dependant counts a follow-up step needs, so a stated value is never
+   * asked again.
+   */
+  stated?: IntakeAnswers;
 }
 
 const IntakeContext = createContext<IntakeContextValue>({
@@ -114,6 +121,7 @@ export function IntakeProvider({
   onSubmit,
   onDecline,
   profile,
+  stated,
   children,
 }: {
   chatId: string | null;
@@ -121,11 +129,12 @@ export function IntakeProvider({
   onSubmit: (answers: IntakeAnswers) => void;
   onDecline?: () => void;
   profile?: Profile;
+  stated?: IntakeAnswers;
   children: ReactNode;
 }) {
   const value = useMemo<IntakeContextValue>(
-    () => ({ chatId, messageId, onSubmit, onDecline, profile }),
-    [chatId, messageId, onSubmit, onDecline, profile],
+    () => ({ chatId, messageId, onSubmit, onDecline, profile, stated }),
+    [chatId, messageId, onSubmit, onDecline, profile, stated],
   );
   return <IntakeContext value={value}>{children}</IntakeContext>;
 }

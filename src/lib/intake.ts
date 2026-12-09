@@ -766,6 +766,576 @@ export function userFacingText(text: string): string {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Stated details: values the person already gave                             */
+/* -------------------------------------------------------------------------- */
+
+const COUNT_WORDS_INT: Record<string, number> = {
+  no: 0,
+  none: 0,
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+};
+
+const NUMBER_WORD_INT = /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi;
+
+function wordToCountInt(raw: string): number | null {
+  const word = raw.toLowerCase();
+  if (word in COUNT_WORDS_INT) return COUNT_WORDS_INT[word];
+  const value = Number(word);
+  return Number.isFinite(value) ? value : null;
+}
+
+const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten`;
+
+/**
+ * A count immediately after a noun: "children: 2", "children: none", "adults 2".
+ * Only the first token after the noun counts, so "adults and 2 children" never
+ * lends the children their number to the adults. A token followed by a list
+ * ("children 7 and 9") is an age list, not a count, and reads as no value.
+ */
+function countAfterNoun(text: string, matchEnd: number): number | null {
+  const after = text.slice(matchEnd, matchEnd + 24);
+  const hit = new RegExp(String.raw`^\s*[:=]?\s*(${COUNT_TOKEN_INT})\b`, "i").exec(after);
+  if (!hit) return null;
+  const rest = after.slice(hit[0].length);
+  if (new RegExp(String.raw`^\s*(?:,|and)\s*(?:${COUNT_TOKEN_INT})\b`, "i").test(rest)) {
+    return null;
+  }
+  return wordToCountInt(hit[1]);
+}
+
+/**
+ * Whether the words before a noun make its count unusable: a range ("2-3
+ * children", "between 2 and 3 children"), a hedge ("about 2 children"), or a
+ * negation ("not 2 children"). Such a mention states no exact count, so the
+ * field stays unstated and is asked rather than guessed from its neighbour.
+ */
+function isUnusableCountPrefix(before: string): boolean {
+  const trimmed = before.replace(/\s+$/, "");
+  const token = String.raw`(?:\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten)`;
+  return (
+    new RegExp(String.raw`${token}\s*[-–—]\s*${token}$`, "i").test(trimmed) ||
+    new RegExp(String.raw`\bbetween\s+${token}\s+and\s+${token}$`, "i").test(trimmed) ||
+    new RegExp(String.raw`${token}\s+(?:or|to)\s+${token}$`, "i").test(trimmed) ||
+    new RegExp(
+      String.raw`(?:about|around|approximately|approx\.?|roughly|nearly|almost)\s+${token}$`,
+      "i",
+    ).test(trimmed) ||
+    new RegExp(String.raw`(?:\bnot|n't)\s+${token}$`, "i").test(trimmed) ||
+    // "family of four, children aged…" — the four is the household total the
+    // family inference reads, never the child count the noun is lending it to.
+    new RegExp(String.raw`\b(?:family|household)\s+of\s+${token},?$`, "i").test(trimmed) ||
+    // "a third child" — an ordinal names a position, not a count.
+    /\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s*$/i.test(trimmed) ||
+    /\d+(?:st|nd|rd|th)\s*$/i.test(trimmed)
+  );
+}
+
+interface MentionOptions {
+  /** A dependant noun right after "adult" counts adults, never children. */
+  skipAdultDependants?: boolean;
+  /** "2 adult dependants" counts dependants, not the policy's adult total. */
+  skipDependantsAfter?: boolean;
+}
+
+/**
+ * Every stated count for a noun, in order. A labelled or immediate token after
+ * the noun wins ("children: none" is zero, never a neighbour's number), then
+ * the count word before it ("2 adults", "no children"). Range, hedged and
+ * negated mentions contribute nothing.
+ */
+function countMentions(text: string, noun: RegExp, options: MentionOptions = {}): number[] {
+  const values: number[] = [];
+  for (const match of text.matchAll(noun)) {
+    const matchEnd = match.index + match[0].length;
+    const before = text.slice(Math.max(0, match.index - 24), match.index);
+    if (
+      options.skipAdultDependants &&
+      /^dependants?$/i.test(match[0]) &&
+      /\badults?\s*$/i.test(before)
+    ) {
+      continue;
+    }
+    if (
+      options.skipDependantsAfter &&
+      /^\s+dependants?\b/i.test(text.slice(matchEnd, matchEnd + 16))
+    ) {
+      continue;
+    }
+    const after = text.slice(matchEnd, matchEnd + 24);
+    if (new RegExp(String.raw`^\s*[:=]?\s*(?:${COUNT_TOKEN_INT})\s+or\s+so\b`, "i").test(after)) {
+      continue;
+    }
+    let value = countAfterNoun(text, matchEnd);
+    if (value === null) {
+      if (isUnusableCountPrefix(before)) continue;
+      const hits = [...before.matchAll(NUMBER_WORD_INT)];
+      value = hits.length > 0 ? wordToCountInt(hits[hits.length - 1][1]) : null;
+    }
+    if (value !== null) values.push(value);
+  }
+  return values;
+}
+
+/** The last stated count inside the priced range; corrections win by coming last. */
+function lastCountInRange(values: readonly number[], min: number, max: number): number | null {
+  for (let index = values.length - 1; index >= 0; index -= 1) {
+    if (values[index] >= min && values[index] <= max) return values[index];
+  }
+  return null;
+}
+
+const CHILD_NOUN_INT = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/i;
+const CHILD_NOUNS_INT = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/gi;
+const ADULT_NOUNS_INT = /\badults?\b/gi;
+
+/**
+ * How many children the segment states, or null when it only hints at some:
+ * "2 children", "no children", "Children: 0", "2 child dependants". The last
+ * stated count wins, so "not 2 children, just 1 child" reads as one.
+ */
+export function statedChildCount(text: string): number | null {
+  if (/\b(?:childless|no dependants?|no dependents?)\b/i.test(text)) return 0;
+  return lastCountInRange(
+    countMentions(text, CHILD_NOUNS_INT, { skipAdultDependants: true }),
+    0,
+    10,
+  );
+}
+
+/** How many adults the segment states, including "just me" as one. */
+export function statedAdultCount(text: string): number | null {
+  const stated = lastCountInRange(
+    countMentions(text, ADULT_NOUNS_INT, { skipDependantsAfter: true }),
+    1,
+    6,
+  );
+  if (stated !== null) return stated;
+  return /\b(?:single|just me|only me)\b/i.test(text) ? 1 : null;
+}
+
+/** Whether the text right after a match says the ages are in months, not years. */
+function followedByMonths(text: string, matchEnd: number): boolean {
+  return /^\s*(?:,\s*)?(?:\d+\s*)?months?\b/i.test(text.slice(matchEnd, matchEnd + 24));
+}
+
+const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten`;
+
+/**
+ * The children's ages, when a complete list is stated: "child ages: 7, 9",
+ * "children aged 7 and 9", "children are 7 and 9", "aged seven and nine",
+ * "twins aged 6", or the submitted line "- childAges: 7, 9". A list that does
+ * not cover every stated child is trusted not at all: a partial list would
+ * price the missing children at guesses. Ages stated in months are not years
+ * and are likewise not trusted. The last valid list wins, for corrections.
+ */
+function statedChildAgesList(text: string, children: number | null): number[] | undefined {
+  // "Twins aged 6" states one age for two children.
+  const twin =
+    /\btwins\b\s*,?\s*(?:aged\s+)?(\d{1,2})\b/i.exec(text) ??
+    new RegExp(String.raw`\btwins\b\s*,?\s*(?:aged\s+)?(${AGE_WORD_INT})\b`, "i").exec(text);
+  if (twin && !followedByMonths(text, twin.index + twin[0].length)) {
+    const age = wordToCountInt(twin[1]);
+    if (age !== null && age >= 0 && age <= 30 && (children === null || children === 2)) {
+      return [age, age];
+    }
+  }
+
+  const digitList = String.raw`(\d+(?:\s*(?:,|and)\s*\d+)*)`;
+  const digitListMany = String.raw`(\d+(?:\s*(?:,|and)\s*\d+)+)`;
+  const wordList = String.raw`((?:${AGE_WORD_INT})(?:\s*(?:,|and)\s*(?:${AGE_WORD_INT}))+)`;
+  const patterns: Array<{ pattern: RegExp; words: boolean }> = [
+    { pattern: new RegExp(String.raw`\bchild\s*ages?\s*[:=]?\s*${digitList}`, "i"), words: false },
+    {
+      pattern: new RegExp(
+        String.raw`\b(?:children|kids)\s*,?\s+(?:aged\s+|are\s+)?${digitListMany}`,
+        "i",
+      ),
+      words: false,
+    },
+  ];
+  if (CHILD_NOUN_INT.test(text)) {
+    patterns.push(
+      { pattern: new RegExp(String.raw`\baged\s+${digitListMany}`, "i"), words: false },
+      { pattern: new RegExp(String.raw`\bages?\s+${digitListMany}`, "i"), words: false },
+      { pattern: new RegExp(String.raw`\bchild\s*ages?\s*[:=]?\s*${wordList}`, "i"), words: true },
+      {
+        pattern: new RegExp(
+          String.raw`\b(?:children|kids|child)\s*,?\s+(?:aged\s+|are\s+)?${wordList}`,
+          "i",
+        ),
+        words: true,
+      },
+      { pattern: new RegExp(String.raw`\baged\s+${wordList}`, "i"), words: true },
+      { pattern: new RegExp(String.raw`\bages?\s+${wordList}`, "i"), words: true },
+    );
+  }
+  // One child, one age: "child aged 8". Only a single-age reading is trusted,
+  // and only beside a child noun or when the stated count is already one.
+  if (children === null || children === 1) {
+    patterns.push(
+      { pattern: /\b(?:children|child|kids)\s+aged\s+(\d{1,2})\b/i, words: false },
+      {
+        pattern: new RegExp(
+          String.raw`\b(?:children|child|kids)\s+aged\s+(${AGE_WORD_INT})\b`,
+          "i",
+        ),
+        words: true,
+      },
+    );
+    if (children === 1) {
+      patterns.push(
+        { pattern: /\baged\s+(\d{1,2})\b/i, words: false },
+        { pattern: new RegExp(String.raw`\baged\s+(${AGE_WORD_INT})\b`, "i"), words: true },
+      );
+    }
+  }
+  // Every valid list is a candidate; the last one stated wins, so a
+  // correction ("aged 9 and 11, actually aged 7 and 9") supersedes the list
+  // it replaces whichever pattern happens to match each phrasing.
+  let best: { index: number; ages: number[] } | undefined;
+  for (const { pattern, words } of patterns) {
+    for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
+      if (followedByMonths(text, match.index + match[0].length)) continue;
+      const ages = words
+        ? [...match[1].matchAll(new RegExp(String.raw`\b${AGE_WORD_INT}\b`, "gi"))].map((hit) =>
+            wordToCountInt(hit[0]),
+          )
+        : [...match[1].matchAll(/\d+/g)].map((hit) => Number(hit[0]));
+      if (ages.length === 0 || ages.some((age) => age === null || age < 0 || age > 30)) continue;
+      if (children !== null && ages.length !== children) continue;
+      if (!best || match.index > best.index) best = { index: match.index, ages: ages as number[] };
+    }
+  }
+  return best?.ages;
+}
+
+/** The province named in the text, when exactly one is. */
+function statedProvince(text: string): string | undefined {
+  const found = PROVINCES.filter((province) =>
+    new RegExp(String.raw`\b${province.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\b`, "i").test(text),
+  );
+  return found.length === 1 ? found[0] : undefined;
+}
+
+const MONTH_NUMBER_INT: Record<string, number> = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+const MONTH_NAME_INT = String.raw`january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec`;
+
+/**
+ * The principal member's date of birth, when labelled and valid: ISO,
+ * day/month/year, or prose ("15 May 1990", "May 15, 1990"), each only beside
+ * a date-of-birth label or "born", so an unrelated date in the prompt is
+ * never promoted to a birth date.
+ */
+function statedDateOfBirth(text: string): string | undefined {
+  const label = String.raw`(?:dateOfBirth|date of birth|dob|born)`;
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  const candidate = (year: number, month: number, day: number): string | undefined => {
+    const iso = `${year}-${pad(month)}-${pad(day)}`;
+    return validateStep("dateOfBirth", iso) === null ? iso : undefined;
+  };
+
+  const iso = new RegExp(String.raw`\b${label}\b[^\d]{0,12}?(\d{4})-(\d{2})-(\d{2})`, "i").exec(
+    text,
+  );
+  if (iso) return candidate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+
+  const slash = new RegExp(
+    String.raw`\b${label}\b[^\d]{0,12}?(\d{1,2})[/-](\d{1,2})[/-](\d{4})`,
+    "i",
+  ).exec(text);
+  if (slash) return candidate(Number(slash[3]), Number(slash[2]), Number(slash[1]));
+
+  const proseDmy = new RegExp(
+    String.raw`\b${label}\b[^\d]{0,12}?(\d{1,2})(?:st|nd|rd|th)?\s+(${MONTH_NAME_INT})\.?\s+(\d{4})`,
+    "i",
+  ).exec(text);
+  if (proseDmy) {
+    const month = MONTH_NUMBER_INT[proseDmy[2].toLowerCase().slice(0, 3)];
+    if (month) return candidate(Number(proseDmy[3]), month, Number(proseDmy[1]));
+  }
+
+  const proseMdy = new RegExp(
+    String.raw`\b${label}\b[A-Za-z ,:]{0,12}?(${MONTH_NAME_INT})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})`,
+    "i",
+  ).exec(text);
+  if (proseMdy) {
+    const month = MONTH_NUMBER_INT[proseMdy[1].toLowerCase().slice(0, 3)];
+    if (month) return candidate(Number(proseMdy[3]), month, Number(proseMdy[2]));
+  }
+  return undefined;
+}
+
+/**
+ * The principal member's age in years, when stated as an age: "I am 40",
+ * "40-year-old", "ageYears: 40". A child-age phrase never counts, and two
+ * different adult ages trust neither.
+ */
+function statedAgeYears(text: string): number | undefined {
+  const patterns = [
+    /\bageYears\s*[:=]\s*(\d{1,3})\b/gi,
+    /\b(?:i\s*am|i'm|im)\s*(\d{1,3})\b/gi,
+    /\bage\s*[:=]?\s*(\d{1,3})\b/gi,
+    /\baged\s+(\d{1,3})\b/gi,
+    /\b(\d{1,3})\s*[-\s]?\s*years?\s*old\b/gi,
+  ];
+  const values = new Set<number>();
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      // "children aged 7 and 9" is a child age, never the principal member's.
+      const before = text.slice(Math.max(0, match.index - 24), match.index);
+      if (/\b(?:child|children|kids|kid)\b/i.test(before)) continue;
+      const age = Number(match[1]);
+      if (age >= 18 && age <= 100) values.add(age);
+    }
+  }
+  return values.size === 1 ? [...values][0] : undefined;
+}
+
+/** Years of prior scheme cover, when stated in either word order. */
+function statedCreditableYears(text: string): number | undefined {
+  const match =
+    /\bcreditableCoverYears\s*[:=]\s*(\d{1,2})\b/i.exec(text) ??
+    /\b(\d{1,2})\s*(?:years?\s+of\s+|years?['’]\s+)?(?:scheme|medical aid|medical scheme)\s+cover\b/i.exec(
+      text,
+    ) ??
+    /\b(?:scheme|medical aid|medical scheme)\s+cover\s+(?:for\s+)?(\d{1,2})\s*years?\b/i.exec(text);
+  if (!match) return undefined;
+  const years = Number(match[1]);
+  return validateStep("creditableCoverYears", years) === null ? years : undefined;
+}
+
+const ORDINAL_WORDS_INT: Record<string, number> = {
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+  tenth: 10,
+};
+
+/** The last ordinal child mentioned ("a third child"), when any is. */
+function statedOrdinalChildCount(text: string): number | null {
+  const values: number[] = [];
+  for (const match of text.matchAll(
+    /\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+(?:child|kid|dependant)\b/gi,
+  )) {
+    values.push(ORDINAL_WORDS_INT[match[1].toLowerCase()]);
+  }
+  for (const match of text.matchAll(/\b(\d+)(?:st|nd|rd|th)\s+(?:child|kid|dependant)\b/gi)) {
+    values.push(Number(match[1]));
+  }
+  return values.length > 0 ? values[values.length - 1] : null;
+}
+
+/** The household total in "family of four", when stated. */
+function statedFamilyTotal(text: string): number | undefined {
+  const match = /\bfamily\s+of\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i.exec(
+    text,
+  );
+  if (!match) return undefined;
+  const total = wordToCountInt(match[1]) ?? Number(match[1]);
+  return total !== null && total >= 1 && total <= 12 ? total : undefined;
+}
+
+/**
+ * Two adults from "me, my wife and 2 kids", when no other adult is mentioned:
+ * any further adult role (mother, flatmate, sibling) makes the count unsafe
+ * to infer, so the field is asked instead.
+ */
+function statedSpouseAdults(text: string): number | null {
+  if (
+    /\b(?:mother|father|mum|mom|dad|parent|brother|sister|sibling|flatmate|roommate|friend|daughter|son)\b/i.test(
+      text,
+    )
+  ) {
+    return null;
+  }
+  const couple =
+    /\bme\s*(?:,|and)\s+(?:my\s+)?(?:wife|husband|partner|spouse)\b/i.test(text) ||
+    /\b(?:my\s+)?(?:wife|husband|partner|spouse)\s+and\s+(?:me|i)\b/i.test(text);
+  return couple ? 2 : null;
+}
+
+/** Values read deterministically from the person's own words. */
+export interface StatedDetails {
+  adults?: number;
+  children?: number;
+  childAges?: number[];
+  province?: string;
+  dateOfBirth?: string;
+  /** Derived from "I am 40" and kin; an intake answer carries the date instead. */
+  ageYears?: number;
+  creditableCoverYears?: number;
+}
+
+/** One segment's stated values: the typed words, or the profile line alone. */
+function extractStatedSegment(segment: string): StatedDetails {
+  const stated: StatedDetails = {};
+
+  let children = statedChildCount(segment);
+  let childAges = statedChildAgesList(segment, children);
+  if (childAges !== undefined && children === null) children = childAges.length;
+  // "…and a third child" raises the count past any shorter stated list, whose
+  // ages then no longer cover every child and are not trusted.
+  const ordinal = statedOrdinalChildCount(segment);
+  if (ordinal !== null && (children === null || ordinal > children)) {
+    children = ordinal;
+    if (childAges !== undefined && childAges.length !== ordinal) childAges = undefined;
+  }
+
+  let adults = statedAdultCount(segment);
+  const familyTotal = statedFamilyTotal(segment);
+  if (familyTotal !== undefined) {
+    if (adults === null && children !== null) {
+      const inferred = familyTotal - children;
+      if (inferred >= 1 && inferred <= 6) adults = inferred;
+    } else if (children === null && adults !== null) {
+      const inferred = familyTotal - adults;
+      if (inferred >= 0 && inferred <= 10) children = inferred;
+    }
+  }
+  if (adults === null) adults = statedSpouseAdults(segment);
+
+  if (children !== null) stated.children = children;
+  if (childAges !== undefined) stated.childAges = childAges;
+  if (adults !== null) stated.adults = adults;
+  const province = statedProvince(segment);
+  if (province !== undefined) stated.province = province;
+  const dateOfBirth = statedDateOfBirth(segment);
+  if (dateOfBirth !== undefined) stated.dateOfBirth = dateOfBirth;
+  const ageYears = statedAgeYears(segment);
+  if (ageYears !== undefined) stated.ageYears = ageYears;
+  const creditableCoverYears = statedCreditableYears(segment);
+  if (creditableCoverYears !== undefined) stated.creditableCoverYears = creditableCoverYears;
+  return stated;
+}
+
+/** Overlay only the fields the later reading actually states. */
+function overlayStated(under: StatedDetails, over: StatedDetails): StatedDetails {
+  const merged: StatedDetails = { ...under };
+  for (const key of Object.keys(over) as Array<keyof StatedDetails>) {
+    if (over[key] !== undefined) (merged as Record<string, unknown>)[key] = over[key];
+  }
+  // A count changed after its ages were listed leaves a partial list behind:
+  // never carry ages that do not cover the merged child count.
+  if (
+    merged.children !== undefined &&
+    merged.childAges !== undefined &&
+    merged.childAges.length !== merged.children
+  ) {
+    delete merged.childAges;
+  }
+  return merged;
+}
+
+/**
+ * What the message already states, read before anything is asked. Extraction
+ * is deliberately narrow: counts, child ages, province, date of birth, age
+ * and prior cover years have one unambiguous reading. Amounts stay with the
+ * model, which already copies them correctly, because a rand figure's role
+ * (sum insured, loan, budget) depends on the product being compared.
+ *
+ * A Profile line appended to the message is read as a separate, lower segment:
+ * values the person just typed win over the saved profile, and the profile
+ * only fills what the typed words leave unstated.
+ */
+export function statedDetailsFromText(text: string): StatedDetails {
+  const profileIndex = text.search(/\n\s*Profile\s*:/);
+  if (profileIndex < 0) return extractStatedSegment(text);
+  const typed = extractStatedSegment(text.slice(0, profileIndex));
+  const saved = extractStatedSegment(text.slice(profileIndex));
+  return overlayStated(saved, typed);
+}
+
+/**
+ * What the whole conversation states, latest message winning per field, so a
+ * follow-up ("now with 3 children") supersedes the counts from the first ask
+ * while fields it does not mention carry over from earlier turns.
+ */
+export function mergeStatedDetails(texts: readonly string[]): StatedDetails {
+  let merged: StatedDetails = {};
+  for (const text of texts) merged = overlayStated(merged, statedDetailsFromText(text));
+  return merged;
+}
+
+/** Stated values in intake-answer shape, for seeding and submitting. */
+export function statedToIntakeAnswers(stated: StatedDetails): IntakeAnswers {
+  const answers: IntakeAnswers = {};
+  if (stated.dateOfBirth !== undefined) answers.dateOfBirth = stated.dateOfBirth;
+  if (stated.children !== undefined) answers.children = stated.children;
+  if (stated.childAges !== undefined) answers.childAges = stated.childAges;
+  if (stated.adults !== undefined) answers.adults = stated.adults;
+  if (stated.creditableCoverYears !== undefined)
+    answers.creditableCoverYears = stated.creditableCoverYears;
+  if (stated.province !== undefined) answers.province = stated.province;
+  return answers;
+}
+
+export function statedIntakeAnswers(text: string): IntakeAnswers {
+  return statedToIntakeAnswers(statedDetailsFromText(text));
+}
+
+/**
+ * Intake answers with stated values merged underneath: what the person
+ * already said rides along with what they answered on the card, and an answer
+ * on the card always wins over the extraction. An empty answer (a skipped
+ * optional step) never erases a stated value.
+ */
+export function withStated(answers: IntakeAnswers, stated: StatedDetails): IntakeAnswers {
+  const merged: IntakeAnswers = { ...statedToIntakeAnswers(stated) };
+  for (const [rawId, value] of Object.entries(answers)) {
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    (merged as Record<string, unknown>)[rawId] = value;
+  }
+  return merged;
+}
+
+export function withStatedDetails(answers: IntakeAnswers, text: string): IntakeAnswers {
+  return withStated(answers, statedDetailsFromText(text));
+}
+
+/** The stated values as one line for the turn gate: "adults=2, children=2". */
+export function formatStatedDetails(stated: StatedDetails): string {
+  const parts: string[] = [];
+  if (stated.adults !== undefined) parts.push(`adults=${stated.adults}`);
+  if (stated.children !== undefined) parts.push(`children=${stated.children}`);
+  if (stated.childAges !== undefined) parts.push(`childAges=[${stated.childAges.join(", ")}]`);
+  if (stated.province !== undefined) parts.push(`province=${stated.province}`);
+  if (stated.dateOfBirth !== undefined) parts.push(`dateOfBirth=${stated.dateOfBirth}`);
+  if (stated.ageYears !== undefined) parts.push(`ageYears=${stated.ageYears}`);
+  if (stated.creditableCoverYears !== undefined)
+    parts.push(`creditableCoverYears=${stated.creditableCoverYears}`);
+  return parts.join(", ");
+}
+
+/* -------------------------------------------------------------------------- */
 /* Turn guard                                                                  */
 /* -------------------------------------------------------------------------- */
 
