@@ -61,6 +61,22 @@ export const STAGGER_MS = 40;
 /** Maximum items that get their own stagger step; the rest arrive together. */
 export const STAGGER_MAX_ITEMS = 6;
 
+/** Squint deal-in step (plans/016): cards dealt as a batch, 60ms per index. */
+export const DEAL_STAGGER_S = 0.06;
+
+/** Chrome step (plans/016): header and sheet children settle 30ms apart. */
+export const CHROME_STAGGER_S = 0.03;
+
+/** Batch-arrival delay for item `index`, capped at STAGGER_MAX_ITEMS. */
+export function dealDelay(index: number): number {
+  return Math.min(Math.max(index || 0, 0), STAGGER_MAX_ITEMS) * DEAL_STAGGER_S;
+}
+
+/** Small-chrome delay for item `index` (30ms steps, no cap needed). */
+export function chromeDelay(index: number): number {
+  return Math.max(index || 0, 0) * CHROME_STAGGER_S;
+}
+
 /**
  * Sheet dismissal thresholds, shared by every draggable surface.
  * Drag past the distance, or flick past the velocity.

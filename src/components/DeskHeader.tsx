@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Wordmark } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
+import { RollCount } from "@/components/ui/RollCount";
 import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
@@ -84,15 +85,9 @@ export function DeskHeader({
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-                <motion.span
-                  key={savedCount}
-                  initial={{ scale: 0.95, opacity: 0.6 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={spring.snappy}
-                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-micro font-semibold leading-none tabular-nums text-ink"
-                >
-                  {savedCount}
-                </motion.span>
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-micro font-semibold leading-none tabular-nums text-ink">
+                  <RollCount value={savedCount} />
+                </span>
               </motion.button>
             )}
             {hasMessages && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
@@ -51,6 +51,7 @@ export function AssistantReply({
   onChangeDetails?: () => void;
 }) {
   const intake = useIntake();
+  const reduceMotion = useReducedMotion();
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
@@ -182,14 +183,29 @@ export function AssistantReply({
                 }
               >
                 {checked ? (
-                  <motion.span
-                    initial={{ scale: 0.6 }}
-                    animate={{ scale: 1 }}
-                    transition={spring.bouncy}
-                    className="inline-flex"
-                  >
+                  // The check draws itself in (plans/016 item 8): one motion,
+                  // the stroke, on the seal spring. Reduced motion: static.
+                  reduceMotion ? (
                     <Check aria-hidden className="size-3.5" weight="bold" />
-                  </motion.span>
+                  ) : (
+                    <motion.svg
+                      aria-hidden
+                      viewBox="0 0 256 256"
+                      className="size-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <motion.path
+                        d="M40 128 L100 188 L216 68"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={spring.bouncy}
+                      />
+                    </motion.svg>
+                  )
                 ) : failedCheck ? (
                   <WarningCircle aria-hidden className="size-3.5" weight="fill" />
                 ) : pending ? (

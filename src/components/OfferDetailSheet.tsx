@@ -13,7 +13,7 @@ import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { chromeDelay, duration, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /**
@@ -102,19 +102,42 @@ export function OfferDetailSheet() {
           className="flex flex-col gap-3 pb-1 pt-2"
         >
           <header className="flex flex-col items-center gap-2 px-4 text-center">
-            <ProviderTile
-              name={offer.provider}
-              size="hero"
-              layoutId={`offer-tile-${offer.productId}`}
-            />
-            <h2 className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: duration.short, delay: chromeDelay(0) }}
+            >
+              <ProviderTile
+                name={offer.provider}
+                size="hero"
+                layoutId={`offer-tile-${offer.productId}`}
+              />
+            </motion.div>
+            <motion.h2
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: duration.short, delay: chromeDelay(1) }}
+              className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink"
+            >
               {offer.provider}
-            </h2>
-            <p className="text-callout text-ink-muted">{offer.name}</p>
-            <p className="text-caption text-ink-subtle">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: duration.short, delay: chromeDelay(2) }}
+              className="text-callout text-ink-muted"
+            >
+              {offer.name}
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: duration.short, delay: chromeDelay(3) }}
+              className="text-caption text-ink-subtle"
+            >
               {CATEGORY_LABEL[offer.category]}
               {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
-            </p>
+            </motion.p>
           </header>
 
           <div className="border-t border-line/70 pt-4">

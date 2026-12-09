@@ -47,7 +47,8 @@ they are executed.
 
 ## Phase 1 roadmap plans (from the 2026-12-08 feature review)
 
-| #   | Title                            | Status                                                                                                           | Depends on |
-| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------- |
-| 013 | Rate-card refresh pipeline       | DONE (pipeline + 2027 refresh, revalidation, benefit re-verification) — next: 2028 refresh from Sep 2027         | —          |
-| 014 | Deployable store beyond one file | DONE — Option A (persistent volume, Dockerfile + compose) shipped 2026-12-08; Option B documented as future work | —          |
+| #   | Title                            | Status                                                                                                           | Depends on                                           |
+| --- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 013 | Rate-card refresh pipeline       | DONE (pipeline + 2027 refresh, revalidation, benefit re-verification) — next: 2028 refresh from Sep 2027         | —                                                    |
+| 014 | Deployable store beyond one file | DONE — Option A (persistent volume, Dockerfile + compose) shipped 2026-12-08; Option B documented as future work | —                                                    |
+| 016 | Squint design upgrade            | DONE — phase 1 and 2 shipped 2026-12-09, verified live; phase 3 (shortlist duel) needs a freeze decision         | Research: `docs/research/squint-content-research.md` |

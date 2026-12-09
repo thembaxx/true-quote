@@ -24,7 +24,8 @@ import {
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, ease, spring } from "@/lib/motion";
+import { dealDelay, duration, ease, spring } from "@/lib/motion";
+import { RollCount } from "@/components/ui/RollCount";
 
 /**
  * Full-width blocks that may sit inside a section but are not deck cards:
@@ -268,26 +269,33 @@ export function SectionGrid({
               className="grid w-full gap-4 sm:grid-cols-2"
             >
               {[0, 1].map((index) => (
-                <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-4">
-                  <div className="flex items-center gap-3.5">
-                    <Skeleton className="size-14 shrink-0 rounded-tile" />
-                    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                      <Skeleton className="h-2.5 w-24" />
-                      <Skeleton className="h-5 w-3/5" />
+                <motion.div
+                  key={index}
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...spring.gentle, delay: dealDelay(index) }}
+                >
+                  <Card className="flex min-h-[260px] flex-col gap-3 p-4">
+                    <div className="flex items-center gap-3.5">
+                      <Skeleton className="size-14 shrink-0 rounded-tile" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                        <Skeleton className="h-2.5 w-24" />
+                        <Skeleton className="h-5 w-3/5" />
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Skeleton className="h-3 w-16" />
-                    <Skeleton className="h-2.5 w-full" />
-                    <Skeleton className="h-2.5 w-4/5" />
-                  </div>
-                  <div>
-                    <Skeleton className="h-9 w-2/5" />
-                  </div>
-                  <div className="mt-auto flex min-h-11 items-center">
-                    <Skeleton className="h-3 w-20" />
-                  </div>
-                </Card>
+                    <div className="flex flex-col gap-2">
+                      <Skeleton className="h-3 w-16" />
+                      <Skeleton className="h-2.5 w-full" />
+                      <Skeleton className="h-2.5 w-4/5" />
+                    </div>
+                    <div>
+                      <Skeleton className="h-9 w-2/5" />
+                    </div>
+                    <div className="mt-auto flex min-h-11 items-center">
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                  </Card>
+                </motion.div>
               ))}
             </motion.div>
           )}
@@ -368,9 +376,9 @@ export function SectionGrid({
                   </div>
                   <span
                     aria-hidden
-                    className="min-w-10 text-center text-caption tabular-nums text-ink-muted"
+                    className="inline-flex min-w-10 items-center justify-center gap-1 text-center text-caption tabular-nums text-ink-muted"
                   >
-                    {Math.min(active + 1, cardCount)} / {cardCount}
+                    <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
                   </span>
                   <button
                     type="button"

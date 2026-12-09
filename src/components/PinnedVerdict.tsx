@@ -44,7 +44,7 @@ export function PinnedVerdict({
           transition={spring.snappy}
           className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink">
+          <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
             <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
             <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
           </span>
@@ -52,7 +52,7 @@ export function PinnedVerdict({
           <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
           <ArrowUpRight
             aria-hidden
-            className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:inline"
+            className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
           />
         </motion.button>
 

@@ -188,9 +188,9 @@ export function IntentBar({
     <div className={shell}>
       <div className={`${width} relative`}>
         <motion.div
-          initial={dock === "docked" ? { opacity: 0, y: 8 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: ease.out }}
+          initial={dock === "docked" ? { opacity: 0, y: 16, scale: 0.98 } : false}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={dock === "docked" ? spring.gentle : { duration: 0.18, ease: ease.out }}
           className="flex flex-col gap-1.5"
         >
           <AnimatePresence initial={false}>

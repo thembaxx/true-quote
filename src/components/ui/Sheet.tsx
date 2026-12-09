@@ -111,7 +111,7 @@ export function Sheet({
                   aria-hidden
                   style={{ opacity: scrimOpacity }}
                   data-material="scrim"
-                  className="absolute inset-0 bg-black/45 backdrop-blur-[6px]"
+                  className="absolute inset-0 bg-scrim backdrop-blur-[6px]"
                 />
               </motion.div>
             </Dialog.Overlay>

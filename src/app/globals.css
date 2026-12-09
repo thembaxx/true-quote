@@ -51,6 +51,7 @@
   --color-verify: #008545; /* Link brand500, clears 4.5:1 as text */
   --color-verify-soft: #eafff1; /* as accent-soft above */
   --color-sun: #ffcc00; /* systemYellow */
+  --color-scrim: rgb(23 23 23 / 0.45); /* sheet scrim, tokenised in plans/016 */
 
   /* ---- Link brand scale (reference: docs/research/link-by-stripe/04) ----
    * Available to components as bg-brand-200 etc. Green is a fill with
@@ -210,6 +211,7 @@
   --color-verify: #00d66f; /* brand200 */
   --color-verify-soft: #12351f;
   --color-sun: #ffd60a; /* systemYellow */
+  --color-scrim: rgb(0 0 0 / 0.62); /* darker veil over near-black surfaces */
 
   --shadow-rest: inset 0 1px 0 rgb(255 255 255 / 0.04);
   --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 44px -26px rgb(0 0 0 / 0.7);
@@ -912,4 +914,48 @@
 
 .audit-sweep {
   animation: audit-sweep 1.8s var(--ease-inout) infinite;
+}
+
+/* ---- Skeleton shimmer (plans/016, Squint sk-shimmer) ----------------------
+ * One shared CSS sweep instead of a JS animation loop per block. The global
+ * reduced-motion block collapses this to its settled (empty) state. */
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* ---- Receipt paper grain and sheen (plans/016) ----------------------------
+ * The taste-slab finish adapted to paper: inline SVG turbulence grain (no
+ * asset download) at low opacity, plus a pointer sheen whose position the
+ * Receipt component sets as --sx/--sy custom properties. Decorative only. */
+.receipt-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+
+.receipt-sheen {
+  background: radial-gradient(
+    60% 50% at var(--sx, 50%) var(--sy, 50%),
+    rgb(255 255 255 / 0.16),
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Discrete counters roll vertically (plans/016): the strip holds repeated
+ * copies of the value and the track translates one slot per change. */
+.roll-track {
+  display: inline-flex;
+  flex-direction: column;
+  will-change: transform;
 }

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
+import { CountUp } from "@/components/ui/CountUp";
 
 export interface ChartPoint {
   label: string;
@@ -112,10 +113,10 @@ export function ChartCard({
         )}
         <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
-            {first.label} · {formatZar(first.valueZar)}
+            {first.label} · <CountUp value={first.valueZar} format={formatZar} duration={560} />
           </span>
           <span>
-            {last.label} · {formatZar(last.valueZar)}
+            {last.label} · <CountUp value={last.valueZar} format={formatZar} duration={560} />
           </span>
         </div>
         {caption && (

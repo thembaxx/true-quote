@@ -4,7 +4,9 @@ import { useId, useState } from "react";
 import { CaretRight, Check, Eye, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { spring } from "@/lib/motion";
+import { dealDelay, spring } from "@/lib/motion";
+import { useStreaming } from "@/components/streaming-context";
+import { useFinePointer } from "@/lib/use-fine-pointer";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
@@ -112,6 +114,14 @@ export function ProductComparisonCard({
 }) {
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
+  const streaming = useStreaming();
+  // Batch mounts (a finished turn deals in) stagger by rank; cards that
+  // stream in one by one are cause and effect, so they never wait (plans/015,
+  // plans/016 item 1).
+  const arriveDelay = streaming || reduce ? 0 : dealDelay((rank ?? 1) - 1);
+  // Desktop-only tactile lift: no hover transform on touch, where the swipe
+  // deck owns the gesture (plans/016 item 6).
+  const finePointer = useFinePointer();
   const [catchExpanded, setCatchExpanded] = useState(false);
   const catchId = useId();
   /** The phone clamp hides roughly everything past three lines; only then does the fade and the expand control earn their place. */
@@ -172,13 +182,16 @@ export function ProductComparisonCard({
 
   return (
     <motion.article
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      transition={spring.gentle}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      whileHover={
+        finePointer && !reduce ? { y: -2, transition: { ...spring.tactile, delay: 0 } } : undefined
+      }
+      transition={{ ...spring.gentle, delay: arriveDelay }}
       data-surface="card"
       data-deck-card=""
       data-catch-expanded={catchExpanded ? "true" : "false"}
-      className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
+      className="card-specular squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4"
     >
       <header className="flex items-center gap-3.5 pb-4">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />

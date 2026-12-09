@@ -39,9 +39,11 @@ import {
   groupSavedQuotes,
   readSavedQuotes,
   removeSavedQuote,
+  savedQuoteKey,
   writeSavedQuotes,
   type SavedQuote,
 } from "@/lib/saved-quotes";
+import { ProviderTile } from "@/components/ui/ProviderMark";
 import { REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
@@ -164,6 +166,29 @@ export default function QuoteDesk() {
   const [online, setOnline] = useState(true);
   const [saved, setSaved] = useState<SavedQuote[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Transient confirmation for a keep, with Undo (plans/016 item 3). Chrome
+  // only: it restates the provider the reader just kept, never a figure.
+  // Keeping happens inside the lock sheet, which sits above the dock, so
+  // the toast waits for the sheet to close and its timer starts then.
+  const [saveToast, setSaveToast] = useState<{
+    key: string;
+    provider: string;
+    name: string;
+  } | null>(null);
+  const saveToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (lockOpen || !saveToast) return;
+    saveToastTimer.current = setTimeout(() => setSaveToast(null), 4200);
+    return () => {
+      if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
+    };
+  }, [lockOpen, saveToast]);
   // The shelf is written from event handlers, not from an effect, so the ref is the
   // current list even when two saves land in the same tick.
   const savedRef = useRef<SavedQuote[]>([]);
@@ -376,6 +401,7 @@ export default function QuoteDesk() {
         ...(evidence ? { evidence } : {}),
       };
       commitSaved(addSavedQuote(savedRef.current, entry));
+      setSaveToast({ key: savedQuoteKey(entry), provider: entry.provider, name: entry.name });
     },
     [commitSaved],
   );
@@ -384,6 +410,13 @@ export default function QuoteDesk() {
     (key: string) => commitSaved(removeSavedQuote(savedRef.current, key)),
     [commitSaved],
   );
+
+  const undoSaveToast = useCallback(() => {
+    if (!saveToast) return;
+    unsaveQuote(saveToast.key);
+    setSaveToast(null);
+    if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
+  }, [saveToast, unsaveQuote]);
 
   const restoreSavedQuote = useCallback(
     (quote: SavedQuote) => commitSaved(addSavedQuote(savedRef.current, quote)),
@@ -741,6 +774,44 @@ export default function QuoteDesk() {
                         </AnimatePresence>
 
                         <div className="flex flex-col pt-2">
+                          <AnimatePresence initial={false}>
+                            {saveToast && !lockOpen && (
+                              <motion.div
+                                key="save-toast"
+                                role="status"
+                                initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 6 }}
+                                transition={spring.gentle}
+                                className="mb-2 flex items-center gap-2.5 rounded-row border border-line/60 bg-shell py-1.5 pl-1.5 pr-1 shadow-link-widget"
+                              >
+                                <ProviderTile name={saveToast.provider} size="md" />
+                                <p className="min-w-0 flex-1 text-footnote text-ink-muted">
+                                  <span className="block truncate font-semibold text-ink">
+                                    Kept {saveToast.provider}
+                                  </span>
+                                  <span className="block truncate">
+                                    {saveToast.name}. Find it under Compare.
+                                  </span>
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={undoSaveToast}
+                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                  Undo
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setSaveToast(null)}
+                                  aria-label="Dismiss saved message"
+                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                  <X aria-hidden className="size-3.5" />
+                                </button>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                           <AnimatePresence initial={false}>
                             {lockError && (
                               <motion.div

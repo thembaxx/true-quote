@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
 import { WordReveal } from "@/components/ui/WordReveal";
 import { datasetScopeLine } from "@/lib/dataset-scope";
@@ -35,11 +35,34 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 18, scale: 0.97, filter: "blur(6px)" },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { duration: 0.62, ease: ease.house },
+  },
+};
+
+/** Reduced motion: opacity only (plans/016 item 2). */
+const itemVariantsReduced = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
     transition: { duration: 0.28, ease: ease.out },
+  },
+};
+
+/** Squint deal-in for the suggestion chips (plans/016 item 2). */
+const chipVariants = {
+  hidden: { opacity: 0, y: 18, scale: 0.94, filter: "blur(6px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    filter: "blur(0px)",
+    transition: { duration: 0.62, ease: ease.house },
   },
 };
 
@@ -52,11 +75,32 @@ const fadeVariants = {
   },
 };
 
+/** Squint unblur (plans/016 item 2): the muted second register sharpens in. */
+const unblurVariants = {
+  hidden: { opacity: 0, filter: "blur(12px)" },
+  visible: {
+    opacity: 1,
+    filter: "blur(0px)",
+    transition: { duration: 0.9, ease: ease.house, delay: 0.14 },
+  },
+};
+
+const unblurVariantsReduced = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.3, ease: ease.out },
+  },
+};
+
 /**
  * The first run: decisive headline, inline composer, and three example chips
  * that fill the composer with a full worked prompt. Zero contact gate.
  */
 export function EmptyState({ composer }: { composer: ReactNode }) {
+  const reduce = useReducedMotion();
+  const items = reduce ? itemVariantsReduced : itemVariants;
+  const unblur = reduce ? unblurVariantsReduced : unblurVariants;
   return (
     <motion.section
       aria-labelledby="start-heading"
@@ -72,17 +116,18 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         >
           <WordReveal text="What are we comparing?" />
         </h1>
-        <p className="mt-4 text-callout text-ink-muted">
-          Ask once. Compare medical aid, cover and loans.
-        </p>
+        <motion.p variants={unblur} className="mt-4 text-callout text-ink-muted">
+          <span className="font-medium text-ink">Ask once.</span> Compare medical aid, cover and
+          loans.
+        </motion.p>
       </motion.div>
 
-      <motion.div variants={itemVariants} className="mt-8">
+      <motion.div variants={items} className="mt-8">
         {composer}
       </motion.div>
 
       <motion.div
-        variants={itemVariants}
+        variants={fadeVariants}
         className="mt-6 flex flex-wrap items-center justify-center gap-3"
         role="group"
         aria-label="Example comparisons"
@@ -90,6 +135,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         {SUGGESTIONS.map((suggestion) => (
           <motion.button
             key={suggestion.label}
+            variants={reduce ? undefined : chipVariants}
             type="button"
             aria-label={`Fill the composer with: ${suggestion.prompt}`}
             onClick={() => dispatchFillIntent(suggestion.prompt)}
@@ -103,7 +149,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       </motion.div>
 
       <motion.p
-        variants={itemVariants}
+        variants={items}
         className="mx-auto mt-8 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
       >
         Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
@@ -111,7 +157,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       </motion.p>
 
       <motion.p
-        variants={itemVariants}
+        variants={items}
         className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
       >
         No account needed · Dated datasets · The catch shown first · Nothing sent to a provider
@@ -119,7 +165,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       </motion.p>
 
       <motion.nav
-        variants={itemVariants}
+        variants={items}
         aria-label="Legal"
         className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
       >

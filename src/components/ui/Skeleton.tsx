@@ -1,17 +1,14 @@
 "use client";
 
-import { motion } from "motion/react";
-
-/** Adapted from easyui.site "Skeleton" (motion/react, light tokens only). */
+/**
+ * Skeleton block with the shared CSS shimmer sweep (plans/016). One
+ * keyframe animation for every block instead of a JS loop per block; the
+ * global reduced-motion CSS collapses it to its settled state.
+ */
 export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`relative overflow-hidden rounded-mini bg-line/70 ${className}`}>
-      <motion.span
-        className="absolute inset-0 bg-[linear-gradient(90deg,transparent,var(--color-ink),transparent)] opacity-10"
-        initial={{ x: "-100%" }}
-        animate={{ x: "100%" }}
-        transition={{ duration: 1.6, ease: "linear", repeat: Infinity, repeatDelay: 0.2 }}
-      />
+      <span className="skeleton-shimmer pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,var(--color-ink)_50%,transparent_70%)] opacity-10" />
     </div>
   );
 }

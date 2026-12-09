@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
 import { GeistMono } from "geist/font/mono";
 import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
+import { useFinePointer } from "@/lib/use-fine-pointer";
 
 /**
  * The receipt: the same object everywhere True Quote records a decision.
@@ -27,6 +28,23 @@ export function Receipt({
   sample?: boolean;
   note?: string;
 }) {
+  // Pointer sheen only where a fine pointer exists (plans/016 item 7):
+  // touch never gets the moving highlight, and it costs nothing on phones.
+  const finePointer = useFinePointer();
+
+  const trackSheen = (event: PointerEvent<HTMLDivElement>) => {
+    if (!finePointer) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+      "--sx",
+      `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`,
+    );
+    event.currentTarget.style.setProperty(
+      "--sy",
+      `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`,
+    );
+  };
+
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -56,9 +74,11 @@ export function Receipt({
 
   return (
     <div
-      className={`${GeistMono.variable} squircle rounded-row border border-line/60 bg-shell p-4 shadow-link-widget`}
+      onPointerMove={trackSheen}
+      className={`${GeistMono.variable} squircle relative overflow-hidden rounded-row border border-line/60 bg-shell p-4 shadow-link-widget`}
     >
-      <div className="flex items-center gap-3">
+      <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
+      <div className="relative flex items-center gap-3">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
           <motion.span
             initial={stamped ? { scale: 0.55, rotate: -14, opacity: 0 } : false}
@@ -78,7 +98,7 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-line/70 pt-3">
+      <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-line/70 pt-3">
         <div className="min-w-0">
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
@@ -134,8 +154,11 @@ export function Receipt({
         </span>
       </div>
 
-      <div aria-hidden className="barcode mt-3.5 h-8 w-full opacity-80" data-barcode="" />
-      {note && <p className="mt-2.5 text-footnote text-ink-subtle">{note}</p>}
+      <div aria-hidden className="barcode relative mt-3.5 h-8 w-full opacity-80" data-barcode="" />
+      {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}
+      {finePointer && (
+        <span aria-hidden className="receipt-sheen pointer-events-none absolute inset-0" />
+      )}
     </div>
   );
 }
