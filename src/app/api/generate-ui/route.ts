@@ -13,7 +13,7 @@ import { pipeJsonRender } from "@json-render/core";
 import { uiCatalog } from "@/lib/catalog";
 import { cannotBePricedWithTools, declinedDetails } from "@/lib/intake";
 import { missingRequiredDetails, requirementsForTools, toolsForText } from "@/lib/requirements";
-import { incomeRedactions } from "@/lib/redact";
+import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
@@ -205,7 +205,7 @@ export async function POST(req: Request): Promise<Response> {
   // its answer: without a journal the turn is not on record, so a lock against it is
   // refused rather than checked against nothing.
   const journal = await openRunJournal(body.id, {
-    redact: incomeRedactions(latestUserText),
+    redact: [...incomeRedactions(latestUserText), ...dobRedactions(latestUserText)],
   }).catch((error: unknown) => {
     console.error("run journal unavailable", error);
     return null;

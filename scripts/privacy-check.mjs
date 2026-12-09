@@ -6,7 +6,7 @@ import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const { incomeRedactions, redactText } = await import("../src/lib/redact.ts");
+const { dobRedactions, incomeRedactions, redactText } = await import("../src/lib/redact.ts");
 
 const has = (values, expected) =>
   assert.ok(
@@ -64,6 +64,29 @@ const CASES = [
     "a short secret is ignored",
     () => {
       assert.equal(redactText("a b c", ["a"]), "a b c");
+    },
+  ],
+  [
+    "a date of birth is redacted in its labelled forms",
+    () => {
+      has(
+        dobRedactions("Profile: date of birth 1990-05-12, monthly income R35 000."),
+        "1990-05-12",
+      );
+      has(dobRedactions("- ageYears: 36 (date of birth 1990-05-12)"), "1990-05-12");
+      has(dobRedactions("dateOfBirth: 1985-03-04"), "1985-03-04");
+      const tokens = dobRedactions("date of birth 1990-05-12");
+      assert.equal(
+        redactText("Born 1990-05-12, the member is 36.", tokens),
+        "Born [redacted], the member is 36.",
+      );
+    },
+  ],
+  [
+    "an unlabelled date is left alone",
+    () => {
+      assert.deepEqual(dobRedactions("Rate card effective 2027-01-01."), []);
+      assert.deepEqual(dobRedactions("Compare medical aid for my family."), []);
     },
   ],
 ];

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -39,6 +39,25 @@ export function storeModeFor(env: NodeJS.ProcessEnv = process.env): {
 
 export function storeMode(): { mode: StoreMode; persistent: boolean } {
   return storeModeFor(process.env);
+}
+
+/**
+ * The shipped Docker image bakes DATA_DIR=/data and expects a mounted
+ * volume there. A container started without the volume still opens the
+ * store happily — in its ephemeral layer — so env shape alone reports
+ * "persistent" for a deployment that loses everything on replacement.
+ * Where the platform exposes the mount table, /data counts as persistent
+ * only when something is actually mounted on it. Anywhere the mount table
+ * cannot be read, this stays silent (true) rather than guessing.
+ */
+export function dockerDataVolumeMounted(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.DATA_DIR?.trim() !== "/data") return true;
+  try {
+    const mounts = readFileSync("/proc/mounts", "utf8");
+    return mounts.split("\n").some((line) => line.split(" ")[1] === "/data");
+  } catch {
+    return true;
+  }
 }
 
 let warned = false;

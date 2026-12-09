@@ -14,6 +14,15 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# The operator contact channel is public build-time config (NEXT_PUBLIC_):
+# the Privacy/Help pages and the PDF schedule print it, and POPIA rights
+# requests have nowhere to go without it. Pass at build time, e.g.
+#   docker build --build-arg NEXT_PUBLIC_CONTACT_EMAIL=privacy@example.co.za .
+# (compose wires it from the host environment).
+ARG NEXT_PUBLIC_CONTACT_EMAIL=""
+ARG NEXT_PUBLIC_CONTACT_PHONE=""
+ENV NEXT_PUBLIC_CONTACT_EMAIL=$NEXT_PUBLIC_CONTACT_EMAIL
+ENV NEXT_PUBLIC_CONTACT_PHONE=$NEXT_PUBLIC_CONTACT_PHONE
 # No GOOGLE_GENERATIVE_AI_API_KEY is needed at build time; without it the
 # comparison endpoint answers 503 at runtime and everything else still works.
 RUN pnpm build

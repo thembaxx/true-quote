@@ -19,6 +19,7 @@ const { openRunJournal, pruneJournalRetention, readTurnsFrom, recordTurn } =
 const { DECISION_WINDOW_MS, appendDecision, confirmDecision, proposeDecision, readDecisionsFrom } =
   await import("../src/lib/decisions.ts");
 const { closeStore, store } = await import("../src/lib/db.ts");
+const { eraseChat } = await import("../src/lib/erasure.ts");
 const { readEvents } = await import("../src/lib/event-store.ts");
 const { summarise } = await import("../src/lib/events.ts");
 const { searchCredit } = await import("../src/lib/engine/credit.ts");
@@ -517,7 +518,7 @@ const CASES = [
     },
   ],
   [
-    "retention prunes old turns and stream files, keeps recent ones",
+    "retention prunes old turns, decisions, events and stream files, keeps recent ones",
     async () => {
       const oldAt = NOW - 40 * 24 * 60 * 60 * 1000;
       await recordTurn({
@@ -540,12 +541,128 @@ const CASES = [
       const oldDate = new Date(oldAt);
       await utimes(ancient, oldDate, oldDate);
 
+      // Decisions and events age out on the same window, not just turns.
+      const db = store();
+      db.prepare(
+        "INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+      ).run("ancient-decision", "pending", oldAt, null, "{}");
+      db.prepare(
+        "INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+      ).run("recent-decision", "pending", NOW, null, "{}");
+      db.prepare("INSERT INTO events (id, name, at, body) VALUES (?, ?, ?, ?)").run(
+        "ancient-event",
+        "turn_end",
+        oldAt,
+        "{}",
+      );
+
       const pruned = await pruneJournalRetention(NOW, 30);
       assert.ok(pruned.turns >= 1, "the ancient turn should be pruned");
       assert.ok(pruned.files >= 1, "the ancient stream file should be pruned");
+      assert.ok(pruned.decisions >= 1, "the ancient decision should be pruned");
+      assert.ok(pruned.events >= 1, "the ancient event should be pruned");
       const ids = readTurnsFrom(store()).map((turn) => turn.turnId);
       assert.ok(!ids.includes("turn_ancient"), "ancient turn survived pruning");
       assert.ok(ids.includes("turn_ok"), "recent turn was pruned");
+      const decisionIds = db
+        .prepare("SELECT id FROM decisions")
+        .all()
+        .map((row) => row.id);
+      assert.ok(!decisionIds.includes("ancient-decision"), "ancient decision survived");
+      assert.ok(decisionIds.includes("recent-decision"), "recent decision was pruned");
+      const eventIds = db
+        .prepare("SELECT id FROM events")
+        .all()
+        .map((row) => row.id);
+      assert.ok(!eventIds.includes("ancient-event"), "ancient event survived");
+    },
+  ],
+  [
+    "erasure removes one chat's files, turns, decisions and events, nothing else",
+    async () => {
+      const db = store();
+      await recordTurn({
+        turnId: "turn_erase_me",
+        chatId: "erasechat",
+        at: NOW,
+        ok: true,
+        figures: 1,
+        traced: 1,
+        calls: 1,
+        errorCount: 0,
+        rows: ROWS,
+      });
+      const streams = join(DATA, "streams");
+      await writeFile(join(streams, "erasechat.sse"), "data: {}\n", "utf8");
+      await writeFile(join(streams, "erasechat.done"), "", "utf8");
+      const pending = JSON.stringify({
+        type: "pending",
+        id: "erase-decision",
+        chatId: "erasechat",
+        at: NOW,
+        turnId: "turn_erase_me",
+        turnAt: NOW,
+        turnOk: true,
+        evidence: "turn",
+        quote: {},
+      });
+      const bound = JSON.stringify({
+        type: "bound",
+        id: "erase-decision",
+        at: NOW,
+        consent: true,
+        reference: "CC-2026-ERASE1",
+        callbackRequested: true,
+        details: { chronicSpend: "R1 250" },
+      });
+      db.prepare(
+        "INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+      ).run("erase-decision", "pending", NOW, null, pending);
+      db.prepare(
+        "INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+      ).run("erase-decision", "bound", NOW, "CC-2026-ERASE1", bound);
+      db.prepare("INSERT INTO events (id, name, at, body) VALUES (?, ?, ?, ?)").run(
+        "turn:turn_erase_me",
+        "turn_end",
+        NOW,
+        JSON.stringify({
+          id: "turn:turn_erase_me",
+          name: "turn_end",
+          at: NOW,
+          turnId: "turn_erase_me",
+        }),
+      );
+
+      const result = await eraseChat("erasechat");
+      assert.equal(result.turns, 1);
+      assert.equal(result.decisions, 2);
+      assert.equal(result.events, 1);
+      assert.equal(result.files, 2);
+      const ids = readTurnsFrom(store()).map((turn) => turn.turnId);
+      assert.ok(!ids.includes("turn_erase_me"), "erased turn survived");
+      assert.ok(ids.includes("turn_ok"), "another chat's turn was erased");
+      const decisionIds = db
+        .prepare("SELECT id FROM decisions")
+        .all()
+        .map((row) => row.id);
+      assert.ok(!decisionIds.includes("erase-decision"), "erased decision survived");
+      const eventIds = db
+        .prepare("SELECT id FROM events")
+        .all()
+        .map((row) => row.id);
+      assert.ok(!eventIds.includes("turn:turn_erase_me"), "erased event survived");
+      const { access } = await import("node:fs/promises");
+      await assert.rejects(access(join(streams, "erasechat.sse")));
+      await assert.rejects(access(join(streams, "erasechat.done")));
+      // Erasing again is a clean zero, and an unsafe id erases nothing.
+      assert.deepEqual(await eraseChat("erasechat"), {
+        chatId: "erasechat",
+        turns: 0,
+        decisions: 0,
+        events: 0,
+        files: 0,
+      });
+      assert.equal((await eraseChat("../nope")).turns, 0);
     },
   ],
 ];

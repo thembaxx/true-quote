@@ -27,7 +27,7 @@ export function streamFile(chatId: string): string {
   return join(streamsDir(), `${chatId}.sse`);
 }
 
-function doneFile(chatId: string): string {
+export function doneFile(chatId: string): string {
   return join(streamsDir(), `${chatId}.done`);
 }
 
@@ -172,16 +172,19 @@ export function journalRetentionDays(value: string | undefined): number {
 }
 
 /**
- * Deletes journal stream files and turn records older than the retention
- * window. Turns are evidence for locks, and locks expire in minutes, so a
- * month-old turn has no remaining use — keeping it only grows the store
- * that holds redacted-but-sensitive intake data. Runs once per process,
- * kicked off from openRunJournal.
+ * Deletes journal stream files and every store table's aged rows: turns,
+ * decisions and events alike. Turns are evidence for locks, and locks
+ * expire in minutes, so a month-old turn has no remaining use — keeping it
+ * (or the decision details and events recorded against it) only grows the
+ * store that holds redacted-but-sensitive intake data. Saved quotes expire
+ * on the same window client-side, so server rows older than it support
+ * nothing reachable. Runs at process start and then daily, kicked off from
+ * openRunJournal, so a long-lived process keeps pruning.
  */
 export async function pruneJournalRetention(
   nowMs: number = Date.now(),
   retentionDays: number = journalRetentionDays(process.env.JOURNAL_RETENTION_DAYS),
-): Promise<{ files: number; turns: number }> {
+): Promise<{ files: number; turns: number; decisions: number; events: number }> {
   const cutoff = nowMs - retentionDays * 24 * 60 * 60 * 1000;
   let files = 0;
   try {
@@ -198,19 +201,37 @@ export async function pruneJournalRetention(
   } catch {
     // No streams directory yet: nothing to prune.
   }
-  const result = store().prepare("DELETE FROM turns WHERE at < ?").run(cutoff) as {
-    changes?: number | bigint;
+  const db = store();
+  const deleted = (table: string): number =>
+    Number(
+      (
+        db.prepare(`DELETE FROM ${table} WHERE at < ?`).run(cutoff) as {
+          changes?: number | bigint;
+        }
+      ).changes ?? 0,
+    );
+  return {
+    files,
+    turns: deleted("turns"),
+    decisions: deleted("decisions"),
+    events: deleted("events"),
   };
-  return { files, turns: Number(result.changes ?? 0) };
 }
 
-let retentionKickedOff = false;
+const RETENTION_INTERVAL_MS = 24 * 60 * 60 * 1000;
+let retentionScheduleStarted = false;
 function kickOffRetention(): void {
-  if (retentionKickedOff) return;
-  retentionKickedOff = true;
-  void pruneJournalRetention().catch((error: unknown) => {
-    console.error("journal retention prune failed", error);
-  });
+  if (retentionScheduleStarted) return;
+  retentionScheduleStarted = true;
+  const prune = (): void => {
+    void pruneJournalRetention().catch((error: unknown) => {
+      console.error("journal retention prune failed", error);
+    });
+  };
+  prune();
+  const timer = setInterval(prune, RETENTION_INTERVAL_MS);
+  // A background timer must never hold a short-lived process open.
+  if (typeof timer === "object" && "unref" in timer) timer.unref();
 }
 
 /** Every turn, oldest first. Exported so the checks can assert on the journal itself. */

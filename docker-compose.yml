@@ -3,7 +3,13 @@
 #   GOOGLE_GENERATIVE_AI_API_KEY=... docker compose up -d --build
 services:
   truequote:
-    build: .
+    build:
+      context: .
+      args:
+        # Build-time public config: the operator channel printed on the
+        # legal pages and PDF schedule. Rebuild after changing it.
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
     ports:
       - "3000:3000"
     environment:
