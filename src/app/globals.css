@@ -390,6 +390,24 @@
     letter-spacing: -0.03em;
     word-spacing: normal;
   }
+
+  /* Theme crossfade (plans/017 item 11): token surfaces ease between
+   * appearances instead of snapping. Layered so element-owned transition
+   * utilities (composer, buttons) still win where they declare their own,
+   * and gated off entirely under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    body,
+    [class*="bg-shell"],
+    [class*="bg-page"],
+    [class*="bg-surface"],
+    [class*="bg-inset"],
+    [class*="bg-canvas"] {
+      transition:
+        background-color var(--duration-medium) var(--ease-ui),
+        border-color var(--duration-medium) var(--ease-ui),
+        color var(--duration-medium) var(--ease-ui);
+    }
+  }
 }
 
 /* Dotted leaders in rows, the receipt and the table, so figures line up without a box. */

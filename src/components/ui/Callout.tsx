@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Info, SealCheck, WarningCircle } from "@phosphor-icons/react";
-import { keepMoneyTogether } from "@/lib/keep-money";
+import { CatchText } from "@/components/ui/CatchText";
 
 export type CalloutTone = "catch" | "verified" | "info";
 
@@ -63,7 +63,7 @@ export function Callout({
         {label ?? style.label}
       </span>
       <p className={`text-callout text-pretty ${style.text} ${textClassName}`}>
-        {keepMoneyTogether(children as string)}
+        {typeof children === "string" ? <CatchText text={children} /> : children}
       </p>
     </div>
   );

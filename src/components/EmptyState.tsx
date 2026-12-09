@@ -150,7 +150,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
 
       <motion.p
         variants={items}
-        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
+        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center font-mono text-caption leading-relaxed text-ink-muted"
       >
         Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
         cards; the rest are indicative and labelled on every card.
@@ -158,7 +158,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
 
       <motion.p
         variants={items}
-        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
+        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center font-mono text-caption leading-relaxed text-ink-muted"
       >
         No account needed · Dated datasets · The catch shown first · Nothing sent to a provider
         unless you ask

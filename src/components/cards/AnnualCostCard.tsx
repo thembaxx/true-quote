@@ -10,6 +10,7 @@ import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { useDeckRegistration } from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
+import { CatchText } from "@/components/ui/CatchText";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import {
@@ -164,7 +165,7 @@ export function AnnualCostCard({
         </p>
         <div className="relative">
           <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
-            {keepMoneyTogether(finePrintCatch)}
+            <CatchText text={finePrintCatch} />
           </p>
           {catchClamps && !catchExpanded && (
             <span

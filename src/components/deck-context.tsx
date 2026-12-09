@@ -16,23 +16,40 @@ export interface DeckCardRow {
   provider: string;
   name: string;
   annualTotalZar?: number;
+  /** Like-for-like annual figure for the monthly/annual view toggle (plans/017 item 12). */
+  annualFigureZar?: number;
 }
+
+/** Which cadence a deck is showing. Cards fall back to monthly without an annual figure. */
+export type DeckCadence = "monthly" | "annual";
 
 interface DeckContextValue {
   registerCard: (row: DeckCardRow) => () => void;
+  cadence: DeckCadence;
 }
 
 const DeckContext = createContext<DeckContextValue | null>(null);
 
 export function DeckRegistrationProvider({
   registerCard,
+  cadence = "monthly",
   children,
 }: {
   registerCard: (row: DeckCardRow) => () => void;
+  cadence?: DeckCadence;
   children: ReactNode;
 }) {
-  const value = useMemo<DeckContextValue>(() => ({ registerCard }), [registerCard]);
+  const value = useMemo<DeckContextValue>(
+    () => ({ registerCard, cadence }),
+    [registerCard, cadence],
+  );
   return <DeckContext value={value}>{children}</DeckContext>;
+}
+
+/** The cadence the owning section is showing; monthly outside a section. */
+export function useDeckCadence(): DeckCadence {
+  const context = useContext(DeckContext);
+  return context?.cadence ?? "monthly";
 }
 
 /**
@@ -43,7 +60,8 @@ export function DeckRegistrationProvider({
  */
 export function useDeckRegistration(row: DeckCardRow): void {
   const context = useContext(DeckContext);
-  const { productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar } = row;
+  const { productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar, annualFigureZar } =
+    row;
   useEffect(() => {
     if (!context) return;
     return context.registerCard({
@@ -53,8 +71,18 @@ export function useDeckRegistration(row: DeckCardRow): void {
       provider,
       name,
       ...(annualTotalZar !== undefined ? { annualTotalZar } : {}),
+      ...(annualFigureZar !== undefined ? { annualFigureZar } : {}),
     });
-  }, [context, productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar]);
+  }, [
+    context,
+    productId,
+    monthlyZar,
+    finePrintCatch,
+    provider,
+    name,
+    annualTotalZar,
+    annualFigureZar,
+  ]);
 }
 
 /** Stable registration callback factory for SectionGrid's row state. */
@@ -72,7 +100,8 @@ export function useDeckRowRegistration(
           current.finePrintCatch === row.finePrintCatch &&
           current.provider === row.provider &&
           current.name === row.name &&
-          current.annualTotalZar === row.annualTotalZar
+          current.annualTotalZar === row.annualTotalZar &&
+          current.annualFigureZar === row.annualFigureZar
         ) {
           return previous;
         }

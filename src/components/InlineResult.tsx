@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
+import { CatchText } from "@/components/ui/CatchText";
 import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -167,9 +168,11 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             The catch
           </p>
           <p className="mt-1.5 max-w-[62ch] text-pretty text-callout text-ink">
-            {best.finePrintCatch
-              ? keepMoneyTogether(best.finePrintCatch)
-              : "No further catch was returned with this row."}
+            {best.finePrintCatch ? (
+              <CatchText text={best.finePrintCatch} />
+            ) : (
+              "No further catch was returned with this row."
+            )}
           </p>
         </div>
 

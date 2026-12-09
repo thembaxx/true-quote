@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
 import { GeistMono } from "geist/font/mono";
 import { AnimatePresence, motion } from "motion/react";
-import { press, spring } from "@/lib/motion";
+import { ease, press, spring } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 
 /**
@@ -65,6 +65,13 @@ export function Receipt({
       setCopied(false);
     }
   };
+
+  // Deterministic barcode columns derived from the reference itself
+  // (plans/017 item 7): the same reference always draws the same bars.
+  const bars = Array.from({ length: 42 }, (_, index) => {
+    const code = reference.charCodeAt(index % Math.max(reference.length, 1)) || 48;
+    return { key: index, width: 1 + (code % 3) };
+  });
 
   const date = new Date(issuedAt).toLocaleDateString("en-ZA", {
     day: "numeric",
@@ -154,7 +161,22 @@ export function Receipt({
         </span>
       </div>
 
-      <div aria-hidden className="barcode relative mt-3.5 h-8 w-full opacity-80" data-barcode="" />
+      <div
+        aria-hidden
+        className="relative mt-3.5 flex h-8 items-stretch justify-between opacity-80"
+        data-barcode=""
+      >
+        {bars.map((bar) => (
+          <motion.span
+            key={bar.key}
+            className="bg-ink"
+            style={{ width: `${bar.width}px`, transformOrigin: "bottom" }}
+            initial={stamped ? { scaleY: 0 } : false}
+            animate={{ scaleY: 1 }}
+            transition={{ duration: 0.3, ease: ease.house, delay: 0.06 + bar.key * 0.012 }}
+          />
+        ))}
+      </div>
       {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}
       {finePointer && (
         <span aria-hidden className="receipt-sheen pointer-events-none absolute inset-0" />

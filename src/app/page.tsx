@@ -726,7 +726,7 @@ export default function QuoteDesk() {
                               initial={{ opacity: 0, y: 8, scale: 0.985 }}
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               transition={spring.gentle}
-                              className="flex w-full scroll-mt-24 justify-end"
+                              className={`flex w-full scroll-mt-24 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                             >
                               <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-footnote text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}
@@ -743,7 +743,7 @@ export default function QuoteDesk() {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={spring.gentle}
-                            className="min-w-0"
+                            className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
                           >
                             <AssistantReply
                               message={message}

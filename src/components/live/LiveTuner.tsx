@@ -2,6 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
@@ -183,7 +185,12 @@ function Panel({
   verified: boolean;
 }) {
   return (
-    <>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={spring.gentle}
+      className="flex flex-col"
+    >
       {(input.kind === "medical" || input.kind === "medicalYear") && (
         <MedicalLivePanel
           initial={input.value}
@@ -214,7 +221,7 @@ function Panel({
         <HomeLoanLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
       {input.kind === "simulate" && <SimulateLivePanel initial={input.value} />}
-    </>
+    </motion.div>
   );
 }
 

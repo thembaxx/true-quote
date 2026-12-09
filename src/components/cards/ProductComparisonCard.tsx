@@ -10,9 +10,10 @@ import { useFinePointer } from "@/lib/use-fine-pointer";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { useDeckRegistration } from "@/components/deck-context";
+import { useDeckCadence, useDeckRegistration } from "@/components/deck-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
+import { CatchText } from "@/components/ui/CatchText";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { priceScopeNote } from "@/lib/price-scope";
 import {
@@ -126,7 +127,20 @@ export function ProductComparisonCard({
   const catchId = useId();
   /** The phone clamp hides roughly everything past three lines; only then does the fade and the expand control earn their place. */
   const catchClamps = finePrintCatch.length > 160;
-  useDeckRegistration({ productId, monthlyZar, finePrintCatch, provider, name });
+  // Like-for-like annual figure for the deck toggle (plans/017 item 12):
+  // medical carries annualZar, insurance its annual premium. Credit cards
+  // publish neither, so their sections never offer the toggle.
+  const annualFigure = annualZar ?? annualPremiumZar;
+  const cadenceMode = useDeckCadence();
+  const showAnnual = cadenceMode === "annual" && annualFigure !== undefined;
+  useDeckRegistration({
+    productId,
+    monthlyZar,
+    finePrintCatch,
+    provider,
+    name,
+    ...(annualFigure !== undefined ? { annualFigureZar: annualFigure } : {}),
+  });
   // Phone decks are summary-only (globals.css hides `[data-card-more]`
   // under 40rem; the detail sheet carries those lines); wider surfaces
   // always show everything on the card.
@@ -182,12 +196,13 @@ export function ProductComparisonCard({
 
   return (
     <motion.article
+      layoutId={`offer-card-${productId}`}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       whileHover={
         finePointer && !reduce ? { y: -2, transition: { ...spring.tactile, delay: 0 } } : undefined
       }
-      transition={{ ...spring.gentle, delay: arriveDelay }}
+      transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
       data-deck-card=""
       data-catch-expanded={catchExpanded ? "true" : "false"}
@@ -217,7 +232,7 @@ export function ProductComparisonCard({
         </p>
         <div className="relative">
           <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
-            {keepMoneyTogether(finePrintCatch)}
+            <CatchText text={finePrintCatch} />
           </p>
           {catchClamps && !catchExpanded && (
             <span
@@ -246,8 +261,8 @@ export function ProductComparisonCard({
 
       <div className="border-t border-line/70 py-4">
         <MoneyPair
-          primary={formatZar(monthlyZar)}
-          cadence="/ month"
+          primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
+          cadence={showAnnual ? "/ year" : "/ month"}
           caption={priceScopeNote(category).short}
         />
         {/* Structured costs lead at every width: excess, co-payments and

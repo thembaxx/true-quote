@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
 import { ProviderTile } from "@/components/ui/ProviderMark";
+import { CatchText } from "@/components/ui/CatchText";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
-import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { DISMISS_OFFSET_PX, DISMISS_VELOCITY_PX_S, projectMomentum, spring } from "@/lib/motion";
+import { useFinePointer } from "@/lib/use-fine-pointer";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
 
@@ -74,19 +75,29 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
               >
                 {row.label}
               </th>
-              {row.values.map((value, index) => (
-                <td key={index} className="px-1 py-2.5 text-center">
-                  <span
-                    className={
-                      row.monthly && savedQuoteKey(quotes[index]) === cheapestKey
-                        ? "figure text-callout font-semibold text-verify"
-                        : "figure text-callout text-ink"
-                    }
-                  >
-                    {value}
-                  </span>
-                </td>
-              ))}
+              {row.values.map((value, index) => {
+                const isCheapest = row.monthly && savedQuoteKey(quotes[index]) === cheapestKey;
+                return (
+                  <td key={index} className="px-1 py-2.5 text-center">
+                    <span
+                      className={
+                        isCheapest
+                          ? "figure relative inline-block px-2 py-0.5 text-callout font-semibold text-verify"
+                          : "figure inline-block px-2 py-0.5 text-callout text-ink"
+                      }
+                    >
+                      {isCheapest && (
+                        <motion.span
+                          layoutId={`cheapest-cell-${group.category}`}
+                          aria-hidden
+                          className="absolute inset-0 rounded-control bg-accent-soft"
+                        />
+                      )}
+                      <span className="relative">{value}</span>
+                    </span>
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
@@ -131,6 +142,9 @@ export function CompareSavedSheet({
   const [confirmClear, setConfirmClear] = useState(false);
   const [diffOnly, setDiffOnly] = useState(false);
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
+  // Swipe-to-remove is a fine-pointer gesture only (plans/017 item 8):
+  // touch keeps the X buttons and trouble-free sheet scrolling.
+  const finePointer = useFinePointer();
   const removedTimer = useRef<number | undefined>(undefined);
 
   useEffect(
@@ -290,6 +304,24 @@ export function CompareSavedSheet({
                     </button>
                   </span>
                 )}
+                {group.quotes.length > 1 &&
+                  group.dearest.monthlyZar > group.cheapest.monthlyZar && (
+                    <div aria-hidden className="relative h-2 w-full rounded-full bg-muted">
+                      {group.quotes.map((quote) => (
+                        <span
+                          key={savedQuoteKey(quote)}
+                          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                            savedQuoteKey(quote) === savedQuoteKey(group.cheapest)
+                              ? "h-4 w-2 bg-verify"
+                              : "h-3.5 w-1.5 bg-ink-subtle"
+                          }`}
+                          style={{
+                            left: `${((quote.monthlyZar - group.cheapest.monthlyZar) / (group.dearest.monthlyZar - group.cheapest.monthlyZar)) * 100}%`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
               </div>
 
               <CompareMatrix group={group} diffOnly={diffOnly} />
@@ -304,7 +336,21 @@ export function CompareSavedSheet({
                       <motion.li
                         key={key}
                         layout
-                        exit={{ opacity: 0, scale: 0.98 }}
+                        drag={finePointer ? "x" : false}
+                        dragDirectionLock
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.6}
+                        dragMomentum={false}
+                        onDragEnd={(_, info) => {
+                          const projected = info.offset.x + projectMomentum(info.velocity.x);
+                          if (
+                            projected > DISMISS_OFFSET_PX ||
+                            info.velocity.x > DISMISS_VELOCITY_PX_S
+                          ) {
+                            handleRemove(quote);
+                          }
+                        }}
+                        exit={{ opacity: 0, scale: 0.98, x: 90 }}
                         transition={spring.gentle}
                       >
                         <article className="border-t border-line/70 pt-4">
@@ -332,7 +378,7 @@ export function CompareSavedSheet({
 
                           {quote.finePrintCatch && (
                             <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout text-ink">
-                              {keepMoneyTogether(quote.finePrintCatch)}
+                              <CatchText text={quote.finePrintCatch} />
                             </p>
                           )}
 

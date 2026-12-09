@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
+import { CatchText } from "@/components/ui/CatchText";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { RateCardNote } from "@/components/RateCardNote";
@@ -96,8 +97,9 @@ export function OfferDetailSheet() {
       {offer && (
         <motion.div
           key={offer.productId}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
+          layoutId={`offer-card-${offer.productId}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={spring.gentle}
           className="flex flex-col gap-3 pb-1 pt-2"
         >
@@ -146,9 +148,11 @@ export function OfferDetailSheet() {
               The catch
             </p>
             <p className="mt-2 text-pretty text-body text-ink">
-              {offer.finePrintCatch
-                ? keepMoneyTogether(offer.finePrintCatch)
-                : "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."}
+              {offer.finePrintCatch ? (
+                <CatchText text={offer.finePrintCatch} />
+              ) : (
+                "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."
+              )}
             </p>
           </div>
 

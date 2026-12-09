@@ -1,10 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { duration, spring } from "@/lib/motion";
 import { CountUp } from "@/components/ui/CountUp";
 
 export interface ChartPoint {
@@ -36,6 +37,7 @@ export function ChartCard({
   comparisonLabel?: string;
 }) {
   const reduce = useReducedMotion();
+  const [selected, setSelected] = useState<number | null>(null);
   if (points.length < 2) return null;
   const comparison =
     comparisonPoints && comparisonPoints.length >= 2 ? comparisonPoints : undefined;
@@ -47,6 +49,15 @@ export function ChartCard({
   const first = points[0];
   const last = points[points.length - 1];
   const barHeight = (valueZar: number) => Math.max((valueZar / max) * 100, valueZar > 0 ? 2 : 0);
+  const selectedPoint =
+    selected !== null && selected >= 0 && selected < points.length ? points[selected] : undefined;
+  const selectedOther = selectedPoint ? comparison?.[selected as number] : undefined;
+  const selectedText = selectedPoint
+    ? `${selectedPoint.label}: ${formatZar(selectedPoint.valueZar)}` +
+      (selectedOther
+        ? ` · ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
+        : "")
+    : "Tap or focus a bar for its value.";
 
   return (
     <Card as="article" className="flex flex-col gap-3 p-4">
@@ -58,46 +69,76 @@ export function ChartCard({
         {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
       </div>
 
+      <p role="status" className="min-h-5 text-caption tabular-nums text-ink-muted">
+        {selectedText}
+      </p>
+
       <div>
-        <div
-          role="img"
-          aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
-          className="flex h-40 items-end gap-1"
-        >
-          {points.map((point, index) => {
-            const other = comparison?.[index];
-            return (
-              <span
-                key={`${point.label}-${index}`}
-                className="flex min-w-0 flex-1 items-end gap-0.5 self-stretch"
-              >
-                <motion.span
-                  title={
-                    comparison
-                      ? `${point.label}: ${formatZar(point.valueZar)}`
-                      : `${point.label}: ${formatZar(point.valueZar)}`
+        <div className="relative h-40">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+          >
+            {[0, 1, 2, 3].map((line) => (
+              <span key={line} className="border-t border-dotted border-line-strong/70" />
+            ))}
+          </div>
+          <div
+            role="group"
+            aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
+            className="absolute inset-0 flex items-end gap-1"
+          >
+            {points.map((point, index) => {
+              const other = comparison?.[index];
+              const isSelected = selected === index;
+              const barOpacity = selected === null || isSelected ? 1 : 0.45;
+              return (
+                <button
+                  key={`${point.label}-${index}`}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={
+                    `${point.label}: ${formatZar(point.valueZar)}` +
+                    (other
+                      ? `; ${comparisonLabel ?? "comparison"} ${formatZar(other.valueZar)}`
+                      : "")
                   }
-                  aria-hidden
-                  className="min-w-0 flex-1 rounded-t-xs bg-accent-fill"
-                  style={{ height: `${barHeight(point.valueZar)}%`, transformOrigin: "bottom" }}
-                  initial={reduce ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
-                  animate={reduce ? { opacity: 1 } : { scaleY: 1, opacity: 1 }}
-                  transition={{ ...spring.gentle, delay: Math.min(index * 0.03, 0.5) }}
-                />
-                {other && (
+                  onClick={() => setSelected(index)}
+                  onFocus={() => setSelected(index)}
+                  className="flex min-w-0 flex-1 cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
                   <motion.span
-                    title={`${other.label}: ${formatZar(other.valueZar)}`}
                     aria-hidden
-                    className="min-w-0 flex-1 rounded-t-xs bg-warn/70"
-                    style={{ height: `${barHeight(other.valueZar)}%`, transformOrigin: "bottom" }}
+                    className="min-w-0 flex-1 rounded-t-xs bg-accent-fill"
+                    style={{ height: `${barHeight(point.valueZar)}%`, transformOrigin: "bottom" }}
                     initial={reduce ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
-                    animate={reduce ? { opacity: 1 } : { scaleY: 1, opacity: 1 }}
-                    transition={{ ...spring.gentle, delay: Math.min(index * 0.03, 0.5) }}
+                    animate={reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }}
+                    transition={{
+                      ...spring.gentle,
+                      delay: Math.min(index * 0.03, 0.5),
+                      opacity: { duration: duration.short },
+                    }}
                   />
-                )}
-              </span>
-            );
-          })}
+                  {other && (
+                    <motion.span
+                      aria-hidden
+                      className="min-w-0 flex-1 rounded-t-xs bg-warn/70"
+                      style={{ height: `${barHeight(other.valueZar)}%`, transformOrigin: "bottom" }}
+                      initial={reduce ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
+                      animate={
+                        reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }
+                      }
+                      transition={{
+                        ...spring.gentle,
+                        delay: Math.min(index * 0.03, 0.5),
+                        opacity: { duration: duration.short },
+                      }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
         {comparison && (
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-muted">

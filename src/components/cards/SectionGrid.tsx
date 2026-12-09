@@ -11,7 +11,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { CaretLeft, CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -19,13 +19,16 @@ import { useStreaming } from "@/components/streaming-context";
 import {
   DeckRegistrationProvider,
   useDeckRowRegistration,
+  type DeckCadence,
   type DeckCardRow,
 } from "@/components/deck-context";
+import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { dealDelay, duration, ease, spring } from "@/lib/motion";
 import { RollCount } from "@/components/ui/RollCount";
+import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
 /**
  * Full-width blocks that may sit inside a section but are not deck cards:
@@ -108,6 +111,7 @@ export function SectionGrid({
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
   const [registeredRows, setRegisteredRows] = useState<DeckCardRow[]>([]);
+  const [cadence, setCadence] = useState<DeckCadence>("monthly");
   const registerCard = useDeckRowRegistration(setRegisteredRows);
   const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
   const cardCount =
@@ -117,22 +121,45 @@ export function SectionGrid({
         ? deckCount
         : items.length;
 
+  // The annual view is offered only while every registered row publishes a
+  // like-for-like annual figure and none is an annual-cost card (whose hero
+  // is already annual). Credit rows publish no annual figure, so their
+  // sections never offer it (plans/017 item 12).
+  const cadenceToggle =
+    registeredRows.length >= 2 &&
+    registeredRows.every(
+      (row) => row.annualFigureZar !== undefined && row.annualTotalZar === undefined,
+    );
+  const showingAnnual = cadence === "annual" && cadenceToggle;
+
   // The explicit difference across the section. Mixed card types (a monthly
   // premium beside an annual total) produce no summary rather than a wrong one.
   const priceSummary = useMemo(() => {
     if (registeredRows.length < 2) return null;
-    return summarisePrices(
-      registeredRows.map((row) => {
-        const cadence: "month" | "year" = row.annualTotalZar !== undefined ? "year" : "month";
-        return {
-          id: row.productId,
-          label: [row.provider, row.name].filter(Boolean).join(" "),
-          value: row.annualTotalZar ?? row.monthlyZar,
-          cadence,
-        };
-      }),
-    );
-  }, [registeredRows]);
+    const facts = registeredRows.map((row) => {
+      const rowCadence: "month" | "year" =
+        showingAnnual || row.annualTotalZar !== undefined ? "year" : "month";
+      return {
+        id: row.productId,
+        label: [row.provider, row.name].filter(Boolean).join(" "),
+        value: showingAnnual
+          ? (row.annualFigureZar ?? row.monthlyZar)
+          : (row.annualTotalZar ?? row.monthlyZar),
+        cadence: rowCadence,
+      };
+    });
+    const summary = summarisePrices(facts);
+    if (!summary) return null;
+    const span = summary.max - summary.min;
+    return {
+      ...summary,
+      ticks: facts.map((fact) => ({
+        id: fact.id,
+        fraction: span > 0 ? (fact.value - summary.min) / span : 0.5,
+        cheapest: fact.value === summary.min,
+      })),
+    };
+  }, [registeredRows, showingAnnual]);
 
   // The phone deck is a snap scroller. These controls give it a visible, keyboard
   // reachable way forward; before, the only cue was a peek and hidden dots.
@@ -189,7 +216,7 @@ export function SectionGrid({
   }
 
   return (
-    <DeckRegistrationProvider registerCard={registerCard}>
+    <DeckRegistrationProvider registerCard={registerCard} cadence={cadence}>
       <section
         aria-label={heading || undefined}
         className={
@@ -235,26 +262,60 @@ export function SectionGrid({
           </header>
         )}
 
+        {cadenceToggle && (
+          <div className="px-1">
+            <Segmented
+              label="Price period"
+              value={cadence}
+              onValueChange={setCadence}
+              options={[
+                { value: "monthly", label: "Monthly" },
+                { value: "annual", label: "Annual" },
+              ]}
+            />
+          </div>
+        )}
+
         {priceSummary && (
-          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
-            <span className="tabular-nums">{priceSummary.count} priced options</span>
-            <span aria-hidden>·</span>
-            <span className="figure text-ink">
-              {priceSummary.allEqual
-                ? formatZar(priceSummary.min)
-                : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
-            </span>
-            <span>
-              {priceSummary.cadence === "month" ? "a month" : "a year"}
-              {priceSummary.allEqual ? " each" : ""}
-            </span>
-            {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
-              </>
-            )}
-          </p>
+          <>
+            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
+              <span className="tabular-nums">{priceSummary.count} priced options</span>
+              <span aria-hidden>·</span>
+              <span className="figure text-ink">
+                {priceSummary.allEqual
+                  ? formatZar(priceSummary.min)
+                  : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
+              </span>
+              <span>
+                {priceSummary.cadence === "month" ? "a month" : "a year"}
+                {priceSummary.allEqual ? " each" : ""}
+              </span>
+              {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
+                </>
+              )}
+            </p>
+            <motion.div
+              aria-hidden
+              initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0.4 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={spring.gentle}
+              style={{ transformOrigin: "left" }}
+              className="relative mx-1 h-2 rounded-full bg-muted"
+            >
+              {priceSummary.ticks.map((tick) => (
+                <span
+                  key={tick.id}
+                  className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    tick.cheapest ? "h-4 w-2 bg-verify" : "h-3.5 w-1.5 bg-ink-subtle"
+                  }`}
+                  style={{ left: `${Math.min(100, Math.max(0, tick.fraction * 100))}%` }}
+                />
+              ))}
+            </motion.div>
+          </>
         )}
 
         {/* Pop the placeholder out of flow on exit so the first card takes its
@@ -309,12 +370,7 @@ export function SectionGrid({
             className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
           >
             <div className="flex w-full flex-col items-start gap-3">
-              <span
-                aria-hidden
-                className="grid size-14 place-items-center rounded-tile bg-muted text-ink-subtle"
-              >
-                <MagnifyingGlass className="size-6" weight="duotone" />
-              </span>
+              <EmptyCollage />
               <div className="flex flex-col gap-1">
                 <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
                 <p className="max-w-[52ch] text-body text-ink-muted">

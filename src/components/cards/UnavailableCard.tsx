@@ -1,8 +1,8 @@
 "use client";
 
-import { Compass } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
+import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
 /**
  * A quiet notice for a question the desk cannot answer with the data or tools it
@@ -30,12 +30,7 @@ export function UnavailableCard({
       className="squircle flex w-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
     >
       <div className="flex items-start gap-3.5">
-        <span
-          aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-tile bg-muted text-ink-subtle"
-        >
-          <Compass aria-hidden className="size-6" weight="duotone" />
-        </span>
+        <EmptyCollage />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
           <p className="text-pretty break-words text-body text-ink-muted">{reason}</p>
