@@ -54,3 +54,6 @@ next-env.d.ts
 
 # local agent settings (machine-specific, never commit)
 /.claude/settings.local.json
+/.agent/
+/.github/skills/
+.agents/skills/.gitignore
