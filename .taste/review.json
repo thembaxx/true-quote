@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "verdict": "pass",
+  "summary": "Critique (§2.7) on both screenshots: Q1 passes, the headline and composer are the biggest block, read first, and every named block shows on the first desktop screen. Q2 passes with shared column edges, chips on one row at desktop width and wrapping centred on the phone, and no dead strip beyond the centred column design. Q3 colour sits only on neutral chrome and the italic green headline phrase, with the disabled send in grey at rest; the receipt-check signature shows in the header, and these captures are the dark mapped variant so the light ledger rendering and the ready green send state cannot be evidenced from stills alone. Q4 no figures are visible at rest (plain chip labels, no totals or repeated facts), so numeric agreement is unknown from screenshots. Q5 no zeros, dashes or count badges appear. Q6 no charts or legends exist. Q7 phone navigation folds into the header bar, blocks stack full width within the captured height, and there is no sideways scroll. DOM audit is clean at both widths (one h1, no interactive target violations, coverage complete with capturedHeight equal to documentHeight), and no house-rule or generated-dashboard tells are visibly present.",
+  "findings": []
+}

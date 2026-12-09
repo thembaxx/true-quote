@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "geist-sans-regular",
+      "kind": "font",
+      "status": "ready",
+      "purpose": "Geist Sans weight 400 for interface text, labels and figures with tabular-nums across the entry screen and legal views",
+      "requirements": [
+        "Family Geist, weight 400",
+        "Font file verified as woff2 (wOF2 magic) at destination",
+        "License text retained at public/fonts/geist/OFL.txt"
+      ],
+      "role": "font",
+      "sectionIds": [
+        "shell-header",
+        "entry-headline",
+        "composer-and-examples",
+        "scope-and-trust",
+        "legal-nav",
+        "privacy-view",
+        "help-view",
+        "data-usage-view"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2",
+        "license": "SIL OPEN FONT LICENSE Version 1.1"
+      },
+      "destination": "public/fonts/geist-sans/Geist-Regular.woff2"
+    },
+    {
+      "id": "geist-sans-medium",
+      "kind": "font",
+      "status": "ready",
+      "purpose": "Geist Sans weight 500 for headings, labels, chips and the composer at the sheet control weights",
+      "requirements": [
+        "Family Geist, weight 500",
+        "Font file verified as woff2 (wOF2 magic) at destination",
+        "License text retained at public/fonts/geist/OFL.txt"
+      ],
+      "role": "font",
+      "sectionIds": [
+        "shell-header",
+        "entry-headline",
+        "composer-and-examples",
+        "scope-and-trust",
+        "legal-nav",
+        "privacy-view",
+        "help-view",
+        "data-usage-view"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2",
+        "license": "SIL OPEN FONT LICENSE Version 1.1"
+      },
+      "destination": "public/fonts/geist-sans/Geist-Medium.woff2"
+    },
+    {
+      "id": "geist-sans-bold",
+      "kind": "font",
+      "status": "ready",
+      "purpose": "Geist Sans weight 700 reserved for money figures only, per the brand system",
+      "requirements": [
+        "Family Geist, weight 700",
+        "Font file verified as woff2 (wOF2 magic) at destination",
+        "License text retained at public/fonts/geist/OFL.txt"
+      ],
+      "role": "font",
+      "sectionIds": [
+        "shell-header",
+        "entry-headline",
+        "composer-and-examples",
+        "scope-and-trust",
+        "legal-nav",
+        "privacy-view",
+        "help-view",
+        "data-usage-view"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/geist/dist/fonts/geist-sans/Geist-Bold.woff2",
+        "license": "SIL OPEN FONT LICENSE Version 1.1"
+      },
+      "destination": "public/fonts/geist-sans/Geist-Bold.woff2"
+    },
+    {
+      "id": "geist-mono-regular",
+      "kind": "font",
+      "status": "ready",
+      "purpose": "Geist Mono weight 400 for IDs and keys only, consumed in the composer section handoff where the working feed and audit step keys appear after send, and the scoped receipt reference; not used for entry body text",
+      "requirements": [
+        "Family Geist Mono, weight 400, IDs and keys only",
+        "Font file verified as woff2 (wOF2 magic) at destination",
+        "License text retained at public/fonts/geist/OFL.txt"
+      ],
+      "role": "font",
+      "sectionIds": [
+        "composer-and-examples"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2",
+        "license": "SIL OPEN FONT LICENSE Version 1.1"
+      },
+      "destination": "public/fonts/geist-mono/GeistMono-Regular.woff2"
+    },
+    {
+      "id": "geist-mono-medium",
+      "kind": "font",
+      "status": "ready",
+      "purpose": "Geist Mono weight 500 for IDs and keys only, consumed in the composer section handoff where the working feed and audit step keys appear after send, and the scoped receipt reference; not used for entry body text",
+      "requirements": [
+        "Family Geist Mono, weight 500, IDs and keys only",
+        "Font file verified as woff2 (wOF2 magic) at destination",
+        "License text retained at public/fonts/geist/OFL.txt"
+      ],
+      "role": "font",
+      "sectionIds": [
+        "composer-and-examples"
+      ],
+      "source": {
+        "kind": "project",
+        "reference": "node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.woff2",
+        "license": "SIL OPEN FONT LICENSE Version 1.1"
+      },
+      "destination": "public/fonts/geist-mono/GeistMono-Medium.woff2"
+    }
+  ]
+}

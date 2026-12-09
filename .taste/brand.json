@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "foundation": {
+    "strategy": "preserve",
+    "existingAssets": [
+      "src/components/brand.tsx",
+      "src/app/globals.css",
+      "src/app/layout.tsx",
+      "src/components/EmptyState.tsx",
+      "src/components/IntentBar.tsx",
+      "src/components/DeskHeader.tsx",
+      "src/lib/entry-data.ts",
+      "src/app/app-kit.css",
+      "public/fonts/geist/OFL.txt"
+    ],
+    "assetActions": [
+      {
+        "asset": "src/components/brand.tsx",
+        "action": "protect",
+        "reason": "Receipt with check BrandMark is the verified product mark; keep the symbol and never replace it with a black square letter"
+      },
+      {
+        "asset": "src/app/globals.css",
+        "action": "preserve",
+        "reason": "Source of Link colour tokens, squircle corner-shape radius system, type ramp and motion tokens including --ease-strong-out"
+      },
+      {
+        "asset": "src/app/layout.tsx",
+        "action": "preserve",
+        "reason": "Loads Geist Sans only, a deliberate bandwidth decision for a low-bandwidth audience"
+      },
+      {
+        "asset": "src/components/EmptyState.tsx",
+        "action": "evolve",
+        "reason": "Minimal entry composition settled on first paint; keep only headline, composer, plain chips, one scope line, one trust line and legal links"
+      },
+      {
+        "asset": "src/components/IntentBar.tsx",
+        "action": "evolve",
+        "reason": "Composer is the primary job; keep submit, fill, stop and keyboard behaviour with Emil press and focus feedback"
+      },
+      {
+        "asset": "src/components/DeskHeader.tsx",
+        "action": "preserve",
+        "reason": "Rectangular Link-style header bar with hairline border and no shadow, squircle corners, brand mark and wordmark"
+      },
+      {
+        "asset": "src/lib/entry-data.ts",
+        "action": "preserve",
+        "reason": "Single source for example prompts, amounts and entry copy so figures shown twice cannot disagree"
+      },
+      {
+        "asset": "src/app/app-kit.css",
+        "action": "preserve",
+        "reason": "Copied tasteskill kit token block mapped to brand values, license line kept"
+      }
+    ],
+    "lockedDecisions": [
+      "Maintain the existing QuoteDesk brand: receipt-check mark, Geist, Link green and neutral semantic tokens, squircle corner shaping",
+      "Entry screen stays minimal: no badges, trace lines, notices, dataset counts, footer essays or textures; full explanation belongs to the separate website",
+      "No account and no contact gate; contact stays opt-in and never prices admission",
+      "Preserve composer submit and stop, chip fill instead of auto-send, legal links, scope and trust wording, and the handoff into the conversation",
+      "Catch first, dated datasets, indicative rates labelled; never invent a figure, provider, hospital, network or rate",
+      "Semantic tokens only in components, and every colour that carries words reaches 4.5:1 on the surface it sits on",
+      "Motion is Emil feedback only: strong ease-out cubic-bezier(0.23, 1, 0.32, 1), 120 to 200ms, spring press feedback, hover gated to hover-capable devices, no animation delaying keyboard submission, settled first paint with no entrance state",
+      "Reduced motion collapses movement to settled opacity and colour states with equivalent operation"
+    ],
+    "assumptions": [
+      "No attached references were supplied (catalogue empty), so the system is taken from verified project files and the current entry implementation",
+      "Light tokens govern this phase; the existing dark theme in globals.css maps to the same roles downstream without introducing new hues",
+      "Figures use Geist with tabular-nums; Geist Mono is reserved for IDs and keys only, matching the existing layout decision not to load it globally",
+      "The entry is a centred single column (the sheet centred-column variant) behind a rectangular header bar, not a sidebar shell",
+      "The 16px composer field size is retained as a functional exception to the 14px body token to prevent iOS focus zoom, verified in globals.css",
+      "Sheet radius values are recorded in designTokens; project token radii (control, card-sm, card, row, sheet) carry the squircle corner shape in code"
+    ]
+  },
+  "creativeDirection": {
+    "summary": "Face: the brand verified green #008545 (4.73:1 on white) as the one data hue on the ready send action and verified trace, with the accent-deep green italic headline phrase, on an achromatic ledger ground. Squircle shaping and Geist carry the interface, every figure is tabular.",
+    "traits": [
+      {
+        "quality": "Ledger precise: figures align like a checked receipt under a quiet headline",
+        "boundary": "not decorative, tinted or salesy"
+      },
+      {
+        "quality": "Catch first and honest about dated and indicative rates",
+        "boundary": "not a flattering number with the small print hidden"
+      },
+      {
+        "quality": "Minimal chrome with green reserved for readiness and verification",
+        "boundary": "not a brand-coloured wash across cards, tiles or header"
+      }
+    ],
+    "productiveTension": "Studio-level boldness in finish, proportion and feedback against insistence on a calm, minimal ledger: creative energy goes into spacing, type setting, squircle surfaces and micro-motion, never into extra colour, copy or sections.",
+    "signatureDevice": {
+      "description": "The traced figure: a tabular money figure joined by a dotted leader to its rate-table source line, sealed by the receipt check. On the entry screen the receipt-check mark in the header is the product signature.",
+      "status": "candidate",
+      "invariants": [
+        "Figure is set in ink with tabular-nums and never in the chart hue at small size",
+        "Check appears only where a figure traces to a dated rate-table row",
+        "The catch or charge stays visible beside the figure, before any flattering total",
+        "Surfaces use squircle corner shaping on token radii, never arbitrary sharp or fully round card corners"
+      ]
+    },
+    "restraint": "Achromatic chrome under 1% coloured pixels on the entry screen at rest: ink, white and greys only, with green appearing transiently on the ready send action, focus ring and verified states. No badges, notices, counts, textures or explanatory copy beyond headline, subline, composer, three plain chips, one scope line, one trust line and legal links.",
+    "avoid": [
+      "Tinted cards or KPI tiles, gradients, glows and glass",
+      "Brand green as a background wash or a coloured header",
+      "Sparklines on KPIs and charts with no readable scale downstream",
+      "Bold on anything but money figures",
+      "Invented figures, providers, proof, testimonials or outcomes",
+      "A black square with a letter as the product mark"
+    ]
+  },
+  "colorPalette": [
+    {
+      "name": "ground",
+      "value": "#F5F5F5",
+      "usage": "Page ground behind white shell cards; existing --color-page. The ledger face: one level off white, low chroma, cards stay white."
+    },
+    {
+      "name": "surface",
+      "value": "#FFFFFF",
+      "usage": "Shell cards, header bar, composer and result cards; existing --color-shell. All word-carrying accent and positive text sits on this surface."
+    },
+    {
+      "name": "raised",
+      "value": "#EEEEEE",
+      "usage": "Hover, pressed-in rows and active neutral fills; decorative step only, ink text on it passes 4.5:1."
+    },
+    {
+      "name": "border",
+      "value": "#E5E5E5",
+      "usage": "1px card and shell edges; existing --color-line. Decorative hairline, carries no words, used instead of a shadow at rest."
+    },
+    {
+      "name": "rule",
+      "value": "#F0F0F0",
+      "usage": "Row rules and dividers inside cards, one step lighter than border; decorative only."
+    },
+    {
+      "name": "control",
+      "value": "#737373",
+      "usage": "Meaningful control and composer borders; existing --color-edge at 3:1 or more on ground and surface because it signals an interactive boundary."
+    },
+    {
+      "name": "text",
+      "value": "#171717",
+      "usage": "Primary ink for headlines, body and money figures; existing --color-ink."
+    },
+    {
+      "name": "muted",
+      "value": "#404040",
+      "usage": "Secondary sentences, scope and trust lines, labels and placeholders; existing --color-ink-muted, passing 4.5:1 on ground and surface."
+    },
+    {
+      "name": "accent",
+      "value": "#008545",
+      "usage": "Existing --color-accent: focus, links and verified emphasis as words on white surface only (4.73:1). On the grey ground, words use the existing deeper accent step #006635 to hold 4.5:1. The bright fill #00D66F is used only as a fill with #011E0F on it."
+    },
+    {
+      "name": "positive",
+      "value": "#008545",
+      "usage": "Verified figures and positive change text on white; existing --color-verify is the same green, so the sign and wording carry the meaning, not a second hue."
+    },
+    {
+      "name": "negative",
+      "value": "#D70015",
+      "usage": "Failed checks, errors and negative change text; existing --color-warn deepened to pass 4.5:1 on ground and surface."
+    },
+    {
+      "name": "warning",
+      "value": "#92400E",
+      "usage": "Warning text where a dated or indicative caveat needs attention; sheet amber-brown kept, passing on its pill wash."
+    },
+    {
+      "name": "chart-1",
+      "value": "#171717",
+      "usage": "Main series and headline figures in ink; existing ink step, sheet chart-1 role."
+    },
+    {
+      "name": "chart-2",
+      "value": "#737373",
+      "usage": "Comparison series and the pale part after the cursor in grey; existing edge step, graphic only."
+    },
+    {
+      "name": "chart-3",
+      "value": "#008545",
+      "usage": "The one data hue on the screen main data element (the chosen face): the traced verified figure line and the ready send action. Brand green mapped at 4.73:1 on white instead of the sheet blue, keeping the under 1% colour budget."
+    },
+    {
+      "name": "pill-positive-bg",
+      "value": "#EAFFF1",
+      "usage": "Verified and positive status pill wash; existing --color-accent-soft."
+    },
+    {
+      "name": "pill-positive-ink",
+      "value": "#011E0F",
+      "usage": "Text on the positive pill wash; existing --color-on-accent, well above 4.5:1 on its wash."
+    },
+    {
+      "name": "pill-negative-bg",
+      "value": "#FFEBE9",
+      "usage": "Failed or negative status pill wash; existing --color-warn-soft."
+    },
+    {
+      "name": "pill-negative-ink",
+      "value": "#831C1E",
+      "usage": "Text on the negative pill wash, darkened to hold 4.5:1 on the pale red ground."
+    },
+    {
+      "name": "pill-warning-bg",
+      "value": "#FFFBEB",
+      "usage": "Warning status pill wash from the sheet, for dated or indicative caveats."
+    },
+    {
+      "name": "pill-warning-ink",
+      "value": "#92400E",
+      "usage": "Text on the warning pill wash, passing 4.5:1 on #FFFBEB."
+    },
+    {
+      "name": "pill-neutral-bg",
+      "value": "#EEEEEE",
+      "usage": "Neutral status pill wash, counts and inactive states."
+    },
+    {
+      "name": "pill-neutral-ink",
+      "value": "#3D3D3D",
+      "usage": "Text on the neutral pill wash, passing 4.5:1 on #FFFBEB."
+    }
+  ],
+  "typefaces": [
+    {
+      "family": "Geist",
+      "source": "Google Fonts",
+      "roles": [
+        "interface"
+      ],
+      "weights": [
+        400,
+        500,
+        700
+      ]
+    },
+    {
+      "family": "Geist Mono",
+      "source": "Google Fonts",
+      "roles": [
+        "IDs and keys only"
+      ],
+      "weights": [
+        400,
+        500
+      ]
+    }
+  ],
+  "interfaceDirection": "Centred single column on the grey ground behind a rectangular Link-style header bar (white surface, 1px border, no shadow, squircle corners): receipt-check BrandMark plus QuoteDesk wordmark left, menu right, Compare only when saved quotes exist. Density is sparse with one 12px gap value and 24px pad. Rows are 44px minimum with interactive boxes at least 44 by 44px, visual controls at the sheet 36px height inside those boxes, labels are 12px sentence-case grey in the muted ink, never tracked capitals. Status uses the pill pairs from the palette with sign and wording carrying meaning. Control states: default surface with control border, hover raised fill gated to hover-capable devices, focus-visible accent ring on the shell with no inner square outline, press scale feedback, disabled raised fill with muted icon, busy stop in ink. On a phone the column takes full width with 16px margins, headline wraps, chips wrap centred, and the composer stays full width above the keyboard.",
+  "designTokens": {
+    "typeScale": {
+      "display": "24px",
+      "h1": "24px",
+      "h2": "16px",
+      "h3": "30px",
+      "body": "14px",
+      "small": "12px",
+      "label": "12px"
+    },
+    "radius": {
+      "scale": [
+        "6px",
+        "8px"
+      ],
+      "pill": "999px"
+    },
+    "spacing": {
+      "section": "24px",
+      "gutter": "12px",
+      "stack": "12px"
+    },
+    "buttons": {
+      "primary": "36px visual height inside a 44px minimum hit box, radius 6px class with squircle shaping on token radii, bright green fill #00D66F with #011E0F icon or label at weight 500 when the composer is ready to send; ink #171717 fill for the stop state while busy; disabled raised #EEEEEE fill with muted icon. Green appears only on this ready action, keeping the screen achromatic at rest.",
+      "secondary": "36px visual height inside a 44px minimum hit box, surface #FFFFFF fill with a 1px solid control #737373 border and ink text at weight 500, squircle shaping; hover raised #EEEEEE fill on hover-capable devices only. Example chips use the row radius with the same surface and border treatment at 48px minimum height."
+    },
+    "surfaces": "Flat achromatic ledger: white surface shells on the #F5F5F5 ground, separated by one 1px border #E5E5E5 or one tone step, never a border and a shadow together. Nothing casts a shadow at rest; only floating menus and sheets may use a soft overlay shadow. Token radii carry squircle corner-shape where the browser supports it, with the radius as fallback."
+  },
+  "imageDirection": {
+    "summary": "The entry screen shows no imagery. Provider identity downstream is typographic: drawn initial tiles beside the provider name as text, never fetched logos, photographs or illustration.",
+    "subjects": [],
+    "treatment": "Identity is carried by type, the receipt-check mark and the traced figure line. Downstream result cards may show provider initial tiles in each provider own pale identity colour beside its name, as identity only and never as data colour.",
+    "avoid": [
+      "Decorative stock photography and photos of photos of people",
+      "Illustration, gradients, glows and glass",
+      "Hotlinked or fetched provider logos",
+      "Imagery that implies a hospital network, cover or outcome not in the data"
+    ]
+  },
+  "motionDirection": {
+    "summary": "Motion is Emil feedback only: instant press, focus and state responses at 120 to 200ms with strong ease-out cubic-bezier(0.23, 1, 0.32, 1) or the existing snappy and tactile springs, hover gated to hover-capable devices, keyboard submission never delayed by animation, and a settled first paint with no entrance state, repetition or decorative loops.",
+    "principles": [
+      "Press feedback: purpose is instant confirmation the interface heard the tap; trigger is pointer press on chips, send, stop, menu and legal links; affected relationship is the pressed control scaling to 0.97 or 0.98 and settling back; spring or 120 to 160ms strong ease-out, interruptible mid-press",
+      "Composer focus and ready feedback: purpose is to show the field is live and sendable; trigger is focus and typing; affected relationship is shell border and focus ring to ready green send fill; 150ms strong ease-out with no layout shift",
+      "Chip fill: purpose is to preview the worked prompt for editing; trigger is chip tap; affected relationship is chip to composer text and caret; immediate fill and focus with no entrance animation, optional 150ms colour settle only",
+      "Send and stop morph: purpose is to keep one clear primary state; trigger is submit or busy; affected relationship is primary action identity morphing between send and stop with a 0.95 entry scale and press feedback; 150ms strong ease-out or snappy spring",
+      "Menu and sheet opening: purpose is to reveal controls without losing place; trigger is menu open, Escape close with focus return; affected relationship is header trigger to centred sheet; 200ms strong ease-out, interruptible and reversible",
+      "Hover feedback: purpose is fine-pointer affordance only; trigger is hover on hover-capable devices; affected relationship is control border and fill deepening; 150ms strong ease-out, never gated content and never applied on touch"
+    ],
+    "avoid": [
+      "Entrance choreography, stagger reveals, parallax and scroll reveals on the working entry screen",
+      "Animating keyboard-initiated submission or any action repeated many times a day beyond instant state change",
+      "Scale from zero, ease-in curves, durations over 300ms for UI feedback, and perpetual decorative motion",
+      "Hover-only affordances or animations that restart from zero when interrupted instead of retargeting"
+    ]
+  },
+  "voice": {
+    "summary": "Plain ledger English, words of the trade only: 'Ask once. Compare side by side.', 'From dated datasets. Medical rates are published scheme cards; the rest are indicative.', 'No account needed, the catch shown first, nothing sent to a provider unless you ask'. Labels stay concrete: Medical aid, Car cover, Personal loan, Privacy Policy, Help, Data Usage. Empty composer placeholder: 'Medical aid, car cover or a loan'.",
+    "avoid": [
+      "Welcome back greetings and generic template nouns such as Items, Records or Status",
+      "Marketing explanation of how the product works (the separate website carries it)",
+      "Superlatives, invented proof, testimonials or outcome claims",
+      "Jargon the rate table does not use"
+    ]
+  }
+}

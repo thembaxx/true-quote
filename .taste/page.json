@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "page": {
+    "title": "QuoteDesk",
+    "route": "/",
+    "description": "Entry screen of QuoteDesk (ClearCompare SA) before any comparison: headline, inline composer, three plain example chips, one scope line, one trust line, and quiet legal links. Full product explanation lives on a separate website, not here."
+  },
+  "architecture": {
+    "contract": "This screen answers: what should I compare first, and can I trust each figure to a dated rate table before I type anything? Chosen face, written next to the question: the brand verified green on the ready send action, with an achromatic ledger ground, squircle surfaces and Emil feedback motion. The finding sits in the first block next to the composer: no account needed, the catch is shown first, and nothing is sent to a provider unless asked.",
+    "mode": "operate_monitor",
+    "novelty": "medium",
+    "grid": "Centred 832px desk column (52rem) at 1440px: 304px free space each side, 1440 - 832 = 608, 608 / 2 = 304. Inner pad 24px each side gives an 784px content edge; header bar, headline, composer, chips and foot lines share that left and right edge. One 12px gap horizontally and vertically, blocks stacked in one column.",
+    "signatureRule": "Achromatic ledger move, brand-mapped: ink and greys hold all chrome, green appears only on the ready send action, focus ring, verified trace and the italic headline phrase, surfaces take squircle corner shaping on token radii, and the receipt-check mark in the header is the product signature. No tinted cards, no gradients, no shadow at rest, no entrance state.",
+    "rhythm": "Sparse density: 12px gap, 24px pad, 44px minimum interactive boxes (48px on chips, field and legal links), 36px visual control height inside those boxes, type 24px title, 16px section, 14px body, 12px small and label, sentence case, tabular figures."
+  },
+  "navigation": [
+    {
+      "label": "Privacy Policy",
+      "target": "#/privacy"
+    },
+    {
+      "label": "Help",
+      "target": "#/help"
+    },
+    {
+      "label": "Data Usage",
+      "target": "#/data-usage"
+    }
+  ],
+  "navigationDesign": {
+    "layoutCase": "app-shell",
+    "layout": "Rectangular Link-style header bar (DeskHeader.tsx) on the grey ground: white surface, 1px border, no shadow, squircle corners, receipt-check BrandMark plus QuoteDesk wordmark left, menu control right, Compare only when saved quotes exist, New comparison only after messages exist. No sidebar on this single-column entry screen.",
+    "behavior": [
+      "Menu button opens the existing desk menu sheet and returns focus on close or Escape",
+      "Compare saved quotes control appears only when the saved count is above zero and shows that count",
+      "Legal links navigate to their own views at #/privacy, #/help and #/data-usage, never anchors in the current screen"
+    ],
+    "transformation": {
+      "compact": "Header bar takes full width with 16px page margins, wordmark and menu remain, menu opens a full-width sheet, at most one trailing action besides the menu",
+      "medium": "Header bar holds the centred 832px column measure with 24px page padding, menu opens as a sheet over the column",
+      "expanded": "Header bar centred on the 832px column with 304px free space each side at 1440px, aligned to the content left and right edges"
+    }
+  },
+  "sections": [
+    {
+      "id": "shell-header",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-shell"
+      ],
+      "purpose": "Name the product and hold the shell controls without explaining the product",
+      "userQuestion": "Which product is this, and where are the menu and saved quotes?",
+      "stage": "orient",
+      "dependencies": [],
+      "evidence": [
+        "src/components/DeskHeader.tsx:56-125",
+        "src/components/brand.tsx:3-39"
+      ],
+      "copy": {
+        "heading": "QuoteDesk",
+        "body": [
+          "Receipt-check mark and QuoteDesk wordmark from src/components/brand.tsx, preserved exactly."
+        ],
+        "callsToAction": [
+          {
+            "label": "Open menu",
+            "target": "#menu-overlay"
+          }
+        ]
+      },
+      "layout": "Sticky rectangular bar, white surface, 1px border, no shadow, squircle corners on the card radius token, 56px existing header height held on the 832px column; wordmark left, controls right. Every interactive box at least 44px, menu button 44px square.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "press",
+        "behavior": "Press scale feedback on menu, Compare and brand link, sheet open and close as a state change, Escape closes and focus returns to the menu button. Hover deepening only on hover-capable devices.",
+        "durationMs": 150,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Opacity and colour settle immediately, press scale removed, focus return unchanged."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Bar spans the 390px width minus 16px margins each side, wordmark and menu remain",
+        "medium": "Bar follows the centred column with 24px page padding",
+        "expanded": "Bar centred at 832px with 304px free space each side at 1440px"
+      }
+    },
+    {
+      "id": "entry-headline",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "State the finding and the offer in one short headline, with no product explanation",
+      "userQuestion": "What can I compare here, and is it safe to start without an account?",
+      "stage": "orient",
+      "dependencies": [
+        "shell-header"
+      ],
+      "evidence": [
+        "src/components/EmptyState.tsx:23-34"
+      ],
+      "copy": {
+        "heading": "Medical aid, car cover, and personal loans in one place.",
+        "body": [
+          "Ask once. Compare side by side.",
+          "No account needed. The catch is shown first, and nothing is sent to a provider unless you ask."
+        ],
+        "callsToAction": []
+      },
+      "layout": "First content block on the shared content edge, centred text inside the 832px column, headline at the sheet title size in the interface scale with 'in one place.' in italic accent-deep green, subline in muted ink. Settled visible on first paint with no entrance state. Shows header and finding above the fold at 1440x900.",
+      "motion": {
+        "purpose": "none",
+        "trigger": "none",
+        "behavior": "Static reading region, settled at final state on mount with no entrance, stagger or decorative motion.",
+        "durationMs": 0,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "No motion at any setting beyond the settled state."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Headline wraps full width, subline below, both centred, top offset kept small so the composer stays in the first screenful",
+        "medium": "Headline centred in the column, subline on one line where width allows",
+        "expanded": "Centred in the 832px column with a short text measure so line length stays readable"
+      }
+    },
+    {
+      "id": "composer-and-examples",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Hold the one primary job: start a comparison, by typing or by filling from an example",
+      "userQuestion": "How do I start, and what does a good request look like?",
+      "stage": "act",
+      "dependencies": [
+        "entry-headline"
+      ],
+      "evidence": [
+        "src/components/IntentBar.tsx:39-315",
+        "src/components/EmptyState.tsx:38-56",
+        "src/lib/entry-data.ts:1-69"
+      ],
+      "copy": {
+        "heading": "Compare something",
+        "body": [
+          "Sample data. Example prompts are editable inputs, not quotes: Medical aid fills 'Compare medical aid for 2 adults and 2 children in Gauteng.', Car cover fills 'Compare car cover for a car worth R250 000.', Personal loan fills 'Compare a personal loan of R50 000 over 36 months.'",
+          "Composer placeholder at rest: 'Medical aid, car cover or a loan...' with a 16px field size retained to prevent iOS zoom."
+        ],
+        "callsToAction": [
+          {
+            "label": "Send comparison",
+            "target": "#/"
+          },
+          {
+            "label": "Medical aid",
+            "target": "#/"
+          },
+          {
+            "label": "Car cover",
+            "target": "#/"
+          },
+          {
+            "label": "Personal loan",
+            "target": "#/"
+          }
+        ]
+      },
+      "layout": "White squircle composer shell on the row radius token, 1px control border, full content width (784px at 1440 within the column), one row growing to the existing 128px field cap, minimum field height 48px. Below it, three plain squircle chips labelled Medical aid, Car cover and Personal loan on one centred row at expanded width, 48px targets, wrapping centred on smaller widths. Send is disabled in raised grey with a muted icon at rest, turns bright green fill with ink icon only when text is present, morphs to an ink stop button while busy, and radius-morphs on hover-capable devices only. Row cap: 1 composer row plus 1 chip row, both visible above the fold.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "state_change",
+        "behavior": "Focus ring and ready fill change on focus and typing at 150ms strong ease-out; chip press scales with spring feedback and fills text with immediate focus and no entrance animation; send morphs to stop while busy with press feedback. Keyboard submission is never delayed by animation and all transitions are interruptible.",
+        "durationMs": 150,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Colour settles immediately, press scale removed, chip fill and focus move still occur instantly."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Composer full width minus 16px margins, chips wrap centred with 48px targets, placeholder shortens as in existing compact behaviour",
+        "medium": "Composer follows the centred column, chips on one row wrapping only when needed",
+        "expanded": "Composer and chips centred on the 832px column, chips in one nowrap row under the composer"
+      }
+    },
+    {
+      "id": "scope-and-trust",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Answer the trust question in two short lines without turning the entry into an explanation page",
+      "userQuestion": "Where do the figures come from, and what happens to my details?",
+      "stage": "de_risk",
+      "dependencies": [
+        "composer-and-examples"
+      ],
+      "evidence": [
+        "src/components/EmptyState.tsx:58-64",
+        "src/lib/entry-data.ts:34-38"
+      ],
+      "copy": {
+        "heading": "Dated datasets",
+        "body": [
+          "From dated datasets. Medical rates are published scheme cards; the rest are indicative.",
+          "No account needed, the catch shown first, nothing sent to a provider unless you ask. Contact is opt-in and never gates a comparison."
+        ],
+        "callsToAction": []
+      },
+      "layout": "Two quiet centred text lines under the chips on the shared text measure, footnote size in muted ink, no card, border, counts or texture. No new figures are introduced here.",
+      "motion": {
+        "purpose": "none",
+        "trigger": "none",
+        "behavior": "Static reading region, no animation.",
+        "durationMs": 0,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "No motion at any setting."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Both lines wrap centred full width with 16px margins, staying readable at body size with no clipped or overflowing text",
+        "medium": "Lines hold the centred text measure and wrap to two lines",
+        "expanded": "Centred under the composer at the existing short text measure"
+      }
+    },
+    {
+      "id": "legal-nav",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Keep the legal destinations available without competing with the primary job",
+      "userQuestion": "Where are the privacy, help and data usage pages?",
+      "stage": "de_risk",
+      "dependencies": [
+        "scope-and-trust"
+      ],
+      "evidence": [
+        "src/components/EmptyState.tsx:66-88",
+        "src/lib/entry-data.ts:28-32"
+      ],
+      "copy": {
+        "heading": "Legal",
+        "body": [
+          "Privacy Policy, Help and Data Usage, each opening its own view."
+        ],
+        "callsToAction": [
+          {
+            "label": "Privacy Policy",
+            "target": "#/privacy"
+          },
+          {
+            "label": "Help",
+            "target": "#/help"
+          },
+          {
+            "label": "Data Usage",
+            "target": "#/data-usage"
+          }
+        ]
+      },
+      "layout": "One centred row of three text links, each with a minimum 44 by 44px box (48px high, short labels given a 44px minimum width), caption size in subtle ink darkened to hold contrast on the ground, separated by middots, no buttons or cards. Sits directly under the trust lines so the whole entry fits the first screen at 1440x900.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "press",
+        "behavior": "Press scale to 0.98 on activation, underline and ink change on hover only on hover-capable devices, colour transition at 150ms strong ease-out with no layout movement.",
+        "durationMs": 150,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Colour change immediate, press scale removed, focus outline unchanged."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Links wrap centred with 44px minimum boxes preserved",
+        "medium": "One centred row",
+        "expanded": "One centred row under the trust lines on the column axis"
+      }
+    },
+    {
+      "id": "privacy-view",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Give the Privacy Policy destination a real frame, title and one sentence",
+      "userQuestion": "How does QuoteDesk handle personal information?",
+      "stage": "explain",
+      "dependencies": [
+        "legal-nav"
+      ],
+      "evidence": [
+        "src/app/privacy/page.tsx (existing route preserved as this view frame)"
+      ],
+      "copy": {
+        "heading": "Privacy Policy",
+        "body": [
+          "How personal information is handled, kept and erased, and how to reach the operator for POPIA rights requests."
+        ],
+        "callsToAction": [
+          {
+            "label": "Back to QuoteDesk",
+            "target": "#/"
+          }
+        ]
+      },
+      "layout": "Minimal view frame in the same shell: rectangular header bar, centred column, one title and one sentence at the top, existing page content scrolls below in the live app.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "press",
+        "behavior": "Route change only, no entrance animation, back action returns focus to the entry heading area.",
+        "durationMs": 120,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Immediate route change, no transition."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Full width minus 16px margins",
+        "medium": "Centred column with 24px padding",
+        "expanded": "Centred 832px column aligned with the entry shell"
+      }
+    },
+    {
+      "id": "help-view",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Give the Help destination a real frame, title and one sentence",
+      "userQuestion": "How do I compare, lock a quote and keep quotes on this device?",
+      "stage": "explain",
+      "dependencies": [
+        "legal-nav"
+      ],
+      "evidence": [
+        "src/app/help/page.tsx (existing route preserved as this view frame)"
+      ],
+      "copy": {
+        "heading": "Help",
+        "body": [
+          "How to ask for a comparison, read the cards, keep a quote on this device and start a new comparison."
+        ],
+        "callsToAction": [
+          {
+            "label": "Back to QuoteDesk",
+            "target": "#/"
+          }
+        ]
+      },
+      "layout": "Minimal view frame matching the privacy frame: rectangular header bar, centred column, title and one sentence, existing help content scrolls below in the live app.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "press",
+        "behavior": "Route change only, no entrance animation, back action returns focus to the entry heading area.",
+        "durationMs": 120,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Immediate route change, no transition."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Full width minus 16px margins",
+        "medium": "Centred column with 24px padding",
+        "expanded": "Centred 832px column aligned with the entry shell"
+      }
+    },
+    {
+      "id": "data-usage-view",
+      "layoutFamily": "dashboard",
+      "layoutCases": [
+        "app-screen"
+      ],
+      "purpose": "Give the Data Usage destination a real frame, title and one sentence",
+      "userQuestion": "What comparison text is stored, and what leaves this server?",
+      "stage": "explain",
+      "dependencies": [
+        "legal-nav"
+      ],
+      "evidence": [
+        "src/app/data-usage/page.tsx (existing route preserved as this view frame)"
+      ],
+      "copy": {
+        "heading": "Data Usage",
+        "body": [
+          "What is stored from a comparison, for how long, and what is shared when an outside model answers."
+        ],
+        "callsToAction": [
+          {
+            "label": "Back to QuoteDesk",
+            "target": "#/"
+          }
+        ]
+      },
+      "layout": "Minimal view frame matching the other legal frames: rectangular header bar, centred column, title and one sentence, existing data usage content scrolls below in the live app.",
+      "motion": {
+        "purpose": "feedback",
+        "trigger": "press",
+        "behavior": "Route change only, no entrance animation, back action returns focus to the entry heading area.",
+        "durationMs": 120,
+        "easing": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "reducedMotion": "Immediate route change, no transition."
+      },
+      "componentNeeds": [],
+      "assetNeeds": [],
+      "transformation": {
+        "compact": "Full width minus 16px margins",
+        "medium": "Centred column with 24px padding",
+        "expanded": "Centred 832px column aligned with the entry shell"
+      }
+    }
+  ],
+  "responsive": [
+    "Expanded (above 1100px): centred 832px column, 304px free space each side at 1440px, chips in one nowrap row, all entry blocks visible within the first screen at 1440x900.",
+    "Medium (641-1100px): column follows the viewport with 24px padding, headline and trust lines wrap within the centred measure, chips wrap only if needed, legal row stays on one line if width allows.",
+    "Compact (390px and below): 16px margins, full-width composer, headline wraps, chips wrap centred with 48px targets, scope and trust lines wrap at readable size with no clipped or overflowing text, header bar spans the width, no horizontal page scroll, composer keyboard does not cover the send action."
+  ],
+  "interactions": [
+    "Composer empty: send disabled in raised grey with muted icon, placeholder visible, status text empty.",
+    "Composer with text: send becomes bright green fill with ink icon at 150ms strong ease-out, Enter submits immediately with no animation delay, Shift+Enter inserts a new line, field grows to the existing 128px cap without pushing the send action off the shell.",
+    "Example chip press: spring press feedback, the exact worked prompt fills the composer (2 adults and 2 children in Gauteng; car worth R250 000; R50 000 over 36 months), focus moves to the field immediately, nothing is sent until the user presses send.",
+    "Busy streaming: send morphs to stop in ink with press feedback, field is read-only, stop halts the turn through the existing halt behaviour, error and stopped states remain inside the conversation area below, never a full-screen banner on the entry.",
+    "Menu: opens the desk menu sheet, Escape closes it and returns focus to the menu button, Compare control appears only with saved quotes and New comparison only after messages exist (DeskHeader behaviour preserved).",
+    "Hover, selected, focus and disabled: hover deepening only on hover-capable devices, visible accent focus outline on keyboard focus with no inner square outline in the composer field, disabled send stays grey and non-interactive, pressed controls scale to 0.97 or 0.98 with spring or 150ms strong ease-out feedback.",
+    "Empty, zero, loading and error per block: the entry is the empty state itself, settled visible on first paint with no entrance state and the composer as the first action; no zero-figure blocks exist on this screen; loading after send shows the existing working feed in the conversation area with layout held; a failed send shows the existing in-flow error panel with retry, not a banner over the entry.",
+    "Sample data handling: Build shows the Sample data label once per view as one quiet notice where example figures are visible, and the composer block copy carries the Sample data label because its prompts contain figures. Example amounts are editable prompt inputs, not quotes, rates or outcomes, and plain chip labels show no figures at rest.",
+    "Reduced motion: all feedback transitions collapse to immediate colour or opacity change, press scale and radius morph removed, chip fill, focus and submission still occur instantly with equivalent operation.",
+    "Theme: light tokens govern this blueprint and the existing dark theme maps to the same roles downstream with no new hues, preserving word contrast in both themes, with squircle shaping and all interactive boxes at least 44px in both."
+  ],
+  "acceptanceCriteria": [
+    "Data inventory (sample dataset shape): objects are 1 comparison intent (free text, no unit), 3 example prompts each with label and full prompt text (Medical aid: household of 2 adults and 2 children in Gauteng, no money figure; Car cover: car value R250 000 in ZAR; Personal loan: principal R50 000 in ZAR over 36 months), 1 scope line with no counts, 1 trust line, 3 legal links, and header controls (menu always, Compare only when saved count is above zero, New only after messages).",
+    "Figures that must agree: chip tap fills the composer with exactly the prompt string held in src/lib/entry-data.ts, character for character, including R250 000 and R50 000 over 36 months; those amounts are built from the same numeric variables the console.assert checks in entry-data.ts verify; no totals are computed or displayed on the entry, so no totals can disagree. Counts that must agree: 3 chips, 3 legal links, 1 composer, saved count in the header equals the number of saved quotes when present.",
+    "People and jobs: South African adults 22 to 55 on mobile and desktop, in a short first session; jobs are type a need and send (most frequent, one click from the first screen), fill from an example and edit, open scope and privacy information, open the menu. The product own things on screen are the receipt-check mark, the QuoteDesk wordmark, squircle surfaces and the three worked example prompts.",
+    "At 1440x900 the header, headline, composer, chips, scope line, trust line and legal links all show their header and content inside the first screen, sharing the 832px column edges with 304px free space each side, chips on one row, and the first paint settled with no entrance state hiding content.",
+    "No block explains how the product works, lists features, shows testimonials, pricing or proof, badges, notices, dataset counts or textures, or asks for contact details. The separate website carries explanation.",
+    "Every figure on the entry (in filled prompts: R250 000, R50 000, 36 months, household counts) is labelled Sample data once per view in Build where figures are visible and is presented as an editable prompt input, never as a quote, rate or outcome.",
+    "Keyboard: Tab reaches menu, composer, chips in order and legal links with a visible focus outline; Enter sends immediately with no animation delay, Shift+Enter adds a line, Escape closes the menu sheet and returns focus; chip activation fills and focuses the composer instantly; hover states never gate any of this.",
+    "States verified in browser at build: empty disabled send, typed ready send in brand green, chip fill and focus, busy stop morph with press feedback, menu open and close with focus return, legal route navigation and back, light and dark themes, reduced motion, and 390px, tablet and 1440px widths with no horizontal scroll, no clipped text, no covered send action and every interactive box at least 44 by 44px.",
+    "Contrast and motion: every word-carrying colour holds 4.5:1 on its surface, including muted trust text on the ground and accent text only on white surface, checked against the existing contrast script; all feedback motion uses 120 to 200ms strong ease-out cubic-bezier(0.23, 1, 0.32, 1) or the existing springs, hover gated to hover-capable devices."
+  ]
+}

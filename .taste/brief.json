@@ -1,0 +1,45 @@
+{
+  "originalRequest": "improve even further",
+  "subject": "QuoteDesk (ClearCompare SA) app entry screen, the empty-state first screen at src/app/page.tsx, improved further from its current Link-inspired, squircle, minimal state",
+  "pageType": "dashboard",
+  "scope": "A further focused polish pass on the existing entry page only, building on the current version: Link.com-inspired rect header and hero treatment, visible squircle corners, minimal content, and Emil-style feedback motion. No new marketing site, no full product explanation, no change to comparison logic or conversation flow.",
+  "primaryGoal": "Take the already upgraded entry screen noticeably further in finish and feel: calmer, more precise and more premium, while keeping it stripped to the essentials so the composer remains the single obvious job.",
+  "audience": "South African adults roughly 22 to 55, mostly on mobile and limited bandwidth, from a first car loan to a family choosing a hospital plan.",
+  "offer": "Ask once and compare side by side: medical aid, car cover and personal loans in one place, with every figure traced to a dated rate table and the catch shown first. The entry page only hints at this; full explanation belongs to the separate website the owner will build.",
+  "primaryAction": "Type a comparison need into the inline composer and send it, or tap an example chip to fill the composer and edit before sending. No account, no contact details, no gate.",
+  "creativeControl": "High, within the accumulated constraints. Freedom to refine spacing rhythm, type setting, surface depth, squircle radii, press and focus micro-motion, and ready-state feedback, as long as every change makes the screen simpler or more precise. Boldness should read as restraint and finish, never decoration added on top.",
+  "requiredContent": [
+    "Header chrome: rectangular Link-style bar with hairline border and no shadow, receipt-check BrandMark plus QuoteDesk wordmark left, menu control right, Compare only when saved quotes exist",
+    "Entry headline: 'Medical aid, car cover, and personal loans in one place.' with 'in one place.' in italic accent green, plus the subline 'Ask once. Compare side by side.' and no further explanation",
+    "Inline composer: squircle white shell with the squircle send button, green only in the ready state, placeholder 'Medical aid, car cover or a loan', Enter to send and Shift Enter for a new line",
+    "Example comparisons: three plain squircle chips labelled Medical aid, Car cover and Personal loan, each filling the composer with its worked prompt (2 adults and 2 children in Gauteng; car worth R250 000; loan R50 000 over 36 months) for editing, never auto-sending",
+    "Scope line: one short sentence, 'From dated datasets. Medical rates are published scheme cards; the rest are indicative.'",
+    "Trust line: one short line, 'No account needed, the catch shown first, nothing sent to a provider unless you ask' with separators replaced by commas in final copy if rendered as a sentence",
+    "Legal footer nav: Privacy Policy, Help and Data Usage links, quiet, each with at least a 44 by 44px box"
+  ],
+  "constraints": [
+    "Keep it simpler and more minimal than the current version where any gain is available: no badges, traces, notices, counts, textures or secondary copy earn their place unless they measurably improve clarity or trust",
+    "Maintain the existing QuoteDesk brand: Link-derived green and neutral semantic tokens, Geist, receipt-check mark, squircle corner shaping on token radii, no Stripe or Link logos, claims or copy taken from link.com",
+    "Motion follows Emil Kowalski principles: feedback only, strong ease-out cubic-bezier(0.23, 1, 0.32, 1), 120 to 200ms for press, focus and state changes, spring press feedback, hover gated to hover-capable devices, no animation on keyboard submission, and a settled non-hidden first paint",
+    "Preserve all current behaviour: composer submit, chip fill and focus, send and stop states, menu sheet with Escape and focus return, legal routes, theme handling and the handoff into the conversation",
+    "Design for mobile and bandwidth: 16px field text minimum, at least 44px interactive boxes at every width, no hover-only affordances, works in light and dark themes, reduced motion collapses movement",
+    "Never invent figures, providers, hospitals, networks, rates or proof; example amounts stay editable prompt inputs inside src/lib/entry-data.ts, contact stays opt-in and never gates a comparison",
+    "Keep new UI dependencies inside the project allowlist in scripts/agent-text-check.mjs; use the existing motion/react library, Phosphor icons and pnpm check contract, and do not use em dashes in user-facing copy"
+  ],
+  "brandInputs": [
+    "Colours and motion tokens from src/app/globals.css @theme: Link neutrals and brand green (#00d66f fill with #011e0f ink, #008545 and #006635 as text-safe green), page #f5f5f5, shell white, ink #171717, squircle corner-shape on the radius token set, and --ease-strong-out cubic-bezier(0.23, 1, 0.32, 1)",
+    "Logo from src/components/brand.tsx: receipt-with-check BrandMark on an obsidian tile plus the QuoteDesk wordmark, now shown together in the header",
+    "Typography from src/app/layout.tsx: Geist Sans loaded via the geist package, fluid title ramp, tabular figures, 16px composer field to prevent iOS zoom",
+    "Current entry structure and copy from src/components/EmptyState.tsx, src/components/IntentBar.tsx, src/components/DeskHeader.tsx and src/lib/entry-data.ts after the Link, squircle, minimal and Emil passes",
+    "Motion vocabulary from src/lib/motion.ts: snappy and tactile springs and press scale tokens, with the settled first-paint rule recorded in EmptyState"
+  ],
+  "assumptions": [
+    "'Improve even further' refers to the current entry page in this workspace, applying cumulatively: Link.com inspiration first, then squircle, then content removal for minimalism, then Emil feedback motion, with the settled first paint kept so content is visible immediately",
+    "The separate marketing website still carries full product explanation, so this pass adds no explanatory sections, feature grids, testimonials, pricing or proof",
+    "Existing worked example prompts and their amounts remain the sample content, editable inputs rather than quotes, with chip labels staying plain after the minimal pass",
+    "The dark theme remains a supported mapped variant of the light ledger tokens; improvement work must hold in both themes without introducing new hues",
+    "Scope stays on the entry surface and its shared header and composer components; results cards, sheets, intake and the docked composer after the first message keep their current behaviour apart from shared token or press-feedback consistency"
+  ],
+  "unresolved": [],
+  "explicitAnswers": []
+}

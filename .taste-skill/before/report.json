@@ -1,0 +1,1723 @@
+{
+ "url": "http://127.0.0.1:3114/",
+ "at": "2026-12-09T21:29:41.491Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 1,
+   "pageScreens": 1,
+   "stride": 1,
+   "extra": {
+    "imageInHeadline": [],
+    "inlinePictures": [],
+    "footer": {
+     "size": 33,
+     "vw": 2.3,
+     "text": "in one place.",
+     "creditLinks": 0,
+     "creditMentions": 0,
+     "words": 64
+    },
+    "upscaled": [],
+    "colour": {
+     "hues": 0,
+     "how": [],
+     "colouredShare": 0
+    },
+    "rails": [],
+    "ranges": [],
+    "boxed": {
+     "share": 0,
+     "words": 34
+    },
+    "labels": [],
+    "walls": [],
+    "rightHuddled": [],
+    "longTitles": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "ui": false,
+      "level": "H1"
+     }
+    ],
+    "uiWords": [],
+    "sentences": 2,
+    "tinyUi": 0,
+    "placeholders": [],
+    "builderNotes": [],
+    "repeatedPictures": [],
+    "pictureSeries": [],
+    "repeatedHeadings": [],
+    "hollow": [],
+    "productFrame": [],
+    "switchList": 0,
+    "drawings": [],
+    "sceneDrawings": [],
+    "firstScreenWords": 50,
+    "pageWords": {
+     "all": 50,
+     "footer": 0
+    },
+    "wordySections": [],
+    "cutText": [],
+    "truncated": [],
+    "stickyBands": [],
+    "formInSentence": [],
+    "nav": {
+     "links": 2,
+     "menu": true,
+     "foot": 0
+    },
+    "giantContact": [],
+    "heroCard": null,
+    "bento": [],
+    "smallBody": [
+     {
+      "text": "From dated datasets. Medical rates are p",
+      "size": 15,
+      "level": "WARN",
+      "what": "text"
+     },
+     {
+      "text": "No account needed, the catch shown first",
+      "size": 15,
+      "level": "WARN",
+      "what": "text"
+     }
+    ],
+    "smallUnderHead": [],
+    "brokenAddress": [],
+    "resultFirst": [],
+    "emptyBoxes": [],
+    "hollowFragment": [],
+    "sceneTracks": [],
+    "replays": [],
+    "fragmentBoxes": [],
+    "boxedLists": [
+     {
+      "head": "Medical aid, car cover, and personal loa",
+      "first": "Medical aid",
+      "n": 3,
+      "fill": "#1c1c1e",
+      "how": "filled"
+     }
+    ],
+    "loneColumns": [],
+    "splitHero": null,
+    "tileWalls": [],
+    "ground": [
+     10,
+     10,
+     12
+    ],
+    "dotTracks": [],
+    "controls": {
+     "decorative": [],
+     "greyed": [],
+     "tested": 0
+    },
+    "loneScreens": [],
+    "loneHeld": []
+   },
+   "reached": [
+    true
+   ],
+   "upReach": null,
+   "unread": [],
+   "overText": [],
+   "frameErrors": [],
+   "filled": [
+    0.13
+   ],
+   "content": [
+    0.03
+   ],
+   "filmContent": [],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 900,
+     "screens": 1,
+     "words": 68,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 2,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "pauseControl": false,
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0,
+     "tableGaps": []
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 33,
+     "vw": 2.3,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 228,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "lines": 2,
+     "size": 33.4,
+     "font": "GeistSans",
+     "spacing": -0.04,
+     "pairs": 45
+    },
+    "h2s": [],
+    "reach": {
+     "dest": [],
+     "labels": [
+      "medical aid",
+      "car cover",
+      "personal loan"
+     ]
+    },
+    "headings": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "chars": 56,
+      "lines": 2,
+      "size": 33.4,
+      "vw": 2.3,
+      "font": "GeistSans",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.47,
+      "top": 228,
+      "mixedFonts": [
+       "GeistSans",
+       "GeistSans italic"
+      ],
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": null,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "GeistSans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      33
+     ],
+     "sizeCount": 5,
+     "notLoaded": [],
+     "synthetic": [
+      {
+       "kind": "italic",
+       "family": "GeistSans",
+       "weight": 500,
+       "italic": true,
+       "has": null,
+       "chars": 13,
+       "samples": [
+        "Medical aid, car cover, and personal loa"
+       ]
+      }
+     ],
+     "body": {
+      "font": "GeistSans",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13
+     },
+     "measureChars": 69,
+     "max": {
+      "size": 33.4,
+      "vw": 2.3,
+      "font": "GeistSans",
+      "text": "Medical aid, car cover, and personal loa"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.88,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0a0a0c",
+     "bodyBgHsl": {
+      "h": 240,
+      "s": 0.09,
+      "l": 0.04
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0a0a0c",
+       "top": 0,
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#d1d1d6",
+       "share": 0.59
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.28
+      },
+      {
+       "color": "#a1a1a6",
+       "share": 0.09
+      },
+      {
+       "color": "#5eee97",
+       "share": 0.04
+      },
+      {
+       "color": "#a2a2a7",
+       "share": 0.01
+      }
+     ],
+     "fills": [
+      {
+       "color": "#0a0a0c",
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       },
+       "top": 0
+      },
+      {
+       "color": "#1c1c1e",
+       "hsl": {
+        "h": 240,
+        "s": 0.03,
+        "l": 0.11
+       },
+       "top": 12
+      }
+     ],
+     "button": {
+      "bg": "#1c1c1e",
+      "hsl": {
+       "h": 240,
+       "s": 0.03,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 20,
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Medical aid",
+      "Car cover",
+      "Personal loan"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false,
+     "opaque": false
+    },
+    "fontsLoaded": [
+     "geistsans",
+     "geistsans fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 900,
+    "margins": {
+     "left": 263,
+     "right": 225
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "size": 33,
+      "top": 228,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.2,
+    "voidBox": {
+     "x": 0,
+     "y": 720,
+     "w": 1440,
+     "h": 180
+    },
+    "halves": {
+     "left": {
+      "void": 0.42,
+      "media": 0,
+      "held": 0.26,
+      "upper": 0.33,
+      "lower": 0.18
+     },
+     "right": {
+      "void": 0.42,
+      "media": 0,
+      "held": 0.25,
+      "upper": 0.32,
+      "lower": 0.17
+     }
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": true,
+    "ground": "#0a0a0c",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": -1,
+     "right": 225
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 33,
+     "vw": 2.3,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 228,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 0,
+     "firstScreen": 0,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 0,
+     "radii": [],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      33
+     ]
+    },
+    "title": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "size": 33,
+     "top": 228
+    },
+    "colourShare": 0.001
+   },
+   "consoleErrors": [],
+   "missingImages": [],
+   "photoText": [],
+   "letters": [],
+   "tileWalls": [],
+   "hero": null,
+   "visits": null,
+   "build": null,
+   "dead": null,
+   "rest": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 1,
+   "pageScreens": 1,
+   "stride": 1,
+   "extra": {
+    "imageInHeadline": [],
+    "inlinePictures": [],
+    "footer": {
+     "size": 28,
+     "vw": 3.6,
+     "text": "in one place.",
+     "creditLinks": 0,
+     "creditMentions": 0,
+     "words": 64
+    },
+    "upscaled": [],
+    "colour": {
+     "hues": 0,
+     "how": [],
+     "colouredShare": 0
+    },
+    "rails": [],
+    "ranges": [],
+    "boxed": {
+     "share": 0,
+     "words": 34
+    },
+    "labels": [],
+    "walls": [],
+    "rightHuddled": [],
+    "longTitles": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "ui": false,
+      "level": "H1"
+     }
+    ],
+    "uiWords": [],
+    "sentences": 2,
+    "tinyUi": 0,
+    "placeholders": [],
+    "builderNotes": [],
+    "repeatedPictures": [],
+    "pictureSeries": [],
+    "repeatedHeadings": [],
+    "hollow": [],
+    "productFrame": [],
+    "switchList": 0,
+    "drawings": [],
+    "sceneDrawings": [],
+    "firstScreenWords": 50,
+    "pageWords": {
+     "all": 50,
+     "footer": 0
+    },
+    "wordySections": [],
+    "cutText": [],
+    "truncated": [],
+    "stickyBands": [],
+    "formInSentence": [],
+    "nav": {
+     "links": 2,
+     "menu": true,
+     "foot": 0
+    },
+    "giantContact": [],
+    "heroCard": null,
+    "bento": [],
+    "smallBody": [],
+    "smallUnderHead": [],
+    "brokenAddress": [],
+    "resultFirst": [],
+    "emptyBoxes": [],
+    "hollowFragment": [],
+    "sceneTracks": [],
+    "replays": [],
+    "fragmentBoxes": [],
+    "boxedLists": [
+     {
+      "head": "Medical aid, car cover, and personal loa",
+      "first": "Medical aid",
+      "n": 3,
+      "fill": "#1c1c1e",
+      "how": "filled"
+     }
+    ],
+    "loneColumns": [],
+    "splitHero": null,
+    "tileWalls": [],
+    "ground": null,
+    "dotTracks": [],
+    "controls": {
+     "decorative": [],
+     "greyed": [],
+     "tested": 0
+    },
+    "loneScreens": [],
+    "loneHeld": []
+   },
+   "reached": [
+    true
+   ],
+   "upReach": null,
+   "unread": [],
+   "overText": [],
+   "frameErrors": [],
+   "filled": [
+    0.31
+   ],
+   "content": [
+    0.19
+   ],
+   "filmContent": [],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 1024,
+     "screens": 1,
+     "words": 68,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 2,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "pauseControl": false,
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0,
+     "tableGaps": []
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 28,
+     "vw": 3.6,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 296,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "lines": 2,
+     "size": 27.6,
+     "font": "GeistSans",
+     "spacing": -0.03,
+     "pairs": 45
+    },
+    "h2s": [],
+    "reach": {
+     "dest": [],
+     "labels": [
+      "medical aid",
+      "car cover",
+      "personal loan"
+     ]
+    },
+    "headings": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "chars": 56,
+      "lines": 2,
+      "size": 27.6,
+      "vw": 3.6,
+      "font": "GeistSans",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.73,
+      "top": 296,
+      "mixedFonts": [
+       "GeistSans",
+       "GeistSans italic"
+      ],
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": null,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "GeistSans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      28
+     ],
+     "sizeCount": 5,
+     "notLoaded": [],
+     "synthetic": [
+      {
+       "kind": "italic",
+       "family": "GeistSans",
+       "weight": 500,
+       "italic": true,
+       "has": null,
+       "chars": 13,
+       "samples": [
+        "Medical aid, car cover, and personal loa"
+       ]
+      }
+     ],
+     "body": {
+      "font": "GeistSans",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13
+     },
+     "measureChars": 69,
+     "max": {
+      "size": 27.6,
+      "vw": 3.6,
+      "font": "GeistSans",
+      "text": "Medical aid, car cover, and personal loa"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.88,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0a0a0c",
+     "bodyBgHsl": {
+      "h": 240,
+      "s": 0.09,
+      "l": 0.04
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0a0a0c",
+       "top": 0,
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#d1d1d6",
+       "share": 0.59
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.28
+      },
+      {
+       "color": "#a1a1a6",
+       "share": 0.09
+      },
+      {
+       "color": "#5eee97",
+       "share": 0.04
+      },
+      {
+       "color": "#a2a2a7",
+       "share": 0.01
+      }
+     ],
+     "fills": [
+      {
+       "color": "#0a0a0c",
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       },
+       "top": 0
+      },
+      {
+       "color": "#1c1c1e",
+       "hsl": {
+        "h": 240,
+        "s": 0.03,
+        "l": 0.11
+       },
+       "top": 12
+      }
+     ],
+     "button": {
+      "bg": "#1c1c1e",
+      "hsl": {
+       "h": 240,
+       "s": 0.03,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 20,
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Medical aid",
+      "Car cover",
+      "Personal loan"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false,
+     "opaque": false
+    },
+    "fontsLoaded": [
+     "geistsans",
+     "geistsans fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 1024,
+    "margins": {
+     "left": 39,
+     "right": 39
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "size": 28,
+      "top": 296,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null,
+    "halves": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": true,
+    "ground": "#0a0a0c",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": -1,
+     "right": 39
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 28,
+     "vw": 3.6,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 296,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 0,
+     "firstScreen": 0,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 0,
+     "radii": [],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      28
+     ]
+    },
+    "title": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "size": 28,
+     "top": 296
+    },
+    "colourShare": 0.003
+   },
+   "consoleErrors": [],
+   "missingImages": [],
+   "photoText": [],
+   "letters": [],
+   "tileWalls": [],
+   "hero": null,
+   "visits": null,
+   "build": null,
+   "dead": null,
+   "rest": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 1,
+   "pageScreens": 1,
+   "stride": 1,
+   "extra": {
+    "imageInHeadline": [],
+    "inlinePictures": [],
+    "footer": {
+     "size": 24,
+     "vw": 6.3,
+     "text": "in one place.",
+     "creditLinks": 0,
+     "creditMentions": 0,
+     "words": 64
+    },
+    "upscaled": [],
+    "colour": {
+     "hues": 0,
+     "how": [],
+     "colouredShare": 0
+    },
+    "rails": [],
+    "ranges": [],
+    "boxed": {
+     "share": 0,
+     "words": 34
+    },
+    "labels": [],
+    "walls": [],
+    "rightHuddled": [],
+    "longTitles": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "ui": false,
+      "level": "H1"
+     }
+    ],
+    "uiWords": [],
+    "sentences": 2,
+    "tinyUi": 0,
+    "placeholders": [],
+    "builderNotes": [],
+    "repeatedPictures": [],
+    "pictureSeries": [],
+    "repeatedHeadings": [],
+    "hollow": [],
+    "productFrame": [],
+    "switchList": 0,
+    "drawings": [],
+    "sceneDrawings": [],
+    "firstScreenWords": 50,
+    "pageWords": {
+     "all": 50,
+     "footer": 0
+    },
+    "wordySections": [],
+    "cutText": [],
+    "truncated": [],
+    "stickyBands": [],
+    "formInSentence": [],
+    "nav": {
+     "links": 2,
+     "menu": true,
+     "foot": 0
+    },
+    "giantContact": [],
+    "heroCard": null,
+    "bento": [],
+    "smallBody": [],
+    "smallUnderHead": [],
+    "brokenAddress": [],
+    "resultFirst": [],
+    "emptyBoxes": [],
+    "hollowFragment": [],
+    "sceneTracks": [],
+    "replays": [],
+    "fragmentBoxes": [],
+    "boxedLists": [
+     {
+      "head": "Medical aid, car cover, and personal loa",
+      "first": "Medical aid",
+      "n": 3,
+      "fill": "#1c1c1e",
+      "how": "filled"
+     }
+    ],
+    "loneColumns": [],
+    "splitHero": null,
+    "tileWalls": [],
+    "ground": null,
+    "dotTracks": [],
+    "controls": {
+     "decorative": [],
+     "greyed": [],
+     "tested": 0
+    },
+    "loneScreens": [],
+    "loneHeld": []
+   },
+   "reached": [
+    true
+   ],
+   "upReach": null,
+   "unread": [],
+   "overText": [],
+   "frameErrors": [],
+   "filled": [
+    0.4
+   ],
+   "content": [
+    0.29
+   ],
+   "filmContent": [],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 844,
+     "screens": 1,
+     "words": 68,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 2,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "pauseControl": false,
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0,
+     "tableGaps": []
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 24,
+     "vw": 6.3,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 176,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "lines": 2,
+     "size": 24.4,
+     "font": "GeistSans",
+     "spacing": -0.04,
+     "pairs": 45
+    },
+    "h2s": [],
+    "reach": {
+     "dest": [],
+     "labels": [
+      "medical aid",
+      "car cover",
+      "personal loan"
+     ]
+    },
+    "headings": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "words": 10,
+      "chars": 56,
+      "lines": 2,
+      "size": 24.4,
+      "vw": 6.3,
+      "font": "GeistSans",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1.08,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.9,
+      "top": 176,
+      "mixedFonts": [
+       "GeistSans",
+       "GeistSans italic"
+      ],
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": null,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "GeistSans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      24
+     ],
+     "sizeCount": 5,
+     "notLoaded": [],
+     "synthetic": [
+      {
+       "kind": "italic",
+       "family": "GeistSans",
+       "weight": 500,
+       "italic": true,
+       "has": null,
+       "chars": 13,
+       "samples": [
+        "Medical aid, car cover, and personal loa"
+       ]
+      }
+     ],
+     "body": {
+      "font": "GeistSans",
+      "size": 15,
+      "leading": 1.5,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 13
+     },
+     "measureChars": 47,
+     "max": {
+      "size": 24.4,
+      "vw": 6.3,
+      "font": "GeistSans",
+      "text": "Medical aid, car cover, and personal loa"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.88,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#0a0a0c",
+     "bodyBgHsl": {
+      "h": 240,
+      "s": 0.09,
+      "l": 0.04
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#0a0a0c",
+       "top": 0,
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#d1d1d6",
+       "share": 0.59
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.28
+      },
+      {
+       "color": "#a1a1a6",
+       "share": 0.09
+      },
+      {
+       "color": "#5eee97",
+       "share": 0.04
+      },
+      {
+       "color": "#a2a2a7",
+       "share": 0.01
+      }
+     ],
+     "fills": [
+      {
+       "color": "#0a0a0c",
+       "hsl": {
+        "h": 240,
+        "s": 0.09,
+        "l": 0.04
+       },
+       "top": 0
+      },
+      {
+       "color": "#1c1c1e",
+       "hsl": {
+        "h": 240,
+        "s": 0.03,
+        "l": 0.11
+       },
+       "top": 8
+      }
+     ],
+     "button": {
+      "bg": "#1c1c1e",
+      "hsl": {
+       "h": 240,
+       "s": 0.03,
+       "l": 0.11
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 20,
+     "height": 48,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Medical aid",
+      "Car cover",
+      "Personal loan"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false,
+     "opaque": false
+    },
+    "fontsLoaded": [
+     "geistsans",
+     "geistsans fallback"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 844,
+    "margins": {
+     "left": 23,
+     "right": 23
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Medical aid, car cover, and personal loans in one place.",
+      "size": 24,
+      "top": 176,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null,
+    "halves": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": true,
+    "ground": "#0a0a0c",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": -1,
+     "right": 23
+    },
+    "hero": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "words": 10,
+     "chars": 56,
+     "lines": 2,
+     "size": 24,
+     "vw": 6.3,
+     "font": "GeistSans",
+     "weight": 500,
+     "tracking": -0.02,
+     "leading": 1.08,
+     "top": 176,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 0,
+     "firstScreen": 0,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 0,
+     "radii": [],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      13,
+      15,
+      16,
+      17,
+      24
+     ]
+    },
+    "title": {
+     "text": "Medical aid, car cover, and personal loans in one place.",
+     "size": 24,
+     "top": 176
+    },
+    "colourShare": 0.003
+   },
+   "consoleErrors": [],
+   "missingImages": [],
+   "photoText": [],
+   "letters": [],
+   "tileWalls": [],
+   "hero": null,
+   "visits": null,
+   "build": null,
+   "dead": null,
+   "rest": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "mixed-font-headline",
+   "width": 1440,
+   "message": "1 headline(s) switch typeface or to italic mid-line (the \"one italic serif word\" move).",
+   "fix": "Set the whole headline in one face. Emphasis comes from the words.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "synthetic-italic",
+   "width": 1440,
+   "message": "Italic text in a family with no italic face loaded, so the browser slants the roman: GeistSans 500 on \"Medical aid, car cover, and personal loa\"",
+   "fix": "Load the italic in the font link, or set the emphasis without italics (weight, or the words themselves).",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "sentence-title",
+   "width": 1440,
+   "message": "1 title(s) are sentences: \"Medical aid, car cover, and personal loans in one place.\" (10 words).",
+   "fix": "Titles on an app screen are nouns of one to three words (\"Revenue\", \"Failed deploys\"). The finding, if any, is one short line under the page title.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "unused-canvas",
+   "width": 1440,
+   "message": "The content stops 225px short of the right edge while it starts -1px from the sidebar.",
+   "fix": "Let the grid fill the canvas (columns in fr units), or centre a capped canvas with equal margins. A dead strip on one side reads as unfinished."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\desktop-fold.jpg",
+   "pages": [
+    "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\desktop-page-01.jpg"
+   ],
+   "film": [],
+   "replay": [],
+   "walked": 1,
+   "stride": 1,
+   "pageScreens": 1,
+   "atFoot": true
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\tablet-fold.jpg",
+   "pages": [
+    "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\tablet-page-01.jpg"
+   ],
+   "film": [],
+   "replay": [],
+   "walked": 1,
+   "stride": 1,
+   "pageScreens": 1,
+   "atFoot": true
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\mobile-fold.jpg",
+   "pages": [
+    "C:\\Users\\PC\\Documents\\true-quote\\.taste-skill\\before\\mobile-page-01.jpg"
+   ],
+   "film": [],
+   "replay": [],
+   "walked": 1,
+   "stride": 1,
+   "pageScreens": 1,
+   "atFoot": true
+  }
+ ]
+}
