@@ -22,6 +22,26 @@ export function dispatchRefineQuery(promptText: string): void {
   );
 }
 
+/**
+ * The fill only sibling: an example chip puts a full worked prompt into the
+ * composer for the person to edit and send, instead of submitting a vague
+ * one on their behalf or leaving them to guess what a good prompt contains.
+ */
+export const FILL_INTENT_EVENT = "truequote:fill-intent";
+
+export interface FillIntentDetail {
+  promptText: string;
+}
+
+export function dispatchFillIntent(promptText: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<FillIntentDetail>(FILL_INTENT_EVENT, {
+      detail: { promptText },
+    }),
+  );
+}
+
 const SCENARIO_LABEL: Record<string, string> = {
   gp_visit: "a GP visit",
   specialist: "a specialist visit",

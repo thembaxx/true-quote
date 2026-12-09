@@ -19,7 +19,7 @@ export interface CreditCardLiveInput {
 }
 
 const BALANCE_MIN = 500;
-const BALANCE_MAX = 500000;
+const BALANCE_MAX = 1000000;
 const PAYMENT_MIN = 100;
 const PAYMENT_MAX = 50000;
 const BUDGET_MIN = 500;
@@ -36,10 +36,11 @@ export function CreditCardLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
+  // The payment ceiling stretches to whatever the turn actually stated, so a
+  // large payoff payment is never silently clamped to the usual range.
+  const paymentMax = Math.max(PAYMENT_MAX, initial.monthlyPaymentZar);
   const [balance, setBalance] = useState(clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX));
-  const [payment, setPayment] = useState(
-    clamp(initial.monthlyPaymentZar, PAYMENT_MIN, PAYMENT_MAX),
-  );
+  const [payment, setPayment] = useState(clamp(initial.monthlyPaymentZar, PAYMENT_MIN, paymentMax));
   const [budget, setBudget] = useState<number | null>(
     initial.monthlyBudgetZar === undefined
       ? null
@@ -50,7 +51,7 @@ export function CreditCardLivePanel({
 
   const reset = () => {
     setBalance(clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX));
-    setPayment(clamp(initial.monthlyPaymentZar, PAYMENT_MIN, PAYMENT_MAX));
+    setPayment(clamp(initial.monthlyPaymentZar, PAYMENT_MIN, paymentMax));
     setBudget(
       initial.monthlyBudgetZar === undefined
         ? null
@@ -98,15 +99,17 @@ export function CreditCardLivePanel({
           step={500}
           onChange={setBalance}
           format={formatZar}
+          numeric
         />
         <Slider
           label="Monthly payment"
           value={payment}
           min={PAYMENT_MIN}
-          max={PAYMENT_MAX}
+          max={paymentMax}
           step={100}
           onChange={setPayment}
           format={formatZar}
+          numeric
         />
         <BudgetControl
           budget={budget}

@@ -2,8 +2,6 @@
 // Run with `pnpm check:grounding`. Zero dependencies, no model, no network.
 import { describe, expect, it } from "vitest";
 
-
-
 // Dynamic, because static imports are linked before the alias hooks run.
 import { verifySpec } from "@/lib/verify/grounding";
 import { buildSpecFromToolParts, resolveRenderedSpec } from "@/lib/deterministic-spec";

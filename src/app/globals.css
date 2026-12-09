@@ -627,17 +627,16 @@
   }
 }
 
-/* Compact deck cards on phones: the header, the catch (first three lines
- * — see the clamp below), the figure, its structured costs (excess,
- * co-payments, fees) and the budget verdict stay visible — the catch and
+/* Compact deck cards on phones: the header, the catch (first three lines,
+ * see the clamp below), the figure, its structured costs (excess,
+ * co-payments, fees) and the budget verdict stay visible. The catch and
  * the charges lead the flattering number, per the desk rules. Only cover
  * shares, provenance and the highlight (`[data-card-more]`) wait off-card,
  * and the footer's View details button opens the detail sheet that
  * carries them (cover shares ride along in its rows) with the whole
- * catch and the shortlist path. One details surface, one tap — no in-place
- * expand step. Wider surfaces keep the full card with the whole card as
- * the tap target (`.card-stretched-open`), so these toggles stay hidden
- * there. */
+ * catch and the shortlist path. The Read full catch toggle expands the
+ * catch in place on phones and stays hidden on wider surfaces, where the
+ * whole catch already shows. */
 .card-sheet-open {
   display: none;
 }
@@ -659,16 +658,25 @@
     overflow: hidden;
   }
 
+  /* Reading the full catch expands the card in place instead of hiding the
+     tail behind the detail sheet: the clamp stays the default so the swipe
+     row keeps one height, and the fade signals that more text exists. */
+  .result-grid [data-catch-expanded="true"] [data-catch] {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .catch-fade {
+    display: none;
+  }
+
+  .result-grid [data-catch-expanded="false"] .catch-fade {
+    display: block;
+  }
+
   .card-sheet-open {
     display: inline-flex;
-  }
-
-  .card-desktop-footer {
-    display: none;
-  }
-
-  .card-stretched-open {
-    display: none;
   }
 }
 
@@ -776,31 +784,6 @@
   animation: field-error-shake 320ms cubic-bezier(0.2, 1, 0.25, 1);
 }
 
-/* ---- Provider marquee (Link merchants band, research doc 01 §5b) ---------
- * A slow linear loop of the doubled list; edges fade via mask. Pauses on
- * hover/focus. Reduced motion (below) turns it into a static scrollable
- * row so every name stays reachable. */
-@keyframes provider-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.provider-marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
-}
-
-.provider-marquee-track {
-  animation: provider-marquee 38s linear infinite;
-}
-
-.provider-marquee:hover .provider-marquee-track,
-.provider-marquee:focus-within .provider-marquee-track {
-  animation-play-state: paused;
-}
-
 /* ---- Halftone dot fade (Link agents-card graphic, research doc 08) -------
  * Dot grid masked by a radial gradient: dense at centre, dissolving at
  * the edges. Decorative layers only. */
@@ -864,17 +847,6 @@
   *::after {
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     transition-duration: 120ms !important;
-  }
-
-  /* The marquee becomes a static row the reader can scroll themselves. */
-  .provider-marquee {
-    overflow-x: auto;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-
-  .provider-marquee-track {
-    animation: none !important;
   }
 }
 

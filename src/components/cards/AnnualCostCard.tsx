@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import { CaretRight, Check, Eye, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
@@ -23,8 +24,8 @@ import {
  * out-of-pocket gap. Same shell grammar as ProductComparisonCard — white
  * packet, inset rows, catch before the annual figure. The breakdown bar
  * splits that figure into its premium and care-gap shares; it moves by
- * transform only. The whole card opens the detail drawer; on phones the
- * footer's View details button is that same single tap (no expand step).
+ * transform only. The footer's View details button opens the detail
+ * drawer at every width, so the card text stays selectable.
  */
 export function AnnualCostCard({
   productId,
@@ -81,6 +82,9 @@ export function AnnualCostCard({
 }) {
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
+  const [catchExpanded, setCatchExpanded] = useState(false);
+  const catchId = useId();
+  const catchClamps = finePrintCatch.length > 160;
   useDeckRegistration({
     productId,
     monthlyZar: monthlyPremiumZar,
@@ -133,6 +137,7 @@ export function AnnualCostCard({
       transition={spring.gentle}
       data-surface="card"
       data-deck-card=""
+      data-catch-expanded={catchExpanded ? "true" : "false"}
       className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
     >
       <header className="flex items-center gap-3.5 pb-4">
@@ -150,7 +155,6 @@ export function AnnualCostCard({
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
-        <CaretRight aria-hidden className="size-4 shrink-0 text-ink-subtle" />
       </header>
 
       <div className="border-t border-line/70 py-4">
@@ -158,9 +162,33 @@ export function AnnualCostCard({
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p data-catch className="mt-1.5 text-pretty text-callout text-ink">
-          {keepMoneyTogether(finePrintCatch)}
-        </p>
+        <div className="relative">
+          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
+            {keepMoneyTogether(finePrintCatch)}
+          </p>
+          {catchClamps && !catchExpanded && (
+            <span
+              aria-hidden
+              className="catch-fade pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-shell to-transparent"
+            />
+          )}
+        </div>
+        {catchClamps && (
+          <button
+            type="button"
+            onClick={() => setCatchExpanded((value) => !value)}
+            aria-expanded={catchExpanded}
+            aria-controls={catchId}
+            aria-label={
+              catchExpanded
+                ? `Show less of the catch for ${provider} ${name}`
+                : `Read full catch for ${provider} ${name}`
+            }
+            className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {catchExpanded ? "Show less" : "Read full catch"}
+          </button>
+        )}
       </div>
 
       <div className="border-t border-line/70 py-4">
@@ -229,33 +257,18 @@ export function AnnualCostCard({
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line/70 pt-3">
-        <span aria-hidden className="card-desktop-footer flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-xs bg-shell text-ink-subtle">
-            <Eye className="size-4" />
-          </span>
-          <span className="text-callout font-medium text-ink">View details</span>
-        </span>
+      <div className="mt-auto border-t border-line/70 pt-3">
         <button
           type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="card-sheet-open min-h-11 flex-1 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border border-edge bg-shell px-4 text-callout font-semibold text-ink transition-colors duration-short hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
+          <Eye aria-hidden className="size-4" />
           View details
           <CaretRight aria-hidden className="size-4" />
         </button>
-        <CaretRight aria-hidden className="card-desktop-footer size-4 shrink-0 text-ink-subtle" />
       </div>
-
-      <button
-        type="button"
-        onClick={open}
-        aria-label={`View details for ${provider} ${name}`}
-        className="card-stretched-open absolute inset-0 z-10 cursor-pointer rounded-sheet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <span className="sr-only">View details for the full catch and shortlist</span>
-      </button>
     </motion.article>
   );
 }

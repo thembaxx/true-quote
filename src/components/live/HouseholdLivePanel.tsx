@@ -6,6 +6,7 @@ import type { InsuranceProduct } from "@/lib/data/insurance-plans";
 import { DEFAULT_EVENT_MIX } from "@/lib/engine/medical";
 import { formatZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
+import { Stepper } from "@/components/ui/Stepper";
 import { clamp } from "@/lib/numbers";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LockQuoteButton } from "./LockQuoteButton";
@@ -46,7 +47,7 @@ export function HouseholdLivePanel({
     clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
   );
   const [chronicZar, setChronicZar] = useState(
-    clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 10000),
+    clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 25000),
   );
   const insuranceRange = initial.insurance ? SUM_INSURED_RANGE[initial.insurance.product] : null;
   const [sumInsured, setSumInsured] = useState(() =>
@@ -55,7 +56,7 @@ export function HouseholdLivePanel({
       : 0,
   );
   const [principal, setPrincipal] = useState(() =>
-    initial.loan ? clamp(initial.loan.principalZar, 1000, 300000) : 0,
+    initial.loan ? clamp(initial.loan.principalZar, 1000, 500000) : 0,
   );
   const [term, setTerm] = useState(() =>
     initial.loan ? clamp(initial.loan.termMonths, 6, 72) : 12,
@@ -70,13 +71,13 @@ export function HouseholdLivePanel({
       clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
     );
     setChronicZar(
-      clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 10000),
+      clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 25000),
     );
     if (initial.insurance && insuranceRange) {
       setSumInsured(clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max));
     }
     if (initial.loan) {
-      setPrincipal(clamp(initial.loan.principalZar, 1000, 300000));
+      setPrincipal(clamp(initial.loan.principalZar, 1000, 500000));
       setTerm(clamp(initial.loan.termMonths, 6, 72));
     }
   };
@@ -144,7 +145,7 @@ export function HouseholdLivePanel({
         }
         onReset={reset}
       >
-        <Slider
+        <Stepper
           label="Adults"
           value={adults}
           min={1}
@@ -152,7 +153,7 @@ export function HouseholdLivePanel({
           onChange={setAdults}
           format={(v) => (v === 1 ? "1 adult" : `${v} adults`)}
         />
-        <Slider
+        <Stepper
           label="Children"
           value={children}
           min={0}
@@ -168,8 +169,9 @@ export function HouseholdLivePanel({
           step={250}
           onChange={setBudget}
           format={formatZar}
+          numeric
         />
-        <Slider
+        <Stepper
           label="GP visits a year"
           value={gpVisits}
           min={0}
@@ -177,7 +179,7 @@ export function HouseholdLivePanel({
           onChange={setGpVisits}
           format={(v) => `${v}`}
         />
-        <Slider
+        <Stepper
           label="Specialist visits a year"
           value={specialistVisits}
           min={0}
@@ -189,10 +191,11 @@ export function HouseholdLivePanel({
           label="Chronic medication a month"
           value={chronicZar}
           min={0}
-          max={10000}
+          max={25000}
           step={50}
           onChange={setChronicZar}
           format={formatZar}
+          numeric
         />
         {initial.insurance && insuranceRange && (
           <Slider
@@ -203,6 +206,7 @@ export function HouseholdLivePanel({
             step={insuranceRange.step}
             onChange={setSumInsured}
             format={formatZar}
+            numeric
           />
         )}
         {initial.loan && (
@@ -211,10 +215,11 @@ export function HouseholdLivePanel({
               label="Loan amount"
               value={principal}
               min={1000}
-              max={300000}
+              max={500000}
               step={1000}
               onChange={setPrincipal}
               format={formatZar}
+              numeric
             />
             <Slider
               label="Loan term"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
@@ -43,14 +43,18 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
   const rows = diffOnly ? allRows.filter((row) => new Set(row.values).size > 1) : allRows;
 
   return (
-    <div>
-      <table className="w-full border-collapse">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[26rem] border-collapse">
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
           <tr>
-            <th scope="col" className="w-[8.5rem]" aria-hidden />
+            <th scope="col" className="sticky left-0 z-10 w-[8.5rem] bg-shell" aria-hidden />
             {quotes.map((quote) => (
-              <th key={savedQuoteKey(quote)} scope="col" className="px-1 pb-2 align-top">
+              <th
+                key={savedQuoteKey(quote)}
+                scope="col"
+                className="min-w-[6rem] px-1 pb-2 align-top"
+              >
                 <span className="flex flex-col items-center gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
                   <span className="text-center text-caption font-medium text-ink">
@@ -66,7 +70,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
             <tr key={row.label} className="border-t border-line/70">
               <th
                 scope="row"
-                className="py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
               >
                 {row.label}
               </th>
@@ -107,6 +111,7 @@ export function CompareSavedSheet({
   total,
   groups,
   onRemove,
+  onRestore,
   onClear,
   onReopen,
 }: {
@@ -115,6 +120,8 @@ export function CompareSavedSheet({
   total: number;
   groups: SavedGroup[];
   onRemove: (key: string) => void;
+  /** Puts a just removed quote back on the shelf, exactly as kept. */
+  onRestore?: (quote: SavedQuote) => void;
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
 }) {
@@ -123,6 +130,23 @@ export function CompareSavedSheet({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [diffOnly, setDiffOnly] = useState(false);
+  const [removed, setRemoved] = useState<SavedQuote | null>(null);
+  const removedTimer = useRef<number | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
+    },
+    [],
+  );
+
+  const handleRemove = (quote: SavedQuote) => {
+    onRemove(savedQuoteKey(quote));
+    if (!onRestore) return;
+    setRemoved(quote);
+    if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
+    removedTimer.current = window.setTimeout(() => setRemoved(null), 6000);
+  };
 
   const download = async (quote: SavedQuote) => {
     const key = savedQuoteKey(quote);
@@ -191,6 +215,27 @@ export function CompareSavedSheet({
                 Cancel
               </Button>
             </div>
+          </div>
+        )}
+
+        {removed && onRestore && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3"
+          >
+            <p className="text-footnote text-ink">
+              Removed {removed.provider} {removed.name}.
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onRestore(removed);
+                setRemoved(null);
+              }}
+            >
+              Undo
+            </Button>
           </div>
         )}
 
@@ -277,7 +322,7 @@ export function CompareSavedSheet({
                             </div>
                             <button
                               type="button"
-                              onClick={() => onRemove(key)}
+                              onClick={() => handleRemove(quote)}
                               aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
                               className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >

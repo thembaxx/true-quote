@@ -39,9 +39,15 @@ function readDraft(key: string | null): IntakeDraft | null {
  * by then the chat id is resolved, and reading it lazily avoids a second render
  * that would briefly overwrite the stored draft with empty answers.
  */
-export function useIntakeDraft(key: string | null) {
+export function useIntakeDraft(key: string | null, seed?: IntakeAnswers) {
   const [initial] = useState(() => readDraft(key));
-  const [answers, setAnswers] = useState<IntakeAnswers>(initial?.answers ?? {});
+  const [answers, setAnswers] = useState<IntakeAnswers>(() => {
+    const drafted = initial?.answers;
+    // An empty stored draft carries no answers, so profile values already set
+    // in this tab may seed the card instead of asking again from blank.
+    if (drafted && Object.keys(drafted).length > 0) return drafted;
+    return seed ?? drafted ?? {};
+  });
   const [step, setStep] = useState(initial?.step ?? 0);
   const [phase, setPhase] = useState<IntakePhase>(initial?.phase ?? "form");
   const [submitted, setSubmitted] = useState(initial?.submitted ?? false);

@@ -19,6 +19,29 @@ import { duration, ease, spring } from "@/lib/motion";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
+/** Profile values already set in this tab, for the fields this card asks. Defaults that were never chosen (0 children, 1 adult) stay unanswered. */
+function seedFromProfile(
+  profile: ReturnType<typeof useIntake>["profile"],
+  fields: readonly FieldId[],
+): IntakeAnswers {
+  if (!profile) return {};
+  const seeded: IntakeAnswers = {};
+  for (const id of fields) {
+    const key = FIELDS[id]?.profileKey;
+    if (!key) continue;
+    const raw = profile[key];
+    if (id === "dateOfBirth" && typeof raw === "string" && raw) seeded.dateOfBirth = raw;
+    else if (id === "monthlyIncome" && typeof raw === "number" && raw > 0)
+      seeded.monthlyIncome = raw;
+    else if (id === "province" && typeof raw === "string" && raw) seeded.province = raw;
+    else if (id === "children" && typeof raw === "number" && raw > 0) seeded.children = raw;
+    else if (id === "adults" && typeof raw === "number" && raw > 1) seeded.adults = raw;
+    else if (id === "chronicSpend" && typeof raw === "number" && raw > 0) seeded.chronicSpend = raw;
+    else if (id === "selfEmployed" && raw === true) seeded.selfEmployed = true;
+  }
+  return seeded;
+}
+
 function formatAnswer(id: FieldId, value: IntakeValue): string {
   if (value === undefined || value === null || value === "") return "Not provided";
 
@@ -92,12 +115,11 @@ export function IntakeCard({
   fields: FieldId[];
   submitLabel: string;
 }) {
-  const { chatId, messageId, onSubmit, onDecline } = useIntake();
+  const { chatId, messageId, onSubmit, onDecline, profile } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
-  const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
-    useIntakeDraft(draftKey);
-
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
+  const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
+    useIntakeDraft(draftKey, seedFromProfile(profile, safeFields));
   const steps = deriveSteps(safeFields, answers);
   const lastIndex = Math.max(steps.length - 1, 0);
   const stepIndex = Math.min(Math.max(step, 0), lastIndex);
@@ -306,7 +328,7 @@ export function IntakeCard({
               >
                 {FIELDS[currentId].question}
               </h3>
-              <p id={helperId} className="mt-1 max-w-[58ch] text-caption text-ink-muted">
+              <p id={helperId} className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
                 {FIELDS[currentId].helper}
               </p>
 
@@ -330,7 +352,7 @@ export function IntakeCard({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: duration.micro, ease: ease.out }}
-                    className="mt-2.5 flex items-start gap-1.5 text-caption text-warn"
+                    className="mt-2.5 flex items-start gap-1.5 text-footnote text-warn"
                   >
                     <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
                     <span>{error.message}</span>

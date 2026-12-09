@@ -508,7 +508,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "loanTerm",
     label: "Loan term",
     question: "Over how many months?",
-    helper: "Months to repay over.",
+    helper: "Months to repay over. Personal loans run to 72 months; home loans to 360.",
     control: "stepper",
     required: false,
     profileKey: null,

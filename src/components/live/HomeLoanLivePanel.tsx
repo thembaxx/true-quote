@@ -104,6 +104,7 @@ export function HomeLoanLivePanel({
           step={10000}
           onChange={setPrincipal}
           format={formatZar}
+          numeric
         />
         <Slider
           label="Term"

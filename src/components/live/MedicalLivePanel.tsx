@@ -11,6 +11,7 @@ import {
 } from "@/lib/engine/medical";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
+import { Stepper } from "@/components/ui/Stepper";
 import { clamp } from "@/lib/numbers";
 import type { Profile } from "@/lib/profile";
 import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
@@ -36,9 +37,9 @@ export interface MedicalLiveInput {
 const CHILD_MAX = 10;
 const ADULT_MAX = 6;
 const BUDGET_MIN = 500;
-const BUDGET_MAX = 10000;
+const BUDGET_MAX = 25000;
 const SUGGESTED_BUDGET = 3000;
-const CHRONIC_MAX = 10000;
+const CHRONIC_MAX = 25000;
 
 /**
  * Recomputes medical premiums and cover gaps on the device as the sliders
@@ -199,7 +200,7 @@ export function MedicalLivePanel({
         }
         onReset={reset}
       >
-        <Slider
+        <Stepper
           label="Adults"
           value={adults}
           min={1}
@@ -207,7 +208,7 @@ export function MedicalLivePanel({
           onChange={setAdults}
           format={(value) => (value === 1 ? "1 adult" : `${value} adults`)}
         />
-        <Slider
+        <Stepper
           label="Children"
           value={children}
           min={0}
@@ -223,7 +224,7 @@ export function MedicalLivePanel({
           step={100}
           suggested={SUGGESTED_BUDGET}
         />
-        <Slider
+        <Stepper
           label="GP visits a year"
           value={gpVisits}
           min={0}
@@ -231,7 +232,7 @@ export function MedicalLivePanel({
           onChange={setGpVisits}
           format={(value) => `${value}`}
         />
-        <Slider
+        <Stepper
           label="Specialist visits a year"
           value={specialistVisits}
           min={0}
@@ -247,6 +248,7 @@ export function MedicalLivePanel({
           step={50}
           onChange={setChronicZar}
           format={formatZar}
+          numeric
         />
       </WhatIfControls>
 

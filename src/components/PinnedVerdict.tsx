@@ -33,45 +33,48 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex min-h-11 items-center gap-3 rounded-full border border-line/60 bg-shell/92 px-3.5 shadow-link-widget backdrop-blur-md"
+      className="relative z-30 flex flex-col justify-center rounded-sheet border border-line/60 bg-shell px-3.5 shadow-link-widget"
     >
-      <motion.button
-        type="button"
-        onClick={onJump}
-        whileTap={press}
-        transition={spring.snappy}
-        className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink">
-          <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
-          <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
-        </span>
-        <Figure value={formatZar(summary.headlineZar)} size="row" className="shrink-0 text-ink" />
-        <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
-        {/* The basis travels with the figure: a pinned number never floats
-            free of what it includes. Truncated on narrow widths; the full
-            basis sits in the turn and in this button's accessible name. */}
-        <span className="hidden min-w-0 truncate text-caption text-ink-subtle lg:inline">
-          · {summary.basis}
-        </span>
-        <ArrowUpRight
-          aria-hidden
-          className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:inline"
-        />
-      </motion.button>
-
-      {onWhatIf && (
+      <div className="flex items-center gap-3">
         <motion.button
           type="button"
-          onClick={onWhatIf}
+          onClick={onJump}
+          aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}`}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <SlidersHorizontal aria-hidden className="size-4" />
-          What if
+          <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink">
+            <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
+            <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
+          </span>
+          <Figure value={formatZar(summary.headlineZar)} size="row" className="shrink-0 text-ink" />
+          <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
+          <ArrowUpRight
+            aria-hidden
+            className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink sm:inline"
+          />
         </motion.button>
-      )}
+
+        {onWhatIf && (
+          <motion.button
+            type="button"
+            onClick={onWhatIf}
+            aria-label="Adjust details"
+            whileTap={press}
+            transition={spring.snappy}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            <span className="hidden min-[480px]:inline">Adjust details</span>
+          </motion.button>
+        )}
+      </div>
+      {/* The basis travels with the figure on every width: a pinned number
+          never floats free of what it includes. It truncates on narrow
+          widths; the full basis sits in the turn, in the button's
+          accessible name above, and in the desk's live announcement. */}
+      <p className="truncate pb-2.5 text-caption text-ink-subtle">· {summary.basis}</p>
     </div>
   );
 }

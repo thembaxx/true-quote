@@ -42,3 +42,5 @@ product, so contact is never the price of admission.
 Everything mechanically checkable lives in code. `pnpm check` is the contract; do not
 restate a rule here that a check, a type or a test can enforce. New UI dependencies go
 through the allowlist in `scripts/agent-text-check.mjs`, which names what is permitted.
+
+End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one.

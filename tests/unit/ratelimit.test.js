@@ -5,7 +5,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 import {
   DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE,
   DEFAULT_RATE_LIMIT_PER_MINUTE,

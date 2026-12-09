@@ -8,7 +8,6 @@ import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-
 // The store resolves DATA_DIR lazily, so it is set before the first import that opens
 // the store, and the checks get their own throwaway directory.
 const DATA = await mkdtemp(join(tmpdir(), "truequote-decisions-"));

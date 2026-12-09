@@ -13,7 +13,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 import { useTheme, type ThemeMode } from "@/lib/theme";
 
@@ -162,7 +162,7 @@ function DetailsForm({
       <motion.button
         type="button"
         onClick={save}
-        whileTap={{ scale: 0.98 }}
+        whileTap={press}
         transition={spring.snappy}
         className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-accent-fill px-4 text-footnote font-semibold text-on-accent transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
@@ -171,7 +171,7 @@ function DetailsForm({
       {saved && (
         <p role="status" className="flex items-start gap-1.5 text-footnote text-verify">
           <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
-          Details saved. They are reused in your next comparison.
+          Details saved. They are reused in your next comparison in this tab.
         </p>
       )}
     </div>
@@ -213,7 +213,8 @@ export function DeskMenu({
               Your details
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
-              Set once, reused in every comparison. Nothing here is required.
+              Reused in comparisons in this tab. Closing the tab clears it. Nothing here is
+              required.
             </p>
           </div>
 
@@ -222,7 +223,7 @@ export function DeskMenu({
             onClick={() => setDetailsOpen((value) => !value)}
             aria-expanded={detailsOpen}
             aria-controls="menu-details-fields"
-            whileTap={{ scale: 0.985 }}
+            whileTap={press}
             transition={spring.snappy}
             className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-row bg-inset px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >

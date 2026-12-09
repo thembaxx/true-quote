@@ -4,7 +4,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 // The app modules are imported dynamically: static imports are linked before the
 // alias hooks run, and the engine uses "@/..." specifiers.
 import { MEDICAL_PLANS, rateCardIsCurrent } from "@/lib/data/medical-schemes";

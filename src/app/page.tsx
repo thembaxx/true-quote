@@ -385,6 +385,11 @@ export default function QuoteDesk() {
     [commitSaved],
   );
 
+  const restoreSavedQuote = useCallback(
+    (quote: SavedQuote) => commitSaved(addSavedQuote(savedRef.current, quote)),
+    [commitSaved],
+  );
+
   const clearSaved = useCallback(() => commitSaved([]), [commitSaved]);
 
   const reopenSaved = useCallback(
@@ -580,7 +585,12 @@ export default function QuoteDesk() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <IntakeProvider chatId={chatId} onSubmit={submitDetails} onDecline={declineDetails}>
+      <IntakeProvider
+        chatId={chatId}
+        onSubmit={submitDetails}
+        onDecline={declineDetails}
+        profile={profile}
+      >
         <QuoteProvider onOpen={openQuote} saved={saved} onSave={saveQuote} onUnsave={unsaveQuote}>
           <a
             href="#main"
@@ -604,7 +614,6 @@ export default function QuoteDesk() {
                 {hasMessages && <h1 className="sr-only">Quote desk</h1>}
                 {!hasMessages && (
                   <EmptyState
-                    onPick={submitIntent}
                     composer={
                       <IntentBar
                         busy={busy}
@@ -703,7 +712,7 @@ export default function QuoteDesk() {
               {hasMessages && (
                 <div
                   data-material="chrome"
-                  className="sticky bottom-0 z-20 bg-page/85 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-2xl backdrop-saturate-150"
+                  className="sticky bottom-0 z-20 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
                 >
                   <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                     <p className="sr-only" role="status" aria-live="polite">
@@ -793,6 +802,7 @@ export default function QuoteDesk() {
             total={saved.length}
             groups={savedGroups}
             onRemove={unsaveQuote}
+            onRestore={restoreSavedQuote}
             onClear={clearSaved}
             onReopen={reopenSaved}
           />

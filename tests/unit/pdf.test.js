@@ -5,7 +5,6 @@ import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { inflateSync } from "node:zlib";
 
-
 import { buildQuoteScheduleDoc, scheduleFileName } from "@/lib/quote-pdf";
 
 /** Pulls the text back out of the Flate-compressed PDF streams. */

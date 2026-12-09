@@ -20,7 +20,7 @@ export interface CreditLiveInput {
 }
 
 const PRINCIPAL_MIN = 1000;
-const PRINCIPAL_MAX = 300000;
+const PRINCIPAL_MAX = 500000;
 const TERM_MIN = 6;
 const TERM_MAX = 72;
 const BUDGET_MIN = 500;
@@ -110,6 +110,7 @@ export function CreditLivePanel({
           step={1000}
           onChange={setPrincipal}
           format={formatZar}
+          numeric
         />
         <Slider
           label="Term"

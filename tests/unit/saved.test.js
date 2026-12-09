@@ -6,7 +6,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 import {
   MAX_SAVED_QUOTES,
   SAVED_QUOTE_TTL_MS,

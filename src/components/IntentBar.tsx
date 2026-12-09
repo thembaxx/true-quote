@@ -12,6 +12,7 @@ import {
 import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { ease, press, spring } from "@/lib/motion";
+import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
 const MAX_FIELD_HEIGHT = 128;
 const COMPACT_QUERY = "(max-width: 359px)";
@@ -59,6 +60,20 @@ export function IntentBar({
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const statusId = useId();
+
+  // An example chip fills the composer (for editing) instead of sending.
+  useEffect(() => {
+    const onFill = (event: Event) => {
+      const text = (event as CustomEvent<FillIntentDetail>).detail?.promptText;
+      if (!text) return;
+      setValue(text);
+      setCollapsed(false);
+      setCompactOpen(true);
+      fieldRef.current?.focus();
+    };
+    window.addEventListener(FILL_INTENT_EVENT, onFill);
+    return () => window.removeEventListener(FILL_INTENT_EVENT, onFill);
+  }, []);
 
   useEffect(() => {
     const field = fieldRef.current;
@@ -189,7 +204,7 @@ export function IntentBar({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -2 }}
                 transition={{ duration: 0.16 }}
-                className="h-5 px-1 text-caption text-ink-subtle"
+                className="min-h-6 px-1 text-footnote text-ink-subtle"
               >
                 {status}
               </motion.p>
@@ -219,8 +234,8 @@ export function IntentBar({
               <motion.button
                 type="button"
                 onClick={onWhatIf}
-                aria-label="Open what-if controls"
-                title="What if"
+                aria-label="Open adjust details controls"
+                title="Adjust details"
                 whileTap={press}
                 transition={spring.snappy}
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -261,9 +276,9 @@ export function IntentBar({
                     type="button"
                     onClick={onStop}
                     aria-label="Stop this comparison"
-                    initial={{ opacity: 0, scale: 0.85 }}
+                    initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={onStop ? press : undefined}
                     transition={spring.snappy}
                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs bg-ink text-canvas transition-opacity duration-short hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -276,9 +291,9 @@ export function IntentBar({
                     type="submit"
                     disabled={!value.trim()}
                     aria-label="Send request"
-                    initial={{ opacity: 0, scale: 0.85 }}
+                    initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={value.trim() ? press : undefined}
                     transition={spring.snappy}
                     className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color,transform] duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${

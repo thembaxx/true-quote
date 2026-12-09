@@ -4,22 +4,22 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { cardPress, ease, spring } from "@/lib/motion";
-import { ProviderMarquee } from "@/components/ui/ProviderMarquee";
 import { WordReveal } from "@/components/ui/WordReveal";
 import { datasetScopeLine } from "@/lib/dataset-scope";
+import { dispatchFillIntent } from "@/lib/refine-event";
 
 const SUGGESTIONS = [
   {
     label: "Medical aid",
-    prompt: "Compare medical aid for my family.",
+    prompt: "Compare medical aid for 2 adults and 2 children in Gauteng.",
   },
   {
     label: "Car cover",
-    prompt: "Compare car cover for my car.",
+    prompt: "Compare car cover for a car worth R250 000.",
   },
   {
     label: "Personal loan",
-    prompt: "Compare personal loan options.",
+    prompt: "Compare a personal loan of R50 000 over 36 months.",
   },
 ] as const;
 
@@ -28,7 +28,7 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
+      staggerChildren: 0.04,
       delayChildren: 0.04,
     },
   },
@@ -39,7 +39,7 @@ const itemVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.44, ease: ease.out },
+    transition: { duration: 0.28, ease: ease.out },
   },
 };
 
@@ -53,16 +53,10 @@ const fadeVariants = {
 };
 
 /**
- * The first run: decisive headline, inline composer, and three scenario badges.
- * Zero contact gate, immediate path into the math.
+ * The first run: decisive headline, inline composer, and three example chips
+ * that fill the composer with a full worked prompt. Zero contact gate.
  */
-export function EmptyState({
-  onPick,
-  composer,
-}: {
-  onPick: (prompt: string) => void;
-  composer: ReactNode;
-}) {
+export function EmptyState({ composer }: { composer: ReactNode }) {
   return (
     <motion.section
       aria-labelledby="start-heading"
@@ -97,7 +91,8 @@ export function EmptyState({
           <motion.button
             key={suggestion.label}
             type="button"
-            onClick={() => onPick(suggestion.prompt)}
+            aria-label={`Fill the composer with: ${suggestion.prompt}`}
+            onClick={() => dispatchFillIntent(suggestion.prompt)}
             whileTap={cardPress}
             transition={spring.tactile}
             className="squircle inline-flex min-h-11 items-center rounded-full border border-line/60 bg-shell px-4 text-callout font-medium text-ink shadow-link-widget transition-colors duration-short ease-ui hover:border-edge hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -115,9 +110,13 @@ export function EmptyState({
         cards; the rest are indicative and labelled on every card.
       </motion.p>
 
-      <motion.div variants={itemVariants} className="mt-10">
-        <ProviderMarquee />
-      </motion.div>
+      <motion.p
+        variants={itemVariants}
+        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
+      >
+        No account needed · Dated datasets · The catch shown first · Nothing sent to a provider
+        unless you ask
+      </motion.p>
 
       <motion.nav
         variants={itemVariants}

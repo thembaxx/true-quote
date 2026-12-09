@@ -4,7 +4,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 import { readTurnSummary } from "@/lib/turn-summary";
 
 const message = (...parts) => ({ id: "m", role: "assistant", parts });

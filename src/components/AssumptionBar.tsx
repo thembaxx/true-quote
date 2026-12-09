@@ -5,8 +5,8 @@ import type { AssumptionChip } from "@/lib/assumptions";
 
 /**
  * The inputs a priced turn ran on, stated in the open. It is a receipt, not a
- * warning: every chip is a value an engine used, and Change leads to the place
- * those values can be edited.
+ * warning: every chip is a value an engine used, and Adjust details leads to
+ * the place those values can be edited.
  */
 export function AssumptionBar({
   chips,
@@ -41,7 +41,7 @@ export function AssumptionBar({
           className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-caption font-medium text-accent transition-colors duration-short hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <PencilSimple aria-hidden className="size-3.5" />
-          Change
+          Adjust details
         </button>
       )}
     </div>

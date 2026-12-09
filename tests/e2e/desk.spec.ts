@@ -29,6 +29,17 @@ async function seedTranscript(page: import("@playwright/test").Page) {
   await page.goto("/");
 }
 
+test("an example chip fills the composer instead of sending", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /Fill the composer with: Compare medical aid/ }).click();
+
+  // The full worked prompt lands in the composer for editing; nothing is sent.
+  await expect(page.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "What are we comparing?" })).toBeVisible();
+});
+
 test("typing an intent enables sending", async ({ page }) => {
   await page.goto("/");
 
@@ -214,6 +225,27 @@ test("mobile result cards keep the catch and charges on the card, full details o
   await expect(page.getByRole("dialog").getByText("GP cover")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("89%")).toBeVisible();
   await expect(page.getByRole("dialog").getByText(/Strong in-hospital cover/)).toBeVisible();
+});
+
+test("the phone card catch expands in place from its fade", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedTranscript(page);
+
+  const readFull = page.getByRole("button", { name: "Read full catch for Bonitas BonStart Plus" });
+  await expect(readFull).toBeVisible();
+  await expect(readFull).toHaveAttribute("aria-expanded", "false");
+
+  await readFull.click();
+
+  // The control relabels itself once expanded, so query the new name.
+  await expect(
+    page.getByRole("button", { name: "Show less of the catch for Bonitas BonStart Plus" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  const catchUnclamped = await page.evaluate(() => {
+    const el = document.querySelector("[data-deck-card] [data-catch]");
+    return Boolean(el && el.scrollHeight <= el.clientHeight + 4);
+  });
+  await expect(catchUnclamped).toBe(true);
 });
 
 test("/quote redirects to the desk", async ({ page }) => {

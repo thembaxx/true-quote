@@ -12,9 +12,9 @@ import type { Profile } from "@/lib/profile";
 
 /**
  * Floating-pill chrome for the desk (Link nav pattern, research doc 01 §1):
- * a frosted bar inset from the viewport edges with a hairline border and
+ * a solid bar inset from the viewport edges with a hairline border and
  * soft widget shadow, the app name left, new-comparison and menu right.
- * Content scrolls beneath the translucent bar.
+ * The surface stays solid so scrolling beneath it costs no blur work.
  */
 export function DeskHeader({
   onNewComparison,
@@ -56,7 +56,7 @@ export function DeskHeader({
     <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
       <div
         data-material="chrome"
-        className="mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell/85 px-5 shadow-link-widget backdrop-blur-2xl backdrop-saturate-150 sm:px-8 lg:px-12 xl:max-w-[68rem]"
+        className="mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell px-5 shadow-link-widget sm:px-8 lg:px-12 xl:max-w-[68rem]"
       >
         <Link
           href="/"
@@ -86,7 +86,7 @@ export function DeskHeader({
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
                 <motion.span
                   key={savedCount}
-                  initial={{ scale: 0.85, opacity: 0.6 }}
+                  initial={{ scale: 0.95, opacity: 0.6 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={spring.snappy}
                   className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-micro font-semibold leading-none tabular-nums text-ink"

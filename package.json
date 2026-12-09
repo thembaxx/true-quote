@@ -15,6 +15,9 @@
     "smoke:live": "node scripts/live-smoke.mjs",
     "test:e2e": "playwright test",
     "test:e2e:list": "playwright test --list",
+    "test:e2e:fast": "e2e run --changed-since HEAD --pass-with-no-tests",
+    "test:e2e:failed": "e2e run --last-failed --pass-with-no-tests",
+    "verify:local": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm check && pnpm test:e2e:fast",
     "check:grounding": "vitest run tests/unit/grounding.test.js",
     "check:engines": "vitest run tests/unit/engines.test.js",
     "check:freshness": "vitest run tests/unit/freshness.test.js",
@@ -63,6 +66,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@e2e-dev/core": "^0.26.1",
+    "@e2e-dev/web": "^0.17.2",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/react": "^16.3.3",
@@ -70,6 +75,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
+    "e2e": "^0.26.1",
     "fast-check": "^4.11.0",
     "jsdom": "^31.0.1",
     "oxfmt": "^0.82.0",

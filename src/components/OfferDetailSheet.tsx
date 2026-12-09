@@ -31,11 +31,11 @@ export function OfferDetailSheet() {
   const blocked = useBlockedLock(offer?.productId ?? "");
   const turnId = useTurnId();
 
-  const annual = offer?.annualTotalZar !== undefined;
-  const hero = offer ? (annual ? offer.annualTotalZar! : offer.monthlyZar) : 0;
+  // Monthly is the hero on every offer surface; annual figures ride in the
+  // breakdown rows below, matching the cards the sheet opened from.
+  const hero = offer ? offer.monthlyZar : 0;
   const rows = offer
     ? [
-        ...(annual ? [{ label: "Monthly premium", value: formatZar(offer.monthlyZar) }] : []),
         ...(offer.annualPremiumZar !== undefined
           ? [{ label: "Annual premiums", value: formatZar(offer.annualPremiumZar) }]
           : []),
@@ -131,9 +131,7 @@ export function OfferDetailSheet() {
 
           <div className="flex flex-col items-center gap-1 py-2 text-center">
             <Figure value={formatZar(hero)} size="hero" className="justify-center text-ink" />
-            <span className="text-caption text-ink-subtle">
-              / {annual ? "year" : "month"} · indicative
-            </span>
+            <span className="text-caption text-ink-subtle">/ month · indicative</span>
           </div>
 
           {rows.length > 0 && (

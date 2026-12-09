@@ -1,0 +1,405 @@
+import { readFileSync } from "node:fs";
+import { describe, test } from "@e2e-dev/web";
+import type { WebFixtures } from "@e2e-dev/web";
+import { expect } from "e2e";
+
+// Local fast tier: the e2e mirror of tests/e2e/desk.spec.ts (the Playwright
+// matrix that gates CI). No agent steps and no model configured, so exact
+// locators and assertions only — the same result on every run. When desk
+// behaviour changes, change both files; the Playwright suite stays the
+// cross-browser authority.
+
+describe("desk", () => {
+  // Seeds a finished turn so the desk renders its docked follow-up composer.
+  async function seedTranscript({ app, browser }: Pick<WebFixtures, "app" | "browser">) {
+    const fixture = JSON.parse(
+      readFileSync(new URL("./fixtures/medical-transcript.json", import.meta.url), "utf8"),
+    ) as { chatId: string; messages: unknown };
+    await app.open("/");
+    await browser.evaluate((seedJson: string) => {
+      const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      sessionStorage.setItem("truequote.chat", seed.chatId);
+      sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+      return null;
+    }, JSON.stringify(fixture));
+    await app.open("/");
+  }
+
+  test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
+    await app.open("/");
+
+    await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+    await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
+    await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
+    await expect(screen.getByRole("button", "Send request")).toBeDisabled();
+  });
+
+  test(
+    "an example chip fills the composer instead of sending",
+    { tags: ["desk"] },
+    async ({ app, screen }) => {
+      await app.open("/");
+
+      await screen.getByRole("button", /Fill the composer with: Compare medical aid/).click();
+
+      // The full worked prompt lands in the composer for editing; nothing is sent.
+      await expect(screen.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
+      await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+      await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+    },
+  );
+
+  test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen }) => {
+    await app.open("/");
+
+    // Real keystrokes, not fill(): fill() sets the value directly and fires no
+    // key events, so it would not prove the composer reacts to typing.
+    await screen
+      .getByLabel("Describe what you need to compare")
+      .pressSequentially("Compare medical aid for my family.");
+
+    await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+  });
+
+  test("help accordion expands answers in place", { tags: ["help"] }, async ({ app, screen }) => {
+    await app.open("/help");
+
+    const prices = screen.getByRole("button", /Where do the prices come from/);
+    await screen
+      .getByRole("button", /Where do the prices come from/, { expanded: false })
+      .waitFor();
+
+    await prices.click();
+
+    await expect(prices).toHaveAttribute("aria-expanded", "true");
+    await expect(screen.getByText(/Every rand on a card matches a line/)).toBeVisible();
+  });
+
+  test(
+    "privacy contents links jump to their sections",
+    { tags: ["privacy"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/privacy");
+
+      await screen.getByRole("link", /Your rights/).click();
+
+      await expect(browser).toHaveURL(/#your-rights$/);
+      await expect(screen.getByRole("heading", "Your rights")).toBeVisible();
+    },
+  );
+
+  test("the desk renders at phone width", { tags: ["desk"] }, async ({ app, screen, browser }) => {
+    await browser.setViewport({ width: 390, height: 844 });
+    await app.open("/");
+
+    await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+    await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
+  });
+
+  test(
+    "the docked follow-up pill is the field itself and keeps focus on a phone",
+    { tags: ["followup", "cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+
+      // Scrolling down the results collapses the docked bar to its pill. The
+      // pill must be the textarea itself, already in the document: a real
+      // phone only raises its keyboard for a tap on an existing editable
+      // element, never for a field mounted after the tap and focused by script.
+      // An instant jump, like the end of a touch fling: the page's smooth
+      // scroll-behaviour would otherwise smear the delta under the bar's
+      // collapse threshold.
+      const field = screen.getByLabel("Ask a follow-up");
+      await expect(field).toBeVisible();
+      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+      await browser.evaluate(() => {
+        window.scrollTo({ top: 600, behavior: "instant" });
+        return null;
+      });
+      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
+      await expect(screen.getByRole("button", "Send request")).toHaveCount(0);
+
+      // The dev server's overlay badge parks over the bottom corner at phone
+      // widths and intercepts the tap point; production has no overlay.
+      await browser.evaluate(() => {
+        document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
+        return null;
+      });
+      await field.click();
+
+      // The same node now holds focus, wears the expanded follow-up dress (not
+      // the entry placeholder) and offers the send button.
+      await expect(field).toBeFocused();
+      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+
+      // Focus and the keyboard opening scroll the page on a phone. That scroll
+      // must not collapse the bar back to the pill and drop the field. Give the
+      // scroll-driven collapse time to settle, then check focus survived it.
+      await browser.evaluate(() => {
+        window.scrollTo({ top: 900, behavior: "instant" });
+        return null;
+      });
+      await browser.evaluate(
+        () => new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
+      );
+      await expect(field).toBeFocused();
+      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+
+      await field.pressSequentially("What if the excess is lower?");
+
+      await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+    },
+  );
+
+  test(
+    "the follow-up starts collapsed at compact phone width",
+    { tags: ["followup", "cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 320, height: 568 });
+      await seedTranscript({ app, browser });
+
+      const field = screen.getByLabel("Ask a follow-up");
+      await expect(field).toBeVisible();
+      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
+
+      // Same dev-overlay badge as above: it covers the bottom corner here.
+      await browser.evaluate(() => {
+        document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
+        return null;
+      });
+      await field.click();
+
+      await expect(field).toBeFocused();
+      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+    },
+  );
+
+  test(
+    "mobile result cards keep the catch and charges on the card, full details one tap away",
+    { tags: ["cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      // A captured finished turn (details + priced assistant reply) seeded into
+      // tab storage, so the deck renders identically on every run with no model.
+      await seedTranscript({ app, browser });
+
+      // One details surface: the phone footer offers View details directly —
+      // no expand toggle to tap first, and no second "details" button after.
+      await expect(
+        screen.getByRole("button", "Show all details for Bonitas BonStart Plus"),
+      ).toHaveCount(0);
+      const viewDetails = screen.getByRole(
+        "button",
+        "View details for Bonitas BonStart Plus and shortlist",
+      );
+      await expect(viewDetails).toBeVisible();
+
+      // Cover shares, provenance and the highlight stay off the phone card;
+      // the sheet carries them (asserted below), the card does not.
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const el = document.querySelector("[data-deck-card] [data-card-more]");
+            return el ? getComputedStyle(el).display : "absent";
+          });
+        })
+        .toBe("none");
+
+      // The desk rule: the catch and the structured charges lead the price at
+      // every width. On a phone the catch prose clamps to three lines (it
+      // would otherwise set the whole swipe row's height) — but the structured
+      // charges stay visible before any tap, and the whole catch is one tap
+      // away in the detail sheet.
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const card = document.querySelector("[data-deck-card]");
+            // keepMoneyTogether swaps the space inside a grouped amount for a
+            // non-breaking space; normalise whitespace before matching.
+            return Boolean(
+              card?.textContent?.replace(/\s+/g, " ").includes("non-network adds R13 230"),
+            );
+          });
+        })
+        .toBe(true);
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const el = document.querySelector("[data-deck-card] [data-catch]");
+            return Boolean(el && el.scrollHeight > el.clientHeight + 4);
+          });
+        })
+        .toBe(true);
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const matches = [...document.querySelectorAll("[data-deck-card] dt")].filter(
+              (el) => el.textContent?.trim() === "GP co-payment",
+            );
+            return matches.some((dt) => {
+              const cs = getComputedStyle(dt);
+              return (
+                cs.display !== "none" &&
+                cs.visibility !== "hidden" &&
+                dt.getClientRects().length > 0
+              );
+            });
+          });
+        })
+        .toBe(true);
+
+      await viewDetails.click();
+
+      await expect(screen.getByRole("dialog")).toBeVisible();
+      await expect(screen.getByRole("button", /Shortlist quote/)).toBeVisible();
+      // The sheet carries the catch whole, the highlight, and the cover shares
+      // the phone card withholds — Bonitas pays 89% of GP cover in the fixture.
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const dlg = document.querySelector('[role="dialog"]');
+            return Boolean(dlg?.textContent?.includes("authorisation after 10th"));
+          });
+        })
+        .toBe(true);
+      await expect(
+        screen.getByRole("dialog").getByText("GP cover", { exact: false }),
+      ).toBeVisible();
+      await expect(screen.getByRole("dialog").getByText("89%", { exact: false })).toBeVisible();
+      await expect(screen.getByRole("dialog").getByText(/Strong in-hospital cover/)).toBeVisible();
+    },
+  );
+
+  test(
+    "the phone card catch expands in place from its fade",
+    { tags: ["cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+
+      const readFull = screen.getByRole("button", "Read full catch for Bonitas BonStart Plus");
+      await expect(readFull).toBeVisible();
+      await screen
+        .getByRole("button", "Read full catch for Bonitas BonStart Plus", { expanded: false })
+        .waitFor();
+
+      await readFull.click();
+
+      // The control relabels itself once expanded, so query the new name.
+      await expect(
+        screen.getByRole("button", "Show less of the catch for Bonitas BonStart Plus"),
+      ).toHaveAttribute("aria-expanded", "true");
+      await expect
+        .poll(() => {
+          return browser.evaluate(() => {
+            const el = document.querySelector("[data-deck-card] [data-catch]");
+            return Boolean(el && el.scrollHeight <= el.clientHeight + 4);
+          });
+        })
+        .toBe(true);
+    },
+  );
+
+  test("/quote redirects to the desk", { tags: ["desk"] }, async ({ app, browser }) => {
+    await app.open("/quote");
+
+    await expect(browser).toHaveURL(/\/$/);
+    await expect(browser).toHaveTitle(/True Quote|ClearCompare/i);
+  });
+
+  test(
+    "the menu switches appearance and it persists",
+    { tags: ["desk"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/");
+
+      await screen.getByRole("button", "Open menu").click();
+      await expect(screen.getByRole("dialog")).toBeVisible();
+      await expect(screen.getByRole("heading", "Your details")).toBeVisible();
+
+      await screen.getByRole("radio", "Dark").click();
+      await expect
+        .poll(() => browser.evaluate(() => document.documentElement.dataset.theme ?? null))
+        .toBe("dark");
+
+      await app.open("/");
+
+      await expect
+        .poll(() => browser.evaluate(() => document.documentElement.dataset.theme ?? null))
+        .toBe("dark");
+    },
+  );
+
+  test(
+    "saved quotes compare side by side, differences only on request",
+    { tags: ["saved"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/");
+      const now = Date.now();
+      await browser.evaluate(
+        (seed: string) => {
+          localStorage.setItem("truequote.saved", seed);
+          return null;
+        },
+        JSON.stringify([
+          {
+            productId: "med-a",
+            category: "medical",
+            provider: "Bonitas",
+            name: "BonStart Plus",
+            monthlyZar: 4119,
+            savedAt: now,
+            finePrintCatch: "GP co-payment applies after the tenth visit.",
+            riskLabel: "Expected out-of-pocket, year",
+            riskZar: 900,
+          },
+          {
+            productId: "med-b",
+            category: "medical",
+            provider: "Medihelp",
+            name: "MedMove",
+            monthlyZar: 5544,
+            savedAt: now,
+            finePrintCatch: "Specialist visits share R1 100 per family a year.",
+            riskLabel: "Expected out-of-pocket, year",
+            riskZar: 900,
+          },
+          {
+            productId: "med-c",
+            category: "medical",
+            provider: "Discovery Health",
+            name: "Essential Smart",
+            monthlyZar: 6996,
+            savedAt: now,
+            finePrintCatch: "Chronic medicine from DSP only or 30% co-payment.",
+            riskLabel: "Expected out-of-pocket, year",
+            riskZar: 900,
+          },
+        ]),
+      );
+      await app.open("/");
+
+      await screen.getByRole("button", /Compare 3 saved/).click();
+      await expect(screen.getByRole("heading", "Saved quotes")).toBeVisible();
+
+      const tableText = () =>
+        browser.evaluate(
+          () => document.querySelector("table")?.textContent?.replace(/\s+/g, " ") ?? "",
+        );
+      await expect.poll(tableText).toContain("Monthly");
+      await expect.poll(tableText).toContain("R4 119");
+
+      const toggle = screen.getByRole("button", "Differences only");
+      await expect.poll(async () => toggle.getAttribute("aria-pressed")).toBe("false");
+      await toggle.click();
+
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      // The identical risk row (R900 everywhere) is filtered out of the matrix.
+      await expect.poll(tableText).not.toContain("Expected out-of-pocket");
+      await expect.poll(tableText).toContain("Monthly");
+    },
+  );
+});

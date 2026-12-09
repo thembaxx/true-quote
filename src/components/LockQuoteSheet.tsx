@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   BookmarkSimple,
+  CaretDown,
   Check,
   CheckCircle,
   DownloadSimple,
@@ -71,6 +72,20 @@ export function LockQuoteSheet({
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  /** Optional provider details stay collapsed unless the profile already filled some. */
+  const [detailsOpen, setDetailsOpen] = useState(() => {
+    if (!quote) return false;
+    const preset: Partial<Record<FieldId, boolean>> = {
+      dateOfBirth: Boolean(profile.dateOfBirth),
+      monthlyIncome: Boolean(profile.monthlyIncomeZar),
+      province: Boolean(profile.location),
+      children: (profile.children ?? 0) > 0,
+      adults: (profile.adults ?? 1) > 1,
+      chronicSpend: Boolean(profile.chronicMonthlyZar),
+      selfEmployed: profile.selfEmployed === true,
+    };
+    return providerLockFields(quote.provider).some((id) => preset[id]);
+  });
   const [details, setDetails] = useState<IntakeAnswers>(() => ({
     dateOfBirth: profile.dateOfBirth || undefined,
     monthlyIncome: profile.monthlyIncomeZar || undefined,
@@ -163,7 +178,15 @@ export function LockQuoteSheet({
     }
     if (Object.keys(errors).length > 0) {
       setDetailErrors(errors);
-      setError("Check the details below before saving.");
+      setError("Check the highlighted details before saving.");
+      setDetailsOpen(true);
+      const first = lockFields.find((id) => errors[id]);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const container = first ? document.querySelector(`[data-field="${first}"]`) : null;
+          container?.querySelector<HTMLElement>("input, button")?.focus();
+        });
+      });
       return;
     }
 
@@ -218,7 +241,33 @@ export function LockQuoteSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Shortlist quote" snap="tall">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Shortlist quote"
+      snap="tall"
+      footer={
+        bound ? undefined : (
+          <div className="flex flex-col gap-2">
+            <Button
+              onClick={() => void bind()}
+              loading={binding}
+              fullWidth
+              className="h-14"
+              icon={<SealCheck aria-hidden className="size-4" />}
+            >
+              {binding ? "Saving record" : "Save dated summary"}
+            </Button>
+            {error && (
+              <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
+                <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
+                {error}
+              </p>
+            )}
+          </div>
+        )
+      }
+    >
       <div className="flex flex-col gap-4 pb-1">
         {/* Link tile header (phase 3): 48px provider tile beside the
             name/provider stack; the catch Callout follows immediately,
@@ -319,35 +368,55 @@ export function LockQuoteSheet({
                 Optional. Filled from your saved profile where known, and stored with your summary.
                 Nothing here is sent anywhere on its own.
               </p>
+              <button
+                type="button"
+                onClick={() => setDetailsOpen((value) => !value)}
+                aria-expanded={detailsOpen}
+                aria-controls="lock-details-fields"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {detailsOpen ? "Hide details" : "Add details (optional)"}
+                <CaretDown
+                  aria-hidden
+                  className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
+                  weight="bold"
+                />
+              </button>
             </div>
-            {lockFields.map((id) => {
-              const helperId = `lock-${id}-helper`;
-              const errorId = `lock-${id}-error`;
-              const message = detailErrors[id];
-              return (
-                <div key={id} className="flex flex-col gap-1">
-                  <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-                  <p id={helperId} className="text-footnote text-ink-muted">
-                    {FIELDS[id].helper}
-                  </p>
-                  <div className="mt-1.5">
-                    <IntakeField
-                      id={id}
-                      value={details[id]}
-                      answers={details}
-                      onChange={(value) => setDetail(id, value)}
-                      describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
-                      invalid={Boolean(message)}
-                    />
-                  </div>
-                  {message && (
-                    <p id={errorId} className="mt-1 text-footnote text-warn">
-                      {message}
-                    </p>
-                  )}
+            <div id="lock-details-fields" className="reveal" data-open={detailsOpen}>
+              <div>
+                <div className="flex flex-col gap-4 pt-1">
+                  {lockFields.map((id) => {
+                    const helperId = `lock-${id}-helper`;
+                    const errorId = `lock-${id}-error`;
+                    const message = detailErrors[id];
+                    return (
+                      <div key={id} data-field={id} className="flex flex-col gap-1">
+                        <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
+                        <p id={helperId} className="text-footnote text-ink-muted">
+                          {FIELDS[id].helper}
+                        </p>
+                        <div className="mt-1.5">
+                          <IntakeField
+                            id={id}
+                            value={details[id]}
+                            answers={details}
+                            onChange={(value) => setDetail(id, value)}
+                            describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
+                            invalid={Boolean(message)}
+                          />
+                        </div>
+                        {message && (
+                          <p id={errorId} className="mt-1 text-footnote text-warn">
+                            {message}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            </div>
           </section>
         )}
 
@@ -514,15 +583,6 @@ export function LockQuoteSheet({
                 transition={spring.gentle}
                 className="flex flex-col gap-2.5"
               >
-                <Button
-                  onClick={() => void bind()}
-                  loading={binding}
-                  fullWidth
-                  className="h-14"
-                  icon={<SealCheck aria-hidden className="size-4" />}
-                >
-                  {binding ? "Saving record" : "Save dated summary"}
-                </Button>
                 <p className="text-footnote text-ink-subtle">
                   This records the comparison you saw. It is not an application. Your details are
                   handled as described in the{" "}
@@ -541,12 +601,6 @@ export function LockQuoteSheet({
                   </Link>
                   .
                 </p>
-                {error && (
-                  <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
-                    <WarningCircle aria-hidden className="mt-px size-3.5 shrink-0" weight="fill" />
-                    {error}
-                  </p>
-                )}
               </motion.div>
             )}
           </AnimatePresence>

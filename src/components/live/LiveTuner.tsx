@@ -258,12 +258,12 @@ export function LiveTuner({
   return (
     <section
       id={`what-if-${message.id}`}
-      aria-label="What if"
+      aria-label="Adjust details"
       className="hidden w-full max-w-[44rem] scroll-mt-20 flex-col gap-5 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-sans text-title-2 font-semibold text-ink">What if?</h2>
+          <h2 className="font-sans text-title-2 font-semibold text-ink">Adjust details</h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
             Move one number. The premium and the catch rebalance on this device, from the same
             datasets — indicative where the dataset is indicative.
@@ -290,7 +290,7 @@ export function WhatIfSheet({
   onClose: () => void;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="What if?" snap="tall">
+    <Sheet open={open} onClose={onClose} title="Adjust details" snap="tall">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-body text-ink-muted">
           Move one number. The figures recompute on this device from the same datasets — indicative

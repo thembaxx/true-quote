@@ -162,7 +162,7 @@ export function Sheet({
                   >
                     <div
                       data-material="surface"
-                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell/92 px-5 py-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6 ${
+                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell px-5 py-3 sm:-mx-6 sm:px-6 ${
                         hideHeaderTitle ? "" : "border-b border-line/70"
                       }`}
                     >

@@ -5,7 +5,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 import { dobRedactions, incomeRedactions, redactText } from "@/lib/redact";
 
 const has = (values, expected) =>

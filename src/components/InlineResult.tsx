@@ -33,8 +33,8 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
- * Presented as a centred hero shell — provider tile, name, then the catch,
- * then the amount — same order as the full card.
+ * Presented as a left aligned packet like the full card — provider tile and
+ * name, then the catch, then the amount, in the same order.
  */
 export function InlineResult({ summary }: { summary: InlineSummary }) {
   const reduce = useReducedMotion();
@@ -44,7 +44,10 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
   );
-  const [view, setView] = useState<FigureView>(hasAnnual ? "year" : "month");
+  // One cadence rule for offer surfaces: the monthly figure is the hero, and
+  // the yearly figure is the opt-in tab (and the pinned annual summary).
+  // Cards already lead monthly, so the inline answer stays comparable to them.
+  const [view, setView] = useState<FigureView>("month");
 
   const best = summary.best;
 
@@ -78,13 +81,13 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             ))}
           </dl>
         ) : summary.scenario ? (
-          <div className="flex flex-col items-center gap-3 py-2 text-center">
+          <div className="flex flex-col items-start gap-3 py-2 text-left">
             <ProviderTile name={summary.scenario.plan.split(/\s+/)[0]} size="hero" />
             <div>
               <p className="text-caption text-ink-subtle">
                 {summary.scenario.plan} · {summary.scenario.scenario}
               </p>
-              <div className="mt-2.5 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+              <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
                 <span className="text-caption text-ink-subtle">out of pocket</span>
               </div>
@@ -138,17 +141,23 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-2 py-2 text-center">
-        <ProviderTile name={best.provider} size="hero" />
-        <h3 className="mt-1 max-w-[24ch] text-balance font-sans text-title-2 font-semibold text-ink">
-          {best.provider}
-        </h3>
-        <p className="text-callout text-ink-muted">{best.name}</p>
-        {summary.count > 1 && (
-          <p className="text-caption text-ink-muted">
-            {summary.basis === "rank" ? `Best of ${summary.count}` : `Lowest of ${summary.count}`}
-          </p>
-        )}
+      <div className="flex flex-col items-start gap-2 py-2 text-left">
+        <div className="flex w-full items-center gap-3.5">
+          <ProviderTile name={best.provider} size="lg" />
+          <div className="min-w-0">
+            <h3 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
+              {best.provider}
+            </h3>
+            <p className="break-words text-footnote text-ink-muted">{best.name}</p>
+            {summary.count > 1 && (
+              <p className="text-caption text-ink-muted">
+                {summary.basis === "rank"
+                  ? `Best of ${summary.count}`
+                  : `Lowest of ${summary.count}`}
+              </p>
+            )}
+          </div>
+        </div>
 
         {/* The catch precedes the figure itself: the flattering number
             never outruns the fine print (same order as the full card). */}
@@ -177,7 +186,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             className="mt-2 shrink-0"
           />
         )}
-        <div className="relative mt-1.5 flex items-baseline justify-center gap-2">
+        <div className="relative mt-1.5 flex items-baseline gap-2">
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
           {/* The digits roll; the unit crossfades on the same beat so the
               whole figure changes as one. */}

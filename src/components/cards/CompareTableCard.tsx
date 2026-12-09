@@ -55,13 +55,17 @@ export function CompareTableCard({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+          <table className="w-full min-w-[30rem] border-collapse">
             <caption className="sr-only">Attribute comparison of the priced offers</caption>
             <thead>
               <tr>
-                <th scope="col" className="w-[9rem] align-bottom" aria-hidden />
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 w-[9rem] bg-shell align-bottom"
+                  aria-hidden
+                />
                 {views.map((view) => (
-                  <th key={view.id} scope="col" className="px-1 pb-2 align-top">
+                  <th key={view.id} scope="col" className="min-w-[7.5rem] px-1 pb-2 align-top">
                     <span className="flex flex-col items-center gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
                       <span className="text-center text-caption font-medium text-ink">
@@ -78,7 +82,7 @@ export function CompareTableCard({
                 <tr key={row.key} className="border-t border-line/70">
                   <th
                     scope="row"
-                    className="py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
                   >
                     {row.label}
                   </th>

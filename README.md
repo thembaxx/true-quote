@@ -130,8 +130,22 @@ pnpm check:contrast     # colour-token contrast in both themes
 pnpm check:type         # type-ramp rules across components
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
 pnpm test               # Vitest: HTTP handler guards and component behaviour
-pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile
+pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile (CI matrix)
+pnpm test:e2e:fast      # e2e local tier: only the tests a change since HEAD can reach
+pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
+pnpm verify:local       # typecheck + lint + format + pnpm check + the fast e2e tier
 ```
+
+Browser checks run in two tiers. Locally, `pnpm test:e2e:fast` (e2e.com, one Chromium,
+deterministic tests in `tests/desk.e2e.ts`, no model) runs only the tests a change since
+`HEAD` can reach: `e2e.config.ts` maps changed paths to test areas, starts the likeliest
+first, and keeps every test for a path no area maps. It reuses a dev server you already
+started, and while fixing one test you run it alone by line
+(`pnpm exec e2e run tests/desk.e2e.ts:<line>`). `pnpm test:e2e:failed` reruns only the
+last run's failures. `pnpm verify:local` chains the CI checks job and the fast tier into
+the one local command. CI still gates on the full Playwright matrix against the production
+build; the e2e tier never runs there, so an area the filter misjudges locally still meets
+every browser in CI.
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
 resolving `@/...` through a small loader hook (`scripts/lib/alias-hooks.mjs`).
@@ -232,6 +246,8 @@ old `.data/*.jsonl` journals once, on first open, so existing history carries ov
 | `src/app/api/decision`           | Proposes and confirms a quote from the journal                                      |
 | `src/app/api/generate-ui/resume` | Replays a journal to a reloaded tab                                                 |
 | `scripts/`                       | The checks and the signals report                                                   |
+| `e2e.config.ts`                  | Local fast e2e tier: one Chromium target and the areas filter for `--changed-since` |
+| `tests/desk.e2e.ts`              | Deterministic desk tests mirroring `tests/e2e/desk.spec.ts` for the local loop      |
 
 The product goal, non-goals and success measures are archived in
 [`docs/PRODUCT_GOAL.md`](docs/PRODUCT_GOAL.md); `AGENTS.md` carries the short

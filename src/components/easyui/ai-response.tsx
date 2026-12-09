@@ -203,7 +203,7 @@ const muted = "text-ink-muted";
 const hair = "ring-1 ring-line";
 const wash = "bg-muted/60";
 const focus = "outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-150 active:scale-[0.94] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:text-ink ${focus}`;
+const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-150 active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:text-ink ${focus}`;
 
 /* ========================================================================== */
 /*  Markdown (small, streaming-friendly, never touches innerHTML)             */
@@ -348,7 +348,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
             referrerPolicy: "no-referrer" as const,
           }
         : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-150 [@media(hover:hover)]:hover:decoration-current ${focus} rounded-sm`}
+      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-150 [@media(hover:hover)]:hover:decoration-current ${focus} rounded-mini`}
     >
       {children}
       {external && (
@@ -377,7 +377,7 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={k}
-          className={`rounded-md px-1.5 py-0.5 font-mono text-caption text-ink ${wash} ${hair}`}
+          className={`rounded-control px-1.5 py-0.5 font-mono text-caption text-ink ${wash} ${hair}`}
         >
           {t.slice(1, -1)}
         </code>,
@@ -436,14 +436,14 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 }) => {
   const { copied, copy } = useCopy();
   return (
-    <figure className={cx("my-4 overflow-hidden rounded-xl", wash, hair, className)}>
+    <figure className={cx("my-4 overflow-hidden rounded-card", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
         <span className={`truncate font-mono text-caption ${muted}`}>{filename || language}</span>
         <button
           type="button"
           onClick={() => copy(code)}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
           <Ico
             d={copied ? PATHS.check : PATHS.copy}
@@ -591,7 +591,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     return (
       <div
         role="alert"
-        className={`my-5 flex items-start gap-3 rounded-xl bg-warn/5 p-4 ring-1 ring-warn/20`}
+        className={`my-5 flex items-start gap-3 rounded-card bg-warn/5 p-4 ring-1 ring-warn/20`}
       >
         <Ico d={PATHS.alert} className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <div className="min-w-0 flex-1 text-footnote">
@@ -603,7 +603,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             <button
               type="button"
               onClick={onRegenerate}
-              className={`mt-2 rounded-md text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
+              className={`mt-2 rounded-control text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
             >
               Try again
             </button>
@@ -697,7 +697,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             return wrap(<hr className="border-line" />);
           case "table":
             return wrap(
-              <div className={`overflow-x-auto rounded-xl ${hair}`}>
+              <div className={`overflow-x-auto rounded-card ${hair}`}>
                 <table className="w-full min-w-[320px] border-collapse text-left text-footnote">
                   <thead>
                     <tr className={`${wash} text-caption font-medium ${muted}`}>
@@ -759,7 +759,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg pr-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Ico
           d={PATHS.chevron}
@@ -803,7 +803,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                   )}
                 </>
               );
-              const row = "flex min-h-11 items-start gap-3 rounded-xl px-2.5 py-2";
+              const row = "flex min-h-11 items-start gap-3 rounded-card px-2.5 py-2";
               return (
                 <li key={s.id ?? i}>
                   {href ? (
@@ -867,7 +867,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.97] [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Ico d={PATHS.tool} className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}

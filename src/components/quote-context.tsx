@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { IntakeAnswers } from "@/lib/intake";
+import type { Profile } from "@/lib/profile";
 import type { SavedQuote } from "@/lib/saved-quotes";
 
 export type QuoteCategory = "medical" | "insurance" | "credit";
@@ -97,6 +98,8 @@ export interface IntakeContextValue {
   onSubmit: (answers: IntakeAnswers) => void;
   /** The person chose not to share the requested details. */
   onDecline?: () => void;
+  /** Details already set in this tab, used to prefill a new intake card. */
+  profile?: Profile;
 }
 
 const IntakeContext = createContext<IntakeContextValue>({
@@ -110,17 +113,19 @@ export function IntakeProvider({
   messageId = null,
   onSubmit,
   onDecline,
+  profile,
   children,
 }: {
   chatId: string | null;
   messageId?: string | null;
   onSubmit: (answers: IntakeAnswers) => void;
   onDecline?: () => void;
+  profile?: Profile;
   children: ReactNode;
 }) {
   const value = useMemo<IntakeContextValue>(
-    () => ({ chatId, messageId, onSubmit, onDecline }),
-    [chatId, messageId, onSubmit, onDecline],
+    () => ({ chatId, messageId, onSubmit, onDecline, profile }),
+    [chatId, messageId, onSubmit, onDecline, profile],
   );
   return <IntakeContext value={value}>{children}</IntakeContext>;
 }

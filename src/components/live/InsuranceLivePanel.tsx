@@ -24,7 +24,7 @@ export interface InsuranceLiveInput {
 const AGE_MIN = 18;
 const AGE_MAX = 80;
 const BUDGET_MIN = 100;
-const BUDGET_MAX = 5000;
+const BUDGET_MAX = 20000;
 const SUGGESTED_BUDGET = 1000;
 
 const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; step: number }> = {
@@ -118,6 +118,7 @@ export function InsuranceLivePanel({
           step={range.step}
           onChange={setSumInsured}
           format={formatZar}
+          numeric
         />
         <Slider
           label="Policyholder age"

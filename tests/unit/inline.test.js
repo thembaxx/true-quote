@@ -4,7 +4,6 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-
 import { readInlineSummary } from "@/lib/inline-result";
 
 const offer = (overrides = {}) => ({

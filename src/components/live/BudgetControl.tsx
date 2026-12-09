@@ -58,6 +58,7 @@ export function BudgetControl({
         step={step}
         onChange={onChange}
         format={formatZar}
+        numeric
       />
       <button
         type="button"

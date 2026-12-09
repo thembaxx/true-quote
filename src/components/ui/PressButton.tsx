@@ -2,7 +2,7 @@
 
 import { forwardRef, type ComponentProps } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 
 /** Adapted from easyui.site "Press Button" (motion/react, light tokens only). */
 export type PressButtonVariant = "primary" | "secondary" | "outline";
@@ -22,7 +22,7 @@ export interface PressButtonProps extends Omit<HTMLMotionProps<"button">, "child
   children?: ComponentProps<"span">["children"];
 }
 
-/** Squashes on press and settles with a small spring overshoot. */
+/** Presses with the shared press token and settles with the snappy spring. */
 export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(function PressButton(
   { variant = "primary", fullWidth = false, className = "", children, type = "button", ...props },
   ref,
@@ -31,7 +31,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
     <motion.button
       ref={ref}
       type={type}
-      whileTap={{ scaleX: 0.96, scaleY: 0.92 }}
+      whileTap={press}
       transition={spring.snappy}
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-footnote font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}

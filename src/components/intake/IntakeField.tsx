@@ -25,7 +25,7 @@ const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number;
   {
     children: { min: 0, max: 10, step: 1, unit: "children" },
     adults: { min: 1, max: 6, step: 1, unit: "adults" },
-    loanTerm: { min: 6, max: 72, step: 6, unit: "months" },
+    loanTerm: { min: 6, max: 360, step: 12, unit: "months" },
   };
 
 /**
@@ -35,13 +35,14 @@ const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number;
 const QUICK_COUNTS: Partial<Record<FieldId, readonly number[]>> = {
   adults: [1, 2, 3, 4],
   children: [0, 1, 2, 3],
-  loanTerm: [12, 24, 36, 48, 60, 72],
+  loanTerm: [12, 24, 36, 48, 60, 72, 120, 180, 240, 300, 360],
 };
 
 const quickLabel = (id: FieldId, value: number): string => {
   if (id === "children" && value === 0) return "None";
   if (id === "adults" && value === 1) return "Just me";
-  if (id === "loanTerm") return `${value} mo`;
+  if (id === "loanTerm")
+    return value >= 60 && value % 12 === 0 ? `${value / 12} yr` : `${value} mo`;
   return String(value);
 };
 

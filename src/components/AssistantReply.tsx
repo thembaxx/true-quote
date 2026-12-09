@@ -163,8 +163,9 @@ export function AssistantReply({
   return (
     <OfferDetailProvider>
       <article className="relative flex flex-col gap-5">
-        {/* Status, audit feed and assumptions are one cluster; the prose and
-            the deck that follow get the full section gap. */}
+        {/* Status and assumptions share one row so the answer starts sooner;
+            the audit feed sits below it, and the prose and deck that follow
+            get the full section gap. */}
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -201,12 +202,11 @@ export function AssistantReply({
                 {statusText}
               </motion.span>
             </AnimatePresence>
+            <AssumptionBar chips={chips} onChange={onChangeDetails} />
           </div>
 
           {/* Real tool calls while the turn is priced; one measured line once it settles. */}
           <UnderwritingAuditFeed message={message} streaming={streaming} />
-
-          <AssumptionBar chips={chips} onChange={onChangeDetails} />
         </div>
 
         {/* The placeholder sits in the deck's slot: it fades out over the
@@ -249,6 +249,7 @@ export function AssistantReply({
                   messageId={message.id}
                   onSubmit={intake.onSubmit}
                   onDecline={intake.onDecline}
+                  profile={intake.profile}
                 >
                   <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
                     <Renderer spec={renderedSpec} registry={registry} loading={streaming} />

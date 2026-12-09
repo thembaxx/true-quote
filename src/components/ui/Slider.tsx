@@ -16,6 +16,7 @@ export function Slider({
   onChange,
   format = (v) => String(v),
   hint,
+  numeric = false,
 }: {
   label: string;
   value: number;
@@ -25,6 +26,8 @@ export function Slider({
   onChange: (value: number) => void;
   format?: (value: number) => string;
   hint?: string;
+  /** Show an exact numeric entry beside the slider, for money amounts a thumb cannot land on. */
+  numeric?: boolean;
 }) {
   const id = useId();
   const hintId = useId();
@@ -40,9 +43,32 @@ export function Slider({
         >
           {label}
         </label>
-        <output htmlFor={id} className="figure text-figure-row font-semibold text-ink">
-          {text}
-        </output>
+        {numeric ? (
+          <span className="flex items-center gap-2">
+            <span aria-hidden className="text-field text-ink-muted">
+              R
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label={`${label} amount`}
+              value={String(value)}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/[^\d]/g, "");
+                if (!digits) return;
+                const parsed = Number(digits);
+                if (Number.isFinite(parsed)) {
+                  onChange(Math.min(Math.max(parsed, min), max));
+                }
+              }}
+              className="figure w-28 min-w-0 rounded-control border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            />
+          </span>
+        ) : (
+          <output htmlFor={id} className="figure text-figure-row font-semibold text-ink">
+            {text}
+          </output>
+        )}
       </div>
       <div className="relative flex h-11 items-center">
         <span
@@ -66,6 +92,13 @@ export function Slider({
           aria-describedby={hint ? hintId : undefined}
           className="range-control relative z-10"
         />
+      </div>
+      <div
+        aria-hidden
+        className="flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-subtle"
+      >
+        <span className="truncate">{format(min)}</span>
+        <span className="truncate">{format(max)}</span>
       </div>
       {hint && (
         <p id={hintId} className="text-footnote text-ink-subtle">
