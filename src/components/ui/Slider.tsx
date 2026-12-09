@@ -61,7 +61,7 @@ export function Slider({
                   onChange(Math.min(Math.max(parsed, min), max));
                 }
               }}
-              className="figure w-28 min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="squircle figure w-28 min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </span>
         ) : (
@@ -90,7 +90,7 @@ export function Slider({
           onChange={(event) => onChange(Number(event.target.value))}
           aria-valuetext={text}
           aria-describedby={hint ? hintId : undefined}
-          className="range-control relative z-10"
+          className="squircle range-control relative z-10"
         />
       </div>
       <div

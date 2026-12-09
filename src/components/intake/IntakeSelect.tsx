@@ -117,7 +117,7 @@ export function IntakeSelect({
         data-invalid={invalid || undefined}
         onClick={() => setOpen((current) => !current)}
         onKeyDown={onTriggerKeyDown}
-        className="flex min-h-field w-full items-center justify-between gap-3 rounded-md border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
+        className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-md border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
       >
         <span className={value ? "text-ink" : "text-ink-subtle"}>{value ?? placeholder}</span>
         <CaretDown
@@ -141,7 +141,7 @@ export function IntakeSelect({
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: duration.micro, ease: ease.out }}
-            className="absolute z-30 mt-1.5 max-h-64 w-full origin-top overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay"
+            className="squircle absolute z-30 mt-1.5 max-h-64 w-full origin-top overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay"
           >
             {options.map((option, index) => {
               const selected = option === value;

@@ -14,7 +14,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { IntakeSelect } from "./IntakeSelect";
 
 const INPUT =
-  "min-h-field w-full rounded-md border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
+  "squircle min-h-field w-full rounded-md border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {

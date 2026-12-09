@@ -169,12 +169,12 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const formClassName = showCollapsed
-    ? "group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
-    : "group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
+    ? "squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border border-edge bg-shell px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]"
+    : "squircle group/composer relative flex items-end gap-1.5 rounded-row border border-edge bg-shell p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]";
 
   const fieldClassName = showCollapsed
-    ? "composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
-    : "composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle";
+    ? "squircle composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
+    : "squircle composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle";
 
   const placeholder = showCollapsed
     ? "Ask a follow-up"
