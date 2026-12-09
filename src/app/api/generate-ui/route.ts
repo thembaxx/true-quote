@@ -15,6 +15,7 @@ import {
   cannotBePricedWithTools,
   declinedDetails,
   formatStatedDetails,
+  householdBeyondPricingRange,
   mergeStatedDetails,
 } from "@/lib/intake";
 import {
@@ -202,8 +203,13 @@ export async function POST(req: Request): Promise<Response> {
     );
   }
 
+  const beyondRange = householdBeyondPricingRange(latestUserText);
   const gate = unpriceable
-    ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.`
+    ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.${
+        beyondRange
+          ? " The gap here is household size: these comparisons price at most 6 adults and 10 children, so name that limit and offer pricing the household in parts."
+          : ""
+      }`
     : missing.length > 0
       ? `\n\nTHIS TURN: the person has not yet given ${missing.join(", ")}.${given} Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
           uncollectable.length > 0
@@ -262,7 +268,7 @@ export async function POST(req: Request): Promise<Response> {
   // its answer: without a journal the turn is not on record, so a lock against it is
   // refused rather than checked against nothing.
   const journal = await openRunJournal(body.id, {
-    redact: [...incomeRedactions(latestUserText), ...dobRedactions(evidenceText)],
+    redact: [...incomeRedactions(evidenceText), ...dobRedactions(evidenceText)],
   }).catch((error: unknown) => {
     console.error("run journal unavailable", error);
     return null;

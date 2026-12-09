@@ -56,6 +56,10 @@ describe("IntakeCard with stated counts", () => {
     fireEvent.change(screen.getByLabelText("Child 2 age"), { target: { value: "9" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    // Stated counts ride along visibly as already-given context, not steps.
+    expect(screen.getByText("Already given")).toBeTruthy();
+    expect(screen.getByText("2 adults")).toBeTruthy();
+    expect(screen.getByText("2 children")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
 
     expect(onSubmit).toHaveBeenCalledWith(

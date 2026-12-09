@@ -81,6 +81,9 @@ export const PRODUCTS: readonly ProductDef[] = [
       "hospital cover",
       "health cover",
       "medical",
+      "mediese fonds",
+      "mediese hulp",
+      "siekefonds",
     ],
   },
   {
@@ -89,7 +92,13 @@ export const PRODUCTS: readonly ProductDef[] = [
     label: "Car insurance",
     tool: "searchInsuranceQuotes",
     insuranceProduct: "car",
-    keywords: ["car insurance", "car cover", "vehicle insurance", "vehicle cover"],
+    keywords: [
+      "car insurance",
+      "car cover",
+      "vehicle insurance",
+      "vehicle cover",
+      "motorversekering",
+    ],
   },
   {
     id: "building-insurance",
@@ -113,7 +122,7 @@ export const PRODUCTS: readonly ProductDef[] = [
     label: "Life insurance",
     tool: "searchInsuranceQuotes",
     insuranceProduct: "life",
-    keywords: ["life insurance", "life cover", "term life"],
+    keywords: ["life insurance", "life cover", "term life", "lewensversekering"],
   },
   {
     id: "personal-loan",
@@ -128,6 +137,7 @@ export const PRODUCTS: readonly ProductDef[] = [
       "borrow",
       "credit",
       "finance",
+      "persoonlike lening",
     ],
   },
   {
@@ -188,6 +198,45 @@ function isNegated(lower: string, index: number): boolean {
   return NEGATION.test(tail);
 }
 
+const CLAUSE_SEPARATORS = [".", "\n", ";", ",", " and "];
+
+/** The clause around an index, split on sentence and conjunction boundaries. */
+function clauseBounds(lower: string, index: number): { start: number; end: number } {
+  let start = 0;
+  for (const sep of CLAUSE_SEPARATORS) {
+    const at = lower.lastIndexOf(sep, index - 1);
+    if (at >= 0) start = Math.max(start, at + sep.length);
+  }
+  let end = lower.length;
+  for (const sep of CLAUSE_SEPARATORS) {
+    const at = lower.indexOf(sep, index);
+    if (at >= 0) end = Math.min(end, at);
+  }
+  return { start, end };
+}
+
+/**
+ * Whether a mention is history, not the ask: "medical scheme cover since
+ * 2015" inside a life-cover request. A recent "have/has/had" before the
+ * keyword with no asking verb ("compare", "want") after it counts as
+ * context the person already has, not a product being quoted now.
+ */
+function isHistoryContext(lower: string, index: number): boolean {
+  const sentenceStart =
+    Math.max(
+      lower.lastIndexOf(".", index - 1),
+      lower.lastIndexOf("\n", index - 1),
+      lower.lastIndexOf(";", index - 1),
+    ) + 1;
+  const tail = lower.slice(Math.max(sentenceStart, index - 80), index);
+  const lastOf = (words: readonly string[]): number =>
+    Math.max(-1, ...words.map((word) => tail.lastIndexOf(word)));
+  const historyAt = lastOf(["have", "has", "had", "having", "existing", "currently"]);
+  if (historyAt < 0) return false;
+  const askAt = lastOf(["compare", "want", "need", "looking", "get", "buy", "switch", "cheapest"]);
+  return historyAt > askAt;
+}
+
 /**
  * The products a message points at, most specific first. A generic keyword
  * ("insurance", "loan") only counts when no specific product matched the
@@ -229,6 +278,27 @@ export function productsForText(text: string): ProductDef[] {
         matched.push({ def: phoneDef, index: found.index, length: found[0].length });
         break;
       }
+    }
+  }
+  // History mentions route nothing, and a generic "cover"/"insurance" in a
+  // clause a specific product already matched ("medical scheme cover for
+  // 12 years") must not pull in the generic insurance engine beside it.
+  for (let index = matched.length - 1; index >= 0; index -= 1) {
+    const hit = matched[index];
+    if (isHistoryContext(lower, hit.index)) {
+      matched.splice(index, 1);
+      continue;
+    }
+    if (hit.def.id === "generic-insurance") {
+      // A specific keyword anywhere in the same clause suppresses the
+      // generic one, even when that product's recorded match sits in an
+      // earlier clause ("medical aid for 2 adults, medical scheme cover…").
+      const bounds = clauseBounds(lower, hit.index);
+      const clause = lower.slice(bounds.start, bounds.end);
+      const specificInClause = PRODUCTS.filter((def) => def.id !== "generic-insurance").some(
+        (def) => def.keywords.some((keyword) => clause.includes(keyword)),
+      );
+      if (specificInClause) matched.splice(index, 1);
     }
   }
   matched.sort((a, b) => a.index - b.index || b.length - a.length);

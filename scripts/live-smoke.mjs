@@ -17,6 +17,63 @@ const CASES = [
     expect: { noTools: true, includes: ["IntakeCard"] },
   },
   {
+    name: "stated counts ask only the child ages, never the counts again",
+    turns: [
+      {
+        role: "user",
+        text: "Compare medical aid for 2 adults and 2 children in Gauteng.",
+      },
+    ],
+    expect: { noTools: true, includes: ["IntakeCard"] },
+  },
+  {
+    name: "submitted ages price from the stated counts",
+    turns: [
+      {
+        role: "user",
+        text: "Compare medical aid for 2 adults and 2 children in Gauteng.",
+      },
+      {
+        role: "assistant",
+        parts: [
+          { type: "text", text: "How old are the children on your cover?" },
+          {
+            type: "data-spec",
+            data: { type: "patch", patch: { op: "add", path: "/root", value: "main" } },
+          },
+          {
+            type: "data-spec",
+            data: {
+              type: "patch",
+              patch: {
+                op: "add",
+                path: "/elements/main",
+                value: {
+                  type: "IntakeCard",
+                  props: {
+                    title: "Medical aid for your household",
+                    fields: ["childAges"],
+                    submitLabel: "Compare plans",
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      {
+        role: "user",
+        text: "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2\n- province: Gauteng (network note only, no rate change)\nUse these values when calling the tools. Income is a budget ceiling, not a premium.",
+      },
+    ],
+    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["ProductComparisonCard"] },
+  },
+  {
+    name: "a scenario ask without counts asks intake, never invents them",
+    text: "What would a GP visit cost out of pocket on Bonitas BonStart Plus?",
+    expect: { noTools: true, includes: ["IntakeCard"] },
+  },
+  {
     name: "priced medical renders cards",
     text: "Compare medical aid plans for 2 adults with children: 1 and child ages: 7. Cheapest first.",
     expect: { tools: ["searchMedicalPlans"], builtIncludes: ["ProductComparisonCard"] },
@@ -71,13 +128,11 @@ async function runCase(caseDef, index) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       id: chatId,
-      messages: [
-        {
-          id: `u-${chatId}`,
-          role: "user",
-          parts: [{ type: "text", text: caseDef.text }],
-        },
-      ],
+      messages: (caseDef.turns ?? [{ role: "user", text: caseDef.text }]).map((turn, index) => ({
+        id: `u-${chatId}-${index}`,
+        role: turn.role,
+        parts: turn.parts ?? [{ type: "text", text: turn.text }],
+      })),
     }),
     signal: AbortSignal.timeout(180000),
   });

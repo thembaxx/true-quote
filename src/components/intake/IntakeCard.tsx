@@ -157,6 +157,11 @@ export function IntakeCard({
   const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
     useIntakeDraft(draftKey, seedFromStated(profile, safeFields, stated));
   const steps = deriveSteps(safeFields, answers);
+  // Answers that are context rather than steps (counts the prompt already
+  // stated), shown on review so nothing inferred rides along invisibly.
+  const contextEntries = (Object.keys(answers) as FieldId[]).filter(
+    (id) => Boolean(FIELDS[id] && answers[id] !== undefined) && !steps.includes(id),
+  );
   const lastIndex = Math.max(steps.length - 1, 0);
   const stepIndex = Math.min(Math.max(step, 0), lastIndex);
   const currentId = phase === "form" ? steps[stepIndex] : undefined;
@@ -515,6 +520,27 @@ export function IntakeCard({
                 </li>
               ))}
             </ul>
+
+            {contextEntries.length > 0 && (
+              <div>
+                <p className="text-caption text-ink-subtle">Already given</p>
+                <ul className="mt-1 flex flex-col border-t border-line/70">
+                  {contextEntries.map((id) => (
+                    <li
+                      key={id}
+                      className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
+                        <p className="mt-0.5 break-words text-footnote font-medium text-ink">
+                          {formatAnswer(id, answers[id])}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 pt-1">
               <Button

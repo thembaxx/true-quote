@@ -3,6 +3,7 @@
 import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
+import fc from "fast-check";
 
 // The app modules are imported dynamically: static imports are linked before the
 // alias hooks run, and the app uses "@/..." specifiers.
@@ -15,6 +16,8 @@ import {
   declinedDetails,
   deriveSteps,
   formatStatedDetails,
+  householdBeyondPricingRange,
+  isCounterfactualText,
   mergeStatedDetails,
   statedDetailsFromText,
   suggestedMonthlyBudgetZar,
@@ -691,6 +694,349 @@ const CASES = [
     },
   ],
   [
+    "mentioned products route only the ask, never context or generic cover",
+    () => {
+      assert.deepEqual(
+        toolsForText(
+          "Compare medical aid for 2 adults, no children, medical scheme cover for 12 years.",
+        ),
+        ["searchMedicalPlans"],
+      );
+      assert.deepEqual(
+        missingRequiredDetails(
+          "Compare medical aid for 2 adults, no children, medical scheme cover for 12 years.",
+        ),
+        [],
+      );
+      assert.deepEqual(
+        toolsForText("Contents cover for household goods worth R180 000, I am 35 years old."),
+        ["searchInsuranceQuotes"],
+      );
+      assert.deepEqual(
+        missingRequiredDetails(
+          "Contents cover for household goods worth R180 000, I am 35 years old.",
+        ),
+        [],
+      );
+      assert.deepEqual(
+        toolsForText(
+          "Life cover of R1 million for a 38 year old, I have medical scheme cover since 2015.",
+        ),
+        ["searchInsuranceQuotes"],
+      );
+      assert.deepEqual(
+        toolsForText(
+          "I have medical scheme cover since 2015 and want life cover of R1 million, I am 40 years old.",
+        ),
+        ["searchInsuranceQuotes"],
+      );
+      assert.ok(
+        toolsForText("Compare my household: medical aid, car and a loan").includes("planHousehold"),
+      );
+    },
+  ],
+  [
+    "a scenario ask without counts is gated like a medical ask",
+    () => {
+      assert.deepEqual(
+        toolsForText("What would a GP visit cost out of pocket on Bonitas BonStart Plus?"),
+        ["searchMedicalPlans"],
+      );
+      assert.deepEqual(
+        missingRequiredDetails(
+          "What would a GP visit cost out of pocket on Bonitas BonStart Plus?",
+        ),
+        ["children", "childAges", "adults"],
+      );
+      assert.deepEqual(
+        missingRequiredDetails(
+          "What would a GP visit cost out of pocket on Bonitas? We have 2 adults and 1 child.",
+        ),
+        ["childAges"],
+      );
+    },
+  ],
+  [
+    "zulu, xhosa and sesotho nouns read counts stated before them",
+    () => {
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and 2 izingane.").children,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and 2 abantwana.").children,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and 2 bana.").children,
+        2,
+      );
+      // Agreeing post-noun forms are not read; the count is asked instead.
+      // (And never borrowed from the adults' number before it.)
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 3 adults and izingane ezimbili.").children,
+        undefined,
+      );
+    },
+  ],
+  [
+    "family totals with people, separators, triplets and decimal ages",
+    () => {
+      const family = statedDetailsFromText(
+        "Compare medical aid for our family of 4 people, children aged 7 and 9.",
+      );
+      assert.equal(family.children, 2);
+      assert.deepEqual(family.childAges, [7, 9]);
+      assert.equal(family.adults, 2);
+
+      assert.deepEqual(
+        statedDetailsFromText("Compare medical aid for 2 adults and 2 children aged 7 & 9.")
+          .childAges,
+        [7, 9],
+      );
+      assert.deepEqual(
+        statedDetailsFromText("Compare medical aid for 2 adults and 2 children, ages: 7; 9.")
+          .childAges,
+        [7, 9],
+      );
+      const triplets = statedDetailsFromText(
+        "Compare medical aid for 2 adults and triplets aged 6.",
+      );
+      assert.equal(triplets.children, 3);
+      assert.deepEqual(triplets.childAges, [6, 6, 6]);
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and 1 child aged 2.5 years.")
+          .childAges,
+        undefined,
+      );
+    },
+  ],
+  [
+    "born in a year alone states no exact birth date; dotted and turned forms read",
+    () => {
+      const yearOnly = statedDetailsFromText(
+        "Car insurance for my car worth R300 000, born in 1990.",
+      );
+      assert.equal(yearOnly.dateOfBirth, undefined);
+      assert.deepEqual(
+        missingRequiredDetails("Car insurance for my car worth R300 000, born in 1990."),
+        ["dateOfBirth"],
+      );
+      assert.equal(
+        statedDetailsFromText("Car insurance for my car worth R300 000, D.O.B. 15/05/1990.")
+          .dateOfBirth,
+        "1990-05-15",
+      );
+      assert.equal(
+        statedDetailsFromText("Car insurance for my car worth R300 000, I turned 40 last month.")
+          .ageYears,
+        40,
+      );
+    },
+  ],
+  [
+    "spouse phrasings infer two adults, with guards",
+    () => {
+      for (const text of [
+        "Compare medical aid for myself and my partner, 2 kids in Gauteng.",
+        "Compare medical aid for a couple with 2 kids in Gauteng.",
+        "Compare medical aid for the two of us and our 2 children.",
+      ]) {
+        assert.equal(statedDetailsFromText(text).adults, 2, text);
+      }
+      const coupleOf = statedDetailsFromText("Compare medical aid for a couple of kids, 2 adults.");
+      assert.equal(coupleOf.children, undefined);
+    },
+  ],
+  [
+    "an over-age dependant is reclassified as an adult, not asked for an age",
+    () => {
+      const grown = statedDetailsFromText("Compare medical aid for 2 adults and 1 child aged 35.");
+      assert.equal(grown.children, 0);
+      assert.equal(grown.adults, 3);
+      assert.equal(grown.childAges, undefined);
+      const solo = statedDetailsFromText("Compare medical aid for my child aged 35.");
+      assert.equal(solo.children, 0);
+      assert.equal(solo.adults, 2);
+    },
+  ],
+  [
+    "households beyond the priced range are refused, not intake-looped",
+    () => {
+      assert.equal(
+        householdBeyondPricingRange(
+          "Compare medical aid for 8 adults and 2 children aged 7 and 9.",
+        ),
+        true,
+      );
+      assert.equal(
+        cannotBePricedWithTools("Compare medical aid for 8 adults and 2 children aged 7 and 9."),
+        true,
+      );
+      assert.equal(
+        householdBeyondPricingRange("Compare medical aid for 2 adults and 11 children."),
+        true,
+      );
+      assert.equal(
+        cannotBePricedWithTools("Compare medical aid for 2 adults and 2 children in Gauteng."),
+        false,
+      );
+    },
+  ],
+  [
+    "afrikaans counts, ages and products read like english ones",
+    () => {
+      const stated = statedDetailsFromText(
+        "Vergelyk mediese fonds vir twee volwassenes en twee kinders in Gauteng.",
+      );
+      assert.equal(stated.adults, 2);
+      assert.equal(stated.children, 2);
+      assert.deepEqual(
+        missingRequiredDetails(
+          "Vergelyk mediese fonds vir twee volwassenes en twee kinders in Gauteng.",
+        ),
+        ["childAges"],
+      );
+      assert.deepEqual(
+        statedDetailsFromText(
+          "Vergelyk mediese fonds vir 2 volwassenes en 2 kinders ouderdomme 7 en 9.",
+        ).childAges,
+        [7, 9],
+      );
+      assert.deepEqual(toolsForText("Persoonlike lening van R50 000 oor 36 maande"), [
+        "calculateCreditOptions",
+      ]);
+    },
+  ],
+  [
+    "cover since a year derives creditable years only with a stated age",
+    () => {
+      const thisYear = new Date().getFullYear();
+      assert.equal(
+        statedDetailsFromText(
+          `Compare medical aid for 2 adults, no children, on medical scheme cover since ${thisYear - 12}, I am 40 years old.`,
+        ).creditableCoverYears,
+        12,
+      );
+      assert.equal(
+        statedDetailsFromText(
+          `Compare medical aid for 2 adults, no children, on medical scheme cover since ${thisYear - 12}, I am 25 years old.`,
+        ).creditableCoverYears,
+        4,
+      );
+      assert.equal(
+        statedDetailsFromText(
+          `Compare medical aid for 2 adults, no children, on medical scheme cover since ${thisYear - 12}.`,
+        ).creditableCoverYears,
+        undefined,
+      );
+    },
+  ],
+  [
+    "a past hypothetical does not carry into later turns; the current one prices",
+    () => {
+      const hypothetical = "What if we had 3 children? Compare medical aid for 2 adults.";
+      const real = "Compare medical aid for 2 adults and 2 children aged 7 and 9.";
+      assert.equal(isCounterfactualText(hypothetical), true);
+      assert.equal(isCounterfactualText(real), false);
+      assert.equal(mergeStatedDetails([hypothetical, real]).children, 2);
+      assert.equal(mergeStatedDetails([real, hypothetical]).children, 3);
+    },
+  ],
+  [
+    "a submitted turn that skipped a required field re-asks only that field",
+    () => {
+      const loanAsk = "Personal loan for R50 000";
+      const loanSubmitted = composeDetailsMessage({ loanAmount: 50000 });
+      assert.deepEqual(missingRequiredDetails(loanSubmitted, [loanAsk, loanSubmitted]), [
+        "loanTerm",
+      ]);
+
+      const medAsk = "Compare medical aid for 2 adults and 2 children in Gauteng.";
+      const medSubmitted = composeDetailsMessage({ adults: 2, children: 2, province: "Gauteng" });
+      assert.deepEqual(missingRequiredDetails(medSubmitted, [medAsk, medSubmitted]), []);
+
+      const carAsk = "Car insurance for my car, I am 40 years old";
+      const carSubmitted = composeDetailsMessage({ dateOfBirth: "1986-01-15" });
+      assert.deepEqual(missingRequiredDetails(carSubmitted, [carAsk, carSubmitted]), [
+        "sumInsured",
+      ]);
+    },
+  ],
+  [
+    "extraction never throws and never exceeds priced ranges (fuzz)",
+    () => {
+      const fragments = fc.constantFrom(
+        "adults",
+        "children",
+        "medical aid",
+        "aged",
+        "7",
+        "9",
+        "35",
+        "2",
+        "about",
+        "family of four",
+        "children aged",
+        "R300 000",
+        "Gauteng",
+        "not",
+        "between",
+        "and",
+        ",",
+        ".",
+        "kids",
+        "twins aged 6",
+        "born",
+        "1990-05-15",
+        "single",
+        "adult dependants",
+        "children: none",
+        "third child",
+      );
+      fc.assert(
+        fc.property(fc.array(fragments, { minLength: 1, maxLength: 14 }), (parts) => {
+          const stated = statedDetailsFromText(parts.join(" "));
+          if (stated.adults !== undefined && (stated.adults < 1 || stated.adults > 6)) return false;
+          if (stated.children !== undefined && (stated.children < 0 || stated.children > 10))
+            return false;
+          if (stated.childAges?.some((age) => age < 0 || age > 30)) return false;
+          return true;
+        }),
+        { numRuns: 250 },
+      );
+    },
+  ],
+  [
+    "extraction round-trips generated households and never exceeds priced ranges",
+    () => {
+      for (const adults of [1, 2, 3, 6]) {
+        for (const children of [0, 1, 2, 5, 10]) {
+          const ages = Array.from({ length: children }, (_, index) => 3 + index * 2);
+          const ageText = children > 0 ? `, children aged ${ages.join(" and ")}` : "";
+          const stated = statedDetailsFromText(
+            `Compare medical aid for ${adults} adults and ${children} children${ageText}.`,
+          );
+          assert.equal(stated.adults, adults);
+          assert.equal(stated.children, children);
+          if (children > 0) assert.deepEqual(stated.childAges, ages);
+        }
+      }
+      for (const text of [
+        "Compare medical aid for 2 adults and 2 children in Gauteng.",
+        "Compare medical aid for our family of four, children aged 7 and 9.",
+        "Compare medical aid for 2 adults and 1 child aged 35.",
+        "Vergelyk mediese fonds vir twee volwassenes en twee kinders in Gauteng.",
+      ]) {
+        const stated = statedDetailsFromText(text);
+        if (stated.adults !== undefined) assert.ok(stated.adults >= 1 && stated.adults <= 6, text);
+        if (stated.children !== undefined)
+          assert.ok(stated.children >= 0 && stated.children <= 10, text);
+        for (const age of stated.childAges ?? []) assert.ok(age >= 0 && age <= 30, text);
+      }
+    },
+  ],
+  [
     "one adult still asks for the child count",
     () => {
       assert.deepEqual(missingRequiredDetails("Compare medical aid for 1 adult."), [
@@ -783,6 +1129,15 @@ const CASES = [
       );
       assert.equal(cannotBePricedWithTools("What is a hospital plan?"), false);
       assert.equal(cannotBePricedWithTools("Compare medical aid for my family"), false);
+      assert.equal(
+        cannotBePricedWithTools("Which hospitals are in the network for Bonitas?"),
+        true,
+      );
+      // The submitted province line says "network note only": never a refusal.
+      assert.equal(
+        cannotBePricedWithTools(composeDetailsMessage({ province: "Gauteng", children: 2 })),
+        false,
+      );
     },
   ],
   [

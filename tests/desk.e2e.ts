@@ -25,10 +25,48 @@ describe("desk", () => {
     await app.open("/");
   }
 
+  // Seeds a turn whose intake card asks only for child ages, so the card must
+  // seed its inputs from the counts the prompt stated instead of re-asking.
+  async function seedIntakeTranscript({ app, browser }: Pick<WebFixtures, "app" | "browser">) {
+    const fixture = JSON.parse(
+      readFileSync(new URL("./fixtures/intake-transcript.json", import.meta.url), "utf8"),
+    ) as { chatId: string; messages: unknown };
+    await app.open("/");
+    await browser.evaluate((seedJson: string) => {
+      const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      sessionStorage.setItem("truequote.chat", seed.chatId);
+      sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+      return null;
+    }, JSON.stringify(fixture));
+    await app.open("/");
+  }
+
+  test(
+    "an ages-only intake card seeds its inputs from the counts the prompt stated",
+    { tags: ["desk"] },
+    async ({ app, screen, browser }) => {
+      await seedIntakeTranscript({ app, browser });
+
+      const firstAge = screen.getByLabel("Child 1 age");
+      await expect(firstAge).toBeVisible();
+      await expect(screen.getByLabel("Child 2 age")).toBeVisible();
+      await expect(screen.getByText("How many adults are on the policy?")).toHaveCount(0);
+
+      await firstAge.pressSequentially("7");
+      await screen.getByLabel("Child 2 age").pressSequentially("9");
+      await screen.getByRole("button", "Review").click();
+
+      // The stated counts ride along as already-given context at review.
+      await expect(screen.getByText("Already given")).toBeVisible();
+      await expect(screen.getByText(/^2 adults$/)).toBeVisible();
+      await expect(screen.getByText(/^2 children$/)).toBeVisible();
+    },
+  );
+
   test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
 
-    await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+    await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
     await expect(screen.getByRole("button", "Send request")).toBeDisabled();
@@ -45,7 +83,7 @@ describe("desk", () => {
       // The full worked prompt lands in the composer for editing; nothing is sent.
       await expect(screen.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
       await expect(screen.getByRole("button", "Send request")).toBeEnabled();
-      await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+      await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
     },
   );
 
@@ -92,7 +130,7 @@ describe("desk", () => {
     await browser.setViewport({ width: 390, height: 844 });
     await app.open("/");
 
-    await expect(screen.getByRole("heading", "What are we comparing?")).toBeVisible();
+    await expect(screen.getByRole("heading", "Medical aid, car cover, and personal loans in one place.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
   });
 

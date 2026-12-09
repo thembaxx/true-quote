@@ -23,6 +23,7 @@ import {
 import {
   composeDetailsMessage,
   FIELDS,
+  isCounterfactualText,
   mergeStatedDetails,
   statedIntakeAnswers,
   statedToIntakeAnswers,
@@ -501,6 +502,16 @@ export default function QuoteDesk() {
   // updates after this turn's message is composed; the server reads the
   // typed words themselves for this turn regardless.
   const absorbStatedProfile = useCallback((rawText: string) => {
+    // A hypothetical ("what if we had a third child") prices this turn but
+    // must not become the household later turns reuse, and neither must a
+    // prompt written for someone else ("for my parents…").
+    if (isCounterfactualText(rawText)) return;
+    if (
+      /\bfor\s+(?:my\s+)?(?:parents?|mother|father|brother|sister|friend|daughter|son)\b/i.test(
+        rawText,
+      )
+    )
+      return;
     const statedAnswers = statedIntakeAnswers(rawText);
     if (Object.keys(statedAnswers).length === 0) return;
     setProfile((current) => profileWithAnswers(current, statedAnswers));

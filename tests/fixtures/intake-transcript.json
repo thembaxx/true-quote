@@ -1,0 +1,44 @@
+{
+  "chatId": "e2e-intake-chat",
+  "messages": [
+    {
+      "id": "intake-user-1",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "Compare medical aid for 2 adults and 2 children in Gauteng."
+        }
+      ]
+    },
+    {
+      "id": "intake-assistant-1",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        {
+          "type": "data-spec",
+          "data": { "type": "patch", "patch": { "op": "add", "path": "/root", "value": "main" } }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/main",
+              "value": {
+                "type": "IntakeCard",
+                "props": {
+                  "title": "Medical aid for your household",
+                  "fields": ["childAges"],
+                  "submitLabel": "Compare plans"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

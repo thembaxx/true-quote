@@ -783,9 +783,55 @@ const COUNT_WORDS_INT: Record<string, number> = {
   eight: 8,
   nine: 9,
   ten: 10,
+  // Afrikaans count words, for prompts written in Afrikaans.
+  geen: 0,
+  een: 1,
+  twee: 2,
+  drie: 3,
+  vier: 4,
+  vyf: 5,
+  ses: 6,
+  sewe: 7,
+  agt: 8,
+  nege: 9,
+  tien: 10,
+  // isiZulu, isiXhosa and Sesotho citation forms: these read counts stated
+  // before a noun ("2 izingane", code-switched prompts). The agreeing
+  // post-noun forms ("izingane ezimbili") are not read; those prompts ask.
+  kunye: 1,
+  kubili: 2,
+  kuthathu: 3,
+  kune: 4,
+  kuhlanu: 5,
+  kuyisithupha: 6,
+  kuyisikhombisa: 7,
+  kuyisishiyagalombili: 8,
+  kuyisishiyagalolunye: 9,
+  ishumi: 10,
+  inye: 1,
+  zimbini: 2,
+  zintathu: 3,
+  zine: 4,
+  zintlanu: 5,
+  zintandathu: 6,
+  zisixhenxe: 7,
+  zisibhozo: 8,
+  zisithoba: 9,
+  zilishumi: 10,
+  ngwe: 1,
+  pedi: 2,
+  thathu: 3,
+  nne: 4,
+  hlano: 5,
+  tsheletseng: 6,
+  supileng: 7,
+  robileng: 8,
+  robong: 9,
+  leshumi: 10,
 };
 
-const NUMBER_WORD_INT = /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi;
+const NUMBER_WORD_INT =
+  /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi)\b/gi;
 
 function wordToCountInt(raw: string): number | null {
   const word = raw.toLowerCase();
@@ -794,7 +840,7 @@ function wordToCountInt(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten`;
+const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi`;
 
 /**
  * A count immediately after a noun: "children: 2", "children: none", "adults 2".
@@ -804,10 +850,10 @@ const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|
  */
 function countAfterNoun(text: string, matchEnd: number): number | null {
   const after = text.slice(matchEnd, matchEnd + 24);
-  const hit = new RegExp(String.raw`^\s*[:=]?\s*(${COUNT_TOKEN_INT})\b`, "i").exec(after);
+  const hit = new RegExp(String.raw`^\s*[:=-]?\s*(${COUNT_TOKEN_INT})\b`, "i").exec(after);
   if (!hit) return null;
   const rest = after.slice(hit[0].length);
-  if (new RegExp(String.raw`^\s*(?:,|and)\s*(?:${COUNT_TOKEN_INT})\b`, "i").test(rest)) {
+  if (new RegExp(String.raw`^\s*(?:,|and|&|;|en)\s*(?:${COUNT_TOKEN_INT})\b`, "i").test(rest)) {
     return null;
   }
   return wordToCountInt(hit[1]);
@@ -833,7 +879,10 @@ function isUnusableCountPrefix(before: string): boolean {
     new RegExp(String.raw`(?:\bnot|n't)\s+${token}$`, "i").test(trimmed) ||
     // "family of four, children aged…" — the four is the household total the
     // family inference reads, never the child count the noun is lending it to.
-    new RegExp(String.raw`\b(?:family|household)\s+of\s+${token},?$`, "i").test(trimmed) ||
+    new RegExp(
+      String.raw`\b(?:family|household)\s+of\s+${token}(?:\s+(?:people|persons|members))?,?$`,
+      "i",
+    ).test(trimmed) ||
     // "a third child" — an ordinal names a position, not a count.
     /\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s*$/i.test(trimmed) ||
     /\d+(?:st|nd|rd|th)\s*$/i.test(trimmed)
@@ -872,14 +921,27 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
       continue;
     }
     const after = text.slice(matchEnd, matchEnd + 24);
-    if (new RegExp(String.raw`^\s*[:=]?\s*(?:${COUNT_TOKEN_INT})\s+or\s+so\b`, "i").test(after)) {
+    if (new RegExp(String.raw`^\s*[:=-]?\s*(?:${COUNT_TOKEN_INT})\s+or\s+so\b`, "i").test(after)) {
       continue;
     }
     let value = countAfterNoun(text, matchEnd);
     if (value === null) {
       if (isUnusableCountPrefix(before)) continue;
       const hits = [...before.matchAll(NUMBER_WORD_INT)];
-      value = hits.length > 0 ? wordToCountInt(hits[hits.length - 1][1]) : null;
+      const last = hits[hits.length - 1];
+      if (last) {
+        // A number already followed by another count noun belongs to that
+        // noun ("2 adults and izingane…"), never to this one.
+        const afterNumber = before.slice(last.index + last[0].length);
+        if (
+          /\b(?:adults?|child|children|kinders?|kids?|volwassenes?|izingane|ingane|abantwana|umntwana|bana|mwana|abadala)\b/i.test(
+            afterNumber,
+          )
+        ) {
+          continue;
+        }
+        value = wordToCountInt(last[1]);
+      }
     }
     if (value !== null) values.push(value);
   }
@@ -894,9 +956,11 @@ function lastCountInRange(values: readonly number[], min: number, max: number): 
   return null;
 }
 
-const CHILD_NOUN_INT = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/i;
-const CHILD_NOUNS_INT = /\b(?:child|children|kid|kids|dependant|dependent)s?\b/gi;
-const ADULT_NOUNS_INT = /\badults?\b/gi;
+const CHILD_NOUN_INT =
+  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/i;
+const CHILD_NOUNS_INT =
+  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/gi;
+const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|adults?)\b/gi;
 
 /**
  * How many children the segment states, or null when it only hints at some:
@@ -928,7 +992,7 @@ function followedByMonths(text: string, matchEnd: number): boolean {
   return /^\s*(?:,\s*)?(?:\d+\s*)?months?\b/i.test(text.slice(matchEnd, matchEnd + 24));
 }
 
-const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten`;
+const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi`;
 
 /**
  * The children's ages, when a complete list is stated: "child ages: 7, 9",
@@ -939,20 +1003,25 @@ const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nin
  * and are likewise not trusted. The last valid list wins, for corrections.
  */
 function statedChildAgesList(text: string, children: number | null): number[] | undefined {
-  // "Twins aged 6" states one age for two children.
-  const twin =
-    /\btwins\b\s*,?\s*(?:aged\s+)?(\d{1,2})\b/i.exec(text) ??
-    new RegExp(String.raw`\btwins\b\s*,?\s*(?:aged\s+)?(${AGE_WORD_INT})\b`, "i").exec(text);
-  if (twin && !followedByMonths(text, twin.index + twin[0].length)) {
-    const age = wordToCountInt(twin[1]);
-    if (age !== null && age >= 0 && age <= 30 && (children === null || children === 2)) {
-      return [age, age];
+  // "Twins aged 6" (or triplets, quadruplets) states one age for each child.
+  const MULTIPLES: Record<string, number> = { twins: 2, triplets: 3, quadruplets: 4 };
+  const multiple =
+    /\b(twins|triplets|quadruplets)\b\s*,?\s*(?:aged\s+)?(\d{1,2})\b/i.exec(text) ??
+    new RegExp(
+      String.raw`\b(twins|triplets|quadruplets)\b\s*,?\s*(?:aged\s+)?(${AGE_WORD_INT})\b`,
+      "i",
+    ).exec(text);
+  if (multiple && !followedByMonths(text, multiple.index + multiple[0].length)) {
+    const count = MULTIPLES[multiple[1].toLowerCase()];
+    const age = wordToCountInt(multiple[2]);
+    if (age !== null && age >= 0 && age <= 30 && (children === null || children === count)) {
+      return Array.from({ length: count }, () => age);
     }
   }
 
-  const digitList = String.raw`(\d+(?:\s*(?:,|and)\s*\d+)*)`;
-  const digitListMany = String.raw`(\d+(?:\s*(?:,|and)\s*\d+)+)`;
-  const wordList = String.raw`((?:${AGE_WORD_INT})(?:\s*(?:,|and)\s*(?:${AGE_WORD_INT}))+)`;
+  const digitList = String.raw`(\d+(?:\s*(?:,|and|&|;|en)\s*\d+)*)`;
+  const digitListMany = String.raw`(\d+(?:\s*(?:,|and|&|;|en)\s*\d+)+)`;
+  const wordList = String.raw`((?:${AGE_WORD_INT})(?:\s*(?:,|and|&|;|en)\s*(?:${AGE_WORD_INT}))+)`;
   const patterns: Array<{ pattern: RegExp; words: boolean }> = [
     { pattern: new RegExp(String.raw`\bchild\s*ages?\s*[:=]?\s*${digitList}`, "i"), words: false },
     {
@@ -966,7 +1035,13 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
   if (CHILD_NOUN_INT.test(text)) {
     patterns.push(
       { pattern: new RegExp(String.raw`\baged\s+${digitListMany}`, "i"), words: false },
-      { pattern: new RegExp(String.raw`\bages?\s+${digitListMany}`, "i"), words: false },
+      {
+        pattern: new RegExp(
+          String.raw`\b(?:ages?|ouderdomme|ouderdom)\s*[:=]?\s*${digitListMany}`,
+          "i",
+        ),
+        words: false,
+      },
       { pattern: new RegExp(String.raw`\bchild\s*ages?\s*[:=]?\s*${wordList}`, "i"), words: true },
       {
         pattern: new RegExp(
@@ -976,7 +1051,10 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
         words: true,
       },
       { pattern: new RegExp(String.raw`\baged\s+${wordList}`, "i"), words: true },
-      { pattern: new RegExp(String.raw`\bages?\s+${wordList}`, "i"), words: true },
+      {
+        pattern: new RegExp(String.raw`\b(?:ages?|ouderdomme|ouderdom)\s*[:=]?\s*${wordList}`, "i"),
+        words: true,
+      },
     );
   }
   // One child, one age: "child aged 8". Only a single-age reading is trusted,
@@ -1005,13 +1083,18 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
   let best: { index: number; ages: number[] } | undefined;
   for (const { pattern, words } of patterns) {
     for (const match of text.matchAll(new RegExp(pattern.source, "gi"))) {
-      if (followedByMonths(text, match.index + match[0].length)) continue;
+      const matchEnd = match.index + match[0].length;
+      if (followedByMonths(text, matchEnd)) continue;
+      // "aged 2.5 years" truncates to 2 if the decimal tail is ignored.
+      if (/^\.\d/.test(text.slice(matchEnd, matchEnd + 3))) continue;
       const ages = words
         ? [...match[1].matchAll(new RegExp(String.raw`\b${AGE_WORD_INT}\b`, "gi"))].map((hit) =>
             wordToCountInt(hit[0]),
           )
         : [...match[1].matchAll(/\d+/g)].map((hit) => Number(hit[0]));
-      if (ages.length === 0 || ages.some((age) => age === null || age < 0 || age > 30)) continue;
+      // Ages over 30 stay in the candidate: the segment reading reclassifies
+      // those dependants as adults instead of discarding the whole list.
+      if (ages.length === 0 || ages.some((age) => age === null || age < 0)) continue;
       if (children !== null && ages.length !== children) continue;
       if (!best || match.index > best.index) best = { index: match.index, ages: ages as number[] };
     }
@@ -1050,26 +1133,24 @@ const MONTH_NAME_INT = String.raw`january|february|march|april|may|june|july|aug
  * never promoted to a birth date.
  */
 function statedDateOfBirth(text: string): string | undefined {
-  const label = String.raw`(?:dateOfBirth|date of birth|dob|born)`;
+  const label = String.raw`(?:dateOfBirth|date of birth|d\.?o\.?b\.?|born)(?![a-z])`;
   const pad = (value: number): string => String(value).padStart(2, "0");
   const candidate = (year: number, month: number, day: number): string | undefined => {
     const iso = `${year}-${pad(month)}-${pad(day)}`;
     return validateStep("dateOfBirth", iso) === null ? iso : undefined;
   };
 
-  const iso = new RegExp(String.raw`\b${label}\b[^\d]{0,12}?(\d{4})-(\d{2})-(\d{2})`, "i").exec(
-    text,
-  );
+  const iso = new RegExp(String.raw`\b${label}[^\d]{0,12}?(\d{4})-(\d{2})-(\d{2})`, "i").exec(text);
   if (iso) return candidate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
 
   const slash = new RegExp(
-    String.raw`\b${label}\b[^\d]{0,12}?(\d{1,2})[/-](\d{1,2})[/-](\d{4})`,
+    String.raw`\b${label}[^\d]{0,12}?(\d{1,2})[/-](\d{1,2})[/-](\d{4})`,
     "i",
   ).exec(text);
   if (slash) return candidate(Number(slash[3]), Number(slash[2]), Number(slash[1]));
 
   const proseDmy = new RegExp(
-    String.raw`\b${label}\b[^\d]{0,12}?(\d{1,2})(?:st|nd|rd|th)?\s+(${MONTH_NAME_INT})\.?\s+(\d{4})`,
+    String.raw`\b${label}[^\d]{0,12}?(\d{1,2})(?:st|nd|rd|th)?\s+(${MONTH_NAME_INT})\.?\s+(\d{4})`,
     "i",
   ).exec(text);
   if (proseDmy) {
@@ -1078,7 +1159,7 @@ function statedDateOfBirth(text: string): string | undefined {
   }
 
   const proseMdy = new RegExp(
-    String.raw`\b${label}\b[A-Za-z ,:]{0,12}?(${MONTH_NAME_INT})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})`,
+    String.raw`\b${label}[A-Za-z ,:]{0,12}?(${MONTH_NAME_INT})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})`,
     "i",
   ).exec(text);
   if (proseMdy) {
@@ -1098,6 +1179,7 @@ function statedAgeYears(text: string): number | undefined {
     /\bageYears\s*[:=]\s*(\d{1,3})\b/gi,
     /\b(?:i\s*am|i'm|im)\s*(\d{1,3})\b/gi,
     /\bage\s*[:=]?\s*(\d{1,3})\b/gi,
+    /\bturned\s+(\d{1,3})\b/gi,
     /\baged\s+(\d{1,3})\b/gi,
     /\b(\d{1,3})\s*[-\s]?\s*years?\s*old\b/gi,
   ];
@@ -1125,6 +1207,26 @@ function statedCreditableYears(text: string): number | undefined {
   if (!match) return undefined;
   const years = Number(match[1]);
   return validateStep("creditableCoverYears", years) === null ? years : undefined;
+}
+
+/**
+ * Creditable years derived from "cover since 2015" when the member's age is
+ * also stated: years of cover before age 21 do not count, so the span is
+ * trimmed to the years lived as an adult. Without an age the start year
+ * alone cannot name a creditable span, and nothing is derived.
+ */
+function statedCreditableSince(text: string, ageYears: number | undefined): number | undefined {
+  if (ageYears === undefined) return undefined;
+  const match =
+    /\b(?:scheme|medical aid|medical scheme)\s+cover\s+since\s+(\d{4})\b/i.exec(text) ??
+    /\bon\s+(?:scheme|medical aid|medical scheme)\s+cover\s+since\s+(\d{4})\b/i.exec(text) ??
+    /\bcover\s+since\s+(\d{4})\b/i.exec(text);
+  if (!match) return undefined;
+  const span = new Date().getFullYear() - Number(match[1]);
+  if (span < 0) return undefined;
+  const ageAtStart = ageYears - span;
+  const creditable = ageAtStart >= 21 ? span : Math.max(0, ageYears - 21);
+  return validateStep("creditableCoverYears", creditable) === null ? creditable : undefined;
 }
 
 const ORDINAL_WORDS_INT: Record<string, number> = {
@@ -1170,15 +1272,21 @@ function statedFamilyTotal(text: string): number | undefined {
  */
 function statedSpouseAdults(text: string): number | null {
   if (
-    /\b(?:mother|father|mum|mom|dad|parent|brother|sister|sibling|flatmate|roommate|friend|daughter|son)\b/i.test(
+    /\b(?:mother|father|mum|mom|dad|parent|brother|sister|sibling|flatmate|roommate|friend|daughter|son|moeder|vader|broer|suster|vriend|dogter|seun)\b/i.test(
       text,
     )
   ) {
     return null;
   }
   const couple =
-    /\bme\s*(?:,|and)\s+(?:my\s+)?(?:wife|husband|partner|spouse)\b/i.test(text) ||
-    /\b(?:my\s+)?(?:wife|husband|partner|spouse)\s+and\s+(?:me|i)\b/i.test(text);
+    /\b(?:me|myself)\s*(?:,|and)\s+(?:my\s+)?(?:wife|husband|partner|spouse)\b/i.test(text) ||
+    /\b(?:my\s+)?(?:wife|husband|partner|spouse)\s+and\s+(?:me|i)\b/i.test(text) ||
+    /\bek\s*(?:,|en)\s+my\s+(?:vrou|man|lewenmaat)\b/i.test(text) ||
+    /\bmy\s+(?:vrou|man)\s+en\s+ek\b/i.test(text) ||
+    /\bthe two of us\b/i.test(text) ||
+    // "A couple with 2 kids" names the pair as the subject; "a couple of
+    // kids" is a quantity of children and must never read as two adults.
+    (/\bcouple\b/i.test(text) && !/\bcouple\s+of\b/i.test(text));
   return couple ? 2 : null;
 }
 
@@ -1200,7 +1308,8 @@ function extractStatedSegment(segment: string): StatedDetails {
 
   let children = statedChildCount(segment);
   let childAges = statedChildAgesList(segment, children);
-  if (childAges !== undefined && children === null) children = childAges.length;
+  if (childAges !== undefined && children === null && childAges.length <= 10)
+    children = childAges.length;
   // "…and a third child" raises the count past any shorter stated list, whose
   // ages then no longer cover every child and are not trusted.
   const ordinal = statedOrdinalChildCount(segment);
@@ -1210,6 +1319,19 @@ function extractStatedSegment(segment: string): StatedDetails {
   }
 
   let adults = statedAdultCount(segment);
+  // A dependant listed over the child-age ceiling is an adult for pricing:
+  // move them across instead of asking for an age the card rejects. The
+  // speaker is the principal member, so an unstated adult count becomes the
+  // principal plus each grown dependant.
+  if (childAges !== undefined) {
+    const grownCount = childAges.filter((age) => age > 30).length;
+    if (grownCount > 0) {
+      childAges = childAges.filter((age) => age <= 30);
+      if (childAges.length === 0) childAges = undefined;
+      children = Math.max(0, (children ?? grownCount) - grownCount);
+      adults = adults === null ? 1 + grownCount : adults + grownCount;
+    }
+  }
   const familyTotal = statedFamilyTotal(segment);
   if (familyTotal !== undefined) {
     if (adults === null && children !== null) {
@@ -1231,7 +1353,8 @@ function extractStatedSegment(segment: string): StatedDetails {
   if (dateOfBirth !== undefined) stated.dateOfBirth = dateOfBirth;
   const ageYears = statedAgeYears(segment);
   if (ageYears !== undefined) stated.ageYears = ageYears;
-  const creditableCoverYears = statedCreditableYears(segment);
+  const creditableCoverYears =
+    statedCreditableYears(segment) ?? statedCreditableSince(segment, ageYears);
   if (creditableCoverYears !== undefined) stated.creditableCoverYears = creditableCoverYears;
   return stated;
 }
@@ -1274,13 +1397,29 @@ export function statedDetailsFromText(text: string): StatedDetails {
 }
 
 /**
+ * Whether a message prices a hypothetical rather than the household itself
+ * ("what if we had a third child"). A hypothetical prices its own turn, but
+ * it must not become the household later turns carry forward.
+ */
+export function isCounterfactualText(text: string): boolean {
+  return /\b(?:what if|if we had|if they had|hypothetically|instead|one day|someday|planning to have|expecting)\b/i.test(
+    text,
+  );
+}
+
+/**
  * What the whole conversation states, latest message winning per field, so a
  * follow-up ("now with 3 children") supersedes the counts from the first ask
- * while fields it does not mention carry over from earlier turns.
+ * while fields it does not mention carry over from earlier turns. An earlier
+ * hypothetical turn is dropped once a later turn exists; the hypothetical
+ * prices its own turn because it is the latest text then.
  */
 export function mergeStatedDetails(texts: readonly string[]): StatedDetails {
   let merged: StatedDetails = {};
-  for (const text of texts) merged = overlayStated(merged, statedDetailsFromText(text));
+  texts.forEach((text, index) => {
+    if (index < texts.length - 1 && isCounterfactualText(text)) return;
+    merged = overlayStated(merged, statedDetailsFromText(text));
+  });
   return merged;
 }
 
@@ -1348,10 +1487,49 @@ export function declinedDetails(text: string): boolean {
 }
 
 const UNPRICEABLE = [
-  /\b(?:network|hospital list|which hospitals?|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
+  // A network *question*, not the word alone: a submitted province line
+  // ("network note only") must never read as a hospital-list ask.
+  /\b(?:which hospitals?|hospital list|network hospitals?|hospital network|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
   /\b(?:live|current) rate card\b|\brate card today\b|\beffective rate\b/i,
   /\brank\b[^.\n]{0,60}\b(?:medical|car|insurance|loan)\b[^.\n]{0,40}\b(?:against|vs|versus)\b/i,
 ];
+
+/**
+ * Whether the stated household is larger than the engines price (the medical
+ * schemas cap adults at 6 and children at 10). Such a household cannot be
+ * entered on the intake card either, so asking would dead-end: the turn is
+ * refused with the limit named instead.
+ */
+export function householdBeyondPricingRange(text: string): boolean {
+  const profileIndex = text.search(/\n\s*Profile\s*:/);
+  const segments =
+    profileIndex < 0 ? [text] : [text.slice(0, profileIndex), text.slice(profileIndex)];
+  for (const segment of segments) {
+    const stated = extractStatedSegment(segment);
+    if ((stated.adults ?? 0) > 6 || (stated.children ?? 0) > 10) return true;
+    if ((stated.childAges?.length ?? 0) > 10) return true;
+    // Raw mentions the range-checked reading drops ("8 adults") still count.
+    if (
+      lastCountInRange(
+        countMentions(segment, ADULT_NOUNS_INT, { skipDependantsAfter: true }),
+        7,
+        99,
+      ) !== null
+    ) {
+      return true;
+    }
+    if (
+      lastCountInRange(
+        countMentions(segment, CHILD_NOUNS_INT, { skipAdultDependants: true }),
+        11,
+        99,
+      ) !== null
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * Questions the data cannot answer, whatever details the person gives.
@@ -1364,5 +1542,10 @@ export function cannotBePricedWithTools(text: string): boolean {
   // Named products with no dataset are refused here, from the product
   // registry, so a new unsupported ask is one registry line.
   if (isUnsupportedProductAsk(text)) return true;
+  // A submitted details message is machine-composed answers, never a fresh
+  // ask: its own wording ("network note only") must not refuse the pricing
+  // turn it exists to enable.
+  if (text.trimStart().startsWith("Details from the intake card:")) return false;
+  if (householdBeyondPricingRange(text)) return true;
   return UNPRICEABLE.some((pattern) => pattern.test(text));
 }

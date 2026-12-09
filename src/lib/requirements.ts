@@ -11,7 +11,7 @@ import {
   type ToolName,
 } from "@/lib/intake";
 import { tools } from "@/lib/tools";
-import { providerQuoteFields } from "@/lib/providers";
+import { providerQuoteFields, providersInText } from "@/lib/providers";
 import { isUnsupportedProductAsk, productsForText } from "@/lib/products";
 
 /**
@@ -101,7 +101,13 @@ export function requirementsForTools(selected: readonly ToolName[]): Requirement
 /* Intent                                                                      */
 /* -------------------------------------------------------------------------- */
 
-const HOUSEHOLD = /\b(household|everything|all together|combined)\b/;
+/**
+ * Household-total intent needs a total being asked for, not the bare word:
+ * "household goods" is a contents ask, while "everything cost", "combined
+ * monthly total" and a "household:" list are the combined picture.
+ */
+const HOUSEHOLD_INTENT =
+  /\b(?:everything|all together|combined|household)\b[^.\n]{0,60}\b(?:cost|total|pay|spend|monthly|per month|a month)\b|\b(?:cost|total)\b[^.\n]{0,40}\b(?:everything|all together|combined|household)\b|\bhousehold\s*[:\-]/i;
 
 /** Annual-cost intent over medical aid ("cost over a whole year"). */
 const ANNUAL_MEDICAL =
@@ -112,12 +118,32 @@ const ANNUAL_MEDICAL =
  * registry: specific products win their spans, so "home loan" prices as a
  * bond and "credit card" as revolving credit, never as a personal loan.
  */
+/**
+ * A healthcare-scenario ask ("what would a GP visit cost on Bonitas…") prices
+ * through the medical search first, so it joins that selection for gating:
+ * without counts the model would otherwise invent them for the search.
+ */
+const STRONG_SCENARIO =
+  /\b(?:gp visit|doctor'?s visit|specialist visit|day surgery|day clinic|hospital admission|chronic medication)\b/i;
+const WEAK_SCENARIO = /\bout[- ]of[- ]pocket\b/i;
+
 export function toolsForText(text: string): ToolName[] {
   const selected: ToolName[] = [];
-  for (const product of productsForText(text)) {
+  const products = productsForText(text);
+  for (const product of products) {
     if (!selected.includes(product.tool)) selected.push(product.tool);
   }
-  if (HOUSEHOLD.test(text.toLowerCase())) selected.push("planHousehold");
+  const medicalContext =
+    selected.includes("searchMedicalPlans") ||
+    products.some((product) => product.category === "medical") ||
+    providersInText(text).length > 0;
+  if (
+    !selected.includes("searchMedicalPlans") &&
+    (STRONG_SCENARIO.test(text) || (WEAK_SCENARIO.test(text) && medicalContext))
+  ) {
+    selected.push("searchMedicalPlans");
+  }
+  if (HOUSEHOLD_INTENT.test(text)) selected.push("planHousehold");
   // Annual intent is a view over the medical tool, not a product of its
   // own in the registry, so it joins the medical selection here the same
   // way the household total joins above.
@@ -138,7 +164,7 @@ export function toolsForText(text: string): ToolName[] {
 function isPricingRequest(text: string): boolean {
   const lower = text.toLowerCase();
   return (
-    /\b(compare|quote|quotes|cheapest|price|pricing|cost|premium|options?|how much|afford|looking for|need)\b/.test(
+    /\b(compare|quote|quotes|cheapest|price|pricing|cost|premium|options?|how much|afford|looking for|need|vergelyk|goedkoopste)\b/.test(
       lower,
     ) ||
     /\b(my|me|i|we|our|family)\b/.test(lower) ||
@@ -156,15 +182,19 @@ function isPricingRequest(text: string): boolean {
 /* Evidence                                                                    */
 /* -------------------------------------------------------------------------- */
 
+// A labelled birth date counts through the extraction in intake.ts, which
+// parses the value; "born in 1990" alone states no exact date, so it is
+// asked for rather than marked known with nothing to price from.
 const AGE_EVIDENCE = [
   /\b(?:1[89]|[2-9]\d|100)\s*[-\s]?\s*(?:year|yr)s?(?:\s*old)?\b/i,
   /\b(?:i\s*am|i'm|im|aged|age)\s*(?:1[89]|[2-9]\d|100)\b/i,
   /\b(?:19|20)\d{2}-\d{2}-\d{2}\b/,
-  /\b(?:born|dob|date of birth)\b/i,
   /\bmainMemberAge\s*[:=]\s*\d+/i,
 ];
 
-const RAND_AMOUNT = /\b(?:R\s?)?\d{1,3}(?:[\s,]\d{3})+\b|\bR\s?\d{4,}\b|\b\d{4,}\b/i;
+// A bare four-digit year inside a date ("1986-01-15") is not an amount: the
+// bare-number alternative refuses digit/hyphen/slash neighbours.
+const RAND_AMOUNT = /(?:^|[^\d/-])(?:R\s?\d{1,3}(?:[\s,]\d{3})+|R\s?\d{4,}|\d{4,})(?![\d/-])/i;
 const TERM_EVIDENCE = /\b\d+\s*(?:months?|years?)\b|\bterm\b/i;
 
 // The count readers live in intake.ts beside the stated-details extraction
@@ -306,7 +336,7 @@ export function missingFields(
 const CONCEPTUAL_QUESTION =
   /\b(?:explain|describe|how does|how do|how is|how are|what is|what are|what's|tell me about)\b/i;
 const STRONG_PRICING =
-  /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need)\b/i;
+  /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need|vergelyk|goedkoopste)\b/i;
 
 export function isConceptualOnly(text: string): boolean {
   return CONCEPTUAL_QUESTION.test(text) && !STRONG_PRICING.test(text);
@@ -322,11 +352,20 @@ export function missingRequiredDetails(text: string, evidenceTexts?: readonly st
   // An unsupported product is refused by the route, never intake-gated into
   // a neighbouring product's form.
   if (isUnsupportedProductAsk(text)) return [];
-  const selected = toolsForText(text);
+  // A submitted details message names no product itself. When the card's
+  // answers skipped a field the schemas require (a loan term, a sum insured),
+  // the ask it answers is in the earlier evidence: re-ask just that field
+  // instead of leaving the model to price without it. The skippable child
+  // ages stay exempt in missingFields, so this cannot loop on them.
+  const submitted = text.trimStart().startsWith("Details from the intake card:");
+  let selected = toolsForText(text);
+  if (submitted && selected.length === 0 && evidenceTexts?.length) {
+    selected = toolsForText(evidenceTexts.join("\n"));
+  }
   if (selected.length === 0) return [];
   if (declinedDetails(text)) return [];
-  if (isConceptualOnly(text)) return [];
-  if (!isPricingRequest(text)) return [];
+  if (!submitted && isConceptualOnly(text)) return [];
+  if (!submitted && !isPricingRequest(text)) return [];
   return missingFields(selected, text, evidenceTexts);
 }
 

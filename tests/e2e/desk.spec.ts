@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "What are we comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send request" })).toBeDisabled();
@@ -29,6 +29,43 @@ async function seedTranscript(page: import("@playwright/test").Page) {
   await page.goto("/");
 }
 
+// Seeds a turn whose intake card asks only for child ages, so the card must
+// seed its inputs from the counts the prompt stated instead of re-asking.
+async function seedIntakeTranscript(page: import("@playwright/test").Page) {
+  const fixture = JSON.parse(readFileSync("tests/fixtures/intake-transcript.json", "utf8")) as {
+    chatId: string;
+    messages: unknown;
+  };
+  await page.goto("/");
+  await page.evaluate((seedJson: string) => {
+    const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+    sessionStorage.setItem("truequote.chat", seed.chatId);
+    sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+    return null;
+  }, JSON.stringify(fixture));
+  await page.goto("/");
+}
+
+test("an ages-only intake card seeds its inputs from the counts the prompt stated", async ({
+  page,
+}) => {
+  await seedIntakeTranscript(page);
+
+  const firstAge = page.getByLabel("Child 1 age");
+  await expect(firstAge).toBeVisible();
+  await expect(page.getByLabel("Child 2 age")).toBeVisible();
+  await expect(page.getByText("How many adults are on the policy?")).toHaveCount(0);
+
+  await firstAge.pressSequentially("7");
+  await page.getByLabel("Child 2 age").pressSequentially("9");
+  await page.getByRole("button", { name: "Review" }).click();
+
+  // The stated counts ride along as already-given context at review.
+  await expect(page.getByText("Already given")).toBeVisible();
+  await expect(page.getByText(/^2 adults$/)).toBeVisible();
+  await expect(page.getByText(/^2 children$/)).toBeVisible();
+});
+
 test("an example chip fills the composer instead of sending", async ({ page }) => {
   await page.goto("/");
 
@@ -37,7 +74,7 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
   // The full worked prompt lands in the composer for editing; nothing is sent.
   await expect(page.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
   await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "What are we comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
 });
 
 test("typing an intent enables sending", async ({ page }) => {
@@ -76,7 +113,7 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "What are we comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Medical aid, car cover, and personal loans in one place." })).toBeVisible();
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
 });
 

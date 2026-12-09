@@ -81,7 +81,10 @@ const CASES = [
     text: "Home loan of R2 million over 240 months for a house",
     accept: ["calculateHomeLoanOptions"],
   },
-  { text: "What will everything cost our household a month in total?", accept: ["planHousehold"] },
+  {
+    text: "What will everything cost our household a month in total? We have 2 adults and 2 children aged 7 and 9, monthly income R45 000.",
+    accept: ["planHousehold"],
+  },
   {
     text: "Compare medical aid for 2 adults and 2 children aged 7 and 9, and car cover for my R250 000 car, I am 40",
     accept: ["searchMedicalPlans", "searchInsuranceQuotes"],
