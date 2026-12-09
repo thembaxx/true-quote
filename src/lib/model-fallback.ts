@@ -5,11 +5,20 @@
  * primary is not trusted forever: when a stream fails because the model
  * itself is gone, the primary is retired for the life of the process and
  * subsequent requests — including the caller's retry of the failed turn —
- * use the fallback. The failed turn itself still surfaces its error; there
+ * use the next stage. The failed turn itself still surfaces its error; there
  * is no silent mid-stream switch, because output already absorbed into a
  * journal cannot be un-sent. Other failures (quota, network, auth) never
  * retire a model: they are not evidence the ID is dead.
+ *
+ * The stages are the two Gemini models, then Flovia when it is configured
+ * (`FLOVIA_STAGE`, resolved by the route to the Flovia language model in
+ * `flovia-model.ts`). With no Flovia key the chain ends at the Gemini
+ * fallback, exactly as before. A deployment with a Flovia key but no Google
+ * key starts at Flovia: it is the only model that can answer.
  */
+
+/** The selector stage the route resolves to the Flovia fallback model. */
+export const FLOVIA_STAGE = "flovia";
 export const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash";
 
@@ -61,26 +70,48 @@ export function isModelUnavailableError(error: unknown): boolean {
 }
 
 export interface ModelSelector {
-  /** The model the next request should use. */
+  /** The stage the next request should use: a Gemini model ID, or `FLOVIA_STAGE`. */
   current(): string;
   /**
-   * Records a stream error against the model that produced it. Returns true
-   * when the primary was retired by this call and the fallback takes over
+   * Records a stream error against the stage that produced it. Returns true
+   * when that stage was retired by this call and the next stage takes over
    * from the next request.
    */
   noteError(error: unknown): boolean;
 }
 
-/** Primary until a model-unavailable error retires it, then the fallback. */
-export function createModelSelector(primary: string, fallback: string): ModelSelector {
-  let retired = false;
+export interface ModelSelectorOptions {
+  /** Append the Flovia stage after the Gemini fallback. */
+  flovia?: boolean;
+  /** Serve Flovia from the first request (a Flovia-only deployment). */
+  startWithFlovia?: boolean;
+}
+
+/**
+ * The stage chain, each stage once: the Gemini primary, its fallback, then
+ * Flovia when configured. A model-unavailable error retires the current
+ * stage for the life of the process; the last stage is terminal.
+ */
+export function createModelSelector(
+  primary: string,
+  fallback: string,
+  options: ModelSelectorOptions = {},
+): ModelSelector {
+  const stages = [
+    ...new Set(
+      options.flovia && options.startWithFlovia
+        ? [FLOVIA_STAGE]
+        : [primary, fallback, ...(options.flovia ? [FLOVIA_STAGE] : [])],
+    ),
+  ];
+  let index = 0;
   return {
     current(): string {
-      return retired ? fallback : primary;
+      return stages[index];
     },
     noteError(error: unknown): boolean {
-      if (retired || fallback === primary || !isModelUnavailableError(error)) return false;
-      retired = true;
+      if (index >= stages.length - 1 || !isModelUnavailableError(error)) return false;
+      index += 1;
       return true;
     },
   };

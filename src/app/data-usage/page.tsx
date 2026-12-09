@@ -42,8 +42,13 @@ export default function DataUsagePage() {
       <h2 id="how-a-comparison-is-made">How a comparison is made</h2>
       <ul>
         <li>
-          Your question and the details you entered are sent to the AI model, Google Gemini. It
-          decides which cards to show, which follow-up questions to ask and how to read your intent.
+          Your question and the details you entered are sent to the AI model configured on the
+          server — Google Gemini normally. If both Google models become unavailable and the operator
+          has configured Flovia as a fallback, the same text is sent to Flovia instead, which passes
+          it to OpenAI for generation; Flovia keeps generation inputs and outputs for up to two
+          years during its alpha, and OpenAI may keep them for up to 30 days for abuse monitoring.
+          The model decides which cards to show, which follow-up questions to ask and how to read
+          your intent.
         </li>
         <li>
           It does not set prices. Every rand comes from True Quote&apos;s source datasets —

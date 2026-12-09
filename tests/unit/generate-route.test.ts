@@ -29,12 +29,21 @@ function post(body: unknown) {
 
 afterEach(() => {
   delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  delete process.env.FLOVIA_API_KEY;
 });
 
 describe("POST /api/generate-ui guards", () => {
   it("answers 503 without a model key, whatever was sent", async () => {
     delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    delete process.env.FLOVIA_API_KEY;
     expect((await post({ id: "chat1", messages: [] })).status).toBe(503);
+  });
+
+  it("does not answer 503 when only a Flovia key is configured", async () => {
+    delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    process.env.FLOVIA_API_KEY = "flv_testkey123";
+    // 400 for the missing chat id proves the request passed the model-key gate.
+    expect((await post({ messages: [] })).status).toBe(400);
   });
 
   it("rejects a missing or unsafe chat id with 400", async () => {

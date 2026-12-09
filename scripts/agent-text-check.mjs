@@ -37,6 +37,9 @@ export const ALLOWED_PACKAGES = new Set([
   "@json-render/react",
   "@ai-sdk/google",
   "@ai-sdk/react",
+  // Type-only: the LanguageModelV4 provider interface the Flovia fallback
+  // model implements (src/lib/flovia-model.ts). No runtime code is imported.
+  "@ai-sdk/provider",
   "@phosphor-icons/react",
   "@radix-ui/react-dialog",
   "@radix-ui/react-radio-group",

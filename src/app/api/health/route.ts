@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { store } from "@/lib/db";
 import { dockerDataVolumeMounted, storeMode } from "@/lib/data-dir";
+import { floviaConfigFromEnv } from "@/lib/flovia";
 
 /**
  * Deploy truth, probed rather than inferred from env shape alone. A
@@ -14,7 +15,9 @@ import { dockerDataVolumeMounted, storeMode } from "@/lib/data-dir";
  * The database probe opens the store, asks SQLite for its integrity verdict
  * and takes a write transaction it immediately rolls back — 200 requires a
  * database that is both intact and writable. It names no directory and
- * reads no figures; `modelKeyConfigured` is a boolean, never the key.
+ * reads no figures; `modelKeyConfigured` and `floviaFallbackConfigured` are
+ * booleans, never keys. Either model key can answer a comparison, so
+ * `modelKeyConfigured` covers the Google key and the Flovia fallback alike.
  *
  * Reading `headers()` keeps the handler at request time: with Cache
  * Components on, a handler that only reads `process.env` could be
@@ -39,13 +42,15 @@ export async function GET(): Promise<Response> {
   await headers();
   const { mode, persistent } = storeMode();
   const database = databaseProbe();
+  const flovia = floviaConfigFromEnv();
   const ok = persistent && dockerDataVolumeMounted() && database;
   return Response.json(
     {
       ok,
       store: mode,
       database: database ? "ok" : "unavailable",
-      modelKeyConfigured: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY),
+      modelKeyConfigured: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY) || flovia.enabled,
+      floviaFallbackConfigured: flovia.enabled,
     },
     { status: ok ? 200 : 503 },
   );

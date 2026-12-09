@@ -98,8 +98,11 @@ export default function PrivacyPage() {
       <h2 id="who-else-sees-it">Who else sees it</h2>
       <ul>
         <li>
-          The AI model provider, Google, receives your question and the details in it so it can
-          arrange the comparison. Prices come from True Quote&apos;s own rate tables, not the model.
+          The AI model provider receives your question and the details in it so it can arrange the
+          comparison — Google normally. If both Google models become unavailable and the operator
+          has configured Flovia as a fallback, Flovia receives the same text instead and passes it
+          to OpenAI; Flovia keeps generation records for up to two years during its alpha. Prices
+          come from True Quote&apos;s own rate tables, not the model.
         </li>
         <li>
           A provider receives your callback details only when you request a callback, and only to

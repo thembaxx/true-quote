@@ -23,7 +23,9 @@ import {
   parseGlobalRateLimitPerMinute,
   parseRateLimitPerMinute,
 } from "@/lib/rate-limit";
-import { createModelSelector, modelIdsFromEnv } from "@/lib/model-fallback";
+import { createModelSelector, FLOVIA_STAGE, modelIdsFromEnv } from "@/lib/model-fallback";
+import { floviaConfigFromEnv } from "@/lib/flovia";
+import { createFloviaLanguageModel } from "@/lib/flovia-model";
 
 export const maxDuration = 60;
 
@@ -32,9 +34,12 @@ export const maxDuration = 60;
  * limiter counts per connection and the global limiter caps the instance's
  * total model spend per minute even when connection keys are spoofed (see
  * rate-limit.ts for what each does and does not promise); the selector
- * retires the primary model the first time a stream fails because the ID
- * itself is gone, so the caller's retry lands on the fallback instead of
- * the same dead ID (see model-fallback.ts).
+ * retires a stage the first time a stream fails because its model ID itself
+ * is gone, so the caller's retry lands on the next stage instead of the same
+ * dead ID (see model-fallback.ts). The last stage is Flovia, when a Flovia
+ * key is configured: its generation endpoint has no native tool calling, so
+ * `flovia-model.ts` emulates the SDK tool loop over single-text generations
+ * and the local engines and grounding checks are unchanged.
  */
 const limiter = createRateLimiter({
   limit: parseRateLimitPerMinute(process.env.RATE_LIMIT_PER_MINUTE),
@@ -43,7 +48,12 @@ const globalLimiter = createRateLimiter({
   limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
 });
 const modelIds = modelIdsFromEnv();
-const models = createModelSelector(modelIds.primary, modelIds.fallback);
+const flovia = floviaConfigFromEnv();
+const models = createModelSelector(modelIds.primary, modelIds.fallback, {
+  flovia: flovia.enabled,
+  startWithFlovia: flovia.enabled && !process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+});
+const floviaModel = flovia.enabled ? createFloviaLanguageModel(flovia) : null;
 
 /** Hard caps on the request body, checked before any model spend. */
 const MAX_BODY_BYTES = 1_048_576;
@@ -72,9 +82,17 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: Request): Promise<Response> {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+  // Either model key can answer: Google normally, Flovia when it is the only
+  // key configured or after both Google model IDs have been retired. The
+  // Flovia config is read per request like the Google key check; the
+  // selector and model instance above are process-lifetime, like the model
+  // IDs, so keys are a deploy-time setting.
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && !floviaConfigFromEnv().enabled) {
     return Response.json(
-      { error: "Comparisons need GOOGLE_GENERATIVE_AI_API_KEY on the server." },
+      {
+        error:
+          "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
+      },
       { status: 503 },
     );
   }
@@ -125,8 +143,13 @@ export async function POST(req: Request): Promise<Response> {
 
   // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
   // keys created after the cut-over), so the ID is overridable from the environment and
-  // the selector retires a dead primary in favour of the fallback (see model-fallback.ts).
-  const modelId = models.current();
+  // the selector retires a dead stage in favour of the next one (see model-fallback.ts):
+  // Gemini primary, Gemini fallback, then Flovia when configured.
+  const stage = models.current();
+  const model =
+    stage === FLOVIA_STAGE && floviaModel
+      ? floviaModel
+      : google(stage === FLOVIA_STAGE ? modelIds.fallback : stage);
 
   // A turn that has not supplied a required detail must not be priced with an
   // invented one. Read the person's own words, then close the tools for the
@@ -171,7 +194,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const result = streamText({
-    model: google(modelId),
+    model,
     system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
     messages: modelMessages,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
@@ -179,7 +202,7 @@ export async function POST(req: Request): Promise<Response> {
     onError: ({ error }) => {
       if (models.noteError(error)) {
         console.error(
-          `[model] ${modelId} is unavailable; subsequent requests use ${models.current()}.`,
+          `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
         );
       }
     },

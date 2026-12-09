@@ -77,7 +77,15 @@ with `Retry-After` before any model spend, counted in process memory, so the lim
 per instance and resets on restart. And when a stream fails because the configured model
 ID itself is gone, that model is retired for the life of the process and later requests,
 including the caller's retry of the failed turn, use `GEMINI_FALLBACK_MODEL`
-(default `gemini-3.5-flash`); quota, network and auth failures never retire a model.
+(default `gemini-3.5-flash`); quota, network and auth failures never retire a model. When
+the fallback model ID is retired too, requests move to Flovia if `FLOVIA_API_KEY` is set
+(`src/lib/flovia-model.ts`): Flovia's generation endpoint takes one text prompt with no
+native tool calling, so the wrapper emulates the SDK tool loop over single-text
+generations while the local engines, the deterministic spec builder and the grounding
+check stay exactly as they are. A Flovia key with no Google key serves from the first
+request. Read the privacy note in `.env.example` and the Data Usage page before enabling
+it: while Flovia answers, comparison text is held by Flovia and OpenAI under their
+retention, not this server's 30 days.
 
 ## The loop
 

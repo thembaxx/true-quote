@@ -24,6 +24,7 @@ afterEach(() => {
   process.env.DATA_DIR = savedEnv.DATA_DIR;
   process.env.VERCEL = savedEnv.VERCEL;
   process.env.GOOGLE_GENERATIVE_AI_API_KEY = savedEnv.GOOGLE_GENERATIVE_AI_API_KEY;
+  process.env.FLOVIA_API_KEY = savedEnv.FLOVIA_API_KEY;
 });
 
 describe("GET /api/health", () => {
@@ -49,10 +50,14 @@ describe("GET /api/health", () => {
 
   it("names no directory and no key material", async () => {
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key-value";
+    process.env.FLOVIA_API_KEY = "flv_testkeyvalue";
     const response = await GET();
     const text = await response.text();
     expect(text).not.toContain("test-key-value");
+    expect(text).not.toContain("flv_testkeyvalue");
     expect(text).not.toContain("truequote.db");
-    expect(JSON.parse(text).modelKeyConfigured).toBe(true);
+    const body = JSON.parse(text) as Record<string, unknown>;
+    expect(body.modelKeyConfigured).toBe(true);
+    expect(body.floviaFallbackConfigured).toBe(true);
   });
 });

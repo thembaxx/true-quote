@@ -46,6 +46,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
+    "@ai-sdk/provider": "4.0.40",
     "@ai-sdk/react": "^4.0.196",
     "@json-render/core": "^0.23.2",
     "@json-render/react": "^0.23.2",
