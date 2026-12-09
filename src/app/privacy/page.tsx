@@ -5,7 +5,7 @@ import { ContactNote } from "@/components/ContactNote";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What True Quote collects, where it is kept, and the choices you have.",
+  description: "What QuoteDesk collects, where it is kept, and the choices you have.",
 };
 
 export default function PrivacyPage() {
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       updated="December 2026"
-      intro="True Quote compares South African medical aid, cover and loans. This page says what the quote desk collects, where it is kept, and what you can do about it. You can compare without an account, without a phone number and without giving us your contact details."
+      intro="QuoteDesk compares South African medical aid, cover and loans. This page says what the quote desk collects, where it is kept, and what you can do about it. You can compare without an account, without a phone number and without giving us your contact details."
       toc={[
         { id: "defined-terms", label: "Defined terms" },
         { id: "what-you-share", label: "What you share" },
@@ -28,12 +28,12 @@ export default function PrivacyPage() {
         {
           term: "The desk",
           definition:
-            "True Quote's comparison screens — the entry screen, intake card, comparison cards and shortlist sheet where the work happens.",
+            "QuoteDesk's comparison screens: the entry screen, intake card, comparison cards and shortlist sheet where the work happens.",
         },
         {
           term: "Rate table",
           definition:
-            "The published premium and rate tables True Quote prices from. Every figure on a card traces to a rate-table line, and a figure the tables cannot back is refused.",
+            "The published premium and rate tables QuoteDesk prices from. Every figure on a card traces to a rate-table line, and a figure the tables cannot back is refused.",
         },
         {
           term: "Intake card",
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         {
           term: "Dated summary",
           definition:
-            "The saved record of a comparison — the rate-table rows used, a server-issued reference and the date — kept so the quote can be re-checked later. It records what you saw; it is not an application.",
+            "The saved record of a comparison (the rate-table rows used, a server-issued reference and the date), kept so the quote can be re-checked later. It records what you saw; it is not an application.",
         },
         {
           term: "Callback",
@@ -99,10 +99,10 @@ export default function PrivacyPage() {
       <ul>
         <li>
           The AI model provider receives your question and the details in it so it can arrange the
-          comparison — Google normally. If both Google models become unavailable and the operator
-          has configured Flovia as a fallback, Flovia receives the same text instead and passes it
-          to OpenAI; Flovia keeps generation records for up to two years during its alpha. Prices
-          come from True Quote&apos;s own rate tables, not the model.
+          comparison: Google normally. If both Google models become unavailable and the operator has
+          configured Flovia as a fallback, Flovia receives the same text instead and passes it to
+          OpenAI; Flovia keeps generation records for up to two years during its alpha. Prices come
+          from QuoteDesk&apos;s own rate tables, not the model.
         </li>
         <li>
           A provider receives your callback details only when you request a callback, and only to

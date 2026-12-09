@@ -99,7 +99,7 @@ export function RateCardNote({
           </a>
         ) : (
           <p className="mt-1 text-ink-subtle">
-            No published rate table behind this figure — the rates are illustrative.
+            No published rate table behind this figure. The rates are illustrative.
           </p>
         )}
       </div>

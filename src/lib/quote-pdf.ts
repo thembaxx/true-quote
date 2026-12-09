@@ -350,8 +350,8 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
     {
       label: "Status",
       value: bound
-        ? "Shortlisted comparison — not a policy"
-        : "Indicative comparison — not a live quote",
+        ? "Shortlisted comparison, not a policy"
+        : "Indicative comparison, not a live quote",
     },
     ...(bound
       ? [
@@ -371,7 +371,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setFontSize(7.5);
   doc.setTextColor(...VERIFY);
   doc.text(
-    "Figures are copied from the comparison shown. Generated on your device — not signed.",
+    "Figures are copied from the comparison shown. Generated on your device, not signed.",
     M,
     y,
   );
@@ -405,8 +405,8 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.setTextColor(...SUBTLE);
   doc.text(
     bound
-      ? `True Quote \u00b7 Shortlisted quote ${bound.reference}`
-      : "True Quote \u00b7 Indicative rates \u00b7 Not a live quote",
+      ? `QuoteDesk \u00b7 Shortlisted quote ${bound.reference}`
+      : "QuoteDesk \u00b7 Indicative rates \u00b7 Not a live quote",
     M,
     287,
   );

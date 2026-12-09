@@ -6,10 +6,10 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "True Quote — quotes that come with receipts",
-    short_name: "True Quote",
+    name: "QuoteDesk",
+    short_name: "QuoteDesk",
     description:
-      "Compare South African medical aid, car cover and personal loans, with the rate-table line and the catch behind every figure.",
+      "Ask once. Compare side by side. South African medical aid, car cover and personal loans, with the rate-table line and the catch behind every figure.",
     lang: "en-ZA",
     start_url: "/",
     scope: "/",

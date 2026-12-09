@@ -24,7 +24,7 @@ export function Pill({
 }) {
   return (
     <span
-      className={`inline-flex min-w-0 max-w-full truncate items-center gap-1.5 rounded-full border px-2 py-1 text-micro font-medium leading-none ${TONE[tone]} ${className}`}
+      className={`inline-flex min-w-0 max-w-full truncate items-center gap-1.5 rounded-full border px-2 py-1 text-caption font-medium leading-none ${TONE[tone]} ${className}`}
     >
       {dot && <span aria-hidden className="size-1 rounded-full bg-current" />}
       {children}

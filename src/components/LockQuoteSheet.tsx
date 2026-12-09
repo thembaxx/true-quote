@@ -128,10 +128,10 @@ export function LockQuoteSheet({
 
   const share = async () => {
     const summary = `${quote.provider} ${quote.name}: ${formatZar(quote.monthlyZar)} a month (indicative). ${quote.finePrintCatch}`;
-    const text = bound ? `True Quote reference ${bound.reference}. ${summary}` : summary;
+    const text = bound ? `QuoteDesk reference ${bound.reference}. ${summary}` : summary;
     try {
       if (typeof navigator.share === "function") {
-        await navigator.share({ title: "True Quote comparison", text });
+        await navigator.share({ title: "QuoteDesk comparison", text });
         return;
       }
       await navigator.clipboard.writeText(text);
@@ -485,8 +485,8 @@ export function LockQuoteSheet({
               >
                 <div className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5">
                   <p className="text-footnote text-ink">
-                    I agree that True Quote may share this comparison with {quote.provider}, and
-                    that they may call me once about it. Saving the summary records this request.
+                    I agree that QuoteDesk may share this comparison with {quote.provider}, and that
+                    they may call me once about it. Saving the summary records this request.
                   </p>
                   <p className="text-footnote text-ink-muted">
                     You can turn this off again before saving the summary. How a callback request is
@@ -614,9 +614,8 @@ export function LockQuoteSheet({
 
         <p className="flex items-start gap-1.5 px-1 text-footnote text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative figures where the dataset is indicative — not live provider quotes.
-          Underwriting and final acceptance sit with the provider; credit needs an NCA affordability
-          assessment.
+          Indicative figures where the dataset is indicative, not live provider quotes. Underwriting
+          and final acceptance sit with the provider; credit needs an NCA affordability assessment.
         </p>
       </div>
     </Sheet>

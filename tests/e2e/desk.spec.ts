@@ -252,7 +252,7 @@ test("/quote redirects to the desk", async ({ page }) => {
   await page.goto("/quote");
 
   await expect(page).toHaveURL(/\/$/);
-  await expect(page).toHaveTitle(/True Quote|ClearCompare/i);
+  await expect(page).toHaveTitle(/QuoteDesk|ClearCompare/i);
 });
 
 test("the menu switches appearance and it persists", async ({ page }) => {

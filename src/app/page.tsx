@@ -692,7 +692,7 @@ export default function QuoteDesk() {
               />
 
               <main id="main" tabIndex={-1} className={mainClass}>
-                {hasMessages && <h1 className="sr-only">Quote desk</h1>}
+                {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                 {!hasMessages && (
                   <EmptyState
                     composer={

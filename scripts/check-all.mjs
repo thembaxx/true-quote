@@ -16,6 +16,7 @@ const checks = [
   ["contrast", await import("./contrast-check.mjs")],
   ["type", await import("./type-check.mjs")],
   ["agents", await import("./agent-text-check.mjs")],
+  ["emdash", await import("./em-dash-check.mjs")],
 ];
 
 let failed = 0;

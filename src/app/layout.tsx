@@ -12,15 +12,15 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://true-quote-ten.vercel.app"),
   title: {
-    default: "True Quote — the quote desk",
-    template: "%s — True Quote",
+    default: "QuoteDesk: Ask once. Compare side by side.",
+    template: "%s: QuoteDesk",
   },
   description:
-    "Ask once. True Quote compares South African medical aid, car cover and personal loans, then shows the rate-table line behind every rand.",
-  applicationName: "True Quote",
+    "Ask once. Compare side by side. QuoteDesk compares South African medical aid, car cover and personal loans, then shows the rate-table line behind every rand.",
+  applicationName: "QuoteDesk",
   appleWebApp: {
     capable: true,
-    title: "True Quote",
+    title: "QuoteDesk",
     statusBarStyle: "black-translucent",
   },
   keywords: [
@@ -28,21 +28,21 @@ export const metadata: Metadata = {
     "car insurance comparison",
     "personal loan comparison",
     "indicative rates",
-    "True Quote",
+    "QuoteDesk",
   ],
   openGraph: {
     type: "website",
     locale: "en_ZA",
-    siteName: "True Quote",
-    title: "True Quote — the quote desk",
+    siteName: "QuoteDesk",
+    title: "QuoteDesk: Ask once. Compare side by side.",
     description:
-      "One sentence in. A checked comparison out. Medical aid, car cover and personal loans, with the rate-table line behind every rand.",
+      "Ask once. Compare side by side. Medical aid, car cover and personal loans, with the rate-table line behind every rand.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "True Quote — the quote desk",
+    title: "QuoteDesk: Ask once. Compare side by side.",
     description:
-      "One sentence in. A checked comparison out. South African rates, with the fine print attached.",
+      "Ask once. Compare side by side. South African rates, with the fine print attached.",
   },
 };
 

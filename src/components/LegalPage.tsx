@@ -52,9 +52,7 @@ export function LegalPage({
             aria-label="Contents"
             className="squircle mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
           >
-            <h2 className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
-              Contents
-            </h2>
+            <h2 className="text-caption font-semibold text-ink-subtle">Contents</h2>
             <ol className="mt-2 flex flex-col">
               {toc.map((item, index) => (
                 <li key={item.id}>

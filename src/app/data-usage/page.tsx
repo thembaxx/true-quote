@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Data Usage",
-  description: "How True Quote uses your question and details to build a checked comparison.",
+  description: "How QuoteDesk uses your question and details to build a checked comparison.",
 };
 
 export default function DataUsagePage() {
@@ -12,7 +12,7 @@ export default function DataUsagePage() {
     <LegalPage
       title="Data Usage"
       updated="December 2026"
-      intro="This page follows one question from the moment you type it to the quote you see: what the AI model does with it, what True Quote computes itself, and how long each copy lasts."
+      intro="This page follows one question from the moment you type it to the quote you see: what the AI model does with it, what QuoteDesk computes itself, and how long each copy lasts."
       toc={[
         { id: "defined-terms", label: "Defined terms" },
         { id: "how-a-comparison-is-made", label: "How a comparison is made" },
@@ -43,7 +43,7 @@ export default function DataUsagePage() {
       <ul>
         <li>
           Your question and the details you entered are sent to the AI model configured on the
-          server — Google Gemini normally. If both Google models become unavailable and the operator
+          server: Google Gemini normally. If both Google models become unavailable and the operator
           has configured Flovia as a fallback, the same text is sent to Flovia instead, which passes
           it to OpenAI for generation; Flovia keeps generation inputs and outputs for up to two
           years during its alpha, and OpenAI may keep them for up to 30 days for abuse monitoring.
@@ -51,9 +51,9 @@ export default function DataUsagePage() {
           your intent.
         </li>
         <li>
-          It does not set prices. Every rand comes from True Quote&apos;s source datasets —
-          published medical rate cards, and clearly labelled indicative datasets for insurance and
-          credit. A figure the datasets cannot back is refused before it reaches the screen.
+          It does not set prices. Every rand comes from QuoteDesk&apos;s source datasets: published
+          medical rate cards, and clearly labelled indicative datasets for insurance and credit. A
+          figure the datasets cannot back is refused before it reaches the screen.
         </li>
         <li>
           Your income is used in the affordability math shown to you, and is redacted from the

@@ -6,8 +6,7 @@ import { ContactNote } from "@/components/ContactNote";
 
 export const metadata: Metadata = {
   title: "Help & frequently asked questions",
-  description:
-    "How True Quote compares, where its prices come from, and what locking a quote does.",
+  description: "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
 };
 
 /**
@@ -49,7 +48,7 @@ export default function HelpPage() {
                 answer: (
                   <p>
                     Contact is never the price of admission. The desk asks only for the details a
-                    comparison needs — such as age, province and household — and you can decline the
+                    comparison needs (such as age, province and household), and you can decline the
                     intake questions and still get a general answer, just not a priced one. We never
                     ask for an ID number, bank details or medical records. See the{" "}
                     <Link href="/privacy">Privacy Policy</Link>.
@@ -59,12 +58,12 @@ export default function HelpPage() {
               {
                 question: "Where do the prices come from?",
                 teaser:
-                  "From True Quote's source datasets. The AI model arranges the cards; it never sets a price.",
+                  "From QuoteDesk's source datasets. The AI model arranges the cards; it never sets a price.",
                 answer: (
                   <p>
-                    Every rand on a card matches a line in the dataset behind it — published scheme
-                    rate cards for medical aid, clearly labelled indicative datasets elsewhere — and
-                    the same match runs on the server before a quote can be shortlisted. A figure
+                    Every rand on a card matches a line in the dataset behind it: published scheme
+                    rate cards for medical aid and clearly labelled indicative datasets elsewhere.
+                    The same match runs on the server before a quote can be shortlisted. A figure
                     the datasets cannot back is refused before it reaches the screen, and quotes
                     from an unmatched turn cannot be shortlisted at all. The{" "}
                     <Link href="/data-usage">Data Usage</Link> page follows one question from the
@@ -81,7 +80,7 @@ export default function HelpPage() {
                     Shortlisting stores the comparison with a server-issued reference and the date,
                     and lets you download a PDF schedule. Underwriting and final acceptance still
                     sit with the provider, and credit comparisons still need an affordability
-                    assessment — an indicative premium or instalment is not an offer.
+                    assessment. An indicative premium or instalment is not an offer.
                   </p>
                 ),
               },
@@ -100,7 +99,7 @@ export default function HelpPage() {
               {
                 question: "Where is my information kept?",
                 teaser:
-                  "In this tab, on this device, and on the server — tied to a random comparison id, not your name.",
+                  "In this tab, on this device, and on the server, tied to a random comparison id, not your name.",
                 answer: (
                   <p>
                     The conversation and intake draft live in session storage until you close the
@@ -128,7 +127,7 @@ export default function HelpPage() {
                 answer: (
                   <p>
                     If a reply is interrupted, the desk says so plainly and blocks locking for that
-                    turn — an incomplete answer is never presented as a checked quote. Use Compare
+                    turn. An incomplete answer is never presented as a checked quote. Use Compare
                     again to re-run it, and quote the comparison id from this tab (the{" "}
                     <code>truequote.chat</code> entry in session storage) if you need us to look at
                     a stored turn.

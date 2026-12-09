@@ -112,13 +112,12 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       <motion.div variants={fadeVariants} className="flex flex-col items-center text-center">
         <h1
           id="start-heading"
-          className="max-w-[16ch] text-balance text-title-1 font-semibold text-ink"
+          className="max-w-[22ch] text-balance text-title-1 font-semibold text-ink sm:text-large-title"
         >
-          <WordReveal text="What are we comparing?" />
+          <WordReveal text="Medical aid, car cover, and personal loans in one place." />
         </h1>
         <motion.p variants={unblur} className="mt-4 text-callout text-ink-muted">
-          <span className="font-medium text-ink">Ask once.</span> Compare medical aid, cover and
-          loans.
+          <span className="font-medium text-ink">Ask once.</span> Compare side by side.
         </motion.p>
       </motion.div>
 
@@ -150,7 +149,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
 
       <motion.p
         variants={items}
-        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center font-mono text-caption leading-relaxed text-ink-muted"
+        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
       >
         Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
         cards; the rest are indicative and labelled on every card.
@@ -158,7 +157,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
 
       <motion.p
         variants={items}
-        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center font-mono text-caption leading-relaxed text-ink-muted"
+        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
       >
         No account needed · Dated datasets · The catch shown first · Nothing sent to a provider
         unless you ask

@@ -451,7 +451,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           builder,
           "Household options",
           ids,
-          "Cheapest line in each category — a floor to budget from, not a recommendation.",
+          "Cheapest line in each category: a floor to budget from, not a recommendation.",
         ),
       );
       const metricIds: string[] = [];

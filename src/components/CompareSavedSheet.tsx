@@ -279,7 +279,7 @@ export function CompareSavedSheet({
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <h3
                   id={`saved-group-${group.category}`}
-                  className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle"
+                  className="text-caption font-semibold text-ink-subtle"
                 >
                   {CATEGORY_LABEL[group.category]}
                 </h3>

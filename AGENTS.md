@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## What this is
 
-ClearCompare SA (True Quote) is a generative comparison UI, not a chat wrapper: the model
+QuoteDesk (ClearCompare SA) is a generative comparison UI, not a chat wrapper: the model
 arranges a fixed card vocabulary and typed engines compute every figure. The audience is
 South Africa, 22 to 55, from a first car loan to a family on a hospital plan. Trust is the
 product, so contact is never the price of admission.

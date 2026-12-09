@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Adapted from EasyUI's AI Response (easyui.site) and re-themed for True Quote.
+ * Adapted from EasyUI's AI Response (easyui.site) and re-themed for QuoteDesk.
  * The markdown parser, safe link handling and compound API are kept; colour,
  * spacing, radius, icon size and motion are mapped to this app's tokens.
  */
@@ -16,6 +16,7 @@ import React, {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { duration, ease } from "@/lib/motion";
 
 /* -------------------------------------------------------------------------- */
 /*  AIResponse — a streaming-ready AI message: markdown, code, sources, tools, */
@@ -133,7 +134,6 @@ export function useAIResponseContext() {
 /*  Small utilities                                                           */
 /* ========================================================================== */
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
 async function copyText(text: string): Promise<boolean> {
@@ -340,7 +340,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
   return (
     <a
       href={safe}
-      title={host ? `${host} — ${safe}` : safe}
+      title={host ? `${host}: ${safe}` : safe}
       {...(external
         ? {
             target: "_blank",
@@ -412,7 +412,7 @@ function Caret() {
       aria-hidden
       className="ml-[3px] inline-block h-[1.05em] w-[2px] translate-y-[0.2em] rounded-full bg-current"
       animate={reduce ? { opacity: 0.7 } : { opacity: [1, 0.15, 1] }}
-      transition={reduce ? undefined : { repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
+      transition={reduce ? undefined : { repeat: Infinity, duration: 1.1, ease: ease.inOut }}
     />
   );
 }
@@ -507,7 +507,7 @@ const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           aria-hidden
           className="pointer-events-none absolute inset-0 text-ink"
           animate={{ opacity: [0, 0.85, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+          transition={{ repeat: Infinity, duration: 1.8, ease: ease.inOut }}
         >
           {children}
         </motion.span>
@@ -579,7 +579,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             transition={
               reduce
                 ? undefined
-                : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: "easeInOut" }
+                : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: ease.inOut }
             }
           />
         ))}
@@ -635,7 +635,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             key={key}
             initial={enter}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: EASE_OUT }}
+            transition={{ duration: duration.medium, ease: ease.out }}
           >
             {node}
           </motion.div>
@@ -775,7 +775,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: duration.short, ease: ease.out }}
           >
             {sources.map((s, i) => {
               const href = safeHref(s.url);
@@ -883,7 +883,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: duration.short, ease: ease.out }}
           >
             {tools.map((t, i) => (
               <li

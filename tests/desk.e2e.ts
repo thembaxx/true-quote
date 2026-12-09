@@ -307,7 +307,7 @@ describe("desk", () => {
     await app.open("/quote");
 
     await expect(browser).toHaveURL(/\/$/);
-    await expect(browser).toHaveTitle(/True Quote|ClearCompare/i);
+    await expect(browser).toHaveTitle(/QuoteDesk|ClearCompare/i);
   });
 
   test(

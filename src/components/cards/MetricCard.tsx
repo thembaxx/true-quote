@@ -69,7 +69,7 @@ export function MetricCard({
           {tone !== "neutral" && (
             <span
               className={
-                "inline-flex shrink-0 items-center gap-1 text-micro font-semibold " +
+                "inline-flex shrink-0 items-center gap-1 text-caption font-semibold " +
                 (tone === "emerald" ? "text-verify" : "text-warn")
               }
             >

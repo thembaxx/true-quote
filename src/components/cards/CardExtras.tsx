@@ -27,7 +27,7 @@ export function ProvenanceLine({ productId }: { productId: string }) {
   const { meta, published } = source;
   return (
     <p className="text-callout text-ink-subtle">
-      {published ? "Rate card" : "Indicative rates — not a live quote from this provider"} ·{" "}
+      {published ? "Rate card" : "Indicative rates, not a live quote from this provider"} ·{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
     </p>

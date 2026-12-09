@@ -60,9 +60,7 @@ export function UnderwritingAuditFeed({
           className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-line/60 bg-shell px-4 text-footnote text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ShieldCheck aria-hidden className="size-4 text-verify" weight="fill" />
-          <span className="font-mono text-caption tabular-nums">
-            How this was checked · {tableLabel}
-          </span>
+          <span className="tabular-nums">How this was checked · {tableLabel}</span>
           <CaretDown aria-hidden className="size-3.5 text-ink-subtle" />
         </motion.button>
       ) : (
@@ -158,7 +156,7 @@ export function UnderwritingAuditFeed({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="text-callout font-medium text-ink">{call.title}</p>
-                      <span className="shrink-0 font-mono text-caption text-ink-subtle">
+                      <span className="shrink-0 text-caption text-ink-subtle">
                         {STATE_LABEL[call.state]}
                       </span>
                     </div>

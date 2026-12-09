@@ -61,10 +61,10 @@ export function DeskHeader({
       >
         <Link
           href="/"
-          aria-label="True Quote home"
+          aria-label="QuoteDesk home"
           className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          <Wordmark className="text-body" />
+          <Wordmark className="text-callout" />
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -85,7 +85,7 @@ export function DeskHeader({
               >
                 <Scales aria-hidden className="size-4" weight="bold" />
                 <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-micro font-semibold leading-none tabular-nums text-ink">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-ink">
                   <RollCount value={savedCount} />
                 </span>
               </motion.button>
