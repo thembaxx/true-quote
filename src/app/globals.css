@@ -634,7 +634,7 @@
  * shares, provenance and the highlight (`[data-card-more]`) wait off-card,
  * and the footer's View details button opens the detail sheet that
  * carries them (cover shares ride along in its rows) with the whole
- * catch and the lock path. One details surface, one tap — no in-place
+ * catch and the shortlist path. One details surface, one tap — no in-place
  * expand step. Wider surfaces keep the full card with the whole card as
  * the tap target (`.card-stretched-open`), so these toggles stay hidden
  * there. */

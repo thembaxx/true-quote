@@ -35,7 +35,7 @@ const BASIS: Record<QuoteCategory, string> = {
  * AGENTS.md; only cover shares, provenance and the highlight wait behind
  * the phone deck's View details button, which opens the same detail
  * sheet the whole card (a stretched button) opens on wide surfaces,
- * where the lock lives. One details surface, not an expand-then-open
+ * where the shortlist lives. One details surface, not an expand-then-open
  * pair of taps.
  */
 export function ProductComparisonCard({
@@ -284,7 +284,7 @@ export function ProductComparisonCard({
         aria-label={`View details for ${provider} ${name}`}
         className="card-stretched-open absolute inset-0 z-10 cursor-pointer rounded-sheet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="sr-only">View details for the full catch and lock</span>
+        <span className="sr-only">View details for the full catch and shortlist</span>
       </button>
     </motion.article>
   );

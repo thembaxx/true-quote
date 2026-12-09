@@ -254,7 +254,7 @@ export function AnnualCostCard({
         aria-label={`View details for ${provider} ${name}`}
         className="card-stretched-open absolute inset-0 z-10 cursor-pointer rounded-sheet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="sr-only">View details for the full catch and lock</span>
+        <span className="sr-only">View details for the full catch and shortlist</span>
       </button>
     </motion.article>
   );
