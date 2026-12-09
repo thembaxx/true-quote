@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "./app-kit.css";
+
+/* Entry grid (sheet shell): centred 832px desk column, one column, 12px gap.
+   At 1440px: (1440 - 832) / 2 = 304px free space each side; inner pad 24px
+   each side gives the 784px content edge shared by header, headline,
+   composer, chips and foot lines. Dark theme tokens stay in this file. */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

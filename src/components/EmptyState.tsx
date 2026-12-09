@@ -2,197 +2,87 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { cardPress, ease, spring } from "@/lib/motion";
-import { WordReveal } from "@/components/ui/WordReveal";
-import { datasetScopeLine } from "@/lib/dataset-scope";
+import { motion } from "motion/react";
+import { cardPress, spring } from "@/lib/motion";
+import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
-
-const SUGGESTIONS = [
-  {
-    label: "Medical aid",
-    prompt: "Compare medical aid for 2 adults and 2 children in Gauteng.",
-  },
-  {
-    label: "Car cover",
-    prompt: "Compare car cover for a car worth R250 000.",
-  },
-  {
-    label: "Personal loan",
-    prompt: "Compare a personal loan of R50 000 over 36 months.",
-  },
-] as const;
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.04,
-      delayChildren: 0.04,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 18, scale: 0.97, filter: "blur(6px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.62, ease: ease.house },
-  },
-};
-
-/** Reduced motion: opacity only (plans/016 item 2). */
-const itemVariantsReduced = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.28, ease: ease.out },
-  },
-};
-
-/** Squint deal-in for the suggestion chips (plans/016 item 2). */
-const chipVariants = {
-  hidden: { opacity: 0, y: 18, scale: 0.94, filter: "blur(6px)" },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.62, ease: ease.house },
-  },
-};
-
-/** The headline block fades only: WordReveal already rises word by word. */
-const fadeVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.3, ease: ease.out },
-  },
-};
-
-/** Squint unblur (plans/016 item 2): the muted second register sharpens in. */
-const unblurVariants = {
-  hidden: { opacity: 0, filter: "blur(12px)" },
-  visible: {
-    opacity: 1,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, ease: ease.house, delay: 0.14 },
-  },
-};
-
-const unblurVariantsReduced = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.3, ease: ease.out },
-  },
-};
 
 /**
  * The first run: decisive headline, inline composer, and three example chips
  * that fill the composer with a full worked prompt. Zero contact gate.
+ * Settled on first paint with no entrance state: content is readable at
+ * capture and under reduced motion, and interactive boxes measure at their
+ * true size. Only press feedback on the chips animates.
  */
 export function EmptyState({ composer }: { composer: ReactNode }) {
-  const reduce = useReducedMotion();
-  const items = reduce ? itemVariantsReduced : itemVariants;
-  const unblur = reduce ? unblurVariantsReduced : unblurVariants;
   return (
-    <motion.section
+    <section
       aria-labelledby="start-heading"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="mx-auto flex w-full max-w-[48rem] flex-1 flex-col justify-center pb-16 pt-8 sm:pb-20 sm:pt-10"
+      className="relative mx-auto flex w-full max-w-[52rem] flex-1 flex-col justify-center pb-10 pt-6 sm:pb-12 sm:pt-8"
     >
-      <motion.div variants={fadeVariants} className="flex flex-col items-center text-center">
+      <div className="relative flex flex-col items-center text-center">
         <h1
           id="start-heading"
-          className="max-w-[22ch] text-balance text-title-1 font-semibold text-ink sm:text-large-title"
+          className="max-w-[30ch] text-balance text-title-2 font-medium text-ink"
         >
-          <WordReveal text="Medical aid, car cover, and personal loans in one place." />
+          Medical aid, car cover, and personal loans{" "}
+          <em className="font-medium text-accent-deep">in one place.</em>
         </h1>
-        <motion.p variants={unblur} className="mt-4 text-callout text-ink-muted">
+        <p className="mt-3 text-callout text-ink-muted">
           <span className="font-medium text-ink">Ask once.</span> Compare side by side.
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
 
-      <motion.div variants={items} className="mt-8">
-        {composer}
-      </motion.div>
+      <div className="relative mt-6">{composer}</div>
 
-      <motion.div
-        variants={fadeVariants}
-        className="mt-6 flex flex-wrap items-center justify-center gap-3"
+      <div
+        className="relative mt-5 flex flex-wrap items-center justify-center gap-2 lg:flex-nowrap"
         role="group"
         aria-label="Example comparisons"
       >
-        {SUGGESTIONS.map((suggestion) => (
+        {ENTRY_SUGGESTIONS.map((suggestion) => (
           <motion.button
-            key={suggestion.label}
-            variants={reduce ? undefined : chipVariants}
+            key={suggestion.id}
             type="button"
             aria-label={`Fill the composer with: ${suggestion.prompt}`}
             onClick={() => dispatchFillIntent(suggestion.prompt)}
             whileTap={cardPress}
             transition={spring.tactile}
-            className="squircle inline-flex min-h-11 items-center rounded-full border border-line/60 bg-shell px-4 text-callout font-medium text-ink shadow-link-widget transition-colors duration-short ease-ui hover:border-edge hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="squircle inline-flex min-h-12 shrink-0 items-center gap-2 rounded-row border border-line bg-shell px-3.5 text-callout font-medium text-ink transition-colors duration-short ease-ui tabular-nums hover:border-edge hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {suggestion.label}
+            <span>{suggestion.label}</span>
           </motion.button>
         ))}
-      </motion.div>
+      </div>
 
-      <motion.p
-        variants={items}
-        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
-      >
-        Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
-        cards; the rest are indicative and labelled on every card.
-      </motion.p>
+      <p className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted">
+        From dated datasets. Medical rates are published scheme cards; the rest are indicative.
+      </p>
 
-      <motion.p
-        variants={items}
-        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
-      >
-        No account needed · Dated datasets · The catch shown first · Nothing sent to a provider
-        unless you ask
-      </motion.p>
+      <p className="mx-auto mt-5 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted">
+        {ENTRY_TRUST_LINE}
+      </p>
 
-      <motion.nav
-        variants={items}
+      <nav
         aria-label="Legal"
-        className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
+        className="mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
       >
-        <Link
-          href="/privacy"
-          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Privacy Policy
-        </Link>
-        <span aria-hidden className="text-ink-subtle/60">
-          ·
-        </span>
-        <Link
-          href="/help"
-          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Help
-        </Link>
-        <span aria-hidden className="text-ink-subtle/60">
-          ·
-        </span>
-        <Link
-          href="/data-usage"
-          className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Data Usage
-        </Link>
-      </motion.nav>
-    </motion.section>
+        {ENTRY_LEGAL_LINKS.map((link, index) => (
+          <span key={link.href} className="inline-flex items-center gap-2">
+            {index > 0 ? (
+              <span aria-hidden className="text-ink-subtle/60">
+                ·
+              </span>
+            ) : null}
+            <Link
+              href={link.href}
+              className="inline-flex min-h-12 min-w-11 items-center justify-center rounded-control px-1 underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {link.label}
+            </Link>
+          </span>
+        ))}
+      </nav>
+    </section>
   );
 }

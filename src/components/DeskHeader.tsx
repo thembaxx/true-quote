@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { Wordmark } from "@/components/brand";
+import { Brand } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
 import { RollCount } from "@/components/ui/RollCount";
@@ -57,14 +57,14 @@ export function DeskHeader({
     <header data-material="chrome" className="sticky top-2 z-40 mx-2 sm:top-3 sm:mx-4">
       <div
         data-material="chrome"
-        className="mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-full border border-line/60 bg-shell px-5 shadow-link-widget sm:px-8 lg:px-12 xl:max-w-[68rem]"
+        className="squircle mx-auto flex h-14 w-full max-w-[52rem] items-center justify-between gap-3 rounded-card border border-line bg-shell px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]"
       >
         <Link
           href="/"
           aria-label="QuoteDesk home"
           className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          <Wordmark className="text-callout" />
+          <Brand />
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5">
