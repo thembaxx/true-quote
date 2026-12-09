@@ -1,21 +1,29 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 
-// Cash Sans is proprietary; Inter is the design spec's named substitute and
-// renders at the single system weight (400; 500 for the label tier, 700 only
-// for inline emphasis — see the weight tokens in globals.css). Self-hosted
-// by next/font, so no request leaves for Google Fonts at runtime.
+// Two typefaces with a strict role split (see the font tokens in
+// globals.css). Circular Pro Book is licensed, so display uses Geist at
+// weight 400 — the design spec's named free substitute, tracked tight by
+// the ramp tokens and never bolded. Inter carries every body and label
+// role (400, 500 for button/strong emphasis, 700 only for inline prose
+// emphasis). Both are self-hosted by next/font, so no request leaves for
+// Google Fonts at runtime; Geist loads at the single display weight to
+// keep the low-bandwidth cost to one extra static cut.
 // Geist Mono is deliberately not loaded here: its only designed use is the
 // quote reference in Receipt (which scopes the variable class itself), and
-// every other font-mono role falls back to the system mono stack. Loading
-// a second font family on every page taxed the low-bandwidth audience for
-// a receipt almost nobody sees on first paint.
+// every other font-mono role falls back to the system mono stack.
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
   variable: "--font-inter",
+});
+
+const geistDisplay = Geist({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-geist-display",
 });
 
 export const metadata: Metadata = {
@@ -57,10 +65,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    // The canvas-green nav band is what sits at the top of the viewport in
-    // both appearances, so the browser chrome takes Cash Green in light.
-    { media: "(prefers-color-scheme: light)", color: "#00e013" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    // The purple nav band is what sits at the top of the viewport in both
+    // appearances, so the browser chrome takes LS Purple in light.
+    { media: "(prefers-color-scheme: light)", color: "#5423e7" },
+    { media: "(prefers-color-scheme: dark)", color: "#121217" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -82,7 +90,11 @@ const THEME_SCRIPT = `try{let t=localStorage.getItem("truequote.theme");if(t!=="
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-ZA" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="en-ZA"
+      suppressHydrationWarning
+      className={`${inter.variable} ${geistDisplay.variable} h-full antialiased`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

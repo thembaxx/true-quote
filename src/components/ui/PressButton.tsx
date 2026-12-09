@@ -8,7 +8,8 @@ import { press, spring } from "@/lib/motion";
 export type PressButtonVariant = "primary" | "secondary" | "outline";
 
 const VARIANT: Record<PressButtonVariant, string> = {
-  primary: "bg-ink text-canvas enabled:hover:bg-ink/85 disabled:bg-muted disabled:text-ink-faint",
+  primary:
+    "bg-accent-fill text-on-accent enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
     "border border-line bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:text-ink-faint",
   outline:
@@ -32,7 +33,7 @@ export const PressButton = forwardRef<HTMLButtonElement, PressButtonProps>(funct
       type={type}
       whileTap={press}
       transition={spring.snappy}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-footnote font-normal transition-[transform,background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-footnote font-medium transition-[transform,background-color,border-color,color] duration-150 ease-ui select-none disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {children}

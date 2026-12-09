@@ -15,6 +15,17 @@ import React, {
   useRef,
   useState,
 } from "react";
+import {
+  ArrowClockwise,
+  ArrowSquareOut,
+  CaretDown,
+  Check,
+  Copy,
+  ThumbsDown,
+  ThumbsUp,
+  WarningCircle,
+  Wrench,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";
 
@@ -159,43 +170,7 @@ function useCopy() {
   return { copied, copy };
 }
 
-/* ---------------------------------- Icons ---------------------------------- */
-
-const PATHS = {
-  copy: "M9 9h10v10H9zM5 15V5h10",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  retry: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",
-  up: "M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z",
-  external: "M7 17 17 7M8 7h9v9",
-  chevron: "m6 9 6 6 6-6",
-  tool: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4Z",
-  alert: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8v5M12 16.5v.01",
-};
-
-function Ico({
-  d,
-  className = "h-3.5 w-3.5",
-  sw = 1.7,
-}: {
-  d: string;
-  className?: string;
-  sw?: number;
-}) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={sw}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d={d} />
-    </svg>
-  );
-}
+/* Icons are Phosphor only (the app's one icon set); no inline SVG icon paths. */
 
 /* ---------------------------------- Styles --------------------------------- */
 
@@ -352,10 +327,10 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
     >
       {children}
       {external && (
-        <Ico
-          d={PATHS.external}
+        <ArrowSquareOut
+          aria-hidden
+          weight="bold"
           className="h-[0.7em] w-[0.7em] translate-y-[0.05em] self-center text-ink-subtle"
-          sw={2}
         />
       )}
     </a>
@@ -445,11 +420,11 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           aria-label={copied ? "Code copied" : "Copy code"}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
-          <Ico
-            d={copied ? PATHS.check : PATHS.copy}
-            className={cx("h-3 w-3", copied && "text-verify")}
-            sw={copied ? 2.2 : 1.7}
-          />
+          {copied ? (
+            <Check aria-hidden weight="bold" className="h-3 w-3 text-verify" />
+          ) : (
+            <Copy aria-hidden className="h-3 w-3" />
+          )}
           <span className={copied ? "text-verify" : ""}>{copied ? "Copied" : "Copy"}</span>
         </button>
       </figcaption>
@@ -593,7 +568,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
         role="alert"
         className={`my-5 flex items-start gap-3 rounded-card bg-warn/5 p-4 ring-1 ring-warn/20`}
       >
-        <Ico d={PATHS.alert} className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
+        <WarningCircle aria-hidden weight="fill" className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <div className="min-w-0 flex-1 text-footnote">
           <p className="font-medium text-ink">Couldn’t finish this response</p>
           <p className={`mt-0.5 break-words ${muted}`}>
@@ -761,8 +736,8 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         aria-expanded={open}
         className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
-        <Ico
-          d={PATHS.chevron}
+        <CaretDown
+          aria-hidden
           className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")}
         />
         {title}
@@ -799,7 +774,10 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                     )}
                   </span>
                   {href && isExternal(href) && (
-                    <Ico d={PATHS.external} className="mt-0.5 h-3 w-3 shrink-0 text-ink-subtle" />
+                    <ArrowSquareOut
+                      aria-hidden
+                      className="mt-0.5 h-3 w-3 shrink-0 text-ink-subtle"
+                    />
                   )}
                 </>
               );
@@ -869,10 +847,10 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
         }}
         className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.97] [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
-        <Ico d={PATHS.tool} className="h-3 w-3" />
+        <Wrench aria-hidden className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
-        <Ico
-          d={PATHS.chevron}
+        <CaretDown
+          aria-hidden
           className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")}
         />
       </button>
@@ -932,11 +910,11 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         aria-label={copied ? "Response copied" : "Copy response"}
         title="Copy"
       >
-        <Ico
-          d={copied ? PATHS.check : PATHS.copy}
-          className={cx("h-[15px] w-[15px]", copied && "text-verify")}
-          sw={copied ? 2.2 : 1.7}
-        />
+        {copied ? (
+          <Check aria-hidden weight="bold" className="h-[15px] w-[15px] text-verify" />
+        ) : (
+          <Copy aria-hidden className="h-[15px] w-[15px]" />
+        )}
       </button>
 
       {onRegenerate && (
@@ -948,7 +926,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
           aria-label="Regenerate response"
           title="Regenerate"
         >
-          <Ico d={PATHS.retry} className={cx("h-[15px] w-[15px]", busy && "animate-spin")} />
+          <ArrowClockwise aria-hidden className={cx("h-[15px] w-[15px]", busy && "animate-spin")} />
         </button>
       )}
 
@@ -964,7 +942,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
             title="Good response"
             className={cx(iconBtn, feedback === "like" && "bg-muted text-ink")}
           >
-            <Ico d={PATHS.up} className="h-[15px] w-[15px]" />
+            <ThumbsUp aria-hidden className="h-[15px] w-[15px]" />
           </button>
           <button
             type="button"
@@ -974,7 +952,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
             title="Poor response"
             className={cx(iconBtn, feedback === "dislike" && "bg-muted text-ink")}
           >
-            <Ico d={PATHS.up} className="h-[15px] w-[15px] rotate-180" />
+            <ThumbsDown aria-hidden className="h-[15px] w-[15px]" />
           </button>
         </>
       )}

@@ -707,21 +707,45 @@ export default function QuoteDesk() {
               <main id="main" tabIndex={-1} className={mainClass}>
                 {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                 {!hasMessages && (
-                  <div className="flex flex-1 flex-col bg-canvas-green text-on-green">
-                    <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-band-y sm:px-8 lg:px-12 xl:max-w-[68rem]">
-                      <EmptyState
-                        composer={
-                          <IntentBar
-                            busy={busy}
-                            streaming={status === "streaming"}
-                            onSubmit={submitIntent}
-                            onStop={halt}
-                            dock="inline"
-                          />
-                        }
-                      />
+                  <>
+                    <div className="flex flex-1 flex-col bg-hero text-on-hero">
+                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-band-y sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                        <EmptyState
+                          composer={
+                            <IntentBar
+                              busy={busy}
+                              streaming={status === "streaming"}
+                              onSubmit={submitIntent}
+                              onStop={halt}
+                              dock="inline"
+                            />
+                          }
+                        />
+                      </div>
                     </div>
-                  </div>
+                    <section aria-label="How QuoteDesk works" className="grid md:grid-cols-2">
+                      <div className="bg-hot-pink px-5 py-16 text-on-hero sm:px-8 lg:px-12 lg:py-band-y">
+                        <div className="mx-auto max-w-[26rem] md:mr-0">
+                          <p className="text-eyebrow font-medium uppercase">The catch first</p>
+                          <h2 className="mt-4 text-balance text-title-2 font-normal">
+                            Every figure traces to a dated rate table.
+                          </h2>
+                          <p className="mt-4 text-body">No account needed.</p>
+                        </div>
+                      </div>
+                      <div className="bg-pink-soft px-5 py-16 text-on-announcement sm:px-8 lg:px-12 lg:py-band-y">
+                        <div className="mx-auto max-w-[26rem] md:ml-0">
+                          <p className="text-eyebrow font-medium uppercase">Side by side</p>
+                          <h2 className="mt-4 text-balance text-title-2 font-normal">
+                            Contact is never the price of admission.
+                          </h2>
+                          <p className="mt-4 text-body">
+                            Ask once. Compare side by side, with the fine print attached.
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  </>
                 )}
 
                 <div className={hasMessages ? "mt-2" : ""}>

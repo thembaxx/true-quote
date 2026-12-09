@@ -40,7 +40,7 @@ export function Segmented<V extends string>({
       value={value}
       onValueChange={(next) => onValueChange(next as V)}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-muted p-0.5",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-line p-0.5",
         className,
       )}
     >
@@ -60,7 +60,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-line/80 bg-surface-raised"
+                className="absolute inset-0 rounded-pill border border-edge/40 bg-surface-raised"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">

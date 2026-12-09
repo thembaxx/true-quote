@@ -8,43 +8,43 @@
 /* ---------- tokens (replace with the dealt style) ---------- */
 :root {
   /* names match the app sheet printed by draw.mjs --app; values follow the
-   * Cash App tokens in globals.css (this file's --primary is the black pill,
-   * not the green indicator fill). */
-  --ground: #ffffff; /* canvas-light page ground */
-  --surface: #f7f7f7; /* surface-app panels and the work sheet */
+   * Lemon Squeezy tokens in globals.css (this file's --primary is the
+   * violet pill on light, white text). */
+  --ground: #ffffff; /* page ground */
+  --surface: #f7f7f8; /* surface-1 panels and the work sheet */
   --raised: #ffffff; /* a filled inner well, hover rows */
-  --active: #f0f0f0; /* the active nav pill (divider-soft) */
-  --border: #e5e5e5; /* panel edges: hairline on white */
-  --rule: #f0f0f0; /* row rules inside tables */
-  --control: #737373; /* meaningful control borders (adjusted edge step) */
-  --text: #000000;
-  --muted: #595959; /* secondary text, labels (4.5:1 or more on its ground) */
-  --faint: #666666; /* meta and placeholders: holds 4.5:1 on white and ground */
-  --accent: #006e1a; /* text-safe Cash Green: data, focus, the selected thing */
-  --primary: #000000; /* primary pill fill: black, white text */
+  --active: #feebfc; /* the active nav pill (surface-2 lavender) */
+  --border: #e8e8ed; /* panel edges: hairline on white */
+  --rule: #e8e8ed; /* row rules inside tables */
+  --control: #6c6c89; /* meaningful control borders (the edge step) */
+  --text: #121217;
+  --muted: #65657f; /* secondary text, labels (4.5:1 or more on its ground) */
+  --faint: #6c6c89; /* meta and placeholders: holds 4.5:1 on white and ground */
+  --accent: #5423e7; /* LS Purple: data, focus, the selected thing */
+  --primary: #5423e7; /* primary pill fill: violet, white text */
   --primary-ink: #ffffff;
-  --positive: #006e1a;
-  --negative: #d70015;
-  --warning: #92400e; /* brand verify and warn steps */
-  --pill-positive-bg: #e6ffe9;
-  --pill-positive-ink: #005c15;
-  --pill-negative-bg: #ffebe9;
-  --pill-negative-ink: #831c1e;
+  --positive: #176b3c; /* trust green deepened for text */
+  --negative: #d50b3e; /* alert red */
+  --warning: #92400e; /* functional warning step */
+  --pill-positive-bg: #e6f4ec;
+  --pill-positive-ink: #176b3c;
+  --pill-negative-bg: #fdeef4;
+  --pill-negative-ink: #d50b3e;
   --pill-warning-bg: #fffbeb;
   --pill-warning-ink: #92400e;
-  --pill-neutral-bg: #f0f0f0;
-  --pill-neutral-ink: #404040;
-  --chart-1: #000000;
-  --chart-2: #737373;
-  --chart-3: #00e013; /* Cash Green indicator fill (never text on white) */
-  --chart-muted: #cfd3d6;
+  --pill-neutral-bg: #f7f7f8;
+  --pill-neutral-ink: #333333;
+  --chart-1: #121217;
+  --chart-2: #6c6c89;
+  --chart-3: #5423e7; /* LS Purple series fill */
+  --chart-muted: #d4d4e0;
   --chart-mark: var(--text); /* a marked period in Charts.diverging: the second tone */
   --chart-span: 0.06; /* opacity of a shaded span (a selling window, an outage) */
   --grid: var(--rule); /* chart gridlines (charts.js) */
   --axis-ink: var(--muted); /* chart tick labels (charts.js) */
   --ink: var(--text);
 
-  --font: "Inter", "Cash Sans", "Helvetica Neue", sans-serif;
+  --font: "Inter", ui-sans-serif, system-ui, sans-serif;
   --fs-title: 24px;
   --fs-section: 16px;
   --fs-kpi: 30px;
@@ -55,7 +55,7 @@
   --pad: 24px; /* canvas padding */
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
-  --radius-card: 40px; /* dense shell cards; the 100px mid-card tier lives in globals.css */
+  --radius-card: 40px; /* dense shell cards: the 40px tier in globals.css */
   --radius-control: 999px; /* pill: every control is a pill */
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
@@ -68,31 +68,32 @@
 }
 /* dark: one true-neutral ground, elevation by lightness; two greys that read apart (not #aaa beside #969696) */
 :root[data-theme="dark"] {
-  --ground: #000000;
-  --surface: #111111;
-  --raised: #222222;
-  --active: #222222;
-  --border: #1a1a1a;
-  --rule: #161616;
-  --control: #444444;
+  --ground: #121217;
+  --surface: #1e1e28;
+  --raised: #2a2a38;
+  --active: #2a2a38;
+  --border: #26262f;
+  --rule: #23232d;
+  --control: #444450;
   --text: #ffffff;
-  --muted: #b4b4b4;
-  --faint: #949494;
-  --primary: #ffffff;
-  --primary-ink: #000000;
-  --positive: #00e013;
-  --negative: #e5566f;
-  --warning: #e5a93b; /* a green or yellow-green accent is also --positive */
-  --pill-positive-bg: #0b2e16;
-  --pill-positive-ink: #00e013;
-  --pill-negative-bg: #2c1a20;
-  --pill-negative-ink: #e5566f;
+  --muted: #c6c6d9;
+  --faint: #a8a8bd;
+  --accent: #cf75ff; /* orchid plum accent text on dark */
+  --primary: #5423e7; /* the violet pill stays violet in dark */
+  --primary-ink: #ffffff;
+  --positive: #3ecf7a;
+  --negative: #ff7a9e;
+  --warning: #e5a93b;
+  --pill-positive-bg: #0f2e1d;
+  --pill-positive-ink: #3ecf7a;
+  --pill-negative-bg: #3a1220;
+  --pill-negative-ink: #ff7a9e;
   --pill-warning-bg: #2b2414;
   --pill-warning-ink: #e5a93b;
-  --pill-neutral-bg: #222222;
+  --pill-neutral-bg: #2a2a38;
   --pill-neutral-ink: #ffffff;
-  --chart-muted: #4a4a4a;
-  --grid: #2b2b2b;
+  --chart-muted: #4a4a56;
+  --grid: #2b2b36;
   --chart-span: 0.12;
 }
 

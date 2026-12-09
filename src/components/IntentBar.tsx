@@ -262,7 +262,7 @@ export function IntentBar({
             {showCollapsed ? (
               <span
                 aria-hidden
-                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-ink text-canvas"
+                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
               >
                 <ArrowUp className="size-4" weight="bold" />
               </span>
@@ -279,7 +279,7 @@ export function IntentBar({
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileTap={onStop ? press : undefined}
                     transition={spring.snappy}
-                    className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-ink text-canvas transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Stop aria-hidden className="size-3.5" weight="fill" />
                   </motion.button>
@@ -296,7 +296,7 @@ export function IntentBar({
                     transition={spring.snappy}
                     className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       value.trim()
-                        ? "bg-ink text-canvas [@media(hover:hover)_and_(pointer:fine)]:hover:bg-ink/85"
+                        ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                         : "bg-muted text-ink-subtle"
                     }`}
                   >

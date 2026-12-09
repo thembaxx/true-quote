@@ -61,7 +61,7 @@ export function Slider({
                   onChange(Math.min(Math.max(parsed, min), max));
                 }
               }}
-              className="figure w-28 min-w-0 rounded-control border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="figure w-28 min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
           </span>
         ) : (

@@ -164,7 +164,7 @@ function DetailsForm({
         onClick={save}
         whileTap={press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-footnote font-normal text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-footnote font-medium text-on-accent transition-colors hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Save details
       </motion.button>
@@ -228,8 +228,8 @@ export function DeskMenu({
             className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-row bg-inset px-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="inline-flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-xs bg-shell text-ink-subtle transition-colors duration-short group-hover:text-ink">
-                <UserCircle aria-hidden className="size-4.5" />
+              <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
+                <UserCircle aria-hidden weight="fill" className="size-4.5" />
               </span>
               {hasDetails ? "Edit your details" : "Add your details"}
             </span>

@@ -306,7 +306,7 @@ export function CompareSavedSheet({
                 )}
                 {group.quotes.length > 1 &&
                   group.dearest.monthlyZar > group.cheapest.monthlyZar && (
-                    <div aria-hidden className="relative h-2 w-full rounded-full bg-muted">
+                    <div aria-hidden className="relative h-2 w-full rounded-full bg-line">
                       {group.quotes.map((quote) => (
                         <span
                           key={savedQuoteKey(quote)}

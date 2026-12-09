@@ -142,21 +142,31 @@ const PAIRS = [
   ["text", "color-ink-muted", "color-surface"],
   ["text", "color-ink-subtle", "color-canvas"],
   ["text", "color-ink-subtle", "color-surface"],
-  // Accent.
-  ["ui", "color-accent", "color-canvas"],
-  ["ui", "color-accent", "color-surface"],
+  // Accent: violet text at sentence size on the light surfaces and wash.
+  ["text", "color-accent", "color-canvas"],
+  ["text", "color-accent", "color-surface"],
   ["text", "color-on-accent", "color-accent-fill"],
   ["text", "color-accent", "color-accent-soft"],
-  // Cash canvas pairings: constant on-green black on the green band (hero +
-  // nav, both themes), and the primary black pill with canvas text
-  // (inverted white-on-black in dark).
-  ["text", "color-on-green", "color-canvas-green"],
+  // Lemon Squeezy canvas pairings, constant across themes: white on-hero
+  // text on the purple band (hero + nav), ink on the sunshine announcement
+  // bar, ink on the soft-pink panel, and white display type on hot pink
+  // (large text only, 3:1). The violet pill on light surfaces pairs here
+  // through on-accent / accent-fill above.
+  ["text", "color-on-hero", "color-hero"],
+  ["text", "color-on-announcement", "color-announcement"],
+  ["text", "color-on-announcement", "color-pink-soft"],
+  ["large", "color-on-hero", "color-hot-pink"],
+  ["text", "color-ink", "color-surface-2"],
+  ["text", "color-link", "color-canvas"],
   ["text", "color-canvas", "color-ink"],
   // Semantic states, with their washes.
   ["text", "color-warn", "color-warn-soft"],
   ["text", "color-ink", "color-warn-soft"],
   ["text", "color-verify", "color-verify-soft"],
   ["text", "color-ink", "color-verify-soft"],
+  // Solid badge pairings (Pill): on-colour text on the saturated fill.
+  ["text", "color-on-warn", "color-warn"],
+  ["text", "color-on-verify", "color-verify"],
   ["text", "color-warn", "color-canvas"],
   ["text", "color-verify", "color-canvas"],
   // Surfaces that carry text in the dark theme.

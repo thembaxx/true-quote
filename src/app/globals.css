@@ -9,187 +9,218 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Cash App palette, mapped onto this app's roles ----------
-   * The brand voltage is the canvas, not the CTA: Cash Green #00e013 floods
-   * the hero band and the top nav as a background (--color-canvas-green),
-   * and never fills a button on a white surface. The primary button is the
-   * black pill (bg-ink / text-canvas in Button.tsx); on the green canvas
-   * alone, black text (11.7:1) and a white-outlined pill carry the nav.
-   * No secondary brand accent: black, white, green and one grey family do
-   * every brand job. --color-warn stays as a functional semantic (the catch
-   * and errors must read as such, always with an icon and label, never
-   * colour alone) — it is not a brand accent.
-   * Where a literal Cash token misses the WCAG thresholds this project
-   * enforces, the semantic token is adjusted the minimum amount and the
-   * adjustment is noted inline: #00e013 as text on white is 1.80:1, so
-   * accent-as-text darkens along the same hue to #006e1a (6.04:1 on the
-   * app surface); #999999 helper grey is 2.85:1 on white, so sentence text
-   * uses #595959 / #666666 and #999999 survives only as the decorative
-   * --color-ink-mute token. Semantic tokens only; components never
-   * reference a hex value. Every pair is checked by `check:contrast`.
+  /* ---- Colour: Lemon Squeezy palette, mapped onto this app's roles -------
+   * Three saturated temperatures carry the system, each with its own job.
+   * LS Purple #5423e7 is the canvas (hero band + top nav, --color-hero,
+   * constant across themes) and, on white below the fold, the primary
+   * pill fill and the accent text (white on the purple is 7.58:1).
+   * Sunshine #ffc233 is the flush announcement bar at the very top.
+   * Hot pink #db0bb9 pairs with soft pink #fbb1c4 in the split panel
+   * below the hero; white on hot pink is 4.41:1, so that side carries
+   * display type only (large-text 3:1). Ink is near-true-black #121217,
+   * never pure black. The spec's muted #6c6c89 is 4.47:1 on the lavender
+   * surface-2 wash, so secondary sentences use it deepened one step
+   * (#65657f, --color-ink-muted) and the raw step survives as
+   * --color-ls-gray / --color-edge where it carries boundaries. Trust
+   * green #1e874c is scoped to confirmation indicators; as small text it
+   * deepens to #176b3c (--color-verify, 5.78:1 on its wash). Alert red
+   * #d50b3e is the functional warn semantic (the catch and errors must
+   * read as such, always with an icon and label, never colour alone).
+   * Orchid plum #cf75ff never shares the hero with the purple: it is the
+   * dark-theme accent text and an illustration accent. Semantic tokens
+   * only; components never reference a hex value. Every pair is checked
+   * by `check:contrast`.
    * -------------------------------------------------------------------- */
-  --color-canvas-green: #00e013; /* Cash Green: hero band + top-nav canvas, both themes */
-  --color-brand-mark: #00e013; /* green glyph inside the black brand-mark square */
-  --color-mark-bg: #000000; /* brand-mark square fill, constant across themes */
-  --color-mark-ink: #000000; /* glyph detail on the green mark, constant across themes */
-  --color-on-green: #000000; /* black text on the green canvas */
-  --color-on-green-soft: #ffffff; /* white outline pill on the green canvas (border, never text) */
+  --color-ls-purple: #5423e7; /* LS Purple: raw spec token */
+  --color-hero: #5423e7; /* hero band + top-nav canvas, both themes */
+  --color-on-hero: #ffffff; /* white text on the purple canvas */
+  --color-on-hero-soft: #ffffff; /* white outline pill on the purple canvas (border, never text) */
+  --color-sunshine: #ffc233; /* sunshine yellow: raw spec token */
+  --color-announcement: #ffc233; /* announcement-bar fill, both themes */
+  --color-on-announcement: #121217; /* ink on sunshine (11.57:1) */
+  --color-hot-pink: #db0bb9; /* hot pink split-panel fill */
+  --color-pink-soft: #fbb1c4; /* soft pink split-panel wash */
+  --color-plum: #cf75ff; /* orchid plum: illustration accents + dark accent text */
+  --color-tangerine: #ff571f; /* vivid orange: illustration callouts only */
+  --color-link-blue: #0075ad; /* link blue: raw spec token */
+  --color-trust-green: #1e874c; /* trust green: confirmation indicators */
+  --color-alert-red: #d50b3e; /* alert red: raw spec token */
+  --color-brand-mark: #5423e7; /* purple receipt glyph inside the white brand-mark square */
+  --color-mark-bg: #ffffff; /* brand-mark square fill, constant across themes */
+  --color-mark-ink: #121217; /* check detail on the mark, constant across themes */
   --color-canvas: #ffffff; /* the white body band */
-  --color-canvas-light: #ffffff; /* canvas-light: the page background */
-  --color-canvas-deep: #f7f7f7; /* surface-app */
-  --color-surface: #f7f7f7; /* surface-app: wells and quiet fills */
-  --color-surface-raised: #ffffff; /* surface-card */
-  /* Shell system (quote page): the desk sits on the canvas-light page,
-   * each quote is an app-grey shell card, and rows inside it are inset
-   * white. page #ffffff · shell #f7f7f7 · inset #ffffff, so a shell reads
-   * as a card on the page and its rows read as wells pressed into the
-   * shell — the surface transition is the only depth, there are no shadows. */
-  --color-page: #ffffff; /* canvas-light */
-  --color-shell: #f7f7f7; /* surface-app */
-  --color-inset: #ffffff; /* surface-card */
-  --color-muted: #f0f0f0; /* divider-soft: icon wells, chips, skeleton track */
-  --color-line: #e5e5e5; /* hairline (decorative) */
-  --color-line-strong: #cccccc; /* hairline-mute (decorative) */
-  --color-hairline: #e5e5e5;
-  --color-hairline-mute: #cccccc;
-  --color-divider-soft: #f0f0f0;
-  --color-surface-app: #f7f7f7;
-  --color-link: #0000ee; /* user-agent legal link colour, kept unstyled on legal pages */
+  --color-canvas-light: #ffffff; /* the page background */
+  --color-canvas-deep: #f7f7f8; /* surface-1 */
+  --color-surface: #f7f7f8; /* surface-1: wells and quiet fills */
+  --color-surface-1: #f7f7f8; /* raw spec token */
+  --color-surface-2: #feebfc; /* raw spec token: the lavender playful surface */
+  --color-surface-raised: #ffffff; /* raised white: dashboard tablet, inset rows */
+  /* Shell system (quote page): the desk sits on the white page, each quote
+   * is a surface-1 shell card, and rows inside it are inset white. page
+   * #ffffff · shell #f7f7f8 · inset #ffffff, so a shell reads as a card on
+   * the page and its rows read as pressed into the shell — the surface
+   * transition plus the hairline is the only depth, there are no shadows. */
+  --color-page: #ffffff;
+  --color-shell: #f7f7f8; /* surface-1 */
+  --color-inset: #ffffff;
+  --color-muted: #feebfc; /* surface-2: icon wells, chips, skeleton track */
+  --color-line: #e8e8ed; /* hairline (decorative, border-only) */
+  --color-line-strong: #d4d4e0; /* stronger decorative step for dotted leaders */
+  --color-hairline: #e8e8ed;
+  --color-hairline-mute: #d4d4e0;
+  --color-divider-soft: #e8e8ed;
+  --color-surface-app: #f7f7f8;
+  --color-link: #0075ad; /* link blue: inline links (5.06:1 on white) */
   /* Meaningful boundaries: input borders, selected indicators, table rules.
    * Must clear 3:1 against canvas and surface (WCAG 1.4.11); the spec's
-   * #999999 mute is 2.85:1 on white, so the boundary step stays at the
-   * adjusted #737373. Decorative hairlines use --color-line / -strong. */
-  --color-edge: #737373;
-  --color-ink: #000000; /* the universal ink: every text job, and the primary pill fill */
-  --color-ink-muted: #595959; /* secondary sentences: #999999 adjusted to clear 4.5:1 (7.00:1 on white) */
-  --color-ink-subtle: #666666; /* meta sentences: clears 4.5:1 on canvas and surface */
+   * muted step #6c6c89 clears at 5.07:1 on white. Decorative hairlines use
+   * --color-line / -strong and never carry meaning or fill a surface. */
+  --color-edge: #6c6c89;
+  --color-ink: #121217; /* near-true-black: every text job */
+  --color-ink-muted: #65657f; /* secondary sentences: #6c6c89 deepened one step (5.6:1 on white) */
+  --color-ink-subtle: #6c6c89; /* meta sentences: the raw spec step, 4.73:1 on surface-1 */
+  --color-ink-soft: #333333; /* legal-copy dark grey */
+  --color-ls-gray: #6c6c89; /* raw spec muted step */
   /* Quaternary: disabled and decorative only, never a sentence to read. */
-  --color-ink-faint: #bfbfbf; /* ink-disabled */
-  --color-ink-mute: #999999; /* spec helper grey: decorative chrome only, never sentence text */
+  --color-ink-faint: #bfbfbf;
+  --color-ink-mute: #999999; /* decorative chrome only, never sentence text */
   --color-ink-disabled: #bfbfbf;
-  --color-accent: #006e1a; /* green as text: Cash hue darkened to clear 4.5:1 (6.04:1 on surface-app) */
-  --color-accent-fill: #00e013; /* Cash Green fill for indicators only: progress, slider, chart bars, check dots */
-  --color-accent-deep: #005c15; /* darker text-safe green */
-  --color-accent-soft: #e6ffe9; /* green tint wash; accent text clears 4.5:1 on it */
-  --color-on-accent: #000000; /* black on the green fill (11.67:1) */
-  --color-warn: #d70015; /* functional semantic only: catch + error, always icon + label */
-  --color-warn-soft: #ffebe9;
-  --color-verify: #006e1a; /* matched figures: as accent above */
-  --color-verify-soft: #e6ffe9;
-  --color-sun: #ffcc00; /* systemYellow, retained for rating marks */
-  --color-scrim: rgb(0 0 0 / 0.45); /* sheet scrim: pure black at reduced alpha */
+  --color-accent: #5423e7; /* LS Purple as text and focus: 7.58:1 on white */
+  --color-accent-fill: #5423e7; /* the violet fill: primary pill on light, progress, slider, chart bars */
+  --color-accent-deep: #3d16b8; /* pressed/hover step of the violet fill */
+  --color-accent-soft: #feebfc; /* surface-2 wash; accent text clears 4.5:1 on it (6.68:1) */
+  --color-on-accent: #ffffff; /* white on the violet fill (7.58:1) */
+  --color-warn: #d50b3e; /* alert red: functional semantic only, always icon + label */
+  --color-warn-soft: #fdeef4; /* pale rose wash; warn text clears 4.5:1 on it */
+  --color-on-warn: #ffffff; /* white on the solid warn badge (5.32:1) */
+  --color-verify: #176b3c; /* trust green deepened for text: 6.55:1 on white */
+  --color-verify-soft: #e6f4ec; /* pale trust-green wash */
+  --color-on-verify: #ffffff; /* white on the solid verify badge */
+  --color-sun: #ffc233; /* sunshine yellow, retained for rating marks */
+  --color-scrim: rgb(0 0 0 / 0.45); /* sheet scrim */
 
-  /* ---- Cash Green scale (reference ramp around #00e013) ------------------
-   * Available to components as bg-brand-200 etc. Green at 200 is a fill
-   * with black text or a progress indicator — never small text on white
-   * (1.80:1); text-safe green is brand-500 above. The dark end collapses
-   * to ink: the brand-mark tile is a black square with a green glyph. */
-  --color-brand-25: #e6ffe9;
-  --color-brand-50: #b8ffc0;
-  --color-brand-100: #66f58a;
-  --color-brand-200: #00e013;
-  --color-brand-300: #00c011;
-  --color-brand-400: #009b1a;
-  --color-brand-500: #006e1a;
-  --color-brand-600: #005c15;
-  --color-brand-700: #044a12;
-  --color-brand-800: #022a0a;
-  --color-brand-850: #011a06;
-  --color-brand-900: #000000; /* ink: the brand-mark square */
+  /* ---- LS Purple ramp (reference scale around #5423e7) -------------------
+   * Available to components as bg-brand-200 etc. The 200 step is the
+   * spec's orchid plum: an illustration accent on ink, never small text
+   * on white (2.75:1) and never on the purple hero. The dark end
+   * collapses to ink: the brand-mark tile is a white square with a
+   * purple glyph, and illustration tiles sit ink with a plum glyph. */
+  --color-brand-25: #f6f0ff;
+  --color-brand-50: #ece2ff;
+  --color-brand-100: #d9c6ff;
+  --color-brand-200: #cf75ff; /* orchid plum step */
+  --color-brand-300: #b45cff;
+  --color-brand-400: #8b3dff;
+  --color-brand-500: #5423e7; /* LS Purple */
+  --color-brand-600: #3d16b8;
+  --color-brand-700: #2e0d8c;
+  --color-brand-800: #1d085c;
+  --color-brand-850: #150540;
+  --color-brand-900: #121217; /* ink: the illustration tile ground */
 
-  /* Cash Sans is proprietary; Inter at weight 400 is the spec's named
-   * substitute, loaded self-hosted in layout.tsx. A locally installed
-   * Cash Sans wins where present; Helvetica Neue and below are the spec's
-   * fallback chain. Mono stays system except the Receipt's scoped Geist. */
-  --font-sans:
-    "Cash Sans", var(--font-inter), "Helvetica Neue", helvetica, ui-sans-serif, system-ui,
-    sans-serif;
+  /* Two typefaces with a strict role split. Circular Pro Book is
+   * licensed; Geist at weight 400 is the spec's named free substitute for
+   * display, loaded self-hosted in layout.tsx (a locally installed
+   * Circular Pro wins where present). Inter carries every body and label
+   * role. Mono stays system except the Receipt's scoped Geist. */
+  --font-sans: "Inter", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Circular Pro Book", var(--font-geist-display), "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* ---- Single weight -------------------------------------------------------
-   * Cash App holds every tier at weight 400; the page never gets heavier, it
-   * gets larger. The medium/semibold utilities therefore collapse to 400 in
-   * the token layer, so existing markup keeps its class names while rendering
-   * at the single weight. Bold (700) survives only for inline emphasis in
-   * prose (the spec's body-bold), never as a display weight. */
+   * Display never exceeds 400: the tiers read loud through size and
+   * negative tracking, never through weight. UI emphasis stops at the
+   * spec's 500 (body-strong, buttons, eyebrow), so the semibold utility
+   * collapses onto 500 in the token layer and existing markup keeps its
+   * class names. Bold (700) survives only for inline emphasis in prose,
+   * never as a display weight. */
   --font-weight-normal: 400;
-  --font-weight-medium: 400;
-  --font-weight-semibold: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 500;
   --font-weight-bold: 700;
 
   /* ---- Type ramp ---------------------------------------------------------
-   * The Cash ladder, carried on this app's role names: 56px display at
-   * -1.68px tracking and a line-height tighter than the size, 40px section
-   * and money figures at -1.20px, 25px lead, 18px body at -0.54px, and the
-   * 16px floor for every sentence (callout/footnote/field). Caption (14px)
-   * is labels only, never a sentence; micro (12px) is timestamps and
-   * reference codes only. Negative tracking on every tier (-0.03em at
-   * display/body sizes, -0.02em below) is the typographic signature.
+   * The Lemon Squeezy ladder, carried on this app's role names: 80px
+   * display at -3.2px tracking and line-height 1.0, 56px section at
+   * -1.68px, 38.4px and 26px feature tiers, then Inter at 18px with the
+   * generous 1.7 leading for paragraphs. The 16px floor for every
+   * sentence (callout/footnote/field) is this project's rule and sits on
+   * the spec's body-md step (16px / 1.6); caption (14px) is labels only,
+   * never a sentence, and the eyebrow is the spec's 14px / 500 /
+   * 2px-tracked uppercase label. Micro (12px) is timestamps and codes.
    * Fluid sizes reach their upper bound at 1280px; phones step the hero
-   * down to 36px per the responsive spec (never below body sizes).
+   * down from 80px (never below body sizes).
    * -------------------------------------------------------------------- */
-  --text-large-title: clamp(2.25rem, 1.55rem + 3.5vw, 3.5rem);
-  --text-large-title--line-height: 0.95;
-  --text-large-title--letter-spacing: -0.03em;
-  --text-title-1: clamp(1.75rem, 1.45rem + 1.5vw, 2.5rem);
-  --text-title-1--line-height: 1.1;
+  --text-large-title: clamp(2.75rem, 1.35rem + 5.2vw, 5rem);
+  --text-large-title--line-height: 1;
+  --text-large-title--letter-spacing: -0.04em;
+  --text-title-1: clamp(2rem, 1.55rem + 1.9vw, 3.5rem);
+  --text-title-1--line-height: 1.14;
   --text-title-1--letter-spacing: -0.03em;
-  --text-title-2: clamp(1.375rem, 1.25rem + 0.6vw, 1.5625rem);
-  --text-title-2--line-height: 1.19;
-  --text-title-2--letter-spacing: -0.03em;
-  --text-title-3: 1.25rem;
-  --text-title-3--line-height: 1.415;
-  --text-title-3--letter-spacing: -0.03em;
+  --text-title-2: clamp(1.625rem, 1.45rem + 0.9vw, 2.4rem);
+  --text-title-2--line-height: 1.2;
+  --text-title-2--letter-spacing: -0.02em;
+  --text-title-3: 1.625rem;
+  --text-title-3--line-height: 1.22;
+  --text-title-3--letter-spacing: -0.02em;
   --text-body: 1.125rem;
-  --text-body--line-height: 1.4;
-  --text-body--letter-spacing: -0.03em;
+  --text-body--line-height: 1.7;
+  --text-body--letter-spacing: 0;
   --text-callout: 1rem;
-  --text-callout--line-height: 1.5;
-  --text-callout--letter-spacing: -0.02em;
+  --text-callout--line-height: 1.6;
+  --text-callout--letter-spacing: 0;
   --text-footnote: 1rem;
-  --text-footnote--line-height: 1.5;
-  --text-footnote--letter-spacing: -0.02em;
+  --text-footnote--line-height: 1.6;
+  --text-footnote--letter-spacing: 0;
   --text-caption: 0.875rem;
-  --text-caption--line-height: 1.3;
-  --text-caption--letter-spacing: -0.02em;
+  --text-caption--line-height: 1.6;
+  --text-caption--letter-spacing: 0;
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.2;
-  --text-micro--letter-spacing: -0.02em;
+  --text-micro--letter-spacing: 0;
+  --text-eyebrow: 0.875rem;
+  --text-eyebrow--line-height: 1.6;
+  --text-eyebrow--letter-spacing: 0.143em; /* 2px at 14px */
   --text-figure-hero: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
-  --text-figure-hero--line-height: 0.95;
+  --text-figure-hero--line-height: 1;
   --text-figure-hero--letter-spacing: -0.03em;
-  --text-figure: clamp(1.75rem, 1.5rem + 1.1vw, 2.5rem);
-  --text-figure--line-height: 1.1;
-  --text-figure--letter-spacing: -0.03em;
+  --text-figure: clamp(1.75rem, 1.5rem + 1.1vw, 2.4rem);
+  --text-figure--line-height: 1.2;
+  --text-figure--letter-spacing: -0.02em;
   --text-figure-row: 1.125rem;
   --text-figure-row--line-height: 1.2;
-  --text-figure-row--letter-spacing: -0.03em;
+  --text-figure-row--letter-spacing: -0.02em;
 
   /* 16px on purpose: iOS Safari zooms the page when a smaller field takes focus. */
   --text-field: 1rem;
-  --text-field--line-height: 1.5;
-  --text-field--letter-spacing: -0.02em;
+  --text-field--line-height: 1.6;
+  --text-field--letter-spacing: 0;
 
   /* ---- Shape -------------------------------------------------------------
-   * Three Cash tiers carry the system: pills at 999px for every button,
-   * control, input and chip (rounded-control/input/xs are all pills now);
-   * the oversized 100px mid-card radius (--radius-card-mid), applied where
-   * the surface geometry supports it (the sheet's top edge on phones, whose
-   * drag handle and header already inset content clear of the arc); and
-   * circles at 50% for avatars/provider tiles. Dense shell cards and the
-   * rows inside them sit at 40px / 32px instead of a literal 100px: at the
-   * 16-24px padding those cards carry, a 100px arc would push the first
-   * text line outside the card's own background. --radius-xs keeps a small
-   * 8px corner for the chat-bubble tail and chart-bar tops only. */
+   * The radius scale is binary: sharp (0px) on full-bleed bands, or
+   * generous pill geometry on every action. Buttons and controls are
+   * full pills; dense shell cards sit at the 40px step (--radius-card,
+   * the 2xl tier) and sheets at 32px (xl, the checkout-card step), with
+   * inset rows at 20px (lg) nested inside them. Text inputs take the
+   * spec's 8px small-surface step (--radius-input / --radius-md), never
+   * the pill. The 12-24px middle tier stays off primary CTAs: a control
+   * is either a pill or an 8px field. Circles at 50% carry avatars and
+   * provider tiles. */
   --radius-pill: 999px;
-  --radius-card-mid: 100px;
-  --radius-control: 999px;
-  --radius-input: 999px;
-  --radius-card: 2.5rem;
-  --radius-sheet: 2.5rem;
+  --radius-card-mid: 2.5rem; /* 40px: the 2xl tier, legacy alias */
+  --radius-control: 999px; /* every button and icon control is a pill */
+  --radius-input: 0.5rem; /* text-input: the 8px step */
+  --radius-md: 0.5rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 2rem;
+  --radius-2xl: 2.5rem;
+  --radius-3xl: 3rem;
+  --radius-card: 2.5rem; /* 40px shell cards */
+  --radius-sheet: 2rem; /* 32px sheets */
   --radius-card-sm: 2rem;
-  --radius-row: 2rem;
+  --radius-row: 1.25rem; /* 20px inset rows */
   --radius-tile: 50%;
   --radius-xs: 0.5rem; /* bubble tail, chart-bar tops, small icon wells */
   --radius-mini: 999px; /* skeleton bars, inline-link focus, code chips */
@@ -197,14 +228,14 @@
   /* ---- Space ------------------------------------------------------------ */
   --spacing-card: 1.25rem;
   --spacing-card-md: 1.5rem;
-  --spacing-band-y: 5.625rem; /* 90px full-bleed section stride */
-  --spacing-band-x: 1.25rem; /* 20px band gutter */
-  --spacing-cta-x: 1.25rem; /* 20px pill horizontal padding */
+  --spacing-band-y: 7.5rem; /* 120px full-bleed section stride */
+  --spacing-band-x: 2.5rem; /* 40px band gutter */
+  --spacing-cta-x: 1.5rem; /* 24px pill horizontal padding */
 
   /* ---- Elevation ----------------------------------------------------------
-   * None. The brand ships no CSS box-shadow on its surfaces: depth comes
-   * from the surface transition (green canvas to white card to app-grey
-   * well) and hairline borders. The shadow tokens stay defined as none so
+   * None. The system ships essentially no CSS box-shadow on its surfaces:
+   * depth comes from the surface transition (purple canvas to white card
+   * to surface-1 well) and hairline borders. The shadow tokens stay defined as none so
    * the shadow-* utilities components already carry render flat; focus
    * rings (outlines) and the composer's focus glow are indicators, not
    * elevation, and are unaffected.
@@ -238,44 +269,51 @@
   color-scheme: light;
 }
 
-/* ---- Dark: the black inversion ---------------------------------------
- * Surfaces are neutral near-blacks and greys (no green tint — the earlier
- * green-tinted dark read overly green). Cash Green survives only where it
- * earns its place: the full-bleed canvas-green nav and hero band (inherited
- * from @theme, constant across themes, black text on it at 11.67:1),
- * accent text/fills (pure #00e013 clears 4.5:1 as text on black, 11.67:1),
- * verify, and indicator fills. The primary pill inverts for free: bg-ink /
- * text-canvas is a white pill with black text here. Shadows stay none;
- * separation is lightness steps plus hairlines. -------------------------- */
+/* ---- Dark: ink-grounded neutrals ---------------------------------------
+ * The captured system is light-only, so dark keeps this project's own
+ * neutral ladder, retinted onto the LS ink: surfaces step up from
+ * #121217 through violet-tinted near-blacks, and separation is lightness
+ * steps plus hairlines. The voltage surfaces stay constant across
+ * themes (inherited from @theme): the purple hero/nav band with white
+ * text (7.58:1), the sunshine announcement bar, and the pink split
+ * panel. Accent text lightens to the spec's orchid plum #cf75ff (6.79:1
+ * on the ink ground), scoped below the fold and never on the hero; the
+ * violet fill itself stays #5423e7 with white text in both themes.
+ * Shadows stay none. ---------------------------------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #000000;
-  --color-canvas-deep: #000000;
-  --color-surface: #171717;
-  --color-surface-raised: #262626;
-  --color-page: #000000; /* page behind the shells */
-  --color-shell: #171717; /* shell card surface */
-  --color-inset: #262626; /* rows pressed into the shell */
-  --color-muted: #262626;
+  --color-canvas: #121217;
+  --color-canvas-deep: #121217;
+  --color-surface: #1e1e28;
+  --color-surface-1: #1e1e28;
+  --color-surface-2: #2e1a38; /* dark lavender wash */
+  --color-surface-raised: #2a2a38;
+  --color-page: #121217; /* page behind the shells */
+  --color-shell: #1e1e28; /* shell card surface */
+  --color-inset: #2a2a38; /* rows pressed into the shell */
+  --color-muted: #2a2a38;
   --color-line: rgb(235 235 245 / 0.18); /* decorative hairline */
   --color-line-strong: rgb(235 235 245 / 0.32);
-  --color-edge: #8e8e93; /* neutral boundary, clears 3:1 */
+  --color-edge: #8e8ea3; /* neutral boundary, clears 3:1 */
+  --color-link: #57bce9; /* link blue lightened for dark text (link blue alone is 3.69:1 here) */
   --color-ink: #ffffff;
-  --color-ink-muted: #d1d1d6;
-  --color-ink-subtle: #a1a1a6;
+  --color-ink-muted: #c6c6d9;
+  --color-ink-subtle: #a8a8bd;
   --color-ink-faint: #6e6e73; /* disabled and decorative only */
-  --color-accent: #00e013; /* pure Cash Green clears 4.5:1 as text on dark surfaces */
-  --color-accent-fill: #00e013; /* indicators in both themes */
-  --color-accent-deep: #66f58a;
-  --color-accent-soft: #0b2e16; /* dark green wash; accent text clears 4.5:1 on it */
-  --color-on-accent: #000000;
-  --color-warn: #ff6b61; /* lightened to clear 4.5:1 on its wash */
-  --color-warn-soft: #3a1713;
-  --color-verify: #00e013;
-  --color-verify-soft: #0b2e16;
-  --color-sun: #ffd60a; /* systemYellow */
-  --color-scrim: rgb(0 0 0 / 0.62); /* darker veil over near-black surfaces */
+  --color-accent: #cf75ff; /* orchid plum clears 4.5:1 as text on dark surfaces */
+  --color-accent-fill: #5423e7; /* the violet fill in both themes */
+  --color-accent-deep: #3d16b8;
+  --color-accent-soft: #241243; /* dark violet wash; plum accent text clears 4.5:1 on it */
+  --color-on-accent: #ffffff;
+  --color-warn: #ff7a9e; /* alert red lightened to clear 4.5:1 on its wash */
+  --color-warn-soft: #3a1220;
+  --color-on-warn: #121217; /* ink on the lightened solid warn badge */
+  --color-verify: #3ecf7a; /* trust green lightened for dark text */
+  --color-verify-soft: #0f2e1d;
+  --color-on-verify: #121217; /* ink on the lightened solid verify badge */
+  --color-sun: #ffc233; /* sunshine yellow */
+  --color-scrim: rgb(18 18 23 / 0.62); /* darker veil over ink surfaces */
 }
 
 /* ---- shadcn bridge ------------------------------------------------------
@@ -409,8 +447,8 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-sans);
-    /* Single-weight system: headings get larger, never heavier. */
+    font-family: var(--font-display);
+    /* Display stays at weight 400: headings get larger, never heavier. */
     font-weight: 400;
     letter-spacing: -0.03em;
     text-wrap: balance;
@@ -448,7 +486,7 @@
     font-family: var(--font-sans);
     font-weight: 400;
     font-variant-numeric: tabular-nums lining-nums;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     word-spacing: normal;
   }
 
@@ -498,6 +536,11 @@
  * round. */
 .rounded-control,
 .rounded-input,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl,
 .rounded-card,
 .rounded-card-sm,
 .rounded-sheet,

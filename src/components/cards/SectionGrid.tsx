@@ -290,12 +290,6 @@ export function SectionGrid({
                 {priceSummary.cadence === "month" ? "a month" : "a year"}
                 {priceSummary.allEqual ? " each" : ""}
               </span>
-              {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
-                </>
-              )}
             </p>
             <motion.div
               aria-hidden
@@ -303,7 +297,7 @@ export function SectionGrid({
               animate={{ scaleX: 1, opacity: 1 }}
               transition={spring.gentle}
               style={{ transformOrigin: "left" }}
-              className="relative mx-1 h-2 rounded-full bg-muted"
+              className="relative mx-1 h-2 rounded-full bg-line"
             >
               {priceSummary.ticks.map((tick) => (
                 <span

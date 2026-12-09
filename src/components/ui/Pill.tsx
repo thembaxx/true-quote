@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 export type PillTone = "accent" | "neutral" | "catch" | "verify";
 
 const TONE: Record<PillTone, string> = {
-  accent: "border-accent/30 bg-accent-soft text-accent",
-  neutral: "border-line bg-muted text-ink-muted",
-  catch: "border-warn/35 bg-warn-soft text-warn",
-  verify: "border-verify/35 bg-verify-soft text-verify",
+  accent: "border-transparent bg-accent-fill text-on-accent",
+  neutral: "border-transparent bg-ink text-canvas",
+  catch: "border-transparent bg-warn text-on-warn",
+  verify: "border-transparent bg-verify text-on-verify",
 };
 
-/** A small labelled chip: rank badge, status, category. Text, never colour alone. */
+/** A small solid labelled badge: rank, status, category. Text, never colour alone. */
 export function Pill({
   tone = "neutral",
   dot = false,

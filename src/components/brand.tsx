@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * The brand-mark square: a Cash Green receipt on a black tile, the check
- * (the product promise) cut through it in black. Constant across themes —
- * the mark sits on the green nav band in both appearances.
+ * The brand-mark square: a purple receipt on a white tile, the check
+ * (the product promise) cut through it in ink. Constant across themes —
+ * the mark sits on the purple nav band in both appearances.
  */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
@@ -33,9 +33,9 @@ export function Wordmark({ className = "" }: { className?: string }) {
 
 export function Brand({ className = "" }: { className?: string }) {
   return (
-    // The lockup only appears on the canvas-green nav band, so its ink is
-    // the constant on-green black in both appearances.
-    <span className={"inline-flex items-center gap-2.5 text-on-green " + className}>
+    // The lockup only appears on the purple nav band, so its ink is the
+    // constant on-hero white in both appearances.
+    <span className={"inline-flex items-center gap-2.5 text-on-hero " + className}>
       <BrandMark className="size-7" />
       <Wordmark className="text-body" />
     </span>

@@ -57,7 +57,7 @@ export function AnimatedTabs({
         role="group"
         aria-label={ariaLabel}
         className={cx(
-          "inline-flex min-h-11 select-none items-center gap-0.5 self-start rounded-control border border-line bg-muted p-0.5",
+          "inline-flex min-h-11 select-none items-center gap-0.5 self-start rounded-control border border-line bg-line p-0.5",
           tabsContainerClassName,
         )}
       >
@@ -78,7 +78,7 @@ export function AnimatedTabs({
                 <motion.span
                   layoutId={indicatorLayoutId}
                   aria-hidden
-                  className="absolute inset-0 rounded-xs border border-line bg-surface shadow-rest"
+                  className="absolute inset-0 rounded-xs border border-edge/40 bg-surface-raised shadow-rest"
                   transition={reduce ? { duration: 0 } : spring.snappy}
                 />
               )}
