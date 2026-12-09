@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
 import dynamic from "next/dynamic";
 import { z } from "zod";
@@ -235,11 +235,25 @@ export function LiveTuner({
   variant?: "inline" | "sheet";
 }) {
   const input = useMemo(() => readInput(message), [message]);
+  // The inline panel is CSS-hidden below md, but mounting it still fired
+  // the dynamic imports on phones — the audience least able to pay for
+  // them. Gate the mount itself on the breakpoint the CSS uses; phones
+  // reach the same panel through the What-if sheet, mounted on open.
+  const isDesktop = useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(min-width: 768px)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 768px)").matches,
+    () => false,
+  );
   if (!input) return null;
 
   if (variant === "sheet") {
     return <Panel input={input} message={message} profile={profile} verified={verified} />;
   }
+  if (!isDesktop) return null;
 
   return (
     <section

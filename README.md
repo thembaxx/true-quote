@@ -109,19 +109,28 @@ after 30 days and has its own Clear.
 
 ```sh
 pnpm check              # everything below, in order
-pnpm check:grounding    # 48 replay cases through the verifier
-pnpm check:engines      # 22 money invariants on the live engines
-pnpm check:freshness    # 9 provenance rules: every row dated, stale rows fail
-pnpm check:summary      # 8 annual-summary rules on the live derivation
-pnpm check:pdf          # 3 PDF-schedule rules on the generated document
-pnpm check:properties   # 12 properties over 250 generated cases each
-pnpm check:impossible   # 5 IMPOSSIBLE.md entries match the code
-pnpm check:decisions    # 20 rules of the lock/bind loop
-pnpm check:saved        # 20 compare-shelf rules on the live module
-pnpm check:ratelimit    # 9 guardrail rules: per-connection limit and model retirement
-pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
+pnpm check:grounding    # replay cases through the verifier
+pnpm check:engines      # money invariants on the live engines
+pnpm check:freshness    # provenance rules: every row dated, stale rows fail
+pnpm check:summary      # annual-summary rules on the live derivation
+pnpm check:pdf          # PDF-schedule rules on the generated document
+pnpm check:properties   # money properties over generated cases
+pnpm check:impossible   # IMPOSSIBLE.md entries match the code
+pnpm check:decisions    # rules of the lock/bind loop, retention and erasure
+pnpm check:inline       # inline answer projected from verified cards
+pnpm check:saved        # compare-shelf rules on the live module
+pnpm check:intake       # intake registry, validators and derivations
+pnpm check:compare      # attribute diffing for comparison sections
 pnpm check:coverage     # every tool field is rendered by the catalog or allowlisted
 pnpm check:freeze       # tool/component surface matches the archived freeze
+pnpm check:assumptions  # assumption chips show only engine-used values, never income
+pnpm check:privacy      # journal redaction rules (income and date of birth)
+pnpm check:ratelimit    # guardrail rules: per-connection + global limits, model retirement
+pnpm check:contrast     # colour-token contrast in both themes
+pnpm check:type         # type-ramp rules across components
+pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
+pnpm test               # Vitest: HTTP handler guards and component behaviour
+pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile
 ```
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,

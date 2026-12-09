@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
+import { GeistMono } from "geist/font/mono";
 import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 
@@ -54,7 +55,9 @@ export function Receipt({
   });
 
   return (
-    <div className="squircle rounded-row border border-line/60 bg-shell p-4 shadow-link-widget">
+    <div
+      className={`${GeistMono.variable} squircle rounded-row border border-line/60 bg-shell p-4 shadow-link-widget`}
+    >
       <div className="flex items-center gap-3">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
           <motion.span

@@ -52,7 +52,7 @@ the bottom of this file. The prose explains why. The machine entry names the pro
 - **Check that now passes:** `pnpm check:impossible` finds `effectiveFrom`, `rateCardVersion` and
   `sourceUrl` in the search output, and `pnpm check:engines` fails once a row is more than a
   year past its effective date.
-- **What changed:** every medical row now carries its scheme's published 2026 contribution,
+- **What changed:** every medical row now carries its scheme's published 2027 contribution,
   the effective date, the document version and the URL of the scheme's own rate table. The
   search output exposes them, so the assistant can name the rate card behind a figure. The
   premium no longer carries an invented age loading: contributions are community rated, as

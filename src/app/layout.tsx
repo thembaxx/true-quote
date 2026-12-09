@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+
+// Geist Mono is deliberately not loaded here: its only designed use is the
+// quote reference in Receipt (which scopes the variable class itself), and
+// every other font-mono role falls back to the system mono stack. Loading
+// a second font family on every page taxed the low-bandwidth audience for
+// a receipt almost nobody sees on first paint.
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -64,7 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en-ZA"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

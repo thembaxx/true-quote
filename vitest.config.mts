@@ -11,9 +11,24 @@ import { defineConfig } from "vitest/config";
  */
 export default defineConfig({
   resolve: {
-    alias: {
-      "@": resolve(dirname(fileURLToPath(import.meta.url)), "src"),
-    },
+    alias: [
+      {
+        // next/font/local only resolves under the Next compiler.
+        find: /^geist\/font\/mono$/,
+        replacement: resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          "tests/unit/stubs/geist-mono.ts",
+        ),
+      },
+      {
+        find: /^@\/(.*)$/,
+        replacement: resolve(dirname(fileURLToPath(import.meta.url)), "src/$1"),
+      },
+      {
+        find: "@",
+        replacement: resolve(dirname(fileURLToPath(import.meta.url)), "src"),
+      },
+    ],
   },
   test: {
     include: ["tests/unit/**/*.test.{ts,tsx}"],

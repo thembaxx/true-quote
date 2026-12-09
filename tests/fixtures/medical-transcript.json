@@ -1,1 +1,275 @@
-{"chatId":"e2e-fixture-chat","messages":[{"parts":[{"type":"text","text":"Details from the intake card:\n- children: 2\n- childAges: 8, 8\n- adults: 2\nUse these values when calling the tools. Income is a budget ceiling, not a premium."}],"id":"vTwwGor8b7QKTcr3","role":"user"},{"id":"3fab4db9-245a-45b6-adb8-c8be8ec9feda","role":"assistant","parts":[{"type":"step-start"},{"type":"tool-planMedicalYear","toolCallId":"call_16894496261438877429","state":"output-available","input":{"children":2,"childAges":[8,8],"adults":2},"output":{"inputs":{"children":2,"childAges":[8,8],"adults":2},"options":[{"planId":"bonitas-bonstart-plus","scheme":"Bonitas","plan":"BonStart Plus","tier":"hospital-only","monthlyPremiumZar":6201,"annualPremiumZar":74412,"annualShortfallZar":906,"annualTotalZar":75318,"highlight":"Strong in-hospital cover at 99% of scheme tariff.","finePrintCatch":"Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.","effectiveFrom":"2027-01-01","rateCardVersion":"Bonitas 2027 Contribution Increase Comparison","sourceUrl":"https://www.bonitas.co.za/wp-content/uploads/2026/09/2027_Contribution_Increase_Comparison.pdf","lateJoinerPenaltyPct":0,"lateJoinerPenaltyZar":0,"gpCoverPct":89,"specialistCoverPct":82,"dayClinicCoverPct":100,"admissionCoverPct":99,"chronicMedsCoverPct":100,"gpCopayZar":80,"specialistCopayZar":285,"admissionCopayZar":1290,"dayToDayNote":"Network GP visits unlimited"},{"planId":"medihelp-medmove","scheme":"Medihelp","plan":"MedMove","tier":"hospital-only","monthlyPremiumZar":7392,"annualPremiumZar":88704,"annualShortfallZar":1562,"annualTotalZar":90266,"highlight":"Hospital cover at 100% of scheme tariff.","finePrintCatch":"Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.","effectiveFrom":"2027-01-01","rateCardVersion":"Medihelp 2027 Member Guide, monthly contributions","sourceUrl":"https://www.medihelp.co.za/docs/default-source/about-medihelp-2027/guides/member-guide-2027-lr.pdf","lateJoinerPenaltyPct":0,"lateJoinerPenaltyZar":0,"gpCoverPct":81,"specialistCoverPct":69,"dayClinicCoverPct":100,"admissionCoverPct":100,"chronicMedsCoverPct":100,"gpCopayZar":140,"dayToDayNote":"Network GP visits unlimited"},{"planId":"bestmed-beat1","scheme":"Bestmed","plan":"Beat1","tier":"hospital-only","monthlyPremiumZar":7036,"annualPremiumZar":84432,"annualShortfallZar":6200,"annualTotalZar":90632,"highlight":"Hospital cover at 100% of scheme tariff with no savings account.","finePrintCatch":"Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine is covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered. Specialised scans share a R21 757 family limit.","effectiveFrom":"2027-01-01","rateCardVersion":"Bestmed Beat1 Product Brochure 2027 (updated September 2026)","sourceUrl":"https://www.bestmed.co.za/-/media/project/bestmed/downloads/member_guides/2027/beat/beat-1-product-brochure-2027.pdf","lateJoinerPenaltyPct":0,"lateJoinerPenaltyZar":0,"gpCoverPct":0,"specialistCoverPct":0,"dayClinicCoverPct":100,"admissionCoverPct":100,"chronicMedsCoverPct":100,"dayToDayNote":"Hospital plan only"},{"planId":"momentum-evolve","scheme":"Momentum Health","plan":"Evolve","tier":"hospital-only","monthlyPremiumZar":8704,"annualPremiumZar":104448,"annualShortfallZar":6200,"annualTotalZar":110648,"highlight":"Full hospital cover at Evolve Network hospitals with no overall annual limit.","finePrintCatch":"No day-to-day cover from risk: face-to-face GP and specialist visits are yours unless you buy HealthSaver (4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation, and chronic medicine must be obtained at State facilities. Up to three children charged.","effectiveFrom":"2027-01-01","rateCardVersion":"Momentum Medical Scheme 2027 brochure, individual contributions","sourceUrl":"https://eb.aon.co.za/media/q22npnhe/2027_momentum_medical_scheme_marketing_brochure.pdf","lateJoinerPenaltyPct":0,"lateJoinerPenaltyZar":0,"gpCoverPct":0,"specialistCoverPct":0,"dayClinicCoverPct":90,"admissionCoverPct":98,"chronicMedsCoverPct":100,"admissionCopayZar":2100,"dayToDayNote":"No day-to-day cover from risk"},{"planId":"discovery-essential-smart","scheme":"Discovery Health","plan":"Essential Smart","tier":"saver","monthlyPremiumZar":9328,"annualPremiumZar":111936,"annualShortfallZar":3740,"annualTotalZar":115676,"highlight":"Partial day-to-day cover with wellness-linked benefits.","finePrintCatch":"Smart network GPs carry a R135 co-payment per visit; specialist visits are not a defined benefit (limited Personal Health Fund cover only). Hospital admission carries an R8 050 upfront payment; day surgery is covered only for defined Day Surgery Network procedures. Three children are charged.","effectiveFrom":"2027-01-01","rateCardVersion":"Discovery Health Medical Scheme 2027 contributions table","sourceUrl":"https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/contribution-table.pdf","lateJoinerPenaltyPct":0,"lateJoinerPenaltyZar":0,"gpCoverPct":82,"specialistCoverPct":0,"dayClinicCoverPct":100,"admissionCoverPct":92,"chronicMedsCoverPct":100,"gpCopayZar":135,"admissionCopayZar":8050,"dayToDayNote":"Smart network GPs"}],"mix":{"gpVisitsPerYear":4,"specialistVisitsPerYear":2,"chronicMonthlyZar":1250},"assumptions":["Twelve months of premiums plus out-of-pocket for 4 GP visits, 2 specialist visits and R1 250 of chronic medication a month.","Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.","Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.","The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.","The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.","Showing 5 of 5 medical plans in this dataset."]},"callProviderMetadata":{"google":{"thoughtSignature":"EqMBCqABAVjVB3vUrxtmz081m1MhZU6RWPN81rQeGX2t8x5KC8Ca0SxUFBhFdeSR3NfL9rbCBDLerCj1hSVKUHqLQp0CQVpL+7qvi9VEt12YjgtF/bLqdkqzR9/CQVmn2/OyaUVP4qq97ma7N+862RUzJBEvmX1+suPFke50J7EOn8Av/GH8GlnJNV05MPcoZrFHEGfdYpovutn7TEoHL8iJnPDNYw=="}},"resultProviderMetadata":{"google":{"thoughtSignature":"EqMBCqABAVjVB3vUrxtmz081m1MhZU6RWPN81rQeGX2t8x5KC8Ca0SxUFBhFdeSR3NfL9rbCBDLerCj1hSVKUHqLQp0CQVpL+7qvi9VEt12YjgtF/bLqdkqzR9/CQVmn2/OyaUVP4qq97ma7N+862RUzJBEvmX1+suPFke50J7EOn8Av/GH8GlnJNV05MPcoZrFHEGfdYpovutn7TEoHL8iJnPDNYw=="}}},{"type":"step-start"},{"type":"text","text":"","state":"done"},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/root","value":"main"}}},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/elements/main","value":{"type":"SectionGrid","props":{"title":"Annual cost of care for a family of four (2 adults, 2 children)","subtitle":"Includes twelve months of premiums plus out-of-pocket estimates for 4 GP visits, 2 specialist visits and R1 250 of monthly chronic medication.","columns":1},"children":["compare-table","caveats-card","refine-1","refine-2"]}}}},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/elements/compare-table","value":{"type":"CompareTableCard","category":"medical","productIds":["bonitas-bonstart-plus","medihelp-medmove","bestmed-beat1","momentum-evolve","discovery-essential-smart"]}}}},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/elements/caveats-card","value":{"type":"CaveatsCard","items":["Twelve months of premiums plus out-of-pocket for 4 GP visits, 2 specialist visits and R1 250 of chronic medication a month.","Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.","Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.","The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.","The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.","Showing 5 of 5 medical plans in this dataset."]}}}},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/elements/refine-1","value":{"type":"RefineButton","label":"Simulate a GP visit on BonStart Plus","promptText":"Simulate a GP visit on BonStart Plus"}}}},{"type":"data-spec","data":{"type":"patch","patch":{"op":"add","path":"/elements/refine-2","value":{"type":"RefineButton","label":"Simulate a specialist visit on BonStart Plus","promptText":"Simulate a specialist visit on BonStart Plus"}}}}]}]}
+{
+  "chatId": "e2e-fixture-chat",
+  "messages": [
+    {
+      "parts": [
+        {
+          "type": "text",
+          "text": "Details from the intake card:\n- children: 2\n- childAges: 8, 8\n- adults: 2\nUse these values when calling the tools. Income is a budget ceiling, not a premium."
+        }
+      ],
+      "id": "vTwwGor8b7QKTcr3",
+      "role": "user"
+    },
+    {
+      "id": "3fab4db9-245a-45b6-adb8-c8be8ec9feda",
+      "role": "assistant",
+      "parts": [
+        { "type": "step-start" },
+        {
+          "type": "tool-planMedicalYear",
+          "toolCallId": "call_16894496261438877429",
+          "state": "output-available",
+          "input": { "children": 2, "childAges": [8, 8], "adults": 2 },
+          "output": {
+            "inputs": { "children": 2, "childAges": [8, 8], "adults": 2 },
+            "options": [
+              {
+                "planId": "bonitas-bonstart-plus",
+                "scheme": "Bonitas",
+                "plan": "BonStart Plus",
+                "tier": "hospital-only",
+                "monthlyPremiumZar": 6201,
+                "annualPremiumZar": 74412,
+                "annualShortfallZar": 906,
+                "annualTotalZar": 75318,
+                "highlight": "Strong in-hospital cover at 99% of scheme tariff.",
+                "finePrintCatch": "Network GP visits unlimited (authorisation after 10th) at R80 per visit. GP-referred specialist visits: 2 per family to R2 590 incl. medicine/scans, R285 co-payment per visit. Network hospital admission: R1 290 co-payment (non-network adds R13 230). Chronic medicine from DSP only or 30% co-payment.",
+                "effectiveFrom": "2027-01-01",
+                "rateCardVersion": "Bonitas 2027 Contribution Increase Comparison",
+                "sourceUrl": "https://www.bonitas.co.za/wp-content/uploads/2026/09/2027_Contribution_Increase_Comparison.pdf",
+                "lateJoinerPenaltyPct": 0,
+                "lateJoinerPenaltyZar": 0,
+                "gpCoverPct": 89,
+                "specialistCoverPct": 82,
+                "dayClinicCoverPct": 100,
+                "admissionCoverPct": 99,
+                "chronicMedsCoverPct": 100,
+                "gpCopayZar": 80,
+                "specialistCopayZar": 285,
+                "admissionCopayZar": 1290,
+                "dayToDayNote": "Network GP visits unlimited"
+              },
+              {
+                "planId": "medihelp-medmove",
+                "scheme": "Medihelp",
+                "plan": "MedMove",
+                "tier": "hospital-only",
+                "monthlyPremiumZar": 7392,
+                "annualPremiumZar": 88704,
+                "annualShortfallZar": 1562,
+                "annualTotalZar": 90266,
+                "highlight": "Hospital cover at 100% of scheme tariff.",
+                "finePrintCatch": "Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. Specialist visits share R1 100 per family a year at network specialists. Day procedures outside the day-procedure network leave first R13 520 to you. R1 848 is above R900 income; students pay R864.",
+                "effectiveFrom": "2027-01-01",
+                "rateCardVersion": "Medihelp 2027 Member Guide, monthly contributions",
+                "sourceUrl": "https://www.medihelp.co.za/docs/default-source/about-medihelp-2027/guides/member-guide-2027-lr.pdf",
+                "lateJoinerPenaltyPct": 0,
+                "lateJoinerPenaltyZar": 0,
+                "gpCoverPct": 81,
+                "specialistCoverPct": 69,
+                "dayClinicCoverPct": 100,
+                "admissionCoverPct": 100,
+                "chronicMedsCoverPct": 100,
+                "gpCopayZar": 140,
+                "dayToDayNote": "Network GP visits unlimited"
+              },
+              {
+                "planId": "bestmed-beat1",
+                "scheme": "Bestmed",
+                "plan": "Beat1",
+                "tier": "hospital-only",
+                "monthlyPremiumZar": 7036,
+                "annualPremiumZar": 84432,
+                "annualShortfallZar": 6200,
+                "annualTotalZar": 90632,
+                "highlight": "Hospital cover at 100% of scheme tariff with no savings account.",
+                "finePrintCatch": "Hospital plan only: out-of-hospital GP, specialist and acute medicine costs are yours, except some preventative care. CDL chronic medicine is covered on formulary (30% co-payment off formulary); non-CDL chronic medicine is not covered. Specialised scans share a R21 757 family limit.",
+                "effectiveFrom": "2027-01-01",
+                "rateCardVersion": "Bestmed Beat1 Product Brochure 2027 (updated September 2026)",
+                "sourceUrl": "https://www.bestmed.co.za/-/media/project/bestmed/downloads/member_guides/2027/beat/beat-1-product-brochure-2027.pdf",
+                "lateJoinerPenaltyPct": 0,
+                "lateJoinerPenaltyZar": 0,
+                "gpCoverPct": 0,
+                "specialistCoverPct": 0,
+                "dayClinicCoverPct": 100,
+                "admissionCoverPct": 100,
+                "chronicMedsCoverPct": 100,
+                "dayToDayNote": "Hospital plan only"
+              },
+              {
+                "planId": "momentum-evolve",
+                "scheme": "Momentum Health",
+                "plan": "Evolve",
+                "tier": "hospital-only",
+                "monthlyPremiumZar": 8704,
+                "annualPremiumZar": 104448,
+                "annualShortfallZar": 6200,
+                "annualTotalZar": 110648,
+                "highlight": "Full hospital cover at Evolve Network hospitals with no overall annual limit.",
+                "finePrintCatch": "No day-to-day cover from risk: face-to-face GP and specialist visits are yours unless you buy HealthSaver (4 virtual GP consultations yearly). Major medical events carry a R2 100 co-payment per authorisation, and chronic medicine must be obtained at State facilities. Up to three children charged.",
+                "effectiveFrom": "2027-01-01",
+                "rateCardVersion": "Momentum Medical Scheme 2027 brochure, individual contributions",
+                "sourceUrl": "https://eb.aon.co.za/media/q22npnhe/2027_momentum_medical_scheme_marketing_brochure.pdf",
+                "lateJoinerPenaltyPct": 0,
+                "lateJoinerPenaltyZar": 0,
+                "gpCoverPct": 0,
+                "specialistCoverPct": 0,
+                "dayClinicCoverPct": 90,
+                "admissionCoverPct": 98,
+                "chronicMedsCoverPct": 100,
+                "admissionCopayZar": 2100,
+                "dayToDayNote": "No day-to-day cover from risk"
+              },
+              {
+                "planId": "discovery-essential-smart",
+                "scheme": "Discovery Health",
+                "plan": "Essential Smart",
+                "tier": "saver",
+                "monthlyPremiumZar": 9328,
+                "annualPremiumZar": 111936,
+                "annualShortfallZar": 3740,
+                "annualTotalZar": 115676,
+                "highlight": "Partial day-to-day cover with wellness-linked benefits.",
+                "finePrintCatch": "Smart network GPs carry a R135 co-payment per visit; specialist visits are not a defined benefit (limited Personal Health Fund cover only). Hospital admission carries an R8 050 upfront payment; day surgery is covered only for defined Day Surgery Network procedures. Three children are charged.",
+                "effectiveFrom": "2027-01-01",
+                "rateCardVersion": "Discovery Health Medical Scheme 2027 contributions table",
+                "sourceUrl": "https://www.discovery.co.za/wcm/discoverycoza/assets/faz/medical-aid/2027/benefit-information/contribution-table.pdf",
+                "lateJoinerPenaltyPct": 0,
+                "lateJoinerPenaltyZar": 0,
+                "gpCoverPct": 82,
+                "specialistCoverPct": 0,
+                "dayClinicCoverPct": 100,
+                "admissionCoverPct": 92,
+                "chronicMedsCoverPct": 100,
+                "gpCopayZar": 135,
+                "admissionCopayZar": 8050,
+                "dayToDayNote": "Smart network GPs"
+              }
+            ],
+            "mix": {
+              "gpVisitsPerYear": 4,
+              "specialistVisitsPerYear": 2,
+              "chronicMonthlyZar": 1250
+            },
+            "assumptions": [
+              "Twelve months of premiums plus out-of-pocket for 4 GP visits, 2 specialist visits and R1 250 of chronic medication a month.",
+              "Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
+              "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
+              "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
+              "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
+              "Showing 5 of 5 medical plans in this dataset."
+            ]
+          },
+          "callProviderMetadata": {
+            "google": {
+              "thoughtSignature": "EqMBCqABAVjVB3vUrxtmz081m1MhZU6RWPN81rQeGX2t8x5KC8Ca0SxUFBhFdeSR3NfL9rbCBDLerCj1hSVKUHqLQp0CQVpL+7qvi9VEt12YjgtF/bLqdkqzR9/CQVmn2/OyaUVP4qq97ma7N+862RUzJBEvmX1+suPFke50J7EOn8Av/GH8GlnJNV05MPcoZrFHEGfdYpovutn7TEoHL8iJnPDNYw=="
+            }
+          },
+          "resultProviderMetadata": {
+            "google": {
+              "thoughtSignature": "EqMBCqABAVjVB3vUrxtmz081m1MhZU6RWPN81rQeGX2t8x5KC8Ca0SxUFBhFdeSR3NfL9rbCBDLerCj1hSVKUHqLQp0CQVpL+7qvi9VEt12YjgtF/bLqdkqzR9/CQVmn2/OyaUVP4qq97ma7N+862RUzJBEvmX1+suPFke50J7EOn8Av/GH8GlnJNV05MPcoZrFHEGfdYpovutn7TEoHL8iJnPDNYw=="
+            }
+          }
+        },
+        { "type": "step-start" },
+        { "type": "text", "text": "", "state": "done" },
+        {
+          "type": "data-spec",
+          "data": { "type": "patch", "patch": { "op": "add", "path": "/root", "value": "main" } }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/main",
+              "value": {
+                "type": "SectionGrid",
+                "props": {
+                  "title": "Annual cost of care for a family of four (2 adults, 2 children)",
+                  "subtitle": "Includes twelve months of premiums plus out-of-pocket estimates for 4 GP visits, 2 specialist visits and R1 250 of monthly chronic medication.",
+                  "columns": 1
+                },
+                "children": ["compare-table", "caveats-card", "refine-1", "refine-2"]
+              }
+            }
+          }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/compare-table",
+              "value": {
+                "type": "CompareTableCard",
+                "category": "medical",
+                "productIds": [
+                  "bonitas-bonstart-plus",
+                  "medihelp-medmove",
+                  "bestmed-beat1",
+                  "momentum-evolve",
+                  "discovery-essential-smart"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/caveats-card",
+              "value": {
+                "type": "CaveatsCard",
+                "items": [
+                  "Twelve months of premiums plus out-of-pocket for 4 GP visits, 2 specialist visits and R1 250 of chronic medication a month.",
+                  "Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
+                  "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
+                  "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
+                  "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
+                  "Showing 5 of 5 medical plans in this dataset."
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/refine-1",
+              "value": {
+                "type": "RefineButton",
+                "label": "Simulate a GP visit on BonStart Plus",
+                "promptText": "Simulate a GP visit on BonStart Plus"
+              }
+            }
+          }
+        },
+        {
+          "type": "data-spec",
+          "data": {
+            "type": "patch",
+            "patch": {
+              "op": "add",
+              "path": "/elements/refine-2",
+              "value": {
+                "type": "RefineButton",
+                "label": "Simulate a specialist visit on BonStart Plus",
+                "promptText": "Simulate a specialist visit on BonStart Plus"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
