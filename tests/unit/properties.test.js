@@ -4,21 +4,28 @@
 // still has to keep every total equal to its parts. A failure prints the shrunk
 // counterexample and the seed.
 // Run with `pnpm check:properties`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 import fc from "fast-check";
 
-const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
-const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
-const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
-  await import("../src/lib/data/credit-offers.ts");
-const { householdPremiumCents, lateJoinerPenaltyPct, medicalYear, searchMedicalYear } =
-  await import("../src/lib/engine/medical.ts");
-const { insuranceMonthlyCents } = await import("../src/lib/engine/insurance.ts");
-const { creditOption } = await import("../src/lib/engine/credit.ts");
-const { householdTotal } = await import("../src/lib/engine/household.ts");
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import {
+  CREDIT_OFFERS,
+  NCA_INITIATION_CAP_ZAR,
+  NCA_SERVICE_FEE_CAP_ZAR,
+} from "@/lib/data/credit-offers";
+import {
+  householdPremiumCents,
+  lateJoinerPenaltyPct,
+  medicalYear,
+  searchMedicalYear,
+} from "@/lib/engine/medical";
+import { insuranceMonthlyCents } from "@/lib/engine/insurance";
+import { creditOption } from "@/lib/engine/credit";
+import { householdTotal } from "@/lib/engine/household";
 
 /** Every property runs this many generated cases before it is allowed to pass. */
 const RUNS = 250;
@@ -337,32 +344,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("property check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      await check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      for (const line of String(error.message).split("\n").slice(0, 8))
-        console.log(`        ${line}`);
-    }
+describe("money properties", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} properties held over ${RUNS} cases each`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

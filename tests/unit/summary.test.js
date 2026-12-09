@@ -1,11 +1,11 @@
 // Invariants for the annual summary bar, asserted on the live derivation.
 // Run with `pnpm check:summary`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
 
-const { readTurnSummary } = await import("../src/lib/turn-summary.ts");
+
+import { readTurnSummary } from "@/lib/turn-summary";
 
 const message = (...parts) => ({ id: "m", role: "assistant", parts });
 const tool = (name, output) => ({
@@ -145,31 +145,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("summary check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      console.log(`        ${error.message}`);
-    }
+describe("annual summary", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} summary rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

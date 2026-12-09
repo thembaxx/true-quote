@@ -1,12 +1,12 @@
 // The PDF schedule must carry the same figures and terms as the quote sheet.
 // Run with `pnpm check:pdf`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
 import { inflateSync } from "node:zlib";
-import { fileURLToPath, pathToFileURL } from "node:url";
 
-const { buildQuoteScheduleDoc, scheduleFileName } = await import("../src/lib/quote-pdf.ts");
+
+import { buildQuoteScheduleDoc, scheduleFileName } from "@/lib/quote-pdf";
 
 /** Pulls the text back out of the Flate-compressed PDF streams. */
 function pdfText(buffer) {
@@ -124,31 +124,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("pdf check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      await check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      console.log(`        ${error.message}`);
-    }
+describe("pdf schedule", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} schedule rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

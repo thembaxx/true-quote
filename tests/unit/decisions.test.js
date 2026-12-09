@@ -1,31 +1,35 @@
 // The decision endpoint is the pause in the loop, so its rules are checked on the live
 // code. Run with `pnpm check:decisions`. No model, no network, no build.
+import { afterAll, describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 
 // The store resolves DATA_DIR lazily, so it is set before the first import that opens
 // the store, and the checks get their own throwaway directory.
 const DATA = await mkdtemp(join(tmpdir(), "truequote-decisions-"));
 process.env.DATA_DIR = DATA;
 
-const { openRunJournal, pruneJournalRetention, readTurnsFrom, recordTurn } =
-  await import("../src/lib/runs.ts");
-const { DECISION_WINDOW_MS, appendDecision, confirmDecision, proposeDecision, readDecisionsFrom } =
-  await import("../src/lib/decisions.ts");
-const { closeStore, store } = await import("../src/lib/db.ts");
-const { eraseChat } = await import("../src/lib/erasure.ts");
-const { readEvents } = await import("../src/lib/event-store.ts");
-const { summarise } = await import("../src/lib/events.ts");
-const { searchCredit } = await import("../src/lib/engine/credit.ts");
-const { searchHomeLoan } = await import("../src/lib/engine/home-loan.ts");
-const { searchCreditCard } = await import("../src/lib/engine/credit-card.ts");
-const { searchMedical } = await import("../src/lib/engine/medical.ts");
+import { openRunJournal, pruneJournalRetention, readTurnsFrom, recordTurn } from "@/lib/runs";
+import {
+  DECISION_WINDOW_MS,
+  appendDecision,
+  confirmDecision,
+  proposeDecision,
+  readDecisionsFrom,
+} from "@/lib/decisions";
+import { closeStore, store } from "@/lib/db";
+import { eraseChat } from "@/lib/erasure";
+import { readEvents } from "@/lib/event-store";
+import { summarise } from "@/lib/events";
+import { searchCredit } from "@/lib/engine/credit";
+import { searchHomeLoan } from "@/lib/engine/home-loan";
+import { searchCreditCard } from "@/lib/engine/credit-card";
+import { searchMedical } from "@/lib/engine/medical";
 
 const CHAT = "checkchat";
 const NOW = Date.now();
@@ -667,36 +671,13 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("decision check");
-
-  try {
-    for (const [index, [name, check]] of CASES.entries()) {
-      try {
-        await check();
-        console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      } catch (error) {
-        failed += 1;
-        console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-        console.log(`        ${error.message}`);
-      }
-    }
-  } finally {
-    closeStore();
-    await rm(DATA, { recursive: true, force: true });
+describe("decisions", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
+});
 
-  console.log(`\n${CASES.length - failed}/${CASES.length} decision rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+afterAll(async () => {
+  closeStore();
+  await rm(DATA, { recursive: true, force: true });
+});

@@ -1,12 +1,12 @@
 // The guardrails on the paid endpoint: the per-connection limiter and the
 // model retirement path, asserted on the live modules with a fake clock.
 // Run with `pnpm check:ratelimit`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
 
-const {
+
+import {
   DEFAULT_GLOBAL_RATE_LIMIT_PER_MINUTE,
   DEFAULT_RATE_LIMIT_PER_MINUTE,
   MAX_GLOBAL_RATE_LIMIT_PER_MINUTE,
@@ -15,9 +15,12 @@ const {
   createRateLimiter,
   parseGlobalRateLimitPerMinute,
   parseRateLimitPerMinute,
-} = await import("../src/lib/rate-limit.ts");
-const { createModelSelector, isModelUnavailableError, modelIdsFromEnv } =
-  await import("../src/lib/model-fallback.ts");
+} from "@/lib/rate-limit";
+import {
+  createModelSelector,
+  isModelUnavailableError,
+  modelIdsFromEnv,
+} from "@/lib/model-fallback";
 
 class NoSuchModelError extends Error {
   constructor(message) {
@@ -192,31 +195,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("rate limit check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      console.log(`        ${error.message}`);
-    }
+describe("rate limit guardrails", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} guardrail rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

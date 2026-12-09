@@ -1,13 +1,13 @@
 // Invariants for the inline intake registry, its validators and its derivations.
 // Run with `pnpm check:intake`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 
 // The app modules are imported dynamically: static imports are linked before the
 // alias hooks run, and the app uses "@/..." specifiers.
-const {
+import {
   FIELDS,
   FIELD_IDS,
   ageFromDateOfBirth,
@@ -18,26 +18,30 @@ const {
   suggestedMonthlyBudgetZar,
   userFacingText,
   validateStep,
-} = await import("../src/lib/intake.ts");
-const { missingRequiredDetails, requiredInputs, requirementsForTools, toolsForText } =
-  await import("../src/lib/requirements.ts");
-const { PROVIDERS } = await import("../src/lib/providers.ts");
-const { DEFAULT_PROFILE } = await import("../src/lib/profile.ts");
-const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
-const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
-const { PERSONAL_INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans-personal.ts");
-const { CREDIT_OFFERS } = await import("../src/lib/data/credit-offers.ts");
-const { HOME_LOAN_OFFERS } = await import("../src/lib/data/home-loans.ts");
-const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
-const { formatZar } = await import("../src/lib/engine/money.ts");
-const {
+} from "@/lib/intake";
+import {
+  missingRequiredDetails,
+  requiredInputs,
+  requirementsForTools,
+  toolsForText,
+} from "@/lib/requirements";
+import { PROVIDERS } from "@/lib/providers";
+import { DEFAULT_PROFILE } from "@/lib/profile";
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import { PERSONAL_INSURANCE_PLANS } from "@/lib/data/insurance-plans-personal";
+import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
+import { formatZar } from "@/lib/engine/money";
+import {
   medicalSearchSchema,
   insuranceSearchSchema,
   creditSearchSchema,
   creditCardSearchSchema,
   homeLoanSearchSchema,
-} = await import("../src/lib/inputs.ts");
-const { tools } = await import("../src/lib/tools.ts");
+} from "@/lib/inputs";
+import { tools } from "@/lib/tools";
 
 // The three search schemas live in inputs.ts. The remaining tool schemas live in
 // tools.ts, so every mapping is checked against the schema its tool actually uses.
@@ -690,31 +694,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("intake check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      console.log(`        ${error.message}`);
-    }
+describe("intake", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} intake rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

@@ -1,14 +1,14 @@
 // Invariants the money engine must hold, asserted on the live code.
 // Run with `pnpm check:engines`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 
 // The app modules are imported dynamically: static imports are linked before the
 // alias hooks run, and the engine uses "@/..." specifiers.
-const { MEDICAL_PLANS, rateCardIsCurrent } = await import("../src/lib/data/medical-schemes.ts");
-const {
+import { MEDICAL_PLANS, rateCardIsCurrent } from "@/lib/data/medical-schemes";
+import {
   annualShortfall,
   householdPremiumCents,
   lateJoinerPenaltyCents,
@@ -16,19 +16,22 @@ const {
   outOfPocket,
   searchMedical,
   searchMedicalYear,
-} = await import("../src/lib/engine/medical.ts");
-const { insuranceSearchSchema, medicalSearchSchema } = await import("../src/lib/inputs.ts");
-const { searchInsurance } = await import("../src/lib/engine/insurance.ts");
-const { CREDIT_OFFERS, NCA_INITIATION_CAP_ZAR, NCA_SERVICE_FEE_CAP_ZAR } =
-  await import("../src/lib/data/credit-offers.ts");
-const { creditOption, searchCredit } = await import("../src/lib/engine/credit.ts");
-const { searchHomeLoan } = await import("../src/lib/engine/home-loan.ts");
-const { HOME_LOAN_OFFERS } = await import("../src/lib/data/home-loans.ts");
-const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
-const { searchCreditCard, cardPayoff } = await import("../src/lib/engine/credit-card.ts");
-const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
-const { householdTotal } = await import("../src/lib/engine/household.ts");
-const { formatZar } = await import("../src/lib/engine/money.ts");
+} from "@/lib/engine/medical";
+import { insuranceSearchSchema, medicalSearchSchema } from "@/lib/inputs";
+import { searchInsurance } from "@/lib/engine/insurance";
+import {
+  CREDIT_OFFERS,
+  NCA_INITIATION_CAP_ZAR,
+  NCA_SERVICE_FEE_CAP_ZAR,
+} from "@/lib/data/credit-offers";
+import { creditOption, searchCredit } from "@/lib/engine/credit";
+import { searchHomeLoan } from "@/lib/engine/home-loan";
+import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import { searchCreditCard, cardPayoff } from "@/lib/engine/credit-card";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
+import { householdTotal } from "@/lib/engine/household";
+import { formatZar } from "@/lib/engine/money";
 
 const near = (actual, expected, label) =>
   assert.ok(Math.abs(actual - expected) <= 0.005, `${label}: expected ${expected}, got ${actual}`);
@@ -664,31 +667,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("engine check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      console.log(`        ${error.message}`);
-    }
+describe("engine invariants", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} invariants held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

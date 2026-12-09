@@ -6,7 +6,7 @@
  * this module re-derives the promise from the tool results in the same turn and
  * reports anything that does not match. Its only import is the pure field
  * registry (./fields), so it still runs in the component, on the server and
- * in scripts/grounding-check.mjs.
+ * in tests/unit/grounding.test.js.
  */
 
 import { OFFER_GAP_FILL_KEYS, OFFER_NUMERIC_ATTRIBUTES, OFFER_STRING_ATTRIBUTES } from "./fields";

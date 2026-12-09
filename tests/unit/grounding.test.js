@@ -1,14 +1,13 @@
 // Replays recorded tool results through the grounding check.
 // Run with `pnpm check:grounding`. Zero dependencies, no model, no network.
+import { describe, expect, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
-import { pathToFileURL } from "node:url";
+
 
 // Dynamic, because static imports are linked before the alias hooks run.
-const { verifySpec } = await import("../src/lib/verify/grounding.ts");
-const { buildSpecFromToolParts, resolveRenderedSpec } =
-  await import("../src/lib/deterministic-spec.ts");
-const { tools } = await import("../src/lib/tools.ts");
+import { verifySpec } from "@/lib/verify/grounding";
+import { buildSpecFromToolParts, resolveRenderedSpec } from "@/lib/deterministic-spec";
+import { tools } from "@/lib/tools";
 
 const MEDICAL_CALL = {
   type: "tool-searchMedicalPlans",
@@ -870,39 +869,13 @@ const CASES = [
   },
 ];
 
-export function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map((test) => test.name.length));
-
-  console.log("grounding check");
-
-  for (const [index, test] of CASES.entries()) {
-    const report = verifySpec(test.spec, test.parts ?? PARTS);
-    const codes = [...report.errors, ...report.warnings].map((finding) => finding.code).sort();
-    const expected = [...test.expect.codes].sort();
-    const ok = report.ok === test.expect.ok && JSON.stringify(codes) === JSON.stringify(expected);
-
-    if (!ok) failed += 1;
-
-    const seen = codes.length > 0 ? codes.join(",") : "clean";
-    console.log(
-      `  ${ok ? "pass" : "FAIL"}  ${String(index + 1).padStart(2)}. ${test.name.padEnd(width)}  ${seen}`,
-    );
-
-    if (!ok) {
-      console.log(`        expected ok=${test.expect.ok} codes=[${expected.join(",")}]`);
-      console.log(`        got      ok=${report.ok} codes=[${codes.join(",")}]`);
-      for (const finding of [...report.errors, ...report.warnings]) {
-        console.log(`        ${finding.message}`);
-      }
-    }
+describe("grounding", () => {
+  for (const test of CASES) {
+    it(test.name, () => {
+      const report = verifySpec(test.spec, test.parts ?? PARTS);
+      const codes = [...report.errors, ...report.warnings].map((finding) => finding.code).sort();
+      expect(report.ok).toBe(test.expect.ok);
+      expect(codes).toEqual([...test.expect.codes].sort());
+    });
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} cases passed`);
-  return { failed, total: CASES.length };
-}
-
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const { failed } = run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

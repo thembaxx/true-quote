@@ -2,14 +2,14 @@
 // that matter: only values an engine really used, and nothing that would leak
 // the income the transcript redacts.
 // Run with `pnpm check:assumptions`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 import fc from "fast-check";
 
-const { assumptionChips } = await import("../src/lib/assumptions.ts");
-const { formatZar } = await import("../src/lib/engine/money.ts");
+import { assumptionChips } from "@/lib/assumptions";
+import { formatZar } from "@/lib/engine/money";
 
 const RUNS = 250;
 
@@ -142,32 +142,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("assumptions check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      await check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      for (const line of String(error.message).split("\n").slice(0, 8))
-        console.log(`        ${line}`);
-    }
+describe("assumption chips", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} assumption rules held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});

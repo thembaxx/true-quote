@@ -1,15 +1,15 @@
 // Runs the IMPOSSIBLE.md list against the live code.
 // Every entry carries a probe: `resolved` entries must still pass it, `blocked`
 // entries must still fail it. The day a blocked probe starts passing, this exits 1.
+import { describe, expect, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-const { tools } = await import("../src/lib/tools.ts");
+import { tools } from "@/lib/tools";
 
 const SAMPLE_HOUSEHOLD = {
   children: 1,
@@ -77,69 +77,28 @@ function anchorIds(markdown) {
   return [...markdown.matchAll(/^## .*\{#([a-z0-9-]+)\}/gm)].map((match) => match[1]);
 }
 
-export async function run() {
-  const problems = [];
-  const markdown = await readFile(join(ROOT, "IMPOSSIBLE.md"), "utf8");
-  const block = markdown.match(/<!-- impossible-list -->\s*```json\s*([\s\S]*?)```/);
-
-  if (!block) {
-    console.log("impossible check");
-    console.log("  FAIL  no <!-- impossible-list --> JSON block in IMPOSSIBLE.md");
-    return { failed: 1, total: 0 };
-  }
-
-  const entries = JSON.parse(block[1]);
-  const anchors = new Set(anchorIds(markdown));
-  const ids = new Set(entries.map((entry) => entry.id));
-
-  for (const id of anchors) {
-    if (!ids.has(id)) problems.push(`{#${id}} has prose but no entry in the list`);
-  }
-
-  console.log("impossible check");
-
-  const width = Math.max(...entries.map((entry) => entry.id.length));
-  let rows = 0;
-
-  for (const entry of entries) {
-    rows += 1;
-
-    if (!anchors.has(entry.id)) {
-      problems.push(`${entry.id} has no prose heading with {#${entry.id}}`);
-      continue;
+describe("impossible list", () => {
+  it("entries match prose anchors and probes match statuses", async () => {
+    const markdown = await readFile(join(ROOT, "IMPOSSIBLE.md"), "utf8");
+    const block = markdown.match(/<!-- impossible-list -->\s*```json\s*([\s\S]*?)```/);
+    expect(block, "no impossible-list JSON block in IMPOSSIBLE.md").toBeTruthy();
+    const entries = JSON.parse(block[1]);
+    const anchors = new Set(anchorIds(markdown));
+    const ids = new Set(entries.map((entry) => entry.id));
+    for (const id of anchors) {
+      expect(ids.has(id), `{#${id}} has prose but no entry in the list`).toBe(true);
     }
-
-    const probe = PROBES[entry.probe];
-    if (!probe) {
-      problems.push(`${entry.id} names an unknown probe, "${entry.probe}"`);
-      continue;
-    }
-
-    const present = await probe();
-    const expected = entry.status === "resolved";
-    const ok = present === expected;
-    const state = present ? "present" : "absent";
-
-    console.log(
-      `  ${ok ? "pass" : "FAIL"}  ${entry.status.padEnd(8)}  ${entry.id.padEnd(width)}  ${state.padEnd(7)}  ${entry.title}`,
-    );
-
-    if (!ok) {
-      problems.push(
+    for (const entry of entries) {
+      expect(anchors.has(entry.id), `${entry.id} has no prose heading`).toBe(true);
+      const probe = PROBES[entry.probe];
+      expect(probe, `${entry.id} names an unknown probe`).toBeTypeOf("function");
+      const present = await probe();
+      expect(
+        present,
         present
           ? `${entry.id} is now possible: move it to the resolved list`
           : `${entry.id} regressed: the probe no longer passes`,
-      );
+      ).toBe(entry.status === "resolved");
     }
-  }
-
-  for (const problem of problems) console.log(`        ${problem}`);
-  console.log(`\n${rows - problems.length}/${rows} entries match the code`);
-
-  return { failed: problems.length, total: rows };
-}
-
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+  });
+});

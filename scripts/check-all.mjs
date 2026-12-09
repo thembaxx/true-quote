@@ -1,26 +1,18 @@
-// Runs every check in order and exits non-zero if any of them fails.
-// Run with `pnpm check`. No model, no network, no build.
+// Runs every script check in order and exits non-zero if any of them
+// fails, then the Vitest suites (pnpm check chains `vitest run` after
+// this). No model, no network, no build.
+//
+// Only text-policy checks run here — the ones that scan source text rather
+// than execute behaviour (field coverage by substring, the freeze list,
+// contrast token math, type-ramp line rules, agent-text rules). Behaviour
+// checks live in tests/unit/*.test.js under Vitest, where isolation,
+// filtering and coverage come from the runner instead of this harness.
 
 import "./lib/alias-hooks.mjs";
 
 const checks = [
-  ["grounding", await import("./grounding-check.mjs")],
-  ["engines", await import("./engine-check.mjs")],
-  ["freshness", await import("./freshness-check.mjs")],
-  ["summary", await import("./summary-check.mjs")],
-  ["pdf", await import("./pdf-check.mjs")],
-  ["properties", await import("./property-check.mjs")],
-  ["impossible", await import("./impossible-check.mjs")],
-  ["decisions", await import("./decision-check.mjs")],
-  ["inline", await import("./inline-check.mjs")],
-  ["saved", await import("./saved-quotes-check.mjs")],
-  ["intake", await import("./intake-check.mjs")],
-  ["compare", await import("./compare-check.mjs")],
   ["coverage", await import("./field-coverage-check.mjs")],
   ["freeze", await import("./freeze-check.mjs")],
-  ["assumptions", await import("./assumptions-check.mjs")],
-  ["privacy", await import("./privacy-check.mjs")],
-  ["ratelimit", await import("./rate-limit-check.mjs")],
   ["contrast", await import("./contrast-check.mjs")],
   ["type", await import("./type-check.mjs")],
   ["agents", await import("./agent-text-check.mjs")],

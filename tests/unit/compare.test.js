@@ -2,14 +2,14 @@
 // rely on: equal attributes merge, regulated rows are never dropped, a missing
 // value is never read as zero, and money compares on cents.
 // Run with `pnpm check:compare`. No model, no network, no build.
+import { describe, it } from "vitest";
 
-import "./lib/alias-hooks.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath, pathToFileURL } from "node:url";
+
 import fc from "fast-check";
 
-const { diffOptions, summarisePrices } = await import("../src/lib/compare.ts");
-const { buildComparableOptions, compareViews } = await import("../src/lib/compare-attributes.ts");
+import { diffOptions, summarisePrices } from "@/lib/compare";
+import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
 
 const RUNS = 250;
 const KEY_POOL = ["premium", "excess", "cover", "term", "network"];
@@ -439,32 +439,8 @@ const CASES = [
   ],
 ];
 
-export async function run() {
-  let failed = 0;
-  const width = Math.max(...CASES.map(([name]) => name.length));
-
-  console.log("compare check");
-
-  for (const [index, [name, check]] of CASES.entries()) {
-    try {
-      await check();
-      console.log(`  pass  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-    } catch (error) {
-      failed += 1;
-      console.log(`  FAIL  ${String(index + 1).padStart(2)}. ${name.padEnd(width)}`);
-      for (const line of String(error.message).split("\n").slice(0, 8))
-        console.log(`        ${line}`);
-    }
+describe("compare diffing", () => {
+  for (const [name, fn] of CASES) {
+    it(name, fn);
   }
-
-  console.log(`\n${CASES.length - failed}/${CASES.length} compare cases held`);
-  return { failed, total: CASES.length };
-}
-
-if (
-  process.argv[1] &&
-  pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
-) {
-  const { failed } = await run();
-  process.exit(failed === 0 ? 0 : 1);
-}
+});
