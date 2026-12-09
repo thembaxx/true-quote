@@ -86,7 +86,7 @@ export function AnimatedTabs({
                 {tab.icon}
                 {tab.label}
                 {tab.badge && (
-                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
+                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-micro text-ink-subtle">
                     {tab.badge}
                   </span>
                 )}

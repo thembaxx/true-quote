@@ -68,13 +68,11 @@ export function AuditStepRow({
     >
       <Marker state={state} />
       <div className="min-w-0 flex-1">
-        <p className="text-control font-medium text-ink">{step.label}</p>
-        <p className="mt-0.5 font-mono text-caption tabular-nums leading-relaxed text-ink-subtle">
-          {step.detail}
-        </p>
+        <p className="text-footnote font-medium text-ink">{step.label}</p>
+        <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">{step.detail}</p>
       </div>
       {step.tag && (
-        <span className="mt-0.5 shrink-0 rounded border border-line bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-muted">
+        <span className="mt-0.5 shrink-0 rounded border border-line bg-muted/60 px-1.5 py-0.5 font-mono text-micro font-medium text-ink-muted">
           {step.tag}
         </span>
       )}

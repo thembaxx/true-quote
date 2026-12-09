@@ -27,7 +27,7 @@ export function UnavailableCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+      className="squircle flex w-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
     >
       <div className="flex items-start gap-3.5">
         <span
@@ -38,25 +38,19 @@ export function UnavailableCard({
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
-          <p className="text-pretty break-words text-body leading-relaxed text-ink-muted">
-            {reason}
-          </p>
+          <p className="text-pretty break-words text-body text-ink-muted">{reason}</p>
         </div>
       </div>
 
       {canStill && (
         <div className="border-t border-line/70 pt-4">
           <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
-          <p className="mt-1.5 text-pretty break-words text-body leading-relaxed text-ink">
-            {canStill}
-          </p>
+          <p className="mt-1.5 text-pretty break-words text-body text-ink">{canStill}</p>
         </div>
       )}
 
       {nextStep && (
-        <p className="break-words px-2 pb-1 text-footnote leading-relaxed text-ink-subtle">
-          {nextStep}
-        </p>
+        <p className="break-words px-2 pb-1 text-footnote text-ink-subtle">{nextStep}</p>
       )}
     </motion.article>
   );

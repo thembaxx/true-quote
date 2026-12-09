@@ -125,9 +125,9 @@ export function AnnualCostCard({
       <header className="flex items-center gap-3.5 pb-4">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
         <div className="min-w-0 flex-1">
-          <h3 className="font-sans text-callout font-semibold leading-snug tracking-[-0.01em] text-ink max-sm:text-footnote">
-            <span className="block break-words">{provider}</span>
-            <span className="block break-words hyphens-auto text-footnote font-normal leading-snug text-ink-muted max-sm:text-caption">
+          <h3 className="font-sans text-callout font-semibold leading-snug text-ink">
+            <span className="block break-words hyphens-auto">{provider}</span>
+            <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
               {name}
             </span>
           </h3>
@@ -145,7 +145,7 @@ export function AnnualCostCard({
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 line-clamp-2 text-pretty text-callout leading-[1.48] text-ink max-sm:text-footnote">
+        <p className="mt-1.5 line-clamp-2 text-pretty text-callout text-ink">
           {keepMoneyTogether(finePrintCatch)}
         </p>
       </div>
@@ -175,7 +175,7 @@ export function AnnualCostCard({
                 transition={{ ...spring.gentle, delay: 0.06 }}
               />
             </div>
-            <p className="mt-2 text-footnote tabular-nums leading-relaxed text-ink-subtle max-sm:text-caption">
+            <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
               Premiums {premiumShare}% · expected care {100 - premiumShare}%
             </p>
           </div>
@@ -205,7 +205,7 @@ export function AnnualCostCard({
             <ProvenanceLine productId={productId} />
           </div>
           {highlight && (
-            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote leading-relaxed text-ink-muted max-sm:text-caption">
+            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
@@ -225,7 +225,7 @@ export function AnnualCostCard({
           aria-expanded={expanded}
           aria-label={`${expanded ? "Show less" : "Show all details"} for ${provider} ${name}`}
           onClick={() => setExpanded((value) => !value)}
-          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:text-footnote"
+          className="card-expand-toggle min-h-11 flex-1 items-center gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {!expanded && (
             <span
@@ -246,7 +246,7 @@ export function AnnualCostCard({
           type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-sm:text-footnote"
+          className="card-sheet-open min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-callout font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           View details
           <CaretRight aria-hidden className="size-4" />

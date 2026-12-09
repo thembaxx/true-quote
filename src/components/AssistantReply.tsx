@@ -142,48 +142,52 @@ export function AssistantReply({
 
   return (
     <OfferDetailProvider>
-      <article className="relative flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={statusKey}
-              aria-live="polite"
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={spring.snappy}
-              className={
-                "inline-flex items-center gap-1.5 text-caption font-medium " +
-                (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
-              }
-            >
-              {checked ? (
-                <motion.span
-                  initial={{ scale: 0.6 }}
-                  animate={{ scale: 1 }}
-                  transition={spring.bouncy}
-                  className="inline-flex"
-                >
-                  <Check aria-hidden className="size-3.5" weight="bold" />
-                </motion.span>
-              ) : failedCheck ? (
-                <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-              ) : pending ? (
-                <Dots tone="verify" />
-              ) : awaitingDetails ? (
-                <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
-              ) : (
-                <Info aria-hidden className="size-3.5" />
-              )}
-              {statusText}
-            </motion.span>
-          </AnimatePresence>
+      <article className="relative flex flex-col gap-5">
+        {/* Status, audit feed and assumptions are one cluster; the prose and
+            the deck that follow get the full section gap. */}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={statusKey}
+                aria-live="polite"
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -3 }}
+                transition={spring.snappy}
+                className={
+                  "inline-flex items-center gap-1.5 text-caption font-medium " +
+                  (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
+                }
+              >
+                {checked ? (
+                  <motion.span
+                    initial={{ scale: 0.6 }}
+                    animate={{ scale: 1 }}
+                    transition={spring.bouncy}
+                    className="inline-flex"
+                  >
+                    <Check aria-hidden className="size-3.5" weight="bold" />
+                  </motion.span>
+                ) : failedCheck ? (
+                  <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+                ) : pending ? (
+                  <Dots tone="verify" />
+                ) : awaitingDetails ? (
+                  <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
+                ) : (
+                  <Info aria-hidden className="size-3.5" />
+                )}
+                {statusText}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+
+          {/* Real tool calls while the turn is priced; one measured line once it settles. */}
+          <UnderwritingAuditFeed message={message} streaming={streaming} />
+
+          <AssumptionBar chips={chips} onChange={onChangeDetails} />
         </div>
-
-        {/* Real tool calls while the turn is priced; one measured line once it settles. */}
-        <UnderwritingAuditFeed message={message} streaming={streaming} />
-
-        <AssumptionBar chips={chips} onChange={onChangeDetails} />
 
         {/* The placeholder sits in the deck's slot: it fades out over the
             first real cards as they enter, in the place they land. */}
@@ -210,9 +214,9 @@ export function AssistantReply({
                 className="min-w-0"
                 onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
               >
-                <AIResponseContent className="!max-w-[62ch] !py-0 !text-[1rem] !leading-relaxed !tracking-[-0.01em] !text-ink" />
+                <AIResponseContent />
                 {showInline && inline && <InlineResult summary={inline} />}
-                <AIResponseActions className="!pt-0" />
+                <AIResponseActions />
               </AIResponse>
             ) : (
               showInline && inline && <InlineResult summary={inline} />

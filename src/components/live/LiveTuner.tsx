@@ -247,10 +247,8 @@ export function LiveTuner({
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-sans text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] text-ink">
-            What if?
-          </h2>
-          <p className="mt-1.5 max-w-[58ch] text-footnote leading-relaxed text-ink-muted">
+          <h2 className="font-sans text-title-2 font-semibold text-ink">What if?</h2>
+          <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
             Move one number. The premium and the catch rebalance on this device, from the same
             datasets — indicative where the dataset is indicative.
           </p>
@@ -278,7 +276,7 @@ export function WhatIfSheet({
   return (
     <Sheet open={open} onClose={onClose} title="What if?" snap="tall">
       <div className="flex flex-col gap-4 pb-2">
-        <p className="text-body leading-relaxed text-ink-muted">
+        <p className="text-body text-ink-muted">
           Move one number. The figures recompute on this device from the same datasets — indicative
           where the dataset is indicative, never a live quote. Nothing is sent back to the model.
         </p>

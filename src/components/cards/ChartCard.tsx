@@ -48,17 +48,13 @@ export function ChartCard({
   const barHeight = (valueZar: number) => Math.max((valueZar / max) * 100, valueZar > 0 ? 2 : 0);
 
   return (
-    <Card as="article" className="flex flex-col gap-3 p-3">
+    <Card as="article" className="flex flex-col gap-3 p-4">
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
         {subtitle && (
-          <p className="mt-1 text-caption leading-relaxed text-ink-muted">
-            {keepMoneyTogether(subtitle)}
-          </p>
+          <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
         )}
-        {seriesLabel && (
-          <p className="mt-1 text-caption leading-relaxed text-ink-subtle">{seriesLabel}</p>
-        )}
+        {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
       </div>
 
       <div>
@@ -123,7 +119,7 @@ export function ChartCard({
           </span>
         </div>
         {caption && (
-          <p className="mt-2 border-t border-line/70 pt-2 text-footnote leading-relaxed text-ink-subtle">
+          <p className="mt-2 border-t border-line/70 pt-2 text-footnote text-ink-subtle">
             {keepMoneyTogether(caption)}
           </p>
         )}

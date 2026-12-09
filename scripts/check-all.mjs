@@ -22,6 +22,7 @@ const checks = [
   ["privacy", await import("./privacy-check.mjs")],
   ["ratelimit", await import("./rate-limit-check.mjs")],
   ["contrast", await import("./contrast-check.mjs")],
+  ["type", await import("./type-check.mjs")],
   ["agents", await import("./agent-text-check.mjs")],
 ];
 

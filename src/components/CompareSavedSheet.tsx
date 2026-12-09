@@ -53,7 +53,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
               <th key={savedQuoteKey(quote)} scope="col" className="px-1 pb-2 align-top">
                 <span className="flex flex-col items-center gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
-                  <span className="text-center text-caption font-medium leading-tight text-ink">
+                  <span className="text-center text-caption font-medium text-ink">
                     {quote.provider}
                   </span>
                 </span>
@@ -88,9 +88,9 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
         </tbody>
       </table>
       {rows.length === 0 ? (
-        <p className="pt-1 text-caption text-ink-muted">All compared figures are the same here.</p>
+        <p className="pt-1 text-footnote text-ink-muted">All compared figures are the same here.</p>
       ) : (
-        <p className="pt-2 text-caption text-ink-subtle">Full catches stay on each card below.</p>
+        <p className="pt-2 text-footnote text-ink-subtle">Full catches stay on each card below.</p>
       )}
     </div>
   );
@@ -144,7 +144,7 @@ export function CompareSavedSheet({
     <Sheet open={open} onClose={onClose} title="Saved quotes" snap="tall">
       <div className="flex flex-col gap-5 pb-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="max-w-[46ch] text-footnote leading-relaxed text-ink-muted">
+          <p className="max-w-[46ch] text-footnote text-ink-muted">
             {total === 0
               ? "Quotes you keep wait here, so you can weigh them side by side."
               : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
@@ -171,7 +171,7 @@ export function CompareSavedSheet({
               <p className="text-callout font-semibold text-ink">
                 Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
               </p>
-              <p className="text-footnote leading-relaxed text-ink-muted">
+              <p className="text-footnote text-ink-muted">
                 This cannot be undone. The quotes stay in your comparison until you clear them.
               </p>
             </div>
@@ -198,7 +198,7 @@ export function CompareSavedSheet({
           <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-center">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
-            <p className="max-w-[34ch] text-footnote leading-relaxed text-ink-muted">
+            <p className="max-w-[34ch] text-footnote text-ink-muted">
               Lock a quote you like and choose Save. It waits here while you compare the next one.
             </p>
             <Button variant="secondary" size="sm" onClick={onClose} className="mt-1">
@@ -267,10 +267,10 @@ export function CompareSavedSheet({
                             <div className="flex min-w-0 items-center gap-3">
                               <ProviderTile name={quote.provider} size="md" />
                               <div className="min-w-0">
-                                <p className="min-w-0 break-words text-caption text-ink-subtle">
+                                <p className="min-w-0 break-words text-footnote text-ink-subtle">
                                   {quote.provider}
                                 </p>
-                                <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug tracking-[-0.01em] text-ink">
+                                <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug text-ink">
                                   {quote.name}
                                 </h4>
                               </div>
@@ -286,7 +286,7 @@ export function CompareSavedSheet({
                           </header>
 
                           {quote.finePrintCatch && (
-                            <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout leading-relaxed text-ink">
+                            <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout text-ink">
                               {keepMoneyTogether(quote.finePrintCatch)}
                             </p>
                           )}
@@ -359,7 +359,7 @@ export function CompareSavedSheet({
           </p>
         )}
 
-        <p className="border-t border-line pt-3 text-caption leading-relaxed text-ink-subtle">
+        <p className="border-t border-line pt-3 text-footnote text-ink-subtle">
           Every row was matched to the dataset that priced it; indicative rows are not live provider
           quotes. underwriting and final acceptance still sit with the provider.
         </p>

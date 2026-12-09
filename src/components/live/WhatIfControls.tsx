@@ -24,9 +24,7 @@ export function WhatIfControls({
     <div className="squircle flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5">
       {(summary || onReset) && (
         <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
-          {summary && (
-            <div className="min-w-0 text-caption leading-relaxed text-ink-muted">{summary}</div>
-          )}
+          {summary && <div className="min-w-0 text-caption text-ink-muted">{summary}</div>}
           {onReset && (
             <button
               type="button"

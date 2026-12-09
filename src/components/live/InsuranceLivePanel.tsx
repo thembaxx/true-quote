@@ -181,7 +181,7 @@ export function InsuranceLivePanel({
                 },
               ]}
             />
-            <p className="px-1 text-footnote leading-relaxed text-ink-muted">{plan.highlight}</p>
+            <p className="px-1 text-footnote text-ink-muted">{plan.highlight}</p>
           </SelectedDetailShell>
           <div>
             <LockQuoteButton

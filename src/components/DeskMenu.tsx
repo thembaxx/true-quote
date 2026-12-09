@@ -134,7 +134,7 @@ function DetailsForm({
         return (
           <div key={id} data-field={id} className="flex flex-col gap-1">
             <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-            <p id={helperId} className="text-caption leading-relaxed text-ink-muted">
+            <p id={helperId} className="text-footnote text-ink-muted">
               {FIELDS[id].helper}
             </p>
             <div className="mt-1.5">
@@ -151,7 +151,7 @@ function DetailsForm({
               <p
                 id={errorId}
                 role={id === firstError ? "alert" : undefined}
-                className="mt-1 text-caption text-warn"
+                className="mt-1 text-footnote text-warn"
               >
                 {error}
               </p>
@@ -169,10 +169,7 @@ function DetailsForm({
         Save details
       </motion.button>
       {saved && (
-        <p
-          role="status"
-          className="flex items-start gap-1.5 text-footnote leading-relaxed text-verify"
-        >
+        <p role="status" className="flex items-start gap-1.5 text-footnote text-verify">
           <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
           Details saved. They are reused in your next comparison.
         </p>
@@ -212,13 +209,10 @@ export function DeskMenu({
       <div className="flex flex-col gap-7 pb-2">
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
-            <h3
-              id="menu-details"
-              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
-            >
+            <h3 id="menu-details" className="font-sans text-title-3 font-semibold text-ink">
               Your details
             </h3>
-            <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+            <p className="mt-1 text-footnote text-ink-muted">
               Set once, reused in every comparison. Nothing here is required.
             </p>
           </div>
@@ -258,13 +252,10 @@ export function DeskMenu({
 
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>
-            <h3
-              id="menu-theme"
-              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
-            >
+            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
               Appearance
             </h3>
-            <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+            <p className="mt-1 text-footnote text-ink-muted">
               System follows your device. Light and dark stay until you change them.
             </p>
           </div>

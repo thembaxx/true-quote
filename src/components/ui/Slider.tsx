@@ -36,14 +36,11 @@ export function Slider({
       <div className="flex flex-col gap-0.5">
         <label
           htmlFor={id}
-          className="text-caption leading-tight text-ink-subtle transition-colors duration-short group-focus-within/slider:text-accent"
+          className="text-caption text-ink-subtle transition-colors duration-short group-focus-within/slider:text-accent"
         >
           {label}
         </label>
-        <output
-          htmlFor={id}
-          className="figure text-[1.125rem] font-semibold leading-tight tracking-[-0.025em] text-ink"
-        >
+        <output htmlFor={id} className="figure text-figure-row font-semibold text-ink">
           {text}
         </output>
       </div>

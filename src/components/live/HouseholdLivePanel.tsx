@@ -249,7 +249,7 @@ export function HouseholdLivePanel({
           ]}
         />
         {result.unpriced.length > 0 && (
-          <p className="px-1 text-footnote leading-relaxed text-warn">
+          <p className="px-1 text-footnote text-warn">
             Not priced, so excluded from the total:{" "}
             {result.unpriced.map((item) => item.reason).join(" ")}
           </p>

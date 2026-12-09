@@ -50,24 +50,22 @@ export function MetricCard({
 
   if (variant === "row") {
     return (
-      <div className="flex items-baseline justify-between gap-4 py-2.5">
+      <div className="flex items-baseline justify-between gap-4 py-2">
         <span className="text-footnote text-ink-muted">{label}</span>
         {isFigure ? (
           <Figure value={displayValue} size="row" tone={toneName} />
         ) : (
-          <span className="max-w-[34ch] text-right text-footnote leading-snug text-ink">
-            {displayValue}
-          </span>
+          <span className="max-w-[34ch] text-right text-footnote text-ink">{displayValue}</span>
         )}
       </div>
     );
   }
 
   return (
-    <Card as="article" className="flex h-full flex-col gap-3 p-3">
-      <div className="flex flex-1 flex-col gap-2.5 px-1 py-1">
+    <Card as="article" className="flex h-full flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-caption font-medium leading-none text-ink-subtle">{label}</p>
+          <p className="text-caption font-medium text-ink-subtle">{label}</p>
           {tone !== "neutral" && (
             <span
               className={
@@ -87,10 +85,10 @@ export function MetricCard({
         {isFigure ? (
           <Figure value={displayValue} size="figure" tone={toneName} />
         ) : (
-          <p className="text-pretty text-body leading-relaxed text-ink">{displayValue}</p>
+          <p className="text-pretty text-body text-ink">{displayValue}</p>
         )}
       </div>
-      {hint && <p className="px-2 pb-1 text-footnote leading-relaxed text-ink-muted">{hint}</p>}
+      {hint && <p className="pb-1 text-footnote text-ink-muted">{hint}</p>}
     </Card>
   );
 }

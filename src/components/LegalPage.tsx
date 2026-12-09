@@ -43,16 +43,14 @@ export function LegalPage({
           ← Back to the quote desk
         </Link>
 
-        <h1 className="mt-6 text-balance font-serif text-title-2 font-normal tracking-[-0.025em] text-ink">
-          {title}
-        </h1>
+        <h1 className="mt-6 text-balance text-title-2 text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
-        <p className="mt-6 max-w-[68ch] text-body leading-relaxed text-ink-muted">{intro}</p>
+        <p className="mt-6 max-w-[62ch] text-body text-ink-muted">{intro}</p>
 
         {toc && toc.length > 0 && (
           <nav
             aria-label="Contents"
-            className="squircle mt-8 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+            className="squircle mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
           >
             <h2 className="text-caption font-semibold uppercase tracking-[0.08em] text-ink-subtle">
               Contents
@@ -77,26 +75,21 @@ export function LegalPage({
 
         {terms && terms.length > 0 && (
           <section aria-labelledby="defined-terms" className="mt-10">
-            <h2
-              id="defined-terms"
-              className="scroll-mt-24 font-serif text-title-3 font-normal text-ink"
-            >
+            <h2 id="defined-terms" className="scroll-mt-24 text-title-3 text-ink">
               Defined terms
             </h2>
             <dl className="mt-4 flex flex-col gap-4">
               {terms.map((entry) => (
                 <div key={entry.term}>
                   <dt className="font-semibold text-ink">{entry.term}</dt>
-                  <dd className="mt-1 max-w-[72ch] text-body leading-relaxed text-ink-muted">
-                    {entry.definition}
-                  </dd>
+                  <dd className="mt-1 max-w-[62ch] text-body text-ink-muted">{entry.definition}</dd>
                 </div>
               ))}
             </dl>
           </section>
         )}
 
-        <div className="mt-8 flex max-w-[72ch] flex-col gap-5 text-body leading-relaxed text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-4 [&_h2]:scroll-mt-24 [&_h2]:font-serif [&_h2]:text-title-3 [&_h2]:font-normal [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+        <div className="mt-8 flex max-w-[62ch] flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-6 [&_h2]:scroll-mt-24 [&_h2]:text-title-3 [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
           {children}
         </div>
       </main>

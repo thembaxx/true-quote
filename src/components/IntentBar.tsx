@@ -216,7 +216,7 @@ export function IntentBar({
                   }
                   autoComplete="off"
                   enterKeyHint="send"
-                  className="composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-field leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
+                  className="composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle"
                 />
 
                 <AnimatePresence mode="popLayout" initial={false}>

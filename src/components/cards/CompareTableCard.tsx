@@ -40,17 +40,17 @@ export function CompareTableCard({
     : [...diff.differing, ...diff.shared];
 
   return (
-    <Card as="article" className="flex flex-col gap-3 p-3">
+    <Card as="article" className="flex flex-col gap-3 p-4">
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">
           {title ?? "How they differ"}
         </h3>
-        <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+        <p className="mt-1 text-footnote text-ink-muted">
           Prices are on the cards above. These are the terms behind them.
         </p>
       </div>
       {rows.length === 0 ? (
-        <p className="px-2 pb-1 text-footnote leading-relaxed text-ink-muted">
+        <p className="px-2 pb-1 text-footnote text-ink-muted">
           No published differences between these offers.
         </p>
       ) : (
@@ -64,7 +64,7 @@ export function CompareTableCard({
                   <th key={view.id} scope="col" className="px-1 pb-2 align-top">
                     <span className="flex flex-col items-center gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-center text-caption font-medium leading-tight text-ink">
+                      <span className="text-center text-caption font-medium text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>

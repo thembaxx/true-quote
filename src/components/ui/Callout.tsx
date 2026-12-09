@@ -62,7 +62,7 @@ export function Callout({
         {style.icon}
         {label ?? style.label}
       </span>
-      <p className={`text-callout leading-[1.5] text-pretty ${style.text} ${textClassName}`}>
+      <p className={`text-callout text-pretty ${style.text} ${textClassName}`}>
         {keepMoneyTogether(children as string)}
       </p>
     </div>

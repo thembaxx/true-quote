@@ -41,9 +41,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
                   <span className="block text-callout font-semibold leading-snug text-ink">
                     {item.question}
                   </span>
-                  <span className="mt-1 block text-callout leading-snug text-ink-muted">
-                    {item.teaser}
-                  </span>
+                  <span className="mt-1 block text-callout text-ink-muted">{item.teaser}</span>
                 </span>
                 <CaretDown
                   aria-hidden
@@ -60,7 +58,7 @@ export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
               className="reveal"
             >
               <div className="px-5">
-                <div className="max-w-[62ch] pb-5 text-body leading-relaxed text-ink-muted [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">
+                <div className="max-w-[62ch] pb-5 text-body text-ink-muted [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">
                   {item.answer}
                 </div>
               </div>

@@ -12,7 +12,7 @@ import { Figure } from "@/components/ui/Figure";
  */
 export function SelectedDetailShell({ children }: { children: ReactNode }) {
   return (
-    <div className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget">
+    <div className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget">
       {children}
     </div>
   );
@@ -37,12 +37,12 @@ export function DetailCard({ rows }: { rows: DetailRow[] }) {
   return (
     <dl className="flex flex-col divide-y divide-line/70">
       {rows.map((row) => (
-        <div key={row.label} className="flex flex-col gap-0.5 py-2.5">
+        <div key={row.label} className="flex flex-col gap-0.5 py-2">
           <div className="flex items-baseline justify-between gap-4">
             <dt className="text-footnote text-ink-muted">{row.label}</dt>
             <dd>
               {row.value.length > 24 ? (
-                <span className="block max-w-[30ch] text-right text-callout font-semibold leading-snug text-ink">
+                <span className="block max-w-[30ch] text-right text-callout font-semibold text-ink">
                   {row.value}
                 </span>
               ) : (
@@ -55,7 +55,7 @@ export function DetailCard({ rows }: { rows: DetailRow[] }) {
               )}
             </dd>
           </div>
-          {row.hint && <p className="text-caption leading-relaxed text-ink-subtle">{row.hint}</p>}
+          {row.hint && <p className="text-footnote text-ink-subtle">{row.hint}</p>}
         </div>
       ))}
     </dl>

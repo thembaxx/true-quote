@@ -115,7 +115,7 @@ export function RiskBalance({
         </div>
       )}
 
-      <p className="mt-3 text-caption leading-relaxed text-ink-subtle">{caption}</p>
+      <p className="mt-3 text-footnote text-ink-subtle">{caption}</p>
     </section>
   );
 }

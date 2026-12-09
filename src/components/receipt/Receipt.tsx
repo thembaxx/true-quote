@@ -132,7 +132,7 @@ export function Receipt({
       </div>
 
       <div aria-hidden className="barcode mt-3.5 h-8 w-full opacity-80" data-barcode="" />
-      {note && <p className="mt-2.5 text-footnote leading-relaxed text-ink-subtle">{note}</p>}
+      {note && <p className="mt-2.5 text-footnote text-ink-subtle">{note}</p>}
     </div>
   );
 }

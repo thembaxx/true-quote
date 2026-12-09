@@ -136,7 +136,7 @@ function inputRows(quote: LockedQuote): { label: string; value: string }[] {
 
 function eyebrow(doc: jsPDF, value: string, y: number) {
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
+  doc.setFontSize(7.5);
   doc.setTextColor(...MUTED);
   doc.text(value.toUpperCase(), M, y, { charSpace: 0.45 });
 }
@@ -168,7 +168,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
 
   // Header
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
+  doc.setFontSize(10);
   doc.setTextColor(...INK);
   doc.text("TRUE QUOTE", M, 18, { charSpace: 0.5 });
 
@@ -190,13 +190,13 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
 
   doc.setDrawColor(...WARN);
   doc.setLineWidth(0.3);
-  doc.roundedRect(RIGHT - 44, 23.5, 44, 7, 1.5, 1.5, "S");
+  doc.roundedRect(RIGHT - 48, 23.5, 48, 7, 1.5, 1.5, "S");
   doc.setFont("courier", "normal");
-  doc.setFontSize(6.8);
+  doc.setFontSize(7.5);
   doc.setTextColor(...WARN);
-  doc.text("INDICATIVE \u00b7 SCHEME RATES", RIGHT - 22, 28.1, {
+  doc.text("INDICATIVE \u00b7 SCHEME RATES", RIGHT - 24, 28.1, {
     align: "center",
-    charSpace: 0.2,
+    charSpace: 0.15,
   });
 
   // Quote identity
@@ -233,7 +233,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   y += nameLines.length * 6.2;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
+  doc.setFontSize(10);
   doc.setTextColor(...MUTED);
   doc.text(quote.provider, textX, y);
   y += 9;
@@ -243,7 +243,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   y += 5;
 
   doc.setFont("courier", "normal");
-  doc.setFontSize(6.8);
+  doc.setFontSize(7.5);
   doc.setTextColor(...SUBTLE);
   doc.text("ITEM", M, y);
   doc.text("AMOUNT", RIGHT, y, { align: "right" });
@@ -253,7 +253,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
 
   const amountRow = (label: string, value: number, note?: string) => {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+    doc.setFontSize(8.5);
     doc.setTextColor(...MUTED);
     doc.text(label, M, y);
 
@@ -264,7 +264,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
 
     if (note) {
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7);
+      doc.setFontSize(7.5);
       doc.setTextColor(...SUBTLE);
       doc.text(note, M, y + 3.5);
     }
@@ -392,7 +392,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   // Footer
   rule(doc, 282, 0.25);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.8);
+  doc.setFontSize(7.5);
   doc.setTextColor(...SUBTLE);
   doc.text(
     bound

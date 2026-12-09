@@ -72,7 +72,7 @@ export function UnderwritingAuditFeed({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={spring.gentle}
-          className="squircle relative w-full overflow-hidden rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+          className="squircle relative w-full overflow-hidden rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
         >
           {active && (
             <span
@@ -84,7 +84,7 @@ export function UnderwritingAuditFeed({
             {summary}
           </p>
 
-          <header className="relative flex items-center justify-between gap-3 px-2 py-2">
+          <header className="relative flex items-center justify-between gap-3 py-2">
             <div className="flex min-w-0 items-center gap-2.5">
               {active ? (
                 <Dots tone="verify" className="mt-0.5 shrink-0" />
@@ -130,7 +130,7 @@ export function UnderwritingAuditFeed({
                 <Dots tone="accent" className="mt-1 shrink-0" />
                 <div>
                   <p className="text-callout text-ink">Reading your question</p>
-                  <p className="mt-0.5 text-caption text-ink-muted">
+                  <p className="mt-0.5 text-footnote text-ink-muted">
                     Matching it to the medical, insurance and credit source datasets.
                   </p>
                 </div>
@@ -161,7 +161,7 @@ export function UnderwritingAuditFeed({
                       </span>
                     </div>
                     {call.summary && (
-                      <p className="mt-0.5 text-caption tabular-nums text-ink-muted">
+                      <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">
                         {call.summary}
                       </p>
                     )}
@@ -172,7 +172,7 @@ export function UnderwritingAuditFeed({
           </ol>
 
           {failed && (
-            <footer className="flex items-start gap-1.5 px-2 pb-1 pt-2.5 text-caption text-ink-subtle">
+            <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
               <WarningCircle
                 aria-hidden
                 className="mt-px size-3.5 shrink-0 text-warn"

@@ -187,7 +187,7 @@ export function CreditLivePanel({
               ]}
             />
             {profile.selfEmployed && (
-              <p className="px-1 text-footnote leading-relaxed text-ink-muted">
+              <p className="px-1 text-footnote text-ink-muted">
                 Self-employed income is assessed on bank statements and tax returns, and some
                 lenders price that risk differently.
               </p>

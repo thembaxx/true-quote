@@ -44,14 +44,12 @@ export function ScenarioSimulatorCard({
   ];
 
   return (
-    <Card as="article" className="flex h-full flex-col gap-3 p-3">
+    <Card as="article" className="flex h-full flex-col gap-3 p-4">
       <header className="flex items-center gap-3.5">
         <ProviderTile name={plan} size="lg" />
         <div className="min-w-0">
-          <p className="text-caption leading-none text-ink-subtle">{scenario}</p>
-          <h3 className="mt-1 font-sans text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-            {plan}
-          </h3>
+          <p className="text-caption text-ink-subtle">{scenario}</p>
+          <h3 className="mt-1 font-sans text-title-3 font-semibold text-ink">{plan}</h3>
         </div>
       </header>
 
@@ -59,7 +57,7 @@ export function ScenarioSimulatorCard({
 
       <dl className="flex flex-col divide-y divide-line/70 text-callout">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
+          <div key={row.label} className="flex items-baseline justify-between gap-4 py-2">
             <dt className="text-ink-muted">{row.label}</dt>
             <dd>
               <Figure value={row.value} size="row" tone={row.tone} />

@@ -301,7 +301,7 @@ export function IntakeField({
         />
       </div>
       {amount !== undefined && amount > 0 && (
-        <p className="text-caption tabular-nums text-ink-subtle">{formatZar(amount)}</p>
+        <p className="text-footnote tabular-nums text-ink-subtle">{formatZar(amount)}</p>
       )}
       {quick && (
         <div className="flex flex-wrap gap-2">

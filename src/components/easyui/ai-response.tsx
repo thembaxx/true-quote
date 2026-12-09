@@ -377,7 +377,7 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={k}
-          className={`rounded-md px-1.5 py-0.5 font-mono text-[0.86em] text-ink ${wash} ${hair}`}
+          className={`rounded-md px-1.5 py-0.5 font-mono text-caption text-ink ${wash} ${hair}`}
         >
           {t.slice(1, -1)}
         </code>,
@@ -438,7 +438,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   return (
     <figure className={cx("my-4 overflow-hidden rounded-xl", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
-        <span className={`truncate font-mono text-[11px] ${muted}`}>{filename || language}</span>
+        <span className={`truncate font-mono text-caption ${muted}`}>{filename || language}</span>
         <button
           type="button"
           onClick={() => copy(code)}
@@ -456,7 +456,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
       <pre
         tabIndex={0}
         aria-label={`${filename || language} code`}
-        className="overflow-x-auto px-3.5 pb-3.5 pt-0.5 font-mono text-[12.5px] leading-[1.7] text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-line-strong "
+        className="overflow-x-auto px-3.5 pb-3.5 pt-0.5 font-mono text-caption leading-relaxed text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-line-strong "
       >
         <code>{code}</code>
       </pre>
@@ -531,14 +531,12 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
     <header className={cx("flex items-center justify-between gap-3", className)}>
       <div className="flex min-w-0 items-center gap-2.5">
         {icon ?? <Orb active={busy} accent={accentColor} />}
-        <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-ink">
-          {title}
-        </span>
-        {badge && <span className={`truncate text-[12px] ${muted}`}>{badge}</span>}
+        <span className="truncate text-footnote font-medium text-ink">{title}</span>
+        {badge && <span className={`truncate text-caption ${muted}`}>{badge}</span>}
       </div>
 
       <div
-        className={`flex shrink-0 items-center gap-3 text-[12px] ${muted}`}
+        className={`flex shrink-0 items-center gap-3 text-caption ${muted}`}
         role="status"
         aria-live="polite"
       >
@@ -596,7 +594,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
         className={`my-5 flex items-start gap-3 rounded-xl bg-warn/5 p-4 ring-1 ring-warn/20`}
       >
         <Ico d={PATHS.alert} className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
-        <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
+        <div className="min-w-0 flex-1 text-footnote">
           <p className="font-medium text-ink">Couldn’t finish this response</p>
           <p className={`mt-0.5 break-words ${muted}`}>
             {content || "The connection dropped or the model timed out."}
@@ -605,7 +603,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             <button
               type="button"
               onClick={onRegenerate}
-              className={`mt-2 rounded-md text-[12.5px] font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
+              className={`mt-2 rounded-md text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
             >
               Try again
             </button>
@@ -616,7 +614,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
   }
 
   if (!content) {
-    return <p className={`py-8 text-center text-[13px] ${muted}`}>Ready when you are.</p>;
+    return <p className={`py-8 text-center text-footnote ${muted}`}>Ready when you are.</p>;
   }
 
   const lastIdx = blocks.length - 1;
@@ -627,10 +625,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx(
-        "space-y-4 py-5 text-[14.5px] leading-[1.7] tracking-[-0.003em] text-ink",
-        className,
-      )}
+      className={cx("space-y-4 max-w-[62ch] text-callout text-ink", className)}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;
@@ -649,18 +644,19 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
         switch (b.type) {
           case "heading": {
             const size = {
-              1: "text-[1.5em]",
-              2: "text-[1.32em]",
-              3: "text-[1.16em]",
-              4: "text-[1.03em]",
+              1: "text-title-2",
+              2: "text-title-3",
+              3: "text-callout",
+              4: "text-callout",
             }[b.level];
+            // Markdown level 1 is the turn's first heading: h3 under the desk
+            // h1 and section h2s, deepening from there.
+            const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
             return wrap(
-              <h3
-                className={`${size} pt-2 font-sans font-semibold leading-tight tracking-[-0.02em] text-ink`}
-              >
+              <Heading className={`${size} pt-2 font-sans font-semibold leading-snug text-ink`}>
                 {renderInline(b.text)}
                 {caret}
-              </h3>,
+              </Heading>,
             );
           }
           case "paragraph":
@@ -702,9 +698,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           case "table":
             return wrap(
               <div className={`overflow-x-auto rounded-xl ${hair}`}>
-                <table className="w-full min-w-[320px] border-collapse text-left text-[13px]">
+                <table className="w-full min-w-[320px] border-collapse text-left text-footnote">
                   <thead>
-                    <tr className={`${wash} text-[11.5px] font-medium ${muted}`}>
+                    <tr className={`${wash} text-caption font-medium ${muted}`}>
                       {b.headers.map((h, j) => (
                         <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
                           {renderInline(h)}
@@ -786,18 +782,18 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
               const host = href ? hostOf(href) : "";
               const inner = (
                 <>
-                  <span className="mt-px w-4 shrink-0 text-right text-[11.5px] tabular-nums text-ink-subtle">
+                  <span className="mt-px w-4 shrink-0 text-right text-caption tabular-nums text-ink-subtle">
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
-                      <span className="truncate text-[13px] font-medium text-ink">{s.title}</span>
+                      <span className="truncate text-footnote font-medium text-ink">{s.title}</span>
                       {host && (
-                        <span className="shrink-0 text-[11.5px] text-ink-subtle">{host}</span>
+                        <span className="shrink-0 text-caption text-ink-subtle">{host}</span>
                       )}
                     </span>
                     {s.snippet && (
-                      <span className={`mt-0.5 line-clamp-1 block text-[12px] ${muted}`}>
+                      <span className={`mt-0.5 line-clamp-1 block text-caption ${muted}`}>
                         {s.snippet}
                       </span>
                     )}
@@ -892,7 +888,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
             {tools.map((t, i) => (
               <li
                 key={i}
-                className="flex items-center justify-between gap-3 px-1 py-1.5 text-[12.5px]"
+                className="flex items-center justify-between gap-3 px-1 py-1.5 text-footnote"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span
@@ -928,7 +924,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
   const busy = status === "streaming" || status === "generating";
 
   return (
-    <div className={cx("-ml-2 flex items-center gap-0.5 pt-3", className)}>
+    <div className={cx("-ml-2 flex items-center gap-0.5", className)}>
       <button
         type="button"
         onClick={copyContent}

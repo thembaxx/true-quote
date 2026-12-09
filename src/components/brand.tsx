@@ -33,7 +33,7 @@ export function Brand({ className = "" }: { className?: string }) {
   return (
     <span className={"inline-flex items-center gap-2.5 text-ink " + className}>
       <BrandMark className="size-7" />
-      <Wordmark className="text-[1.0625rem]" />
+      <Wordmark className="text-body" />
     </span>
   );
 }

@@ -229,7 +229,7 @@ export function IntakeCard({
           <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
           {title}
         </h2>
-        <p role="status" className="text-footnote leading-relaxed text-ink-muted">
+        <p role="status" className="text-footnote text-ink-muted">
           {declined
             ? "Details skipped. Nothing was priced from this card."
             : "Shared for this comparison."}
@@ -251,9 +251,7 @@ export function IntakeCard({
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">
           {title}
         </h2>
-        {intro && (
-          <p className="max-w-[58ch] text-footnote leading-relaxed text-ink-muted">{intro}</p>
-        )}
+        {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
       </header>
 
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
@@ -308,10 +306,7 @@ export function IntakeCard({
               >
                 {FIELDS[currentId].question}
               </h3>
-              <p
-                id={helperId}
-                className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted"
-              >
+              <p id={helperId} className="mt-1 max-w-[58ch] text-caption text-ink-muted">
                 {FIELDS[currentId].helper}
               </p>
 
@@ -391,10 +386,10 @@ export function IntakeCard({
               >
                 Check your details
               </h3>
-              <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-muted">
+              <p className="mt-1 max-w-[62ch] text-footnote text-ink-muted">
                 Check these before we compare.
               </p>
-              <p className="mt-1 max-w-[58ch] text-caption leading-relaxed text-ink-subtle">
+              <p className="mt-1 max-w-[62ch] text-footnote text-ink-subtle">
                 Used for this comparison only. Nothing is sent to a provider.
               </p>
             </div>
@@ -403,7 +398,7 @@ export function IntakeCard({
               {steps.map((id, index) => (
                 <li
                   key={id}
-                  className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
+                  className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
                 >
                   <div className="min-w-0">
                     <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
@@ -471,7 +466,7 @@ export function IntakeCard({
       {!submitted &&
         phase !== null &&
         (declined ? (
-          <p role="status" className="text-caption text-ink-muted">
+          <p role="status" className="text-footnote text-ink-muted">
             Skipped. Nothing was priced.
           </p>
         ) : (

@@ -34,6 +34,7 @@
     "signals": "node scripts/signals.mjs",
     "rate-cards": "node scripts/rate-cards.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",
+    "check:type": "node scripts/type-check.mjs",
     "check:agents": "node scripts/agent-text-check.mjs",
     "audit:agents": "node scripts/agent-text-audit.mjs"
   },

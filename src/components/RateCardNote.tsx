@@ -72,9 +72,7 @@ export function RateCardNote({
   const current = published ? publishedRateCardIsCurrent(meta) : indicativeDatasetIsCurrent(meta);
 
   return (
-    <div
-      className={`flex items-start gap-3 text-caption leading-relaxed text-ink-muted ${className}`}
-    >
+    <div className={`flex items-start gap-3 text-caption text-ink-muted ${className}`}>
       <ProviderTile name={publisher} size="sm" className="mt-0.5" />
       <div className="min-w-0">
         <p>

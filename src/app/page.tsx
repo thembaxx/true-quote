@@ -638,7 +638,7 @@ export default function QuoteDesk() {
                               transition={spring.gentle}
                               className="flex w-full scroll-mt-24 justify-end"
                             >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-[0.9375rem] leading-relaxed text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
+                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-footnote text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}
                               </p>
                             </motion.div>

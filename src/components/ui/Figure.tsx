@@ -11,7 +11,7 @@ const SIZE: Record<FigureSize, string> = {
   hero: "text-figure-hero",
   figure: "text-figure",
   row: "text-figure-row",
-  control: "text-control",
+  control: "text-footnote",
   caption: "text-caption",
 };
 
@@ -117,7 +117,7 @@ export function Figure({
         {rendered}
       </span>
       <span className="sr-only">{value}</span>
-      {post && <span className="font-sans text-footnote text-ink-muted">{post}</span>}
+      {post && <span className="font-sans text-caption text-ink-subtle">{post}</span>}
     </span>
   );
 }

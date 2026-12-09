@@ -237,13 +237,13 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
       >
         <div className="flex w-full flex-col gap-3">
           <p className="text-callout font-semibold text-ink">
             This comparison couldn&apos;t be laid out
           </p>
-          <p className="max-w-[52ch] text-body leading-relaxed text-ink-muted">
+          <p className="max-w-[52ch] text-body text-ink-muted">
             The answer came back in a shape we could not read, so nothing here is treated as a
             quote. Ask again and it will be rebuilt from the source datasets.
           </p>
@@ -273,22 +273,18 @@ export function SectionGrid({
         (heading || subtitle) && (
           <header className="hidden flex-col gap-1 sm:flex">
             {heading && (
-              <h2 className="text-balance font-sans text-title-3 font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
                 {displayHeading}
               </h2>
             )}
-            {subtitle && (
-              <p className="max-w-[62ch] text-footnote leading-relaxed text-ink-muted">
-                {subtitle}
-              </p>
-            )}
+            {subtitle && <p className="max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>}
           </header>
         )
       ) : (
         <header className="flex flex-col gap-1.5 px-1">
           <div className="min-w-0">
             {heading && (
-              <h2 className="text-balance font-sans text-title-3 font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
                 <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                 <span className="hidden min-[360px]:inline">{displayHeading}</span>
               </h2>
@@ -296,7 +292,7 @@ export function SectionGrid({
             {displayMeta && (
               <p
                 className={
-                  "mt-1 text-footnote leading-relaxed text-ink-muted " +
+                  "mt-1 text-footnote text-ink-muted " +
                   (subtitle ? "hidden max-[359px]:block" : "")
                 }
               >
@@ -304,9 +300,7 @@ export function SectionGrid({
               </p>
             )}
             {subtitle && (
-              <p className="mt-1.5 max-w-[62ch] text-footnote leading-relaxed text-ink-muted">
-                {subtitle}
-              </p>
+              <p className="mt-1.5 max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>
             )}
           </div>
         </header>
@@ -346,7 +340,7 @@ export function SectionGrid({
             className="grid w-full gap-4 sm:grid-cols-2"
           >
             {[0, 1].map((index) => (
-              <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-3">
+              <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-4">
                 <div className="flex items-center gap-3.5">
                   <Skeleton className="size-14 shrink-0 rounded-tile" />
                   <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -376,7 +370,7 @@ export function SectionGrid({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={spring.gentle}
-          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
         >
           <div className="flex w-full flex-col items-start gap-3">
             <span
@@ -387,7 +381,7 @@ export function SectionGrid({
             </span>
             <div className="flex flex-col gap-1">
               <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
-              <p className="max-w-[44ch] text-body text-ink-muted">
+              <p className="max-w-[52ch] text-body text-ink-muted">
                 Raise the budget or change your details below and the options will fill in.
               </p>
             </div>

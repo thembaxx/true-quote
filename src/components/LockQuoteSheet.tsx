@@ -227,9 +227,7 @@ export function LockQuoteSheet({
           <ProviderTile name={quote.provider} size="lg" />
           <div className="min-w-0">
             <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-            <h2 className="mt-0.5 font-sans text-title-3 font-semibold tracking-[-0.02em] text-ink">
-              {quote.name}
-            </h2>
+            <h2 className="mt-0.5 font-sans text-title-3 font-semibold text-ink">{quote.name}</h2>
             <p className="mt-0.5 min-w-0 break-words text-callout text-ink-muted">
               {quote.provider}
             </p>
@@ -240,14 +238,14 @@ export function LockQuoteSheet({
 
         <div className="flex flex-col gap-3">
           <dl className="flex flex-col divide-y divide-line/70">
-            <div className="flex items-baseline justify-between gap-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-4 py-2">
               <dt className="text-footnote text-ink-muted">Monthly premium · indicative</dt>
               <dd>
                 <Figure value={formatZar(quote.monthlyZar)} size="row" className="text-ink" />
               </dd>
             </div>
             {quote.riskLabel && typeof quote.riskZar === "number" && quote.riskZar > 0 && (
-              <div className="flex items-baseline justify-between gap-4 py-2.5">
+              <div className="flex items-baseline justify-between gap-4 py-2">
                 <dt className="text-footnote text-ink-muted">{quote.riskLabel}</dt>
                 <dd>
                   <Figure
@@ -260,7 +258,7 @@ export function LockQuoteSheet({
               </div>
             )}
           </dl>
-          <p className="px-1 text-caption leading-relaxed text-ink-subtle">
+          <p className="px-1 text-footnote text-ink-subtle">
             {priceScopeNote(quote.category).short} · {CATEGORY_SOURCE[quote.category]}
           </p>
           <div className="flex flex-wrap items-center gap-1 px-1">
@@ -314,13 +312,10 @@ export function LockQuoteSheet({
             className="flex flex-col gap-4 border-t border-line/70 pt-4"
           >
             <div>
-              <h3
-                id="lock-details"
-                className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
-              >
+              <h3 id="lock-details" className="font-sans text-title-3 font-semibold text-ink">
                 A few details {quote.provider} uses
               </h3>
-              <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+              <p className="mt-1 text-footnote text-ink-muted">
                 Optional. Filled from your saved profile where known, and stored with your summary.
                 Nothing here is sent anywhere on its own.
               </p>
@@ -332,7 +327,7 @@ export function LockQuoteSheet({
               return (
                 <div key={id} className="flex flex-col gap-1">
                   <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-                  <p id={helperId} className="text-caption leading-relaxed text-ink-muted">
+                  <p id={helperId} className="text-footnote text-ink-muted">
                     {FIELDS[id].helper}
                   </p>
                   <div className="mt-1.5">
@@ -346,7 +341,7 @@ export function LockQuoteSheet({
                     />
                   </div>
                   {message && (
-                    <p id={errorId} className="mt-1 text-caption text-warn">
+                    <p id={errorId} className="mt-1 text-footnote text-warn">
                       {message}
                     </p>
                   )}
@@ -361,13 +356,10 @@ export function LockQuoteSheet({
           className="flex flex-col gap-3 border-t border-line/70 pt-4"
         >
           <div>
-            <h3
-              id="save-record"
-              className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
-            >
+            <h3 id="save-record" className="font-sans text-title-3 font-semibold text-ink">
               Save a dated summary
             </h3>
-            <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+            <p className="mt-1 text-footnote text-ink-muted">
               {bound
                 ? callbackRecorded
                   ? "A reference and a PDF, dated today. Your callback request is stored with it."
@@ -446,7 +438,7 @@ export function LockQuoteSheet({
                 >
                   {binding ? "Saving record" : "Save dated summary"}
                 </Button>
-                <p className="text-caption leading-relaxed text-ink-subtle">
+                <p className="text-footnote text-ink-subtle">
                   This records the comparison you saw. It is not an application. Your details are
                   handled as described in the{" "}
                   <Link
@@ -492,13 +484,10 @@ export function LockQuoteSheet({
               weight="duotone"
             />
             <div>
-              <h3
-                id="callback"
-                className="font-sans text-[1.25rem] font-semibold tracking-[-0.02em] text-ink"
-              >
+              <h3 id="callback" className="font-sans text-title-3 font-semibold text-ink">
                 One callback, only if you ask
               </h3>
-              <p className="mt-1 text-footnote leading-relaxed text-ink-muted">
+              <p className="mt-1 text-footnote text-ink-muted">
                 {bound
                   ? "This choice is stored with the dated summary and cannot be changed after saving."
                   : `Off by default. Turning it on shares this comparison with ${quote.provider}, the provider of this quote, so they may call you once about it.`}
@@ -509,7 +498,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-row border border-line/60 bg-shell px-4 py-3.5 text-footnote leading-relaxed text-ink"
+              className="flex items-start gap-2 rounded-row border border-line/60 bg-shell px-4 py-3.5 text-footnote text-ink"
             >
               {callbackRecorded ? (
                 <CheckCircle
@@ -548,11 +537,11 @@ export function LockQuoteSheet({
                 transition={spring.gentle}
               >
                 <div className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5">
-                  <p className="text-footnote leading-relaxed text-ink">
+                  <p className="text-footnote text-ink">
                     I agree that True Quote may share this comparison with {quote.provider}, and
                     that they may call me once about it. Saving the summary records this request.
                   </p>
-                  <p className="text-caption text-ink-muted">
+                  <p className="text-footnote text-ink-muted">
                     You can turn this off again before saving the summary. How a callback request is
                     handled is described in the{" "}
                     <Link
@@ -569,7 +558,7 @@ export function LockQuoteSheet({
           </AnimatePresence>
         </section>
 
-        <p className="flex items-start gap-1.5 px-1 text-caption leading-relaxed text-ink-subtle">
+        <p className="flex items-start gap-1.5 px-1 text-footnote text-ink-subtle">
           <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
           Indicative figures where the dataset is indicative — not live provider quotes.
           Underwriting and final acceptance sit with the provider; credit needs an NCA affordability

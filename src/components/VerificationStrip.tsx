@@ -99,14 +99,14 @@ export function VerificationPill({
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-3 shadow-link-widget"
+        className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-4 shadow-link-widget"
       >
         <div className="flex flex-col gap-2 rounded-row bg-warn-soft/45 px-4 py-3.5">
           <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
             <WarningCircle aria-hidden className="size-4" weight="fill" />
             Unmatched · do not shortlist
           </p>
-          <p className="text-callout leading-relaxed text-ink">
+          <p className="text-callout text-ink">
             {plural(errors.length, "figure")} did not match their source datasets. Quotes on this
             turn cannot be shortlisted.
           </p>
@@ -187,7 +187,7 @@ export function VerificationPill({
               {sources.slice(0, MAX_SOURCES).map((source) => (
                 <li
                   key={source.key}
-                  className="flex items-center justify-between gap-4 py-2.5 text-footnote leading-relaxed"
+                  className="flex items-center justify-between gap-4 py-2 text-footnote"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {source.publisher && <ProviderTile name={source.publisher} size="sm" />}
@@ -210,7 +210,7 @@ export function VerificationPill({
 
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">How matching works</p>
-            <p className="text-body leading-relaxed text-ink-muted">
+            <p className="text-body text-ink-muted">
               The cards are built only from the tool results in this turn. Before a quote can be
               shortlisted, the same figures are re-derived on the server; a number that cannot be
               traced is refused there too.
@@ -230,7 +230,7 @@ export function VerificationPill({
             </div>
           )}
 
-          <p className="text-caption text-ink-subtle">
+          <p className="text-footnote text-ink-subtle">
             Medical figures come from published scheme rate cards; insurance and credit figures are
             indicative and are not live quotes from the named provider. A shortlisted quote still
             needs underwriting, and credit needs an NCA affordability assessment.

@@ -74,11 +74,11 @@ export function EmptyState({
       <motion.div variants={fadeVariants} className="flex flex-col items-center text-center">
         <h1
           id="start-heading"
-          className="max-w-[16ch] text-balance font-serif text-[clamp(2.25rem,4.4vw,3.35rem)] font-normal leading-[1.04] tracking-[-0.02em] text-ink"
+          className="max-w-[16ch] text-balance text-title-1 font-semibold text-ink"
         >
           <WordReveal text="What are we comparing?" />
         </h1>
-        <p className="mt-4 text-callout leading-relaxed text-ink-muted">
+        <p className="mt-4 text-callout text-ink-muted">
           Ask once. Compare medical aid, cover and loans.
         </p>
       </motion.div>
@@ -109,7 +109,7 @@ export function EmptyState({
 
       <motion.p
         variants={itemVariants}
-        className="mx-auto mt-6 max-w-[52ch] text-pretty text-center text-footnote leading-relaxed text-ink-muted"
+        className="mx-auto mt-8 max-w-[52ch] text-pretty text-center text-footnote text-ink-muted"
       >
         Comparing {datasetScopeLine()} from our dated datasets. Medical rates are published scheme
         cards; the rest are indicative and labelled on every card.

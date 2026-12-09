@@ -26,7 +26,7 @@ export function ProvenanceLine({ productId }: { productId: string }) {
   if (!source) return null;
   const { meta, published } = source;
   return (
-    <p className="text-callout leading-relaxed text-ink-subtle max-sm:text-footnote">
+    <p className="text-callout text-ink-subtle">
       {published ? "Rate card" : "Indicative rates — not a live quote from this provider"} ·{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
@@ -52,7 +52,7 @@ export function CoverLine({ cover }: { cover: CoverShares }) {
     parts.push(`Chronic meds ${cover.chronicMedsCoverPct}%`);
   if (parts.length === 0) return null;
   return (
-    <p className="text-callout leading-relaxed text-ink-muted max-sm:text-footnote">
+    <p className="text-callout text-ink-muted">
       Scheme pays: <span className="tabular-nums">{parts.join(" · ")}</span>
     </p>
   );
@@ -153,11 +153,9 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   return (
     <dl className="mt-3 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-1">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt className="text-caption text-ink-muted max-sm:text-micro">{row.label}</dt>
-          <dd className="figure text-right text-footnote text-ink max-sm:text-caption">
-            {row.value}
-          </dd>
+        <div key={row.label} className="flex items-baseline justify-between gap-4 py-2">
+          <dt className="text-caption font-medium text-ink-muted">{row.label}</dt>
+          <dd className="figure text-right text-footnote text-ink">{row.value}</dd>
         </div>
       ))}
     </dl>

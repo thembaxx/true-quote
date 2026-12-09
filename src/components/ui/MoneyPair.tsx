@@ -44,7 +44,7 @@ export function MoneyPair({
         </span>
       )}
 
-      {caption && <span className="text-caption leading-relaxed text-ink-subtle">{caption}</span>}
+      {caption && <span className="text-caption text-ink-subtle">{caption}</span>}
     </span>
   );
 }

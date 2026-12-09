@@ -25,7 +25,7 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: ease.out }}
-      className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-3 shadow-link-widget"
+      className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-4 shadow-link-widget"
     >
       <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
         <span className="flex items-center gap-2 text-caption font-semibold text-warn">
@@ -34,10 +34,10 @@ export function ErrorState({
         </span>
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-sans text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+          <p className="font-sans text-title-2 font-semibold text-ink">
             {offline ? "The connection was lost" : "That comparison stopped midway"}
           </p>
-          <p className="max-w-[46ch] text-body leading-relaxed text-ink-muted">
+          <p className="max-w-[46ch] text-body text-ink-muted">
             {offline
               ? "Reconnect, then try again. Nothing from the unfinished comparison was saved, and none of it can be shortlisted."
               : message}

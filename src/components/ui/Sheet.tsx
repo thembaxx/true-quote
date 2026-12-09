@@ -168,9 +168,7 @@ export function Sheet({
                     >
                       <Dialog.Title
                         className={
-                          hideHeaderTitle
-                            ? "sr-only"
-                            : "text-title-3 font-semibold tracking-[-0.02em] text-ink"
+                          hideHeaderTitle ? "sr-only" : "text-title-3 font-semibold text-ink"
                         }
                       >
                         {title}

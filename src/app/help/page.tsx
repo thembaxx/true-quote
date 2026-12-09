@@ -26,10 +26,10 @@ export default function HelpPage() {
           ← Back to the quote desk
         </Link>
 
-        <h1 className="mt-6 text-balance font-serif text-title-2 font-normal tracking-[-0.025em] text-ink">
+        <h1 className="mt-6 text-balance text-title-2 text-ink">
           Help &amp; frequently asked questions
         </h1>
-        <p className="mt-6 max-w-[62ch] text-body leading-relaxed text-ink-muted">
+        <p className="mt-6 max-w-[62ch] text-body text-ink-muted">
           Short answers first, detail on tap. Anything here that does not match what the desk does,
           the behaviour you can see wins.
         </p>
@@ -139,7 +139,7 @@ export default function HelpPage() {
           />
         </div>
 
-        <p className="mt-8 text-body leading-relaxed text-ink-muted">
+        <p className="mt-8 text-body text-ink-muted">
           Still stuck? The{" "}
           <Link
             href="/privacy"

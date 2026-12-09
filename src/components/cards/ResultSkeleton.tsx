@@ -13,7 +13,7 @@ export function ResultSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-3 shadow-link-widget"
+          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
         >
           <div className="flex items-center gap-3.5">
             <Skeleton className="size-14 shrink-0 rounded-tile" />

@@ -63,7 +63,7 @@ export function DeskHeader({
           aria-label="True Quote home"
           className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          <Wordmark className="text-[1.0625rem]" />
+          <Wordmark className="text-body" />
         </Link>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -89,7 +89,7 @@ export function DeskHeader({
                   initial={{ scale: 0.85, opacity: 0.6 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={spring.snappy}
-                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-ink"
+                  className="inline-flex min-w-5 items-center justify-center rounded-full bg-muted px-1.5 py-0.5 text-micro font-semibold leading-none tabular-nums text-ink"
                 >
                   {savedCount}
                 </motion.span>
@@ -146,7 +146,7 @@ export function DeskHeader({
               tabIndex={-1}
               className="squircle flex flex-wrap items-center justify-between gap-3 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <p className="max-w-[52ch] text-footnote leading-relaxed text-ink-muted">
+              <p className="max-w-[52ch] text-footnote text-ink-muted">
                 Start a new comparison? This clears the conversation in this tab. Quotes you kept
                 stay on this device.
               </p>

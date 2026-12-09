@@ -107,10 +107,10 @@ export function OfferDetailSheet() {
               size="hero"
               layoutId={`offer-tile-${offer.productId}`}
             />
-            <h2 className="mt-1 text-balance font-sans text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+            <h2 className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink">
               {offer.provider}
             </h2>
-            <p className="text-callout leading-snug text-ink-muted">{offer.name}</p>
+            <p className="text-callout text-ink-muted">{offer.name}</p>
             <p className="text-caption text-ink-subtle">
               {CATEGORY_LABEL[offer.category]}
               {offer.rank ? ` · ${String(offer.rank).padStart(2, "0")}` : ""}
@@ -122,7 +122,7 @@ export function OfferDetailSheet() {
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
-            <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
+            <p className="mt-2 text-pretty text-body text-ink">
               {offer.finePrintCatch
                 ? keepMoneyTogether(offer.finePrintCatch)
                 : "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."}
@@ -139,7 +139,7 @@ export function OfferDetailSheet() {
           {rows.length > 0 && (
             <dl className="flex flex-col divide-y divide-line/70 text-callout">
               {rows.map((row) => (
-                <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                <div key={row.label} className="flex items-baseline justify-between gap-4 py-2">
                   <dt className="text-ink-muted">{row.label}</dt>
                   <dd className="figure text-right text-ink">{row.value}</dd>
                 </div>
@@ -147,19 +147,19 @@ export function OfferDetailSheet() {
             </dl>
           )}
 
-          <p className="px-2 text-caption leading-relaxed text-ink-subtle">
+          <p className="px-2 text-footnote text-ink-subtle">
             {priceScopeNote(offer.category).detail}
           </p>
 
           {offer.highlight && (
-            <p className="flex items-start gap-2 px-2 text-footnote leading-relaxed text-ink-muted">
+            <p className="flex items-start gap-2 px-2 text-footnote text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(offer.highlight)}</span>
             </p>
           )}
 
           {(offer.source || offer.basis) && (
-            <div className="flex flex-col gap-1 px-2 text-caption leading-relaxed text-ink-muted">
+            <div className="flex flex-col gap-1 px-2 text-caption text-ink-muted">
               {offer.basis && <p>{offer.basis}</p>}
               {offer.source && (
                 <p className="text-caption text-ink-subtle">Source: {offer.source}</p>
