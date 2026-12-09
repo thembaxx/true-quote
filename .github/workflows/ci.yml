@@ -27,8 +27,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
+      # pnpm check = text-policy script checks + the full Vitest run.
       - run: pnpm check
-      - run: pnpm test
 
   e2e:
     name: e2e
