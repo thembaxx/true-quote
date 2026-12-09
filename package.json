@@ -38,6 +38,8 @@
     "signals": "node scripts/signals.mjs",
     "erase:chat": "node scripts/erase-chat.mjs",
     "eval:routing": "node scripts/llm-routing-eval.mjs",
+    "eval:stop-check": "node scripts/system-prompt-ablation.mjs",
+    "eval:stop-check:dry": "node scripts/system-prompt-ablation.mjs --dry-run",
     "rate-cards": "node scripts/rate-cards.mjs",
     "check:contrast": "node scripts/contrast-check.mjs",
     "check:type": "node scripts/type-check.mjs",

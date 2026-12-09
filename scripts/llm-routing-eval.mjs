@@ -42,7 +42,7 @@ const { SYSTEM_RULES } = await import("../src/lib/system-prompt.ts");
 const { modelIdsFromEnv } = await import("../src/lib/model-fallback.ts");
 
 /** accept: tool names that correctly answer the turn ([] = must call none). */
-const CASES = [
+export const CASES = [
   {
     text: "Compare medical aid for a family, 2 adults and 3 children aged 5, 7 and 10",
     accept: ["searchMedicalPlans"],
@@ -99,14 +99,14 @@ const CASES = [
 ];
 
 /** The route's gate, replicated: unpriceable, then missing details, then declined. */
-function deterministicRoute(text) {
+export function deterministicRoute(text) {
   if (cannotBePricedWithTools(text)) return [];
   if (missingRequiredDetails(text).length > 0) return [];
   if (declinedDetails(text)) return [];
   return toolsForText(text);
 }
 
-function hits(predicted, accept) {
+export function hits(predicted, accept) {
   if (accept.length === 0) return predicted.length === 0;
   return predicted.some((tool) => accept.includes(tool));
 }

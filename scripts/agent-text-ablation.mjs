@@ -39,8 +39,11 @@ function conditionAgents(condition) {
   if (condition === "A") return null;
   if (condition === "C") return MINIMAL;
   const head = git("show", "HEAD:AGENTS.md");
-  const start = head.indexOf("## Product goal");
-  if (start === -1) throw new Error("HEAD:AGENTS.md has no '## Product goal' section");
+  const start = head.indexOf("## What this is");
+  if (start === -1)
+    throw new Error(
+      "HEAD:AGENTS.md has no '## What this is' section; update conditionAgents to the current heading",
+    );
   return head.slice(start);
 }
 

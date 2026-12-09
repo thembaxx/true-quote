@@ -3,7 +3,7 @@
 // Run with `pnpm check:agents` (also part of `pnpm check`). No model, no network.
 
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -83,6 +83,18 @@ export function wrongPackageManager(markdown) {
   return markdown.match(/\bnpm(?:\.cmd)?\s+run\s+[a-z:-]+/i)?.[0];
 }
 
+/** Backticked file paths and directories in prose; globs are not paths. */
+export function referencedPaths(markdown) {
+  return [...markdown.matchAll(/`([^`\n]+)`/g)]
+    .map((match) => match[1].trim())
+    .filter(
+      (token) =>
+        !token.includes("*") &&
+        ((token.endsWith("/") && token.includes("/")) ||
+          (token.includes("/") && /\.(md|mjs|ts|tsx|js|jsx|css|json)$/.test(token))),
+    );
+}
+
 /* ------------------------------------------------------------------ *
  * Fixtures: the predicates themselves are tested.
  * ------------------------------------------------------------------ */
@@ -106,6 +118,17 @@ const FIXTURES = [
   ["unrelated number ignored", componentCountClaim("8 cards per row") === undefined],
   ["npm run caught", wrongPackageManager("then npm run check") === "npm run check"],
   ["pnpm not caught", wrongPackageManager("then pnpm run check") === undefined],
+  [
+    "referenced script path caught",
+    referencedPaths("see `scripts/check-all.mjs` now").join() === "scripts/check-all.mjs",
+  ],
+  [
+    "referenced directory caught",
+    referencedPaths("read `node_modules/next/dist/docs/` first").join() ===
+      "node_modules/next/dist/docs/",
+  ],
+  ["bare command ignored", referencedPaths("run `pnpm check`").length === 0],
+  ["glob ignored", referencedPaths("every `src/**/*.ts` file").length === 0],
 ];
 
 /* ------------------------------------------------------------------ *
@@ -276,6 +299,13 @@ export async function run() {
     cases += 1;
     const command = wrongPackageManager(readFileSync(join(ROOT, path), "utf8"));
     if (command) problems.push(`${path} says "${command}"; this repo pins pnpm`);
+  }
+
+  // 8. A path AGENTS.md names in backticks must exist, or the instruction is a dead end.
+  for (const path of referencedPaths(agents)) {
+    cases += 1;
+    if (!existsSync(join(ROOT, path)))
+      problems.push(`AGENTS.md references "${path}", which does not exist in this repo`);
   }
 
   console.log("agent text check");
