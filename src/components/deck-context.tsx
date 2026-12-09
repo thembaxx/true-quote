@@ -1,0 +1,87 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
+
+/**
+ * The registration channel between a priced card and the SectionGrid that
+ * owns it. Cards publish their row (product, price, catch) and the section
+ * derives the phone pagination count and the price-spread summary from
+ * what actually rendered — structurally, through React, instead of reading
+ * a JSON payload back out of the DOM with a MutationObserver.
+ */
+export interface DeckCardRow {
+  productId: string;
+  monthlyZar: number;
+  finePrintCatch: string;
+  provider: string;
+  name: string;
+  annualTotalZar?: number;
+}
+
+interface DeckContextValue {
+  registerCard: (row: DeckCardRow) => () => void;
+}
+
+const DeckContext = createContext<DeckContextValue | null>(null);
+
+export function DeckRegistrationProvider({
+  registerCard,
+  children,
+}: {
+  registerCard: (row: DeckCardRow) => () => void;
+  children: ReactNode;
+}) {
+  const value = useMemo<DeckContextValue>(() => ({ registerCard }), [registerCard]);
+  return <DeckContext value={value}>{children}</DeckContext>;
+}
+
+/**
+ * Publishes one card's row to the nearest section while it is mounted.
+ * Outside a section (an offer card rendered standalone) this is a no-op.
+ * The row object is re-registered whenever a displayed field changes, so
+ * the section's summary never reads a stale price.
+ */
+export function useDeckRegistration(row: DeckCardRow): void {
+  const context = useContext(DeckContext);
+  const { productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar } = row;
+  useEffect(() => {
+    if (!context) return;
+    return context.registerCard({
+      productId,
+      monthlyZar,
+      finePrintCatch,
+      provider,
+      name,
+      ...(annualTotalZar !== undefined ? { annualTotalZar } : {}),
+    });
+  }, [context, productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar]);
+}
+
+/** Stable registration callback factory for SectionGrid's row state. */
+export function useDeckRowRegistration(
+  setRows: React.Dispatch<React.SetStateAction<DeckCardRow[]>>,
+): (row: DeckCardRow) => () => void {
+  return useCallback(
+    (row: DeckCardRow) => {
+      setRows((previous) => {
+        const index = previous.findIndex((entry) => entry.productId === row.productId);
+        if (index === -1) return [...previous, row];
+        const current = previous[index];
+        if (
+          current.monthlyZar === row.monthlyZar &&
+          current.finePrintCatch === row.finePrintCatch &&
+          current.provider === row.provider &&
+          current.name === row.name &&
+          current.annualTotalZar === row.annualTotalZar
+        ) {
+          return previous;
+        }
+        const next = [...previous];
+        next[index] = row;
+        return next;
+      });
+      return () => setRows((previous) => previous.filter((entry) => entry !== row));
+    },
+    [setRows],
+  );
+}

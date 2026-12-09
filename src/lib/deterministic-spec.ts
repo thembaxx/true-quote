@@ -1,5 +1,6 @@
 import type { Spec } from "@json-render/core";
 import { verifySpec, type CheckPart } from "@/lib/verify/grounding";
+import { BUILDER_ATTRIBUTE_KEYS } from "@/lib/verify/fields";
 
 /**
  * Server-built specs, with primacy: for a finished priced turn the built
@@ -40,26 +41,13 @@ function putBool(props: Record<string, unknown>, row: Record<string, unknown>, k
   if (value !== undefined) props[key] = value;
 }
 
-const COVER_KEYS = [
-  "gpCoverPct",
-  "specialistCoverPct",
-  "dayClinicCoverPct",
-  "admissionCoverPct",
-  "chronicMedsCoverPct",
-] as const;
-
 const TIERS = new Set(["hospital-only", "saver", "comprehensive"]);
 
 function medicalExtras(props: Record<string, unknown>, row: Record<string, unknown>) {
   putBool(props, row, "withinBudget");
   const tier = str(row, "tier");
   if (TIERS.has(tier)) props.tier = tier;
-  for (const key of COVER_KEYS) putNum(props, row, key);
-  putNum(props, row, "lateJoinerPenaltyPct");
-  putNum(props, row, "lateJoinerPenaltyZar");
-  putNum(props, row, "gpCopayZar");
-  putNum(props, row, "specialistCopayZar");
-  putNum(props, row, "admissionCopayZar");
+  for (const key of BUILDER_ATTRIBUTE_KEYS.medical) putNum(props, row, key);
   const dayToDay = str(row, "dayToDayNote");
   if (dayToDay) props.dayToDayNote = dayToDay;
   const waiting = str(row, "waitingPeriodNote");
@@ -292,8 +280,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           "insurance",
           index + 1,
         );
-        putNum(props, row, "excessZar");
-        putNum(props, row, "annualPremiumZar");
+        for (const key of BUILDER_ATTRIBUTE_KEYS.insurance) putNum(props, row, key);
         return offerCard(builder, props);
       });
       sectionIds.push(section(builder, "Insurance options", ids));
@@ -320,15 +307,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           "credit",
           index + 1,
         );
-        for (const key of [
-          "annualRatePct",
-          "monthlyInstalmentZar",
-          "monthlyServiceFeeZar",
-          "monthlyCreditLifeZar",
-          "initiationFeeZar",
-          "totalCostZar",
-          "totalRepayableZar",
-        ]) {
+        for (const key of BUILDER_ATTRIBUTE_KEYS.credit) {
           putNum(props, row, key);
         }
         return offerCard(builder, props);
@@ -360,13 +339,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           "credit",
           index + 1,
         );
-        for (const key of [
-          "annualRatePct",
-          "monthlyFeeZar",
-          "monthsToSettle",
-          "totalCostZar",
-          "totalRepayableZar",
-        ]) {
+        for (const key of BUILDER_ATTRIBUTE_KEYS.creditCard) {
           putNum(props, row, key);
         }
         return offerCard(builder, props);
@@ -398,7 +371,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           "credit",
           index + 1,
         );
-        for (const key of ["annualRatePct", "monthlyFeeZar", "totalCostZar", "totalRepayableZar"]) {
+        for (const key of BUILDER_ATTRIBUTE_KEYS.homeLoan) {
           putNum(props, row, key);
         }
         return offerCard(builder, props);

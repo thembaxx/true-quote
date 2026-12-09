@@ -24,7 +24,6 @@ export function Card({
   tabIndex,
   "aria-label": ariaLabel,
   "data-surface": dataSurface,
-  "data-card-row": dataCardRow,
 }: {
   children: ReactNode;
   className?: string;
@@ -37,12 +36,10 @@ export function Card({
   tabIndex?: number;
   "aria-label"?: string;
   "data-surface"?: string;
-  "data-card-row"?: string;
 }) {
   return (
     <Tag
       data-surface={dataSurface ?? "card"}
-      data-card-row={dataCardRow}
       style={style}
       onClick={onClick}
       onKeyDown={onKeyDown}

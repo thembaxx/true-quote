@@ -599,7 +599,7 @@
 @container (max-width: 40rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"],
-  .result-grid[data-columns="1"]:has(> [data-card-row]) {
+  .result-grid[data-columns="1"]:has(> [data-deck-card]) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -610,13 +610,13 @@
 
   .result-grid[data-columns="2"]::-webkit-scrollbar,
   .result-grid[data-columns="3"]::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-card-row])::-webkit-scrollbar {
+  .result-grid[data-columns="1"]:has(> [data-deck-card])::-webkit-scrollbar {
     display: none;
   }
 
   .result-grid[data-columns="2"] > *,
   .result-grid[data-columns="3"] > *,
-  .result-grid[data-columns="1"] > [data-card-row] {
+  .result-grid[data-columns="1"] > [data-deck-card] {
     flex: 0 0 86%;
     scroll-snap-align: start;
   }

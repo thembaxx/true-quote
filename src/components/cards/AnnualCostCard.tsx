@@ -8,6 +8,7 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
+import { useDeckRegistration } from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
@@ -80,6 +81,14 @@ export function AnnualCostCard({
 }) {
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
+  useDeckRegistration({
+    productId,
+    monthlyZar: monthlyPremiumZar,
+    finePrintCatch,
+    provider,
+    name,
+    annualTotalZar,
+  });
   // Phone decks start compact (globals.css hides `[data-card-more]` under
   // 40rem until expanded); wider surfaces always show everything.
   const [expanded, setExpanded] = useState(false);
@@ -110,16 +119,7 @@ export function AnnualCostCard({
       transition={spring.gentle}
       data-expanded={expanded ? "true" : undefined}
       data-surface="card"
-      data-card-row={JSON.stringify({
-        productId,
-        category,
-        provider,
-        name,
-        monthlyZar: monthlyPremiumZar,
-        finePrintCatch,
-        rank,
-        annualTotalZar,
-      })}
+      data-deck-card=""
       className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
     >
       <header className="flex items-center gap-3.5 pb-4">

@@ -5,8 +5,6 @@ import {
   Fragment,
   cloneElement,
   isValidElement,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,22 +16,15 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
+import {
+  DeckRegistrationProvider,
+  useDeckRowRegistration,
+  type DeckCardRow,
+} from "@/components/deck-context";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, spring } from "@/lib/motion";
-
-/** The fields a rendered card publishes for the phone pagination count. */
-type CardRow = {
-  productId: string;
-  monthlyZar: number;
-  finePrintCatch: string;
-  provider: string;
-  name: string;
-  annualTotalZar?: number;
-};
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Full-width blocks that may sit inside a section but are not deck cards:
@@ -98,102 +89,39 @@ export function SectionGrid({
   const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   // A section that only holds another section is a group, not a panel: it must
-  // not draw a second frame around the one its child already draws.
-  const [wrapsGrid, setWrapsGrid] = useState(false);
-  useIsomorphicLayoutEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return;
-    const update = () => setWrapsGrid(Boolean(node.querySelector(".section-grid")));
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(node, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, []);
+  // not draw a second frame around the one its child already draws. Detected
+  // from the child elements themselves, so it is right on first render —
+  // including when a streaming section arrives nested.
+  const wrapsGrid = items.some((child) => elementTypeOf(child) === "SectionGrid");
 
-  // A repeated list arrives as one wrapper, so its card props are not visible to
-  // this component. The cards publish their row data, and the observer below
-  // collects it so the phone pagination counts real cards, not the wrapper, and
-  // the section can state the one difference that matters: the price spread.
+  // Priced cards register their rows through context (deck-context.tsx), so
+  // the phone pagination counts real cards and the section can state the
+  // price spread — from React state, not from parsing the rendered DOM.
+  // A repeated list arrives as one wrapper whose props hide the cards, but
+  // the cards inside it still register here.
   const repeatChild = items.length === 1 && isValidElement(items[0]) ? items[0] : null;
   const repeatSection = Boolean(
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
-  const [domRows, setDomRows] = useState<CardRow[]>([]);
-  useIsomorphicLayoutEffect(() => {
-    const node = scroller.current;
-    if (!node) return;
-    const readRows = () => {
-      // A section can wrap another section. Only the innermost grid counts its
-      // cards; counting again at the outer level would double the same rows.
-      if (node.querySelector(".section-grid")) {
-        setDomRows((previous) => (previous.length === 0 ? previous : []));
-        return;
-      }
-      const rows: CardRow[] = [];
-      node.querySelectorAll<HTMLElement>("[data-card-row]").forEach((card) => {
-        try {
-          const row = JSON.parse(card.dataset.cardRow ?? "") as Partial<CardRow>;
-          if (
-            typeof row?.productId === "string" &&
-            typeof row.monthlyZar === "number" &&
-            typeof row.finePrintCatch === "string"
-          ) {
-            rows.push({
-              productId: row.productId,
-              monthlyZar: row.monthlyZar,
-              finePrintCatch: row.finePrintCatch,
-              provider: typeof row.provider === "string" ? row.provider : "",
-              name: typeof row.name === "string" ? row.name : "",
-              ...(typeof row.annualTotalZar === "number"
-                ? { annualTotalZar: row.annualTotalZar }
-                : {}),
-            });
-          }
-        } catch {
-          // A malformed preview row is simply not counted.
-        }
-      });
-      setDomRows((previous) => {
-        const keyOf = (row: CardRow) =>
-          [
-            row.productId,
-            row.monthlyZar,
-            row.finePrintCatch,
-            row.provider,
-            row.name,
-            row.annualTotalZar ?? "",
-          ].join(":");
-        const before = previous.map(keyOf).join("|");
-        const after = rows.map(keyOf).join("|");
-        return before === after ? previous : rows;
-      });
-    };
-    readRows();
-    const observer = new MutationObserver(readRows);
-    observer.observe(node, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-card-row"],
-    });
-    return () => observer.disconnect();
-  }, []);
-  // A repeated list arrives as one wrapper; the real card count lives in the DOM.
-  // Both the phone pagination dots and the live position use the published cards,
-  // not the wrapper, so five options still read as five.
+  const [registeredRows, setRegisteredRows] = useState<DeckCardRow[]>([]);
+  const registerCard = useDeckRowRegistration(setRegisteredRows);
   const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
-  const cardCount = repeatSection ? domRows.length : deckCount > 0 ? deckCount : items.length;
+  const cardCount =
+    repeatSection && registeredRows.length > 0
+      ? registeredRows.length
+      : deckCount > 0
+        ? deckCount
+        : items.length;
 
   // The explicit difference across the section. Mixed card types (a monthly
   // premium beside an annual total) produce no summary rather than a wrong one.
   const priceSummary = useMemo(() => {
-    if (domRows.length < 2) return null;
+    if (registeredRows.length < 2) return null;
     return summarisePrices(
-      domRows.map((row) => {
+      registeredRows.map((row) => {
         const cadence: "month" | "year" = row.annualTotalZar !== undefined ? "year" : "month";
         return {
           id: row.productId,
@@ -203,7 +131,7 @@ export function SectionGrid({
         };
       }),
     );
-  }, [domRows]);
+  }, [registeredRows]);
 
   // The phone deck is a snap scroller. These controls give it a visible, keyboard
   // reachable way forward; before, the only cue was a peek and hidden dots.
@@ -260,207 +188,208 @@ export function SectionGrid({
   }
 
   return (
-    <section
-      ref={sectionRef}
-      aria-label={heading || undefined}
-      className={
-        wrapsGrid
-          ? "section-grid relative flex w-full scroll-mt-24 flex-col gap-3"
-          : "section-grid relative flex w-full scroll-mt-24 flex-col gap-6"
-      }
-    >
-      {wrapsGrid ? (
-        (heading || subtitle) && (
-          <header className="hidden flex-col gap-1 sm:flex">
-            {heading && (
-              <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
-                {displayHeading}
-              </h2>
-            )}
-            {subtitle && <p className="max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>}
-          </header>
-        )
-      ) : (
-        <header className="flex flex-col gap-1.5 px-1">
-          <div className="min-w-0">
-            {heading && (
-              <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
-                <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
-                <span className="hidden min-[360px]:inline">{displayHeading}</span>
-              </h2>
-            )}
-            {displayMeta && (
-              <p
-                className={
-                  "mt-1 text-footnote text-ink-muted " +
-                  (subtitle ? "hidden max-[359px]:block" : "")
-                }
-              >
-                {displayMeta}
-              </p>
-            )}
-            {subtitle && (
-              <p className="mt-1.5 max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>
-            )}
-          </div>
-        </header>
-      )}
-
-      {priceSummary && (
-        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
-          <span className="tabular-nums">{priceSummary.count} priced options</span>
-          <span aria-hidden>·</span>
-          <span className="figure text-ink">
-            {priceSummary.allEqual
-              ? formatZar(priceSummary.min)
-              : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
-          </span>
-          <span>
-            {priceSummary.cadence === "month" ? "a month" : "a year"}
-            {priceSummary.allEqual ? " each" : ""}
-          </span>
-          {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
-            <>
-              <span aria-hidden>·</span>
-              <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
-            </>
-          )}
-        </p>
-      )}
-
-      {/* Pop the placeholder out of flow on exit so the first card takes its
-          place immediately while the skeleton fades over it. */}
-      <AnimatePresence initial={false} mode="popLayout">
-        {items.length === 0 && streaming && (
-          <motion.div
-            key="deck-skeleton"
-            aria-hidden
-            exit={{ opacity: 0 }}
-            transition={{ duration: duration.micro, ease: ease.out }}
-            className="grid w-full gap-4 sm:grid-cols-2"
-          >
-            {[0, 1].map((index) => (
-              <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-4">
-                <div className="flex items-center gap-3.5">
-                  <Skeleton className="size-14 shrink-0 rounded-tile" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-                    <Skeleton className="h-2.5 w-24" />
-                    <Skeleton className="h-5 w-3/5" />
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-2.5 w-full" />
-                  <Skeleton className="h-2.5 w-4/5" />
-                </div>
-                <div>
-                  <Skeleton className="h-9 w-2/5" />
-                </div>
-                <div className="mt-auto flex min-h-11 items-center">
-                  <Skeleton className="h-3 w-20" />
-                </div>
-              </Card>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {items.length === 0 && !streaming ? (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={spring.gentle}
-          className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
-        >
-          <div className="flex w-full flex-col items-start gap-3">
-            <span
-              aria-hidden
-              className="grid size-14 place-items-center rounded-tile bg-muted text-ink-subtle"
-            >
-              <MagnifyingGlass className="size-6" weight="duotone" />
-            </span>
-            <div className="flex flex-col gap-1">
-              <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
-              <p className="max-w-[52ch] text-body text-ink-muted">
-                Raise the budget or change your details below and the options will fill in.
-              </p>
+    <DeckRegistrationProvider registerCard={registerCard}>
+      <section
+        aria-label={heading || undefined}
+        className={
+          wrapsGrid
+            ? "section-grid relative flex w-full scroll-mt-24 flex-col gap-3"
+            : "section-grid relative flex w-full scroll-mt-24 flex-col gap-6"
+        }
+      >
+        {wrapsGrid ? (
+          (heading || subtitle) && (
+            <header className="hidden flex-col gap-1 sm:flex">
+              {heading && (
+                <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
+                  {displayHeading}
+                </h2>
+              )}
+              {subtitle && <p className="max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>}
+            </header>
+          )
+        ) : (
+          <header className="flex flex-col gap-1.5 px-1">
+            <div className="min-w-0">
+              {heading && (
+                <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
+                  <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
+                  <span className="hidden min-[360px]:inline">{displayHeading}</span>
+                </h2>
+              )}
+              {displayMeta && (
+                <p
+                  className={
+                    "mt-1 text-footnote text-ink-muted " +
+                    (subtitle ? "hidden max-[359px]:block" : "")
+                  }
+                >
+                  {displayMeta}
+                </p>
+              )}
+              {subtitle && (
+                <p className="mt-1.5 max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>
+              )}
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => document.getElementById("intent")?.focus()}
-            className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Adjust and ask again
-          </button>
-        </motion.div>
-      ) : items.length > 0 ? (
-        <>
-          <motion.div
-            ref={scroller}
-            className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-            data-columns={columns}
-            // A single card has nowhere to scroll, so it is not a tab stop.
-            // The deck keeps the focusable group for keyboard scrolling.
-            tabIndex={cardCount > 1 ? 0 : undefined}
-            role={cardCount > 1 ? "group" : undefined}
-            aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
-            onScroll={(event) => {
-              const el = event.currentTarget;
-              const step = el.clientWidth * 0.86 + 16;
-              setActive(Math.max(0, Math.min(cardCount - 1, Math.round(el.scrollLeft / step))));
-            }}
-          >
-            {items}
-          </motion.div>
-          {cardCount > 1 && (
-            <>
-              <div className="hidden items-center justify-center gap-2 max-[40rem]:flex">
-                <button
-                  type="button"
-                  onClick={() => scrollDeck(-1)}
-                  disabled={active <= 0}
-                  aria-label="Previous option"
-                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <CaretLeft aria-hidden className="size-4" weight="bold" />
-                </button>
-                <div aria-hidden className="flex items-center gap-1.5">
-                  {Array.from({ length: cardCount }, (_, index) => (
-                    <motion.span
-                      key={index}
-                      animate={{
-                        opacity: index === active ? 1 : 0.35,
-                        scaleX: index === active ? 1.8 : 1,
-                      }}
-                      transition={reducedMotion ? { duration: 0 } : spring.snappy}
-                      className="h-1.5 w-1.5 rounded-full bg-ink"
-                    />
-                  ))}
-                </div>
-                <span
-                  aria-hidden
-                  className="min-w-10 text-center text-caption tabular-nums text-ink-muted"
-                >
-                  {Math.min(active + 1, cardCount)} / {cardCount}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => scrollDeck(1)}
-                  disabled={active >= cardCount - 1}
-                  aria-label="Next option"
-                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <CaretRight aria-hidden className="size-4" weight="bold" />
-                </button>
-              </div>
-              <p className="sr-only" role="status" aria-live="polite">
-                Option {Math.min(active + 1, cardCount)} of {cardCount}
-              </p>
-            </>
+          </header>
+        )}
+
+        {priceSummary && (
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
+            <span className="tabular-nums">{priceSummary.count} priced options</span>
+            <span aria-hidden>·</span>
+            <span className="figure text-ink">
+              {priceSummary.allEqual
+                ? formatZar(priceSummary.min)
+                : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
+            </span>
+            <span>
+              {priceSummary.cadence === "month" ? "a month" : "a year"}
+              {priceSummary.allEqual ? " each" : ""}
+            </span>
+            {!priceSummary.allEqual && priceSummary.cheapest.length === 1 && (
+              <>
+                <span aria-hidden>·</span>
+                <span className="min-w-0">cheapest: {priceSummary.cheapest[0]}</span>
+              </>
+            )}
+          </p>
+        )}
+
+        {/* Pop the placeholder out of flow on exit so the first card takes its
+          place immediately while the skeleton fades over it. */}
+        <AnimatePresence initial={false} mode="popLayout">
+          {items.length === 0 && streaming && (
+            <motion.div
+              key="deck-skeleton"
+              aria-hidden
+              exit={{ opacity: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="grid w-full gap-4 sm:grid-cols-2"
+            >
+              {[0, 1].map((index) => (
+                <Card key={index} className="flex min-h-[260px] flex-col gap-3 p-4">
+                  <div className="flex items-center gap-3.5">
+                    <Skeleton className="size-14 shrink-0 rounded-tile" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                      <Skeleton className="h-2.5 w-24" />
+                      <Skeleton className="h-5 w-3/5" />
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-2.5 w-full" />
+                    <Skeleton className="h-2.5 w-4/5" />
+                  </div>
+                  <div>
+                    <Skeleton className="h-9 w-2/5" />
+                  </div>
+                  <div className="mt-auto flex min-h-11 items-center">
+                    <Skeleton className="h-3 w-20" />
+                  </div>
+                </Card>
+              ))}
+            </motion.div>
           )}
-        </>
-      ) : null}
-    </section>
+        </AnimatePresence>
+
+        {items.length === 0 && !streaming ? (
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={spring.gentle}
+            className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+          >
+            <div className="flex w-full flex-col items-start gap-3">
+              <span
+                aria-hidden
+                className="grid size-14 place-items-center rounded-tile bg-muted text-ink-subtle"
+              >
+                <MagnifyingGlass className="size-6" weight="duotone" />
+              </span>
+              <div className="flex flex-col gap-1">
+                <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
+                <p className="max-w-[52ch] text-body text-ink-muted">
+                  Raise the budget or change your details below and the options will fill in.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => document.getElementById("intent")?.focus()}
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Adjust and ask again
+            </button>
+          </motion.div>
+        ) : items.length > 0 ? (
+          <>
+            <motion.div
+              ref={scroller}
+              className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              data-columns={columns}
+              // A single card has nowhere to scroll, so it is not a tab stop.
+              // The deck keeps the focusable group for keyboard scrolling.
+              tabIndex={cardCount > 1 ? 0 : undefined}
+              role={cardCount > 1 ? "group" : undefined}
+              aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                const step = el.clientWidth * 0.86 + 16;
+                setActive(Math.max(0, Math.min(cardCount - 1, Math.round(el.scrollLeft / step))));
+              }}
+            >
+              {items}
+            </motion.div>
+            {cardCount > 1 && (
+              <>
+                <div className="hidden items-center justify-center gap-2 max-[40rem]:flex">
+                  <button
+                    type="button"
+                    onClick={() => scrollDeck(-1)}
+                    disabled={active <= 0}
+                    aria-label="Previous option"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <CaretLeft aria-hidden className="size-4" weight="bold" />
+                  </button>
+                  <div aria-hidden className="flex items-center gap-1.5">
+                    {Array.from({ length: cardCount }, (_, index) => (
+                      <motion.span
+                        key={index}
+                        animate={{
+                          opacity: index === active ? 1 : 0.35,
+                          scaleX: index === active ? 1.8 : 1,
+                        }}
+                        transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                        className="h-1.5 w-1.5 rounded-full bg-ink"
+                      />
+                    ))}
+                  </div>
+                  <span
+                    aria-hidden
+                    className="min-w-10 text-center text-caption tabular-nums text-ink-muted"
+                  >
+                    {Math.min(active + 1, cardCount)} / {cardCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => scrollDeck(1)}
+                    disabled={active >= cardCount - 1}
+                    aria-label="Next option"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <CaretRight aria-hidden className="size-4" weight="bold" />
+                  </button>
+                </div>
+                <p className="sr-only" role="status" aria-live="polite">
+                  Option {Math.min(active + 1, cardCount)} of {cardCount}
+                </p>
+              </>
+            )}
+          </>
+        ) : null}
+      </section>
+    </DeckRegistrationProvider>
   );
 }

@@ -28,6 +28,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm check
+      - run: pnpm test
 
   e2e:
     name: e2e
@@ -47,30 +48,21 @@ jobs:
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install browsers
-        run: pnpm exec e2e-web install chromium --with-deps
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      # CI starts `next start`, so the production build must exist first.
+      # CI starts `next start` (the Playwright webServer), so the production
+      # build must exist first.
       - name: Build
         run: pnpm build
 
       - name: Run e2e
-        run: pnpm exec e2e run --reporter list,junit
-
-      - name: Upload report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-report
-          path: |
-            .e2e/report.json
-            .e2e/junit.xml
-          if-no-files-found: warn
+        run: pnpm exec playwright test
 
       - name: Upload artifacts
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: e2e-artifacts
-          path: .e2e/results
+          path: test-results
           if-no-files-found: warn
           retention-days: 7

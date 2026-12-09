@@ -93,6 +93,10 @@ export function requirementsForTools(selected: readonly ToolName[]): Requirement
 
 const HOUSEHOLD = /\b(household|everything|all together|combined)\b/;
 
+/** Annual-cost intent over medical aid ("cost over a whole year"). */
+const ANNUAL_MEDICAL =
+  /\b(annual|whole year|twelve months|full year|year of care|cost of the year)\b/i;
+
 /**
  * Which pricing tools the person's own words point at, from the product
  * registry: specific products win their spans, so "home loan" prices as a
@@ -104,6 +108,16 @@ export function toolsForText(text: string): ToolName[] {
     if (!selected.includes(product.tool)) selected.push(product.tool);
   }
   if (HOUSEHOLD.test(text.toLowerCase())) selected.push("planHousehold");
+  // Annual intent is a view over the medical tool, not a product of its
+  // own in the registry, so it joins the medical selection here the same
+  // way the household total joins above.
+  if (
+    ANNUAL_MEDICAL.test(text) &&
+    selected.includes("searchMedicalPlans") &&
+    !selected.includes("planMedicalYear")
+  ) {
+    selected.push("planMedicalYear");
+  }
   return selected;
 }
 

@@ -4,9 +4,12 @@
  * The product promise is that every figure on screen traces back to a rate
  * table. The model, not the engine, decides which numbers reach the cards, so
  * this module re-derives the promise from the tool results in the same turn and
- * reports anything that does not match. It has no imports, so it runs in the
- * component, on the server and in scripts/grounding-check.mjs.
+ * reports anything that does not match. Its only import is the pure field
+ * registry (./fields), so it still runs in the component, on the server and
+ * in scripts/grounding-check.mjs.
  */
+
+import { OFFER_GAP_FILL_KEYS, OFFER_NUMERIC_ATTRIBUTES, OFFER_STRING_ATTRIBUTES } from "./fields";
 
 export type Severity = "error" | "warning";
 
@@ -508,38 +511,11 @@ function collect(node: unknown, grounding: Grounding, depth: number, fallback?: 
       // then the year plan) carries attributes the first row did not. Fill
       // only the gaps: price, provider, name and fine print stay with the
       // first row, so a later row cannot quietly rewrite them.
-      const optional = [
-        "withinBudget",
-        "tier",
-        "excessZar",
-        "annualPremiumZar",
-        "annualZar",
-        "totalCostZar",
-        "gpCoverPct",
-        "specialistCoverPct",
-        "dayClinicCoverPct",
-        "admissionCoverPct",
-        "chronicMedsCoverPct",
-        "annualRatePct",
-        "monthlyInstalmentZar",
-        "monthlyServiceFeeZar",
-        "monthlyCreditLifeZar",
-        "initiationFeeZar",
-        "lateJoinerPenaltyZar",
-        "lateJoinerPenaltyPct",
-        "totalRepayableZar",
-        "monthsToSettle",
-        "monthlyFeeZar",
-        "highlight",
-        "gpCopayZar",
-        "specialistCopayZar",
-        "admissionCopayZar",
-        "dayToDayNote",
-        "waitingPeriodNote",
-      ] as const;
-      for (const key of optional) {
-        if (existing[key] === undefined && row[key] !== undefined) {
-          (existing as unknown as Record<string, unknown>)[key] = row[key];
+      for (const key of OFFER_GAP_FILL_KEYS) {
+        const existingRecord = existing as unknown as Record<string, unknown>;
+        const rowRecord = row as unknown as Record<string, unknown>;
+        if (existingRecord[key] === undefined && rowRecord[key] !== undefined) {
+          existingRecord[key] = rowRecord[key];
         }
       }
       if (existing.category === undefined && row.category !== undefined) {
@@ -790,40 +766,16 @@ export function verifySpec(
 
     // Structured attributes are copied too, so they are checked with the same
     // strictness as the price: a wrong excess or cover share is a wrong card.
-    const numericAttributes = [
-      ["excessZar", "Excess"],
-      ["annualPremiumZar", "Annual premium"],
-      ["annualZar", "Annual amount"],
-      ["totalCostZar", "Total cost of credit"],
-      ["gpCoverPct", "GP cover share"],
-      ["specialistCoverPct", "Specialist cover share"],
-      ["dayClinicCoverPct", "Day clinic cover share"],
-      ["admissionCoverPct", "Hospital cover share"],
-      ["chronicMedsCoverPct", "Chronic medicine cover share"],
-      ["annualRatePct", "Interest rate"],
-      ["monthlyInstalmentZar", "Instalment"],
-      ["monthlyServiceFeeZar", "Service fee"],
-      ["monthlyCreditLifeZar", "Credit life"],
-      ["initiationFeeZar", "Initiation fee"],
-      ["lateJoinerPenaltyZar", "Late-joiner penalty"],
-      ["lateJoinerPenaltyPct", "Late-joiner penalty share"],
-      ["totalRepayableZar", "Total repayable"],
-      ["monthsToSettle", "Months to settle"],
-      ["monthlyFeeZar", "Account fee"],
-      ["gpCopayZar", "GP co-payment"],
-      ["specialistCopayZar", "Specialist co-payment"],
-      ["admissionCopayZar", "Hospital admission co-payment"],
-    ] as const;
     const formatAttribute = (prop: string, value: number): string =>
       prop === "monthsToSettle"
         ? `${value} months`
         : prop.endsWith("Pct")
           ? `${value}%`
           : rand(value);
-    for (const [prop, label] of numericAttributes) {
+    for (const { key: prop, label } of OFFER_NUMERIC_ATTRIBUTES) {
       if (!(prop in props) || isDynamic(props[prop])) continue;
       const shown = asNumber(props[prop]);
-      const expected = row[prop];
+      const expected = (row as unknown as Record<string, number | undefined>)[prop];
       if (shown === null || expected === undefined || cents(shown) !== cents(expected)) {
         record({
           code: "attribute_mismatch",
@@ -840,12 +792,9 @@ export function verifySpec(
       }
     }
 
-    for (const [prop, label] of [
-      ["dayToDayNote", "Day-to-day note"],
-      ["waitingPeriodNote", "Waiting-period note"],
-    ] as const) {
+    for (const { key: prop, label } of OFFER_STRING_ATTRIBUTES) {
       if (typeof props[prop] !== "string" || props[prop].trim() === "") continue;
-      const expected = row[prop];
+      const expected = (row as unknown as Record<string, string | undefined>)[prop];
       if (expected === undefined || normalise(props[prop]) !== normalise(expected)) {
         record({
           code: "attribute_mismatch",
