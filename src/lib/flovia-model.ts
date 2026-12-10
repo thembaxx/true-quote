@@ -341,10 +341,13 @@ async function runStep(
 ): Promise<StepResult> {
   const serialized = serializeFloviaPrompt(options);
   const seed = `${config.model}\n${serialized.instructions ?? ""}\n${serialized.input}`;
+  // Keyed by the operation hash, never the prompt itself: the cache would otherwise retain
+  // full serialized transcripts (with the person's figures in them) in process memory.
+  const attemptKey = floviaOperationId(seed, 0);
   let lastParseError: FloviaError | null = null;
 
   for (let attemptOffset = 0; attemptOffset < MAX_PARSE_ATTEMPTS; attemptOffset += 1) {
-    const priorFailures = failedAttempts.get(seed) ?? 0;
+    const priorFailures = failedAttempts.get(attemptKey) ?? 0;
     const attempt = priorFailures + attemptOffset;
     const operationId = floviaOperationId(seed, attempt);
     const generation = await generateFloviaText({
@@ -375,11 +378,11 @@ async function runStep(
               executed: "yes",
             });
       if (failedAttempts.size > 512) failedAttempts.clear();
-      failedAttempts.set(seed, attempt + 1);
+      failedAttempts.set(attemptKey, attempt + 1);
       continue;
     }
 
-    failedAttempts.delete(seed);
+    failedAttempts.delete(attemptKey);
     const finishReason: FloviaFinishReason =
       outcome.kind === "tool-calls"
         ? { unified: "tool-calls", raw: "tool-calls" }

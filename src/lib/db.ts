@@ -1,3 +1,4 @@
+import { chmodSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { ensureDataDir } from "@/lib/data-dir";
@@ -49,11 +50,19 @@ export function store(): DatabaseSync {
   if (database) return database;
 
   const dir = ensureDataDir();
-  const opened = new DatabaseSync(join(dir, "truequote.db"));
+  const dbFile = join(dir, "truequote.db");
+  const opened = new DatabaseSync(dbFile);
   opened.exec("PRAGMA journal_mode = WAL");
   opened.exec("PRAGMA synchronous = NORMAL");
   opened.exec("PRAGMA busy_timeout = 2000");
+  // Erased content is zeroed in place rather than left recoverable in freelist pages.
+  opened.exec("PRAGMA secure_delete = ON");
   opened.exec(SCHEMA);
+  try {
+    chmodSync(dbFile, 0o600);
+  } catch {
+    // Best-effort (some platforms refuse): the directory mode is the primary guard.
+  }
 
   database = opened;
   return opened;

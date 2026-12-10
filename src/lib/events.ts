@@ -19,6 +19,10 @@ export interface AppEvent {
   reference?: string;
   /** Whether the person asked for one callback when they saved the record. */
   callbackRequested?: boolean;
+  /** Chat the event belongs to, so erasure can reach events with no turn (live locks). */
+  chatId?: string;
+  /** Decision the event belongs to, for the same erasure reach. */
+  decisionId?: string;
 }
 
 export interface Signals {

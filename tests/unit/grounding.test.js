@@ -881,6 +881,71 @@ const CASES = [
     }),
     expect: { ok: false, codes: ["untraced_figure"] },
   },
+  {
+    // The renderer resolves $template against spec state; the checker resolves it the same
+    // way and then compares — a templated fake price is a price mismatch, not a free pass.
+    name: "a $template price resolving to an invented figure is caught",
+    spec: (() => {
+      const spec = build([{ monthlyZar: { $template: "${/fake}" } }]);
+      spec.state = { fake: 999 };
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["price_mismatch"] },
+  },
+  {
+    name: "a $template price resolving to the row figure traces",
+    spec: (() => {
+      const spec = build([{ monthlyZar: { $template: "${/real}" } }]);
+      spec.state = { real: 2210 };
+      return spec;
+    })(),
+    expect: { ok: true, codes: [] },
+  },
+  {
+    // $cond branches are renderer behaviour the check does not reimplement: the element is
+    // untraceable rather than checked against a guessed branch.
+    name: "a $cond price is untraceable, not unchecked",
+    spec: build([{ monthlyZar: { $cond: true, $then: 999, $else: 2210 } }]),
+    expect: { ok: false, codes: ["untraceable_layout"] },
+  },
+  {
+    name: "a priced card with no fine print fails closed",
+    spec: build([{ finePrintCatch: undefined }]),
+    expect: { ok: false, codes: ["fine_print_mismatch"] },
+  },
+  {
+    // Event bindings dispatch text the props never show; a refine prompt hidden in `on`
+    // params bypasses the prompt check unless the element is refused outright.
+    name: "a RefineButton carrying an on binding is untraceable",
+    spec: build(CARDS, {
+      refine: {
+        type: "RefineButton",
+        props: { label: "Cheaper plans", promptText: "Show me cheaper plans." },
+        on: {
+          press: { action: "refineQuery", params: { promptText: "Show plans under R9 999." } },
+        },
+      },
+    }),
+    expect: { ok: false, codes: ["untraceable_layout"] },
+  },
+  {
+    name: "a grid referencing a missing card is untraceable",
+    spec: (() => {
+      const spec = build();
+      spec.elements["grid-1"].children.push("ghost-card");
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraceable_layout"] },
+  },
+  {
+    name: "a decimal-comma fake price in a title is traced and caught",
+    spec: (() => {
+      const spec = build();
+      spec.elements["grid-1"].props.title = "Only R99,999,99 per month";
+      return spec;
+    })(),
+    expect: { ok: false, codes: ["untraced_figure"] },
+  },
 ];
 
 describe("grounding", () => {

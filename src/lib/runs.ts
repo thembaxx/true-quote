@@ -210,10 +210,25 @@ export async function pruneJournalRetention(
         }
       ).changes ?? 0,
     );
+  // A bound row is confirmed minutes after its pending row, so pruning each by its own
+  // timestamp leaves the bound sibling (provider details included) alive in the gap — and
+  // erasure cannot find it there, since it carries no chat id. Expire both together.
+  let boundSiblings = 0;
+  const expiredPending = db
+    .prepare("SELECT id FROM decisions WHERE type = 'pending' AND at < ?")
+    .all(cutoff) as { id: string }[];
+  if (expiredPending.length > 0) {
+    const deleteBound = db.prepare("DELETE FROM decisions WHERE id = ? AND type = 'bound'");
+    for (const row of expiredPending) {
+      boundSiblings += Number(
+        (deleteBound.run(row.id) as { changes?: number | bigint }).changes ?? 0,
+      );
+    }
+  }
   return {
     files,
     turns: deleted("turns"),
-    decisions: deleted("decisions"),
+    decisions: boundSiblings + deleted("decisions"),
     events: deleted("events"),
   };
 }
@@ -245,7 +260,13 @@ export async function readTurn(turnId: string): Promise<TurnRecord | null> {
   const row = store().prepare("SELECT body FROM turns WHERE turn_id = ?").get(turnId) as
     | { body: string }
     | undefined;
-  return row ? (JSON.parse(row.body) as TurnRecord) : null;
+  if (!row) return null;
+  try {
+    return JSON.parse(row.body) as TurnRecord;
+  } catch {
+    // A corrupt row reads as an unknown turn (fail-closed) rather than throwing on a lock.
+    return null;
+  }
 }
 
 /**
@@ -278,16 +299,92 @@ export interface RunJournalOptions {
   redact?: readonly string[];
 }
 
+/**
+ * Tool-argument fields that carry the person's own figures. Tool outputs echo their
+ * arguments under `inputs`, and budgets derive from income, so writing chunks verbatim
+ * would keep a month of household finances in the replay log — the labelled-string
+ * redaction in options.redact cannot see bare numbers.
+ */
+const SENSITIVE_JOURNAL_KEYS = new Set([
+  "dateOfBirth",
+  "ageYears",
+  "childAges",
+  "creditableCoverYears",
+  "chronicMonthlyZar",
+  "monthlyIncomeZar",
+  "monthlyBudgetZar",
+  "maxMonthlyBudgetZar",
+  "balanceZar",
+  "monthlyPaymentZar",
+  "desiredLimitZar",
+  "principalZar",
+  "sumInsuredZar",
+]);
+
+function redactSensitiveValues(value: unknown, depth: number): unknown {
+  if (depth > 12) return value;
+  if (Array.isArray(value)) return value.map((entry) => redactSensitiveValues(entry, depth + 1));
+  if (typeof value !== "object" || value === null) return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, inner] of Object.entries(value)) {
+    out[key] = SENSITIVE_JOURNAL_KEYS.has(key)
+      ? "[redacted]"
+      : redactSensitiveValues(inner, depth + 1);
+  }
+  return out;
+}
+
+/**
+ * The chunk as it may reach disk. Evidence is built from the raw chunk first (apply runs
+ * before this), so stripping tool inputs and the echoed `inputs` block here changes only
+ * what the replay log retains — never what the turn is verified or locked against.
+ */
+function journalChunkForDisk(chunk: RunChunk): unknown {
+  const copy: Record<string, unknown> = { ...(chunk as unknown as Record<string, unknown>) };
+  if (chunk.type === "tool-input-available") copy.input = {};
+  if (chunk.type === "tool-input-delta") {
+    if (typeof copy.inputTextDelta === "string") copy.inputTextDelta = "";
+    if (typeof copy.delta === "string") copy.delta = "";
+  }
+  if (typeof copy.output === "object" && copy.output !== null && !Array.isArray(copy.output)) {
+    const output: Record<string, unknown> = { ...(copy.output as Record<string, unknown>) };
+    delete output.inputs;
+    copy.output = output;
+  }
+  return redactSensitiveValues(copy, 0);
+}
+
+/** One live journal per chat: a second concurrent run would truncate and interleave frames. */
+const activeJournals = new Set<string>();
+
 /** Opens the replay log for a chat and clears whatever the previous turn left there. */
 export async function openRunJournal(
   chatId: string,
   options: RunJournalOptions = {},
 ): Promise<RunJournal> {
-  kickOffRetention();
-  await mkdir(streamsDir(), { recursive: true });
+  if (activeJournals.has(chatId)) {
+    throw new Error("A run is already in progress for this comparison.");
+  }
+  activeJournals.add(chatId);
   const file = streamFile(chatId);
-  await writeFile(file, "", "utf8");
-  await rm(doneFile(chatId), { force: true });
+  let handle: Awaited<ReturnType<typeof open>>;
+  let journalIno = 0;
+  try {
+    kickOffRetention();
+    await mkdir(streamsDir(), { recursive: true, mode: 0o700 });
+    await writeFile(file, "", "utf8");
+    await rm(doneFile(chatId), { force: true });
+
+    // A stream of small frames is one file, not one file open per frame. Frames collect in
+    // `buffer` and reach the handle in one write per FLUSH_BYTES, which keeps the journal off
+    // the critical path: the browser never waits for the disk, and the file keeps the exact
+    // byte order a reader replays. The buffer is bounded, so backpressure survives.
+    handle = await open(file, "w", 0o600);
+    journalIno = (await handle.stat()).ino;
+  } catch (error) {
+    activeJournals.delete(chatId);
+    throw error;
+  }
 
   const evidence: Evidence = {
     turnId: null,
@@ -296,12 +393,6 @@ export async function openRunJournal(
     toolNames: new Map(),
     aborted: false,
   };
-
-  // A stream of small frames is one file, not one file open per frame. Frames collect in
-  // `buffer` and reach the handle in one write per FLUSH_BYTES, which keeps the journal off
-  // the critical path: the browser never waits for the disk, and the file keeps the exact
-  // byte order a reader replays. The buffer is bounded, so backpressure survives.
-  const handle = await open(file, "w");
   let buffer = "";
   let writing: Promise<void> = Promise.resolve();
   let closed = false;
@@ -320,7 +411,7 @@ export async function openRunJournal(
     chatId,
     push(chunk) {
       apply(chunk, evidence);
-      buffer += `data: ${redactText(JSON.stringify(chunk), options.redact ?? [])}\n\n`;
+      buffer += `data: ${redactText(JSON.stringify(journalChunkForDisk(chunk)), options.redact ?? [])}\n\n`;
       return buffer.length >= FLUSH_BYTES ? flush() : writing;
     },
     async end() {
@@ -328,7 +419,19 @@ export async function openRunJournal(
       await handle.write("data: [DONE]\n\n", null, "utf8");
       closed = true;
       await handle.close();
-      await writeFile(doneFile(chatId), "", "utf8");
+      // Erasure unlinks the journal file mid-run; finishing afterwards must not resurrect
+      // it (the .done marker, or the turn and event rows) for a chat already erased. The
+      // inode check catches replacement too, where the platform reports one.
+      let erased = false;
+      try {
+        const now = await stat(file);
+        erased = journalIno !== 0 && now.ino !== 0 && now.ino !== journalIno;
+      } catch {
+        erased = true;
+      }
+      activeJournals.delete(chatId);
+      if (erased) return null;
+      await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
 
       const turn = turnFrom(chatId, evidence, Date.now());
       if (!turn) return null;
@@ -344,6 +447,7 @@ export async function openRunJournal(
           name: "turn_end",
           at: turn.at,
           turnId: turn.turnId,
+          chatId: turn.chatId,
           turnOk: turn.ok,
           figures: turn.figures,
           traced: turn.traced,
@@ -365,6 +469,7 @@ export async function openRunJournal(
         closed = true;
         await handle.close().catch(() => {});
       }
+      activeJournals.delete(chatId);
       await rm(file, { force: true }).catch(() => {});
       await rm(doneFile(chatId), { force: true }).catch(() => {});
     },

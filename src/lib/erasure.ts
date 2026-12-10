@@ -32,53 +32,65 @@ export async function eraseChat(
   const empty: ErasureResult = { chatId, turns: 0, decisions: 0, events: 0, files: 0 };
   if (!isSafeId(chatId)) return empty;
 
-  const turnIds = (
-    db.prepare("SELECT turn_id FROM turns WHERE chat_id = ?").all(chatId) as {
-      turn_id: string;
-    }[]
-  ).map((row) => row.turn_id);
-  const turnSet = new Set(turnIds);
-
-  const decisionIds = new Set<string>();
-  for (const row of db.prepare("SELECT id, body FROM decisions").all() as {
-    id: string;
-    body: string;
-  }[]) {
-    let body: { chatId?: unknown; turnId?: unknown };
-    try {
-      body = JSON.parse(row.body) as { chatId?: unknown; turnId?: unknown };
-    } catch {
-      continue;
-    }
-    if (body.chatId === chatId || (typeof body.turnId === "string" && turnSet.has(body.turnId))) {
-      decisionIds.add(row.id);
-    }
-  }
-
-  const eventIds: string[] = [];
-  for (const row of db.prepare("SELECT id, body FROM events").all() as {
-    id: string;
-    body: string;
-  }[]) {
-    let turnId: unknown;
-    try {
-      turnId = (JSON.parse(row.body) as { turnId?: unknown }).turnId;
-    } catch {
-      turnId = undefined;
-    }
-    if (
-      (typeof turnId === "string" && turnSet.has(turnId)) ||
-      turnIds.some((turnId) => row.id.startsWith(`turn:${turnId}`))
-    ) {
-      eventIds.push(row.id);
-    }
-  }
-
   let turns = 0;
   let decisions = 0;
   let events = 0;
+  // Scans run inside the write transaction: collecting the id sets first and deleting after
+  // would let a decision or event created in between survive an erasure that already
+  // reported the chat gone.
   db.exec("BEGIN IMMEDIATE");
   try {
+    const turnIds = (
+      db.prepare("SELECT turn_id FROM turns WHERE chat_id = ?").all(chatId) as {
+        turn_id: string;
+      }[]
+    ).map((row) => row.turn_id);
+    const turnSet = new Set(turnIds);
+
+    const decisionIds = new Set<string>();
+    const references = new Set<string>();
+    for (const row of db.prepare("SELECT id, body, reference FROM decisions").all() as {
+      id: string;
+      body: string;
+      reference: string | null;
+    }[]) {
+      let body: { chatId?: unknown; turnId?: unknown };
+      try {
+        body = JSON.parse(row.body) as { chatId?: unknown; turnId?: unknown };
+      } catch {
+        continue;
+      }
+      if (body.chatId === chatId || (typeof body.turnId === "string" && turnSet.has(body.turnId))) {
+        decisionIds.add(row.id);
+        if (row.reference) references.add(row.reference);
+      }
+    }
+
+    const eventIds: string[] = [];
+    for (const row of db.prepare("SELECT id, body FROM events").all() as {
+      id: string;
+      body: string;
+    }[]) {
+      let body: { turnId?: unknown; chatId?: unknown; decisionId?: unknown };
+      try {
+        body = JSON.parse(row.body) as { turnId?: unknown; chatId?: unknown; decisionId?: unknown };
+      } catch {
+        body = {};
+      }
+      // Turn-linked events match by turn; live-evidence locks/binds/blocked events carry the
+      // chat and decision ids on the newer rows, and their lock:/bind: id prefixes still
+      // match the older ones. Any of these reaches the event.
+      if (
+        body.chatId === chatId ||
+        (typeof body.decisionId === "string" && decisionIds.has(body.decisionId)) ||
+        (typeof body.turnId === "string" && turnSet.has(body.turnId)) ||
+        turnIds.some((turnId) => row.id.startsWith(`turn:${turnId}`)) ||
+        [...decisionIds].some((decisionId) => row.id.startsWith(`lock:${decisionId}`)) ||
+        [...references].some((reference) => row.id === `bind:${reference}`)
+      ) {
+        eventIds.push(row.id);
+      }
+    }
     const deleteTurns = db.prepare("DELETE FROM turns WHERE chat_id = ?").run(chatId) as {
       changes?: number | bigint;
     };
@@ -97,6 +109,16 @@ export async function eraseChat(
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
+  }
+
+  // Deleted rows otherwise linger in freelist pages and WAL frames, recoverable by anyone
+  // with the files. Checkpoint then vacuum rewrites the store without them; best-effort,
+  // since a busy store may refuse — secure_delete (db.ts) covers new deletes regardless.
+  try {
+    db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    db.exec("VACUUM");
+  } catch {
+    // The rows are logically gone; forensic cleanup retries on the next erasure.
   }
 
   let files = 0;

@@ -1,11 +1,26 @@
 import { z } from "zod";
 import { confirmDecision, liveInputSchema, proposeDecision, quoteSchema } from "@/lib/decisions";
-import { clientIp, createRateLimiter, parseRateLimitPerMinute } from "@/lib/rate-limit";
+import {
+  clientIp,
+  createRateLimiter,
+  parseGlobalRateLimitPerMinute,
+  parseRateLimitPerMinute,
+} from "@/lib/rate-limit";
+import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
 import { isSafeId } from "@/lib/runs";
 
 /** One limiter per process, shared by propose and confirm (see rate-limit.ts). */
 const limiter = createRateLimiter({
   limit: parseRateLimitPerMinute(process.env.RATE_LIMIT_PER_MINUTE),
+});
+
+/**
+ * Instance-wide backstop, as on the generate route: this endpoint writes to the store, so
+ * rotating connection identities must still meet a ceiling. Per-connection first, so one
+ * spamming connection cannot burn the shared budget (see generate-ui/route.ts).
+ */
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
 });
 
 const requestSchema = z.discriminatedUnion("action", [
@@ -45,7 +60,23 @@ export async function POST(request: Request): Promise<Response> {
       },
     );
   }
-  const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return Response.json(
+      { error: "Too many requests right now. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+      },
+    );
+  }
+  const guard = guardPostRequest(request);
+  if (guard) return guard;
+  const read = await readJsonWithLimit(request);
+  if (read.status === "too-large") {
+    return Response.json({ error: "That request is too large." }, { status: 413 });
+  }
+  const parsed = requestSchema.safeParse(read.status === "ok" ? read.value : null);
   if (!parsed.success) {
     return Response.json({ error: "Malformed decision." }, { status: 400 });
   }

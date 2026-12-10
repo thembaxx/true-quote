@@ -83,6 +83,7 @@ export function dataDir(): string {
 /** Creates the data directory, so a host that mounts it late still gets the store. */
 export function ensureDataDir(): string {
   const dir = dataDir();
-  mkdirSync(dir, { recursive: true });
+  // Owner-only: the store and journals hold redacted-but-sensitive intake data.
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
   return dir;
 }

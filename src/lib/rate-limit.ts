@@ -84,12 +84,19 @@ export function createRateLimiter(options: {
     }
   };
 
+  // Pruning is throttled: a full scan on every request makes each allow() O(keys), which
+  // an attacker rotating identities turns into quadratic CPU. Expired entries are worthless
+  // anyway — allow() re-checks expiry per key — so a scan at most once a second (or when
+  // the map is genuinely large) bounds both CPU and growth between sweep()s.
+  let lastPruneAt = 0;
+
   return {
     allow(key: string): RateLimitDecision {
       const at = now();
-      // Expired windows are pruned on the request path, not only by sweep():
-      // rotating keys must not grow the map without bound between sweeps.
-      prune(at);
+      if (at - lastPruneAt >= 1_000 || windows.size > 10_000) {
+        lastPruneAt = at;
+        prune(at);
+      }
       let entry = windows.get(key);
       if (!entry || at - entry.windowStart >= windowMs) {
         entry = { windowStart: at, count: 0 };

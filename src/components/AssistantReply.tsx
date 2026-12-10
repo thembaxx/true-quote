@@ -123,19 +123,27 @@ export function AssistantReply({
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
   const pending = working || streaming;
-  const checked = Boolean(report?.ok && report.figures > 0) && !pending;
+  // "Matched" claims every figure traced; an untraced figure in the prose is only a warning
+  // (it may be the person's own budget echoed back), so it must not carry the matched claim.
+  const checked =
+    Boolean(report?.ok && report.figures > 0) &&
+    !pending &&
+    !report?.warnings.some((warning) => warning.code === "untraced_prose");
   const failedCheck = Boolean(halted || (report && !report.ok));
   // A finished intake turn is waiting on the person, not checked against a table.
   const awaitingDetails = hasIntake && !pending;
   const blocked = useMemo(() => {
     const next = new Set<string>();
     if (halted) next.add("*");
+    // While the turn streams, the rendered spec is the model's unverified live output:
+    // cards may preview, but nothing shortlists until the finished turn verifies.
+    if (pending) next.add("*");
     if (report && !report.ok) next.add("*");
     for (const error of report?.errors ?? []) {
       if (error.productId) next.add(error.productId);
     }
     return next;
-  }, [halted, report]);
+  }, [halted, pending, report]);
 
   const statusKey = pending
     ? streaming

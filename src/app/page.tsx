@@ -57,7 +57,7 @@ import {
   type SavedQuote,
 } from "@/lib/saved-quotes";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
+import { dispatchFillIntent, REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -613,11 +613,13 @@ export default function QuoteDesk() {
     return () => window.removeEventListener(REFINE_QUERY_EVENT, onRefine);
   }, [status, submitIntent]);
 
-  // A question chosen on the entry screen goes straight into the comparison. The guard is
-  // set before sending, so Strict Mode and a re-render cannot submit it twice.
-  const autoSent = useRef(false);
+  // A question arriving by link (?q=, or the entry screen's pending prompt) fills the
+  // composer for the person to review and send — it never submits on their behalf. A link
+  // must not be able to spend a comparison (paid model call) or put words in the person's
+  // mouth just by being opened. The guard still prevents a double fill under Strict Mode.
+  const autoFilled = useRef(false);
   useEffect(() => {
-    if (!chatId || autoSent.current) return;
+    if (!chatId || autoFilled.current) return;
 
     let prompt = entryPrompt;
     try {
@@ -629,17 +631,15 @@ export default function QuoteDesk() {
     }
     if (!prompt) return;
 
-    autoSent.current = true;
+    autoFilled.current = true;
     entryPrompt = null;
     try {
       window.sessionStorage.removeItem(PENDING_PROMPT_KEY);
     } catch {
       // Nothing else to clear.
     }
-    shouldScroll.current = true;
-    absorbStatedProfile(prompt);
-    void sendMessage({ text: composeIntent(prompt, profile) });
-  }, [absorbStatedProfile, chatId, profile, sendMessage]);
+    dispatchFillIntent(prompt);
+  }, [chatId]);
 
   useEffect(() => {
     if (!shouldScroll.current) return;

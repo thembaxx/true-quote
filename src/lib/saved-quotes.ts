@@ -171,9 +171,9 @@ function quoteOf(value: unknown): SavedQuote | null {
   if (typeof value.riskZar === "number" && Number.isFinite(value.riskZar)) {
     quote.riskZar = value.riskZar;
   }
-  if (typeof value.decisionId === "string" && value.decisionId) {
-    quote.decisionId = value.decisionId;
-  }
+  // decisionId is deliberately not read back: it is a bearer credential for the confirm
+  // call, and a shelf that survives tab close must not carry credentials at rest. A saved
+  // quote re-proposes fresh evidence when reopened; it never confirms from the shelf.
   const evidence = evidenceOf(value.evidence);
   if (evidence) quote.evidence = evidence;
   return quote;
@@ -198,9 +198,9 @@ export function readSavedQuotes(
     for (const item of parsed) {
       const quote = quoteOf(item);
       if (!quote) continue;
-      // A row with no timestamp predates the retention rule and is kept; a dated
-      // row older than the window is dropped rather than re-proposed.
-      if (quote.savedAt > 0 && now - quote.savedAt > SAVED_QUOTE_TTL_MS) continue;
+      // A row with no timestamp cannot prove it is inside the retention window, so it is
+      // dropped with the expired ones rather than kept forever.
+      if (quote.savedAt <= 0 || now - quote.savedAt > SAVED_QUOTE_TTL_MS) continue;
       const key = savedQuoteKey(quote);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -220,7 +220,15 @@ export function readSavedQuotes(
 export function writeSavedQuotes(storage: SavedQuoteStorage, list: readonly SavedQuote[]): boolean {
   try {
     if (list.length === 0) storage.removeItem(savedQuotesStorageKey());
-    else storage.setItem(savedQuotesStorageKey(), JSON.stringify(list.slice(0, MAX_SAVED_QUOTES)));
+    else {
+      // Strip the decision credential before it reaches device storage (see quoteOf).
+      const persistable = list.slice(0, MAX_SAVED_QUOTES).map((quote) => {
+        const copy: SavedQuote = { ...quote };
+        delete copy.decisionId;
+        return copy;
+      });
+      storage.setItem(savedQuotesStorageKey(), JSON.stringify(persistable));
+    }
     return true;
   } catch {
     return false;

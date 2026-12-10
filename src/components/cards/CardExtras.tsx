@@ -197,7 +197,7 @@ export function CatchBlock({
   const wrapRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<Animation | null>(null);
   /** The phone clamp hides roughly everything past three lines; only then does the fade and the expand control earn their place. */
-  const catchClamps = text.length > 160;
+  const catchClamps = (text ?? "").length > 160;
 
   const toggleCatch = () => {
     const wrap = wrapRef.current;

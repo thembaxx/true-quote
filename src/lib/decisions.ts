@@ -165,6 +165,15 @@ export function readDecisionsFrom(db: DatabaseSync): DecisionRecord[] {
   return rows.map((row) => JSON.parse(row.body) as DecisionRecord);
 }
 
+/** A corrupt or legacy row reads as absent (fail-closed) instead of throwing on the hot path. */
+function parseRecord<T>(body: string): T | null {
+  try {
+    return JSON.parse(body) as T;
+  } catch {
+    return null;
+  }
+}
+
 function insertDecision(db: DatabaseSync, record: DecisionRecord): void {
   db.prepare(
     "INSERT OR REPLACE INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
@@ -175,6 +184,28 @@ function insertDecision(db: DatabaseSync, record: DecisionRecord): void {
     record.type === "bound" ? record.reference : null,
     JSON.stringify(record),
   );
+}
+
+/**
+ * Inserts a bound row without REPLACE: the reference carries a UNIQUE index, and REPLACE
+ * semantics would silently delete whichever existing bound row a colliding reference hit.
+ * Returns false on a reference collision so the caller can mint another reference; any
+ * other failure throws and rolls the confirm transaction back.
+ */
+function insertBoundDecision(db: DatabaseSync, record: BoundRecord): boolean {
+  try {
+    db.prepare("INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)").run(
+      record.id,
+      record.type,
+      record.at,
+      record.reference,
+      JSON.stringify(record),
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("UNIQUE constraint failed")) return false;
+    throw error;
+  }
 }
 
 /** Rows the live panel is showing right now, recomputed on the server from the same tables. */
@@ -240,7 +271,9 @@ function liveRows(live: LiveInput): RateRow[] {
 }
 
 function referenceFor(): string {
-  const random = crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+  // 48 bits of randomness (12 hex chars): collision odds stay negligible across a whole
+  // store's binds, and insertBoundDecision's retry-on-conflict covers the tail regardless.
+  const random = crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
   return `CC-${new Date().getFullYear()}-${random}`;
 }
 
@@ -253,20 +286,28 @@ async function blocked(
     turnOk?: boolean | null;
     quote?: Quote;
     turnAt?: number | null;
+    chatId?: string;
+    decisionId?: string;
+    /** Refusals with no server-side evidence behind them are answered, not recorded. */
+    record?: boolean;
   },
 ): Promise<Blocked> {
-  await recordEvent({
-    id: `blocked:${crypto.randomUUID()}`,
-    name: "lock_blocked",
-    at: context.at,
-    code,
-    turnId: context.turnId ?? undefined,
-    turnOk: context.turnOk ?? undefined,
-    productId: context.quote?.productId,
-    category: context.quote?.category,
-    monthlyZar: context.quote?.monthlyZar,
-    decisionMs: context.turnAt ? context.at - context.turnAt : undefined,
-  });
+  if (context.record !== false) {
+    await recordEvent({
+      id: `blocked:${crypto.randomUUID()}`,
+      name: "lock_blocked",
+      at: context.at,
+      code,
+      turnId: context.turnId ?? undefined,
+      turnOk: context.turnOk ?? undefined,
+      productId: context.quote?.productId,
+      category: context.quote?.category,
+      monthlyZar: context.quote?.monthlyZar,
+      decisionMs: context.turnAt ? context.at - context.turnAt : undefined,
+      chatId: context.chatId,
+      decisionId: context.decisionId,
+    });
+  }
   return { status: "blocked", code, message };
 }
 
@@ -284,11 +325,14 @@ export async function proposeDecision(request: {
   const { quote } = request;
   const turn: TurnRecord | null = request.turnId ? await waitForTurn(request.turnId) : null;
 
+  // Refusals with no server evidence behind them (an unknown turn, a product no row priced)
+  // are answered but not recorded: recording them would let any unauthenticated caller grow
+  // the event log at will with caller-chosen ids and figures.
   if (request.turnId && !turn) {
     return blocked(
       "unknown_turn",
       "That answer is not on the server record, so its figures cannot be shortlisted. Ask for the comparison again.",
-      { at, turnId: request.turnId, quote },
+      { at, turnId: request.turnId, quote, chatId: request.chatId, record: false },
     );
   }
   if (turn && !turn.ok) {
@@ -298,7 +342,7 @@ export async function proposeDecision(request: {
     return blocked(
       "unverified_turn",
       `${reason}, so nothing in it can be shortlisted. Ask again and check what follows.`,
-      { at, turnId: turn.turnId, turnOk: turn.ok, turnAt: turn.at, quote },
+      { at, turnId: turn.turnId, turnOk: turn.ok, turnAt: turn.at, quote, chatId: request.chatId },
     );
   }
 
@@ -308,35 +352,71 @@ export async function proposeDecision(request: {
     return blocked(
       "unknown_product",
       "That product was never priced in this comparison, so there is no rate-table row to shortlist against.",
-      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+      {
+        at,
+        turnId: turn?.turnId,
+        turnOk: turn?.ok,
+        turnAt: turn?.at,
+        quote,
+        chatId: request.chatId,
+        record: turn !== null,
+      },
     );
   }
   if (cents(row.monthlyZar) !== cents(quote.monthlyZar)) {
     return blocked(
       "price_mismatch",
       `The rate table prices ${row.provider} ${row.name} at ${rand(row.monthlyZar)} a month, not ${rand(quote.monthlyZar)}. Shortlisting this card would post a figure that does not exist.`,
-      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+      {
+        at,
+        turnId: turn?.turnId,
+        turnOk: turn?.ok,
+        turnAt: turn?.at,
+        quote,
+        chatId: request.chatId,
+      },
     );
   }
   if (normalise(row.provider) !== normalise(quote.provider)) {
     return blocked(
       "provider_mismatch",
       `The rate table lists this product under ${row.provider}, not ${quote.provider}.`,
-      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+      {
+        at,
+        turnId: turn?.turnId,
+        turnOk: turn?.ok,
+        turnAt: turn?.at,
+        quote,
+        chatId: request.chatId,
+      },
     );
   }
   if (normalise(row.name) !== normalise(quote.name)) {
     return blocked(
       "name_mismatch",
       `The rate table calls this product ${row.name}, not ${quote.name}.`,
-      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+      {
+        at,
+        turnId: turn?.turnId,
+        turnOk: turn?.ok,
+        turnAt: turn?.at,
+        quote,
+        chatId: request.chatId,
+      },
     );
   }
   if (row.category && row.category !== quote.category) {
     return blocked(
       "category_mismatch",
       `That product is priced from the ${row.category} table, not ${quote.category}.`,
-      { at, turnId: turn?.turnId, turnOk: turn?.ok, turnAt: turn?.at, quote },
+      {
+        at,
+        turnId: turn?.turnId,
+        turnOk: turn?.ok,
+        turnAt: turn?.at,
+        quote,
+        chatId: request.chatId,
+      },
     );
   }
 
@@ -372,6 +452,8 @@ export async function proposeDecision(request: {
     category: canonical.category,
     monthlyZar: canonical.monthlyZar,
     decisionMs: pending.turnAt ? at - pending.turnAt : undefined,
+    chatId: pending.chatId,
+    decisionId: pending.id,
   };
 
   // The proposal and the lock event are one write: a log that counted a lock the
@@ -457,7 +539,7 @@ function decideConfirm(
     const pendingRow = db
       .prepare("SELECT body FROM decisions WHERE id = ? AND type = 'pending'")
       .get(decisionId) as { body: string } | undefined;
-    const pending = pendingRow ? (JSON.parse(pendingRow.body) as PendingRecord) : null;
+    const pending = pendingRow ? parseRecord<PendingRecord>(pendingRow.body) : null;
 
     let outcome: ConfirmOutcome;
     if (!pending) {
@@ -472,17 +554,20 @@ function decideConfirm(
       const boundRow = db
         .prepare("SELECT body FROM decisions WHERE id = ? AND type = 'bound'")
         .get(decisionId) as { body: string } | undefined;
-      const bound = boundRow ? (JSON.parse(boundRow.body) as BoundRecord) : null;
+      const bound = boundRow ? parseRecord<BoundRecord>(boundRow.body) : null;
       const decisionMs = pending.turnAt ? at - pending.turnAt : null;
 
       if (bound) {
+        // Idempotent re-confirm returns the same reference indefinitely (the person already
+        // holds it), but the lock details are only handed back inside the decision window:
+        // after that the decision id alone must not keep serving them.
         outcome = {
           status: "bound",
           reference: bound.reference,
           at: bound.at,
           decisionMs: pending.turnAt ? bound.at - pending.turnAt : null,
           callbackRequested: bound.callbackRequested === true,
-          details: bound.details,
+          details: at - pending.at > DECISION_WINDOW_MS ? undefined : bound.details,
         };
       } else if (!consent) {
         outcome = {
@@ -508,16 +593,25 @@ function decideConfirm(
             pending,
           };
         } else {
-          const reference = referenceFor();
-          insertDecision(db, {
-            type: "bound",
-            id: pending.id,
-            at,
-            consent: true,
-            reference,
-            callbackRequested,
-            details: checked.details,
-          });
+          // Mint until the reference inserts cleanly: a collision retries with a fresh
+          // reference instead of replacing (deleting) the other customer's bound row.
+          let reference: string | null = null;
+          for (let attempt = 0; attempt < 8 && reference === null; attempt++) {
+            const candidate = referenceFor();
+            const inserted = insertBoundDecision(db, {
+              type: "bound",
+              id: pending.id,
+              at,
+              consent: true,
+              reference: candidate,
+              callbackRequested,
+              details: checked.details,
+            });
+            if (inserted) reference = candidate;
+          }
+          if (reference === null) {
+            throw new Error("Could not mint a unique policy reference.");
+          }
           insertEvent(db, {
             id: `bind:${reference}`,
             name: "bind_cover",
@@ -530,6 +624,8 @@ function decideConfirm(
             reference,
             decisionMs: decisionMs ?? undefined,
             callbackRequested,
+            chatId: pending.chatId,
+            decisionId: pending.id,
           });
           outcome = {
             status: "bound",
@@ -575,6 +671,11 @@ export async function confirmDecision(input: {
       turnOk: outcome.pending?.turnOk,
       turnAt: outcome.pending?.turnAt,
       quote: outcome.pending?.quote,
+      chatId: outcome.pending?.chatId,
+      decisionId: outcome.pending?.id,
+      // An unknown decision id has no evidence behind it; answering without recording keeps
+      // unauthenticated callers from growing the event log with invented ids at will.
+      record: outcome.pending !== null,
     });
   }
 

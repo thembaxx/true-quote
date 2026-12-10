@@ -153,12 +153,25 @@ const CASES = [
     },
   ],
   [
-    "a stored shelf round-trips",
+    "a stored shelf round-trips, minus the decision credential",
     () => {
       const store = storage();
       const list = addSavedQuote([], quote({ decisionId: "decision-1" }));
       assert.equal(writeSavedQuotes(store, list), true);
-      assert.deepEqual(readSavedQuotes(store), list);
+      const read = readSavedQuotes(store);
+      assert.equal(read.length, 1);
+      assert.equal(read[0].decisionId, undefined);
+      const { decisionId: _dropped, ...expected } = list[0];
+      assert.deepEqual(read[0], expected);
+      assert.equal(store.getItem("truequote.saved").includes("decision-1"), false);
+    },
+  ],
+  [
+    "an undated legacy row is dropped, not kept forever",
+    () => {
+      const store = storage();
+      writeSavedQuotes(store, [quote({ savedAt: 0 })]);
+      assert.deepEqual(readSavedQuotes(store, NOW), []);
     },
   ],
   [

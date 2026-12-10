@@ -75,9 +75,10 @@ export interface ModelSelector {
   /**
    * Records a stream error against the stage that produced it. Returns true
    * when that stage was retired by this call and the next stage takes over
-   * from the next request.
+   * from the next request. A stale error from an already-retired stage (two
+   * in-flight streams failing together) retires nothing further.
    */
-  noteError(error: unknown): boolean;
+  noteError(error: unknown, stage?: string): boolean;
 }
 
 export interface ModelSelectorOptions {
@@ -109,7 +110,8 @@ export function createModelSelector(
     current(): string {
       return stages[index];
     },
-    noteError(error: unknown): boolean {
+    noteError(error: unknown, stage?: string): boolean {
+      if (stage !== undefined && stage !== stages[index]) return false;
       if (index >= stages.length - 1 || !isModelUnavailableError(error)) return false;
       index += 1;
       return true;

@@ -614,9 +614,11 @@ export function resolveRenderedSpec(
 
   if (!modelSpec) return built;
 
-  const elements: Record<string, AnyElement> = {
-    ...(built.elements as Record<string, AnyElement>),
-  };
+  // Deep clone before grafting: titles and root children are mutated below, and a shallow
+  // copy would leak those trial mutations into `built` itself — the fallback returned when
+  // the grafted whole fails verification would then carry the model's titles and dangling
+  // model-* child references whose elements were only ever added to this copy.
+  const elements = structuredClone(built.elements) as Record<string, AnyElement>;
   const modelElements = modelSpec.elements as Record<string, AnyElement>;
 
   // Titles: carry the model's section titles onto the built sections in
@@ -646,7 +648,7 @@ export function resolveRenderedSpec(
     if (Array.isArray(el.children) && el.children.length > 0) continue;
     const graftId = `model-${id}`;
     if (graftId in elements) continue;
-    elements[graftId] = el;
+    elements[graftId] = structuredClone(el);
     extraIds.push(graftId);
   }
   if (extraIds.length === 0) {

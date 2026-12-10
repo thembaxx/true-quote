@@ -318,7 +318,7 @@ const CASES = [
       assert.equal(proposed.status, "proposed");
       const bound = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
       assert.equal(bound.status, "bound");
-      assert.match(bound.reference, /^CC-\d{4}-[A-Z0-9]{6}$/);
+      assert.match(bound.reference, /^CC-\d{4}-[A-Z0-9]{12}$/);
       assert.ok(typeof bound.decisionMs === "number" && bound.decisionMs > 0);
     },
   ],
@@ -332,6 +332,64 @@ const CASES = [
       assert.equal(first.status, "bound");
       assert.equal(second.status, "bound");
       assert.equal(second.reference, first.reference);
+    },
+  ],
+  [
+    "confirming an unknown decision writes no event",
+    async () => {
+      const before = (await readEvents()).filter((event) => event.name === "lock_blocked").length;
+      const refused = await confirmDecision({
+        decisionId: "decision-that-never-was",
+        consent: true,
+      });
+      assert.equal(refused.status, "blocked");
+      assert.equal(refused.code, "unknown_decision");
+      const after = (await readEvents()).filter((event) => event.name === "lock_blocked").length;
+      assert.equal(after, before);
+    },
+  ],
+  [
+    "a reference collision retries instead of deleting the other bound row",
+    async () => {
+      const db = store();
+      const year = new Date().getFullYear();
+      const taken = `CC-${year}-AAAAAAAAAAAA`;
+      const other = JSON.stringify({
+        type: "bound",
+        id: "collision-other",
+        at: NOW,
+        consent: true,
+        reference: taken,
+        callbackRequested: false,
+        details: {},
+      });
+      db.prepare(
+        "INSERT INTO decisions (id, type, at, reference, body) VALUES (?, ?, ?, ?, ?)",
+      ).run("collision-other", "bound", NOW, taken, other);
+
+      const proposed = await propose({ turnId: "turn_ok" });
+      assert.equal(proposed.status, "proposed");
+      const realRandomUUID = crypto.randomUUID.bind(crypto);
+      let calls = 0;
+      crypto.randomUUID = () => {
+        calls += 1;
+        // First mint collides with the planted row; the retry must land on a fresh one.
+        return calls === 1 ? "aaaaaaaaaaaa-0000-4000-8000-000000000000" : realRandomUUID();
+      };
+      let bound;
+      try {
+        bound = await confirmDecision({ decisionId: proposed.decisionId, consent: true });
+      } finally {
+        crypto.randomUUID = realRandomUUID;
+      }
+      assert.equal(bound.status, "bound");
+      assert.notEqual(bound.reference, taken);
+      const survivors = readDecisionsFrom(db).filter((record) => record.type === "bound");
+      assert.ok(
+        survivors.some((record) => record.id === "collision-other" && record.reference === taken),
+        "the pre-existing bound row was deleted by the collision",
+      );
+      assert.ok(survivors.some((record) => record.id === proposed.decisionId));
     },
   ],
   [
@@ -420,7 +478,7 @@ const CASES = [
 
       const bind = events.find((event) => event.name === "bind_cover");
       assert.ok(bind, "the bind was recorded");
-      assert.match(bind.reference, /^CC-\d{4}-[A-Z0-9]{6}$/);
+      assert.match(bind.reference, /^CC-\d{4}-[A-Z0-9]{12}$/);
 
       const refused = events.filter((event) => event.name === "lock_blocked");
       assert.ok(refused.some((event) => event.code === "price_mismatch"));

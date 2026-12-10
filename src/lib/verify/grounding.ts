@@ -80,6 +80,10 @@ export interface CheckElement {
   children?: string[];
   /** Renders the children once per item in a state array, as json-render does. */
   repeat?: unknown;
+  /** Event bindings the renderer registers; the checker cannot trace what they dispatch. */
+  on?: unknown;
+  /** Renderer-side watch handlers; same invisibility to the check as `on`. */
+  watch?: unknown;
 }
 
 export interface CheckSpec {
@@ -103,10 +107,25 @@ const MAX_COPIES = 2000;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** A value the renderer resolves later (state or item binding), so it cannot be checked here. */
+/**
+ * A value the renderer resolves later (state or item binding), so it cannot be checked here.
+ * The key set mirrors @json-render/core's built-in prop expressions exactly: anything the
+ * renderer evaluates must either be resolved here (see resolveScoped) or land here and fail
+ * closed as untraceable — never pass unchecked because the checker didn't know the key.
+ */
 const isDynamic = (value: unknown): boolean =>
   isRecord(value) &&
-  ["$state", "$item", "$index", "$bindState", "$statePath"].some((key) => key in value);
+  [
+    "$state",
+    "$item",
+    "$index",
+    "$bindState",
+    "$statePath",
+    "$bindItem",
+    "$cond",
+    "$computed",
+    "$template",
+  ].some((key) => key in value);
 
 /**
  * True when an element leaves any of its values to the renderer: a repeat over state, or a
@@ -132,13 +151,21 @@ function defers(element: CheckElement): boolean {
   return walk(element, 0);
 }
 
-/** Reads a pointer such as "/plans/0/monthlyZar" out of a state tree or a repeat item. */
+/**
+ * Reads a pointer such as "/plans/0/monthlyZar" out of a state tree or a repeat item.
+ * Mirrors the renderer's getByPath: JSON-pointer unescaping (~1, ~0) and own-property reads
+ * only, so "/__proto__" or "/constructor/prototype" resolve to nothing instead of leaking
+ * prototype-chain values the renderer would never show.
+ */
 function readPath(node: unknown, path: string): unknown {
   let current = node;
-  for (const key of path.replace(/^\/+/, "").split("/")) {
+  for (const rawKey of path.replace(/^\/+/, "").split("/")) {
+    const key = rawKey.replace(/~1/g, "/").replace(/~0/g, "~");
     if (key === "") continue;
-    if (Array.isArray(current)) current = current[Number(key)];
-    else if (isRecord(current)) current = current[key];
+    if (Array.isArray(current)) {
+      if (!/^\d+$/.test(key)) return undefined;
+      current = current[Number(key)];
+    } else if (isRecord(current) && Object.hasOwn(current, key)) current = current[key];
     else return undefined;
   }
   return current;
@@ -147,15 +174,39 @@ function readPath(node: unknown, path: string): unknown {
 interface ItemScope {
   item: unknown;
   index: number;
+  /** State path the repeat reads its items from; $bindItem resolves against it. */
+  basePath?: string;
+}
+
+/** Substitutes ${path} references the way the renderer's $template resolution does. */
+function resolveTemplate(template: string, scope: ItemScope | null, state: unknown): string {
+  return template.replace(/\$\{([^}]+)\}/g, (_match, rawPath: string) => {
+    let resolved: unknown;
+    if (rawPath.startsWith("/")) resolved = readPath(state, rawPath);
+    else if (scope) {
+      resolved = readPath(scope.item, rawPath);
+      if (resolved === undefined) resolved = readPath(state, `/${rawPath}`);
+    } else resolved = readPath(state, `/${rawPath}`);
+    return resolved === undefined || resolved === null ? "" : String(resolved);
+  });
 }
 
 /**
  * Pins down as much of a prop as the repeat scope and the state allow. Anything left over
  * is still a binding, so the caller reports it rather than checking a guessed figure.
  */
-function resolveScoped(value: unknown, scope: ItemScope | null, state: unknown): unknown {
+function resolveScoped(
+  value: unknown,
+  scope: ItemScope | null,
+  state: unknown,
+  depth = 0,
+): unknown {
+  // A pathological spec can nest props arbitrarily deep via stream patches; past the depth
+  // the checker reads elements at, leave the value unresolved (fail-closed) rather than
+  // recursing until the stack gives out.
+  if (depth > MAX_DEPTH) return value;
   if (Array.isArray(value)) {
-    return value.map((entry) => resolveScoped(entry, scope, state));
+    return value.map((entry) => resolveScoped(entry, scope, state, depth + 1));
   }
   if (!isRecord(value)) return value;
 
@@ -170,11 +221,27 @@ function resolveScoped(value: unknown, scope: ItemScope | null, state: unknown):
     const read = readPath(state, value.$state);
     return read === undefined ? value : read;
   }
+  if (typeof value.$bindItem === "string") {
+    // Renderer-side two-way binding into the repeat's state array; resolved against the
+    // repeat base path the same way, so the value the person sees is the value checked.
+    if (!scope?.basePath) return value;
+    const read =
+      value.$bindItem === ""
+        ? readPath(state, scope.basePath)
+        : readPath(state, `${scope.basePath}/${value.$bindItem}`);
+    return read === undefined ? value : read;
+  }
+  if (typeof value.$template === "string") {
+    return resolveTemplate(value.$template, scope, state);
+  }
+  // $cond and $computed stay unresolved on purpose: conditions and registered functions are
+  // renderer behaviour this check does not reimplement, so defers() reports the element as
+  // untraceable instead of checking a guessed branch.
   if (isDynamic(value)) return value;
 
   const resolved: Record<string, unknown> = {};
   for (const [key, inner] of Object.entries(value))
-    resolved[key] = resolveScoped(inner, scope, state);
+    resolved[key] = resolveScoped(inner, scope, state, depth + 1);
   return resolved;
 }
 
@@ -207,14 +274,49 @@ function expandSpec(spec: CheckSpec): {
     });
   };
 
+  /** Structural defects are reported once per source element, however often it is copied. */
+  const reported = new Set<string>();
+  const reportOnce = (tag: string, element: string, message: string): void => {
+    const id = `${tag}:${element}`;
+    if (reported.has(id)) return;
+    reported.add(id);
+    findings.push({ code: "untraceable_layout", severity: "error", element, message });
+  };
+
   const copy = (sourceKey: string, scope: ItemScope | null, depth: number): string | null => {
+    // A cycle through children is not a layout the renderer bounds either; report it rather
+    // than following the visiting guard into silence the turn then locks against.
+    if (visiting.has(sourceKey)) {
+      reportOnce(
+        "cycle",
+        sourceKey,
+        "This comparison loops back on itself, so its cards cannot be traced.",
+      );
+      return null;
+    }
     const source = spec.elements[sourceKey];
-    if (
-      !source ||
-      typeof source.type !== "string" ||
-      depth > MAX_DEPTH ||
-      visiting.has(sourceKey)
-    ) {
+    if (!source) {
+      reportOnce(
+        "missing",
+        sourceKey,
+        "This comparison references a card that was never sent, so the layout cannot be traced.",
+      );
+      return null;
+    }
+    if (typeof source.type !== "string" || depth > MAX_DEPTH) {
+      if (typeof source.type === "string")
+        reportOnce("deep", sourceKey, "This comparison nests too deep to trace.");
+      return null;
+    }
+    // Event/watch bindings dispatch text and actions the rendered figures never show — a
+    // RefineButton prompt is checked in its props, so the same text hidden in `on` params
+    // must not pass unchecked. Bindings make the element untraceable, full stop.
+    if (source.on !== undefined || source.watch !== undefined) {
+      reportOnce(
+        "binding",
+        sourceKey,
+        "This card carries actions the rate table cannot read, so what it does cannot be traced.",
+      );
       return null;
     }
     if (copies > MAX_COPIES) {
@@ -259,7 +361,11 @@ function expandSpec(spec: CheckSpec): {
         if (items.length > MAX_REPEAT_ITEMS) tooMany(key);
         items.slice(0, MAX_REPEAT_ITEMS).forEach((item, index) => {
           for (const childKey of children) {
-            const child = copy(childKey, { item, index }, depth + 1);
+            const child = copy(
+              childKey,
+              { item, index, basePath: typeof path === "string" ? path : undefined },
+              depth + 1,
+            );
             if (child) expanded.push(child);
           }
         });
@@ -300,13 +406,47 @@ const cents = (amount: number): number => Math.round(amount * 100);
 const normalise = (text: unknown): string =>
   typeof text === "string" ? text.trim().replace(/\s+/g, " ").toLowerCase() : "";
 
+/**
+ * Parses a digit string with . and , separators the way a South African reader writes
+ * amounts: the last separator is the decimal one when both appear ("1.207,50"), a trailing
+ * comma group of one or two digits is a decimal comma ("2210,00", "1,5", "99,999,99"), and
+ * any other comma is a thousands separator ("2,040"). Malformed shapes (a stray minus in
+ * the middle, doubled decimal points) return null rather than a guessed figure.
+ */
+function parseAmountText(cleaned: string): number | null {
+  const negative = cleaned.startsWith("-");
+  const body = negative ? cleaned.slice(1) : cleaned;
+  if (!/^\d[\d.,]*$/.test(body)) return null;
+  const lastComma = body.lastIndexOf(",");
+  const lastDot = body.lastIndexOf(".");
+  let normalised: string;
+  if (lastComma >= 0 && lastDot >= 0) {
+    if (lastComma > lastDot) {
+      const noDots = body.replace(/\./g, "");
+      const decimalAt = noDots.lastIndexOf(",");
+      normalised = noDots.slice(0, decimalAt) + "." + noDots.slice(decimalAt + 1);
+    } else {
+      normalised = body.replace(/,/g, "");
+    }
+  } else if (lastComma >= 0) {
+    const tailLength = body.length - lastComma - 1;
+    normalised =
+      tailLength === 1 || tailLength === 2
+        ? body.slice(0, lastComma).replace(/,/g, "") + "." + body.slice(lastComma + 1)
+        : body.replace(/,/g, "");
+  } else {
+    normalised = body;
+  }
+  const parsed = Number(normalised);
+  return Number.isFinite(parsed) ? (negative ? -parsed : parsed) : null;
+}
+
 function asNumber(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value !== "string") return null;
   const cleaned = value.replace(/[^\d.,-]/g, "");
   if (cleaned === "") return null;
-  const parsed = Number(cleaned.replace(/,/g, ""));
-  return Number.isFinite(parsed) ? parsed : null;
+  return parseAmountText(cleaned);
 }
 
 /** Pulls rand figures out of display text such as "R2 040 / month". */
@@ -314,14 +454,8 @@ function readFigures(text: string): number[] {
   const figures: number[] = [];
   for (const match of text.matchAll(/\d[\d\s\u00a0\u202f,.]*/g)) {
     const raw = match[0].replace(/[\s\u00a0\u202f]/g, "").replace(/[.,]+$/, "");
-    let normalised = raw;
-    if (raw.includes(",") && raw.includes(".")) normalised = raw.replace(/,/g, "");
-    else if (raw.includes(",")) {
-      const tail = raw.slice(raw.lastIndexOf(",") + 1);
-      normalised = tail.length === 2 ? raw.replace(/,/g, ".") : raw.replace(/,/g, "");
-    }
-    const parsed = Number(normalised);
-    if (Number.isFinite(parsed)) figures.push(parsed);
+    const parsed = parseAmountText(raw);
+    if (parsed !== null) figures.push(parsed);
   }
   return figures;
 }
@@ -589,10 +723,7 @@ const RAND_IN_PROSE = /\bR\s?(\d{1,3}(?:[\s\u00A0\u202F]\d{3})+(?:[.,]\d{2})?|\d
 
 /** "2 040" -> 2040; "1 207,50" or "1 207.50" -> 1207.5. */
 function proseRand(raw: string): number | null {
-  const text = raw.replace(/[\s\u00A0\u202F]/g, "");
-  const normalised = /,\d{2}$/.test(text) ? text.replace(",", ".") : text.replace(/,/g, "");
-  const value = Number(normalised);
-  return Number.isFinite(value) ? value : null;
+  return parseAmountText(raw.replace(/[\s\u00A0\u202F]/g, ""));
 }
 
 /**
@@ -678,7 +809,11 @@ export function verifySpec(
   // (see checkOffer below); null in normal flow, where the merged row is used.
   let candidateRow: RateRow | null = null;
 
-  const checkOfferBody = (key: string, props: Record<string, unknown>): void => {
+  const checkOfferBody = (
+    key: string,
+    props: Record<string, unknown>,
+    requirePriceAndCatch: boolean,
+  ): void => {
     const productId = typeof props.productId === "string" ? props.productId : "";
     const row = candidateRow ?? grounding.rows.get(productId);
 
@@ -711,6 +846,18 @@ export function verifySpec(
           message: `${row.name} shows ${rand(price)} but the rate table row says ${rand(row.monthlyZar)}.`,
         });
       }
+    } else if (requirePriceAndCatch) {
+      // A priced card with no readable price is not a card that happens to skip the check:
+      // the figure it would hero is either absent or written in a form no parser reads back
+      // as the row's number, and either way the turn must not lock against it.
+      figures += 1;
+      record({
+        code: "price_mismatch",
+        severity: "error",
+        element: key,
+        productId,
+        message: `${row.name} shows no monthly price, but the rate table row says ${rand(row.monthlyZar)}.`,
+      });
     }
 
     const provider = normalise(props.provider);
@@ -764,7 +911,26 @@ export function verifySpec(
       }
     }
 
-    if (typeof props.finePrintCatch === "string" && row.finePrintCatch !== "") {
+    // The catch is the legally material line on the card, so on priced cards its presence is
+    // checked as strictly as its wording: missing, unreadable, or invented fine print fails,
+    // whichever the row carries. ActionButtons carry no catch and are exempt (require flag).
+    if (requirePriceAndCatch) {
+      const shownCatch = typeof props.finePrintCatch === "string" ? props.finePrintCatch : null;
+      // normalise("") === normalise("") is the one honest absence: an empty row catch shown
+      // as an empty catch. Anything else — missing, unreadable, or differently worded — fails.
+      if (shownCatch === null || normalise(shownCatch) !== normalise(row.finePrintCatch)) {
+        record({
+          code: "fine_print_mismatch",
+          severity: "error",
+          element: key,
+          productId,
+          message:
+            shownCatch === null
+              ? `The fine print for ${row.name} is missing, so the catch cannot be checked.`
+              : "Fine print does not match the rate table row.",
+        });
+      }
+    } else if (typeof props.finePrintCatch === "string" && props.finePrintCatch.trim() !== "") {
       if (normalise(props.finePrintCatch) !== normalise(row.finePrintCatch)) {
         record({
           code: "fine_print_mismatch",
@@ -863,11 +1029,15 @@ export function verifySpec(
    * each candidate row is tried and the card carries the findings of the
    * row it matches best — a card matching no call still fails.
    */
-  const checkOffer = (key: string, props: Record<string, unknown>): void => {
+  const checkOffer = (
+    key: string,
+    props: Record<string, unknown>,
+    requirePriceAndCatch: boolean,
+  ): void => {
     const productId = typeof props.productId === "string" ? props.productId : "";
     const candidates = grounding.rowCandidates.get(productId) ?? [];
     if (candidates.length <= 1) {
-      checkOfferBody(key, props);
+      checkOfferBody(key, props, requirePriceAndCatch);
       return;
     }
     interface Trial {
@@ -880,7 +1050,7 @@ export function verifySpec(
     for (const candidate of candidates) {
       const snap = { errors: errors.length, warnings: warnings.length, figures, traced };
       candidateRow = candidate;
-      checkOfferBody(key, props);
+      checkOfferBody(key, props, requirePriceAndCatch);
       candidateRow = null;
       const trial: Trial = {
         errors: errors.slice(snap.errors),
@@ -902,7 +1072,7 @@ export function verifySpec(
       if (best.errors.length === 0) break;
     }
     if (!best) {
-      checkOfferBody(key, props);
+      checkOfferBody(key, props, requirePriceAndCatch);
       return;
     }
     for (const finding of best.errors) record(finding);
@@ -1227,7 +1397,9 @@ export function verifySpec(
       element.type === "ActionButton" ||
       element.type === "AnnualCostCard"
     ) {
-      checkOffer(key, props);
+      // Priced offers and the annual card must carry a readable price and the row's own
+      // fine print; an ActionButton is a prompt, not a priced card, and may carry neither.
+      checkOffer(key, props, element.type !== "ActionButton");
     }
     if (element.type === "AnnualCostCard") checkAnnual(key, props);
     else if (element.type === "MetricCard") checkMetric(key, props);

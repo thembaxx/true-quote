@@ -1,12 +1,17 @@
 import { open } from "node:fs/promises";
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
-import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
 import { isSafeId, streamFile, streamIsDone } from "@/lib/runs";
 
 export const maxDuration = 60;
 
 /** Reconnects are cheap but unbounded polling is not: a generous per-connection cap. */
 const limiter = createRateLimiter({ limit: 60 });
+
+/** Instance-wide backstop, so rotated identities cannot hold unbounded tail streams. */
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
 
 /**
  * How long a reconnect tails the journal. A route cannot outlive its platform limit, and
@@ -31,6 +36,13 @@ export async function GET(request: Request): Promise<Response> {
     return new Response(null, {
       status: 429,
       headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+    });
+  }
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
     });
   }
   const chatId = new URL(request.url).searchParams.get("id");

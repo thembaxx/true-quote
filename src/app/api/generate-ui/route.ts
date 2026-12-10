@@ -40,6 +40,7 @@ import {
 import { createModelSelector, FLOVIA_STAGE, modelIdsFromEnv } from "@/lib/model-fallback";
 import { floviaConfigFromEnv } from "@/lib/flovia";
 import { createFloviaLanguageModel } from "@/lib/flovia-model";
+import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
 
 export const maxDuration = 60;
 
@@ -126,20 +127,10 @@ export function createGenerateHandler(
       );
     }
 
-    // Before any body parsing or model spend: the instance-wide cap first
-    // (it holds even when connection keys are spoofed), then the
-    // per-connection window. Over either gets a plain 429 with Retry-After
-    // that a caller can back off from, whatever it sent.
-    const globalDecision = globalLimiter.allow("global");
-    if (!globalDecision.allowed) {
-      return Response.json(
-        { error: "Too many comparisons right now. Wait a moment, then try again." },
-        {
-          status: 429,
-          headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
-        },
-      );
-    }
+    // Before any body parsing or model spend: the per-connection window first, then the
+    // instance-wide cap. Order matters for abuse: a single connection spamming past its
+    // own limit must not consume the global budget everyone else depends on, while a
+    // distributed flood still meets the global cap on its first request per identity.
     const decision = limiter.allow(clientIp(req.headers));
     if (!decision.allowed) {
       return Response.json(
@@ -150,12 +141,24 @@ export function createGenerateHandler(
         },
       );
     }
+    const globalDecision = globalLimiter.allow("global");
+    if (!globalDecision.allowed) {
+      return Response.json(
+        { error: "Too many comparisons right now. Wait a moment, then try again." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+        },
+      );
+    }
 
-    const declaredBytes = Number(req.headers.get("content-length") ?? 0);
-    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_BODY_BYTES) {
+    const guard = guardPostRequest(req);
+    if (guard) return guard;
+    const read = await readJsonWithLimit(req, MAX_BODY_BYTES);
+    if (read.status === "too-large") {
       return Response.json({ error: "That request is too large." }, { status: 413 });
     }
-    const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+    const parsed = bodySchema.safeParse(read.status === "ok" ? read.value : null);
     if (!parsed.success) {
       return Response.json({ error: "Malformed comparison request." }, { status: 400 });
     }
@@ -164,11 +167,15 @@ export function createGenerateHandler(
       return Response.json({ error: "A chat id is required." }, { status: 400 });
     }
     // Normalise once: every message carries a parts array from here on, so the
-    // text reads below cannot throw on a part-less message.
-    const messages = (body.messages ?? []).map((message) => ({
-      ...message,
-      parts: message.parts ?? [],
-    })) as unknown as UIMessage[];
+    // text reads below cannot throw on a part-less message. Client-supplied system
+    // messages are dropped: only the server speaks as system, or a caller could steer
+    // the model around the intake gate and grounding instructions entirely.
+    const messages = (body.messages ?? [])
+      .filter((message) => message.role !== "system")
+      .map((message) => ({
+        ...message,
+        parts: message.parts ?? [],
+      })) as unknown as UIMessage[];
 
     // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
     // keys created after the cut-over), so the ID is overridable from the environment and
@@ -263,7 +270,7 @@ export function createGenerateHandler(
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
       onError: ({ error }) => {
-        if (models.noteError(error)) {
+        if (models.noteError(error, stage)) {
           console.error(
             `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
           );

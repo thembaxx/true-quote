@@ -204,6 +204,7 @@ export async function generateFloviaText(args: FloviaGenerateArgs): Promise<Flov
   args.signal?.addEventListener("abort", onCallerAbort, { once: true });
 
   let response: Response;
+  let parsed: unknown;
   try {
     response = await (args.fetchFn ?? fetch)(FLOVIA_RESPONSES_URL, {
       method: "POST",
@@ -216,7 +217,24 @@ export async function generateFloviaText(args: FloviaGenerateArgs): Promise<Flov
       body: JSON.stringify(body),
       signal: controller.signal,
     });
+    // The body is read under the same timeout and caller abort as the request itself: a
+    // provider that sends headers then stalls must not hold the step (and its unbounded
+    // buffering) forever.
+    parsed = await response.json().catch(() => null);
+    if (timedOut) {
+      throw new FloviaError(
+        `Flovia generation timed out after ${config.timeoutMs}ms (operation ${args.operationId}); it may still have run.`,
+        { code: "timeout", executed: "unknown" },
+      );
+    }
+    if (args.signal?.aborted) {
+      throw new FloviaError(`Flovia generation aborted (operation ${args.operationId}).`, {
+        code: "aborted",
+        executed: "unknown",
+      });
+    }
   } catch (error) {
+    if (error instanceof FloviaError) throw error;
     if (timedOut) {
       throw new FloviaError(
         `Flovia generation timed out after ${config.timeoutMs}ms (operation ${args.operationId}); it may still have run.`,
@@ -240,7 +258,6 @@ export async function generateFloviaText(args: FloviaGenerateArgs): Promise<Flov
     args.signal?.removeEventListener("abort", onCallerAbort);
   }
 
-  const parsed: unknown = await response.json().catch(() => null);
   if (!response.ok) throw httpError(response.status, parsed);
 
   const status =

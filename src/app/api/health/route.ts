@@ -23,19 +23,38 @@ import { floviaConfigFromEnv } from "@/lib/flovia";
  * Components on, a handler that only reads `process.env` could be
  * prerendered at build time and report the build machine's shape forever.
  */
+/**
+ * The integrity verdict is cached briefly: PRAGMA integrity_check scans the whole store
+ * synchronously, so an unauthenticated probe loop must not be able to run it per request.
+ * The cache is keyed by the resolved store path, so a repointed DATA_DIR re-probes at once.
+ */
+let probeCache: { key: string; at: number; ok: boolean } | null = null;
+const PROBE_CACHE_MS = 60_000;
+
 function databaseProbe(): boolean {
+  const cacheKey = process.env.DATA_DIR?.trim() || "(default)";
+  const now = Date.now();
+  if (probeCache && probeCache.key === cacheKey && now - probeCache.at < PROBE_CACHE_MS) {
+    return probeCache.ok;
+  }
+  let ok: boolean;
   try {
     const db = store();
     const row = db.prepare("PRAGMA integrity_check").get() as
       | { integrity_check?: string }
       | undefined;
-    if (row?.integrity_check !== "ok") return false;
+    if (row?.integrity_check !== "ok") {
+      probeCache = { key: cacheKey, at: now, ok: false };
+      return false;
+    }
     db.exec("BEGIN IMMEDIATE");
     db.exec("ROLLBACK");
-    return true;
+    ok = true;
   } catch {
-    return false;
+    ok = false;
   }
+  probeCache = { key: cacheKey, at: now, ok };
+  return ok;
 }
 
 export async function GET(): Promise<Response> {
