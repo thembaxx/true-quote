@@ -232,7 +232,9 @@ export function OfferCardShell({
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
       data-deck-card=""
-      className="card-specular squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4"
+      className={`card-specular squircle relative flex h-full flex-col rounded-sheet border bg-shell px-4 py-4 ${
+        rank === 1 ? "border-accent/45" : "border-line/60"
+      }`}
     >
       <header className="flex items-center gap-3.5 pb-4">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
@@ -245,7 +247,12 @@ export function OfferCardShell({
           </h3>
         </div>
         {rank ? (
-          <span aria-hidden className="shrink-0 text-caption tabular-nums text-ink-subtle">
+          <span
+            aria-hidden
+            className={`shrink-0 text-caption tabular-nums ${
+              rank === 1 ? "font-semibold text-accent" : "text-ink-subtle"
+            }`}
+          >
             {String(rank).padStart(2, "0")}
           </span>
         ) : null}
@@ -392,7 +399,11 @@ export function OfferCardShell({
           type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border border-edge bg-shell px-4 text-callout font-semibold text-ink transition-[border-color,color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border border-edge bg-surface-raised px-4 text-callout font-semibold text-ink transition-[background-color,border-color,color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            rank === 1
+              ? "[@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
+              : "[@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+          }`}
         >
           <Eye aria-hidden className="size-4" />
           View details

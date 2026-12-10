@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
-import { WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowRight, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply } from "@/components/AssistantReply";
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
@@ -730,7 +731,10 @@ export default function QuoteDesk() {
                           <h2 className="mt-4 text-balance text-title-2 font-normal">
                             Every figure traces to a dated rate table.
                           </h2>
-                          <p className="mt-4 text-body">No account needed.</p>
+                          <p className="mt-4 text-body">
+                            Co-payments, excesses, and initiation fees lead on every card before the
+                            monthly price. No account needed.
+                          </p>
                         </div>
                       </div>
                       <div className="bg-pink-soft px-5 py-16 text-on-announcement sm:px-8 lg:px-12 lg:py-band-y">
@@ -740,8 +744,25 @@ export default function QuoteDesk() {
                             Contact is never the price of admission.
                           </h2>
                           <p className="mt-4 text-body">
-                            Ask once. Compare side by side, with the fine print attached.
+                            Compare medical aid, car and asset cover, personal loans, and credit
+                            cards, with optional callbacks turned off by default.
                           </p>
+                          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <Link
+                              href="/help"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-on-announcement underline underline-offset-4 transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-announcement"
+                            >
+                              How it works
+                              <ArrowRight aria-hidden className="size-4" weight="bold" />
+                            </Link>
+                            <Link
+                              href="/data-usage"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-on-announcement underline underline-offset-4 transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-announcement"
+                            >
+                              What stays private
+                              <ArrowRight aria-hidden className="size-4" weight="bold" />
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     </section>
@@ -769,7 +790,7 @@ export default function QuoteDesk() {
                               transition={spring.gentle}
                               className={`flex w-full scroll-mt-24 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                             >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-line/60 bg-shell px-4 py-2.5 text-pretty text-footnote text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
+                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/25 bg-surface-2 px-4 py-2.5 text-pretty text-footnote text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}
                               </p>
                             </motion.div>
@@ -835,7 +856,7 @@ export default function QuoteDesk() {
               {hasMessages && (
                 <div
                   data-material="chrome"
-                  className="sticky bottom-0 z-20 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+                  className="sticky bottom-0 z-20 border-t border-line/70 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
                 >
                   <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                     <p className="sr-only" role="status" aria-live="polite">

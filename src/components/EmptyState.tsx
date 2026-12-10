@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bank, Car, Heartbeat } from "@phosphor-icons/react";
+import { Bank, Car, CaretRight, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
@@ -60,7 +60,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
               onClick={() => dispatchFillIntent(suggestion.prompt)}
               whileTap={cardPress}
               transition={spring.tactile}
-              className="inline-flex min-h-12 w-full items-center gap-3 rounded-pill border border-line bg-surface-raised px-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+              className="group inline-flex min-h-12 w-full items-center gap-3 rounded-pill border border-line bg-surface-raised px-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
             >
               <span
                 aria-hidden
@@ -76,6 +76,11 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
               <span className="shrink-0 text-footnote tabular-nums text-ink-muted">
                 {suggestion.detail}
               </span>
+              <CaretRight
+                aria-hidden
+                weight="bold"
+                className="size-4 shrink-0 text-ink-subtle transition-[color,transform] duration-link-quick ease-strong-out group-hover:translate-x-0.5 group-hover:text-ink"
+              />
             </motion.button>
           );
         })}

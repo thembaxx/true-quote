@@ -310,9 +310,9 @@ export function LockQuoteSheet({
           <p className="px-1 text-footnote text-ink-subtle">
             {priceScopeNote(quote.category).short} · {CATEGORY_SOURCE[quote.category]}
           </p>
-          <div className="flex flex-wrap items-center gap-1 px-1">
+          <div className="flex flex-wrap items-center gap-2 px-1">
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               aria-pressed={isSaved}
               aria-label={
@@ -331,7 +331,7 @@ export function LockQuoteSheet({
               {isSaved ? "Quote kept" : "Keep quote"}
             </Button>
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               onClick={() => void share()}
               icon={<ShareNetwork aria-hidden className="size-4" />}
@@ -339,7 +339,7 @@ export function LockQuoteSheet({
               {copied ? "Copied" : "Share"}
             </Button>
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               onClick={() => void download()}
               loading={downloading}

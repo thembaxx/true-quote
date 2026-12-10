@@ -151,7 +151,7 @@ export function DeskHeader({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={spring.gentle}
-              className="mx-auto w-full max-w-[52rem] pb-3 pt-2 xl:max-w-[68rem]"
+              className="mx-auto w-full max-w-[52rem] px-5 pb-3 pt-2 sm:px-8 lg:px-12 xl:max-w-[68rem]"
             >
               <div
                 ref={confirmRef}

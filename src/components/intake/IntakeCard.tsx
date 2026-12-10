@@ -496,11 +496,11 @@ export function IntakeCard({
               </p>
             </div>
 
-            <ul className="flex flex-col border-t border-line/70">
+            <ul className="flex flex-col rounded-row border border-line/60 bg-inset px-3.5">
               {steps.map((id, index) => (
                 <li
                   key={id}
-                  className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
+                  className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
                 >
                   <div className="min-w-0">
                     <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
@@ -525,11 +525,11 @@ export function IntakeCard({
             {contextEntries.length > 0 && (
               <div>
                 <p className="text-caption text-ink-subtle">Already given</p>
-                <ul className="mt-1 flex flex-col border-t border-line/70">
+                <ul className="mt-1.5 flex flex-col rounded-row border border-line/60 bg-inset px-3.5">
                   {contextEntries.map((id) => (
                     <li
                       key={id}
-                      className="flex items-start justify-between gap-3 border-b border-line py-2 last:border-0"
+                      className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
                     >
                       <div className="min-w-0">
                         <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>

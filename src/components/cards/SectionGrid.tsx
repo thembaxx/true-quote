@@ -155,6 +155,8 @@ export function SectionGrid({
       ...summary,
       ticks: facts.map((fact) => ({
         id: fact.id,
+        label: fact.label,
+        value: fact.value,
         fraction: span > 0 ? (fact.value - summary.min) / span : 0.5,
         cheapest: fact.value === summary.min,
       })),
@@ -291,24 +293,33 @@ export function SectionGrid({
                 {priceSummary.allEqual ? " each" : ""}
               </span>
             </p>
-            <motion.div
-              aria-hidden
-              initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0.4 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={spring.gentle}
-              style={{ transformOrigin: "left" }}
-              className="relative mx-1 h-2 rounded-full bg-line"
-            >
-              {priceSummary.ticks.map((tick) => (
-                <span
-                  key={tick.id}
-                  className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                    tick.cheapest ? "h-4 w-2 bg-verify" : "h-3.5 w-1.5 bg-ink-subtle"
-                  }`}
-                  style={{ left: `${Math.min(100, Math.max(0, tick.fraction * 100))}%` }}
-                />
-              ))}
-            </motion.div>
+            <div className="flex flex-col gap-1.5">
+              <motion.div
+                aria-hidden
+                initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0.4 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={spring.gentle}
+                style={{ transformOrigin: "left" }}
+                className="relative mx-1 h-2 rounded-full bg-line"
+              >
+                {priceSummary.ticks.map((tick) => (
+                  <span
+                    key={tick.id}
+                    title={`${tick.label}: ${formatZar(tick.value)}`}
+                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                      tick.cheapest ? "h-4 w-2 bg-verify" : "h-3.5 w-1.5 bg-ink-subtle"
+                    }`}
+                    style={{ left: `${Math.min(100, Math.max(0, tick.fraction * 100))}%` }}
+                  />
+                ))}
+              </motion.div>
+              {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
+                <p className="px-1 text-caption text-ink-muted">
+                  <span className="font-medium text-verify">Lowest:</span>{" "}
+                  {priceSummary.cheapest.join(" · ")}
+                </p>
+              )}
+            </div>
           </>
         )}
 
@@ -407,7 +418,7 @@ export function SectionGrid({
                     onClick={() => scrollDeck(-1)}
                     disabled={active <= 0}
                     aria-label="Previous option"
-                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <CaretLeft aria-hidden className="size-4" weight="bold" />
                   </button>
@@ -435,7 +446,7 @@ export function SectionGrid({
                     onClick={() => scrollDeck(1)}
                     disabled={active >= cardCount - 1}
                     aria-label="Next option"
-                    className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <CaretRight aria-hidden className="size-4" weight="bold" />
                   </button>

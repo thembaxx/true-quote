@@ -75,10 +75,13 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.label} className="border-t border-line/70">
+            <tr
+              key={row.label}
+              className="group border-t border-line/70 transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+            >
               <th
                 scope="row"
-                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
               >
                 {row.label}
               </th>
@@ -391,9 +394,19 @@ export function CompareSavedSheet({
                           </header>
 
                           {quote.finePrintCatch && (
-                            <p className="mt-3 border-l-2 border-warn/40 pl-3 text-pretty text-callout text-ink">
-                              <CatchText text={quote.finePrintCatch} />
-                            </p>
+                            <div className="mt-3 border-t border-line/70 pt-3">
+                              <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+                                <WarningCircle
+                                  aria-hidden
+                                  className="size-3.5 shrink-0"
+                                  weight="fill"
+                                />
+                                The catch
+                              </p>
+                              <p className="mt-1.5 text-pretty text-callout text-ink">
+                                <CatchText text={quote.finePrintCatch} />
+                              </p>
+                            </div>
                           )}
 
                           <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
@@ -466,7 +479,7 @@ export function CompareSavedSheet({
 
         <p className="border-t border-line pt-3 text-footnote text-ink-subtle">
           Every row was matched to the dataset that priced it; indicative rows are not live provider
-          quotes. underwriting and final acceptance still sit with the provider.
+          quotes. Underwriting and final acceptance still sit with the provider.
         </p>
       </div>
     </Sheet>

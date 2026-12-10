@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
@@ -32,22 +33,40 @@ export function CompareTableCard({
   productIds: string[];
   differencesOnly?: boolean;
 }) {
+  const [showDiffsOnly, setShowDiffsOnly] = useState(differencesOnly);
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
   const diff = compareViews(views);
-  const rows = differencesOnly
-    ? [...diff.differing, ...diff.shared.filter((row) => row.regulated)]
-    : [...diff.differing, ...diff.shared];
+  const diffRows = [...diff.differing, ...diff.shared.filter((row) => row.regulated)];
+  const allRows = [...diff.differing, ...diff.shared];
+  const canToggle = allRows.length > diffRows.length;
+  const rows = showDiffsOnly ? diffRows : allRows;
 
   return (
     <Card as="article" className="flex flex-col gap-3 p-4">
-      <div>
-        <h3 className="text-callout font-semibold leading-snug text-ink">
-          {title ?? "How they differ"}
-        </h3>
-        <p className="mt-1 text-footnote text-ink-muted">
-          Prices are on the cards above. These are the terms behind them.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-callout font-semibold leading-snug text-ink">
+            {title ?? "How they differ"}
+          </h3>
+          <p className="mt-1 text-footnote text-ink-muted">
+            Prices are on the cards above. These are the terms behind them.
+          </p>
+        </div>
+        {canToggle && (
+          <button
+            type="button"
+            aria-pressed={showDiffsOnly}
+            onClick={() => setShowDiffsOnly((value) => !value)}
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              showDiffsOnly
+                ? "border-accent/40 bg-inset text-ink"
+                : "border-line/70 bg-inset/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+            }`}
+          >
+            {showDiffsOnly ? "Differences only" : "All terms"}
+          </button>
+        )}
       </div>
       {rows.length === 0 ? (
         <p className="px-2 pb-1 text-footnote text-ink-muted">
@@ -79,10 +98,13 @@ export function CompareTableCard({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.key} className="border-t border-line/70">
+                <tr
+                  key={row.key}
+                  className="group border-t border-line/70 transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+                >
                   <th
                     scope="row"
-                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted"
+                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
                   >
                     {row.label}
                   </th>

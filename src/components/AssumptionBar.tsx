@@ -23,17 +23,21 @@ export function AssumptionBar({
     <div
       role="group"
       aria-label="Details used for this comparison"
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 ${className}`}
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`}
     >
-      <span className="text-caption text-ink-subtle">Used</span>
-      {chips.map((chip) => (
-        <span
-          key={chip.key}
-          className="inline-flex min-h-8 items-center rounded-full border border-line/60 bg-shell px-2.5 text-caption text-ink-muted shadow-link-widget"
-        >
-          {chip.label}
-        </span>
-      ))}
+      <span className="text-caption font-medium text-ink-subtle">Used:</span>
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-ink-muted">
+        {chips.map((chip, index) => (
+          <span key={chip.key} className="inline-flex items-center gap-2">
+            {index > 0 ? (
+              <span aria-hidden className="text-ink-subtle">
+                ·
+              </span>
+            ) : null}
+            <span>{chip.label}</span>
+          </span>
+        ))}
+      </span>
       {onChange && (
         <button
           type="button"

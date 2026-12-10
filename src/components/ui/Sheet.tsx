@@ -189,7 +189,7 @@ export function Sheet({
                         </motion.button>
                       </Dialog.Close>
                     </div>
-                    <div className="pt-4">{children}</div>
+                    <div className={hideHeaderTitle ? "pt-1" : "pt-4"}>{children}</div>
                   </div>
                   {footer && (
                     <div className="shrink-0 border-t border-line/70 bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">

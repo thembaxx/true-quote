@@ -33,7 +33,7 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex flex-col justify-center rounded-sheet border border-line/60 bg-shell px-3.5 shadow-link-widget"
+      className="relative z-30 flex flex-col justify-center rounded-sheet border border-edge/50 bg-surface-raised px-3.5 shadow-link-widget"
     >
       <div className="flex items-center gap-3">
         <motion.button
@@ -74,7 +74,7 @@ export function PinnedVerdict({
           never floats free of what it includes. It truncates on narrow
           widths; the full basis sits in the turn, in the button's
           accessible name above, and in the desk's live announcement. */}
-      <p className="truncate pb-2.5 text-caption text-ink-subtle">· {summary.basis}</p>
+      <p className="truncate pb-2.5 text-caption text-ink-subtle">{summary.basis}</p>
     </div>
   );
 }
