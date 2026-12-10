@@ -35,7 +35,7 @@ export type LockEvidence =
       kind: "live";
       category: QuoteCategory;
       /** Which credit engine the inputs belong to; absent means personal loan. */
-      liveKind?: "personal-loan" | "credit-card" | "home-loan";
+      liveKind?: "personal-loan" | "credit-card" | "credit-card-limit" | "home-loan";
       inputs: Record<string, unknown>;
       turnId?: string | null;
     };

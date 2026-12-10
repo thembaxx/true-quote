@@ -63,6 +63,31 @@ const CASES = [
     },
   ],
   [
+    "a wanted card limit summaries the lowest account fee, not a payoff",
+    () => {
+      const row = (lender, monthlyFeeZar) => ({
+        offerId: `${lender.toLowerCase()}-credit-card`,
+        lender,
+        product: "Credit Card",
+        monthlyFeeZar,
+        finePrintCatch: "A catch.",
+      });
+      const summary = readTurnSummary(
+        message(
+          tool("searchCreditCards", {
+            options: [row("Nedbank", 45), row("Capitec", 60), row("FNB", 75)],
+          }),
+        ),
+      );
+      assert.equal(summary?.headlineZar, 45);
+      assert.equal(summary?.cadence, "a month");
+      assert.equal(summary?.note?.zar, 30);
+      assert.equal(summary?.cheapest?.provider, "Nedbank");
+      assert.equal(summary?.cheapest?.monthlyZar, 45);
+      assert.match(summary?.basis ?? "", /before interest/);
+    },
+  ],
+  [
     "a household budget gap is annualised and named",
     () => {
       // Monthly gap R500 under budget, but the annual total is not twelve

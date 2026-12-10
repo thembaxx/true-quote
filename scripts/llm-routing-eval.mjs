@@ -78,6 +78,10 @@ export const CASES = [
     accept: ["calculateCreditCardOptions"],
   },
   {
+    text: "I want a credit card with a R5 000 limit",
+    accept: ["searchCreditCards"],
+  },
+  {
     text: "Home loan of R2 million over 240 months for a house",
     accept: ["calculateHomeLoanOptions"],
   },

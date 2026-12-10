@@ -27,7 +27,7 @@ export function LockQuoteButton({
   /** The slider values behind this figure, so the server can re-derive it. */
   inputs: Record<string, unknown>;
   /** Which credit engine the inputs belong to; absent means personal loan. */
-  liveKind?: "personal-loan" | "credit-card" | "home-loan";
+  liveKind?: "personal-loan" | "credit-card" | "credit-card-limit" | "home-loan";
   /** The visible material terms, carried into the PDF schedule. */
   finePrintCatch?: string;
   riskLabel?: string;

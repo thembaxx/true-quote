@@ -19,7 +19,14 @@ export interface AssumptionChip {
 }
 
 /** Stable display order: household, then cover, then borrowing. */
-const ORDER = ["adults", "children", "sumInsuredZar", "principalZar", "termMonths"] as const;
+const ORDER = [
+  "adults",
+  "children",
+  "sumInsuredZar",
+  "principalZar",
+  "termMonths",
+  "desiredLimitZar",
+] as const;
 
 function whole(value: unknown): number | null {
   const number =
@@ -60,6 +67,9 @@ export function assumptionChips(inputs: readonly Record<string, unknown>[]): Ass
 
     const term = whole(input.termMonths);
     if (term !== null && term > 0) add("termMonths", `${term} months`);
+
+    const desiredLimit = positiveMoney(input.desiredLimitZar);
+    if (desiredLimit !== null) add("desiredLimitZar", `${formatZar(desiredLimit)} card limit`);
   }
 
   return [...chips.values()].sort(

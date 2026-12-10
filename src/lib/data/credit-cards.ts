@@ -4,9 +4,10 @@ import { INDICATIVE_2026_META } from "./rate-card";
 /**
  * Indicative South African credit card dataset. Rates and fees are
  * illustrative midpoints from the Dec 2026 revalidation; there is no
- * published rate card behind them, so `sourceUrl` stays null. A card is
- * revolving credit: the engine prices paying a fixed amount a month until
- * the balance settles, fee and interest included.
+ * published rate card behind them, so `sourceUrl` stays null. The same rows
+ * serve two asks: opening a card at a wanted limit (fee and rate a year,
+ * nothing spent modelled) and settling an outstanding balance by paying a
+ * fixed amount a month until it settles, fee and interest included.
  */
 export interface CreditCardOffer extends RateCardMeta {
   id: string;

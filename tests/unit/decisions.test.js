@@ -27,7 +27,7 @@ import { readEvents } from "@/lib/event-store";
 import { summarise } from "@/lib/events";
 import { searchCredit } from "@/lib/engine/credit";
 import { searchHomeLoan } from "@/lib/engine/home-loan";
-import { searchCreditCard } from "@/lib/engine/credit-card";
+import { searchCreditCard, searchCreditCards } from "@/lib/engine/credit-card";
 import { searchMedical } from "@/lib/engine/medical";
 
 const CHAT = "checkchat";
@@ -274,6 +274,23 @@ const CASES = [
         }),
       });
       assert.equal(cardLock.status, "proposed");
+
+      const limitCard = searchCreditCards({ desiredLimitZar: 5000 }).options[0];
+      const limitLock = await propose({
+        live: {
+          category: "credit",
+          liveKind: "credit-card-limit",
+          inputs: { desiredLimitZar: 5000 },
+        },
+        quote: quote({
+          productId: limitCard.offerId,
+          category: "credit",
+          provider: limitCard.lender,
+          name: limitCard.product,
+          monthlyZar: limitCard.monthlyFeeZar,
+        }),
+      });
+      assert.equal(limitLock.status, "proposed");
     },
   ],
   [

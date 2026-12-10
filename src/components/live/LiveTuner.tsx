@@ -13,6 +13,7 @@ import type { InsuranceLiveInput } from "./InsuranceLivePanel";
 import type { CreditLiveInput } from "./CreditLivePanel";
 import type { HouseholdLiveInput } from "./HouseholdLivePanel";
 import type { CreditCardLiveInput } from "./CreditCardLivePanel";
+import type { CreditCardLimitLiveInput } from "./CreditCardLimitLivePanel";
 import type { HomeLoanLiveInput } from "./HomeLoanLivePanel";
 import type { SimulateLiveInput } from "./SimulateLivePanel";
 
@@ -38,6 +39,10 @@ const HouseholdLivePanel = dynamic(
 );
 const CreditCardLivePanel = dynamic(
   () => import("./CreditCardLivePanel").then((m) => m.CreditCardLivePanel),
+  { ssr: false },
+);
+const CreditCardLimitLivePanel = dynamic(
+  () => import("./CreditCardLimitLivePanel").then((m) => m.CreditCardLimitLivePanel),
   { ssr: false },
 );
 const HomeLoanLivePanel = dynamic(
@@ -99,6 +104,10 @@ const creditCardInput = z.object({
   monthlyBudgetZar: z.number().optional(),
 });
 
+const creditCardLimitInput = z.object({
+  desiredLimitZar: z.number(),
+});
+
 const homeLoanInput = z.object({
   principalZar: z.number(),
   termMonths: z.number(),
@@ -123,6 +132,7 @@ type LiveInput =
   | { kind: "insurance"; value: InsuranceLiveInput }
   | { kind: "credit"; value: CreditLiveInput }
   | { kind: "creditCard"; value: CreditCardLiveInput }
+  | { kind: "creditCardLimit"; value: CreditCardLimitLiveInput }
   | { kind: "homeLoan"; value: HomeLoanLiveInput }
   | { kind: "simulate"; value: SimulateLiveInput };
 
@@ -155,6 +165,10 @@ function readInput(message: UIMessage): LiveInput | null {
     if (part.type === "tool-calculateCreditCardOptions") {
       const parsed = creditCardInput.safeParse(input);
       if (parsed.success) return { kind: "creditCard", value: parsed.data };
+    }
+    if (part.type === "tool-searchCreditCards") {
+      const parsed = creditCardLimitInput.safeParse(input);
+      if (parsed.success) return { kind: "creditCardLimit", value: parsed.data };
     }
     if (part.type === "tool-calculateHomeLoanOptions") {
       const parsed = homeLoanInput.safeParse(input);
@@ -216,6 +230,9 @@ function Panel({
       )}
       {input.kind === "creditCard" && (
         <CreditCardLivePanel initial={input.value} turnId={message.id} verified={verified} />
+      )}
+      {input.kind === "creditCardLimit" && (
+        <CreditCardLimitLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
       {input.kind === "homeLoan" && (
         <HomeLoanLivePanel initial={input.value} turnId={message.id} verified={verified} />

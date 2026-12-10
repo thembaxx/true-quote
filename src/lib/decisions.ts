@@ -2,13 +2,14 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { insertEvent, store } from "@/lib/db";
 import { searchCredit } from "@/lib/engine/credit";
-import { searchCreditCard } from "@/lib/engine/credit-card";
+import { searchCreditCard, searchCreditCards } from "@/lib/engine/credit-card";
 import { searchHomeLoan } from "@/lib/engine/home-loan";
 import { searchInsurance } from "@/lib/engine/insurance";
 import { searchMedical } from "@/lib/engine/medical";
 import type { AppEvent } from "@/lib/events";
 import { recordEvent } from "@/lib/event-store";
 import {
+  creditCardLimitSearchSchema,
   creditCardSearchSchema,
   creditSearchSchema,
   homeLoanSearchSchema,
@@ -35,7 +36,7 @@ export type Quote = z.infer<typeof quoteSchema>;
 export type QuoteCategory = Quote["category"];
 
 /** Which credit engine a live panel's inputs belong to. */
-export type CreditLiveKind = "personal-loan" | "credit-card" | "home-loan";
+export type CreditLiveKind = "personal-loan" | "credit-card" | "credit-card-limit" | "home-loan";
 
 /** The inputs a live panel is showing, so the server can re-derive its rows. */
 export const liveInputSchema = z.union([
@@ -50,6 +51,11 @@ export const liveInputSchema = z.union([
     category: z.literal("credit"),
     liveKind: z.literal("credit-card"),
     inputs: creditCardSearchSchema,
+  }),
+  z.object({
+    category: z.literal("credit"),
+    liveKind: z.literal("credit-card-limit"),
+    inputs: creditCardLimitSearchSchema,
   }),
   z.object({
     category: z.literal("credit"),
@@ -190,6 +196,16 @@ function liveRows(live: LiveInput): RateRow[] {
       name: quote.plan,
       monthlyZar: quote.monthlyPremiumZar,
       finePrintCatch: quote.finePrintCatch,
+      category: live.category,
+    }));
+  }
+  if ("liveKind" in live && live.liveKind === "credit-card-limit") {
+    return searchCreditCards(live.inputs).options.map((option) => ({
+      productId: option.offerId,
+      provider: option.lender,
+      name: option.product,
+      monthlyZar: option.monthlyFeeZar,
+      finePrintCatch: option.finePrintCatch,
       category: live.category,
     }));
   }

@@ -15,7 +15,7 @@ export type SavedQuoteEvidence =
   | {
       kind: "live";
       category: SavedQuoteCategory;
-      liveKind?: "personal-loan" | "credit-card" | "home-loan";
+      liveKind?: "personal-loan" | "credit-card" | "credit-card-limit" | "home-loan";
       inputs: Record<string, unknown>;
     };
 
@@ -127,7 +127,9 @@ function evidenceOf(value: unknown): SavedQuoteEvidence | undefined {
   }
   if (value.kind === "live" && isCategory(value.category) && isRecord(value.inputs)) {
     const liveKind =
-      value.liveKind === "credit-card" || value.liveKind === "home-loan"
+      value.liveKind === "credit-card" ||
+      value.liveKind === "credit-card-limit" ||
+      value.liveKind === "home-loan"
         ? value.liveKind
         : undefined;
     return {

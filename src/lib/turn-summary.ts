@@ -394,6 +394,45 @@ function fromCreditCard(output: unknown): TurnSummary | null {
   };
 }
 
+function fromCreditCardLimit(output: unknown): TurnSummary | null {
+  const rows = asArray(isRecord(output) ? output.options : null).filter(isRecord);
+  const fees = rows.map((option) => numberAt(option, "monthlyFeeZar")).filter(isNumber);
+  if (fees.length === 0) return null;
+
+  const cheapest = Math.min(...fees);
+  const dearest = Math.max(...fees);
+  const cheapestRow = rows.find((row) => numberAt(row, "monthlyFeeZar") === cheapest) ?? {};
+  const cheapestOffer = offer(
+    cheapestRow,
+    "credit",
+    "offerId",
+    "lender",
+    "product",
+    "monthlyFeeZar",
+  );
+  return {
+    category: "credit",
+    headlineLabel: "Lowest card account fee",
+    headlineZar: cheapest,
+    cadence: "a month",
+    countLabel: countLabel(fees.length, "card", "cards"),
+    count: fees.length,
+    averageZar: averageOf(fees),
+    ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
+    basis: "Account fee a month, before interest on amounts you spend.",
+    source: "credit card rate table",
+    ...(dearest > cheapest
+      ? {
+          note: {
+            zar: dearest - cheapest,
+            label: "below the dearest card account fee",
+            tone: "gain" as const,
+          },
+        }
+      : {}),
+  };
+}
+
 function fromScenario(output: unknown): TurnSummary | null {
   const annual = numberAt(output, "annualShortfallZar");
   if (annual === null) return null;
@@ -437,6 +476,7 @@ export function readTurnSummary(message: UIMessage | null | undefined): TurnSumm
     fromCredit(outputs.get("calculateCreditOptions")) ??
     fromHomeLoan(outputs.get("calculateHomeLoanOptions")) ??
     fromCreditCard(outputs.get("calculateCreditCardOptions")) ??
+    fromCreditCardLimit(outputs.get("searchCreditCards")) ??
     fromScenario(outputs.get("simulateOutOfPocket"))
   );
 }

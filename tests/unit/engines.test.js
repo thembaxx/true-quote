@@ -27,7 +27,7 @@ import { creditOption, searchCredit } from "@/lib/engine/credit";
 import { searchHomeLoan } from "@/lib/engine/home-loan";
 import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
-import { searchCreditCard, cardPayoff } from "@/lib/engine/credit-card";
+import { searchCreditCard, searchCreditCards, cardPayoff } from "@/lib/engine/credit-card";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { householdTotal } from "@/lib/engine/household";
 import { formatZar } from "@/lib/engine/money";
@@ -470,6 +470,39 @@ const CASES = [
       assert.ok(tiny.neverSettlesCount > 0 || tiny.excludedCount > 0);
       const payoff = cardPayoff(CREDIT_CARD_OFFERS[0], 10000, 100);
       assert.equal(payoff.settleable, false);
+    },
+  ],
+  [
+    "a wanted card limit returns every bank that can offer it, cheapest fee first",
+    () => {
+      const { options, desiredLimitZar, maxLimitZar } = searchCreditCards({
+        desiredLimitZar: 5000,
+      });
+      assert.equal(desiredLimitZar, 5000);
+      assert.equal(maxLimitZar, Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)));
+      assert.equal(options.length, CREDIT_CARD_OFFERS.length);
+      assert.deepEqual(
+        new Set(options.map((o) => o.lender)),
+        new Set(CREDIT_CARD_OFFERS.map((o) => o.issuer)),
+      );
+      for (const option of options) {
+        assert.ok(option.minLimitZar <= 5000 && option.maxLimitZar >= 5000);
+        assert.ok(option.monthlyFeeZar > 0 && option.annualRatePct > 0);
+        // No payoff is modelled for a wanted limit: nothing spent is known.
+        assert.equal(option.monthsToSettle, undefined);
+        assert.equal(option.totalCostZar, undefined);
+      }
+      for (let i = 1; i < options.length; i += 1) {
+        assert.ok(options[i].monthlyFeeZar >= options[i - 1].monthlyFeeZar);
+      }
+      // A limit above every card's range prices nothing, never a neighbour.
+      assert.equal(searchCreditCards({ desiredLimitZar: maxLimitZar + 50000 }).options.length, 0);
+      // A named bank narrows the search to that bank alone.
+      const only = searchCreditCards({ desiredLimitZar: 5000, providers: ["Capitec"] });
+      assert.deepEqual(
+        only.options.map((o) => o.lender),
+        ["Capitec"],
+      );
     },
   ],
   [

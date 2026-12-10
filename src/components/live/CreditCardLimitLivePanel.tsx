@@ -1,0 +1,135 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
+import { searchCreditCards } from "@/lib/engine/credit-card";
+import { formatZar } from "@/lib/engine/money";
+import { Slider } from "@/components/ui/Slider";
+import { clamp } from "@/lib/numbers";
+import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
+import { LiveOptionRow } from "./LiveOptionRow";
+import { LockQuoteButton } from "./LockQuoteButton";
+import { WhatIfControls } from "./WhatIfControls";
+
+export interface CreditCardLimitLiveInput {
+  desiredLimitZar: number;
+}
+
+const LIMIT_MIN = 500;
+const LIMIT_MAX = Math.max(...CREDIT_CARD_OFFERS.map((offer) => offer.maxLimitZar));
+
+/** Recomputes which banks can offer a wanted limit as the limit changes. */
+export function CreditCardLimitLivePanel({
+  initial,
+  turnId,
+  verified = true,
+}: {
+  initial: CreditCardLimitLiveInput;
+  turnId?: string | null;
+  verified?: boolean;
+}) {
+  const [limit, setLimit] = useState(clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectionId = useId();
+
+  const reset = () => {
+    setLimit(clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX));
+    setSelectedId(null);
+  };
+
+  const result = useMemo(() => searchCreditCards({ desiredLimitZar: limit }), [limit]);
+  const options = result.options;
+  const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <WhatIfControls
+        summary={
+          selected ? (
+            <>
+              <span className="font-medium text-ink">
+                {selected.lender} {selected.product}
+              </span>
+              <span className="text-ink-subtle"> · </span>
+              <span className="figure text-ink">{formatZar(selected.monthlyFeeZar)}/mo</span>
+              <span className="text-ink-subtle"> account fee · </span>
+              <span className="figure text-ink">{selected.annualRatePct}% a year</span>
+              <span className="text-ink-subtle"> interest</span>
+            </>
+          ) : null
+        }
+        onReset={reset}
+      >
+        <Slider
+          label="Card limit"
+          value={limit}
+          min={LIMIT_MIN}
+          max={LIMIT_MAX}
+          step={500}
+          onChange={setLimit}
+          format={formatZar}
+          numeric
+        />
+      </WhatIfControls>
+
+      {options.length === 0 ? (
+        <p className="text-body text-ink-muted">
+          No card in this dataset can offer that limit. Try a smaller limit.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {options.map((option) => (
+            <LiveOptionRow
+              key={option.offerId}
+              title={`${option.lender} ${option.product}`}
+              subtitle={`${option.annualRatePct}% a year`}
+              amount={formatZar(option.monthlyFeeZar)}
+              amountNote="account fee a month"
+              selected={option.offerId === selected?.offerId}
+              selectionId={selectionId}
+              onSelect={() => setSelectedId(option.offerId)}
+              provider={option.lender}
+            />
+          ))}
+        </div>
+      )}
+
+      {selected && (
+        <>
+          <SelectedDetailShell>
+            <CatchCard text={selected.finePrintCatch} />
+            <DetailCard
+              rows={[
+                {
+                  label: "Account fee",
+                  value: `${formatZar(selected.monthlyFeeZar)}/mo`,
+                  warn: true,
+                  hint: "Before interest on amounts you spend.",
+                },
+                { label: "Interest rate", value: `${selected.annualRatePct}% a year` },
+                { label: "Lowest limit", value: formatZar(selected.minLimitZar) },
+                { label: "Highest limit", value: formatZar(selected.maxLimitZar) },
+              ]}
+            />
+          </SelectedDetailShell>
+          <div>
+            <LockQuoteButton
+              productId={selected.offerId}
+              category="credit"
+              liveKind="credit-card-limit"
+              provider={selected.lender}
+              name={selected.product}
+              monthlyZar={selected.monthlyFeeZar}
+              inputs={{ desiredLimitZar: limit }}
+              finePrintCatch={selected.finePrintCatch}
+              riskLabel="Account fee a month"
+              riskZar={selected.monthlyFeeZar}
+              turnId={turnId}
+              disabled={!verified}
+            />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

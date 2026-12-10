@@ -1,5 +1,12 @@
 import { CREDIT_CARD_OFFERS, type CreditCardOffer } from "@/lib/data/credit-cards";
-import { balanceTrend, matchesProvider, toCents, toZar, type BalancePoint } from "./money";
+import {
+  balanceTrend,
+  formatZar,
+  matchesProvider,
+  toCents,
+  toZar,
+  type BalancePoint,
+} from "./money";
 
 const MAX_MONTHS = 600;
 
@@ -46,6 +53,77 @@ export function cardPayoff(
     if (balanceCents <= 0) return { months: month, totalPaidCents, settleable: true };
   }
   return { months: MAX_MONTHS, totalPaidCents, settleable: false };
+}
+
+export interface CreditCardLimitResult {
+  offerId: string;
+  lender: string;
+  product: string;
+  annualRatePct: number;
+  monthlyFeeZar: number;
+  minLimitZar: number;
+  maxLimitZar: number;
+  highlight: string;
+  finePrintCatch: string;
+  effectiveFrom: string;
+  rateCardVersion: string;
+  sourceUrl: string | null;
+}
+
+/**
+ * Cards that can offer a wanted limit, cheapest account fee first. No
+ * payoff is modelled: what the holder spends is unknown, so interest is
+ * reported as the rate a year and never turned into a total cost.
+ */
+export function searchCreditCards(input: {
+  desiredLimitZar: number;
+  providers?: string[];
+  limit?: number;
+}): {
+  options: CreditCardLimitResult[];
+  excludedCount: number;
+  /** The wanted limit, echoed as a result figure so a heading can name it. */
+  desiredLimitZar: number;
+  /** The largest limit any card in this dataset can offer. */
+  maxLimitZar: number;
+  caveats: string[];
+} {
+  const eligible = CREDIT_CARD_OFFERS.filter(
+    (o) => input.desiredLimitZar >= o.minLimitZar && input.desiredLimitZar <= o.maxLimitZar,
+  );
+  const options = eligible
+    .map((offer) => ({
+      offerId: offer.id,
+      lender: offer.issuer,
+      product: offer.product,
+      annualRatePct: offer.annualRatePct,
+      monthlyFeeZar: offer.monthlyFeeZar,
+      minLimitZar: offer.minLimitZar,
+      maxLimitZar: offer.maxLimitZar,
+      highlight: offer.highlight,
+      finePrintCatch: offer.finePrintCatch,
+      effectiveFrom: offer.effectiveFrom,
+      rateCardVersion: offer.rateCardVersion,
+      sourceUrl: offer.sourceUrl,
+    }))
+    .sort(
+      (a, b) =>
+        toCents(a.monthlyFeeZar) - toCents(b.monthlyFeeZar) || a.annualRatePct - b.annualRatePct,
+    )
+    .filter((option) => matchesProvider(option.lender, input.providers))
+    .slice(0, input.limit);
+
+  return {
+    options,
+    excludedCount: CREDIT_CARD_OFFERS.length - eligible.length,
+    desiredLimitZar: input.desiredLimitZar,
+    maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)),
+    caveats: [
+      "Indicative cards only. The limit you are offered depends on an affordability and credit assessment.",
+      "Account fees are shown a month. Interest applies to amounts you spend or withdraw, at the rate a year shown.",
+      `Showing ${options.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset that can offer a ${formatZar(input.desiredLimitZar)} limit.`,
+    ],
+  };
 }
 
 export function searchCreditCard(input: {

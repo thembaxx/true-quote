@@ -196,6 +196,31 @@ export const homeLoanSearchSchema = z.object({
     .describe("At most this many options, cheapest total cost first; omit to return every match"),
 });
 
+/**
+ * Opening a card at a wanted limit. Distinct from settling a balance: no
+ * monthly payment is modelled, because amounts spent are unknown. The
+ * `limit` below is a result count, never the wanted amount.
+ */
+export const creditCardLimitSearchSchema = z.object({
+  desiredLimitZar: z
+    .number()
+    .min(100)
+    .max(1000000)
+    .describe("Credit limit the person wants on the card, in ZAR"),
+  providers: z
+    .array(z.string().min(1).max(60))
+    .max(10)
+    .optional()
+    .describe("Only these issuers, when the person names them"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .optional()
+    .describe("At most this many options, cheapest account fee first; omit to return every match"),
+});
+
 export const creditCardSearchSchema = z.object({
   balanceZar: z
     .number()
