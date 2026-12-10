@@ -83,6 +83,24 @@ describe("date of birth intake", () => {
     expect(screen.getByText(`Age ${age} · born 12 May 1990`)).toBeTruthy();
   });
 
+  it("shows the priced age limits and an example before anything is typed", () => {
+    render(<DateHarness />);
+    const input = screen.getByLabelText("Date of birth") as HTMLInputElement;
+    expect(screen.getByText("Ages 18 to 100")).toBeTruthy();
+    expect(input.placeholder).toBe("e.g. 12/05/1990");
+    expect(input.getAttribute("autocomplete")).toBe("bday");
+  });
+
+  it("reorders a pasted ISO date instead of scrambling it day-first", () => {
+    const onChange = vi.fn();
+    render(<DateHarness onChange={onChange} />);
+    const input = screen.getByLabelText("Date of birth") as HTMLInputElement;
+
+    fireEvent.change(input, { target: { value: "1990-05-12" } });
+    expect(input.value).toBe("12/05/1990");
+    expect(onChange).toHaveBeenLastCalledWith("1990-05-12");
+  });
+
   it("warns, before Continue, when a typed date is too young", () => {
     render(<DateHarness />);
     const input = screen.getByLabelText("Date of birth") as HTMLInputElement;
@@ -211,7 +229,30 @@ describe("Stepper", () => {
       true,
     );
     fireEvent.click(screen.getByRole("button", { name: "Increase children" }));
-    expect(onChange).toHaveBeenCalledWith(1);
+    expect(onChange).toHaveBeenLastCalledWith(1);
+  });
+
+  it("types an exact count and clamps it to the maximum", () => {
+    const onChange = vi.fn();
+    render(<Stepper label="GP visits a year" value={4} min={0} max={24} onChange={onChange} />);
+    const input = screen.getByLabelText("GP visits a year") as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "18" } });
+    expect(onChange).toHaveBeenLastCalledWith(18);
+    fireEvent.change(input, { target: { value: "99" } });
+    expect(onChange).toHaveBeenLastCalledWith(24);
+  });
+
+  it("holds a below-minimum draft while typing and reverts it on blur", () => {
+    const onChange = vi.fn();
+    render(<Stepper label="Adults" value={2} min={1} max={6} onChange={onChange} />);
+    const input = screen.getByLabelText("Adults") as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "0" } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("0");
+    fireEvent.blur(input);
+    expect(input.value).toBe("2");
   });
 });
 
@@ -374,6 +415,25 @@ describe("Slider numeric entry", () => {
     expect(onChange).toHaveBeenLastCalledWith(43);
     // The range keeps its own label from the visible caption.
     expect(screen.getByLabelText("Policyholder age")).toBeTruthy();
+  });
+
+  it("names the range to the typed entry and shows the minimum as its placeholder", () => {
+    render(
+      <Slider
+        label="Loan amount"
+        value={50000}
+        min={1000}
+        max={500000}
+        onChange={() => {}}
+        format={formatZar}
+        numeric
+      />,
+    );
+    const input = screen.getByLabelText("Loan amount amount") as HTMLInputElement;
+    expect(input.placeholder).toBe("1000");
+    const describedId = input.getAttribute("aria-describedby");
+    expect(describedId).toBeTruthy();
+    expect(document.getElementById(describedId ?? "")?.textContent).toContain(formatZar(500000));
   });
 
   it("shows the range ends so the ceiling is never silent", () => {

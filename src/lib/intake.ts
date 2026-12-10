@@ -389,7 +389,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "dateOfBirth",
     label: "Date of birth",
     question: "When were you born?",
-    helper: "Open the calendar or type it. Ages 18 to 100 are priced.",
+    helper: "Open the calendar or type it.",
     control: "date",
     required: true,
     profileKey: "dateOfBirth",

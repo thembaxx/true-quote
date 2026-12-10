@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
@@ -7,6 +8,11 @@ import { press, spring } from "@/lib/motion";
 /**
  * Discrete counts (adults, children, visits a year) as a stepper, not a
  * slider: one tap is one exact value, with no thumb dragging between counts.
+ * The figure is also typeable, so reaching 24 GP visits is one entry rather
+ * than twenty-four taps: the box is a draft while focused (the Slider's
+ * numeric-entry pattern), holds below-minimum intermediates without clamping
+ * over the caret, and reverts to the committed value on blur. The formatted
+ * text stays for assistive tech in a live region the button presses update.
  */
 export function Stepper({
   label,
@@ -26,6 +32,7 @@ export function Stepper({
   format?: (value: number) => string;
 }) {
   const text = format(value);
+  const [draft, setDraft] = useState<string | null>(null);
   const buttonClass =
     "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -44,12 +51,30 @@ export function Stepper({
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </motion.button>
-        <output
-          aria-live="polite"
-          className="figure min-w-0 flex-1 text-center text-figure-row font-semibold text-ink"
-        >
-          {text}
-        </output>
+        <input
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="next"
+          autoComplete="off"
+          placeholder={String(min)}
+          aria-label={label}
+          value={draft ?? String(value)}
+          onFocus={(event) => {
+            setDraft(String(value));
+            event.currentTarget.select();
+          }}
+          onBlur={() => setDraft(null)}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/[^\d]/g, "");
+            setDraft(digits);
+            if (!digits) return;
+            const parsed = Number(digits);
+            if (!Number.isFinite(parsed)) return;
+            if (parsed > max) onChange(max);
+            else if (parsed >= min) onChange(parsed);
+          }}
+          className="figure min-w-0 flex-1 rounded-control bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        />
         <motion.button
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
@@ -62,6 +87,9 @@ export function Stepper({
           <Plus aria-hidden className="size-4" weight="bold" />
         </motion.button>
       </div>
+      <span role="status" className="sr-only">
+        {text}
+      </span>
     </div>
   );
 }

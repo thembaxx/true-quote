@@ -29,6 +29,10 @@ export function IntakeSelect({
   invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // On a phone the card often sits near the bottom of the screen, so the list
+  // opens upwards when below the field would run off the viewport (the same
+  // rule as the calendar in IntakeDate).
+  const [dropUp, setDropUp] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const reduce = useReducedMotion();
@@ -55,6 +59,16 @@ export function IntakeSelect({
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open, options, value]);
+
+  const openList = () => {
+    const LIST_HEIGHT = 280;
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      setDropUp(below < LIST_HEIGHT && rect.top > below);
+    }
+    setOpen(true);
+  };
 
   const choose = (option: string) => {
     onChange(option);
@@ -113,7 +127,7 @@ export function IntakeSelect({
         event.key === " ")
     ) {
       event.preventDefault();
-      setOpen(true);
+      openList();
     }
   };
 
@@ -127,7 +141,7 @@ export function IntakeSelect({
         aria-controls={open ? listId : undefined}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onTriggerKeyDown}
         className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-md border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
       >
@@ -149,11 +163,13 @@ export function IntakeSelect({
             aria-label={label}
             tabIndex={-1}
             onKeyDown={onListKeyDown}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: duration.micro, ease: ease.out }}
-            className="squircle absolute z-30 mt-1.5 max-h-64 w-full origin-top overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay"
+            className={`squircle absolute z-30 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay ${
+              dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
+            }`}
           >
             {options.map((option, index) => {
               const selected = option === value;

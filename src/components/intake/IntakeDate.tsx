@@ -76,9 +76,14 @@ function monthIsSelectable(year: number, month: number): boolean {
   return !(youngest < MIN_AGE) && !(oldest > MAX_AGE);
 }
 
-/** `12051990` and `12/05/1990` both become `12/05/1990`; digits are capped at eight. */
+/**
+ * `12051990` and `12/05/1990` both become `12/05/1990`; digits are capped at eight.
+ * A pasted ISO date (`1990-05-12`) is reordered rather than read day-first,
+ * which would otherwise scramble it into `19/90/0512`.
+ */
 function maskDateInput(raw: string): string {
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  const iso = /^\s*(\d{4})[-/](\d{2})[-/](\d{2})\s*$/.exec(raw);
+  const digits = iso ? `${iso[3]}${iso[2]}${iso[1]}` : raw.replace(/\D/g, "").slice(0, 8);
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
@@ -366,8 +371,10 @@ export function IntakeDate({
     ageWarn = true;
   }
 
-  const described =
-    [describedBy, ageText ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
+  // The limit line under the field is always on screen (the money fields'
+  // range line, in date form): it states the priced ages while the field is
+  // empty or part-typed, then yields to the calculated age or the warning.
+  const described = [describedBy, rangeId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={`flex flex-col gap-2 ${shake}`}>
@@ -384,10 +391,10 @@ export function IntakeDate({
         <input
           type="text"
           inputMode="numeric"
-          autoComplete="off"
+          autoComplete="bday"
           enterKeyHint="next"
           value={text}
-          placeholder="DD/MM/YYYY"
+          placeholder="e.g. 12/05/1990"
           onChange={(event) => changeText(event.target.value)}
           onBlur={() => {
             // A half-typed date is not a value: drop it rather than leave
@@ -613,17 +620,15 @@ export function IntakeDate({
         </AnimatePresence>
       </div>
 
-      {ageText && (
-        <p
-          id={rangeId}
-          aria-live="polite"
-          className={`tabular-nums ${
-            ageWarn ? "text-footnote text-warn" : "text-caption text-ink-subtle"
-          }`}
-        >
-          {ageText}
-        </p>
-      )}
+      <p
+        id={rangeId}
+        aria-live="polite"
+        className={`tabular-nums ${
+          ageWarn ? "text-footnote text-warn" : "text-caption text-ink-subtle"
+        }`}
+      >
+        {ageText || `Ages ${MIN_AGE} to ${MAX_AGE}`}
+      </p>
     </div>
   );
 }

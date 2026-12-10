@@ -34,6 +34,7 @@ export function Slider({
 }) {
   const id = useId();
   const hintId = useId();
+  const rangeId = useId();
   const numericConfig = numeric === true ? { prefix: "R" } : numeric || null;
   // The numeric box is a draft while focused: it can be empty or mid-typing below the
   // minimum without the controlled value snapping back or clamping the first keystroke
@@ -61,6 +62,8 @@ export function Slider({
             <input
               type="text"
               inputMode="numeric"
+              enterKeyHint="next"
+              placeholder={String(min)}
               aria-label={
                 numericConfig.suffix
                   ? `${label} in ${numericConfig.suffix}`
@@ -68,8 +71,12 @@ export function Slider({
                     ? `${label} amount`
                     : label
               }
+              aria-describedby={[hint ? hintId : undefined, rangeId].filter(Boolean).join(" ")}
               value={draft ?? String(value)}
-              onFocus={() => setDraft(String(value))}
+              onFocus={(event) => {
+                setDraft(String(value));
+                event.currentTarget.select();
+              }}
               onBlur={() => setDraft(null)}
               onChange={(event) => {
                 const digits = event.target.value.replace(/[^\d]/g, "");
@@ -121,7 +128,7 @@ export function Slider({
         />
       </div>
       <div
-        aria-hidden
+        id={rangeId}
         className="flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-subtle"
       >
         <span className="truncate">{format(min)}</span>
