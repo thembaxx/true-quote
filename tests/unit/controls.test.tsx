@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
@@ -208,6 +209,54 @@ describe("IntakeCard with stated counts", () => {
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
     fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ children: 0, adults: 2 }));
+  });
+});
+
+describe("intake spec detection and deck skeleton", () => {
+  it("finds an intake card in a built spec and nothing else", () => {
+    expect(specHasIntake(null)).toBe(false);
+    expect(specHasIntake({ elements: {} })).toBe(false);
+    expect(specHasIntake({ elements: { card: { type: "MedicalAidCard" } } })).toBe(false);
+    expect(specHasIntake({ elements: { card: { type: "IntakeCard" } } })).toBe(true);
+  });
+
+  it("shows the card skeleton while tools run before any spec streams in", () => {
+    stubMatchMedia();
+    render(
+      <AssistantReply
+        message={{
+          id: "turn-tools",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-searchMedicalPlans",
+              toolCallId: "call-1",
+              state: "input-streaming",
+              input: {},
+            },
+          ],
+        }}
+        streaming
+        profile={DEFAULT_PROFILE}
+      />,
+    );
+    expect(screen.getByRole("status", { name: "Loading comparison" })).toBeTruthy();
+  });
+
+  it("promises no card skeleton on a prose-only streaming turn", () => {
+    stubMatchMedia();
+    render(
+      <AssistantReply
+        message={{
+          id: "turn-prose",
+          role: "assistant",
+          parts: [{ type: "text", text: "Medical aid is community rated" }],
+        }}
+        streaming
+        profile={DEFAULT_PROFILE}
+      />,
+    );
+    expect(screen.queryByRole("status", { name: "Loading comparison" })).toBeNull();
   });
 });
 

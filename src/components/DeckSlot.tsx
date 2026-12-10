@@ -29,7 +29,10 @@ export function DeckSlot({
   const deckRef = useRef<HTMLDivElement>(null);
   const [skeletonHeight, setSkeletonHeight] = useState(0);
   const [deckHeight, setDeckHeight] = useState(0);
-  const hasDeck = children != null;
+  // `false` is not a deck: the caller passes `showDeck && ...`, so a pending
+  // turn hands down boolean false, and `false != null` read as "deck present"
+  // kept the skeleton faded out and aria-hidden through the whole wait.
+  const hasDeck = Boolean(children);
 
   useIsomorphicLayoutEffect(() => {
     const measure = () => {

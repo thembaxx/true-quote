@@ -15,7 +15,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
 import { ArrowRight, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { AssistantReply } from "@/components/AssistantReply";
+import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -360,6 +360,12 @@ export default function QuoteDesk() {
     () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
     [latestAssistant],
   );
+
+  // A latest turn waiting on its intake card is already telling the person
+  // what to do next, so the run-level error card and the halted note stay
+  // off screen underneath it: the form remains submittable, and a retry
+  // would resend the turn without the answers it collects.
+  const latestAwaitingDetails = specHasIntake(latestSpec);
 
   // A turn begins with an empty assistant message before its first part arrives. The
   // status is still `ready` for that gap, so the working card is driven by the empty
@@ -944,7 +950,7 @@ export default function QuoteDesk() {
                       })}
 
                       {showWorking && <UnderwritingAuditFeed message={null} />}
-                      {status === "ready" && latestHalted && (
+                      {status === "ready" && latestHalted && !latestAwaitingDetails && (
                         <p
                           role="status"
                           className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
@@ -953,7 +959,7 @@ export default function QuoteDesk() {
                           shortlisted.
                         </p>
                       )}
-                      {error && (
+                      {error && !latestAwaitingDetails && (
                         <ErrorState
                           message={friendlyError(error)}
                           onRetry={retry}

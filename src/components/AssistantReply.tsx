@@ -30,6 +30,20 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 
+/**
+ * Whether a built spec asks for details instead of showing priced cards.
+ * Shared with the desk page: a turn waiting on this card keeps the run-level
+ * error card (and the halted note) off screen, because the form is already
+ * the next step and a retry would resend without its answers.
+ */
+export function specHasIntake(
+  spec: { elements: Record<string, { type: string }> } | null | undefined,
+): boolean {
+  return Boolean(
+    spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
+  );
+}
+
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
   message,
@@ -79,12 +93,14 @@ export function AssistantReply({
     return assumptionChips(inputs);
   }, [message.parts]);
   // An intake card asks for details; it carries no figures to check.
-  const hasIntake = useMemo(
-    () =>
-      Boolean(
-        spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
-      ),
-    [spec],
+  const hasIntake = useMemo(() => specHasIntake(spec), [spec]);
+  // Tool activity with no spec yet is a priced turn still reading its rate
+  // tables: the deck slot shows the card skeleton there too, so the cards
+  // land in reserved space instead of pushing the answer down. A prose-only
+  // turn has neither spec nor tools and promises no skeleton.
+  const hasToolActivity = useMemo(
+    () => message.parts.some((part) => isToolUIPart(part)),
+    [message.parts],
   );
   // A spec that resolves its own values in the browser cannot be traced, so it is reported
   // and left unrendered rather than shown as though the rate table had backed it.
@@ -269,8 +285,16 @@ export function AssistantReply({
 
             {/* One measured slot for placeholder and deck: the height springs
                 from the skeleton's to the deck's instead of jumping when the
-                real cards replace it (see DeckSlot). */}
-            <DeckSlot skeleton={streaming && spec && !checkable ? <ResultSkeleton /> : null}>
+                real cards replace it (see DeckSlot). The skeleton covers the
+                priced turn from tool activity onward — tools running before
+                any spec streams, then a spec still resolving — and stays
+                away from prose-only turns and decks suppressed for an
+                inline summary (checkable specs render or summarise directly). */}
+            <DeckSlot
+              skeleton={
+                streaming && !checkable && (spec || hasToolActivity) ? <ResultSkeleton /> : null
+              }
+            >
               {showDeck && renderedSpec && (
                 <div id={deckId} className="scroll-mt-24">
                   <IntakeProvider
