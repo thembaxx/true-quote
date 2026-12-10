@@ -18,6 +18,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -94,23 +95,32 @@ export function CreditLivePanel({
     setSelectedId(null);
   };
 
-  const { options } = useMemo(
-    () =>
-      searchCredit({
-        principalZar: principal,
-        termMonths: term,
-        ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-      }),
+  // Memoised snapshot priced via the shared deferred helper: sliders bind
+  // immediate state, the search, risk balance and lock evidence read the
+  // deferred copy.
+  const searchInput = useMemo(
+    () => ({
+      principalZar: principal,
+      termMonths: term,
+      ...(budget === null ? {} : { monthlyBudgetZar: budget }),
+    }),
     [principal, term, budget],
   );
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
+  const { options } = useMemo(() => searchCredit(deferredInput), [deferredInput]);
 
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
   const totalRepayableZar = selected
-    ? toZar(toCents(principal) + toCents(selected.totalCostZar))
+    ? toZar(toCents(deferredInput.principalZar) + toCents(selected.totalCostZar))
     : 0;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           selected ? (
@@ -161,9 +171,9 @@ export function CreditLivePanel({
       {selected && (
         <RiskBalance
           title="Principal vs cost of credit"
-          left={{ label: "Principal", amountZar: principal }}
+          left={{ label: "Principal", amountZar: deferredInput.principalZar }}
           right={{ label: "Cost of credit", amountZar: selected.totalCostZar }}
-          caption={`${formatZar(totalRepayableZar)} repayable over ${formatTerm(term)}. Cost of credit is interest, NCA-capped fees and credit life.`}
+          caption={`${formatZar(totalRepayableZar)} repayable over ${formatTerm(deferredInput.termMonths)}. Cost of credit is interest, NCA-capped fees and credit life.`}
         />
       )}
 
@@ -228,16 +238,12 @@ export function CreditLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyTotalZar}
-              inputs={{
-                principalZar: principal,
-                termMonths: term,
-                ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-              }}
+              inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Cost of credit, over the term"
               riskZar={selected.totalCostZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>

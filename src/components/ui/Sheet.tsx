@@ -151,7 +151,7 @@ export function Sheet({
                   <div
                     aria-hidden
                     onPointerDown={(event) => dragControls.start(event)}
-                    className="flex h-10 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
+                    className="flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
                   >
                     <span className="h-1 w-10 rounded-full bg-line-strong/80" />
                   </div>

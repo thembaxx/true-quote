@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
 import { Sheet } from "@/components/ui/Sheet";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { MedicalLiveInput } from "./MedicalLivePanel";
 import type { InsuranceLiveInput } from "./InsuranceLivePanel";
 import type { CreditLiveInput } from "./CreditLivePanel";
@@ -18,40 +19,72 @@ import type { HomeLoanLiveInput } from "./HomeLoanLivePanel";
 import type { SimulateLiveInput } from "./SimulateLivePanel";
 
 /**
+ * Reserved-height placeholder while a panel's chunk loads: mirrors the
+ * WhatIfControls shell (summary header + slider rows at their real heights)
+ * so the sheet or inline slot does not jump when the panel lands, instead
+ * of the blank flash the panels had with no dynamic `loading` fallback.
+ */
+function LivePanelLoading() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading adjustment controls"
+      className="squircle flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
+    >
+      <span className="sr-only">Loading adjustment controls</span>
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+        <Skeleton className="h-3 w-40" />
+        <Skeleton className="h-3 w-14" />
+      </div>
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex flex-col gap-1">
+          <Skeleton className="h-2.5 w-24" />
+          <Skeleton className="h-5 w-20" />
+          <div className="flex h-11 items-center">
+            <Skeleton className="h-1.5 w-full rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Panels load on first use: each pulls its engine and rate tables, which
  * the desk's first paint should not pay for on a low-end phone. Types stay
  * static (erased at runtime); the code splits per panel.
  */
 const MedicalLivePanel = dynamic(
   () => import("./MedicalLivePanel").then((m) => m.MedicalLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const InsuranceLivePanel = dynamic(
   () => import("./InsuranceLivePanel").then((m) => m.InsuranceLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const CreditLivePanel = dynamic(() => import("./CreditLivePanel").then((m) => m.CreditLivePanel), {
   ssr: false,
+  loading: LivePanelLoading,
 });
 const HouseholdLivePanel = dynamic(
   () => import("./HouseholdLivePanel").then((m) => m.HouseholdLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const CreditCardLivePanel = dynamic(
   () => import("./CreditCardLivePanel").then((m) => m.CreditCardLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const CreditCardLimitLivePanel = dynamic(
   () => import("./CreditCardLimitLivePanel").then((m) => m.CreditCardLimitLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const HomeLoanLivePanel = dynamic(
   () => import("./HomeLoanLivePanel").then((m) => m.HomeLoanLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 const SimulateLivePanel = dynamic(
   () => import("./SimulateLivePanel").then((m) => m.SimulateLivePanel),
-  { ssr: false },
+  { ssr: false, loading: LivePanelLoading },
 );
 
 const medicalInput = z.object({

@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -167,6 +175,9 @@ const transport = new DefaultChatTransport({
 
 const NO_SUBSCRIBE = () => () => {};
 
+/** Layout-effect measurement without the SSR warning (same pattern as CountUp). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /** The profile fields an intake answer (or a stated value) is stored under. */
 function profileWithAnswers(current: Profile, answers: IntakeAnswers): Profile {
   const next: Profile = { ...current };
@@ -237,6 +248,11 @@ export default function QuoteDesk() {
   // be proposed again later against the same turn or the same live inputs.
   const quoteEvidence = useRef<LockEvidence | undefined>(undefined);
   const shouldScroll = useRef(false);
+  // Measured height of the sticky dock, so the main column's bottom padding
+  // tracks the real dock (verdict, toasts, lock error, safe-area) instead of
+  // the fixed pb-40/pb-48 guess that drifted whenever dock chrome appeared.
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [dockHeight, setDockHeight] = useState(0);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -738,7 +754,26 @@ export default function QuoteDesk() {
   }, []);
 
   const hasMessages = messages.length > 0;
-  const bottomPadding = hasMessages ? (annualSummary ? "pb-48" : "pb-40") : "";
+  useIsomorphicLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!hasMessages || !dock) {
+      setDockHeight(0);
+      return;
+    }
+    const measure = () => {
+      const next = Math.round(dock.getBoundingClientRect().height);
+      setDockHeight((prev) => (Math.abs(prev - next) > 1 ? next : prev));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, [hasMessages]);
+  // The dock sticks over the scrolling column, so the last card needs the
+  // dock's own height plus one breathing margin below it at max scroll.
+  // Before the first measurement (SSR paint) the old fixed estimates stand.
+  const bottomPadding = dockHeight > 0 ? dockHeight + 48 : annualSummary ? 192 : 160;
   // One desk width, shared with the header so the chrome never stretches
   // past the column it frames: 52rem beside the phone and laptop measures,
   // 68rem from xl up, where the wider container lets a three-option deck sit
@@ -748,9 +783,8 @@ export default function QuoteDesk() {
   // column instead carries the full-bleed green hero band edge to edge (the
   // canvas-as-voltage rule), with its own inset container in the render.
   const mainClass = hasMessages
-    ? "mx-auto flex w-full flex-1 flex-col px-5 pb-12 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
-      "max-w-[52rem] xl:max-w-[68rem] " +
-      bottomPadding
+    ? "mx-auto flex w-full flex-1 flex-col px-5 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
+      "max-w-[52rem] xl:max-w-[68rem]"
     : "flex w-full flex-1 flex-col outline-none";
 
   return (
@@ -780,7 +814,12 @@ export default function QuoteDesk() {
                 onProfileChange={setProfile}
               />
 
-              <main id="main" tabIndex={-1} className={mainClass}>
+              <main
+                id="main"
+                tabIndex={-1}
+                className={mainClass}
+                style={hasMessages ? { paddingBottom: bottomPadding } : undefined}
+              >
                 {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                 {!hasMessages && (
                   <>
@@ -930,6 +969,7 @@ export default function QuoteDesk() {
 
               {hasMessages && (
                 <div
+                  ref={dockRef}
                   data-material="chrome"
                   className="sticky bottom-0 z-20 border-t border-line/70 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
                 >

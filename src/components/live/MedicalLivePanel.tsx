@@ -26,6 +26,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -177,13 +178,37 @@ export function MedicalLivePanel({
     [children, adults, budget, initial.childAges, initial.ageYears, initial.creditableCoverYears],
   );
 
-  const monthly = useMemo(() => searchMedical(household), [household]);
-  const yearly = useMemo(() => searchMedicalYear({ ...household, ...mix }), [household, mix]);
+  // The sliders and steppers bind the immediate state above, so the thumb
+  // and readout track the finger; the engines run on deferred copies via
+  // the shared snapshot helper, so a scrub re-renders cheaply per tick and
+  // the (heavier) plan search settles in a background render. Everything
+  // derived from the search — selected plan, summary figures, caption and
+  // lock evidence — reads the deferred pair, so a figure on screen always
+  // matches the inputs that priced it; the lock action additionally
+  // disables while a settle is pending.
+  const { snapshot: deferredHousehold, pending: householdPending } = useDeferredSnapshot(household);
+  const { snapshot: deferredMix, pending: mixPending } = useDeferredSnapshot(mix);
+  const pending = householdPending || mixPending;
 
-  const options = annual ? yearly.options : monthly.options;
+  // Only the mode on screen runs its engine: monthly mode previously paid
+  // for the full-year search on every tick (and vice versa) for figures
+  // that mode never displays.
+  const monthlyOptions = useMemo(
+    () => (annual ? [] : searchMedical(deferredHousehold).options),
+    [annual, deferredHousehold],
+  );
+  const yearly = useMemo(
+    () => (annual ? searchMedicalYear({ ...deferredHousehold, ...deferredMix }) : null),
+    [annual, deferredHousehold, deferredMix],
+  );
+
+  const options = annual ? (yearly?.options ?? []) : monthlyOptions;
   const selected = options.find((option) => option.planId === selectedId) ?? options[0];
   const plan = MEDICAL_PLANS.find((item) => item.id === selected?.planId);
-  const yearlyById = new Map(yearly.options.map((option) => [option.planId, option]));
+  const yearlyById = useMemo(
+    () => new Map((yearly?.options ?? []).map((option) => [option.planId, option])),
+    [yearly],
+  );
   const yearlySelected = selected ? yearlyById.get(selected.planId) : undefined;
 
   const selectedMonthly: number | undefined = selected?.monthlyPremiumZar;
@@ -195,26 +220,21 @@ export function MedicalLivePanel({
   const annualCareZar = annual
     ? (yearlySelected?.annualShortfallZar ?? 0)
     : plan
-      ? annualShortfall(plan, mix)
+      ? annualShortfall(plan, deferredMix)
       : 0;
   const annualTotalZar = yearlySelected?.annualTotalZar ?? annualPremiumZar + annualCareZar;
 
-  const lockInputs: Record<string, unknown> = {
-    children,
-    adults,
-    ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
-    ...mix,
-    ...(initial.childAges && initial.childAges.length === children
-      ? { childAges: initial.childAges }
-      : {}),
-    ...(initial.ageYears !== undefined ? { ageYears: initial.ageYears } : {}),
-    ...(initial.creditableCoverYears !== undefined
-      ? { creditableCoverYears: initial.creditableCoverYears }
-      : {}),
-  };
+  // Lock evidence is the deferred snapshot the figures were priced with,
+  // never the half-scrubbed immediate state.
+  const lockInputs: Record<string, unknown> = { ...deferredHousehold, ...deferredMix };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           plan && selected ? (
@@ -302,7 +322,7 @@ export function MedicalLivePanel({
           title="Premium vs out-of-pocket"
           left={{ label: "Annual premium", amountZar: annualPremiumZar }}
           right={{ label: "Expected out-of-pocket, year", amountZar: annualCareZar }}
-          caption={`Assumes ${gpVisits} GP visits, ${specialistVisits} specialist visits and ${formatZar(chronicZar)} of chronic medication a month. The premium is payable whether or not you claim.`}
+          caption={`Assumes ${deferredMix.gpVisitsPerYear} GP visits, ${deferredMix.specialistVisitsPerYear} specialist visits and ${formatZar(deferredMix.chronicMonthlyZar)} of chronic medication a month. The premium is payable whether or not you claim.`}
         />
       )}
 
@@ -358,7 +378,7 @@ export function MedicalLivePanel({
               riskLabel="Expected out-of-pocket, year"
               riskZar={annualCareZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>

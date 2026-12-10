@@ -55,6 +55,22 @@ export function Figure({
   // .14s + .12s roll, settled at ~.26s) so changed digits can roll against
   // it, then advanced. Rapid changes extend the window via the cleanup.
   const [prevValue, setPrevValue] = useState(value);
+  // Scrub detection, adjusted during render (the React-endorsed pattern for
+  // deriving state from a changed prop): while a slider scrubs, values
+  // arrive faster than the settle timer above advances `prevValue`, so a
+  // change that lands while `prevValue` is still behind the last seen value
+  // marks a scrub. Scrubbing figures render statically — the number tracks
+  // the thumb with no animation competing for the main thread — and the
+  // roll resumes for the first change after the value settles. The state
+  // resets in the same pass that observes the settle, so it never sticks.
+  const [seenValue, setSeenValue] = useState(value);
+  const [scrubbing, setScrubbing] = useState(false);
+  if (seenValue !== value) {
+    setSeenValue(value);
+    if (prevValue !== seenValue) setScrubbing(true);
+  } else if (scrubbing && prevValue === value) {
+    setScrubbing(false);
+  }
   useEffect(() => {
     if (prevValue === value) return;
     const id = setTimeout(() => setPrevValue(value), 300);
@@ -85,7 +101,7 @@ export function Figure({
     digitIndex += 1;
     const slot = digitIndex;
     const fromRight = digits.length - 1 - slot;
-    if (reduced || !changedAt.has(slot)) {
+    if (reduced || scrubbing || !changedAt.has(slot)) {
       return (
         <span key={`d${slot}-${ch}`} className="inline-block">
           {ch}

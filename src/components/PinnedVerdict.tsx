@@ -82,10 +82,13 @@ export function PinnedVerdict({
         )}
       </div>
       {/* The basis travels with the figure on every width: a pinned number
-          never floats free of what it includes. It truncates on narrow
-          widths; the full basis sits in the turn, in the button's
-          accessible name above, and in the desk's live announcement. */}
-      <p className="truncate pb-2.5 text-caption text-ink-subtle">{summary.basis}</p>
+          never floats free of what it includes. It wraps to at most two
+          lines rather than truncating — what the figure leaves out is a
+          material term, and the full basis also sits in the turn, in the
+          button's accessible name above, and in the desk's live
+          announcement. The dock height is measured by the desk, so the
+          second line's height is absorbed by the bottom padding. */}
+      <p className="line-clamp-2 pb-2.5 text-caption text-ink-subtle">{summary.basis}</p>
     </div>
   );
 }

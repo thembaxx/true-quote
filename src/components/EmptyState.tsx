@@ -72,10 +72,12 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                     <SuggestionIcon aria-hidden className="size-4" weight="fill" />
                   ) : null}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-callout font-normal text-ink">
+                {/* The detail yields first: it is the qualifier, so it
+                    truncates before the label it qualifies ever ellipsizes. */}
+                <span className="shrink-0 text-callout font-normal text-ink">
                   {suggestion.label}
                 </span>
-                <span className="shrink-0 text-footnote tabular-nums text-ink-muted">
+                <span className="min-w-0 flex-1 truncate text-footnote tabular-nums text-ink-muted">
                   {suggestion.detail}
                 </span>
                 <CaretRight

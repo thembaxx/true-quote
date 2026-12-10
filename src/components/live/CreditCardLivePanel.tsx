@@ -17,6 +17,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -95,20 +96,29 @@ export function CreditCardLivePanel({
     setSelectedId(null);
   };
 
-  const result = useMemo(
-    () =>
-      searchCreditCard({
-        balanceZar: balance,
-        monthlyPaymentZar: payment,
-        ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-      }),
+  // Memoised snapshot priced via the shared deferred helper: sliders bind
+  // immediate state, the search, risk balance and lock evidence read the
+  // deferred copy.
+  const searchInput = useMemo(
+    () => ({
+      balanceZar: balance,
+      monthlyPaymentZar: payment,
+      ...(budget === null ? {} : { monthlyBudgetZar: budget }),
+    }),
     [balance, payment, budget],
   );
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
+  const result = useMemo(() => searchCreditCard(deferredInput), [deferredInput]);
   const options = result.options;
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           selected ? (
@@ -159,9 +169,9 @@ export function CreditCardLivePanel({
       {selected && (
         <RiskBalance
           title="Balance vs cost to settle"
-          left={{ label: "Balance today", amountZar: balance }}
+          left={{ label: "Balance today", amountZar: deferredInput.balanceZar }}
           right={{ label: "Interest and fees to settle", amountZar: selected.totalCostZar }}
-          caption={`${formatZar(selected.totalRepayableZar)} paid over ${selected.monthsToSettle} months at ${formatZar(payment)} a month, spending nothing more.`}
+          caption={`${formatZar(selected.totalRepayableZar)} paid over ${selected.monthsToSettle} months at ${formatZar(deferredInput.monthlyPaymentZar)} a month, spending nothing more.`}
         />
       )}
 
@@ -216,16 +226,12 @@ export function CreditCardLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyPaymentZar}
-              inputs={{
-                balanceZar: balance,
-                monthlyPaymentZar: payment,
-                ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-              }}
+              inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Cost to settle"
               riskZar={selected.totalCostZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>

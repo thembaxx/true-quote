@@ -18,6 +18,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -107,23 +108,34 @@ export function InsuranceLivePanel({
     setSelectedId(null);
   };
 
-  const { quotes } = useMemo(
-    () =>
-      searchInsurance({
-        product: initial.product,
-        sumInsuredZar: sumInsured,
-        ...(isPhone ? {} : { ageYears: age }),
-        ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
-      }),
+  // Memoised snapshot, priced via the shared deferred helper: sliders bind
+  // the immediate states, the search and lock evidence read the deferred
+  // copy, so budget marking and excess figures settle together.
+  const searchInput = useMemo(
+    () => ({
+      product: initial.product,
+      sumInsuredZar: sumInsured,
+      ...(isPhone ? {} : { ageYears: age }),
+      ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
+    }),
     [initial.product, sumInsured, age, budget, isPhone],
   );
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
+  const { quotes } = useMemo(() => searchInsurance(deferredInput), [deferredInput]);
 
   const selected = quotes.find((quote) => quote.planId === selectedId) ?? quotes[0];
   const plan = INSURANCE_PLANS.find((item) => item.id === selected?.planId);
-  const annualPremiumZar = plan ? insuranceAnnual(plan, sumInsured, isPhone ? 0 : age) : 0;
+  const annualPremiumZar = plan
+    ? insuranceAnnual(plan, deferredInput.sumInsuredZar, deferredInput.ageYears ?? 0)
+    : 0;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           plan && selected ? (
@@ -212,7 +224,7 @@ export function InsuranceLivePanel({
                 { label: "Annual premium", value: formatZar(annualPremiumZar) },
                 {
                   label: "Cover",
-                  value: `${PRODUCT_LABEL[initial.product]} · ${formatZar(sumInsured)}`,
+                  value: `${PRODUCT_LABEL[initial.product]} · ${formatZar(deferredInput.sumInsuredZar)}`,
                 },
               ]}
             />
@@ -225,17 +237,12 @@ export function InsuranceLivePanel({
               provider={selected.provider}
               name={selected.plan}
               monthlyZar={selected.monthlyPremiumZar}
-              inputs={{
-                product: initial.product,
-                sumInsuredZar: sumInsured,
-                ...(isPhone ? {} : { ageYears: age }),
-                ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
-              }}
+              inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Excess per claim"
               riskZar={selected.excessZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>

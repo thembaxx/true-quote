@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The controls behind the fixes: loan terms reach home loan years at intake,
 // counts step exactly, and money sliders accept an exact typed amount.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
@@ -9,6 +9,7 @@ import { IntakeField } from "@/components/intake/IntakeField";
 import { IntakeProvider } from "@/components/quote-context";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { Slider } from "@/components/ui/Slider";
+import { usePersistLiveDraft } from "@/components/live/useLiveDraft";
 import { Stepper } from "@/components/ui/Stepper";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
@@ -154,6 +155,13 @@ describe("PinnedVerdict", () => {
     // The basis appears in the visible row and in the jump button's accessible name.
     expect(container.textContent).toContain("out-of-pocket care gap is priced separately");
     expect(screen.getByRole("button", { name: "Adjust details" })).toBeTruthy();
+    // The basis wraps to two lines instead of truncating away on narrow widths:
+    // what the figure leaves out is a material term, not decoration.
+    const basisLine = [...container.querySelectorAll("p")].find((el) =>
+      el.textContent?.startsWith("Premiums only."),
+    );
+    expect(basisLine?.className).toContain("line-clamp-2");
+    expect(basisLine?.className).not.toContain("truncate");
   });
 });
 
@@ -258,6 +266,30 @@ describe("Slider numeric entry", () => {
     );
     expect(screen.getByText("6 months")).toBeTruthy();
     expect(screen.getByText("72 months")).toBeTruthy();
+  });
+});
+
+describe("live draft persistence during a scrub", () => {
+  it("trails writes while values move fast and flushes the last on unmount", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender, unmount } = renderHook(
+        ({ v }: { v: number }) => usePersistLiveDraft("truequote.whatif.t.credit", { v }),
+        { initialProps: { v: 1 } },
+      );
+      // Nothing is written synchronously on the tick that moved the value.
+      expect(window.sessionStorage.getItem("truequote.whatif.t.credit")).toBeNull();
+      act(() => vi.advanceTimersByTime(300));
+      expect(window.sessionStorage.getItem("truequote.whatif.t.credit")).toBe('{"v":1}');
+      rerender({ v: 2 });
+      rerender({ v: 3 });
+      act(() => vi.advanceTimersByTime(100));
+      expect(window.sessionStorage.getItem("truequote.whatif.t.credit")).toBe('{"v":1}');
+      unmount();
+      expect(window.sessionStorage.getItem("truequote.whatif.t.credit")).toBe('{"v":3}');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

@@ -11,7 +11,13 @@ import { clamp } from "@/lib/numbers";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { WhatIfControls } from "./WhatIfControls";
-import { draftNumber, liveDraftKey, readLiveDraft, usePersistLiveDraft } from "./useLiveDraft";
+import {
+  draftNumber,
+  liveDraftKey,
+  readLiveDraft,
+  useDeferredSnapshot,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export type HouseholdLiveInput = HouseholdInput;
 
@@ -132,26 +138,32 @@ export function HouseholdLivePanel({
     }
   };
 
-  const result = useMemo(
-    () =>
-      householdTotal({
-        children,
-        adults,
-        monthlyBudgetZar: budget,
-        gpVisitsPerYear: gpVisits,
-        specialistVisitsPerYear: specialistVisits,
-        chronicMonthlyZar: chronicZar,
-        ...(initial.insurance
-          ? {
-              insurance: {
-                product: initial.insurance.product,
-                sumInsuredZar: sumInsured,
-                ageYears: initial.insurance.ageYears,
-              },
-            }
-          : {}),
-        ...(initial.loan ? { loan: { principalZar: principal, termMonths: term } } : {}),
-      }),
+  // Controls bind the immediate states above; the household engine runs on
+  // a deferred copy of the assembled input, so a scrub re-renders cheaply
+  // per tick while the three category searches settle in a background
+  // render. Every figure derived from the result — totals, detail rows,
+  // unpriced notes — and each line's lock evidence read that deferred
+  // snapshot, so a figure on screen always matches the inputs that priced
+  // it; shortlisting disables while a settle is pending.
+  const input = useMemo<HouseholdInput>(
+    () => ({
+      children,
+      adults,
+      monthlyBudgetZar: budget,
+      gpVisitsPerYear: gpVisits,
+      specialistVisitsPerYear: specialistVisits,
+      chronicMonthlyZar: chronicZar,
+      ...(initial.insurance
+        ? {
+            insurance: {
+              product: initial.insurance.product,
+              sumInsuredZar: sumInsured,
+              ageYears: initial.insurance.ageYears,
+            },
+          }
+        : {}),
+      ...(initial.loan ? { loan: { principalZar: principal, termMonths: term } } : {}),
+    }),
     [
       children,
       adults,
@@ -166,24 +178,39 @@ export function HouseholdLivePanel({
       term,
     ],
   );
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(input);
+  const result = useMemo(() => householdTotal(deferredInput), [deferredInput]);
 
   const lockInputsFor = (category: "medical" | "insurance" | "credit"): Record<string, unknown> => {
     if (category === "medical") {
-      return { children, adults, maxMonthlyBudgetZar: budget };
-    }
-    if (category === "insurance" && initial.insurance) {
       return {
-        product: initial.insurance.product,
-        sumInsuredZar: sumInsured,
-        ageYears: initial.insurance.ageYears,
-        maxMonthlyBudgetZar: budget,
+        children: deferredInput.children,
+        adults: deferredInput.adults,
+        maxMonthlyBudgetZar: deferredInput.monthlyBudgetZar,
       };
     }
-    return { principalZar: principal, termMonths: term, monthlyBudgetZar: budget };
+    if (category === "insurance" && deferredInput.insurance) {
+      return {
+        product: deferredInput.insurance.product,
+        sumInsuredZar: deferredInput.insurance.sumInsuredZar,
+        ageYears: deferredInput.insurance.ageYears,
+        maxMonthlyBudgetZar: deferredInput.monthlyBudgetZar,
+      };
+    }
+    return {
+      principalZar: deferredInput.loan?.principalZar ?? 0,
+      termMonths: deferredInput.loan?.termMonths ?? 0,
+      monthlyBudgetZar: deferredInput.monthlyBudgetZar,
+    };
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           <>
@@ -325,7 +352,7 @@ export function HouseholdLivePanel({
             riskLabel="Over a year"
             riskZar={part.annualZar}
             turnId={turnId}
-            disabled={!verified}
+            disabled={!verified || pending}
           />
         ))}
       </div>

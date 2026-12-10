@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { formatZar } from "@/lib/engine/money";
@@ -11,6 +11,23 @@ import { CountUp } from "@/components/ui/CountUp";
 export interface ChartPoint {
   label: string;
   valueZar: number;
+}
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * Evenly spaced indices into the full series, endpoints kept. Thinning only
+ * ever picks points the tool returned — never interpolates — so every bar
+ * the person can tap still shows a figure the rate table produced; the
+ * full series stays in the sr-only list below.
+ */
+function pickEvenlyIndices(length: number, max: number): number[] {
+  if (length <= max) return Array.from({ length }, (_, index) => index);
+  const picked = new Set<number>();
+  for (let i = 0; i < max; i += 1) {
+    picked.add(Math.round((i * (length - 1)) / (max - 1)));
+  }
+  return [...picked].sort((a, b) => a - b);
 }
 
 /**
@@ -38,6 +55,32 @@ export function ChartCard({
 }) {
   const reduce = useReducedMotion();
   const [selected, setSelected] = useState<number | null>(null);
+  // Bars are tap targets, so their count follows the card's measured width:
+  // at most one bar per 44px (a 31-point home-loan trend on a phone card
+  // would otherwise shrink each target to ~10px). The thinned set is
+  // recomputed as the card resizes; selection stores the index into the
+  // full series, so it survives thinning unchanged.
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [tapMax, setTapMax] = useState(8);
+  useIsomorphicLayoutEffect(() => {
+    const node = chartRef.current;
+    if (!node) return;
+    const measure = () => {
+      const width = node.clientWidth;
+      if (width <= 0) return;
+      const next = Math.min(36, Math.max(2, Math.floor(width / 44)));
+      setTapMax((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const visibleIndices = useMemo(
+    () => pickEvenlyIndices(points.length, tapMax),
+    [points.length, tapMax],
+  );
   if (points.length < 2) return null;
   const comparison =
     comparisonPoints && comparisonPoints.length >= 2 ? comparisonPoints : undefined;
@@ -73,7 +116,7 @@ export function ChartCard({
         {selectedText}
       </p>
 
-      <div>
+      <div ref={chartRef}>
         <div className="relative h-40">
           <div
             aria-hidden
@@ -88,7 +131,8 @@ export function ChartCard({
             aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
             className="absolute inset-0 flex items-end gap-1"
           >
-            {points.map((point, index) => {
+            {visibleIndices.map((index) => {
+              const point = points[index];
               const other = comparison?.[index];
               const isSelected = selected === index;
               const barOpacity = selected === null || isSelected ? 1 : 0.45;

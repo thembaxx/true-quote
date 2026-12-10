@@ -17,6 +17,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -91,20 +92,29 @@ export function HomeLoanLivePanel({
     setSelectedId(null);
   };
 
-  const { options } = useMemo(
-    () =>
-      searchHomeLoan({
-        principalZar: principal,
-        termMonths: term,
-        ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-      }),
+  // Memoised snapshot priced via the shared deferred helper: sliders bind
+  // immediate state, the search, risk balance and lock evidence read the
+  // deferred copy.
+  const searchInput = useMemo(
+    () => ({
+      principalZar: principal,
+      termMonths: term,
+      ...(budget === null ? {} : { monthlyBudgetZar: budget }),
+    }),
     [principal, term, budget],
   );
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
+  const { options } = useMemo(() => searchHomeLoan(deferredInput), [deferredInput]);
 
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           selected ? (
@@ -155,9 +165,9 @@ export function HomeLoanLivePanel({
       {selected && (
         <RiskBalance
           title="Loan vs cost of credit"
-          left={{ label: "Loan amount", amountZar: principal }}
+          left={{ label: "Loan amount", amountZar: deferredInput.principalZar }}
           right={{ label: "Cost of credit, over the term", amountZar: selected.totalCostZar }}
-          caption={`${formatZar(selected.totalRepayableZar)} repayable over ${formatTerm(term)}. Registration and transfer costs are extra.`}
+          caption={`${formatZar(selected.totalRepayableZar)} repayable over ${formatTerm(deferredInput.termMonths)}. Registration and transfer costs are extra.`}
         />
       )}
 
@@ -212,16 +222,12 @@ export function HomeLoanLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyTotalZar}
-              inputs={{
-                principalZar: principal,
-                termMonths: term,
-                ...(budget === null ? {} : { monthlyBudgetZar: budget }),
-              }}
+              inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Cost of credit, over the term"
               riskZar={selected.totalCostZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>

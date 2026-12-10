@@ -5,6 +5,7 @@ import {
   Fragment,
   cloneElement,
   isValidElement,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -94,6 +95,18 @@ export function SectionGrid({
   const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
+  // The phone pager position without a render per scroll tick: the scroll
+  // handler is rAF-throttled and only commits state when the rounded
+  // position actually changes, so swiping the deck does not re-render the
+  // section (and every card in it) at scroll-event rate.
+  const activeRef = useRef(0);
+  const scrollFrame = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+    },
+    [],
+  );
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   // A section that only holds another section is a group, not a panel: it must
@@ -412,8 +425,18 @@ export function SectionGrid({
               aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
               onScroll={(event) => {
                 const el = event.currentTarget;
-                const step = el.clientWidth * 0.86 + 16;
-                setActive(Math.max(0, Math.min(cardCount - 1, Math.round(el.scrollLeft / step))));
+                if (scrollFrame.current !== null) return;
+                scrollFrame.current = window.requestAnimationFrame(() => {
+                  scrollFrame.current = null;
+                  const step = el.clientWidth * 0.86 + 16;
+                  const next = Math.max(
+                    0,
+                    Math.min(cardCount - 1, Math.round(el.scrollLeft / step)),
+                  );
+                  if (next === activeRef.current) return;
+                  activeRef.current = next;
+                  setActive(next);
+                });
               }}
             >
               {items}

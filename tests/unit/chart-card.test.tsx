@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+// Chart bars are tap targets: on a narrow card a long trend thins to evenly
+// spaced returned points (never interpolated) so no bar shrinks below the
+// measured 44px budget, while the full series stays available as a list.
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { ChartCard, type ChartPoint } from "@/components/cards/ChartCard";
+import { formatZar } from "@/lib/engine/money";
+
+afterEach(() => {
+  cleanup();
+});
+
+const points: ChartPoint[] = Array.from({ length: 24 }, (_, index) => ({
+  label: `Month ${index * 12}`,
+  valueZar: 900000 - index * 30000,
+}));
+
+describe("ChartCard tap targets", () => {
+  it("thins a long series to the default tap budget with endpoints kept", () => {
+    render(<ChartCard points={points} />);
+    // jsdom measures no width, so the initial budget of 8 bars stands.
+    const bars = screen.getAllByRole("button");
+    expect(bars).toHaveLength(8);
+    expect(bars[0].getAttribute("aria-label")).toContain("Month 0");
+    expect(bars[bars.length - 1].getAttribute("aria-label")).toContain("Month 276");
+  });
+
+  it("selects the tapped bar's exact returned value", () => {
+    render(<ChartCard points={points} />);
+    const bars = screen.getAllByRole("button");
+    fireEvent.click(bars[1]);
+    // Index 3 of 24 across 8 picks: round(1 * 23 / 7) = 3 → Month 36, R810 000.
+    expect(screen.getByRole("status").textContent).toContain("Month 36");
+    expect(screen.getByRole("status").textContent).toContain(formatZar(810000));
+  });
+
+  it("keeps every point in the assistive list regardless of thinning", () => {
+    render(<ChartCard points={points} />);
+    const list = document.querySelector("ul.sr-only");
+    expect(list?.textContent).toContain(`Month 276: ${formatZar(210000)}`);
+    expect(list?.textContent).toContain(`Month 120: ${formatZar(600000)}`);
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef } from "react";
 import { clamp } from "@/lib/numbers";
 
 /**
@@ -66,15 +66,59 @@ export function draftString(
   return typeof value === "string" && value ? value : fallback;
 }
 
-/** Mirrors the panel's current values into its session draft whenever they move. */
+/**
+ * Mirrors the panel's current values into its session draft whenever they move.
+ * Writes are trailed by 250ms: a slider scrub fires a change per tick, and a
+ * synchronous sessionStorage write (plus a JSON stringify) on every tick is
+ * main-thread work competing with the thumb. The latest values flush on
+ * unmount and pagehide, so closing the sheet or reloading mid-scrub still
+ * keeps the last position.
+ */
 export function usePersistLiveDraft(key: string | null, values: Record<string, unknown>): void {
   const serialized = JSON.stringify(values);
-  useEffect(() => {
-    if (!key) return;
+  const pendingRef = useRef<{ key: string; serialized: string } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flush = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (!pending) return;
     try {
-      window.sessionStorage.setItem(key, serialized);
+      window.sessionStorage.setItem(pending.key, pending.serialized);
     } catch {
       // A full or refused store only costs the resume, not this view.
     }
-  }, [key, serialized]);
+  }, []);
+
+  useEffect(() => {
+    if (!key) return;
+    pendingRef.current = { key, serialized };
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(flush, 250);
+  }, [key, serialized, flush]);
+
+  useEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [flush]);
+}
+
+/**
+ * The deferred-pricing snapshot every live panel shares: controls bind the
+ * immediate object, engines and lock evidence read the deferred copy, so a
+ * scrub settles in a background render and a figure on screen always
+ * matches the inputs that priced it. The caller must memoise the snapshot
+ * object — a fresh identity per render would read as permanently pending
+ * and recompute the engine on every render.
+ */
+export function useDeferredSnapshot<T>(snapshot: T): { snapshot: T; pending: boolean } {
+  const deferred = useDeferredValue(snapshot);
+  return { snapshot: deferred, pending: deferred !== snapshot };
 }

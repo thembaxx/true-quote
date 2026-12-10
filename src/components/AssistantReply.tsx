@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { duration, ease, spring } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
@@ -16,6 +16,7 @@ import { assumptionChips } from "@/lib/assumptions";
 import { AssumptionBar } from "@/components/AssumptionBar";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
+import { DeckSlot } from "@/components/DeckSlot";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationPill } from "@/components/VerificationStrip";
@@ -178,9 +179,21 @@ export function AssistantReply({
       <article className="relative flex flex-col gap-5">
         {/* Status and assumptions share one row so the answer starts sooner;
             the audit feed sits below it, and the prose and deck that follow
-            get the full section gap. */}
+            get the full section gap. While the turn is pending the row holds
+            a 44px minimum — the height the assumptions group (with its
+            Adjust button) takes the moment tool outputs land chips — so
+            their arrival fills reserved space instead of pushing the feed
+            down mid-stream. Below 480px the group wraps the button under
+            the chips, so the reservation grows to that two-line height.
+            The reservation releases at settle, in the same commit the
+            audit feed's collapse spring starts. */}
         <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div
+            className={
+              "flex flex-wrap items-center gap-x-3 gap-y-1" +
+              (pending ? " min-h-11 max-[479px]:min-h-[68px]" : "")
+            }
+          >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={statusKey}
@@ -237,22 +250,6 @@ export function AssistantReply({
           <UnderwritingAuditFeed message={message} streaming={streaming} />
         </div>
 
-        {/* The placeholder sits in the deck's slot: it fades out over the
-            first real cards as they enter, in the place they land. */}
-        <AnimatePresence mode="popLayout" initial={false}>
-          {streaming && spec && !checkable && (
-            <motion.div
-              key="result-skeleton"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-            >
-              <ResultSkeleton />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
             {text ? (
@@ -270,34 +267,45 @@ export function AssistantReply({
               showInline && inline && <InlineResult summary={inline} />
             )}
 
-            {showDeck && renderedSpec && (
-              <div id={deckId} className="scroll-mt-24">
-                <IntakeProvider
-                  chatId={intake.chatId}
-                  messageId={message.id}
-                  onSubmit={intake.onSubmit}
-                  onDecline={intake.onDecline}
-                  profile={intake.profile}
-                  stated={stated}
-                >
-                  <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
-                    <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
-                  </JSONUIProvider>
-                </IntakeProvider>
-              </div>
-            )}
+            {/* One measured slot for placeholder and deck: the height springs
+                from the skeleton's to the deck's instead of jumping when the
+                real cards replace it (see DeckSlot). */}
+            <DeckSlot skeleton={streaming && spec && !checkable ? <ResultSkeleton /> : null}>
+              {showDeck && renderedSpec && (
+                <div id={deckId} className="scroll-mt-24">
+                  <IntakeProvider
+                    chatId={intake.chatId}
+                    messageId={message.id}
+                    onSubmit={intake.onSubmit}
+                    onDecline={intake.onDecline}
+                    profile={intake.profile}
+                    stated={stated}
+                  >
+                    <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
+                      <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
+                    </JSONUIProvider>
+                  </IntakeProvider>
+                </div>
+              )}
+            </DeckSlot>
           </StreamingScope>
           <OfferDetailSheet />
         </VerifiedScope>
 
-        {report && (
+        {/* The verified pill's slot is reserved while pending (44px, its
+            own height) so its arrival at settle fills the space instead of
+            pushing the what-if panel down; a failed-check card is taller
+            than the reservation and still announces itself by arriving. */}
+        {report ? (
           <VerificationPill
             report={report}
             onRetry={onRetry}
             retrying={retrying}
             offers={inline?.offers ?? []}
           />
-        )}
+        ) : pending ? (
+          <div aria-hidden className="min-h-11" />
+        ) : null}
         <div id={"what-if-" + message.id} className="scroll-mt-20">
           <LiveTuner
             message={message}

@@ -15,6 +15,7 @@ import {
   draftString,
   liveDraftKey,
   readLiveDraft,
+  useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
 
@@ -57,12 +58,22 @@ export function CreditCardLimitLivePanel({
     setSelectedId(null);
   };
 
-  const result = useMemo(() => searchCreditCards({ desiredLimitZar: limit }), [limit]);
+  // Memoised snapshot priced via the shared deferred helper: the slider
+  // binds immediate state, the search and lock evidence read the deferred
+  // copy.
+  const searchInput = useMemo(() => ({ desiredLimitZar: limit }), [limit]);
+  const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
+  const result = useMemo(() => searchCreditCards(deferredInput), [deferredInput]);
   const options = result.options;
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" aria-busy={pending}>
+      {pending && (
+        <p role="status" className="sr-only">
+          Updating figures
+        </p>
+      )}
       <WhatIfControls
         summary={
           selected ? (
@@ -140,12 +151,12 @@ export function CreditCardLimitLivePanel({
               provider={selected.lender}
               name={selected.product}
               monthlyZar={selected.monthlyFeeZar}
-              inputs={{ desiredLimitZar: limit }}
+              inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
               riskLabel="Account fee a month"
               riskZar={selected.monthlyFeeZar}
               turnId={turnId}
-              disabled={!verified}
+              disabled={!verified || pending}
             />
           </div>
         </>
