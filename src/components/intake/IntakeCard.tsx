@@ -95,7 +95,8 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
     id === "sumInsured" ||
     id === "loanAmount" ||
     id === "cardBalance" ||
-    id === "cardPayment"
+    id === "cardPayment" ||
+    id === "cardLimit"
   ) {
     return formatZar(Number(value));
   }

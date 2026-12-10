@@ -1,6 +1,6 @@
 import { formatZar } from "@/lib/engine/money";
 import { PROVINCES, type Profile } from "@/lib/profile";
-import { isUnsupportedProductAsk } from "@/lib/products";
+import { isUnregisteredKindAsk, isUnsupportedProductAsk, productsForText } from "@/lib/products";
 
 /**
  * Intake field registry.
@@ -28,6 +28,7 @@ export const FIELD_IDS = [
   "loanTerm",
   "cardBalance",
   "cardPayment",
+  "cardLimit",
 ] as const;
 
 export type FieldId = (typeof FIELD_IDS)[number];
@@ -50,6 +51,7 @@ export interface IntakeAnswers {
   loanTerm?: number;
   cardBalance?: number;
   cardPayment?: number;
+  cardLimit?: number;
 }
 
 export type IntakeErrorCode = "required" | "invalid" | "too_young" | "future" | "out_of_range";
@@ -67,6 +69,7 @@ export type ToolName =
   | "searchInsuranceQuotes"
   | "calculateCreditOptions"
   | "calculateCreditCardOptions"
+  | "searchCreditCards"
   | "calculateHomeLoanOptions"
   | "simulateOutOfPocket"
   | "planMedicalYear"
@@ -336,6 +339,14 @@ function validateCardBalance(value: IntakeValue): IntakeError | null {
   });
 }
 
+function validateCardLimit(value: IntakeValue): IntakeError | null {
+  return validateNumberRange("cardLimit", value, {
+    min: 100,
+    max: 1_000_000,
+    label: "Card limit",
+  });
+}
+
 function validateCardPayment(value: IntakeValue): IntakeError | null {
   return validateNumberRange("cardPayment", value, {
     min: 100,
@@ -542,6 +553,18 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     toolMappings: [{ input: "monthlyPaymentZar", tools: ["calculateCreditCardOptions"] }],
     validate: validateCardPayment,
   },
+  cardLimit: {
+    id: "cardLimit",
+    label: "Card limit",
+    question: "How much do you want on the card?",
+    helper:
+      "The credit limit you are asking for. The limit offered still depends on an assessment.",
+    control: "money",
+    required: true,
+    profileKey: null,
+    toolMappings: [{ input: "desiredLimitZar", tools: ["searchCreditCards"] }],
+    validate: validateCardLimit,
+  },
 };
 
 /** Validates one answer. Returns a typed error, or null when the value is valid. */
@@ -689,6 +712,10 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
     lines.push(`- monthlyPaymentZar: ${formatZar(answers.cardPayment as number)}`);
   }
 
+  if (isPositiveNumber(answers.cardLimit)) {
+    lines.push(`- desiredLimitZar: ${formatZar(answers.cardLimit as number)}`);
+  }
+
   if (lines.length === 0) return "No details collected yet.";
 
   return [
@@ -733,6 +760,8 @@ function detailPhrase(key: string, rawValue: string): string | null {
       return value ? `Card balance ${value}` : null;
     case "monthlyPaymentZar":
       return value ? `Card payment ${value} a month` : null;
+    case "desiredLimitZar":
+      return value ? `Card limit ${value}` : null;
     default:
       return value || null;
   }
@@ -1610,13 +1639,17 @@ export function householdBeyondPricingRange(text: string): boolean {
  * so the model cannot quietly price a guessed age on its way to a "no".
  */
 export function cannotBePricedWithTools(text: string): boolean {
-  // Named products with no dataset are refused here, from the product
-  // registry, so a new unsupported ask is one registry line.
-  if (isUnsupportedProductAsk(text)) return true;
   // A submitted details message is machine-composed answers, never a fresh
   // ask: its own wording ("network note only") must not refuse the pricing
   // turn it exists to enable.
   if (text.trimStart().startsWith("Details from the intake card:")) return false;
   if (householdBeyondPricingRange(text)) return true;
-  return UNPRICEABLE.some((pattern) => pattern.test(text));
+  if (UNPRICEABLE.some((pattern) => pattern.test(text))) return true;
+  // Named kinds with no dataset are refused here, from the product
+  // registry, so a new unsupported ask is one registry line. A mixed ask
+  // that also names a supported product is not refused whole: the model
+  // prices the supported part and refuses the other with its own card.
+  const kindRefused = isUnsupportedProductAsk(text) || isUnregisteredKindAsk(text);
+  if (!kindRefused) return false;
+  return productsForText(text).length === 0;
 }

@@ -12,7 +12,7 @@ import {
 } from "@/lib/intake";
 import { tools } from "@/lib/tools";
 import { providerQuoteFields, providersInText } from "@/lib/providers";
-import { isUnsupportedProductAsk, productsForText } from "@/lib/products";
+import { isUnregisteredKindAsk, isUnsupportedProductAsk, productsForText } from "@/lib/products";
 
 /**
  * What a turn needs before it can be priced.
@@ -31,6 +31,7 @@ export const PRE_QUOTE_TOOLS = [
   "searchInsuranceQuotes",
   "calculateCreditOptions",
   "calculateCreditCardOptions",
+  "searchCreditCards",
   "calculateHomeLoanOptions",
   "planMedicalYear",
   "planHousehold",
@@ -46,6 +47,7 @@ const TOOL_SCHEMAS: Record<PreQuoteTool, z.ZodType> = {
   searchInsuranceQuotes: asZod(tools.searchInsuranceQuotes.inputSchema),
   calculateCreditOptions: asZod(tools.calculateCreditOptions.inputSchema),
   calculateCreditCardOptions: asZod(tools.calculateCreditCardOptions.inputSchema),
+  searchCreditCards: asZod(tools.searchCreditCards.inputSchema),
   calculateHomeLoanOptions: asZod(tools.calculateHomeLoanOptions.inputSchema),
   planMedicalYear: asZod(tools.planMedicalYear.inputSchema),
   planHousehold: asZod(tools.planHousehold.inputSchema),
@@ -127,11 +129,34 @@ const STRONG_SCENARIO =
   /\b(?:gp visit|doctor'?s visit|specialist visit|day surgery|day clinic|hospital admission|chronic medication)\b/i;
 const WEAK_SCENARIO = /\bout[- ]of[- ]pocket\b/i;
 
+/**
+ * A credit card ask can want two different things: a card at a wanted limit
+ * ("credit card for R5 000"), or settling a balance already owed ("I owe
+ * R5 000, paying R1 000 a month"). Owing, settling or a stated balance, or
+ * two amounts with a payment being made, mark the payoff ask; every other
+ * card ask is the limit search. The two tools are never substituted.
+ */
+const PAYOFF_CONTEXT = /\b(?:owe|owing|owed|outstanding|settl\w+|pay off|paying off|balance)\b/i;
+const PAYMENT_CONTEXT = /\bpay(?:ing)?\b[^.]{0,30}\b(?:a|per) month\b|\bmonthly payment\b/i;
+
+export function isCardPayoffAsk(text: string): boolean {
+  if (PAYOFF_CONTEXT.test(text)) return true;
+  if (!PAYMENT_CONTEXT.test(text)) return false;
+  const amounts = text.matchAll(/(?:R\s?\d{1,3}(?:[\s,]\d{3})+|R\s?\d{4,}|\d{4,})/gi);
+  return [...amounts].length >= 2;
+}
+
 export function toolsForText(text: string): ToolName[] {
   const selected: ToolName[] = [];
   const products = productsForText(text);
   for (const product of products) {
     if (!selected.includes(product.tool)) selected.push(product.tool);
+  }
+  // The credit card product searches by wanted limit by default; a payoff
+  // ask (a balance owed, a fixed amount being paid) takes its place.
+  const cardIndex = selected.indexOf("searchCreditCards");
+  if (cardIndex >= 0 && isCardPayoffAsk(text)) {
+    selected[cardIndex] = "calculateCreditCardOptions";
   }
   const medicalContext =
     selected.includes("searchMedicalPlans") ||
@@ -216,11 +241,15 @@ const EVIDENCE: Partial<Record<FieldId, readonly RegExp[]>> = {
   loanAmount: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
   loanTerm: [TERM_EVIDENCE],
   cardBalance: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
+  // A bare amount is never payment evidence: one figure cannot satisfy both
+  // the balance and the payment, or "credit card for R5 000" would price a
+  // payoff nobody stated. The payment needs its own words.
   cardPayment: [
-    RAND_AMOUNT,
     /\bmonthly payment\b/i,
     /\bpay(?:ing)?\b[^.]{0,24}\b(?:a|per) month\b/i,
+    /R\s?\d[^.]{0,24}\b(?:per month|a month|monthly)\b/i,
   ],
+  cardLimit: [RAND_AMOUNT, /\d+(?:\.\d+)?\s*million\b/i],
 };
 
 /** Mark every field a structured stated reading supplies as known. */
@@ -352,6 +381,9 @@ export function missingRequiredDetails(text: string, evidenceTexts?: readonly st
   // An unsupported product is refused by the route, never intake-gated into
   // a neighbouring product's form.
   if (isUnsupportedProductAsk(text)) return [];
+  // An unregistered kind with no supported product beside it is refused by
+  // the route, never intake-gated into a neighbouring product's form.
+  if (isUnregisteredKindAsk(text) && productsForText(text).length === 0) return [];
   // A submitted details message names no product itself. When the card's
   // answers skipped a field the schemas require (a loan term, a sum insured),
   // the ask it answers is in the earlier evidence: re-ask just that field

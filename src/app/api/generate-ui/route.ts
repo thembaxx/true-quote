@@ -26,6 +26,7 @@ import {
   requirementsForTools,
   toolsForText,
 } from "@/lib/requirements";
+import { isUnregisteredKindAsk } from "@/lib/products";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -205,6 +206,13 @@ export function createGenerateHandler(
     // An explanatory question is answered in prose, never priced: closing the
     // tools keeps the model from inventing the optional inputs a price needs.
     const conceptual = isConceptualOnly(latestUserText);
+    // A mixed ask naming both a supported product and a kind no tool can
+    // price: the supported part still prices, the other part is refused
+    // with its own card instead of a neighbouring engine.
+    const mixedKindRefusal =
+      !unpriceable &&
+      isUnregisteredKindAsk(latestUserText) &&
+      toolsForText(latestUserText).length > 0;
     const given = statedText
       ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
       : "";
@@ -229,15 +237,17 @@ export function createGenerateHandler(
               ? ` If ${uncollectable.join(", ")} is not clear from the question, ask for it in one short sentence instead of guessing.`
               : ""
           }`
-        : declinedButPriceable
-          ? `\n\nTHIS TURN: the person declined the optional child ages, but every required value is already stated: ${statedText}. Price from those exact values and omit childAges entirely; never invent ages.`
-          : declined
-            ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
-            : conceptual
-              ? `\n\nTHIS TURN: the person asked a general, explanatory question, not a priced comparison. Do not call a tool. Answer generally in prose, with no figures and no cards.`
-              : statedText
-                ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
-                : "";
+        : mixedKindRefusal
+          ? `\n\nTHIS TURN: part of this ask names a kind no tool here can price.${given} Price only the supported parts with their own tools. For the unsupported part, say so in one sentence and use one UnavailableCard. Never price it with a neighbouring product's engine.`
+          : declinedButPriceable
+            ? `\n\nTHIS TURN: the person declined the optional child ages, but every required value is already stated: ${statedText}. Price from those exact values and omit childAges entirely; never invent ages.`
+            : declined
+              ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
+              : conceptual
+                ? `\n\nTHIS TURN: the person asked a general, explanatory question, not a priced comparison. Do not call a tool. Answer generally in prose, with no figures and no cards.`
+                : statedText
+                  ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
+                  : "";
 
     let modelMessages;
     try {

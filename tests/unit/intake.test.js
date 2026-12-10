@@ -48,6 +48,7 @@ import {
   insuranceSearchSchema,
   creditSearchSchema,
   creditCardSearchSchema,
+  creditCardLimitSearchSchema,
   homeLoanSearchSchema,
 } from "@/lib/inputs";
 import { tools } from "@/lib/tools";
@@ -59,6 +60,7 @@ const TOOL_SCHEMAS = {
   searchInsuranceQuotes: insuranceSearchSchema,
   calculateCreditOptions: creditSearchSchema,
   calculateCreditCardOptions: creditCardSearchSchema,
+  searchCreditCards: creditCardLimitSearchSchema,
   calculateHomeLoanOptions: homeLoanSearchSchema,
   simulateOutOfPocket: tools.simulateOutOfPocket.inputSchema,
   planMedicalYear: tools.planMedicalYear.inputSchema,
@@ -166,6 +168,8 @@ const CASES = [
       assert.equal(validateStep("cardBalance", 40_000), null);
       assert.equal(validateStep("cardPayment", "abc")?.code, "invalid");
       assert.equal(validateStep("cardPayment", 2_500), null);
+      assert.equal(validateStep("cardLimit", 50)?.code, "out_of_range");
+      assert.equal(validateStep("cardLimit", 5_000), null);
     },
   ],
   [
@@ -1369,9 +1373,16 @@ const CASES = [
       assert.deepEqual(toolsForText("Compare medical aid for my family"), ["searchMedicalPlans"]);
       assert.deepEqual(toolsForText("What is a hospital plan?"), ["searchMedicalPlans"]);
       // Specific products win their spans over generic loan/insurance words.
-      assert.deepEqual(toolsForText("Compare credit cards with low fees"), [
+      // Wanting a card searches by limit; owing a balance takes the payoff tool.
+      assert.deepEqual(toolsForText("Compare credit cards with low fees"), ["searchCreditCards"]);
+      assert.deepEqual(toolsForText("I want a credit card for R5 000"), ["searchCreditCards"]);
+      assert.deepEqual(toolsForText("I owe R25 000 on my credit card and can pay R2 500 a month"), [
         "calculateCreditCardOptions",
       ]);
+      assert.deepEqual(
+        toolsForText("Settle a credit card balance of R40 000 paying R2 500 a month"),
+        ["calculateCreditCardOptions"],
+      );
       assert.deepEqual(toolsForText("What would a home loan cost?"), ["calculateHomeLoanOptions"]);
       assert.deepEqual(toolsForText("Insurance for my phone"), ["searchInsuranceQuotes"]);
       // Negated products do not route; the affirmed one does.
@@ -1390,10 +1401,18 @@ const CASES = [
   [
     "new products ask for their own missing details, never a neighbour's tool",
     () => {
-      assert.deepEqual(missingRequiredDetails("Compare credit cards"), [
-        "cardBalance",
-        "cardPayment",
-      ]);
+      // Wanting a card needs only the wanted limit; one stated amount is
+      // that limit, and no balance or payment is invented for the ask.
+      assert.deepEqual(missingRequiredDetails("Compare credit cards"), ["cardLimit"]);
+      assert.deepEqual(missingRequiredDetails("I want a credit card for R5 000"), []);
+      assert.deepEqual(missingRequiredDetails("Credit card with a R5 000 limit please"), []);
+      // A payoff ask keeps its own pair, and a bare amount never counts as
+      // the monthly payment: the payment still has to be asked for.
+      assert.deepEqual(
+        missingRequiredDetails("I owe R5 000 on my credit card and can pay R1 000 a month"),
+        [],
+      );
+      assert.deepEqual(missingRequiredDetails("Credit card balance R5 000"), ["cardPayment"]);
       const home = missingRequiredDetails("Home loan for R2 million over 20 years");
       assert.ok(!home.includes("loanAmount"), "a stated R2 million counts as given");
       assert.deepEqual(missingRequiredDetails("Home loan quotes please"), [
@@ -1402,6 +1421,55 @@ const CASES = [
       ]);
       assert.ok(cannotBePricedWithTools("Pet insurance quotes please"));
       assert.deepEqual(missingRequiredDetails("Pet insurance quotes please"), []);
+      // Unregistered kinds are refused deterministically, never gated into a
+      // neighbouring product's intake form or routed to its engine.
+      for (const ask of [
+        "Boat insurance for my boat worth R900 000, I am 45 years old",
+        "Business insurance for my shop worth R2 million",
+        "Cover for my caravan worth R400 000 please",
+        "Rent-to-own finance for a fridge for R15 000 over 24 months",
+        "Overdraft facility of R20 000 over 12 months",
+        "Student loan of R100 000 over 5 years please",
+        "Gap cover quotes please",
+        "Travel insurance for a holiday worth R500 000",
+      ]) {
+        assert.deepEqual(toolsForText(ask), [], `no engine routes: ${ask}`);
+        assert.ok(cannotBePricedWithTools(ask), `refused whole: ${ask}`);
+        assert.deepEqual(missingRequiredDetails(ask), [], `no wasted intake: ${ask}`);
+      }
+      // Mixed asks price the supported part only: no whole-turn refusal, and
+      // the unsupported part adds no intake fields of its own.
+      assert.deepEqual(toolsForText("Compare medical aid for my family and boat insurance"), [
+        "searchMedicalPlans",
+      ]);
+      assert.equal(
+        cannotBePricedWithTools("Compare medical aid for my family and boat insurance"),
+        false,
+      );
+      assert.deepEqual(
+        toolsForText("Car insurance for my car and travel insurance for our holiday"),
+        ["searchInsuranceQuotes"],
+      );
+      assert.ok(
+        !missingRequiredDetails(
+          "Compare medical aid for 2 adults and 2 children aged 7 and 9, and boat insurance worth R900 000",
+        ).includes("dateOfBirth"),
+        "the boat part adds no date-of-birth question",
+      );
+      // Registered phrasings never trip the refusal: adjectives, objects and
+      // purpose-agnostic personal loans stay priced.
+      for (const ask of [
+        "Comprehensive car insurance worth R300 000, I am 40 years old",
+        "Life insurance for my wife for R1 million, she is 35 years old",
+        "Short term insurance for my car worth R300 000, I am 40 years old",
+        "Insurance for my phone worth R12 000",
+        "Personal loan for a fridge for R15 000 over 24 months",
+        "Loan for a car of R300 000 over 60 months",
+        "I want a credit card for R5 000",
+        "Explain what boat insurance typically covers",
+      ]) {
+        assert.equal(cannotBePricedWithTools(ask), false, `still priceable or prose: ${ask}`);
+      }
       assert.deepEqual(missingRequiredDetails("Insurance for my phone worth R12 000"), []);
       assert.ok(
         missingRequiredDetails("Car insurance for my car worth R300 000").includes("dateOfBirth"),

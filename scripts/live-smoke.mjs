@@ -66,7 +66,7 @@ const CASES = [
         text: "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2\n- province: Gauteng (network note only, no rate change)\nUse these values when calling the tools. Income is a budget ceiling, not a premium.",
       },
     ],
-    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["ProductComparisonCard"] },
+    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["MedicalAidCard"] },
   },
   {
     name: "a scenario ask without counts asks intake, never invents them",
@@ -76,14 +76,23 @@ const CASES = [
   {
     name: "priced medical renders cards",
     text: "Compare medical aid plans for 2 adults with children: 1 and child ages: 7. Cheapest first.",
-    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["ProductComparisonCard"] },
+    expect: { tools: ["searchMedicalPlans"], builtIncludes: ["MedicalAidCard"] },
   },
   {
     name: "home loan renders cards and a chart",
     text: "Home loan quotes please for R2 million over 20 years. Show the balance over time as a chart.",
     expect: {
       tools: ["calculateHomeLoanOptions"],
-      builtIncludes: ["ProductComparisonCard", "ChartCard"],
+      builtIncludes: ["HomeLoanCard", "ChartCard"],
+    },
+  },
+  {
+    name: "a wanted credit card limit shows bank offers, never a payoff",
+    text: "I want a credit card for R5 000",
+    expect: {
+      tools: ["searchCreditCards"],
+      excludesTools: ["calculateCreditCardOptions", "calculateCreditOptions"],
+      builtIncludes: ["CreditCardLimitCard"],
     },
   },
   {
@@ -97,9 +106,19 @@ const CASES = [
     expect: { noTools: true, includes: ["UnavailableCard"] },
   },
   {
+    name: "an unregistered insurance kind is refused, never priced as car cover",
+    text: "Boat insurance for my boat worth R900 000, I am 45 years old",
+    expect: { noTools: true, includes: ["UnavailableCard"] },
+  },
+  {
+    name: "an unregistered credit kind is refused, never priced as a personal loan",
+    text: "Rent-to-own finance for a fridge for R15 000 over 24 months",
+    expect: { noTools: true, includes: ["UnavailableCard"] },
+  },
+  {
     name: "phone insurance prices without an age",
     text: "Insurance for my phone worth R12 000",
-    expect: { tools: ["searchInsuranceQuotes"], builtIncludes: ["ProductComparisonCard"] },
+    expect: { tools: ["searchInsuranceQuotes"], builtIncludes: ["InsuranceCard"] },
   },
   {
     name: "a negated home loan never routes to the bond engine",
@@ -107,7 +126,7 @@ const CASES = [
     expect: {
       tools: ["calculateCreditOptions"],
       excludesTools: ["calculateHomeLoanOptions"],
-      builtIncludes: ["ProductComparisonCard"],
+      builtIncludes: ["PersonalLoanCard"],
     },
   },
   {

@@ -21,6 +21,7 @@ export type ProductToolName =
   | "searchInsuranceQuotes"
   | "calculateCreditOptions"
   | "calculateCreditCardOptions"
+  | "searchCreditCards"
   | "calculateHomeLoanOptions"
   | "planHousehold";
 
@@ -52,7 +53,10 @@ export const PRODUCTS: readonly ProductDef[] = [
     id: "credit-card",
     category: "credit",
     label: "Credit card",
-    tool: "calculateCreditCardOptions",
+    // Wanting a card at a limit is the default ask; settling a balance the
+    // person already owes is routed to the payoff tool by intent in
+    // requirements.ts, never priced with this search.
+    tool: "searchCreditCards",
     keywords: ["credit card"],
   },
   {
@@ -161,6 +165,191 @@ export const UNSUPPORTED_PRODUCT_PATTERNS: readonly RegExp[] = [
 
 export function isUnsupportedProductAsk(text: string): boolean {
   return UNSUPPORTED_PRODUCT_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+/**
+ * Kinds of insurance and credit that naming a neighbouring registered
+ * product would silently misprice. Detection is structural, from the
+ * person's own nouns: an insurance ask whose modifier or covered object is
+ * not a registered kind ("boat insurance", "insurance for my business"),
+ * or a credit ask naming a facility the credit engines do not price (an
+ * overdraft, rent-to-own, a student loan). Generic adjectives and bare
+ * "insurance" or "loan" asks are not kinds and never match. These helpers
+ * only name the gap; the route refuses it with one UnavailableCard.
+ */
+const REGISTERED_INSURANCE_MODIFIERS = new Set([
+  "medical",
+  "mediese",
+  "hospital",
+  "health",
+  "car",
+  "vehicle",
+  "auto",
+  "motor",
+  "building",
+  "home",
+  "contents",
+  "household",
+  "life",
+  "term",
+  "phone",
+  "cellphone",
+  "gadget",
+  "short-term",
+  "short",
+  "comprehensive",
+  "full",
+  "complete",
+  "affordable",
+  "cheap",
+  "cheapest",
+  "best",
+  "good",
+  "new",
+  "no",
+  "any",
+  "annual",
+  "fully",
+]);
+
+const REGISTERED_INSURANCE_OBJECTS = new Set([
+  "car",
+  "vehicle",
+  "auto",
+  "phone",
+  "cellphone",
+  "gadget",
+  "home",
+  "house",
+  "building",
+  "contents",
+  "household",
+  "family",
+  "wife",
+  "husband",
+  "partner",
+  "spouse",
+  "children",
+  "child",
+  "kids",
+  "kid",
+  "me",
+  "myself",
+  "us",
+  "him",
+  "her",
+  "them",
+  "everyone",
+  "everybody",
+  "life",
+  "medical",
+  "hospital",
+  "health",
+]);
+
+export function hasUnregisteredInsuranceKind(text: string): boolean {
+  const lower = text.toLowerCase();
+  if (/\bcredit life insurance\b/.test(lower)) return true;
+  for (const match of lower.matchAll(/([a-z][a-z-]*)\s+(?:insurance|cover|insured)\b/g)) {
+    if (!REGISTERED_INSURANCE_MODIFIERS.has(match[1])) return true;
+  }
+  for (const match of lower.matchAll(
+    /(?:insurance|cover|insure|insuring)\s+for\s+(?:my|our|a|an|the)?\s*([a-z][a-z-]*)/g,
+  )) {
+    if (!REGISTERED_INSURANCE_OBJECTS.has(match[1])) return true;
+  }
+  for (const match of lower.matchAll(
+    /(?:insure|insuring)\s+(?:my|our|a|an|the)?\s*([a-z][a-z-]*)/g,
+  )) {
+    if (!REGISTERED_INSURANCE_OBJECTS.has(match[1])) return true;
+  }
+  return false;
+}
+
+const UNREGISTERED_CREDIT_PATTERNS: readonly RegExp[] = [
+  /\boverdraft\b/i,
+  /\brent[- ]to[- ]own\b/i,
+  /\bhire purchase\b/i,
+  /\bbuy now pay later\b/i,
+  /\bbnpl\b/i,
+  /\bpayday (?:loan|advance)\b/i,
+  /\bmicro ?loan\b/i,
+  /\bmicro[- ]?lending\b/i,
+  /\bbridging (?:loan|finance|financing)\b/i,
+  /\bpension[- ]backed\b/i,
+  /\basset finance\b/i,
+  /\bhome equity\b/i,
+  /\bheloc\b/i,
+  /\bline of credit\b/i,
+  /\bcredit line\b/i,
+  /\bsalary advance\b/i,
+  /\brevolving (?:facility|loan)\b/i,
+  /\bcar lease\b/i,
+  /\bvehicle leasing\b/i,
+  /\bleasing\b/i,
+];
+
+const SPECIFIC_LOAN_PHRASE = /\b(?:personal loan|car loan|vehicle finance|persoonlike lening)\b/i;
+const REGISTERED_CREDIT_MODIFIERS = new Set([
+  "personal",
+  "car",
+  "vehicle",
+  "auto",
+  "home",
+  "consolidation",
+  "unsecured",
+  "cheapest",
+  "best",
+  "new",
+  "affordable",
+  "a",
+  "an",
+  "the",
+  "my",
+  "no",
+]);
+const REGISTERED_CREDIT_OBJECTS = new Set([
+  "car",
+  "vehicle",
+  "auto",
+  "home",
+  "house",
+  "personal",
+  "consolidation",
+  "debt",
+  "family",
+]);
+
+export function hasUnregisteredCreditKind(text: string): boolean {
+  if (UNREGISTERED_CREDIT_PATTERNS.some((pattern) => pattern.test(text))) return true;
+  // A registered loan phrase prices by amount and term whatever the money
+  // is for; only structural asks with no such phrase can be another kind.
+  if (SPECIFIC_LOAN_PHRASE.test(text)) return false;
+  const lower = text.toLowerCase();
+  for (const match of lower.matchAll(/([a-z][a-z-]*)\s+(?:loan|finance|financing)\b/g)) {
+    if (!REGISTERED_CREDIT_MODIFIERS.has(match[1])) return true;
+  }
+  for (const match of lower.matchAll(
+    /(?:loan|finance|financing|credit)\s+for\s+(?:a|an|my|the|our)?\s*([a-z][a-z-]*)/g,
+  )) {
+    if (!REGISTERED_CREDIT_OBJECTS.has(match[1])) return true;
+  }
+  return false;
+}
+
+/** A pricing intent: a figure is wanted, not an explanation. */
+const PRICING_INTENT =
+  /\b(?:quote|quotes|price|pricing|cost|premium|compare|cheapest|how much|afford|looking for|need|want|get|buy|apply|please)\b|R\s?\d|\d{4,}/i;
+
+/**
+ * A pricing ask for a kind with no registry product and no dataset. Used to
+ * refuse deterministically instead of letting generic words ("insurance",
+ * "finance") route the ask to a neighbouring engine. Conceptual questions
+ * about such a kind are not pricing asks and stay prose.
+ */
+export function isUnregisteredKindAsk(text: string): boolean {
+  if (!PRICING_INTENT.test(text)) return false;
+  return hasUnregisteredInsuranceKind(text) || hasUnregisteredCreditKind(text);
 }
 
 function hasBoundaries(lower: string, index: number, keyword: string): boolean {
@@ -299,6 +488,20 @@ export function productsForText(text: string): ProductDef[] {
         (def) => def.keywords.some((keyword) => clause.includes(keyword)),
       );
       if (specificInClause) matched.splice(index, 1);
+    }
+  }
+  // An unregistered kind routes nothing: its generic word ("insurance" in
+  // "boat insurance", "finance" in "rent-to-own finance") must not pull in
+  // the neighbouring engine. Specific products elsewhere in the ask stay,
+  // so a mixed ask still prices its supported parts.
+  const unregisteredInsurance = hasUnregisteredInsuranceKind(text);
+  const unregisteredCredit = hasUnregisteredCreditKind(text);
+  const specificLoanPresent = SPECIFIC_LOAN_PHRASE.test(text);
+  for (let index = matched.length - 1; index >= 0; index -= 1) {
+    const hit = matched[index];
+    if (hit.def.id === "generic-insurance" && unregisteredInsurance) matched.splice(index, 1);
+    if (hit.def.id === "personal-loan" && unregisteredCredit && !specificLoanPresent) {
+      matched.splice(index, 1);
     }
   }
   matched.sort((a, b) => a.index - b.index || b.length - a.length);
