@@ -390,9 +390,10 @@ export function SectionGrid({
                   transition={{ ...spring.gentle, delay: dealDelay(index) }}
                 >
                   <Card className="flex min-h-[260px] flex-col gap-3 px-4 py-3">
-                    <div className="flex items-center gap-3.5">
+                    {/* Mirrors the logo-first card header (plans/022). */}
+                    <div className="flex flex-col gap-2.5">
                       <Skeleton className="size-14 shrink-0 rounded-tile" />
-                      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                      <div className="flex min-w-0 flex-col gap-2.5">
                         <Skeleton className="h-2.5 w-24" />
                         <Skeleton className="h-5 w-3/5" />
                       </div>

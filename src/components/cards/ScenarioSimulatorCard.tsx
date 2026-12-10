@@ -45,9 +45,10 @@ export function ScenarioSimulatorCard({
 
   return (
     <Card as="article" className="flex h-full flex-col gap-3 p-4">
-      <header className="flex items-center gap-3.5">
+      {/* Logo first (plans/022), as on the offer cards. */}
+      <header>
         <ProviderTile name={plan} size="lg" />
-        <div className="min-w-0">
+        <div className="mt-2.5 min-w-0">
           <p className="text-caption text-ink-subtle">{scenario}</p>
           <h3 className="mt-1 font-sans text-title-3 font-semibold text-ink">{plan}</h3>
         </div>

@@ -146,9 +146,18 @@ export function AnnualCostCard({
       data-deck-card=""
       className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-3 shadow-link-widget"
     >
-      <header className="flex items-center gap-3.5 pb-3">
-        <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
-        <div className="min-w-0 flex-1">
+      {/* Logo first (plans/022), as on OfferCardShell: mark and rank on
+          the top row, provider/plan name under the logo, then the catch. */}
+      <header className="pb-3">
+        <div className="flex items-start justify-between gap-3.5">
+          <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
+          {rank ? (
+            <span aria-hidden className="shrink-0 pt-1 text-caption tabular-nums text-ink-subtle">
+              {String(rank).padStart(2, "0")}
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-2.5 min-w-0">
           <h3 className="font-sans text-callout font-semibold leading-snug text-ink">
             <span className="block break-words hyphens-auto">{provider}</span>
             <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
@@ -156,11 +165,6 @@ export function AnnualCostCard({
             </span>
           </h3>
         </div>
-        {rank ? (
-          <span aria-hidden className="shrink-0 text-caption tabular-nums text-ink-subtle">
-            {String(rank).padStart(2, "0")}
-          </span>
-        ) : null}
       </header>
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />

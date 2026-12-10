@@ -245,9 +245,24 @@ export function OfferCardShell({
         rank === 1 ? "border-accent/45" : "border-line/60"
       }`}
     >
-      <header className="flex items-center gap-3.5 pb-3">
-        <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
-        <div className="min-w-0 flex-1">
+      {/* Logo first (plans/022): the provider mark owns the top row, the
+          rank sits with it at the corner, and the provider/plan name
+          follows under the logo before the catch leads the card. */}
+      <header className="pb-3">
+        <div className="flex items-start justify-between gap-3.5">
+          <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
+          {rank ? (
+            <span
+              aria-hidden
+              className={`shrink-0 pt-1 text-caption tabular-nums ${
+                rank === 1 ? "font-semibold text-accent" : "text-ink-subtle"
+              }`}
+            >
+              {String(rank).padStart(2, "0")}
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-2.5 min-w-0">
           <h3 className="font-sans text-callout font-semibold leading-snug text-ink">
             <span className="block break-words hyphens-auto">{provider}</span>
             <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
@@ -255,16 +270,6 @@ export function OfferCardShell({
             </span>
           </h3>
         </div>
-        {rank ? (
-          <span
-            aria-hidden
-            className={`shrink-0 text-caption tabular-nums ${
-              rank === 1 ? "font-semibold text-accent" : "text-ink-subtle"
-            }`}
-          >
-            {String(rank).padStart(2, "0")}
-          </span>
-        ) : null}
       </header>
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
