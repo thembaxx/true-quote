@@ -7,6 +7,7 @@ import { formatZar } from "@/lib/engine/money";
 import { Segmented } from "@/components/ui/Segmented";
 import { Callout } from "@/components/ui/Callout";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
+import { draftString, liveDraftKey, readLiveDraft, usePersistLiveDraft } from "./useLiveDraft";
 
 export interface SimulateLiveInput {
   planId: string;
@@ -20,8 +21,22 @@ const SCENARIO_KEYS = Object.keys(SCENARIOS) as MedicalScenario[];
  * event, recomputed on the device. A simulation is not a lockable quote, so
  * this panel carries no lock action.
  */
-export function SimulateLivePanel({ initial }: { initial: SimulateLiveInput }) {
-  const [scenario, setScenario] = useState<MedicalScenario>(initial.scenario);
+export function SimulateLivePanel({
+  initial,
+  turnId,
+}: {
+  initial: SimulateLiveInput;
+  turnId?: string | null;
+}) {
+  const draftKey = liveDraftKey(turnId, "simulate");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [scenario, setScenario] = useState<MedicalScenario>(() => {
+    const stored = draftString(draft, "scenario", null);
+    return stored && (SCENARIO_KEYS as readonly string[]).includes(stored)
+      ? (stored as MedicalScenario)
+      : initial.scenario;
+  });
+  usePersistLiveDraft(draftKey, { scenario });
   const plan = useMemo(
     () => MEDICAL_PLANS.find((item) => item.id === initial.planId),
     [initial.planId],

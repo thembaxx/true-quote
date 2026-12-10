@@ -12,6 +12,14 @@ import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
 import { BudgetControl, budgetSubtitle } from "./BudgetControl";
+import {
+  draftNullableNumber,
+  draftNumber,
+  draftString,
+  liveDraftKey,
+  readLiveDraft,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export interface CreditLiveInput {
   principalZar: number;
@@ -44,17 +52,36 @@ export function CreditLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
-  const [principal, setPrincipal] = useState(
-    clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX),
+  const draftKey = liveDraftKey(turnId, "credit");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [principal, setPrincipal] = useState(() =>
+    draftNumber(
+      draft,
+      "principal",
+      clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX),
+      PRINCIPAL_MIN,
+      PRINCIPAL_MAX,
+    ),
   );
-  const [term, setTerm] = useState(clamp(initial.termMonths, TERM_MIN, TERM_MAX));
-  const [budget, setBudget] = useState<number | null>(
-    initial.monthlyBudgetZar === undefined
-      ? null
-      : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+  const [term, setTerm] = useState(() =>
+    draftNumber(draft, "term", clamp(initial.termMonths, TERM_MIN, TERM_MAX), TERM_MIN, TERM_MAX),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [budget, setBudget] = useState<number | null>(() =>
+    draftNullableNumber(
+      draft,
+      "budget",
+      initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+      BUDGET_MIN,
+      BUDGET_MAX,
+    ),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    draftString(draft, "selectedId", null),
+  );
   const selectionId = useId();
+  usePersistLiveDraft(draftKey, { principal, term, budget, selectedId });
 
   const reset = () => {
     setPrincipal(clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX));

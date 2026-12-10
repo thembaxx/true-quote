@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
@@ -33,7 +34,9 @@ export function CompareTableCard({
   productIds: string[];
   differencesOnly?: boolean;
 }) {
-  const [showDiffsOnly, setShowDiffsOnly] = useState(differencesOnly);
+  // The reader's remembered view choice wins; the turn's own setting is the
+  // default until they choose once.
+  const [showDiffsOnly, setShowDiffsOnly] = useDifferencesOnlyPreference(differencesOnly);
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
   const diff = compareViews(views);
@@ -54,18 +57,20 @@ export function CompareTableCard({
           </p>
         </div>
         {canToggle && (
-          <button
-            type="button"
-            aria-pressed={showDiffsOnly}
-            onClick={() => setShowDiffsOnly((value) => !value)}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              showDiffsOnly
-                ? "border-accent/40 bg-inset text-ink"
-                : "border-line/70 bg-inset/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-            }`}
-          >
-            {showDiffsOnly ? "Differences only" : "All terms"}
-          </button>
+          <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
+            <button
+              type="button"
+              aria-pressed={showDiffsOnly}
+              onClick={() => setShowDiffsOnly(!showDiffsOnly)}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                showDiffsOnly
+                  ? "border-accent/40 bg-inset text-ink"
+                  : "border-line/70 bg-inset/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+              }`}
+            >
+              {showDiffsOnly ? "Differences only" : "All terms"}
+            </button>
+          </Tooltip>
         )}
       </div>
       {rows.length === 0 ? (

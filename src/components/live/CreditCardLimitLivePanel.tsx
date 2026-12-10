@@ -10,6 +10,13 @@ import { CatchCard, DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LiveOptionRow } from "./LiveOptionRow";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { WhatIfControls } from "./WhatIfControls";
+import {
+  draftNumber,
+  draftString,
+  liveDraftKey,
+  readLiveDraft,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export interface CreditCardLimitLiveInput {
   desiredLimitZar: number;
@@ -28,9 +35,22 @@ export function CreditCardLimitLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
-  const [limit, setLimit] = useState(clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX));
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const draftKey = liveDraftKey(turnId, "creditCardLimit");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [limit, setLimit] = useState(() =>
+    draftNumber(
+      draft,
+      "limit",
+      clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX),
+      LIMIT_MIN,
+      LIMIT_MAX,
+    ),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    draftString(draft, "selectedId", null),
+  );
   const selectionId = useId();
+  usePersistLiveDraft(draftKey, { limit, selectedId });
 
   const reset = () => {
     setLimit(clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX));

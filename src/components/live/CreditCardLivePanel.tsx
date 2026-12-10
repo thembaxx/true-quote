@@ -11,6 +11,14 @@ import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
 import { BudgetControl, budgetSubtitle } from "./BudgetControl";
+import {
+  draftNullableNumber,
+  draftNumber,
+  draftString,
+  liveDraftKey,
+  readLiveDraft,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export interface CreditCardLiveInput {
   balanceZar: number;
@@ -39,15 +47,42 @@ export function CreditCardLivePanel({
   // The payment ceiling stretches to whatever the turn actually stated, so a
   // large payoff payment is never silently clamped to the usual range.
   const paymentMax = Math.max(PAYMENT_MAX, initial.monthlyPaymentZar);
-  const [balance, setBalance] = useState(clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX));
-  const [payment, setPayment] = useState(clamp(initial.monthlyPaymentZar, PAYMENT_MIN, paymentMax));
-  const [budget, setBudget] = useState<number | null>(
-    initial.monthlyBudgetZar === undefined
-      ? null
-      : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+  const draftKey = liveDraftKey(turnId, "creditCard");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [balance, setBalance] = useState(() =>
+    draftNumber(
+      draft,
+      "balance",
+      clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX),
+      BALANCE_MIN,
+      BALANCE_MAX,
+    ),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [payment, setPayment] = useState(() =>
+    draftNumber(
+      draft,
+      "payment",
+      clamp(initial.monthlyPaymentZar, PAYMENT_MIN, paymentMax),
+      PAYMENT_MIN,
+      paymentMax,
+    ),
+  );
+  const [budget, setBudget] = useState<number | null>(() =>
+    draftNullableNumber(
+      draft,
+      "budget",
+      initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+      BUDGET_MIN,
+      BUDGET_MAX,
+    ),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    draftString(draft, "selectedId", null),
+  );
   const selectionId = useId();
+  usePersistLiveDraft(draftKey, { balance, payment, budget, selectedId });
 
   const reset = () => {
     setBalance(clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX));

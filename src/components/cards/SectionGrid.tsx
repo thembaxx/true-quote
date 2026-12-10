@@ -19,7 +19,6 @@ import { useStreaming } from "@/components/streaming-context";
 import {
   DeckRegistrationProvider,
   useDeckRowRegistration,
-  type DeckCadence,
   type DeckCardRow,
 } from "@/components/deck-context";
 import { Segmented } from "@/components/ui/Segmented";
@@ -28,6 +27,8 @@ import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { dealDelay, duration, ease, spring } from "@/lib/motion";
 import { RollCount } from "@/components/ui/RollCount";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useCadencePreference } from "@/lib/ui-preferences";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
 /**
@@ -111,7 +112,9 @@ export function SectionGrid({
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
   const [registeredRows, setRegisteredRows] = useState<DeckCardRow[]>([]);
-  const [cadence, setCadence] = useState<DeckCadence>("monthly");
+  // One remembered cadence for every section and inline answer on this
+  // device, instead of each section resetting to monthly on its own.
+  const [cadence, setCadence] = useCadencePreference();
   const registerCard = useDeckRowRegistration(setRegisteredRows);
   const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
   const cardCount =
@@ -265,17 +268,19 @@ export function SectionGrid({
         )}
 
         {cadenceToggle && (
-          <div className="px-1">
-            <Segmented
-              label="Price period"
-              value={cadence}
-              onValueChange={setCadence}
-              options={[
-                { value: "monthly", label: "Monthly" },
-                { value: "annual", label: "Annual" },
-              ]}
-            />
-          </div>
+          <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+            <div className="px-1">
+              <Segmented
+                label="Price period"
+                value={cadence}
+                onValueChange={setCadence}
+                options={[
+                  { value: "monthly", label: "Monthly" },
+                  { value: "annual", label: "Annual" },
+                ]}
+              />
+            </div>
+          </Tooltip>
         )}
 
         {priceSummary && (
@@ -413,15 +418,17 @@ export function SectionGrid({
             {cardCount > 1 && (
               <>
                 <div className="hidden items-center justify-center gap-2 max-[40rem]:flex">
-                  <button
-                    type="button"
-                    onClick={() => scrollDeck(-1)}
-                    disabled={active <= 0}
-                    aria-label="Previous option"
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <CaretLeft aria-hidden className="size-4" weight="bold" />
-                  </button>
+                  <Tooltip label="Previous option">
+                    <button
+                      type="button"
+                      onClick={() => scrollDeck(-1)}
+                      disabled={active <= 0}
+                      aria-label="Previous option"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <CaretLeft aria-hidden className="size-4" weight="bold" />
+                    </button>
+                  </Tooltip>
                   <div aria-hidden className="flex items-center gap-1.5">
                     {Array.from({ length: cardCount }, (_, index) => (
                       <motion.span
@@ -441,15 +448,17 @@ export function SectionGrid({
                   >
                     <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => scrollDeck(1)}
-                    disabled={active >= cardCount - 1}
-                    aria-label="Next option"
-                    className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <CaretRight aria-hidden className="size-4" weight="bold" />
-                  </button>
+                  <Tooltip label="Next option">
+                    <button
+                      type="button"
+                      onClick={() => scrollDeck(1)}
+                      disabled={active >= cardCount - 1}
+                      aria-label="Next option"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <CaretRight aria-hidden className="size-4" weight="bold" />
+                    </button>
+                  </Tooltip>
                 </div>
                 <p className="sr-only" role="status" aria-live="polite">
                   Option {Math.min(active + 1, cardCount)} of {cardCount}

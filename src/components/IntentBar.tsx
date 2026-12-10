@@ -13,6 +13,10 @@ import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { ease, press, spring } from "@/lib/motion";
 import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import { Tooltip } from "@/components/ui/Tooltip";
+
+/** The unsent follow-up in this tab, kept in session storage like the transcript it becomes. */
+export const COMPOSER_DRAFT_KEY = "truequote.composer";
 
 const MAX_FIELD_HEIGHT = 128;
 const COMPACT_QUERY = "(max-width: 359px)";
@@ -59,7 +63,36 @@ export function IntentBar({
   const [focused, setFocused] = useState(false);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const draftLoaded = useRef(false);
   const statusId = useId();
+
+  // Restore the unsent draft from this tab, then keep it there as it changes.
+  // Session-scoped like the transcript: closing the tab discards it.
+  /* oxlint-disable react/set-state-in-effect -- restoring the tab draft from session storage */
+  useEffect(() => {
+    draftLoaded.current = true;
+    try {
+      const draft = window.sessionStorage.getItem(COMPOSER_DRAFT_KEY);
+      if (draft) {
+        setValue(draft);
+        setCollapsed(false);
+        setCompactOpen(true);
+      }
+    } catch {
+      // A refused store only costs the restored draft, not this view.
+    }
+  }, []);
+  /* oxlint-enable react/set-state-in-effect */
+
+  useEffect(() => {
+    if (!draftLoaded.current) return;
+    try {
+      if (value) window.sessionStorage.setItem(COMPOSER_DRAFT_KEY, value);
+      else window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
+    } catch {
+      // A full or refused store only costs the restored draft.
+    }
+  }, [value]);
 
   // An example chip fills the composer (for editing) instead of sending.
   useEffect(() => {
@@ -116,6 +149,11 @@ export function IntentBar({
   const submit = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
+    try {
+      window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
+    } catch {
+      // The saved-value effect clears it again on the next render.
+    }
     onSubmit(trimmed);
     setValue("");
     setCollapsed(false);
@@ -168,7 +206,8 @@ export function IntentBar({
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
-  const composerSurface = dock === "inline" ? "border-line bg-surface-raised" : "border-edge bg-surface-raised";
+  const composerSurface =
+    dock === "inline" ? "border-line bg-surface-raised" : "border-edge bg-surface-raised";
   const formClassName = showCollapsed
     ? `squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border ${composerSurface} px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`
     : `squircle group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`;
@@ -230,17 +269,18 @@ export function IntentBar({
             )}
 
             {whatIfAvailable && onWhatIf && !showCollapsed && (
-              <motion.button
-                type="button"
-                onClick={onWhatIf}
-                aria-label="Open adjust details controls"
-                title="Adjust details"
-                whileTap={press}
-                transition={spring.snappy}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <SlidersHorizontal aria-hidden className="size-5" />
-              </motion.button>
+              <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
+                <motion.button
+                  type="button"
+                  onClick={onWhatIf}
+                  aria-label="Open adjust details controls"
+                  whileTap={press}
+                  transition={spring.snappy}
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <SlidersHorizontal aria-hidden className="size-5" />
+                </motion.button>
+              </Tooltip>
             )}
 
             <textarea
@@ -270,39 +310,41 @@ export function IntentBar({
             ) : (
               <AnimatePresence mode="popLayout" initial={false}>
                 {busy ? (
-                  <motion.button
-                    key="stop-btn"
-                    type="button"
-                    onClick={onStop}
-                    aria-label="Stop this comparison"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileTap={onStop ? press : undefined}
-                    transition={spring.snappy}
-                    className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <Stop aria-hidden className="size-3.5" weight="fill" />
-                  </motion.button>
+                  <Tooltip key="stop-btn" label="Stop. A partial answer can't be shortlisted">
+                    <motion.button
+                      type="button"
+                      onClick={onStop}
+                      aria-label="Stop this comparison"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      whileTap={onStop ? press : undefined}
+                      transition={spring.snappy}
+                      className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <Stop aria-hidden className="size-3.5" weight="fill" />
+                    </motion.button>
+                  </Tooltip>
                 ) : (
-                  <motion.button
-                    key="send-btn"
-                    type="submit"
-                    disabled={!value.trim()}
-                    aria-label="Send request"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileTap={value.trim() ? press : undefined}
-                    transition={spring.snappy}
-                    className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      value.trim()
-                        ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                        : "bg-muted text-ink-subtle"
-                    }`}
-                  >
-                    <ArrowUp aria-hidden className="size-4" weight="bold" />
-                  </motion.button>
+                  <Tooltip key="send-btn" label="Send request">
+                    <motion.button
+                      type="submit"
+                      disabled={!value.trim()}
+                      aria-label="Send request"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      whileTap={value.trim() ? press : undefined}
+                      transition={spring.snappy}
+                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        value.trim()
+                          ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                          : "bg-muted text-ink-subtle"
+                      }`}
+                    >
+                      <ArrowUp aria-hidden className="size-4" weight="bold" />
+                    </motion.button>
+                  </Tooltip>
                 )}
               </AnimatePresence>
             )}

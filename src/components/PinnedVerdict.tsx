@@ -6,6 +6,7 @@ import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
 import { press, spring } from "@/lib/motion";
 import type { TurnSummary } from "@/lib/turn-summary";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 function shortHeadlineLabel(label: string) {
   return label
@@ -36,38 +37,48 @@ export function PinnedVerdict({
       className="relative z-30 flex flex-col justify-center rounded-sheet border border-edge/50 bg-surface-raised px-3.5 shadow-link-widget"
     >
       <div className="flex items-center gap-3">
-        <motion.button
-          type="button"
-          onClick={onJump}
-          aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}`}
-          whileTap={press}
-          transition={spring.snappy}
-          className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
-            <span className="min-[480px]:hidden">{shortHeadlineLabel(summary.headlineLabel)}</span>
-            <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
-          </span>
-          <Figure value={formatZar(summary.headlineZar)} size="row" className="shrink-0 text-ink" />
-          <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
-          <ArrowUpRight
-            aria-hidden
-            className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
-          />
-        </motion.button>
-
-        {onWhatIf && (
+        <Tooltip label="Back to this comparison">
           <motion.button
             type="button"
-            onClick={onWhatIf}
-            aria-label="Adjust details"
+            onClick={onJump}
+            aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}`}
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <SlidersHorizontal aria-hidden className="size-4" />
-            <span className="hidden min-[480px]:inline">Adjust details</span>
+            <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
+              <span className="min-[480px]:hidden">
+                {shortHeadlineLabel(summary.headlineLabel)}
+              </span>
+              <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
+            </span>
+            <Figure
+              value={formatZar(summary.headlineZar)}
+              size="row"
+              className="shrink-0 text-ink"
+            />
+            <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
+            <ArrowUpRight
+              aria-hidden
+              className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
+            />
           </motion.button>
+        </Tooltip>
+
+        {onWhatIf && (
+          <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
+            <motion.button
+              type="button"
+              onClick={onWhatIf}
+              aria-label="Adjust details"
+              whileTap={press}
+              transition={spring.snappy}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <SlidersHorizontal aria-hidden className="size-4" />
+              <span className="hidden min-[480px]:inline">Adjust details</span>
+            </motion.button>
+          </Tooltip>
         )}
       </div>
       {/* The basis travels with the figure on every width: a pinned number

@@ -11,6 +11,7 @@ import { clamp } from "@/lib/numbers";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { WhatIfControls } from "./WhatIfControls";
+import { draftNumber, liveDraftKey, readLiveDraft, usePersistLiveDraft } from "./useLiveDraft";
 
 export type HouseholdLiveInput = HouseholdInput;
 
@@ -37,30 +38,79 @@ export function HouseholdLivePanel({
   turnId?: string | null;
   verified?: boolean;
 }) {
-  const [children, setChildren] = useState(clamp(initial.children, 0, 10));
-  const [adults, setAdults] = useState(clamp(initial.adults ?? 1, 1, 6));
-  const [budget, setBudget] = useState(clamp(initial.monthlyBudgetZar, 500, 50000));
-  const [gpVisits, setGpVisits] = useState(
-    clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+  const draftKey = liveDraftKey(turnId, "household");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [children, setChildren] = useState(() =>
+    draftNumber(draft, "children", clamp(initial.children, 0, 10), 0, 10),
   );
-  const [specialistVisits, setSpecialistVisits] = useState(
-    clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+  const [adults, setAdults] = useState(() =>
+    draftNumber(draft, "adults", clamp(initial.adults ?? 1, 1, 6), 1, 6),
   );
-  const [chronicZar, setChronicZar] = useState(
-    clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 25000),
+  const [budget, setBudget] = useState(() =>
+    draftNumber(draft, "budget", clamp(initial.monthlyBudgetZar, 500, 50000), 500, 50000),
+  );
+  const [gpVisits, setGpVisits] = useState(() =>
+    draftNumber(
+      draft,
+      "gpVisits",
+      clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+      0,
+      24,
+    ),
+  );
+  const [specialistVisits, setSpecialistVisits] = useState(() =>
+    draftNumber(
+      draft,
+      "specialistVisits",
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+      0,
+      12,
+    ),
+  );
+  const [chronicZar, setChronicZar] = useState(() =>
+    draftNumber(
+      draft,
+      "chronicZar",
+      clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 25000),
+      0,
+      25000,
+    ),
   );
   const insuranceRange = initial.insurance ? SUM_INSURED_RANGE[initial.insurance.product] : null;
   const [sumInsured, setSumInsured] = useState(() =>
-    initial.insurance && insuranceRange
-      ? clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max)
-      : 0,
+    draftNumber(
+      draft,
+      "sumInsured",
+      initial.insurance && insuranceRange
+        ? clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max)
+        : 0,
+      insuranceRange?.min ?? 0,
+      insuranceRange?.max ?? 0,
+    ),
   );
   const [principal, setPrincipal] = useState(() =>
-    initial.loan ? clamp(initial.loan.principalZar, 1000, 500000) : 0,
+    draftNumber(
+      draft,
+      "principal",
+      initial.loan ? clamp(initial.loan.principalZar, 1000, 500000) : 0,
+      1000,
+      500000,
+    ),
   );
   const [term, setTerm] = useState(() =>
-    initial.loan ? clamp(initial.loan.termMonths, 6, 72) : 12,
+    draftNumber(draft, "term", initial.loan ? clamp(initial.loan.termMonths, 6, 72) : 12, 6, 72),
   );
+  usePersistLiveDraft(draftKey, {
+    children,
+    adults,
+    budget,
+    gpVisits,
+    specialistVisits,
+    chronicZar,
+    sumInsured,
+    principal,
+    term,
+  });
 
   const reset = () => {
     setChildren(clamp(initial.children, 0, 10));

@@ -7,6 +7,7 @@ import { Bank, Car, CaretRight, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 const SUGGESTION_ICONS = {
   "medical-aid": Heartbeat,
@@ -53,35 +54,36 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         {ENTRY_SUGGESTIONS.map((suggestion) => {
           const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
           return (
-            <motion.button
-              key={suggestion.id}
-              type="button"
-              aria-label={`Fill the composer with: ${suggestion.prompt}`}
-              onClick={() => dispatchFillIntent(suggestion.prompt)}
-              whileTap={cardPress}
-              transition={spring.tactile}
-              className="group inline-flex min-h-12 w-full items-center gap-3 rounded-pill border border-line bg-surface-raised px-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
-            >
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
+            <Tooltip key={suggestion.id} label="Fills the composer. Edit it, then send">
+              <motion.button
+                type="button"
+                aria-label={`Fill the composer with: ${suggestion.prompt}`}
+                onClick={() => dispatchFillIntent(suggestion.prompt)}
+                whileTap={cardPress}
+                transition={spring.tactile}
+                className="group inline-flex min-h-12 w-full items-center gap-3 rounded-pill border border-line bg-surface-raised px-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
               >
-                {SuggestionIcon ? (
-                  <SuggestionIcon aria-hidden className="size-4" weight="fill" />
-                ) : null}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-callout font-normal text-ink">
-                {suggestion.label}
-              </span>
-              <span className="shrink-0 text-footnote tabular-nums text-ink-muted">
-                {suggestion.detail}
-              </span>
-              <CaretRight
-                aria-hidden
-                weight="bold"
-                className="size-4 shrink-0 text-ink-subtle transition-[color,transform] duration-link-quick ease-strong-out group-hover:translate-x-0.5 group-hover:text-ink"
-              />
-            </motion.button>
+                <span
+                  aria-hidden
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
+                >
+                  {SuggestionIcon ? (
+                    <SuggestionIcon aria-hidden className="size-4" weight="fill" />
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-callout font-normal text-ink">
+                  {suggestion.label}
+                </span>
+                <span className="shrink-0 text-footnote tabular-nums text-ink-muted">
+                  {suggestion.detail}
+                </span>
+                <CaretRight
+                  aria-hidden
+                  weight="bold"
+                  className="size-4 shrink-0 text-ink-subtle transition-[color,transform] duration-link-quick ease-strong-out group-hover:translate-x-0.5 group-hover:text-ink"
+                />
+              </motion.button>
+            </Tooltip>
           );
         })}
       </div>

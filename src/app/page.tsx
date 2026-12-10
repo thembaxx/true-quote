@@ -12,7 +12,7 @@ import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
-import { IntentBar } from "@/components/IntentBar";
+import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
@@ -35,7 +35,14 @@ import {
 } from "@/lib/intake";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
-import { DEFAULT_PROFILE, composeIntent, type Profile } from "@/lib/profile";
+import {
+  DEFAULT_PROFILE,
+  PROFILE_SESSION_KEY,
+  composeIntent,
+  readStoredProfile,
+  writeStoredProfile,
+  type Profile,
+} from "@/lib/profile";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -177,6 +184,7 @@ export default function QuoteDesk() {
   const [lockOpen, setLockOpen] = useState(false);
   const [lockSession, setLockSession] = useState(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+  const [profileReady, setProfileReady] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -239,6 +247,30 @@ export default function QuoteDesk() {
     // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
     setSaved(loaded);
   }, []);
+
+  // The profile lives in this tab's session storage alongside the transcript
+  // and intake draft, so a reload keeps the household details already given
+  // instead of silently repricing the next turn without them. Closing the tab
+  // still clears it, as the Menu copy promises.
+  useEffect(() => {
+    try {
+      const stored = readStoredProfile(window.sessionStorage);
+      // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
+      if (stored) setProfile(stored);
+    } catch {
+      // A refused store only costs the restored profile, not this page.
+    }
+    setProfileReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!profileReady) return;
+    try {
+      writeStoredProfile(window.sessionStorage, profile);
+    } catch {
+      // A refused store only costs the restored profile after a reload.
+    }
+  }, [profile, profileReady]);
 
   const commitSaved = useCallback((next: SavedQuote[]) => {
     savedRef.current = next;
@@ -491,6 +523,14 @@ export default function QuoteDesk() {
     try {
       window.sessionStorage.removeItem(CHAT_KEY);
       window.sessionStorage.removeItem(PENDING_PROMPT_KEY);
+      window.sessionStorage.removeItem(PROFILE_SESSION_KEY);
+      window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
+      const staleDrafts: string[] = [];
+      for (let index = 0; index < window.sessionStorage.length; index++) {
+        const key = window.sessionStorage.key(index);
+        if (key?.startsWith("truequote.whatif.")) staleDrafts.push(key);
+      }
+      for (const key of staleDrafts) window.sessionStorage.removeItem(key);
     } catch {
       // A refused store still gets a clean page on the redirect below.
     }

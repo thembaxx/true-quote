@@ -237,7 +237,7 @@ function Panel({
       {input.kind === "homeLoan" && (
         <HomeLoanLivePanel initial={input.value} turnId={message.id} verified={verified} />
       )}
-      {input.kind === "simulate" && <SimulateLivePanel initial={input.value} />}
+      {input.kind === "simulate" && <SimulateLivePanel initial={input.value} turnId={message.id} />}
     </motion.div>
   );
 }

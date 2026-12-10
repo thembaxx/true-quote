@@ -61,6 +61,65 @@ export function profileContext(profile: Profile): string {
   return `Profile: ${parts.join(", ")}.`;
 }
 
+/**
+ * The profile in this tab's session storage. Reloading the tab keeps the
+ * conversation and the intake draft for the session, so the details the
+ * household already gave it must survive a reload too — but closing the tab
+ * still clears them, as the Menu and Privacy copy promise. Cross-session
+ * storage would need an explicit opt-in and updated privacy copy first.
+ */
+export const PROFILE_SESSION_KEY = "truequote.profile";
+
+/** The slice of Web Storage the profile draft needs, so a check can pass a plain object. */
+export interface ProfileStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function wholeAtLeast(value: unknown, min: number): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= min ? value : undefined;
+}
+
+function moneyAtLeastZero(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+/** One stored profile, field by field: anything malformed falls back to the default. */
+export function parseStoredProfile(value: unknown): Profile {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ...DEFAULT_PROFILE };
+  const raw = value as Record<string, unknown>;
+  return {
+    location: typeof raw.location === "string" ? raw.location : "",
+    selfEmployed: raw.selfEmployed === true,
+    chronicMonthlyZar: moneyAtLeastZero(raw.chronicMonthlyZar) ?? 0,
+    dateOfBirth: typeof raw.dateOfBirth === "string" ? raw.dateOfBirth : "",
+    monthlyIncomeZar: moneyAtLeastZero(raw.monthlyIncomeZar) ?? 0,
+    adults: wholeAtLeast(raw.adults, 1) ?? 1,
+    children: wholeAtLeast(raw.children, 0) ?? 0,
+  };
+}
+
+/** The tab's stored profile, or null when none was kept. Never throws. */
+export function readStoredProfile(storage: ProfileStorage): Profile | null {
+  try {
+    const raw = storage.getItem(PROFILE_SESSION_KEY);
+    if (!raw) return null;
+    return parseStoredProfile(JSON.parse(raw) as unknown);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredProfile(storage: ProfileStorage, profile: Profile): boolean {
+  try {
+    storage.setItem(PROFILE_SESSION_KEY, JSON.stringify(profile));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Adds the profile details to the message the assistant receives. */
 export function composeIntent(text: string, profile: Profile): string {
   const context = profileContext(profile);

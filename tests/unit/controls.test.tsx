@@ -10,10 +10,27 @@ import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { Slider } from "@/components/ui/Slider";
 import { Stepper } from "@/components/ui/Stepper";
 import { DEFAULT_PROFILE } from "@/lib/profile";
+import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
+  window.localStorage.clear();
 });
+
+/** jsdom has no matchMedia; the composer compact query needs one to render. */
+function stubMatchMedia(matches = false) {
+  (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn(() => ({
+    matches,
+    media: "",
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(() => false),
+  }));
+}
 
 describe("loan term intake", () => {
   it("offers home loan years beyond the personal loan ceiling", () => {
@@ -136,6 +153,46 @@ describe("PinnedVerdict", () => {
     // The basis appears in the visible row and in the jump button's accessible name.
     expect(container.textContent).toContain("out-of-pocket care gap is priced separately");
     expect(screen.getByRole("button", { name: "Adjust details" })).toBeTruthy();
+  });
+});
+
+describe("Tooltip", () => {
+  it("shows on focus, wires itself as the description, and hides on blur", () => {
+    render(
+      <Tooltip label="Adjust details — recomputes on this device">
+        <button type="button">Adjust</button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button", { name: "Adjust" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+
+    fireEvent.focus(button);
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip.textContent).toContain("recomputes on this device");
+    expect(button.getAttribute("aria-describedby")).toBe(tooltip.id);
+
+    fireEvent.blur(button);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("IntentBar composer draft", () => {
+  it("restores the tab's unsent draft, keeps it saved, and clears it on send", () => {
+    stubMatchMedia();
+    window.sessionStorage.setItem(COMPOSER_DRAFT_KEY, "Compare car cover for R300 000");
+    const onSubmit = vi.fn();
+    render(<IntentBar busy={false} streaming={false} onSubmit={onSubmit} onStop={() => {}} />);
+    const field = screen.getByLabelText("Describe what you need to compare") as HTMLTextAreaElement;
+    expect(field.value).toBe("Compare car cover for R300 000");
+
+    fireEvent.change(field, { target: { value: "Compare car cover for R350 000" } });
+    expect(window.sessionStorage.getItem(COMPOSER_DRAFT_KEY)).toBe(
+      "Compare car cover for R350 000",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    expect(onSubmit).toHaveBeenCalledWith("Compare car cover for R350 000");
+    expect(window.sessionStorage.getItem(COMPOSER_DRAFT_KEY)).toBeNull();
   });
 });
 

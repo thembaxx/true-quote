@@ -12,6 +12,14 @@ import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
 import { BudgetControl, budgetSubtitle } from "./BudgetControl";
+import {
+  draftNullableNumber,
+  draftNumber,
+  draftString,
+  liveDraftKey,
+  readLiveDraft,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export interface InsuranceLiveInput {
   product: InsuranceProduct;
@@ -54,15 +62,36 @@ export function InsuranceLivePanel({
   verified?: boolean;
 }) {
   const range = SUM_INSURED_RANGE[initial.product];
-  const [sumInsured, setSumInsured] = useState(clamp(initial.sumInsuredZar, range.min, range.max));
-  const [age, setAge] = useState(clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX));
-  const [budget, setBudget] = useState<number | null>(
-    initial.maxMonthlyBudgetZar === undefined
-      ? null
-      : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+  const draftKey = liveDraftKey(turnId, "insurance");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [sumInsured, setSumInsured] = useState(() =>
+    draftNumber(
+      draft,
+      "sumInsured",
+      clamp(initial.sumInsuredZar, range.min, range.max),
+      range.min,
+      range.max,
+    ),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [age, setAge] = useState(() =>
+    draftNumber(draft, "age", clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX), AGE_MIN, AGE_MAX),
+  );
+  const [budget, setBudget] = useState<number | null>(() =>
+    draftNullableNumber(
+      draft,
+      "budget",
+      initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+      BUDGET_MIN,
+      BUDGET_MAX,
+    ),
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    draftString(draft, "selectedId", null),
+  );
   const selectionId = useId();
+  usePersistLiveDraft(draftKey, { sumInsured, age, budget, selectedId });
 
   const reset = () => {
     setSumInsured(clamp(initial.sumInsuredZar, range.min, range.max));

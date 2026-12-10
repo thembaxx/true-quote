@@ -20,6 +20,8 @@ import {
 } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 import { CATEGORY_LABEL } from "@/lib/categories";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
 
 /**
@@ -150,7 +152,9 @@ export function CompareSavedSheet({
   const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [diffOnly, setDiffOnly] = useState(false);
+  // The same remembered view choice as the comparison table, so the shelf
+  // opens the way the reader last left it.
+  const [diffOnly, setDiffOnly] = useDifferencesOnlyPreference(false);
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
   // Swipe-to-remove is a fine-pointer gesture only (plans/017 item 8):
   // touch keeps the X buttons and trouble-free sheet scrolling.
@@ -307,18 +311,20 @@ export function CompareSavedSheet({
                         ? `${formatZar(group.spreadZar)} a month apart`
                         : "Same monthly price"}
                     </p>
-                    <button
-                      type="button"
-                      aria-pressed={diffOnly}
-                      onClick={() => setDiffOnly((value) => !value)}
-                      className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        diffOnly
-                          ? "border-accent/40 bg-shell text-ink"
-                          : "border-line/60 bg-shell/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-                      }`}
-                    >
-                      Differences only
-                    </button>
+                    <Tooltip label="Hide figures that are the same across these quotes">
+                      <button
+                        type="button"
+                        aria-pressed={diffOnly}
+                        onClick={() => setDiffOnly(!diffOnly)}
+                        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                          diffOnly
+                            ? "border-accent/40 bg-shell text-ink"
+                            : "border-line/60 bg-shell/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                        }`}
+                      >
+                        Differences only
+                      </button>
+                    </Tooltip>
                   </span>
                 )}
                 {group.quotes.length > 1 &&
@@ -383,14 +389,16 @@ export function CompareSavedSheet({
                                 </h4>
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleRemove(quote)}
-                              aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                              className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            >
-                              <X aria-hidden className="size-4" />
-                            </button>
+                            <Tooltip label="Remove from shelf">
+                              <button
+                                type="button"
+                                onClick={() => handleRemove(quote)}
+                                aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
+                                className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              >
+                                <X aria-hidden className="size-4" />
+                              </button>
+                            </Tooltip>
                           </header>
 
                           {quote.finePrintCatch && (

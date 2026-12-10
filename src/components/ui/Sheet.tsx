@@ -181,6 +181,7 @@ export function Sheet({
                         <motion.button
                           type="button"
                           aria-label="Close"
+                          title="Close"
                           whileTap={press}
                           transition={spring.snappy}
                           className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

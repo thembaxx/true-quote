@@ -10,6 +10,7 @@ import { CATEGORY_SOURCE, type DeskCategory } from "@/lib/categories";
 import type { VerificationReport } from "@/lib/verify/grounding";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -145,26 +146,28 @@ export function VerificationPill({
         animate={{ opacity: 1, y: 0 }}
         transition={spring.gentle}
       >
-        <motion.button
-          type="button"
-          onClick={() => setOpen(true)}
-          whileTap={press}
-          transition={spring.snappy}
-          className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full border border-line/60 bg-shell px-4 py-2 text-caption text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
-          <span className="text-left tabular-nums">
-            <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
-            <span> · {plural(calls, "source")}</span>
-            {warnings.length > 0 && (
-              <span className="font-medium text-warn"> · {warnings.length} note</span>
-            )}
-          </span>
-          <CaretRight
-            aria-hidden
-            className="size-3.5 text-ink-subtle transition-transform duration-short group-hover:translate-x-0.5 group-hover:text-ink"
-          />
-        </motion.button>
+        <Tooltip label="See the rate tables these figures were matched to">
+          <motion.button
+            type="button"
+            onClick={() => setOpen(true)}
+            whileTap={press}
+            transition={spring.snappy}
+            className="group inline-flex min-h-11 w-fit items-center gap-2.5 rounded-full border border-line/60 bg-shell px-4 py-2 text-caption text-ink-muted shadow-link-widget transition-colors duration-short hover:border-edge hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
+            <span className="text-left tabular-nums">
+              <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
+              <span> · {plural(calls, "source")}</span>
+              {warnings.length > 0 && (
+                <span className="font-medium text-warn"> · {warnings.length} note</span>
+              )}
+            </span>
+            <CaretRight
+              aria-hidden
+              className="size-3.5 text-ink-subtle transition-transform duration-short group-hover:translate-x-0.5 group-hover:text-ink"
+            />
+          </motion.button>
+        </Tooltip>
       </motion.div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="What was matched">

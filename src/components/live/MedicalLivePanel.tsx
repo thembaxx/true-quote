@@ -20,6 +20,14 @@ import { LockQuoteButton } from "./LockQuoteButton";
 import { RiskBalance } from "./RiskBalance";
 import { WhatIfControls } from "./WhatIfControls";
 import { BudgetControl, budgetSubtitle } from "./BudgetControl";
+import {
+  draftNullableNumber,
+  draftNumber,
+  draftString,
+  liveDraftKey,
+  readLiveDraft,
+  usePersistLiveDraft,
+} from "./useLiveDraft";
 
 export interface MedicalLiveInput {
   children: number;
@@ -62,33 +70,70 @@ export function MedicalLivePanel({
   verified?: boolean;
   annual?: boolean;
 }) {
-  const [children, setChildren] = useState(clamp(initial.children, 0, CHILD_MAX));
-  const [adults, setAdults] = useState(clamp(initial.adults ?? 1, 1, ADULT_MAX));
-  const [budget, setBudget] = useState<number | null>(
-    initial.maxMonthlyBudgetZar === undefined
-      ? null
-      : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+  const draftKey = liveDraftKey(turnId, "medical");
+  const [draft] = useState(() => readLiveDraft(draftKey));
+  const [children, setChildren] = useState(() =>
+    draftNumber(draft, "children", clamp(initial.children, 0, CHILD_MAX), 0, CHILD_MAX),
   );
-  const [gpVisits, setGpVisits] = useState(
-    clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+  const [adults, setAdults] = useState(() =>
+    draftNumber(draft, "adults", clamp(initial.adults ?? 1, 1, ADULT_MAX), 1, ADULT_MAX),
   );
-  const [specialistVisits, setSpecialistVisits] = useState(
-    clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+  const [budget, setBudget] = useState<number | null>(() =>
+    draftNullableNumber(
+      draft,
+      "budget",
+      initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX),
+      BUDGET_MIN,
+      BUDGET_MAX,
+    ),
+  );
+  const [gpVisits, setGpVisits] = useState(() =>
+    draftNumber(
+      draft,
+      "gpVisits",
+      clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24),
+      0,
+      24,
+    ),
+  );
+  const [specialistVisits, setSpecialistVisits] = useState(() =>
+    draftNumber(
+      draft,
+      "specialistVisits",
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12),
+      0,
+      12,
+    ),
   );
   const chronicInitial =
     initial.chronicMonthlyZar ??
     (profile.chronicMonthlyZar > 0
       ? profile.chronicMonthlyZar
       : DEFAULT_EVENT_MIX.chronicMonthlyZar);
-  const [chronicZar, setChronicZar] = useState(clamp(chronicInitial, 0, CHRONIC_MAX));
+  const [chronicZar, setChronicZar] = useState(() =>
+    draftNumber(draft, "chronicZar", clamp(chronicInitial, 0, CHRONIC_MAX), 0, CHRONIC_MAX),
+  );
   // Carried from the turn, not slider-tuned: admissions enter the annual
   // gap only when the person stated an expectation, and the panel must not
   // silently drop it from the lock evidence.
   const [admissionsPerYear] = useState(
     clamp(initial.admissionsPerYear ?? DEFAULT_EVENT_MIX.admissionsPerYear, 0, 5),
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    draftString(draft, "selectedId", null),
+  );
   const selectionId = useId();
+  usePersistLiveDraft(draftKey, {
+    children,
+    adults,
+    budget,
+    gpVisits,
+    specialistVisits,
+    chronicZar,
+    selectedId,
+  });
 
   const reset = () => {
     setChildren(clamp(initial.children, 0, CHILD_MAX));

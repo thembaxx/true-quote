@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Brand } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { RollCount } from "@/components/ui/RollCount";
 import { ENTRY_TRACE_LINE } from "@/lib/entry-data";
 import { press, spring } from "@/lib/motion";
@@ -89,58 +90,65 @@ export function DeskHeader({
           <div className="flex shrink-0 items-center gap-1.5">
             <AnimatePresence initial={false}>
               {savedCount > 0 && onCompare && (
-                <motion.button
+                <Tooltip
                   key="compare-saved"
-                  type="button"
-                  onClick={onCompare}
-                  aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
-                  title="Compare saved quotes"
-                  initial={{ opacity: 0, scale: 0.9, x: 6 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6 }}
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                  label={`Compare saved quotes. ${savedCount} kept on this device`}
                 >
-                  <Scales aria-hidden className="size-4" weight="bold" />
-                  <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sunshine px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-announcement">
-                    <RollCount value={savedCount} />
-                  </span>
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    onClick={onCompare}
+                    aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
+                    initial={{ opacity: 0, scale: 0.9, x: 6 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                    whileTap={press}
+                    transition={spring.snappy}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                  >
+                    <Scales aria-hidden className="size-4" weight="bold" />
+                    <span className="hidden whitespace-nowrap min-[480px]:inline">Compare</span>
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sunshine px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-announcement">
+                      <RollCount value={savedCount} />
+                    </span>
+                  </motion.button>
+                </Tooltip>
               )}
               {hasMessages && (
-                <motion.button
+                <Tooltip
                   key="new-comparison"
-                  ref={newButtonRef}
-                  type="button"
-                  onClick={() => setConfirmNew(true)}
-                  aria-label="New comparison"
-                  title="New comparison"
-                  initial={{ opacity: 0, scale: 0.9, x: 6 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6 }}
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                  label="Start a new comparison. Clears this conversation in this tab; kept quotes stay"
                 >
-                  <Plus aria-hidden className="size-4" weight="bold" />
-                  <span className="hidden whitespace-nowrap sm:inline">New</span>
-                </motion.button>
+                  <motion.button
+                    ref={newButtonRef}
+                    type="button"
+                    onClick={() => setConfirmNew(true)}
+                    aria-label="New comparison"
+                    initial={{ opacity: 0, scale: 0.9, x: 6 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                    whileTap={press}
+                    transition={spring.snappy}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                  >
+                    <Plus aria-hidden className="size-4" weight="bold" />
+                    <span className="hidden whitespace-nowrap min-[480px]:inline">New</span>
+                  </motion.button>
+                </Tooltip>
               )}
             </AnimatePresence>
-            <motion.button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              title="Menu"
-              whileTap={press}
-              transition={spring.snappy}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-on-hero text-on-announcement transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
-            >
-              <List aria-hidden className="size-5" weight="bold" />
-            </motion.button>
+            <Tooltip label="Menu. Your details and appearance">
+              <motion.button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                aria-haspopup="dialog"
+                whileTap={press}
+                transition={spring.snappy}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-on-hero text-on-announcement transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+              >
+                <List aria-hidden className="size-5" weight="bold" />
+              </motion.button>
+            </Tooltip>
           </div>
         </div>
         <AnimatePresence initial={false}>

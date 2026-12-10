@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Check, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AnimatedTabs } from "@/components/easyui/animated-tabs";
@@ -12,6 +11,8 @@ import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, spring } from "@/lib/motion";
 import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useCadencePreference } from "@/lib/ui-preferences";
 
 const isFigureValue = (value: string) => value.length <= 48 && !/[.!?]\s/.test(value);
 
@@ -48,7 +49,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
   // One cadence rule for offer surfaces: the monthly figure is the hero, and
   // the yearly figure is the opt-in tab (and the pinned annual summary).
   // Cards already lead monthly, so the inline answer stays comparable to them.
-  const [view, setView] = useState<FigureView>("month");
+  // The choice itself is the same remembered preference the decks use.
+  const [cadence, setCadence] = useCadencePreference();
+  const view: FigureView = cadence === "annual" ? "year" : "month";
 
   const best = summary.best;
 
@@ -177,17 +180,20 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         </div>
 
         {hasAnnual && (
-          <AnimatedTabs
-            tabs={[
-              { id: "month", label: "Monthly" },
-              { id: "year", label: "Yearly" },
-            ]}
-            activeTab={view}
-            onChange={(next) => setView(next as FigureView)}
-            renderContent={false}
-            ariaLabel="Show monthly or yearly figure"
-            className="mt-2 shrink-0"
-          />
+          <Tooltip label="Yearly is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+            <div className="mt-2 shrink-0">
+              <AnimatedTabs
+                tabs={[
+                  { id: "month", label: "Monthly" },
+                  { id: "year", label: "Yearly" },
+                ]}
+                activeTab={view}
+                onChange={(next) => setCadence(next === "year" ? "annual" : "monthly")}
+                renderContent={false}
+                ariaLabel="Show monthly or yearly figure"
+              />
+            </div>
+          </Tooltip>
         )}
         <div className="relative mt-1.5 flex items-baseline gap-2">
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
