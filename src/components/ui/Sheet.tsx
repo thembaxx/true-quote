@@ -126,10 +126,17 @@ export function Sheet({
               data-snap={snap}
               style={{ outline: "none" }}
             >
+              {/* layoutRoot: this subtree lives inside the fixed dialog, so
+                  shared-element measurement (the provider tile morphing in
+                  from its card) must ignore the page scroll offset. Exit
+                  rides the snappy spring: dismissal is read on release,
+                  not watched to completion, so it leaves faster than it
+                  arrived. */}
               <motion.div
+                layoutRoot
                 initial={{ opacity: 0, y: 24, scale: 0.975 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 18, scale: 0.98 }}
+                exit={{ opacity: 0, y: 18, scale: 0.98, transition: spring.snappy }}
                 transition={spring.sheet}
                 className="w-full"
               >
