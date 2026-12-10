@@ -99,17 +99,10 @@ describe("desk", () => {
     await expect(screen.getByRole("button", "Send request")).toBeEnabled();
   });
 
-  test("help accordion expands answers in place", { tags: ["help"] }, async ({ app, screen }) => {
+  test("help answers are readable in place", { tags: ["help"] }, async ({ app, screen }) => {
     await app.open("/help");
 
-    const prices = screen.getByRole("button", /Where do the prices come from/);
-    await screen
-      .getByRole("button", /Where do the prices come from/, { expanded: false })
-      .waitFor();
-
-    await prices.click();
-
-    await expect(prices).toHaveAttribute("aria-expanded", "true");
+    await expect(screen.getByRole("heading", "Where do the prices come from?")).toBeVisible();
     await expect(screen.getByText(/Every rand on a card matches a line/)).toBeVisible();
   });
 

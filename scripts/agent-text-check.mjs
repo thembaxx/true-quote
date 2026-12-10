@@ -47,6 +47,15 @@ export const ALLOWED_PACKAGES = new Set([
   "@radix-ui/react-dialog",
   "@radix-ui/react-radio-group",
   "@radix-ui/react-switch",
+  // MDX pilot (plans/019): @next/mdx and @mdx-js/loader are config-time
+  // only (next.config.ts, outside src/); @mdx-js/react provides the MDX
+  // runtime provider, and "mdx" is the type-only MDXComponents interface
+  // src/mdx-components.tsx imports. Copied mdxcn components use only
+  // react, motion and @/lib/utils, already allowed above.
+  "@next/mdx",
+  "@mdx-js/loader",
+  "@mdx-js/react",
+  "mdx",
 ]);
 
 /** A second component system, however small, is the thing the policy forbids. */

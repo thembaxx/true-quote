@@ -267,6 +267,19 @@
  * `color-scheme` too; native controls follow the theme instead of staying light. */
 :root {
   color-scheme: light;
+  /* mdxcn graph tokens (plans/019), mapped onto house tokens like the
+   * shadcn bridge below: one accent, and every var follows both themes
+   * because the house tokens it names are redefined under dark. */
+  --graph-accent: var(--color-accent);
+  --graph-accent-2: var(--graph-accent);
+  --graph-accent-3: var(--graph-accent);
+  --graph-frame: var(--color-edge);
+  --graph-muted: var(--color-ink-muted);
+  --graph-faint: var(--color-ink-subtle);
+  --contrast-14: var(--color-line);
+  --contrast-23: var(--color-line-strong);
+  --contrast-45: var(--color-ink-subtle);
+  --contrast-70: var(--color-ink-muted);
 }
 
 /* ---- Dark: ink-grounded neutrals ---------------------------------------
@@ -356,6 +369,16 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-graph-accent: var(--graph-accent);
+  --color-graph-accent-2: var(--graph-accent-2);
+  --color-graph-accent-3: var(--graph-accent-3);
+  --color-graph-frame: var(--graph-frame);
+  --color-graph-muted: var(--graph-muted);
+  --color-graph-faint: var(--graph-faint);
+  --color-contrast-14: var(--contrast-14);
+  --color-contrast-23: var(--contrast-23);
+  --color-contrast-45: var(--contrast-45);
+  --color-contrast-70: var(--contrast-70);
 }
 
 /* ---- Increased contrast -------------------------------------------------
@@ -1066,4 +1089,21 @@
   display: inline-flex;
   flex-direction: column;
   will-change: transform;
+}
+
+@utility graph-frame {
+    background-image: repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
+    background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+    background-position: 0 0, 100% 0, 0 100%, 0 0;
+    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+
+@utility graph-rule {
+    height: 1px;
+    background-image: repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px);
+}
+
+@utility graph-rule-y {
+    width: 1px;
+    background-image: repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
 }

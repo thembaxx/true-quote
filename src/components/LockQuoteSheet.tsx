@@ -36,6 +36,7 @@ import {
 } from "@/lib/intake";
 import { spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
+import { buildShareText } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
@@ -127,8 +128,7 @@ export function LockQuoteSheet({
   };
 
   const share = async () => {
-    const summary = `${quote.provider} ${quote.name}: ${formatZar(quote.monthlyZar)} a month (indicative). ${quote.finePrintCatch}`;
-    const text = bound ? `QuoteDesk reference ${bound.reference}. ${summary}` : summary;
+    const text = buildShareText({ quote, bound });
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: "QuoteDesk comparison", text });

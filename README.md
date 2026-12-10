@@ -45,6 +45,24 @@ it is the operator channel printed on the Privacy and Help pages and the PDF sch
 and POPIA rights requests have nowhere to go until it is set. It is inlined at build
 time, so rebuild after changing it.
 
+```
++-------------------------- [ .ENV ] --------------------------+
+|                                                              |
+| * GOOGLE_GENERATIVE_AI_API_KEY                               |
+|   Model key. Without it the assistant answers 503.           |
+| * NEXT_PUBLIC_CONTACT_EMAIL                                  |
+|   POPIA channel on Privacy, Help and the PDF schedule.       |
+| * DATA_DIR                                                   |
+|   Durable volume in production; temp fallback is per         |
+|   instance and a lock may be refused as unknown.             |
+|                                                              |
+| Optional: GEMINI_MODEL, GEMINI_FALLBACK_MODEL,               |
+| FLOVIA_API_KEY, RATE_LIMIT_PER_MINUTE.                       |
+| * required                                                   |
+|                                                              |
++--------------------------------------------------------------+
+```
+
 The store and the journals are files, which is the one thing to plan for:
 
 - **A writable, persistent `DATA_DIR`** (a mounted volume, or any machine you own) keeps
@@ -122,6 +140,7 @@ pnpm check:engines      # money invariants on the live engines
 pnpm check:freshness    # provenance rules: every row dated, stale rows fail
 pnpm check:summary      # annual-summary rules on the live derivation
 pnpm check:pdf          # PDF-schedule rules on the generated document
+pnpm check:share-text   # shareable quote text: catch first, no decision id, no intake inputs
 pnpm check:properties   # money properties over generated cases
 pnpm check:impossible   # IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # rules of the lock/bind loop, retention and erasure
@@ -201,6 +220,22 @@ published around September of the prior year (see each row's `rateCardVersion` a
 `sourceUrl`), and a card lapses the moment its year turns. Discovery's year starts in
 April; the others in January. The indicative insurance and credit vintage lapses on its
 own 24-month review clock.
+
+```
++------------------------ [ REFRESH ] -------------------------+
+|                                                              |
+| ● Sep  start reading publisher documents                     |
+| │                                                            |
+| ● Jan  most cards lapse as the year turns                    |
+| │                                                            |
+| ○ Apr  Discovery year starts                                 |
+| │                                                            |
+| ○ 24m  indicative vintage review lapses                      |
+|                                                              |
+| Freshness gate fails stale rows: pnpm check:freshness        |
+|                                                              |
++--------------------------------------------------------------+
+```
 
 Every refreshed row needs all five provenance facts copied from the publisher's own
 document: the figures per dependant class, any child-age or charged-child rule, the

@@ -90,14 +90,10 @@ test("typing an intent enables sending", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
 });
 
-test("help accordion expands answers in place", async ({ page }) => {
+test("help answers are readable in place", async ({ page }) => {
   await page.goto("/help");
 
-  const prices = page.getByRole("button", { name: /Where do the prices come from/ });
-  await expect(prices).toHaveAttribute("aria-expanded", "false");
-
-  await prices.click();
-  await expect(prices).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("heading", { name: "Where do the prices come from?" })).toBeVisible();
   await expect(page.getByText(/Every rand on a card matches a line/)).toBeVisible();
 });
 

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -28,6 +29,7 @@ const CSP = [
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -59,4 +61,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/* MDX pilot (plans/019): compiles .mdx only; .md stays plain docs. */
+const withMDX = createMDX();
+
+export default withMDX(nextConfig);
