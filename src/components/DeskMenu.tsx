@@ -208,9 +208,11 @@ export function DeskMenu({
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The details form starts collapsed on every visit to the menu, not left open from the last.
+  /* oxlint-disable react/set-state-in-effect -- resetting local UI state when the menu closes */
   useEffect(() => {
     if (!open) setDetailsOpen(false);
   }, [open]);
+  /* oxlint-enable react/set-state-in-effect */
   const hasDetails = Boolean(
     profile.dateOfBirth ||
     profile.monthlyIncomeZar ||
