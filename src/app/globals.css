@@ -651,7 +651,7 @@
 .result-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 /* A lone card in a one-column section keeps a card's measure instead of

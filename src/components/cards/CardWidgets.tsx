@@ -43,7 +43,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
   const lowest = rows.reduce((min, row) => (row.pct < min.pct ? row : min), rows[0]);
 
   return (
-    <div className="mt-4">
+    <div className="mt-3">
       <WidgetLabel>Scheme pays</WidgetLabel>
       <ul className="mt-2.5 flex flex-col gap-2.5">
         {rows.map((row, index) => (
@@ -86,7 +86,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
 export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
   if (excessZar === undefined) return null;
   return (
-    <div className="mt-4 flex items-center gap-3 border-t border-line/70 pt-3.5">
+    <div className="mt-3 flex items-center gap-3 border-t border-line/70 pt-3">
       <span
         aria-hidden
         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warn-soft"
@@ -127,7 +127,7 @@ export function InstalmentBreakdown({
   if (total <= 0) return null;
 
   return (
-    <div className="mt-4">
+    <div className="mt-3">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
       <div aria-hidden className="mt-2.5 flex h-2.5 gap-[3px]">
         {segments.map((segment, index) => (
@@ -196,7 +196,7 @@ export function LimitRangeBar({
   const showMarkerLabel = markerPct !== null && markerPct >= 10 && markerPct <= 90;
 
   return (
-    <div className="mt-4">
+    <div className="mt-3">
       <WidgetLabel>Limit range</WidgetLabel>
       <div className="relative mt-7 h-2.5 rounded-full bg-accent-soft">
         {markerPct !== null && (
@@ -251,7 +251,7 @@ export function CostSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="mt-4 border-t border-line/70 pt-3.5">
+    <div className="mt-3 border-t border-line/70 pt-3">
       <span className="flex items-center gap-1.5">
         <Coins aria-hidden className="size-4 shrink-0 text-warn" />
         <span className="whitespace-nowrap text-caption font-semibold leading-none text-ink-muted">

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
+import { OfferCardShell } from "@/components/cards/OfferCardShell";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
@@ -257,6 +258,35 @@ describe("intake spec detection and deck skeleton", () => {
       />,
     );
     expect(screen.queryByRole("status", { name: "Loading comparison" })).toBeNull();
+  });
+});
+
+describe("offer card phone compaction", () => {
+  it("puts the cover-bars widget in the phone-hidden group with the other cover shares", () => {
+    const { container } = render(
+      <OfferCardShell
+        card={{
+          productId: "bonitas-bonstart-plus",
+          category: "medical",
+          provider: "Bonitas",
+          name: "BonStart Plus",
+          monthlyZar: 3200,
+          finePrintCatch: "Network GP visits are unlimited after authorisation.",
+          gpCoverPct: 89,
+          specialistCoverPct: 82,
+          admissionCoverPct: 100,
+        }}
+        heroCaption="per month"
+        basis="Members and dependants"
+      />,
+    );
+    // The bars (five rows on a full medical row) ride in [data-card-more],
+    // which the phone deck CSS hides; every share still reaches the detail
+    // sheet as a row. The catch and hero figure lead the card at all widths.
+    const hiddenGroups = [...container.querySelectorAll("[data-card-more]")];
+    expect(hiddenGroups.some((el) => el.textContent?.includes("Lowest cover"))).toBe(true);
+    expect(screen.getByText(/Network GP visits/)).toBeTruthy();
+    expect(screen.getByText("R3 200")).toBeTruthy();
   });
 });
 

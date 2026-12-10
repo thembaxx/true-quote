@@ -143,9 +143,9 @@ export function AnnualCostCard({
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
       data-deck-card=""
-      className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-4 shadow-link-widget"
+      className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-3 shadow-link-widget"
     >
-      <header className="flex items-center gap-3.5 pb-4">
+      <header className="flex items-center gap-3.5 pb-3">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
         <div className="min-w-0 flex-1">
           <h3 className="font-sans text-callout font-semibold leading-snug text-ink">
@@ -164,7 +164,7 @@ export function AnnualCostCard({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div className="border-t border-line/70 py-4">
+      <div className="border-t border-line/70 py-3">
         <MoneyPair
           primary={formatZar(annualTotalZar)}
           cadence="/ year"
@@ -174,7 +174,7 @@ export function AnnualCostCard({
         {/* The premium/care split and the structured costs lead at every
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
-        <div className="mt-3.5">
+        <div className="mt-3">
           <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
             <motion.span
               className="h-full bg-accent-fill"
@@ -222,7 +222,7 @@ export function AnnualCostCard({
             <ProvenanceLine productId={productId} />
           </div>
           {highlight && (
-            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote text-ink-muted">
+            <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
@@ -230,7 +230,7 @@ export function AnnualCostCard({
         </div>
       </div>
 
-      <div className="mt-auto border-t border-line/70 pt-3">
+      <div className="mt-auto border-t border-line/70 pt-2.5">
         <button
           type="button"
           onClick={open}

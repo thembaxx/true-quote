@@ -163,9 +163,9 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-3 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-1">
+    <dl className="mt-2.5 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-0.5">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline justify-between gap-4 py-2">
+        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
           <dt className="text-caption font-medium text-ink-muted">{row.label}</dt>
           <dd className="figure text-right text-footnote text-ink">{row.value}</dd>
         </div>
@@ -227,7 +227,7 @@ export function CatchBlock({
 
   return (
     <div
-      className="border-t border-line/70 py-4"
+      className="border-t border-line/70 py-3"
       data-catch-expanded={catchExpanded ? "true" : "false"}
     >
       <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">

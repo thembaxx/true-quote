@@ -236,11 +236,11 @@ export function OfferCardShell({
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
       data-deck-card=""
-      className={`card-specular squircle relative flex h-full flex-col rounded-sheet border bg-shell px-4 py-4 ${
+      className={`card-specular squircle relative flex h-full flex-col rounded-sheet border bg-shell px-4 py-3 ${
         rank === 1 ? "border-accent/45" : "border-line/60"
       }`}
     >
-      <header className="flex items-center gap-3.5 pb-4">
+      <header className="flex items-center gap-3.5 pb-3">
         <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
         <div className="min-w-0 flex-1">
           <h3 className="font-sans text-callout font-semibold leading-snug text-ink">
@@ -264,7 +264,7 @@ export function OfferCardShell({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div className="border-t border-line/70 py-4">
+      <div className="border-t border-line/70 py-3">
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}
@@ -283,16 +283,21 @@ export function OfferCardShell({
           }
           if (kind === "cover-bars") {
             return (
-              <CoverBars
-                key={kind}
-                cover={{
-                  gpCoverPct,
-                  specialistCoverPct,
-                  dayClinicCoverPct,
-                  admissionCoverPct,
-                  chronicMedsCoverPct,
-                }}
-              />
+              // Cover shares are the phone-hidden group (the detail sheet
+              // carries every share as a row), so the bars take the same
+              // data-card-more that hides the text line on phones: five
+              // bar rows otherwise set a swipe card's whole height.
+              <div key={kind} data-card-more>
+                <CoverBars
+                  cover={{
+                    gpCoverPct,
+                    specialistCoverPct,
+                    dayClinicCoverPct,
+                    admissionCoverPct,
+                    chronicMedsCoverPct,
+                  }}
+                />
+              </div>
             );
           }
           if (kind === "excess") {
@@ -390,7 +395,7 @@ export function OfferCardShell({
             <ProvenanceLine productId={productId} />
           </div>
           {highlight && (
-            <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote text-ink-muted">
+            <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
@@ -398,7 +403,7 @@ export function OfferCardShell({
         </div>
       </div>
 
-      <div className="mt-auto border-t border-line/70 pt-3">
+      <div className="mt-auto border-t border-line/70 pt-2.5">
         <button
           type="button"
           onClick={open}
