@@ -209,7 +209,7 @@ export function IntentBar({
   const composerSurface =
     dock === "inline" ? "border-line bg-surface-raised" : "border-edge bg-surface-raised";
   const formClassName = showCollapsed
-    ? `squircle group/composer relative flex min-h-12 w-full items-center gap-3 rounded-row border ${composerSurface} px-4 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`
+    ? `squircle group/composer relative flex min-h-12 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`
     : `squircle group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`;
 
   const fieldClassName = showCollapsed
