@@ -14,7 +14,11 @@ const CASES = [
   {
     name: "missing details ask intake, never price",
     text: "Compare medical aid for my family.",
-    expect: { noTools: true, includes: ["IntakeCard"] },
+    expect: {
+      noTools: true,
+      includes: ["IntakeCard"],
+      specElements: [{ type: "IntakeCard", fields: ["children", "childAges", "adults"] }],
+    },
   },
   {
     name: "stated counts ask only the child ages, never the counts again",
@@ -24,7 +28,11 @@ const CASES = [
         text: "Compare medical aid for 2 adults and 2 children in Gauteng.",
       },
     ],
-    expect: { noTools: true, includes: ["IntakeCard"] },
+    expect: {
+      noTools: true,
+      includes: ["IntakeCard"],
+      specElements: [{ type: "IntakeCard", fields: ["childAges"] }],
+    },
   },
   {
     name: "submitted ages price from the stated counts",
@@ -71,7 +79,11 @@ const CASES = [
   {
     name: "a scenario ask without counts asks intake, never invents them",
     text: "What would a GP visit cost out of pocket on Bonitas BonStart Plus?",
-    expect: { noTools: true, includes: ["IntakeCard"] },
+    expect: {
+      noTools: true,
+      includes: ["IntakeCard"],
+      specElements: [{ type: "IntakeCard", fields: ["children", "childAges", "adults"] }],
+    },
   },
   {
     name: "priced medical renders cards",
@@ -159,6 +171,7 @@ async function runCase(caseDef, index, attempt = 0) {
   const tools = new Set();
   const callNames = new Map();
   const toolOutputs = [];
+  const specElements = [];
   let text = "";
   for (const line of raw.split("\n")) {
     if (!line.startsWith("data:")) continue;
@@ -175,6 +188,15 @@ async function runCase(caseDef, index, attempt = 0) {
       if (name) toolOutputs.push({ type: `tool-${name}`, output: chunk.output });
     }
     if (chunk.type === "text-delta" && typeof chunk.delta === "string") text += chunk.delta;
+    if (
+      chunk.type === "data-spec" &&
+      chunk.data?.patch?.op === "add" &&
+      typeof chunk.data.patch.path === "string" &&
+      chunk.data.patch.path.startsWith("/elements/") &&
+      chunk.data.patch.value?.type
+    ) {
+      specElements.push(chunk.data.patch.value);
+    }
   }
   // The rendered spec is resolved server-side from tool outputs (builder
   // primacy), so assert on the built spec, not on patch fragments that a
@@ -215,6 +237,20 @@ async function runCase(caseDef, index, attempt = 0) {
   }
   if (caseDef.expect.builtNull && builtTypes.length > 0) {
     failures.push(`built spec should be empty but has ${[...new Set(builtTypes)].join(",")}`);
+  }
+  for (const expected of caseDef.expect.specElements ?? []) {
+    const hit = specElements.find(
+      (element) =>
+        element.type === expected.type &&
+        (!expected.fields ||
+          JSON.stringify([...(element.props?.fields ?? [])].sort()) ===
+            JSON.stringify([...expected.fields].sort())),
+    );
+    if (!hit) {
+      failures.push(
+        `spec has no ${expected.type}${expected.fields ? ` with fields ${expected.fields.join(",")}` : ""} (got ${specElements.map((e) => e.type).join(",") || "none"})`,
+      );
+    }
   }
   return failures;
 }

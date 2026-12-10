@@ -826,6 +826,14 @@ const CASES = [
         statedDetailsFromText("Compare medical aid for 2 adults and mbili vana.").children,
         2,
       );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and mbirhi vana.").children,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and bana ba batshela.").children,
+        6,
+      );
     },
   ],
   [
@@ -1122,6 +1130,62 @@ const CASES = [
           },
         ),
         { numRuns: 120 },
+      );
+    },
+  ],
+  [
+    "extraction handles corrections, hypotheticals and mixed languages (property)",
+    () => {
+      const AF_WORDS = ["geen", "een", "twee", "drie", "vier", "vyf"];
+      const ZU_ADULTS = { 2: "abantu ababili", 3: "abantu abathathu", 4: "abantu abane" };
+      const ZU_KIDS = { 2: "izingane ezimbili", 3: "izingane ezintathu", 4: "izingane ezine" };
+      fc.assert(
+        fc.property(
+          fc.record({
+            adults: fc.integer({ min: 1, max: 4 }),
+            children: fc.integer({ min: 0, max: 4 }),
+            corrected: fc.integer({ min: 0, max: 4 }),
+            mode: fc.constantFrom("plain", "hypothetical", "correction"),
+            lang: fc.constantFrom("en", "af", "zu"),
+          }),
+          ({ adults, children, corrected, mode, lang }) => {
+            const ages = [3, 5, 7, 9].slice(0, children);
+            let text;
+            if (lang === "zu") {
+              // Post-noun forms are only asserted where the paradigm is used.
+              if (adults < 2 || children < 2) return true;
+              text = `Qhathanisa usizo lwezokwelapha ${ZU_ADULTS[adults]} kanye ${ZU_KIDS[children]}.`;
+            } else if (lang === "af") {
+              const ageText = children > 0 ? ` met ouderdomme ${ages.join(" en ")}` : "";
+              text = `Vergelyk mediese fonds vir ${AF_WORDS[adults]} volwassenes en ${AF_WORDS[children]} kinders${ageText}.`;
+            } else {
+              const ageText = children > 0 ? ` aged ${ages.join(" and ")}` : "";
+              text = `Compare medical aid for ${adults} adults and ${children} children${ageText}.`;
+            }
+            if (mode === "hypothetical") text = `What if we had a third child? ${text}`;
+            if (mode === "correction") text = `${text} Actually ${corrected} children.`;
+
+            let expectedChildren = children;
+            // The Zulu template states counts only; its ages are asked for.
+            let expectedAges = lang === "zu" || children === 0 ? undefined : ages;
+            if (mode === "hypothetical" && expectedChildren < 3) {
+              expectedChildren = 3;
+              expectedAges = undefined;
+            }
+            if (mode === "correction") {
+              expectedChildren = corrected;
+              expectedAges =
+                corrected === children && children > 0 && lang !== "zu" ? ages : undefined;
+            }
+            const stated = statedDetailsFromText(text);
+            return (
+              stated.adults === adults &&
+              stated.children === expectedChildren &&
+              JSON.stringify(stated.childAges) === JSON.stringify(expectedAges)
+            );
+          },
+        ),
+        { numRuns: 150 },
       );
     },
   ],

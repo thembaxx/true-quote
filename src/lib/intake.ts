@@ -872,10 +872,24 @@ const COUNT_WORDS_INT: Record<string, number> = {
   thanu: 5,
   thataro: 3,
   thano: 5,
+  // Verified against reference numeral lists (Tsonga, Sepedi).
+  nwe: 1,
+  mbirhi: 2,
+  nkombo: 7,
+  nhungu: 8,
+  nkaye: 9,
+  khume: 10,
+  tharo: 3,
+  tshela: 6,
+  supa: 7,
+  seswai: 8,
+  senyane: 9,
+  lesome: 10,
+  thatsheletseng: 6,
 };
 
 const NUMBER_WORD_INT =
-  /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano)\b/gi;
+  /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano|nwe|mbirhi|nkombo|nhungu|nkaye|khume|tharo|tshela|supa|seswai|senyane|lesome|thatsheletseng)\b/gi;
 
 function wordToCountInt(raw: string): number | null {
   const word = raw.toLowerCase();
@@ -884,7 +898,7 @@ function wordToCountInt(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano`;
+const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano|nwe|mbirhi|nkombo|nhungu|nkaye|khume|tharo|tshela|supa|seswai|senyane|lesome|thatsheletseng`;
 
 /**
  * A count immediately after a noun: "children: 2", "children: none", "adults 2".
@@ -992,9 +1006,10 @@ const POSTNOUN_CHILD_COUNTS_INT: Record<string, Record<string, number>> = {
     bathataro: 3,
     bahlano: 5,
     bathano: 5,
+    batshela: 6,
   },
-  // Xitsonga and Tshivenda "two children" agreements; other counts ask.
-  vana: { vambiri: 2 },
+  // Xitsonga and Tshivenda agreements (2, and Tsonga 3); other counts ask.
+  vana: { vambiri: 2, vambirhi: 2, vanarhu: 3 },
   vhana: { vhavili: 2 },
 };
 const POSTNOUN_ADULT_COUNTS_INT: Record<string, Record<string, number>> = {
@@ -1116,7 +1131,7 @@ function followedByMonths(text: string, matchEnd: number): boolean {
   return /^\s*(?:,\s*)?(?:\d+\s*)?months?\b/i.test(text.slice(matchEnd, matchEnd + 24));
 }
 
-const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano`;
+const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano|nwe|mbirhi|nkombo|nhungu|nkaye|khume|tharo|tshela|supa|seswai|senyane|lesome|thatsheletseng`;
 
 /**
  * The children's ages, when a complete list is stated: "child ages: 7, 9",
@@ -1183,12 +1198,21 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
   }
   // One child, one age: "child aged 8". Only a single-age reading is trusted,
   // and only beside a child noun or when the stated count is already one.
+  // A following list separator means the age belongs to a list, not a single.
   if (children === null || children === 1) {
+    const notListDigit = String.raw`(?!\s*(?:,|and|&|;|en)\s*\d)`;
+    const notListWord = String.raw`(?!\s*(?:,|and|&|;|en)\s*(?:${AGE_WORD_INT}|\d))`;
     patterns.push(
-      { pattern: /\b(?:children|child|kids)\s+aged\s+(\d{1,2})\b/i, words: false },
       {
         pattern: new RegExp(
-          String.raw`\b(?:children|child|kids)\s+aged\s+(${AGE_WORD_INT})\b`,
+          String.raw`\b(?:children|child|kids)\s+aged\s+(\d{1,2})\b${notListDigit}`,
+          "i",
+        ),
+        words: false,
+      },
+      {
+        pattern: new RegExp(
+          String.raw`\b(?:children|child|kids)\s+aged\s+(${AGE_WORD_INT})\b${notListWord}`,
           "i",
         ),
         words: true,
@@ -1196,8 +1220,21 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
     );
     if (children === 1) {
       patterns.push(
-        { pattern: /\baged\s+(\d{1,2})\b/i, words: false },
-        { pattern: new RegExp(String.raw`\baged\s+(${AGE_WORD_INT})\b`, "i"), words: true },
+        {
+          pattern: new RegExp(
+            String.raw`\b(?:ages?|ouderdomme|ouderdom)\s*[:=]?\s*(\d{1,2})\b${notListDigit}`,
+            "i",
+          ),
+          words: false,
+        },
+        {
+          pattern: new RegExp(String.raw`\baged\s+(\d{1,2})\b${notListDigit}`, "i"),
+          words: false,
+        },
+        {
+          pattern: new RegExp(String.raw`\baged\s+(${AGE_WORD_INT})\b${notListWord}`, "i"),
+          words: true,
+        },
       );
     }
   }
