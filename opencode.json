@@ -4,12 +4,7 @@
     "servers": {
       "e2e": {
         "type": "local",
-        "command": [
-          "pnpm",
-          "exec",
-          "e2e",
-          "mcp"
-        ]
+        "command": ["pnpm", "exec", "e2e", "mcp"]
       }
     }
   }
