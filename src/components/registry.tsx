@@ -2,7 +2,12 @@ import { defineRegistry } from "@json-render/react";
 import { uiCatalog } from "@/lib/catalog";
 import { SectionGrid } from "@/components/cards/SectionGrid";
 import { MetricCard } from "@/components/cards/MetricCard";
-import { ProductComparisonCard } from "@/components/cards/ProductComparisonCard";
+import { MedicalAidCard } from "@/components/cards/MedicalAidCard";
+import { InsuranceCard } from "@/components/cards/InsuranceCard";
+import { PersonalLoanCard } from "@/components/cards/PersonalLoanCard";
+import { CreditCardLimitCard } from "@/components/cards/CreditCardLimitCard";
+import { CreditCardPayoffCard } from "@/components/cards/CreditCardPayoffCard";
+import { HomeLoanCard } from "@/components/cards/HomeLoanCard";
 import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { ActionButton } from "@/components/cards/ActionButton";
@@ -19,7 +24,12 @@ export const { registry } = defineRegistry(uiCatalog, {
   components: {
     SectionGrid: ({ props, children }) => <SectionGrid {...props}>{children}</SectionGrid>,
     MetricCard: ({ props }) => <MetricCard {...props} />,
-    ProductComparisonCard: ({ props }) => <ProductComparisonCard {...props} />,
+    MedicalAidCard: ({ props }) => <MedicalAidCard {...props} />,
+    InsuranceCard: ({ props }) => <InsuranceCard {...props} />,
+    PersonalLoanCard: ({ props }) => <PersonalLoanCard {...props} />,
+    CreditCardLimitCard: ({ props }) => <CreditCardLimitCard {...props} />,
+    CreditCardPayoffCard: ({ props }) => <CreditCardPayoffCard {...props} />,
+    HomeLoanCard: ({ props }) => <HomeLoanCard {...props} />,
     AnnualCostCard: ({ props }) => <AnnualCostCard {...props} />,
     ScenarioSimulatorCard: ({ props }) => <ScenarioSimulatorCard {...props} />,
     ActionButton: ({ props }) => <ActionButton {...props} />,

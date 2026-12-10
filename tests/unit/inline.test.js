@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readInlineSummary } from "@/lib/inline-result";
 
 const offer = (overrides = {}) => ({
-  type: "ProductComparisonCard",
+  type: "MedicalAidCard",
   props: {
     productId: "med-1",
     category: "medical",
@@ -188,7 +188,7 @@ const CASES = [
             children: ["card"],
           },
           card: {
-            type: "ProductComparisonCard",
+            type: "MedicalAidCard",
             props: {
               productId: { $item: "productId" },
               category: "medical",

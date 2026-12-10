@@ -9,7 +9,12 @@
  * in tests/unit/grounding.test.js.
  */
 
-import { OFFER_GAP_FILL_KEYS, OFFER_NUMERIC_ATTRIBUTES, OFFER_STRING_ATTRIBUTES } from "./fields";
+import {
+  OFFER_CARD_TYPES,
+  OFFER_GAP_FILL_KEYS,
+  OFFER_NUMERIC_ATTRIBUTES,
+  OFFER_STRING_ATTRIBUTES,
+} from "./fields";
 
 export type Severity = "error" | "warning";
 
@@ -352,6 +357,8 @@ export interface RateRow {
   totalRepayableZar?: number;
   monthsToSettle?: number;
   monthlyFeeZar?: number;
+  minLimitZar?: number;
+  maxLimitZar?: number;
   highlight?: string;
   gpCopayZar?: number;
   specialistCopayZar?: number;
@@ -407,7 +414,10 @@ function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | 
     asNumber(item.monthlyZar) ??
     asNumber(item.monthlyPremiumZar) ??
     asNumber(item.monthlyTotalZar) ??
-    asNumber(item.monthlyPaymentZar);
+    asNumber(item.monthlyPaymentZar) ??
+    // A credit card limit row carries no payment: its account fee a month is
+    // the monthly figure, and it is also the figure its card heroes.
+    asNumber(item.monthlyFeeZar);
 
   if (!productId || !provider || !name || monthlyZar === null) return null;
   const category = isCategory(item.category) ? item.category : fallback;
@@ -442,6 +452,8 @@ function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | 
     ...attribute("totalRepayableZar", num("totalRepayableZar")),
     ...attribute("monthsToSettle", num("monthsToSettle")),
     ...attribute("monthlyFeeZar", num("monthlyFeeZar")),
+    ...attribute("minLimitZar", num("minLimitZar")),
+    ...attribute("maxLimitZar", num("maxLimitZar")),
     ...attribute("highlight", typeof item.highlight === "string" ? item.highlight : null),
     ...attribute("gpCopayZar", num("gpCopayZar")),
     ...attribute("specialistCopayZar", num("specialistCopayZar")),
@@ -1144,7 +1156,7 @@ export function verifySpec(
       const child = elements[childKey];
       if (
         !child ||
-        (child.type !== "ProductComparisonCard" &&
+        (!OFFER_CARD_TYPES.includes(child.type) &&
           child.type !== "ActionButton" &&
           child.type !== "AnnualCostCard")
       ) {
@@ -1211,7 +1223,7 @@ export function verifySpec(
     }
 
     if (
-      element.type === "ProductComparisonCard" ||
+      OFFER_CARD_TYPES.includes(element.type) ||
       element.type === "ActionButton" ||
       element.type === "AnnualCostCard"
     ) {

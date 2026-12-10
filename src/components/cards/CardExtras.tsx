@@ -78,6 +78,8 @@ export interface OfferAttributes {
   totalRepayableZar?: number;
   monthsToSettle?: number;
   monthlyFeeZar?: number;
+  minLimitZar?: number;
+  maxLimitZar?: number;
   gpCopayZar?: number;
   specialistCopayZar?: number;
   admissionCopayZar?: number;
@@ -143,6 +145,12 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (attributes.monthlyFeeZar !== undefined && attributes.monthlyFeeZar > 0) {
     rows.push({ label: "Account fee a month", value: formatZar(attributes.monthlyFeeZar) });
+  }
+  if (attributes.minLimitZar !== undefined) {
+    rows.push({ label: "Lowest limit", value: formatZar(attributes.minLimitZar) });
+  }
+  if (attributes.maxLimitZar !== undefined) {
+    rows.push({ label: "Highest limit", value: formatZar(attributes.maxLimitZar) });
   }
   if (attributes.monthsToSettle !== undefined) {
     rows.push({ label: "Months to settle", value: `${attributes.monthsToSettle}` });

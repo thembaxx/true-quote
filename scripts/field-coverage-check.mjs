@@ -63,6 +63,7 @@ const SAMPLES = [
     "calculateCreditCardOptions",
     { balanceZar: 40000, monthlyPaymentZar: 2500, monthlyBudgetZar: 3000 },
   ],
+  ["searchCreditCards", { desiredLimitZar: 5000 }],
   ["calculateHomeLoanOptions", { principalZar: 2000000, termMonths: 240, monthlyBudgetZar: 25000 }],
   ["simulateOutOfPocket", { planId: MEDICAL_PLANS[0].id, scenario: "gp_visit" }],
   [

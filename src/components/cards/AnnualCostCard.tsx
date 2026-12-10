@@ -22,7 +22,7 @@ import {
 
 /**
  * One plan over twelve months: premiums plus the year's expected
- * out-of-pocket gap. Same shell grammar as ProductComparisonCard — white
+ * out-of-pocket gap. Same shell grammar as the offer cards — white
  * packet, inset rows, catch before the annual figure. The breakdown bar
  * splits that figure into its premium and care-gap shares; it moves by
  * transform only. The footer's View details button opens the detail
@@ -84,7 +84,7 @@ export function AnnualCostCard({
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
   const streaming = useStreaming();
-  // Same deal-in as ProductComparisonCard: batch mounts stagger by rank;
+  // Same deal-in as the offer cards: batch mounts stagger by rank;
   // cards that stream in one by one never wait.
   const arriveDelay = streaming || reduce ? 0 : dealDelay((rank ?? 1) - 1);
   useDeckRegistration({

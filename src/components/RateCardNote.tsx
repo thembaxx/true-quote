@@ -4,6 +4,8 @@ import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
 import { MEDICAL_PLANS, type MedicalPlan } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
+import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import {
   indicativeDatasetIsCurrent,
@@ -44,6 +46,14 @@ export function rateCardFor(productId: string): RateCardSource | null {
   const credit = CREDIT_OFFERS.find((offer) => offer.id === productId);
   if (credit) {
     return { publisher: credit.lender, meta: credit, published: isPublishedRateCard(credit) };
+  }
+  const card = CREDIT_CARD_OFFERS.find((offer) => offer.id === productId);
+  if (card) {
+    return { publisher: card.issuer, meta: card, published: isPublishedRateCard(card) };
+  }
+  const homeLoan = HOME_LOAN_OFFERS.find((offer) => offer.id === productId);
+  if (homeLoan) {
+    return { publisher: homeLoan.lender, meta: homeLoan, published: isPublishedRateCard(homeLoan) };
   }
   return null;
 }

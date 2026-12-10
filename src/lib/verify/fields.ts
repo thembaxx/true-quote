@@ -40,6 +40,8 @@ export const OFFER_NUMERIC_ATTRIBUTES: readonly OfferAttributeDef[] = [
   { key: "totalRepayableZar", label: "Total repayable" },
   { key: "monthsToSettle", label: "Months to settle" },
   { key: "monthlyFeeZar", label: "Account fee" },
+  { key: "minLimitZar", label: "Lowest limit" },
+  { key: "maxLimitZar", label: "Highest limit" },
   { key: "gpCopayZar", label: "GP co-payment" },
   { key: "specialistCopayZar", label: "Specialist co-payment" },
   { key: "admissionCopayZar", label: "Hospital admission co-payment" },
@@ -65,6 +67,23 @@ export const OFFER_GAP_FILL_KEYS: readonly string[] = [
   "highlight",
 ];
 
+/**
+ * The priced offer card types, one per category ask. The builder emits the
+ * type its tool prices; the verifier and the inline projection check every
+ * one of them against its tool row exactly as they checked the single card
+ * these replaced. `desiredLimitZar` is deliberately absent from the numeric
+ * attributes: it is a top-level search figure the limit widget marks, not a
+ * row attribute a card copies.
+ */
+export const OFFER_CARD_TYPES: readonly string[] = [
+  "MedicalAidCard",
+  "InsuranceCard",
+  "PersonalLoanCard",
+  "CreditCardLimitCard",
+  "CreditCardPayoffCard",
+  "HomeLoanCard",
+];
+
 /** Attribute keys the builder copies per tool, by registry subset. */
 export const BUILDER_ATTRIBUTE_KEYS = {
   insurance: ["excessZar", "annualPremiumZar"],
@@ -84,6 +103,7 @@ export const BUILDER_ATTRIBUTE_KEYS = {
     "totalCostZar",
     "totalRepayableZar",
   ],
+  creditCardLimit: ["annualRatePct", "monthlyFeeZar", "minLimitZar", "maxLimitZar"],
   homeLoan: ["annualRatePct", "monthlyFeeZar", "totalCostZar", "totalRepayableZar"],
   medical: [
     "gpCoverPct",

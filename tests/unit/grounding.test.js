@@ -181,7 +181,7 @@ function build(cards = CARDS, extra = {}) {
         children: patched.map((_, i) => `card-${i}`),
       },
       ...Object.fromEntries(
-        patched.map((props, i) => [`card-${i}`, { type: "ProductComparisonCard", props }]),
+        patched.map((props, i) => [`card-${i}`, { type: "MedicalAidCard", props }]),
       ),
       "grid-2": {
         type: "SectionGrid",
@@ -269,7 +269,7 @@ function repeatSpec(overrides = []) {
         children: ["card"],
       },
       card: {
-        type: "ProductComparisonCard",
+        type: "MedicalAidCard",
         props: {
           productId: { $item: "planId" },
           category: "medical",
@@ -392,7 +392,7 @@ const CASES = [
           children: ["card"],
         },
         card: {
-          type: "ProductComparisonCard",
+          type: "MedicalAidCard",
           props: { productId: { $item: "productId" }, monthlyZar: { $item: "monthlyZar" } },
         },
       },
@@ -749,6 +749,22 @@ const CASES = [
     expect: { ok: true, codes: [] },
   },
   {
+    name: "a server-built credit card limit spec verifies from tool results alone",
+    spec: buildSpecFromToolParts([
+      {
+        type: "tool-searchCreditCards",
+        output: await tools.searchCreditCards.execute({ desiredLimitZar: 5000 }, {}),
+      },
+    ]),
+    parts: [
+      {
+        type: "tool-searchCreditCards",
+        output: await tools.searchCreditCards.execute({ desiredLimitZar: 5000 }, {}),
+      },
+    ],
+    expect: { ok: true, codes: [] },
+  },
+  {
     // Year call first (2 children), monthly call second (0): under
     // first-row-wins the monthly cards were checked against the year's
     // higher premiums and every one failed price_mismatch.
@@ -868,6 +884,38 @@ const CASES = [
 ];
 
 describe("grounding", () => {
+  it("the builder emits each category's own card, and every one verifies", async () => {
+    const builds = [
+      ["searchMedicalPlans", { children: 1 }, "MedicalAidCard"],
+      [
+        "searchInsuranceQuotes",
+        { product: "car", sumInsuredZar: 300000, ageYears: 40 },
+        "InsuranceCard",
+      ],
+      ["calculateCreditOptions", { principalZar: 50000, termMonths: 36 }, "PersonalLoanCard"],
+      ["searchCreditCards", { desiredLimitZar: 5000 }, "CreditCardLimitCard"],
+      [
+        "calculateCreditCardOptions",
+        { balanceZar: 40000, monthlyPaymentZar: 2500 },
+        "CreditCardPayoffCard",
+      ],
+      ["calculateHomeLoanOptions", { principalZar: 2000000, termMonths: 240 }, "HomeLoanCard"],
+    ];
+    for (const [tool, input, cardType] of builds) {
+      const part = { type: `tool-${tool}`, output: await tools[tool].execute(input, {}) };
+      const spec = buildSpecFromToolParts([part]);
+      const types = Object.values(spec.elements).map((element) => element.type);
+      expect(types).toContain(cardType);
+      expect(types).not.toContain("ProductComparisonCard");
+      expect(verifySpec(spec, [part]).ok).toBe(true);
+      if (tool === "searchCreditCards") {
+        const card = Object.values(spec.elements).find((element) => element.type === cardType);
+        expect(card.props.desiredLimitZar).toBe(5000);
+        expect(card.props.monthlyZar).toBe(card.props.monthlyFeeZar);
+      }
+    }
+  });
+
   for (const test of CASES) {
     it(test.name, () => {
       const report = verifySpec(test.spec, test.parts ?? PARTS);

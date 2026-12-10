@@ -7,7 +7,7 @@ import type { InsuranceProduct } from "@/lib/data/insurance-plans";
 
 const MONTHS_PER_YEAR = 12;
 
-/** One priced line in the household total. Field names match ProductComparisonCard props. */
+/** One priced line in the household total. Field names match the offer card props. */
 export interface HouseholdPart {
   category: "medical" | "insurance" | "credit";
   productId: string;

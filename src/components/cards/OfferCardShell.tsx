@@ -13,7 +13,6 @@ import { useDeckCadence, useDeckRegistration } from "@/components/deck-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { priceScopeNote } from "@/lib/price-scope";
 import {
   AttributeRows,
   CatchBlock,
@@ -21,62 +20,17 @@ import {
   ProvenanceLine,
   WithinBudgetPill,
 } from "@/components/cards/CardExtras";
+import {
+  CostSpotlight,
+  CoverBars,
+  ExcessSpotlight,
+  InstalmentBreakdown,
+  LimitRangeBar,
+} from "@/components/cards/CardWidgets";
+import { cardWidgetKinds } from "@/lib/card-widgets";
 
-const BASIS: Record<QuoteCategory, string> = {
-  medical: "Indicative monthly premium, before the scheme's rules and waiting periods.",
-  insurance: "Indicative monthly premium, before the insurer's risk assessment.",
-  credit: "Instalment, fees and credit life, before an affordability assessment.",
-};
-
-/**
- * One priced offer as a shell card: a white surface on the grey desk with
- * typographic sections stacked inside it — the provider row first, then
- * the catch, then the figure and its structured costs. Sections separate
- * by spacing and a hairline, never by nested wells. The catch leads at
- * every width (three clamped lines on phones with a fade and an inline
- * Read full catch expansion, whole in the detail sheet) and the charges
- * (excess, co-payments, fees) stay visible always, per AGENTS.md; only
- * cover shares, provenance and the highlight wait behind the footer's
- * View details button, which opens the one detail sheet where the
- * shortlist lives. The button is the real control at every width, so the
- * catch and figures stay selectable on desktop.
- */
-export function ProductComparisonCard({
-  productId,
-  category,
-  provider,
-  name,
-  monthlyZar,
-  highlight,
-  finePrintCatch,
-  rank,
-  withinBudget,
-  tier,
-  excessZar,
-  annualPremiumZar,
-  annualZar,
-  totalCostZar,
-  annualRatePct,
-  monthlyInstalmentZar,
-  monthlyServiceFeeZar,
-  monthlyCreditLifeZar,
-  initiationFeeZar,
-  lateJoinerPenaltyPct,
-  lateJoinerPenaltyZar,
-  totalRepayableZar,
-  monthsToSettle,
-  monthlyFeeZar,
-  gpCopayZar,
-  specialistCopayZar,
-  admissionCopayZar,
-  dayToDayNote,
-  waitingPeriodNote,
-  gpCoverPct,
-  specialistCoverPct,
-  dayClinicCoverPct,
-  admissionCoverPct,
-  chronicMedsCoverPct,
-}: {
+/** Every prop any offer card variant can hero or list, copied from a tool row. */
+export interface OfferCardProps {
   productId: string;
   category: QuoteCategory;
   provider: string;
@@ -101,6 +55,9 @@ export function ProductComparisonCard({
   totalRepayableZar?: number;
   monthsToSettle?: number;
   monthlyFeeZar?: number;
+  minLimitZar?: number;
+  maxLimitZar?: number;
+  desiredLimitZar?: number;
   gpCopayZar?: number;
   specialistCopayZar?: number;
   admissionCopayZar?: number;
@@ -111,7 +68,68 @@ export function ProductComparisonCard({
   dayClinicCoverPct?: number;
   admissionCoverPct?: number;
   chronicMedsCoverPct?: number;
+}
+
+/**
+ * The trust shell every category card shares: provider row, the catch
+ * leading at every width, the hero figure, the widgets this row's data
+ * earns (resolved by `cardWidgetKinds`, so any credit or insurance row
+ * carrying cover shares, an excess, a limit range, instalment parts or a
+ * settle cost gets its widget without a card change), its structured
+ * costs, provenance, and the one detail sheet button. Charges stay visible
+ * always, per AGENTS.md; only cover shares, provenance and the highlight
+ * wait for the sheet on phones (all three are in it). The button is the
+ * real control at every width, so the catch and figures stay selectable on
+ * desktop. Uniqueness lives in the variant's hero caption and basis plus
+ * the widget stack its data resolves to, not in a second shell.
+ */
+export function OfferCardShell({
+  card,
+  heroCaption,
+  basis,
+}: {
+  card: OfferCardProps;
+  heroCaption: string;
+  basis: string;
 }) {
+  const {
+    productId,
+    category,
+    provider,
+    name,
+    monthlyZar,
+    highlight,
+    finePrintCatch,
+    rank,
+    withinBudget,
+    tier,
+    excessZar,
+    annualPremiumZar,
+    annualZar,
+    totalCostZar,
+    annualRatePct,
+    monthlyInstalmentZar,
+    monthlyServiceFeeZar,
+    monthlyCreditLifeZar,
+    initiationFeeZar,
+    lateJoinerPenaltyPct,
+    lateJoinerPenaltyZar,
+    totalRepayableZar,
+    monthsToSettle,
+    monthlyFeeZar,
+    minLimitZar,
+    maxLimitZar,
+    gpCopayZar,
+    specialistCopayZar,
+    admissionCopayZar,
+    dayToDayNote,
+    waitingPeriodNote,
+    gpCoverPct,
+    specialistCoverPct,
+    dayClinicCoverPct,
+    admissionCoverPct,
+    chronicMedsCoverPct,
+  } = card;
   const { openOffer } = useOfferDetail();
   const reduce = useReducedMotion();
   const streaming = useStreaming();
@@ -126,8 +144,16 @@ export function ProductComparisonCard({
   // medical carries annualZar, insurance its annual premium. Credit cards
   // publish neither, so their sections never offer the toggle.
   const annualFigure = annualZar ?? annualPremiumZar;
+  const source = productId.endsWith("-credit-card")
+    ? "indicative credit card dataset"
+    : productId.endsWith("-home-loan")
+      ? "indicative home loan dataset"
+      : CATEGORY_SOURCE[category];
   const cadenceMode = useDeckCadence();
   const showAnnual = cadenceMode === "annual" && annualFigure !== undefined;
+  // Widgets the row earned: figures they already show are not repeated as
+  // attribute rows beneath them (the detail sheet still lists every row).
+  const kinds = cardWidgetKinds(card);
   useDeckRegistration({
     productId,
     monthlyZar,
@@ -149,6 +175,12 @@ export function ProductComparisonCard({
     detailRows.push({ label: "Over a year", value: formatZar(annualZar) });
   if (annualRatePct !== undefined)
     detailRows.push({ label: "Interest rate a year", value: `${annualRatePct}%` });
+  if (monthlyFeeZar !== undefined)
+    detailRows.push({ label: "Account fee a month", value: formatZar(monthlyFeeZar) });
+  if (minLimitZar !== undefined)
+    detailRows.push({ label: "Lowest limit", value: formatZar(minLimitZar) });
+  if (maxLimitZar !== undefined)
+    detailRows.push({ label: "Highest limit", value: formatZar(maxLimitZar) });
   if (monthlyServiceFeeZar !== undefined)
     detailRows.push({ label: "Service fee a month", value: formatZar(monthlyServiceFeeZar) });
   if (monthlyCreditLifeZar !== undefined)
@@ -184,8 +216,8 @@ export function ProductComparisonCard({
       finePrintCatch,
       highlight,
       rank,
-      basis: BASIS[category],
-      source: CATEGORY_SOURCE[category],
+      basis,
+      source,
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
@@ -225,8 +257,69 @@ export function ProductComparisonCard({
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}
-          caption={priceScopeNote(category).short}
+          caption={heroCaption}
         />
+        {kinds.map((kind) => {
+          if (kind === "limit-range") {
+            return (
+              <LimitRangeBar
+                key={kind}
+                minLimitZar={minLimitZar}
+                maxLimitZar={maxLimitZar}
+                desiredLimitZar={card.desiredLimitZar}
+              />
+            );
+          }
+          if (kind === "cover-bars") {
+            return (
+              <CoverBars
+                key={kind}
+                cover={{
+                  gpCoverPct,
+                  specialistCoverPct,
+                  dayClinicCoverPct,
+                  admissionCoverPct,
+                  chronicMedsCoverPct,
+                }}
+              />
+            );
+          }
+          if (kind === "excess") {
+            return <ExcessSpotlight key={kind} excessZar={excessZar} />;
+          }
+          if (kind === "instalment-breakdown") {
+            return (
+              <InstalmentBreakdown
+                key={kind}
+                instalmentZar={monthlyInstalmentZar}
+                serviceFeeZar={monthlyServiceFeeZar}
+                creditLifeZar={monthlyCreditLifeZar}
+              />
+            );
+          }
+          if (kind === "cost-to-settle") {
+            return (
+              <CostSpotlight
+                key={kind}
+                label="Cost to settle"
+                amountZar={totalCostZar}
+                hint={
+                  monthsToSettle !== undefined
+                    ? `Settles in ${monthsToSettle} months at ${formatZar(monthlyZar)} a month, spending nothing more.`
+                    : undefined
+                }
+              />
+            );
+          }
+          return (
+            <CostSpotlight
+              key={kind}
+              label="Total cost of credit"
+              amountZar={totalCostZar}
+              hint="Registration and transfer costs are not included."
+            />
+          );
+        })}
         {/* Structured costs lead at every width: excess, co-payments and
             fees are never behind the phone deck's View details button.
             Only cover shares, provenance and the highlight wait for the
@@ -234,20 +327,32 @@ export function ProductComparisonCard({
         <AttributeRows
           attributes={{
             tier,
-            excessZar,
+            excessZar: kinds.includes("excess") ? undefined : excessZar,
             annualPremiumZar,
             annualZar,
-            totalCostZar,
+            totalCostZar:
+              kinds.includes("cost-to-settle") || kinds.includes("total-cost")
+                ? undefined
+                : totalCostZar,
             annualRatePct,
-            monthlyInstalmentZar,
-            monthlyServiceFeeZar,
-            monthlyCreditLifeZar,
+            monthlyInstalmentZar: kinds.includes("instalment-breakdown")
+              ? undefined
+              : monthlyInstalmentZar,
+            monthlyServiceFeeZar: kinds.includes("instalment-breakdown")
+              ? undefined
+              : monthlyServiceFeeZar,
+            monthlyCreditLifeZar: kinds.includes("instalment-breakdown")
+              ? undefined
+              : monthlyCreditLifeZar,
             initiationFeeZar,
             lateJoinerPenaltyZar,
             lateJoinerPenaltyPct,
             totalRepayableZar,
-            monthsToSettle,
-            monthlyFeeZar,
+            monthsToSettle: kinds.includes("cost-to-settle") ? undefined : monthsToSettle,
+            // On a limit card the fee is the hero figure itself.
+            monthlyFeeZar: card.desiredLimitZar !== undefined ? undefined : monthlyFeeZar,
+            minLimitZar: kinds.includes("limit-range") ? undefined : minLimitZar,
+            maxLimitZar: kinds.includes("limit-range") ? undefined : maxLimitZar,
             gpCopayZar,
             specialistCopayZar,
             admissionCopayZar,
@@ -259,13 +364,17 @@ export function ProductComparisonCard({
         <div data-card-more>
           <div className="mt-2.5 flex flex-col gap-1">
             <CoverLine
-              cover={{
-                gpCoverPct,
-                specialistCoverPct,
-                dayClinicCoverPct,
-                admissionCoverPct,
-                chronicMedsCoverPct,
-              }}
+              cover={
+                kinds.includes("cover-bars")
+                  ? {}
+                  : {
+                      gpCoverPct,
+                      specialistCoverPct,
+                      dayClinicCoverPct,
+                      admissionCoverPct,
+                      chronicMedsCoverPct,
+                    }
+              }
             />
             <ProvenanceLine productId={productId} />
           </div>

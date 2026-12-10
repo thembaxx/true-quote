@@ -67,12 +67,30 @@ entry below, in the same change. That friction is the point.
 
 <!-- frozen-surface:start -->
 
-tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
-components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, IntakeCard, MetricCard, ProductComparisonCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
+tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchCreditCards, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
+components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, InsuranceCard, IntakeCard, MedicalAidCard, MetricCard, PersonalLoanCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
 <!-- frozen-surface:end -->
 
 ## Decision log
 
+- 2026-12-10 — One card per category ask, composed at runtime: the single
+  generic comparison card is replaced by MedicalAidCard (cover-share bars),
+  InsuranceCard (excess spotlight), PersonalLoanCard (instalment breakdown),
+  CreditCardLimitCard (wanted-limit range bar), CreditCardPayoffCard (cost
+  to settle) and HomeLoanCard (total cost of credit), all on the shared
+  offer shell (catch first, hero, provenance, detail sheet). The server
+  builder selects the card and its widget from the tool result at runtime;
+  the model still never composes priced figures. Uniqueness is anatomy and
+  hero semantics per category, not a second trust model.
+- 2026-12-10 — Wanting a card at a limit is its own tool (`searchCreditCards`):
+  the payoff tool priced a wanted limit as a balance owed, and one stated
+  amount satisfied both the balance and the payment in the intake gate, so
+  "credit card for R5 000" could price a payoff nobody stated. The limit
+  search returns the banks whose limit ranges cover the wanted amount,
+  cheapest account fee first, reusing `ProductComparisonCard` unchanged as a
+  component (fee hero, rate and limit-range attributes); no new catalog
+  component. The payoff tool and its gate (a bare amount is never payment
+  evidence) are unchanged for balances actually owed.
 - 2026-12-09 — Builder primacy: priced cards are built deterministically
   from tool results; the model emits extras and prose only. Live evidence:
   model-composed specs failed grounding on 2 of 5 audited turns and long

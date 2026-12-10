@@ -113,9 +113,9 @@ function section(builder: Builder, title: string, cardIds: string[], subtitle?: 
   return id;
 }
 
-function offerCard(builder: Builder, props: Record<string, unknown>): string {
+function offerCard(builder: Builder, props: Record<string, unknown>, type: string): string {
   const id = nextId(builder, "card");
-  builder.elements[id] = { type: "ProductComparisonCard", props };
+  builder.elements[id] = { type, props };
   return id;
 }
 
@@ -257,7 +257,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           index + 1,
         );
         medicalExtras(props, row);
-        return offerCard(builder, props);
+        return offerCard(builder, props, "MedicalAidCard");
       });
       sectionIds.push(section(builder, "Medical aid options", ids));
     } else if (tool === "searchInsuranceQuotes") {
@@ -281,7 +281,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           index + 1,
         );
         for (const key of BUILDER_ATTRIBUTE_KEYS.insurance) putNum(props, row, key);
-        return offerCard(builder, props);
+        return offerCard(builder, props, "InsuranceCard");
       });
       sectionIds.push(section(builder, "Insurance options", ids));
     } else if (tool === "calculateCreditOptions") {
@@ -310,7 +310,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         for (const key of BUILDER_ATTRIBUTE_KEYS.credit) {
           putNum(props, row, key);
         }
-        return offerCard(builder, props);
+        return offerCard(builder, props, "PersonalLoanCard");
       });
       sectionIds.push(section(builder, "Personal loan options", ids));
       chartId ??= chartFor(
@@ -318,6 +318,46 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         str(rows[0], "lender"),
         str(rows[0], "product"),
         rows[0].balanceTrend,
+      );
+    } else if (tool === "searchCreditCards") {
+      // Ranked by account fee a month, the one certain monthly cost of
+      // holding the card; the interest rate rides along as an attribute
+      // because what the holder spends is unknown.
+      const rows = sortedBy(
+        rowsOf(output, ["options"]).filter((row) =>
+          usableOffer(row, "offerId", "lender", "product", "monthlyFeeZar"),
+        ),
+        "monthlyFeeZar",
+      );
+      if (rows.length === 0) continue;
+      const ids = rows.map((row, index) => {
+        const props = baseOfferProps(
+          row,
+          {
+            id: str(row, "offerId"),
+            provider: str(row, "lender"),
+            name: str(row, "product"),
+            monthly: num(row, "monthlyFeeZar") ?? 0,
+          },
+          "credit",
+          index + 1,
+        );
+        for (const key of BUILDER_ATTRIBUTE_KEYS.creditCardLimit) {
+          putNum(props, row, key);
+        }
+        // The wanted limit is a top-level result figure, not a row field:
+        // it marks the range bar, and the section title already carries it.
+        putNum(props, output, "desiredLimitZar");
+        return offerCard(builder, props, "CreditCardLimitCard");
+      });
+      const wanted = num(output, "desiredLimitZar");
+      sectionIds.push(
+        section(
+          builder,
+          wanted !== undefined ? `Credit cards for a R${Math.round(wanted)} limit` : "Credit cards",
+          ids,
+          "Cheapest account fee first. Interest applies to amounts you spend, not to the limit itself.",
+        ),
       );
     } else if (tool === "calculateCreditCardOptions") {
       const rows = sortedBy(
@@ -342,7 +382,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         for (const key of BUILDER_ATTRIBUTE_KEYS.creditCard) {
           putNum(props, row, key);
         }
-        return offerCard(builder, props);
+        return offerCard(builder, props, "CreditCardPayoffCard");
       });
       sectionIds.push(section(builder, "Credit card payoff", ids));
       chartId ??= chartFor(
@@ -374,7 +414,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         for (const key of BUILDER_ATTRIBUTE_KEYS.homeLoan) {
           putNum(props, row, key);
         }
-        return offerCard(builder, props);
+        return offerCard(builder, props, "HomeLoanCard");
       });
       sectionIds.push(section(builder, "Home loan options", ids));
       chartId ??= chartFor(
@@ -444,7 +484,15 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
           index + 1,
         );
         putNum(props, row, "annualZar");
-        return offerCard(builder, props);
+        // A household part is still its category's card, with only the
+        // figures a part row carries; widgets stay hidden without them.
+        const type =
+          category === "medical"
+            ? "MedicalAidCard"
+            : category === "insurance"
+              ? "InsuranceCard"
+              : "PersonalLoanCard";
+        return offerCard(builder, props, type);
       });
       sectionIds.push(
         section(

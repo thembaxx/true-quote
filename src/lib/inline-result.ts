@@ -1,4 +1,5 @@
 import type { Spec } from "@json-render/core";
+import { OFFER_CARD_TYPES } from "@/lib/verify/fields";
 
 export type InlineCategory = "medical" | "insurance" | "credit";
 
@@ -178,7 +179,7 @@ export function readInlineSummary(spec: Spec | null | undefined): InlineSummary 
     const props = resolveValue(isRecord(element.props) ? element.props : {}, spec.state, scopes);
     if (!isRecord(props)) return;
 
-    if (element.type === "ProductComparisonCard" || element.type === "AnnualCostCard") {
+    if (OFFER_CARD_TYPES.includes(element.type) || element.type === "AnnualCostCard") {
       const offer = readOffer(props);
       if (!offer) return;
       const existing = offers.get(offer.productId);

@@ -4,6 +4,19 @@ import { z } from "zod";
 import { FIELD_IDS } from "@/lib/intake";
 
 const zarAmount = z.number().min(0).max(100_000_000);
+const pctAmount = z.number().min(0).max(100);
+
+/** Props every category offer card shares; each card adds only its own figures. */
+const offerCardBase = {
+  productId: z.string().max(80),
+  category: z.enum(["medical", "insurance", "credit"]),
+  provider: z.string().max(60),
+  name: z.string().max(80),
+  monthlyZar: zarAmount,
+  highlight: z.string().max(120).optional(),
+  rank: z.number().int().min(1).optional(),
+  withinBudget: z.boolean().optional(),
+};
 
 /**
  * Generative UI catalog. Every prop maps 1:1 to a field returned by a tool in
@@ -19,7 +32,7 @@ export const uiCatalog = defineCatalog(schema, {
       }),
       slots: ["default"],
       description:
-        "Layout wrapper for comparisons. Wrap every group of AnnualCostCard, ProductComparisonCard, MetricCard or ScenarioSimulatorCard in one SectionGrid. columns: 1 to 3.",
+        "Layout wrapper for comparisons. Wrap every group of AnnualCostCard, MedicalAidCard, InsuranceCard, PersonalLoanCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, MetricCard or ScenarioSimulatorCard in one SectionGrid. columns: 1 to 3.",
     },
     MetricCard: {
       props: z.object({
@@ -33,45 +46,90 @@ export const uiCatalog = defineCatalog(schema, {
       description:
         "A single headline figure, such as a cheapest premium, an expected co-payment, an expected annual gap or a total cost. value is pre-formatted text such as 'R2 040 / month'. Always also set amountZar to the same tool figure as a number (for example monthlyPremiumZar, annualTotalZar, monthlyTotalZar, budgetGapZar or totalCostZar) and cadence to its unit (month, year, term or once): the typed amount is what gets checked.",
     },
-    ProductComparisonCard: {
+    MedicalAidCard: {
       props: z.object({
-        productId: z.string().max(80),
-        category: z.enum(["medical", "insurance", "credit"]),
-        provider: z.string().max(60),
-        name: z.string().max(80),
-        monthlyZar: zarAmount,
-        highlight: z.string().max(120).optional(),
+        ...offerCardBase,
         finePrintCatch: z.string().max(300),
-        rank: z.number().int().min(1).optional(),
-        withinBudget: z.boolean().optional(),
         tier: z.enum(["hospital-only", "saver", "comprehensive"]).optional(),
+        gpCoverPct: pctAmount.optional(),
+        specialistCoverPct: pctAmount.optional(),
+        dayClinicCoverPct: pctAmount.optional(),
+        admissionCoverPct: pctAmount.optional(),
+        chronicMedsCoverPct: pctAmount.optional(),
+        gpCopayZar: zarAmount.optional(),
+        specialistCopayZar: zarAmount.optional(),
+        admissionCopayZar: zarAmount.optional(),
+        lateJoinerPenaltyPct: pctAmount.optional(),
+        lateJoinerPenaltyZar: zarAmount.optional(),
+        dayToDayNote: z.string().min(1).max(120).optional(),
+        waitingPeriodNote: z.string().min(1).max(200).optional(),
+        annualZar: zarAmount.optional(),
+      }),
+      description:
+        "One medical scheme plan from searchMedicalPlans (or a household medical part). The premium heroes, then cover-share bars show what the scheme pays (gpCoverPct, specialistCoverPct, dayClinicCoverPct, admissionCoverPct, chronicMedsCoverPct). Field map: productId = planId; provider = scheme; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy tier, the five cover shares, the co-payments gpCopayZar, specialistCopayZar, admissionCopayZar, lateJoinerPenaltyPct and lateJoinerPenaltyZar (when both age inputs were given), dayToDayNote, waitingPeriodNote, withinBudget and annualZar (a household part) exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+    },
+    InsuranceCard: {
+      props: z.object({
+        ...offerCardBase,
+        finePrintCatch: z.string().max(300),
         excessZar: zarAmount.optional(),
         annualPremiumZar: zarAmount.optional(),
-        annualZar: zarAmount.optional(),
-        totalCostZar: zarAmount.optional(),
-        gpCoverPct: z.number().min(0).max(100).optional(),
-        specialistCoverPct: z.number().min(0).max(100).optional(),
-        dayClinicCoverPct: z.number().min(0).max(100).optional(),
-        admissionCoverPct: z.number().min(0).max(100).optional(),
-        chronicMedsCoverPct: z.number().min(0).max(100).optional(),
-        annualRatePct: z.number().min(0).max(100).optional(),
+      }),
+      description:
+        "One short-term or life insurance quote from searchInsuranceQuotes (or a household insurance part). The premium heroes, then the excess per claim spotlights what the policyholder pays when claiming. Field map: productId = planId; provider = provider; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy excessZar, annualPremiumZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+    },
+    PersonalLoanCard: {
+      props: z.object({
+        ...offerCardBase,
+        finePrintCatch: z.string().max(300),
+        annualRatePct: pctAmount.optional(),
         monthlyInstalmentZar: zarAmount.optional(),
         monthlyServiceFeeZar: zarAmount.optional(),
         monthlyCreditLifeZar: zarAmount.optional(),
         initiationFeeZar: zarAmount.optional(),
-        lateJoinerPenaltyPct: z.number().min(0).max(100).optional(),
-        lateJoinerPenaltyZar: zarAmount.optional(),
+        totalCostZar: zarAmount.optional(),
         totalRepayableZar: zarAmount.optional(),
-        monthsToSettle: z.number().int().min(0).max(600).optional(),
-        monthlyFeeZar: zarAmount.optional(),
-        gpCopayZar: zarAmount.optional(),
-        specialistCopayZar: zarAmount.optional(),
-        admissionCopayZar: zarAmount.optional(),
-        dayToDayNote: z.string().min(1).max(120).optional(),
-        waitingPeriodNote: z.string().min(1).max(200).optional(),
       }),
       description:
-        "One offer from a search tool result. Field map: productId = planId (medical, insurance) or offerId (credit); provider = scheme (medical), provider (insurance) or lender (credit); name = plan (medical, insurance) or product (credit); monthlyZar = monthlyPremiumZar (medical, insurance), monthlyTotalZar (credit and home loan) or monthlyPaymentZar (credit card, the fixed monthly payment); highlight = highlight when present. Copy these structured fields exactly when the row carries them: withinBudget and tier (medical), the five cover shares gpCoverPct, specialistCoverPct, dayClinicCoverPct, admissionCoverPct, chronicMedsCoverPct and the co-payments gpCopayZar, specialistCopayZar, admissionCopayZar (medical), excessZar and annualPremiumZar (insurance), totalCostZar, totalRepayableZar, annualRatePct, monthlyInstalmentZar, monthlyServiceFeeZar, monthlyCreditLifeZar, initiationFeeZar and monthlyFeeZar (credit products), monthsToSettle (credit card), lateJoinerPenaltyPct and lateJoinerPenaltyZar (medical, when both age inputs were given), annualZar (a household part from planHousehold). Omit a field the row does not carry; never compute one. finePrintCatch is REQUIRED and is shown as an amber callout. Shortlist is built in.",
+        "One personal or car loan offer from calculateCreditOptions (or a household loan part). The monthly total heroes, then a breakdown bar splits it into instalment, service fee and credit life. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyInstalmentZar, monthlyServiceFeeZar, monthlyCreditLifeZar, initiationFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+    },
+    CreditCardLimitCard: {
+      props: z.object({
+        ...offerCardBase,
+        finePrintCatch: z.string().max(300),
+        annualRatePct: pctAmount.optional(),
+        monthlyFeeZar: zarAmount.optional(),
+        minLimitZar: zarAmount.optional(),
+        maxLimitZar: zarAmount.optional(),
+        desiredLimitZar: zarAmount.optional(),
+      }),
+      description:
+        "One bank's credit card from searchCreditCards, for a wanted limit. The account fee a month heroes, then a limit-range bar marks the wanted limit (desiredLimitZar, the search's wanted limit) inside the range this card can offer (minLimitZar to maxLimitZar). Field map: productId = offerId; provider = lender (the bank); name = product; monthlyZar = monthlyFeeZar (the account fee a month); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, minLimitZar, maxLimitZar and desiredLimitZar exactly when the result carries them. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+    },
+    CreditCardPayoffCard: {
+      props: z.object({
+        ...offerCardBase,
+        finePrintCatch: z.string().max(300),
+        annualRatePct: pctAmount.optional(),
+        monthlyFeeZar: zarAmount.optional(),
+        monthsToSettle: z.number().int().min(0).max(600).optional(),
+        totalCostZar: zarAmount.optional(),
+        totalRepayableZar: zarAmount.optional(),
+      }),
+      description:
+        "One credit card payoff offer from calculateCreditCardOptions, settling a balance owed. The fixed monthly payment heroes, then the cost to settle spotlights totalCostZar over monthsToSettle. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyPaymentZar (the fixed monthly payment); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, monthsToSettle, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+    },
+    HomeLoanCard: {
+      props: z.object({
+        ...offerCardBase,
+        finePrintCatch: z.string().max(300),
+        annualRatePct: pctAmount.optional(),
+        monthlyFeeZar: zarAmount.optional(),
+        totalCostZar: zarAmount.optional(),
+        totalRepayableZar: zarAmount.optional(),
+      }),
+      description:
+        "One home loan (bond) offer from calculateHomeLoanOptions. The monthly total heroes, then the total cost of credit spotlights totalCostZar, with registration and transfer costs named as excluded. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
     },
     AnnualCostCard: {
       props: z.object({
@@ -139,7 +197,7 @@ export const uiCatalog = defineCatalog(schema, {
         submitLabel: z.string().max(40),
       }),
       description:
-        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question still needs, from dateOfBirth, adults, children, childAges, creditableCoverYears, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm, cardBalance, cardPayment (1 to 8): a value the person already stated in their message is never listed again. childAges appears only as a follow-up step when there is at least one child. creditableCoverYears is asked only for a medical question and only estimates a late-joiner penalty. dateOfBirth feeds insurance age and, for medical, the late-joiner penalty only; medical schemes are community rated and may not charge more for an older member. Emit it alone, with no product card in the same turn.",
+        "Collects details from the person before a quote can be priced: one question per step, then a review and submit. It contains no figures and is not a quote, so never put ZAR amounts, premiums, estimates or tool results in it. fields lists only the intake field ids this question still needs, from dateOfBirth, adults, children, childAges, creditableCoverYears, monthlyIncome, chronicSpend, province, selfEmployed, sumInsured, loanAmount, loanTerm, cardBalance, cardPayment, cardLimit (1 to 8): a value the person already stated in their message is never listed again. childAges appears only as a follow-up step when there is at least one child. creditableCoverYears is asked only for a medical question and only estimates a late-joiner penalty. dateOfBirth feeds insurance age and, for medical, the late-joiner penalty only; medical schemes are community rated and may not charge more for an older member. Emit it alone, with no product card in the same turn.",
     },
     CompareTableCard: {
       props: z.object({
