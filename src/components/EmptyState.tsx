@@ -7,6 +7,7 @@ import { Bank, Car, CaretRight, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { CreditLine } from "@/components/CreditLine";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 const SUGGESTION_ICONS = {
@@ -110,6 +111,8 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
           </span>
         ))}
       </nav>
+
+      <CreditLine tone="hero" className="mt-1" />
     </section>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { HelpGraphic } from "@/components/ui/HelpGraphic";
 import { ContactNote } from "@/components/ContactNote";
+import { CreditLine } from "@/components/CreditLine";
 
 export const metadata: Metadata = {
   title: "Help & frequently asked questions",
@@ -156,6 +157,8 @@ export default function HelpPage() {
           pages cover what is kept and who sees it. For anything else,{" "}
           <ContactNote variant="help" />
         </p>
+
+        <CreditLine className="mt-12" />
       </main>
     </div>
   );
