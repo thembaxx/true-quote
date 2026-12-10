@@ -10,6 +10,7 @@ import {
   balanceTrend,
   matchesProvider,
   pctOfCents,
+  scheduleTotalCents,
   toCents,
   toZar,
   type BalancePoint,
@@ -49,7 +50,15 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
   const serviceCents = Math.min(toCents(offer.serviceFeeZar), toCents(NCA_SERVICE_FEE_CAP_ZAR));
   const creditLifeCents = pctOfCents(principalCents, CREDIT_LIFE_MONTHLY_PCT);
   const monthlyTotalCents = instalmentCents + serviceCents + creditLifeCents;
-  const totalRepayableCents = monthlyTotalCents * termMonths + initiationCents;
+  // Exact schedule total (final month settles the rounding residue), not instalment × term.
+  const totalRepayableCents =
+    scheduleTotalCents(
+      principalCents,
+      offer.annualRatePct,
+      monthlyTotalCents,
+      termMonths,
+      serviceCents + creditLifeCents,
+    ) + initiationCents;
   return {
     offerId: offer.id,
     lender: offer.lender,

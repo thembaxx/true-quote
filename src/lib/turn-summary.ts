@@ -1,5 +1,5 @@
 import { isToolUIPart, type UIMessage } from "ai";
-import { formatZar } from "@/lib/engine/money";
+import { formatZar, round2 } from "@/lib/engine/money";
 
 /**
  * The annual view of a finished turn, derived from the same tool results the verifier reads.
@@ -90,7 +90,9 @@ function countLabel(count: number, one: string, many: string): string {
 }
 
 function averageOf(values: number[]): number {
-  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  // Exact mean: rounding to whole rand before an annualisation would drift the average by
+  // up to R6 a year. Callers round to cents once, at the figure they display.
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 /** Reads the offer behind a three-figure row, keeping every figure the rate table returned. */
@@ -133,7 +135,7 @@ function fromMedicalYear(output: unknown): TurnSummary | null {
     cadence: "a year",
     countLabel: countLabel(totals.length, "plan", "plans"),
     count: totals.length,
-    averageZar: averageOf(totals),
+    averageZar: round2(averageOf(totals)),
     ...(cheapestOffer
       ? {
           cheapest: {
@@ -218,7 +220,7 @@ function fromMedicalSearch(output: unknown): TurnSummary | null {
     cadence: "a year",
     countLabel: countLabel(monthly.length, "plan", "plans"),
     count: monthly.length,
-    averageZar: averageOf(monthly) * 12,
+    averageZar: round2(averageOf(monthly) * 12),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. The year's out-of-pocket care gap is priced separately.",
     source: "medical rate table",
@@ -259,7 +261,7 @@ function fromInsuranceSearch(output: unknown): TurnSummary | null {
     cadence: "a year",
     countLabel: countLabel(monthly.length, "quote", "quotes"),
     count: monthly.length,
-    averageZar: averageOf(monthly) * 12,
+    averageZar: round2(averageOf(monthly) * 12),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Premiums only. Excess and exclusions are on each card.",
     source: "insurance rate table",
@@ -301,7 +303,7 @@ function fromCredit(output: unknown): TurnSummary | null {
     cadence: term ? `over ${term} months` : "over the term",
     countLabel: countLabel(costs.length, "offer", "offers"),
     count: costs.length,
-    averageZar: averageOf(costs),
+    averageZar: round2(averageOf(costs)),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Interest, NCA-capped fees and credit life, before an affordability assessment.",
     source: "personal loan rate table",
@@ -339,7 +341,7 @@ function fromHomeLoan(output: unknown): TurnSummary | null {
     cadence: term ? `over ${term} months` : "over the term",
     countLabel: countLabel(costs.length, "offer", "offers"),
     count: costs.length,
-    averageZar: averageOf(costs),
+    averageZar: round2(averageOf(costs)),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Interest over the full term. Registration and transfer costs are extra.",
     source: "home loan rate table",
@@ -378,7 +380,7 @@ function fromCreditCard(output: unknown): TurnSummary | null {
     cadence: months ? `over ${months} months` : "to settle",
     countLabel: countLabel(costs.length, "card", "cards"),
     count: costs.length,
-    averageZar: averageOf(costs),
+    averageZar: round2(averageOf(costs)),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Interest and fees while paying the fixed amount every month.",
     source: "credit card rate table",
@@ -417,7 +419,7 @@ function fromCreditCardLimit(output: unknown): TurnSummary | null {
     cadence: "a month",
     countLabel: countLabel(fees.length, "card", "cards"),
     count: fees.length,
-    averageZar: averageOf(fees),
+    averageZar: round2(averageOf(fees)),
     ...(cheapestOffer ? { cheapest: cheapestOffer } : {}),
     basis: "Account fee a month, before interest on amounts you spend.",
     source: "credit card rate table",

@@ -78,16 +78,18 @@ function insurancePart(quote: InsuranceQuote): HouseholdPart {
   };
 }
 
-function creditPart(option: CreditOptionResult): HouseholdPart {
+function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPart {
+  // What the loan actually costs over the next twelve months: a loan that ends inside the
+  // year counts only the instalments paid in it, not twelve instalments it never charges.
+  const monthsInYear = Math.min(Math.max(termMonths, 0), MONTHS_PER_YEAR);
   return {
     category: "credit",
     productId: option.offerId,
     provider: option.lender,
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
-    // A year of repayments plus the once-off initiation fee.
     annualZar: toZar(
-      toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar),
+      toCents(option.monthlyTotalZar) * monthsInYear + toCents(option.initiationFeeZar),
     ),
     finePrintCatch: option.finePrintCatch,
   };
@@ -135,7 +137,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
   if (input.loan) {
     const option = searchCredit(input.loan).options[0];
     if (option) {
-      parts.push(creditPart(option));
+      parts.push(creditPart(option, input.loan.termMonths));
     } else {
       unpriced.push({ category: "credit", reason: "No loan offer matched this amount and term." });
       caveats.push("No loan offer matched, so the total omits credit.");
@@ -155,7 +157,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     unpriced,
     caveats: [
       "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",
-      "The annual total adds each line's own twelve months: medical aid includes the expected care gap, credit includes the initiation fee, and insurance assumes no claims.",
+      "The annual total adds what each line costs over the next twelve months: medical aid includes the expected care gap, a loan ending inside the year counts only the instalments paid in it plus its initiation fee, and insurance assumes no claims.",
       "Three indicative figures added together are still indicative. Final premiums require underwriting and an affordability check.",
       ...caveats,
     ],

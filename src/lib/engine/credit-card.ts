@@ -138,9 +138,10 @@ export function searchCreditCard(input: {
   neverSettlesCount: number;
   caveats: string[];
 } {
-  const inRange = CREDIT_CARD_OFFERS.filter(
-    (o) => input.balanceZar >= o.minLimitZar && input.balanceZar <= o.maxLimitZar,
-  );
+  // A balance being paid down can sit below a card's minimum opening limit — the minimum
+  // governs opening a new card at that limit, not settling what is already owed. Only a
+  // balance above the card's maximum limit cannot be settled on it.
+  const inRange = CREDIT_CARD_OFFERS.filter((o) => input.balanceZar <= o.maxLimitZar);
   const options: CreditCardOptionResult[] = [];
   let neverSettlesCount = 0;
   for (const offer of inRange) {
@@ -190,7 +191,7 @@ export function searchCreditCard(input: {
       "Indicative cards only. The limit and rate depend on an affordability and credit assessment.",
       "Figures assume you pay the same amount every month and spend nothing more on the card.",
       "Paying only the minimum usually costs far more than paying a fixed amount: interest compounds on the outstanding balance.",
-      `Showing ${options.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset.`,
+      `Showing ${filtered.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset.`,
     ],
   };
 }

@@ -60,6 +60,32 @@ export function balanceTrend(
   return points;
 }
 
+/**
+ * Exact total paid over the schedule `balanceTrend` plots, in cents: every month's payment
+ * with the final month settling whatever rounding left, mirroring that simulation step for
+ * step. Totals derived as instalment × months drift from this by the final month's
+ * rounding residue — small, but a total that disagrees with its own trend is a wrong figure.
+ */
+export function scheduleTotalCents(
+  principalCents: number,
+  annualRatePct: number,
+  monthlyPaymentCents: number,
+  months: number,
+  monthlyFeeCents = 0,
+): number {
+  const monthlyRate = annualRatePct / 100 / 12;
+  let balanceCents = principalCents;
+  let totalCents = 0;
+  for (let month = 1; month <= months && balanceCents > 0; month += 1) {
+    const interestCents = Math.round(balanceCents * monthlyRate);
+    const dueCents = balanceCents + interestCents + monthlyFeeCents;
+    const paymentCents = month === months ? dueCents : Math.min(monthlyPaymentCents, dueCents);
+    totalCents += paymentCents;
+    balanceCents = dueCents - paymentCents;
+  }
+  return totalCents;
+}
+
 /** Monthly instalment in cents for an amortising loan (standard annuity formula). */
 export function amortizedPaymentCents(
   principalCents: number,

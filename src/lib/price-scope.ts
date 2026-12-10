@@ -26,9 +26,13 @@ const SCOPE: Record<PriceScopeCategory, PriceScope> = {
     detail: "A claim may carry an excess. The premium is not the whole cost of an incident.",
   },
   credit: {
-    short: "Includes fees and credit life",
+    // One sentence for every credit kind, true for each: personal-loan instalments carry
+    // the service fee and credit life, home-loan instalments carry the monthly fee, and a
+    // card's monthly figure is its account fee. Once-off charges differ by kind, so the
+    // sentence names them generically rather than claiming fees a kind does not charge.
+    short: "Once-off fees separate",
     detail:
-      "The instalment shown includes the monthly service fee and credit life cover. The one-off initiation fee is separate.",
+      "The monthly amount shown is the instalment or the account fee. Once-off charges such as an initiation or registration fee, where they apply, are not in the monthly amount.",
   },
 };
 

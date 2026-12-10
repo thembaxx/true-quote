@@ -26,6 +26,7 @@ import {
 import { insuranceMonthlyCents } from "@/lib/engine/insurance";
 import { creditOption } from "@/lib/engine/credit";
 import { householdTotal } from "@/lib/engine/household";
+import { scheduleTotalCents } from "@/lib/engine/money";
 
 /** Every property runs this many generated cases before it is allowed to pass. */
 const RUNS = 250;
@@ -233,9 +234,17 @@ const CASES = [
                 centsOf(loan.monthlyServiceFeeZar) +
                 centsOf(loan.monthlyCreditLifeZar),
             );
+            // Cost of credit reconciles with the exact schedule (final month settles the
+            // residue), which may differ from instalment × term by a few cents.
             assert.equal(
               centsOf(loan.totalCostZar),
-              centsOf(loan.monthlyTotalZar) * term +
+              scheduleTotalCents(
+                centsOf(principal),
+                offer.annualRatePct,
+                centsOf(loan.monthlyTotalZar),
+                term,
+                centsOf(loan.monthlyServiceFeeZar) + centsOf(loan.monthlyCreditLifeZar),
+              ) +
                 centsOf(loan.initiationFeeZar) -
                 centsOf(principal),
             );

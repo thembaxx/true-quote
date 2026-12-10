@@ -126,6 +126,26 @@ const CASES = [
     },
   ],
   [
+    "the average annualises the exact mean, not a whole-rand rounding of it",
+    () => {
+      // Monthly [255, 285, 322.50, 360] mean R305.625; annualised exactly R3 667.50.
+      // Rounding the mean to R306 first would claim R3 672.
+      const summary = readTurnSummary(
+        message(
+          tool("searchInsuranceQuotes", {
+            quotes: [
+              { monthlyPremiumZar: 255 },
+              { monthlyPremiumZar: 285 },
+              { monthlyPremiumZar: 322.5 },
+              { monthlyPremiumZar: 360 },
+            ],
+          }),
+        ),
+      );
+      assert.equal(summary?.averageZar, 3667.5);
+    },
+  ],
+  [
     "a simulation names both the annual gap and the event share",
     () => {
       const summary = readTurnSummary(

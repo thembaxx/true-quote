@@ -30,7 +30,7 @@ import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { searchCreditCard, searchCreditCards, cardPayoff } from "@/lib/engine/credit-card";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { householdTotal } from "@/lib/engine/household";
-import { formatZar } from "@/lib/engine/money";
+import { formatZar, scheduleTotalCents, toCents, toZar } from "@/lib/engine/money";
 
 const near = (actual, expected, label) =>
   assert.ok(Math.abs(actual - expected) <= 0.005, `${label}: expected ${expected}, got ${actual}`);
@@ -428,7 +428,22 @@ const CASES = [
       assert.ok(options.length > 0);
       for (const option of options) {
         near(option.monthlyTotalZar, option.monthlyInstalmentZar, "home loan monthly total");
-        near(option.totalRepayableZar, option.monthlyTotalZar * 240, "home loan total repayable");
+        // The total is the exact schedule sum (final month settles the rounding residue),
+        // which sits within a few rand of instalment × term — not an approximation of it.
+        near(
+          option.totalRepayableZar,
+          toZar(
+            scheduleTotalCents(
+              toCents(2_000_000),
+              option.annualRatePct,
+              toCents(option.monthlyTotalZar),
+              240,
+              toCents(option.monthlyFeeZar),
+            ),
+          ),
+          "home loan total repayable is the exact schedule sum",
+        );
+        near(option.totalCostZar, option.totalRepayableZar - 2_000_000, "home loan cost identity");
         assert.ok(option.totalCostZar > 0, "home loan cost of credit must be positive");
         assert.ok(option.balanceTrend.length >= 3);
         assert.equal(option.balanceTrend[0].balanceZar, 2_000_000);
@@ -470,6 +485,39 @@ const CASES = [
       assert.ok(tiny.neverSettlesCount > 0 || tiny.excludedCount > 0);
       const payoff = cardPayoff(CREDIT_CARD_OFFERS[0], 10000, 100);
       assert.equal(payoff.settleable, false);
+    },
+  ],
+  [
+    "credit card payoff prices a balance below every card's opening minimum",
+    () => {
+      // The minimum opening limit governs opening a new card, not paying down a balance
+      // already owed: R500 settles on the dataset's cards rather than excluding all three.
+      const small = searchCreditCard({ balanceZar: 500, monthlyPaymentZar: 100 });
+      assert.ok(small.options.length > 0);
+      assert.equal(small.excludedCount, 0);
+      // The caveat counts what is actually shown after provider/limit filtering.
+      const limited = searchCreditCard({ balanceZar: 10000, monthlyPaymentZar: 1000, limit: 1 });
+      assert.equal(limited.options.length, 1);
+      assert.ok(limited.caveats.some((caveat) => caveat.includes("Showing 1 of")));
+    },
+  ],
+  [
+    "household annualises a loan ending inside the year by its actual months",
+    () => {
+      const loan = { principalZar: 50000, termMonths: 6 };
+      const cheapest = searchCredit(loan).options[0];
+      const result = householdTotal({ children: 0, monthlyBudgetZar: 20000, loan });
+      const credit = result.parts.find((part) => part.category === "credit");
+      assert.ok(credit);
+      near(
+        credit.annualZar,
+        cheapest.monthlyTotalZar * 6 + cheapest.initiationFeeZar,
+        "six-month loan inside its first year",
+      );
+      assert.ok(
+        credit.annualZar < cheapest.monthlyTotalZar * 12,
+        "must not invent six more instalments",
+      );
     },
   ],
   [

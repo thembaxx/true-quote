@@ -3,6 +3,7 @@ import {
   amortizedPaymentCents,
   balanceTrend,
   matchesProvider,
+  scheduleTotalCents,
   toCents,
   toZar,
   type BalancePoint,
@@ -39,7 +40,14 @@ export function homeLoanOption(
   const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths);
   const feeCents = toCents(offer.monthlyFeeZar);
   const monthlyTotalCents = instalmentCents + feeCents;
-  const totalRepayableCents = monthlyTotalCents * termMonths;
+  // Exact schedule total (final month settles the rounding residue), not instalment × term.
+  const totalRepayableCents = scheduleTotalCents(
+    principalCents,
+    offer.annualRatePct,
+    monthlyTotalCents,
+    termMonths,
+    feeCents,
+  );
   return {
     offerId: offer.id,
     lender: offer.lender,
