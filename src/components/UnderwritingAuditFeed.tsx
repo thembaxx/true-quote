@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { UIMessage } from "ai";
 import { CaretDown, Check, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -33,6 +33,21 @@ export function UnderwritingAuditFeed({
   const active = streaming && !finished && !failed;
   const [open, setOpen] = useState(false);
   const sectionId = useId();
+  // Expanding swaps the button for a section (and collapsing swaps back), which would drop
+  // keyboard focus to <body>. A pending-focus flag set only by the toggle clicks moves
+  // focus to the counterpart control once it mounts — never unsolicited when a turn ends.
+  const expandRef = useRef<HTMLButtonElement>(null);
+  const collapseRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<"expand" | "collapse" | null>(null);
+  useEffect(() => {
+    if (pendingFocus.current === "collapse" && open && finished) {
+      collapseRef.current?.focus();
+      pendingFocus.current = null;
+    } else if (pendingFocus.current === "expand" && !open) {
+      expandRef.current?.focus();
+      pendingFocus.current = null;
+    }
+  }, [open, finished]);
 
   if (calls.length === 0 && !active) return null;
 
@@ -48,8 +63,12 @@ export function UnderwritingAuditFeed({
       {finished && !open ? (
         <motion.button
           key="audit-collapsed"
+          ref={expandRef}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            pendingFocus.current = "collapse";
+            setOpen(true);
+          }}
           aria-expanded={false}
           aria-controls={sectionId}
           initial={{ opacity: 0, y: 4 }}
@@ -109,8 +128,12 @@ export function UnderwritingAuditFeed({
             <div className="flex shrink-0 items-center gap-2">
               {!active && (
                 <motion.button
+                  ref={collapseRef}
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    pendingFocus.current = "expand";
+                    setOpen(false);
+                  }}
                   aria-label="Collapse source detail"
                   aria-expanded={true}
                   aria-controls={sectionId}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CaretDown, Check, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
@@ -61,10 +61,12 @@ function fromProfile(profile: Profile): IntakeAnswers {
   };
 }
 
-function toProfile(answers: IntakeAnswers, previous: Profile): Profile {
-  const merged = { ...fromProfile(previous), ...answers };
+function toProfile(answers: IntakeAnswers): Profile {
+  // The form state starts as a copy of the stored profile, so a field the person cleared
+  // (key deleted in setAnswer) must stay cleared: merging over the previous profile would
+  // resurrect exactly the values they just removed. Absent answers take the unset defaults.
+  const merged = { ...answers };
   return {
-    ...previous,
     dateOfBirth: typeof merged.dateOfBirth === "string" ? merged.dateOfBirth : "",
     monthlyIncomeZar: typeof merged.monthlyIncome === "number" ? merged.monthlyIncome : 0,
     location: typeof merged.province === "string" ? merged.province : "",
@@ -120,7 +122,7 @@ function DetailsForm({
       });
       return;
     }
-    onSave(toProfile(answers, profile));
+    onSave(toProfile(answers));
     setSaved(true);
   };
 
@@ -205,6 +207,10 @@ export function DeskMenu({
 }) {
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The details form starts collapsed on every visit to the menu, not left open from the last.
+  useEffect(() => {
+    if (!open) setDetailsOpen(false);
+  }, [open]);
   const hasDetails = Boolean(
     profile.dateOfBirth ||
     profile.monthlyIncomeZar ||

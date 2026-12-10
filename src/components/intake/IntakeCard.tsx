@@ -224,6 +224,14 @@ export function IntakeCard({
       for (const key of Object.keys(next) as FieldId[]) {
         if (!keep.has(key)) delete next[key];
       }
+      // Reducing the child count must shrink the stored ages with it: the ages control
+      // renders only the first `children` inputs, so a longer stored list would fail
+      // validation against a visibly complete step with no way to see why.
+      if (Array.isArray(next.childAges) && typeof next.children === "number") {
+        if (next.childAges.length > next.children) {
+          next.childAges = next.childAges.slice(0, next.children);
+        }
+      }
       return next;
     });
   };

@@ -169,6 +169,18 @@ export function CompareSavedSheet({
     [],
   );
 
+  // Transient confirmations and download feedback belong to the visit that opened the
+  // shelf: closing it disarms "Clear all" rather than leaving the destructive panel armed
+  // (possibly against a different quote count) for the next open.
+  useEffect(() => {
+    if (open) return;
+    setConfirmClear(false);
+    setDownloadError(null);
+    setDownloaded(null);
+    setRemoved(null);
+    if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
+  }, [open]);
+
   const handleRemove = (quote: SavedQuote) => {
     onRemove(savedQuoteKey(quote));
     if (!onRestore) return;

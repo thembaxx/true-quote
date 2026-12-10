@@ -190,6 +190,7 @@ export function searchMedical(input: MedicalSearchInput): {
       "Premiums are each scheme's published 2027 community rates: the principal member, each adult dependant and each child dependant. Contributions may not vary by age or health (Medical Schemes Act 131 of 1998, s29(1)(n)), so no age loading is applied.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum; children beyond it are covered free. A dependant at or over the scheme's child age pays the adult rate. Student extensions, savings accounts and waiting periods are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
+      "Chronic medicine for recognised disease-list conditions is covered in full on these plans, so a chronic-spend figure does not move the totals; non-formulary and non-listed medicine is not modelled.",
       "Actual premiums depend on the scheme's current rate card, network and underwriting.",
       `Showing ${filtered.length} of ${MEDICAL_PLANS.length} medical plans in this dataset.`,
     ],
@@ -211,7 +212,8 @@ const COVER_KEY: Record<MedicalScenario, keyof CoverPct> = {
  * a different (and wrong) number for the same visit. Only buckets with no
  * stated co-payment fall back to the cover-share residual.
  */
-export function memberShareCents(
+/** The per-event share before any annual family limit or covered-visit structure. */
+function rawMemberShareCents(
   plan: MedicalPlan,
   scenario: MedicalScenario,
   costZar?: number,
@@ -228,6 +230,43 @@ export function memberShareCents(
   if (copay !== undefined) return Math.min(toCents(copay), costCents);
   const pct = plan.cover[COVER_KEY[scenario]];
   return costCents - pctOfCents(costCents, pct);
+}
+
+export function memberShareCents(
+  plan: MedicalPlan,
+  scenario: MedicalScenario,
+  costZar?: number,
+): number {
+  if (scenario !== "specialist") return rawMemberShareCents(plan, scenario, costZar);
+  const costCents = toCents(costZar ?? SCENARIOS.specialist.typicalCostZar);
+  // A single simulated visit is the year's first: a covered visit (Bonitas) or the start
+  // of the family's annual specialist benefit (Medihelp) is what it prices against.
+  if (plan.specialistCoveredVisitsPerYear) {
+    const coveredCents = toCents(plan.specialistCoveredValueZar ?? 0);
+    return Math.max(0, costCents - coveredCents);
+  }
+  if (plan.specialistBenefitLimitZar !== undefined) {
+    return Math.max(0, costCents - toCents(plan.specialistBenefitLimitZar));
+  }
+  return rawMemberShareCents(plan, scenario, costZar);
+}
+
+/** What the family pays for a year of specialist visits, honouring the plan's structure. */
+function specialistAnnualCents(plan: MedicalPlan, visitsPerYear: number): number {
+  const visits = Math.max(0, Math.trunc(visitsPerYear));
+  if (visits === 0) return 0;
+  const costCents = toCents(SCENARIOS.specialist.typicalCostZar);
+  if (plan.specialistBenefitLimitZar !== undefined) {
+    // The scheme pays the first R1 100 of specialist costs per family per year.
+    return Math.max(0, costCents * visits - toCents(plan.specialistBenefitLimitZar));
+  }
+  const rawCents = rawMemberShareCents(plan, "specialist");
+  if (plan.specialistCoveredVisitsPerYear) {
+    const coveredCount = Math.min(visits, plan.specialistCoveredVisitsPerYear);
+    const coveredShareCents = Math.max(0, costCents - toCents(plan.specialistCoveredValueZar ?? 0));
+    return coveredShareCents * coveredCount + rawCents * (visits - coveredCount);
+  }
+  return rawCents * visits;
 }
 
 export function outOfPocket(plan: MedicalPlan, scenario: MedicalScenario) {
@@ -285,7 +324,7 @@ export function eventShare(plan: MedicalPlan, scenario: MedicalScenario, costZar
 /** Expected out-of-pocket over a year for a mix of events, in cents. */
 export function annualShortfallCents(plan: MedicalPlan, mix: EventMix = DEFAULT_EVENT_MIX): number {
   const gp = eventShareCents(plan, "gp_visit") * mix.gpVisitsPerYear;
-  const specialist = eventShareCents(plan, "specialist") * mix.specialistVisitsPerYear;
+  const specialist = specialistAnnualCents(plan, mix.specialistVisitsPerYear);
   const chronic = eventShareCents(plan, "chronic_medication", mix.chronicMonthlyZar) * 12;
   const admissions = eventShareCents(plan, "hospital_admission") * mix.admissionsPerYear;
   return gp + specialist + chronic + admissions;
@@ -429,6 +468,7 @@ export function searchMedicalYear(
       "Premiums are each scheme's published 2027 community rates: principal, adult dependant and child. No age loading is applied; the Medical Schemes Act allows contributions to differ only by income and number of dependants.",
       "Each additional adult pays the adult-dependant rate and each child the child rate, up to a scheme's charged maximum. A dependant at or over the scheme's child age pays the adult rate. Student extensions and savings accounts are not modelled.",
       "The late-joiner penalty is the Regulation 13 band on the principal member's contribution, applied only when both age and creditable cover years are given. Dependant penalties are not modelled.",
+      "Chronic medicine for recognised disease-list conditions is covered in full on these plans, so a chronic-spend figure does not move the totals; non-formulary and non-listed medicine is not modelled.",
       "The out-of-pocket figure uses typical benchmark costs, not a quote for specific treatment.",
       `Showing ${filtered.length} of ${MEDICAL_PLANS.length} medical plans in this dataset.`,
     ],

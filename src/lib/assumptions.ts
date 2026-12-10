@@ -45,6 +45,9 @@ export function assumptionChips(inputs: readonly Record<string, unknown>[]): Ass
     if (!chips.has(key)) chips.set(key, { key, label });
   };
 
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
   for (const input of inputs) {
     const adults = whole(input.adults);
     if (adults !== null && adults >= 1) {
@@ -59,13 +62,22 @@ export function assumptionChips(inputs: readonly Record<string, unknown>[]): Ass
       );
     }
 
-    const sumInsured = positiveMoney(input.sumInsuredZar);
+    // A household turn nests its cover and loan inputs; the chips must read those too, or
+    // the loan and cover the total actually priced stay invisible behind household counts.
+    const nestedInsurance = isRecord(input.insurance) ? input.insurance : null;
+    const nestedLoan = isRecord(input.loan) ? input.loan : null;
+
+    const sumInsured =
+      positiveMoney(input.sumInsuredZar) ??
+      (nestedInsurance ? positiveMoney(nestedInsurance.sumInsuredZar) : null);
     if (sumInsured !== null) add("sumInsuredZar", `${formatZar(sumInsured)} cover`);
 
-    const principal = positiveMoney(input.principalZar);
+    const principal =
+      positiveMoney(input.principalZar) ??
+      (nestedLoan ? positiveMoney(nestedLoan.principalZar) : null);
     if (principal !== null) add("principalZar", `${formatZar(principal)} loan`);
 
-    const term = whole(input.termMonths);
+    const term = whole(input.termMonths) ?? (nestedLoan ? whole(nestedLoan.termMonths) : null);
     if (term !== null && term > 0) add("termMonths", `${term} months`);
 
     const desiredLimit = positiveMoney(input.desiredLimitZar);

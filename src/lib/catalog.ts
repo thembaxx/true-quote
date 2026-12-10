@@ -112,7 +112,7 @@ export const uiCatalog = defineCatalog(schema, {
         finePrintCatch: z.string().max(300),
         annualRatePct: pctAmount.optional(),
         monthlyFeeZar: zarAmount.optional(),
-        monthsToSettle: z.number().int().min(0).max(600).optional(),
+        monthsToSettle: z.number().int().min(0).max(1200).optional(),
         totalCostZar: zarAmount.optional(),
         totalRepayableZar: zarAmount.optional(),
       }),

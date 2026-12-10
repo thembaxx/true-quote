@@ -3,6 +3,7 @@
 // counts step exactly, and money sliders accept an exact typed amount.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { IntakeProvider } from "@/components/quote-context";
@@ -257,5 +258,31 @@ describe("Slider numeric entry", () => {
     );
     expect(screen.getByText("6 months")).toBeTruthy();
     expect(screen.getByText("72 months")).toBeTruthy();
+  });
+});
+
+describe("DeskMenu details", () => {
+  it("clearing a saved detail stays cleared when the form is saved", () => {
+    stubMatchMedia();
+    const onProfileChange = vi.fn();
+    render(
+      <DeskMenu
+        open
+        onClose={() => {}}
+        profile={{ ...DEFAULT_PROFILE, monthlyIncomeZar: 45000, chronicMonthlyZar: 1200 }}
+        onProfileChange={onProfileChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /edit your details/i }));
+    const income = screen.getByLabelText("Monthly income") as HTMLInputElement;
+    expect(income.value).toBe("45000");
+    fireEvent.change(income, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    expect(onProfileChange).toHaveBeenCalledTimes(1);
+    const saved = onProfileChange.mock.calls[0][0];
+    // The cleared income must not be resurrected from the previous profile...
+    expect(saved.monthlyIncomeZar).toBe(0);
+    // ...while untouched details ride along from the form state.
+    expect(saved.chronicMonthlyZar).toBe(1200);
   });
 });

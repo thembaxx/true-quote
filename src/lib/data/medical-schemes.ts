@@ -117,6 +117,18 @@ export interface MedicalPlan extends RateCardMeta {
   specialistCopayZar?: number;
   admissionCopayZar?: number;
   /**
+   * Specialist visits covered per family per year before any co-payment applies, and the
+   * value covered per visit (Bonitas fine print: "2 per family to R2 590, then R285").
+   */
+  specialistCoveredVisitsPerYear?: number;
+  specialistCoveredValueZar?: number;
+  /**
+   * Total specialist benefit the scheme pays per family per year; the member pays the
+   * rest (Medihelp Member Guide 2027, Summary of benefits: R1 100 per family per year
+   * at network specialists).
+   */
+  specialistBenefitLimitZar?: number;
+  /**
    * How day-to-day cover works, as a short phrase taken verbatim from the
    * plan's fine print above. Absent only when the guide states nothing.
    */
@@ -160,6 +172,8 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
       "Non-network hospital admission adds R13 230 (network: R1 290 co-payment). Specialist (GP-referred): 2 per family to R2 590, then R285 per visit. Chronic medicine from DSP only or 30% co-payment. Network GP visits unlimited (authorisation after 10th) at R80 per visit.",
     gpCopayZar: 80,
     specialistCopayZar: 285,
+    specialistCoveredVisitsPerYear: 2,
+    specialistCoveredValueZar: 2590,
     admissionCopayZar: 1290,
     dayToDayNote: "Network GP visits unlimited",
   },
@@ -223,6 +237,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     finePrintCatch:
       "Day procedures outside the day-procedure network leave first R13 520 to you. Specialist visits share R1 100 per family a year at network specialists. Network GP visits unlimited (authorisation after sixth) with first R140 per visit yours. R1 848 is the above-R900-income rate; students pay R864.",
     gpCopayZar: 140,
+    specialistBenefitLimitZar: 1100,
     dayToDayNote: "Network GP visits unlimited",
   },
   {

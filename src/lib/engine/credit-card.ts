@@ -8,7 +8,12 @@ import {
   type BalancePoint,
 } from "./money";
 
-const MAX_MONTHS = 600;
+/**
+ * Simulation bound (100 years of months): a payment covering month-1 interest plus the fee
+ * settles eventually, however slowly — classifying it "never settles" at a low cap would
+ * misstate a payment that does, barely, cover the cost. 1200 iterations is still trivial.
+ */
+const MAX_MONTHS = 1200;
 
 export interface CreditCardOptionResult {
   offerId: string;

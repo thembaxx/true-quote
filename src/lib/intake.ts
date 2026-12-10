@@ -249,10 +249,13 @@ function validateChildAges(value: IntakeValue, answers: IntakeAnswers = {}): Int
   if (isEmpty(value)) return null;
   if (!Array.isArray(value)) return fail("childAges", "invalid", "Enter child ages as a list.");
   const children = toNumber(answers.children ?? 0) ?? 0;
-  if (value.length !== children) {
+  // Ages past the current child count are stale leftovers from a larger household the
+  // person already corrected; the first `children` entries are the ones on screen.
+  const listed = value.slice(0, children);
+  if (listed.length !== children) {
     return fail("childAges", "invalid", `Enter ${children} child age${children === 1 ? "" : "s"}.`);
   }
-  for (const [index, raw] of value.entries()) {
+  for (const [index, raw] of listed.entries()) {
     const age = toNumber(raw as IntakeValue);
     if (age === null || !Number.isInteger(age)) {
       return fail("childAges", "invalid", `Enter child ${index + 1} age as a whole number.`);

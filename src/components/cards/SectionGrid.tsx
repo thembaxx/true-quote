@@ -221,7 +221,10 @@ export function SectionGrid({
   }
 
   return (
-    <DeckRegistrationProvider registerCard={registerCard} cadence={cadence}>
+    <DeckRegistrationProvider
+      registerCard={registerCard}
+      cadence={showingAnnual ? "annual" : "monthly"}
+    >
       <section
         aria-label={heading || undefined}
         className={

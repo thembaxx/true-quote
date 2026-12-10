@@ -52,6 +52,28 @@ const CASES = [
     },
   ],
   [
+    "a household turn's nested cover and loan inputs become chips too",
+    () => {
+      assert.deepEqual(
+        labels([
+          {
+            adults: 2,
+            children: 2,
+            insurance: { product: "car", sumInsuredZar: 180_000, ageYears: 40 },
+            loan: { principalZar: 50_000, termMonths: 24 },
+          },
+        ]),
+        [
+          "2 adults",
+          "2 children",
+          `${formatZar(180_000)} cover`,
+          `${formatZar(50_000)} loan`,
+          "24 months",
+        ],
+      );
+    },
+  ],
+  [
     "income, budget, age and other notes never become chips",
     () => {
       assert.deepEqual(
