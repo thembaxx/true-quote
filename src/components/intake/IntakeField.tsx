@@ -3,18 +3,11 @@
 import { useId } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
-import {
-  ageFromDateOfBirth,
-  FIELDS,
-  type FieldId,
-  type IntakeAnswers,
-  type IntakeValue,
-} from "@/lib/intake";
+import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
 import { Toggle } from "@/components/ui/Toggle";
+import { IntakeDate } from "./IntakeDate";
 import { IntakeSelect } from "./IntakeSelect";
-
-const INPUT =
-  "squircle min-h-field w-full rounded-md border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
+import { FIELD_INPUT } from "./field-styles";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
@@ -26,6 +19,7 @@ const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number;
     children: { min: 0, max: 10, step: 1, unit: "children" },
     adults: { min: 1, max: 6, step: 1, unit: "adults" },
     loanTerm: { min: 6, max: 360, step: 12, unit: "months" },
+    creditableCoverYears: { min: 0, max: 60, step: 1, unit: "years" },
   };
 
 /**
@@ -36,22 +30,24 @@ const QUICK_COUNTS: Partial<Record<FieldId, readonly number[]>> = {
   adults: [1, 2, 3, 4],
   children: [0, 1, 2, 3],
   loanTerm: [12, 24, 36, 48, 60, 72, 120, 180, 240, 300, 360],
+  creditableCoverYears: [0, 5, 10, 15, 20],
+};
+
+/** A "More" jump can cover several steps where one click per unit would be tedious. */
+const MORE_STEP: Partial<Record<FieldId, number>> = {
+  // Cover before 21 does not count, so 30 is about the realistic ceiling.
+  creditableCoverYears: 10,
 };
 
 const quickLabel = (id: FieldId, value: number): string => {
   if (id === "children" && value === 0) return "None";
   if (id === "adults" && value === 1) return "Just me";
+  if (id === "creditableCoverYears")
+    return value === 0 ? "None" : value === 1 ? "1 yr" : `${value} yrs`;
   if (id === "loanTerm")
     return value >= 60 && value % 12 === 0 ? `${value / 12} yr` : `${value} mo`;
   return String(value);
 };
-
-function todayMax(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
 
 /** One control for one intake field. The question and helper live above it. */
 export function IntakeField({
@@ -78,32 +74,15 @@ export function IntakeField({
   const shake = invalid ? "field-error-shake" : "";
 
   if (field.control === "date") {
-    const text = typeof value === "string" ? value : "";
-    let age: number | null = null;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-      try {
-        age = ageFromDateOfBirth(text);
-      } catch {
-        age = null;
-      }
-    }
-
     return (
-      <div className={`flex flex-col gap-2 ${shake}`}>
-        <input
-          type="date"
-          value={text}
-          min="1900-01-01"
-          max={todayMax()}
-          onChange={(event) => onChange(event.target.value || undefined)}
-          aria-label={field.label}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          enterKeyHint="next"
-          className={INPUT}
-        />
-        {age !== null && age >= 0 && <p className="text-caption text-ink-subtle">Age {age}</p>}
-      </div>
+      <IntakeDate
+        label={field.label}
+        value={typeof value === "string" ? value : undefined}
+        onChange={onChange}
+        describedBy={describedBy}
+        invalid={invalid}
+        shake={shake}
+      />
     );
   }
 
@@ -141,10 +120,13 @@ export function IntakeField({
               type="button"
               onClick={() =>
                 onChange(
-                  Math.min(config.max, (quick[quick.length - 1] ?? config.min) + config.step),
+                  Math.min(
+                    config.max,
+                    (quick[quick.length - 1] ?? config.min) + (MORE_STEP[id] ?? config.step),
+                  ),
                 )
               }
-              aria-label={`More than ${field.label.toLowerCase()}`}
+              aria-label={`More ${config.unit || field.label.toLowerCase()}`}
               className="inline-flex min-h-11 items-center rounded-control border border-dashed border-line bg-surface px-4 text-footnote font-medium text-ink-muted transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               More
@@ -214,12 +196,11 @@ export function IntakeField({
               </label>
               <input
                 id={inputId}
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                max={30}
-                step={1}
+                maxLength={2}
                 enterKeyHint="next"
+                placeholder="0–30"
                 value={typeof age === "number" && Number.isFinite(age) ? String(age) : ""}
                 onChange={(event) => {
                   const digits = event.target.value.replace(/[^\d]/g, "");
@@ -232,7 +213,7 @@ export function IntakeField({
                 }}
                 aria-invalid={invalid || undefined}
                 aria-describedby={describedBy}
-                className={INPUT}
+                className={`${FIELD_INPUT} tabular-nums`}
               />
             </div>
           );
@@ -249,7 +230,7 @@ export function IntakeField({
           options={field.options ?? []}
           value={typeof value === "string" ? value : undefined}
           onChange={onChange}
-          placeholder={`Choose ${field.label.toLowerCase()}`}
+          placeholder={field.placeholder ?? `Choose ${field.label.toLowerCase()}`}
           describedBy={describedBy}
           invalid={invalid}
         />
@@ -274,6 +255,16 @@ export function IntakeField({
   // caret with live thousands separators; the formatted figure sits below it.
   const quick = QUICK_AMOUNTS[id];
   const amount = typeof value === "number" ? value : undefined;
+  const range = field.range;
+  const showRange = amount === undefined && range !== undefined;
+  const rangeId = `${baseId}-range`;
+  const rangeText = range
+    ? range.min > 0
+      ? `${formatZar(range.min)} to ${formatZar(range.max)}`
+      : `Up to ${formatZar(range.max)}`
+    : "";
+  const moneyDescribedBy =
+    [describedBy, showRange ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={`flex flex-col gap-2 ${shake}`}>
@@ -294,13 +285,18 @@ export function IntakeField({
             const digits = event.target.value.replace(/[^\d]/g, "");
             onChange(digits ? Number(digits) : undefined);
           }}
-          placeholder="0"
+          placeholder={field.placeholder ?? "0"}
           aria-label={field.label}
           aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={`${INPUT} pl-8`}
+          aria-describedby={moneyDescribedBy}
+          className={`${FIELD_INPUT} pl-8`}
         />
       </div>
+      {showRange && (
+        <p id={rangeId} className="text-caption tabular-nums text-ink-subtle">
+          {rangeText}
+        </p>
+      )}
       {amount !== undefined && amount > 0 && (
         <p className="text-footnote tabular-nums text-ink-subtle">{formatZar(amount)}</p>
       )}

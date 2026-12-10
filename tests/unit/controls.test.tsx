@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The controls behind the fixes: loan terms reach home loan years at intake,
 // counts step exactly, and money sliders accept an exact typed amount.
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeskMenu } from "@/components/DeskMenu";
@@ -42,6 +43,80 @@ describe("loan term intake", () => {
     expect(onChange).toHaveBeenLastCalledWith(240);
     fireEvent.click(screen.getByRole("button", { name: "30 yr" }));
     expect(onChange).toHaveBeenLastCalledWith(360);
+  });
+});
+
+describe("date of birth intake", () => {
+  /** A controlled harness: the field's value has to come back as a prop. */
+  function DateHarness({ onChange }: { onChange?: (value: string | undefined) => void }) {
+    const [value, setValue] = useState<string | undefined>();
+    return (
+      <IntakeField
+        id="dateOfBirth"
+        value={value}
+        answers={{}}
+        onChange={(next) => {
+          setValue(typeof next === "string" ? next : undefined);
+          onChange?.(typeof next === "string" ? next : undefined);
+        }}
+      />
+    );
+  }
+
+  it("masks a typed date and calculates the age beside it", () => {
+    const onChange = vi.fn();
+    render(<DateHarness onChange={onChange} />);
+    const input = screen.getByLabelText("Date of birth") as HTMLInputElement;
+
+    fireEvent.change(input, { target: { value: "12051990" } });
+    expect(input.value).toBe("12/05/1990");
+    expect(onChange).toHaveBeenLastCalledWith("1990-05-12");
+
+    const age = new Date().getFullYear() - 1990;
+    expect(screen.getByText(`Age ${age} · born 12 May 1990`)).toBeTruthy();
+  });
+
+  it("warns, before Continue, when a typed date is too young", () => {
+    render(<DateHarness />);
+    const input = screen.getByLabelText("Date of birth") as HTMLInputElement;
+    const year = new Date().getFullYear() - 10;
+    fireEvent.change(input, { target: { value: `0101${year}` } });
+    expect(screen.getByText(/You must be 18 or older/)).toBeTruthy();
+  });
+
+  it("picks a birth date from the calendar, year first", () => {
+    const onChange = vi.fn();
+    render(<DateHarness onChange={onChange} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open calendar to choose date of birth" }));
+
+    const birthYear = new Date().getFullYear() - 35;
+    fireEvent.click(screen.getByRole("button", { name: String(birthYear) }));
+    fireEvent.click(screen.getByRole("button", { name: "Jan" }));
+    fireEvent.click(screen.getByRole("button", { name: `1 January ${birthYear}` }));
+
+    expect(onChange).toHaveBeenLastCalledWith(`${birthYear}-01-01`);
+  });
+
+  it("keeps dates under 18 out of the year grid", () => {
+    render(<DateHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Open calendar to choose date of birth" }));
+
+    const tooYoung = new Date().getFullYear() - 17;
+    // Walk the 12-year windows until the boundary year is on screen.
+    for (
+      let step = 0;
+      step < 12 && !screen.queryByRole("button", { name: String(tooYoung) });
+      step += 1
+    ) {
+      fireEvent.click(screen.getByRole("button", { name: "Next 12 years" }));
+    }
+
+    expect(screen.getByRole("button", { name: String(tooYoung) })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: String(tooYoung - 1) })).toHaveProperty(
+      "disabled",
+      false,
+    );
   });
 });
 

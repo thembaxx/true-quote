@@ -10,6 +10,7 @@ import {
   ageFromDateOfBirth,
   deriveSteps,
   FIELDS,
+  formatIsoDateLong,
   validateStep,
   type FieldId,
   type IntakeAnswers,
@@ -84,7 +85,7 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
   if (id === "dateOfBirth") {
     const text = String(value);
     try {
-      return `${text} · age ${ageFromDateOfBirth(text)}`;
+      return `${formatIsoDateLong(text)} · age ${ageFromDateOfBirth(text)}`;
     } catch {
       return text;
     }

@@ -184,6 +184,33 @@ const CASES = [
     },
   ],
   [
+    "the range hint on a money field is the range the validator enforces",
+    () => {
+      // The hint under the input ("R1 000 to R12 000 000") is copy the person
+      // reads before typing, so it may never drift from the rule that rejects
+      // the answer. Each edge is checked against the real validator.
+      const ranged = FIELD_IDS.filter((id) => FIELDS[id].range !== undefined);
+      assert.ok(ranged.length >= 7, "money fields carry a range hint");
+      for (const id of ranged) {
+        const { min, max } = FIELDS[id].range;
+        assert.notEqual(validateStep(id, min)?.code, "out_of_range", `${id} accepts its min`);
+        assert.notEqual(validateStep(id, max)?.code, "out_of_range", `${id} accepts its max`);
+        if (min > 0) {
+          assert.equal(
+            validateStep(id, min - 1)?.code,
+            "out_of_range",
+            `${id} rejects below its min`,
+          );
+        }
+        assert.equal(
+          validateStep(id, max + 1)?.code,
+          "out_of_range",
+          `${id} rejects above its max`,
+        );
+      }
+    },
+  ],
+  [
     "a loan term step follows only a positive loan amount",
     () => {
       assert.deepEqual(deriveSteps(["loanAmount"], {}), ["loanAmount"]);

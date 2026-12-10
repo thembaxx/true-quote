@@ -91,6 +91,10 @@ export interface FieldDefinition {
   control: ControlKind;
   /** Select options, when `control` is "select". */
   options?: readonly string[];
+  /** Short placeholder for text-like controls: an example, not a limit. */
+  placeholder?: string;
+  /** The priced range a money answer accepts, shown while the field is empty. */
+  range?: { min: number; max: number };
   required: boolean;
   /** Profile field this answer is stored in, when it belongs in the profile. */
   profileKey: keyof Profile | null;
@@ -104,7 +108,12 @@ export interface FieldDefinition {
 /* Dates and ages                                                              */
 /* -------------------------------------------------------------------------- */
 
-function parseDateOnly(value: string): Date | null {
+/** Youngest and oldest date of birth the engines will price. */
+export const MIN_AGE = 18;
+export const MAX_AGE = 100;
+
+/** Parses a real `yyyy-mm-dd` date in local time; null when the day does not exist. */
+export function parseIsoDate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return null;
   const year = Number(match[1]);
@@ -117,9 +126,22 @@ function parseDateOnly(value: string): Date | null {
   return date;
 }
 
+/** `1990-05-12` -> `12 May 1990`, or the raw text when it is not a real date. */
+const longDate = new Intl.DateTimeFormat("en-ZA", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+export function formatIsoDateLong(value: string): string {
+  const date = parseIsoDate(value);
+  if (!date) return value;
+  return longDate.format(date);
+}
+
 function toDate(value: string | Date): Date | null {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-  const dateOnly = parseDateOnly(value);
+  const dateOnly = parseIsoDate(value);
   if (dateOnly) return dateOnly;
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
@@ -206,17 +228,17 @@ function validateNumberRange(
 function validateDateOfBirth(value: IntakeValue): IntakeError | null {
   if (isEmpty(value)) return fail("dateOfBirth", "required", "Enter your date of birth.");
   const text = toText(value);
-  const date = parseDateOnly(text);
-  if (!date) return fail("dateOfBirth", "invalid", "Enter a valid date as yyyy-mm-dd.");
+  const date = parseIsoDate(text);
+  if (!date) return fail("dateOfBirth", "invalid", "Enter a real date.");
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (date > today) return fail("dateOfBirth", "future", "Date of birth cannot be in the future.");
 
   const age = ageFromDateOfBirth(date, today);
-  if (age < 18) return fail("dateOfBirth", "too_young", "You must be at least 18 years old.");
-  // The medical and insurance schemas cap age at 100.
-  if (age > 100) return fail("dateOfBirth", "out_of_range", "Age must be 100 or less.");
+  if (age < MIN_AGE) return fail("dateOfBirth", "too_young", `You must be at least ${MIN_AGE}.`);
+  // The medical and insurance schemas cap age at MAX_AGE.
+  if (age > MAX_AGE) return fail("dateOfBirth", "out_of_range", `Age must be ${MAX_AGE} or less.`);
   return null;
 }
 
@@ -367,7 +389,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "dateOfBirth",
     label: "Date of birth",
     question: "When were you born?",
-    helper: "Prices the cover. You must be 18 or older.",
+    helper: "Open the calendar or type it. Ages 18 to 100 are priced.",
     control: "date",
     required: true,
     profileKey: "dateOfBirth",
@@ -441,6 +463,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "What comes in each month?",
     helper: "Sets a budget ceiling, never a premium.",
     control: "money",
+    placeholder: "25 000",
+    range: { min: 0, max: 1_000_000 },
     required: false,
     profileKey: "monthlyIncomeZar",
     toolMappings: [
@@ -463,6 +487,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "What do you spend on chronic medication each month?",
     helper: "For the annual shortfall, not the premium.",
     control: "money",
+    placeholder: "800",
+    range: { min: 0, max: 100_000 },
     required: false,
     profileKey: "chronicMonthlyZar",
     toolMappings: [{ input: "chronicMonthlyZar", tools: ["planMedicalYear", "planHousehold"] }],
@@ -475,6 +501,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     helper: "Network note only. It does not change the rate.",
     control: "select",
     options: PROVINCES,
+    placeholder: "Choose your province",
     required: false,
     profileKey: "location",
     toolMappings: [],
@@ -497,6 +524,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "How much cover do you need?",
     helper: "The value of what you are covering.",
     control: "money",
+    placeholder: "350 000",
+    range: { min: 1_000, max: 100_000_000 },
     required: false,
     profileKey: null,
     toolMappings: [{ input: "sumInsuredZar", tools: ["searchInsuranceQuotes", "planHousehold"] }],
@@ -508,6 +537,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "How much do you want to borrow?",
     helper: "The amount for this loan or bond.",
     control: "money",
+    placeholder: "150 000",
+    range: { min: 1_000, max: 12_000_000 },
     required: false,
     profileKey: null,
     toolMappings: [
@@ -540,6 +571,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "What balance do you want to settle?",
     helper: "The amount owing on the card today.",
     control: "money",
+    placeholder: "12 000",
+    range: { min: 100, max: 1_000_000 },
     required: true,
     profileKey: null,
     toolMappings: [{ input: "balanceZar", tools: ["calculateCreditCardOptions"] }],
@@ -551,6 +584,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     question: "What can you pay each month?",
     helper: "The same amount every month until the balance settles.",
     control: "money",
+    placeholder: "1 500",
+    range: { min: 100, max: 1_000_000 },
     required: true,
     profileKey: null,
     toolMappings: [{ input: "monthlyPaymentZar", tools: ["calculateCreditCardOptions"] }],
@@ -563,6 +598,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     helper:
       "The credit limit you are asking for. The limit offered still depends on an assessment.",
     control: "money",
+    placeholder: "20 000",
+    range: { min: 100, max: 1_000_000 },
     required: true,
     profileKey: null,
     toolMappings: [{ input: "desiredLimitZar", tools: ["searchCreditCards"] }],
