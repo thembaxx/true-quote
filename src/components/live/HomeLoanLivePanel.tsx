@@ -151,6 +151,7 @@ export function HomeLoanLivePanel({
           step={12}
           onChange={setTerm}
           format={formatTerm}
+          numeric={{ suffix: "months" }}
         />
         <BudgetControl
           budget={budget}

@@ -157,6 +157,7 @@ export function CreditLivePanel({
           step={6}
           onChange={setTerm}
           format={formatTerm}
+          numeric={{ suffix: "months" }}
         />
         <BudgetControl
           budget={budget}

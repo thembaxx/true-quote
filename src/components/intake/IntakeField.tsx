@@ -44,8 +44,9 @@ const quickLabel = (id: FieldId, value: number): string => {
   if (id === "adults" && value === 1) return "Just me";
   if (id === "creditableCoverYears")
     return value === 0 ? "None" : value === 1 ? "1 yr" : `${value} yrs`;
-  if (id === "loanTerm")
-    return value >= 60 && value % 12 === 0 ? `${value / 12} yr` : `${value} mo`;
+  // Loan terms are labelled in years whenever they are whole years, months
+  // otherwise: one unit per chip row, never "12 mo" next to "5 yr".
+  if (id === "loanTerm") return value % 12 === 0 ? `${value / 12} yr` : `${value} mo`;
   return String(value);
 };
 

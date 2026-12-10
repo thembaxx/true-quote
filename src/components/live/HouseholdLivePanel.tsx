@@ -306,6 +306,7 @@ export function HouseholdLivePanel({
               step={6}
               onChange={setTerm}
               format={(v) => (v % 12 === 0 ? `${v / 12} years` : `${v} months`)}
+              numeric={{ suffix: "months" }}
             />
           </>
         )}

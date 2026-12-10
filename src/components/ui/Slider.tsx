@@ -26,11 +26,15 @@ export function Slider({
   onChange: (value: number) => void;
   format?: (value: number) => string;
   hint?: string;
-  /** Show an exact numeric entry beside the slider, for money amounts a thumb cannot land on. */
-  numeric?: boolean;
+  /** Show an exact numeric entry beside the slider, for values a thumb cannot
+   * land on. Bare `true` keeps the money default (an `R` prefix); pass an
+   * object for other units: `{ suffix: "months" }` for a term, `{ suffix: "yrs" }`
+   * for an age. The typed unit is always the slider's raw unit. */
+  numeric?: boolean | { prefix?: string; suffix?: string };
 }) {
   const id = useId();
   const hintId = useId();
+  const numericConfig = numeric === true ? { prefix: "R" } : numeric || null;
   // The numeric box is a draft while focused: it can be empty or mid-typing below the
   // minimum without the controlled value snapping back or clamping the first keystroke
   // over the caret. Blur reverts the box to the committed value.
@@ -47,15 +51,23 @@ export function Slider({
         >
           {label}
         </label>
-        {numeric ? (
+        {numericConfig ? (
           <span className="flex items-center gap-2">
-            <span aria-hidden className="text-field text-ink-muted">
-              R
-            </span>
+            {numericConfig.prefix && (
+              <span aria-hidden className="text-field text-ink-muted">
+                {numericConfig.prefix}
+              </span>
+            )}
             <input
               type="text"
               inputMode="numeric"
-              aria-label={`${label} amount`}
+              aria-label={
+                numericConfig.suffix
+                  ? `${label} in ${numericConfig.suffix}`
+                  : numericConfig.prefix
+                    ? `${label} amount`
+                    : label
+              }
               value={draft ?? String(value)}
               onFocus={() => setDraft(String(value))}
               onBlur={() => setDraft(null)}
@@ -71,8 +83,13 @@ export function Slider({
                 if (parsed > max) onChange(max);
                 else if (parsed >= min) onChange(parsed);
               }}
-              className="squircle figure w-28 min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`squircle figure min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
             />
+            {numericConfig.suffix && (
+              <span aria-hidden className="text-field text-ink-muted">
+                {numericConfig.suffix}
+              </span>
+            )}
           </span>
         ) : (
           <output htmlFor={id} className="figure text-figure-row font-semibold text-ink">

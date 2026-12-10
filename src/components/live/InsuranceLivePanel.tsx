@@ -171,6 +171,8 @@ export function InsuranceLivePanel({
             min={AGE_MIN}
             max={AGE_MAX}
             onChange={setAge}
+            format={(v) => `${v} yrs`}
+            numeric={{ suffix: "yrs" }}
           />
         )}
         <BudgetControl

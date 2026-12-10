@@ -46,6 +46,10 @@ describe("loan term intake", () => {
     expect(onChange).toHaveBeenLastCalledWith(240);
     fireEvent.click(screen.getByRole("button", { name: "30 yr" }));
     expect(onChange).toHaveBeenLastCalledWith(360);
+    // Whole-year terms carry one unit across the row: 12 months is "1 yr",
+    // never "12 mo" beside "5 yr".
+    fireEvent.click(screen.getByRole("button", { name: "1 yr" }));
+    expect(onChange).toHaveBeenLastCalledWith(12);
   });
 });
 
@@ -329,6 +333,47 @@ describe("Slider numeric entry", () => {
     // Blur drops the draft back to the committed value.
     fireEvent.blur(input);
     expect(input.value).toBe("50000");
+  });
+
+  it("accepts an exact term between slider steps, unit named and no R prefix", () => {
+    const onChange = vi.fn();
+    render(
+      <Slider
+        label="Term"
+        value={24}
+        min={6}
+        max={72}
+        step={6}
+        onChange={onChange}
+        format={(v) => `${v} months`}
+        numeric={{ suffix: "months" }}
+      />,
+    );
+    expect(screen.getByText("months")).toBeTruthy();
+    expect(screen.queryByText("R")).toBeNull();
+    const input = screen.getByLabelText("Term in months") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "18" } });
+    expect(onChange).toHaveBeenLastCalledWith(18);
+  });
+
+  it("accepts an exact age beside the slider, labelled in years", () => {
+    const onChange = vi.fn();
+    render(
+      <Slider
+        label="Policyholder age"
+        value={35}
+        min={18}
+        max={80}
+        onChange={onChange}
+        format={(v) => `${v} yrs`}
+        numeric={{ suffix: "yrs" }}
+      />,
+    );
+    const input = screen.getByLabelText("Policyholder age in yrs") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "43" } });
+    expect(onChange).toHaveBeenLastCalledWith(43);
+    // The range keeps its own label from the visible caption.
+    expect(screen.getByLabelText("Policyholder age")).toBeTruthy();
   });
 
   it("shows the range ends so the ceiling is never silent", () => {
