@@ -292,10 +292,10 @@ test("/quote redirects to the desk", async ({ page }) => {
   await expect(page).toHaveTitle(/QuoteDesk|ClearCompare/i);
 });
 
-test("the menu switches appearance and it persists", async ({ page }) => {
+test("settings switches appearance and it persists", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("button", { name: "Open settings" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
 

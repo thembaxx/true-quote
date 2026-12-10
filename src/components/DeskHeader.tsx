@@ -136,11 +136,11 @@ export function DeskHeader({
                 </Tooltip>
               )}
             </AnimatePresence>
-            <Tooltip label="Menu. Your details and appearance">
+            <Tooltip label="Settings. Your details and appearance">
               <motion.button
                 type="button"
                 onClick={() => setMenuOpen(true)}
-                aria-label="Open menu"
+                aria-label="Open settings"
                 aria-haspopup="dialog"
                 whileTap={press}
                 transition={spring.snappy}

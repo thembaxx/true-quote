@@ -65,7 +65,7 @@ export function profileContext(profile: Profile): string {
  * The profile in this tab's session storage. Reloading the tab keeps the
  * conversation and the intake draft for the session, so the details the
  * household already gave it must survive a reload too — but closing the tab
- * still clears them, as the Menu and Privacy copy promise. Cross-session
+ * still clears them, as the Settings and Privacy copy promise. Cross-session
  * storage would need an explicit opt-in and updated privacy copy first.
  */
 export const PROFILE_SESSION_KEY = "truequote.profile";

@@ -349,12 +349,12 @@ describe("desk", () => {
   });
 
   test(
-    "the menu switches appearance and it persists",
+    "settings switches appearance and it persists",
     { tags: ["desk"] },
     async ({ app, screen, browser }) => {
       await app.open("/");
 
-      await screen.getByRole("button", "Open menu").click();
+      await screen.getByRole("button", "Open settings").click();
       await expect(screen.getByRole("dialog")).toBeVisible();
       await expect(screen.getByRole("heading", "Your details")).toBeVisible();
 

@@ -282,7 +282,7 @@ export default function QuoteDesk() {
   // The profile lives in this tab's session storage alongside the transcript
   // and intake draft, so a reload keeps the household details already given
   // instead of silently repricing the next turn without them. Closing the tab
-  // still clears it, as the Menu copy promises.
+  // still clears it, as the Settings copy promises.
   useEffect(() => {
     try {
       const stored = readStoredProfile(window.sessionStorage);

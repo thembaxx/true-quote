@@ -221,7 +221,7 @@ export function DeskMenu({
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title="Menu">
+    <Sheet open={open} onClose={onClose} title="Settings">
       <div className="flex flex-col gap-7 pb-2">
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
