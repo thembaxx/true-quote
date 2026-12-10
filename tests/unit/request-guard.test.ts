@@ -81,4 +81,21 @@ describe("guardPostRequest", () => {
     expect(guardPostRequest(jsonRequest({}, { origin: "http://localhost" }))).toBeNull();
     expect(guardPostRequest(jsonRequest({}))).toBeNull();
   });
+
+  it("judges Origin against the Host header, not the listen host baked into the url", () => {
+    // `next dev -H 0.0.0.0` builds request.url from the listen address
+    // (http://0.0.0.0:3000/...) while the browser's Origin names the host it
+    // actually connected to (localhost:3000). Comparing against the url host
+    // refused every real browser submit in local dev with a 403.
+    const headers = new Map([
+      ["content-type", "application/json"],
+      ["origin", "http://localhost:3000"],
+      ["host", "localhost:3000"],
+    ]);
+    const request = {
+      url: "http://0.0.0.0:3000/api/generate-ui",
+      headers: { get: (name: string) => headers.get(name.toLowerCase()) ?? null },
+    } as unknown as Request;
+    expect(guardPostRequest(request)).toBeNull();
+  });
 });

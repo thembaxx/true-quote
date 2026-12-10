@@ -70,7 +70,15 @@ export function isForeignBrowserRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (origin) {
     try {
-      return new URL(origin).host !== new URL(request.url).host;
+      // The Host header, not the url host: request.url is built from the
+      // listen address, so `next dev -H 0.0.0.0` reads http://0.0.0.0:3000/...
+      // while the browser's Origin names the host it connected to
+      // (localhost:3000) — comparing against the url host refused every real
+      // browser submit in local dev. The Host header is the per-request host
+      // the caller actually addressed; the url host remains the fallback for
+      // header-less internal calls.
+      const host = request.headers.get("host") ?? new URL(request.url).host;
+      return new URL(origin).host !== host;
     } catch {
       return true;
     }
