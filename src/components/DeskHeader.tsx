@@ -14,15 +14,16 @@ import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 /**
- * Sunshine announcement bar flush at the very top, then the top nav on
- * the purple canvas: a flat, full-bleed LS Purple band (the design's
- * top-nav component, continuous with the hero canvas) with the white
- * brand-mark square left and pill actions right — white-outlined pills
- * for the quiet actions and a white pill for the menu. White text on
- * purple throughout (7.58:1). The announcement bar scrolls away; the nav
- * stays solid and sticky, so scrolling beneath it costs no blur work, and
- * on the entry screen it merges seamlessly into the purple hero band
- * below.
+ * Deep-purple announcement bar flush at the very top, then the top nav on
+ * the purple canvas: purple leads both bands (plans/020 — the sunshine
+ * token is illustration-only now), a hairline parting the two steps. The
+ * nav is a flat, full-bleed LS Purple band (the design's top-nav
+ * component, continuous with the hero canvas) with the white brand-mark
+ * square left and pill actions right — white-outlined pills for the
+ * quiet actions and a white pill for the menu. White text on purple
+ * throughout (7.58:1). The announcement bar scrolls away; the nav stays
+ * solid and sticky, so scrolling beneath it costs no blur work, and on
+ * the entry screen it merges seamlessly into the purple hero band below.
  */
 export function DeskHeader({
   onNewComparison,
@@ -62,7 +63,7 @@ export function DeskHeader({
 
   return (
     <>
-      <div className="bg-announcement text-on-announcement">
+      <div className="border-b border-on-hero-soft/20 bg-brand-700 text-on-hero">
         <div className="flex min-h-11 w-full items-center justify-center gap-3 px-4 py-1 sm:gap-4 sm:py-0">
           <p className="min-w-0 text-center text-caption sm:text-footnote">
             <span className="sm:hidden">Figures trace to dated rate tables</span>
@@ -70,7 +71,7 @@ export function DeskHeader({
           </p>
           <Link
             href="/help"
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-caption font-medium text-on-announcement underline underline-offset-4 transition-[color,transform] duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-announcement sm:text-footnote"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 text-caption font-medium text-on-hero underline underline-offset-4 transition-[color,transform] duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-hero sm:text-footnote"
           >
             Read more
             <ArrowRight aria-hidden className="size-3.5" weight="bold" />
@@ -82,7 +83,7 @@ export function DeskHeader({
           <Link
             href="/"
             aria-label="QuoteDesk home"
-            className="inline-flex min-h-11 items-center rounded-control transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
+            className="inline-flex min-h-11 items-center rounded-control transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
           >
             <Brand />
           </Link>
@@ -103,11 +104,11 @@ export function DeskHeader({
                     exit={{ opacity: 0, scale: 0.9, x: 6 }}
                     whileTap={press}
                     transition={spring.snappy}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
                   >
                     <Scales aria-hidden className="size-4" weight="bold" />
                     <span className="hidden whitespace-nowrap min-[430px]:inline">Compare</span>
-                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sunshine px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-announcement">
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-on-hero px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-brand-700">
                       <RollCount value={savedCount} />
                     </span>
                   </motion.button>
@@ -128,7 +129,7 @@ export function DeskHeader({
                     exit={{ opacity: 0, scale: 0.9, x: 6 }}
                     whileTap={press}
                     transition={spring.snappy}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
                   >
                     <Plus aria-hidden className="size-4" weight="bold" />
                     <span className="hidden whitespace-nowrap min-[430px]:inline">New</span>
@@ -144,7 +145,7 @@ export function DeskHeader({
                 aria-haspopup="dialog"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-on-hero text-on-announcement transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-on-hero text-brand-700 transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
               >
                 <List aria-hidden className="size-5" weight="bold" />
               </motion.button>

@@ -871,7 +871,7 @@ export default function QuoteDesk() {
                       </div>
                     </div>
                     <section aria-label="How QuoteDesk works" className="grid md:grid-cols-2">
-                      <div className="bg-hot-pink px-5 py-16 text-on-hero sm:px-8 lg:px-12 lg:py-band-y">
+                      <div className="bg-brand-700 px-5 py-16 text-on-hero sm:px-8 lg:px-12 lg:py-band-y">
                         <div className="mx-auto max-w-[26rem] md:mr-0">
                           <p className="text-eyebrow font-medium uppercase">The catch first</p>
                           <h2 className="mt-4 text-balance text-title-2 font-normal">
@@ -883,7 +883,7 @@ export default function QuoteDesk() {
                           </p>
                         </div>
                       </div>
-                      <div className="bg-pink-soft px-5 py-16 text-on-announcement sm:px-8 lg:px-12 lg:py-band-y">
+                      <div className="bg-accent-soft px-5 py-16 text-ink sm:px-8 lg:px-12 lg:py-band-y">
                         <div className="mx-auto max-w-[26rem] md:ml-0">
                           <p className="text-eyebrow font-medium uppercase">Side by side</p>
                           <h2 className="mt-4 text-balance text-title-2 font-normal">
@@ -896,14 +896,14 @@ export default function QuoteDesk() {
                           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link
                               href="/help"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-on-announcement underline underline-offset-4 transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-announcement"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline underline-offset-4 transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               How it works
                               <ArrowRight aria-hidden className="size-4" weight="bold" />
                             </Link>
                             <Link
                               href="/data-usage"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-on-announcement underline underline-offset-4 transition-transform duration-link-quick ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-announcement"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline underline-offset-4 transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               What stays private
                               <ArrowRight aria-hidden className="size-4" weight="bold" />

@@ -63,7 +63,7 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-press: 120ms;
-  --t-hover: 150ms;
+  --t-hover: 120ms; /* mirrors --duration-micro in globals.css / motion.ts */
   --t-ui: 200ms;
 }
 /* dark: one true-neutral ground, elevation by lightness; two greys that read apart (not #aaa beside #969696) */
@@ -78,7 +78,7 @@
   --text: #ffffff;
   --muted: #c6c6d9;
   --faint: #a8a8bd;
-  --accent: #cf75ff; /* orchid plum accent text on dark */
+  --accent: #a78bfa; /* violet accent text on dark (matches --color-accent) */
   --primary: #5423e7; /* the violet pill stays violet in dark */
   --primary-ink: #ffffff;
   --positive: #3ecf7a;

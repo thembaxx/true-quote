@@ -147,12 +147,17 @@ const PAIRS = [
   ["text", "color-accent", "color-surface"],
   ["text", "color-on-accent", "color-accent-fill"],
   ["text", "color-accent", "color-accent-soft"],
-  // Lemon Squeezy canvas pairings, constant across themes: white on-hero
-  // text on the purple band (hero + nav), ink on the sunshine announcement
-  // bar, ink on the soft-pink panel, and white display type on hot pink
-  // (large text only, 3:1). The violet pill on light surfaces pairs here
-  // through on-accent / accent-fill above.
+  // Purple-led canvas pairings, constant across themes (plans/020):
+  // white on-hero text on the purple band (hero + nav) and on the
+  // deep-purple brand-700 step (announcement bar, below-hero panel),
+  // brand-700 text on the white badge pill, and ink on the violet wash
+  // panel. The sunshine / soft-pink / hot-pink pairings stay as guards
+  // for the raw spec tokens, which now paint illustration only. The
+  // violet pill on light surfaces pairs here through on-accent above.
   ["text", "color-on-hero", "color-hero"],
+  ["text", "color-on-hero", "color-brand-700"],
+  ["text", "color-brand-700", "color-on-hero"],
+  ["text", "color-ink", "color-accent-soft"],
   ["text", "color-on-announcement", "color-announcement"],
   ["text", "color-on-announcement", "color-pink-soft"],
   ["large", "color-on-hero", "color-hot-pink"],

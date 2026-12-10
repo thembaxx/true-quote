@@ -9,38 +9,37 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Lemon Squeezy palette, mapped onto this app's roles -------
-   * Three saturated temperatures carry the system, each with its own job.
-   * LS Purple #5423e7 is the canvas (hero band + top nav, --color-hero,
-   * constant across themes) and, on white below the fold, the primary
-   * pill fill and the accent text (white on the purple is 7.58:1).
-   * Sunshine #ffc233 is the flush announcement bar at the very top.
-   * Hot pink #db0bb9 pairs with soft pink #fbb1c4 in the split panel
-   * below the hero; white on hot pink is 4.41:1, so that side carries
-   * display type only (large-text 3:1). Ink is near-true-black #121217,
-   * never pure black. The spec's muted #6c6c89 is 4.47:1 on the lavender
-   * surface-2 wash, so secondary sentences use it deepened one step
-   * (#65657f, --color-ink-muted) and the raw step survives as
-   * --color-ls-gray / --color-edge where it carries boundaries. Trust
-   * green #1e874c is scoped to confirmation indicators; as small text it
-   * deepens to #176b3c (--color-verify, 5.78:1 on its wash). Alert red
-   * #d50b3e is the functional warn semantic (the catch and errors must
-   * read as such, always with an icon and label, never colour alone).
-   * Orchid plum #cf75ff never shares the hero with the purple: it is the
-   * dark-theme accent text and an illustration accent. Semantic tokens
-   * only; components never reference a hex value. Every pair is checked
-   * by `check:contrast`.
+  /* ---- Colour: one lead, the rest illustration --------------------------
+   * LS Purple #5423e7 leads (plans/020): it is the canvas (hero band +
+   * top nav, --color-hero, constant across themes), the deep-purple step
+   * carries the announcement bar and the below-hero panel, and on white
+   * below the fold it is the primary pill fill and the accent text (white
+   * on the purple is 7.58:1). Sunshine, hot pink, soft pink, orchid plum
+   * and tangerine no longer paint any UI surface: their tokens stay as
+   * raw spec values for illustration accents only (the help graphic's
+   * plum-on-ink tile is the one live user), and check:contrast keeps
+   * guarding their pairings. Ink is near-true-black #121217, never pure
+   * black. The spec's muted #6c6c89 is 4.47:1 on the lavender surface-2
+   * wash, so secondary sentences use it deepened one step (#65657f,
+   * --color-ink-muted) and the raw step survives as --color-ls-gray /
+   * --color-edge where it carries boundaries. Trust green #1e874c is
+   * scoped to confirmation indicators; as small text it deepens to
+   * #176b3c (--color-verify, 5.78:1 on its wash). Alert red #d50b3e is
+   * the functional warn semantic (the catch and errors must read as
+   * such, always with an icon and label, never colour alone). Semantic
+   * tokens only; components never reference a hex value. Every pair is
+   * checked by `check:contrast`.
    * -------------------------------------------------------------------- */
   --color-ls-purple: #5423e7; /* LS Purple: raw spec token */
   --color-hero: #5423e7; /* hero band + top-nav canvas, both themes */
   --color-on-hero: #ffffff; /* white text on the purple canvas */
   --color-on-hero-soft: #ffffff; /* white outline pill on the purple canvas (border, never text) */
-  --color-sunshine: #ffc233; /* sunshine yellow: raw spec token */
-  --color-announcement: #ffc233; /* announcement-bar fill, both themes */
-  --color-on-announcement: #121217; /* ink on sunshine (11.57:1) */
-  --color-hot-pink: #db0bb9; /* hot pink split-panel fill */
-  --color-pink-soft: #fbb1c4; /* soft pink split-panel wash */
-  --color-plum: #cf75ff; /* orchid plum: illustration accents + dark accent text */
+  --color-sunshine: #ffc233; /* sunshine yellow: raw spec token, illustration only */
+  --color-announcement: #ffc233; /* raw spec token retained for the contrast guard; the bar paints brand-700 now */
+  --color-on-announcement: #121217; /* ink on sunshine (11.57:1), illustration pairings only */
+  --color-hot-pink: #db0bb9; /* hot pink: raw spec token, illustration only */
+  --color-pink-soft: #fbb1c4; /* soft pink: raw spec token, illustration only */
+  --color-plum: #cf75ff; /* orchid plum: illustration accents only (dark accent text is the violet step below) */
   --color-tangerine: #ff571f; /* vivid orange: illustration callouts only */
   --color-link-blue: #0075ad; /* link blue: raw spec token */
   --color-trust-green: #1e874c; /* trust green: confirmation indicators */
@@ -53,7 +52,7 @@
   --color-canvas-deep: #f7f7f8; /* surface-1 */
   --color-surface: #f7f7f8; /* surface-1: wells and quiet fills */
   --color-surface-1: #f7f7f8; /* raw spec token */
-  --color-surface-2: #feebfc; /* raw spec token: the lavender playful surface */
+  --color-surface-2: #f0eafd; /* violet wash: the lavender surface, pink cast pulled (plans/020) */
   --color-surface-raised: #ffffff; /* raised white: dashboard tablet, inset rows */
   /* Shell system (quote page): the desk sits on the white page, each quote
    * is a surface-1 shell card, and rows inside it are inset white. page
@@ -63,7 +62,7 @@
   --color-page: #ffffff;
   --color-shell: #f7f7f8; /* surface-1 */
   --color-inset: #ffffff;
-  --color-muted: #feebfc; /* surface-2: icon wells, chips, skeleton track */
+  --color-muted: #f0eafd; /* surface-2: icon wells, chips, skeleton track */
   --color-line: #e8e8ed; /* hairline (decorative, border-only) */
   --color-line-strong: #d4d4e0; /* stronger decorative step for dotted leaders */
   --color-hairline: #e8e8ed;
@@ -88,7 +87,7 @@
   --color-accent: #5423e7; /* LS Purple as text and focus: 7.58:1 on white */
   --color-accent-fill: #5423e7; /* the violet fill: primary pill on light, progress, slider, chart bars */
   --color-accent-deep: #3d16b8; /* pressed/hover step of the violet fill */
-  --color-accent-soft: #feebfc; /* surface-2 wash; accent text clears 4.5:1 on it (6.68:1) */
+  --color-accent-soft: #f0eafd; /* surface-2 wash; accent text clears 4.5:1 on it */
   --color-on-accent: #ffffff; /* white on the violet fill (7.58:1) */
   --color-warn: #d50b3e; /* alert red: functional semantic only, always icon + label */
   --color-warn-soft: #fdeef4; /* pale rose wash; warn text clears 4.5:1 on it */
@@ -96,15 +95,17 @@
   --color-verify: #176b3c; /* trust green deepened for text: 6.55:1 on white */
   --color-verify-soft: #e6f4ec; /* pale trust-green wash */
   --color-on-verify: #ffffff; /* white on the solid verify badge */
-  --color-sun: #ffc233; /* sunshine yellow, retained for rating marks */
+  --color-sun: #ffc233; /* sunshine yellow, retained for rating marks only */
   --color-scrim: rgb(0 0 0 / 0.45); /* sheet scrim */
 
   /* ---- LS Purple ramp (reference scale around #5423e7) -------------------
    * Available to components as bg-brand-200 etc. The 200 step is the
    * spec's orchid plum: an illustration accent on ink, never small text
-   * on white (2.75:1) and never on the purple hero. The dark end
-   * collapses to ink: the brand-mark tile is a white square with a
-   * purple glyph, and illustration tiles sit ink with a plum glyph. */
+   * on white (2.75:1) and never on the purple hero, and no UI surface
+   * paints it (plans/020). The dark end collapses to ink: the brand-mark
+   * tile is a white square with a purple glyph, and illustration tiles
+   * sit ink with a plum glyph. Steps 700-800 are UI paint: the deep
+   * purple of the announcement bar and the below-hero panel. */
   --color-brand-25: #f6f0ff;
   --color-brand-50: #ece2ff;
   --color-brand-100: #d9c6ff;
@@ -147,9 +148,13 @@
    * -1.68px, 38.4px and 26px feature tiers, then Inter at 18px with the
    * generous 1.7 leading for paragraphs. The 16px floor for every
    * sentence (callout/footnote/field) is this project's rule and sits on
-   * the spec's body-md step (16px / 1.6); caption (14px) is labels only,
-   * never a sentence, and the eyebrow is the spec's 14px / 500 /
-   * 2px-tracked uppercase label. Micro (12px) is timestamps and codes.
+   * the spec's body-md step; caption (14px) is labels only, never a
+   * sentence, and the eyebrow is the spec's 14px / 500 / 2px-tracked
+   * uppercase label. Micro (12px) is timestamps and codes. Callout and
+   * footnote share the 16px floor, so they differ by rhythm, never by
+   * size or weight (plans/020): callout is primary reading at 1.6 leading
+   * with tight tracking, footnote is dense meta at 1.45 — hierarchy in
+   * the leading and the ink, with weight capped at 500 by the class.
    * Fluid sizes reach their upper bound at 1280px; phones step the hero
    * down from 80px (never below body sizes).
    * -------------------------------------------------------------------- */
@@ -170,9 +175,9 @@
   --text-body--letter-spacing: 0;
   --text-callout: 1rem;
   --text-callout--line-height: 1.6;
-  --text-callout--letter-spacing: 0;
+  --text-callout--letter-spacing: -0.01em;
   --text-footnote: 1rem;
-  --text-footnote--line-height: 1.6;
+  --text-footnote--line-height: 1.45;
   --text-footnote--letter-spacing: 0;
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.6;
@@ -246,20 +251,22 @@
   --shadow-link-card: none;
   --shadow-link-widget: none;
 
-  /* ---- Motion (CSS side; the JS side lives in src/lib/motion.ts) -------- */
+  /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ----------
+   * Three curves and four durations, mirrored exactly from the TS tokens:
+   * out / inOut / bounce and 120 / 200 / 320 / 480ms. The ui, strong-out
+   * and house names survive as aliases onto `out` alone — they were three
+   * strong ease-outs a few hundredths apart, and existing class names keep
+   * working while only one curve is ever painted. The 80ms and 150ms
+   * link steps are gone: their jobs ride duration-micro (120ms). */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-strong-out: cubic-bezier(0.23, 1, 0.32, 1); /* Emil strong ease-out for entry feedback */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-strong-out: cubic-bezier(0.16, 1, 0.3, 1); /* alias of ease-ui (TS ease.out) */
+  --ease-house: cubic-bezier(0.16, 1, 0.3, 1); /* alias of ease-ui (TS ease.out) */
   --ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
   --duration-micro: 120ms;
   --duration-short: 200ms;
   --duration-medium: 320ms;
   --duration-long: 480ms;
-  /* House curve + bounce for value changes, and the 80ms/150ms steps. */
-  --ease-house: cubic-bezier(0.2, 1, 0.25, 1);
-  --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
-  --duration-link-micro: 80ms;
-  --duration-link-quick: 150ms;
   --spacing-field: 3.4375rem; /* field/button height: 55px */
 }
 
@@ -282,17 +289,19 @@
   --contrast-70: var(--color-ink-muted);
 }
 
-/* ---- Dark: ink-grounded neutrals ---------------------------------------
- * The captured system is light-only, so dark keeps this project's own
- * neutral ladder, retinted onto the LS ink: surfaces step up from
- * #121217 through violet-tinted near-blacks, and separation is lightness
- * steps plus hairlines. The voltage surfaces stay constant across
- * themes (inherited from @theme): the purple hero/nav band with white
- * text (7.58:1), the sunshine announcement bar, and the pink split
- * panel. Accent text lightens to the spec's orchid plum #cf75ff (6.79:1
- * on the ink ground), scoped below the fold and never on the hero; the
- * violet fill itself stays #5423e7 with white text in both themes.
- * Shadows stay none. ---------------------------------------------------- */
+/* ---- Dark: designed, not inverted (plans/020) ---------------------------
+ * Dark is its own ladder, not the light tokens flipped: grounds step up
+ * from the LS ink #121217 through violet-tinted near-blacks (page, shell,
+ * inset), separation is lightness steps plus hairlines, and washes are
+ * retinted violet rather than the light lavender darkened. The purple
+ * leads in both themes (inherited from @theme): the hero/nav band with
+ * white text (7.58:1) and the deep-purple announcement bar and panel.
+ * Accent *text* lightens to a violet step tuned for dark grounds
+ * (#a78bfa: 5.2:1 or better as text on every dark surface, checked),
+ * scoped below the fold and never on the hero; the plum token itself is
+ * illustration only now. The violet fill stays #5423e7 with white text
+ * in both themes. Warn/verify lighten to their own dark steps. Shadows
+ * stay none. ---------------------------------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
@@ -300,7 +309,7 @@
   --color-canvas-deep: #121217;
   --color-surface: #1e1e28;
   --color-surface-1: #1e1e28;
-  --color-surface-2: #2e1a38; /* dark lavender wash */
+  --color-surface-2: #221a3a; /* dark violet wash (designed step, not inverted lavender) */
   --color-surface-raised: #2a2a38;
   --color-page: #121217; /* page behind the shells */
   --color-shell: #1e1e28; /* shell card surface */
@@ -314,10 +323,10 @@
   --color-ink-muted: #c6c6d9;
   --color-ink-subtle: #a8a8bd;
   --color-ink-faint: #6e6e73; /* disabled and decorative only */
-  --color-accent: #cf75ff; /* orchid plum clears 4.5:1 as text on dark surfaces */
+  --color-accent: #a78bfa; /* violet step tuned for dark text: clears 4.5:1 on every dark surface */
   --color-accent-fill: #5423e7; /* the violet fill in both themes */
   --color-accent-deep: #3d16b8;
-  --color-accent-soft: #241243; /* dark violet wash; plum accent text clears 4.5:1 on it */
+  --color-accent-soft: #241243; /* dark violet wash; violet accent text clears 4.5:1 on it */
   --color-on-accent: #ffffff;
   --color-warn: #ff7a9e; /* alert red lightened to clear 4.5:1 on its wash */
   --color-warn-soft: #3a1220;
@@ -511,6 +520,15 @@
     font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.02em;
     word-spacing: normal;
+  }
+
+  /* Every rand set at sentence size sits in a tabular column too
+   * (plans/020): attribute rows, sheet tables and inline figures rarely
+   * carry the .figure class, so the two 16px sentence roles tabularize
+   * by default. Prose numerals align; nothing here invents a figure. */
+  .text-callout,
+  .text-footnote {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 
   /* Theme crossfade (plans/017 item 11): token surfaces ease between
@@ -912,7 +930,7 @@
 }
 
 .field-error-shake {
-  animation: field-error-shake 320ms cubic-bezier(0.2, 1, 0.25, 1);
+  animation: field-error-shake var(--duration-medium) var(--ease-ui);
 }
 
 /* ---- Halftone dot fade (Link agents-card graphic, research doc 08) -------
@@ -981,10 +999,30 @@
   }
 }
 
+/* Composer focus ring (plans/020): a static ring painted by the pseudo and
+ * faded on opacity only. The composer never transitions box-shadow or
+ * border-radius (motion.ts rule); the ring's radius inherits the field's,
+ * so the fade cannot change shape. */
+.composer-focus-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: squircle;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 65%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-micro) var(--ease-ui);
+}
+
+.composer-focus-ring:focus-within::after {
+  opacity: 1;
+}
+
 .reveal {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 280ms var(--ease-ui);
+  transition: grid-template-rows var(--duration-medium) var(--ease-ui);
 }
 
 .reveal > div {
@@ -1092,18 +1130,38 @@
 }
 
 @utility graph-frame {
-    background-image: repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px), repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
-    background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
-    background-position: 0 0, 100% 0, 0 100%, 0 0;
-    background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  background-image:
+    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
+  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  background-position:
+    0 0,
+    100% 0,
+    0 100%,
+    0 0;
+  background-size:
+    100% 1px,
+    1px 100%,
+    100% 1px,
+    1px 100%;
 }
 
 @utility graph-rule {
-    height: 1px;
-    background-image: repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px);
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--graph-frame) 0 2px,
+    transparent 2px 7px
+  );
 }
 
 @utility graph-rule-y {
-    width: 1px;
-    background-image: repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--graph-frame) 0 2px,
+    transparent 2px 7px
+  );
 }
