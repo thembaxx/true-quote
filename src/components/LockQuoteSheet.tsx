@@ -34,7 +34,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { spring } from "@/lib/motion";
+import { spring, staggerDelay } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 import { buildShareText } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
@@ -552,7 +552,7 @@ export function LockQuoteSheet({
                       key={label}
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...spring.gentle, delay: index * 0.09 }}
+                      transition={{ ...spring.gentle, delay: staggerDelay(index) }}
                       className="flex items-center gap-1.5"
                     >
                       <span

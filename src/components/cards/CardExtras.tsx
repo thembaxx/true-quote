@@ -8,6 +8,7 @@ import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
+import { duration, ease } from "@/lib/motion";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -165,7 +166,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   return (
     <dl className="mt-2.5 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-0.5">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
+        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1">
           <dt className="text-caption font-medium text-ink-muted">{row.label}</dt>
           <dd className="figure text-right text-footnote text-ink">{row.value}</dd>
         </div>
@@ -178,8 +179,8 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
  * The catch, leading its card: three clamped lines on phones with a fade
  * and an in-place expansion, whole at every wider width (globals.css owns
  * the clamp). Expansion bridges the height change instead of teleporting
- * it: the wrapper’s measured height animates over 280ms on the house
- * ease-out while the clamp itself swaps underneath, so the text reflows
+ * it: the wrapper’s measured height animates over the medium duration on
+ * ease.out while the clamp itself swaps underneath, so the text reflows
  * rather than scaling. Reduced motion snaps, as elsewhere.
  */
 export function CatchBlock({
@@ -215,8 +216,8 @@ export function CatchBlock({
       const to = wrap.getBoundingClientRect().height;
       wrap.style.height = `${from}px`;
       const anim = wrap.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-        duration: 280,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+        duration: duration.medium * 1000,
+        easing: `cubic-bezier(${ease.out.join(", ")})`,
       });
       animRef.current = anim;
       anim.onfinish = () => {

@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Card } from "@/components/ui/Card";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, spring } from "@/lib/motion";
+import { duration, spring, staggerDelay } from "@/lib/motion";
 import { CountUp } from "@/components/ui/CountUp";
 
 export interface ChartPoint {
@@ -159,7 +159,7 @@ export function ChartCard({
                     animate={reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }}
                     transition={{
                       ...spring.gentle,
-                      delay: Math.min(index * 0.03, 0.5),
+                      delay: staggerDelay(index),
                       opacity: { duration: duration.short },
                     }}
                   />
@@ -174,7 +174,7 @@ export function ChartCard({
                       }
                       transition={{
                         ...spring.gentle,
-                        delay: Math.min(index * 0.03, 0.5),
+                        delay: staggerDelay(index),
                         opacity: { duration: duration.short },
                       }}
                     />

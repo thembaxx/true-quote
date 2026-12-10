@@ -74,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       whileTap={blocked ? undefined : press}
       transition={spring.snappy}
-      className={`relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-150 ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       {loading ? <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" /> : icon}

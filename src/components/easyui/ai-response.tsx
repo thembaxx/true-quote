@@ -178,7 +178,7 @@ const muted = "text-ink-muted";
 const hair = "ring-1 ring-line";
 const wash = "bg-muted/60";
 const focus = "outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-150 active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:text-ink ${focus}`;
+const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-micro active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:text-ink ${focus}`;
 
 /* ========================================================================== */
 /*  Markdown (small, streaming-friendly, never touches innerHTML)             */
@@ -323,7 +323,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
             referrerPolicy: "no-referrer" as const,
           }
         : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-150 [@media(hover:hover)]:hover:decoration-current ${focus} rounded-mini`}
+      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro [@media(hover:hover)]:hover:decoration-current ${focus} rounded-mini`}
     >
       {children}
       {external && (
@@ -418,7 +418,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           type="button"
           onClick={() => copy(code)}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
           {copied ? (
             <Check aria-hidden weight="bold" className="h-3 w-3 text-verify" />
@@ -734,7 +734,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-150 [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <CaretDown
           aria-hidden
@@ -795,7 +795,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                             referrerPolicy: "no-referrer" as const,
                           }
                         : {})}
-                      className={`${row} transition-colors duration-150 [@media(hover:hover)]:hover:bg-muted/60 ${focus}`}
+                      className={`${row} transition-colors duration-micro [@media(hover:hover)]:hover:bg-muted/60 ${focus}`}
                     >
                       {inner}
                     </a>
@@ -845,7 +845,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-150 active:scale-[0.97] [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-micro active:scale-[0.97] [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Wrench aria-hidden className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}

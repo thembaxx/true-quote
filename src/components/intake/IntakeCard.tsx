@@ -361,7 +361,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.step}
+            transition={reduce ? { duration: 0.1 } : spring.gentle}
             className="flex flex-col gap-4"
             onKeyDown={onKeyDown}
           >
@@ -467,7 +467,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.step}
+            transition={reduce ? { duration: 0.1 } : spring.gentle}
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col">
@@ -498,7 +498,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.step}
+            transition={reduce ? { duration: 0.1 } : spring.gentle}
             className="flex flex-col gap-4"
           >
             <div className="flex items-center justify-between gap-3">

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
 import { GeistMono } from "geist/font/mono";
 import { AnimatePresence, motion } from "motion/react";
-import { ease, press, spring } from "@/lib/motion";
+import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 
 /**
@@ -173,7 +173,7 @@ export function Receipt({
             style={{ width: `${bar.width}px`, transformOrigin: "bottom" }}
             initial={stamped ? { scaleY: 0 } : false}
             animate={{ scaleY: 1 }}
-            transition={{ duration: 0.3, ease: ease.house, delay: 0.06 + bar.key * 0.012 }}
+            transition={{ duration: duration.medium, ease: ease.out, delay: staggerDelay(bar.key) }}
           />
         ))}
       </div>

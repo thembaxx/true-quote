@@ -34,8 +34,8 @@ export function LiveOptionRow({
       onClick={onSelect}
       aria-pressed={selected}
       whileTap={cardPress}
-      transition={spring.tactile}
-      className="group/row relative flex w-full items-center gap-3 overflow-hidden rounded-row border border-line/60 bg-shell px-3.5 py-3 text-left shadow-link-widget transition-[border-color,background-color,box-shadow] duration-150 ease-ui hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      transition={spring.snappy}
+      className="group/row relative flex w-full items-center gap-3 overflow-hidden rounded-row border border-line/60 bg-shell px-3.5 py-3 text-left shadow-link-widget transition-[border-color,background-color] duration-micro ease-ui hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {selected && (
         <motion.span
@@ -59,7 +59,7 @@ export function LiveOptionRow({
 
       <span
         aria-hidden
-        className={`relative grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-150 ${
+        className={`relative grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-micro ${
           selected
             ? "border-accent-fill bg-accent-fill text-on-accent"
             : "border-line-strong text-transparent group-hover/row:border-ink-subtle"

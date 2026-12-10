@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ease } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
 export type FigureTone = "ink" | "accent" | "warn" | "verify";
@@ -118,7 +118,7 @@ export function Figure({
             initial={{ y: dir * 8, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: dir * -8, opacity: 0 }}
-            transition={{ duration: 0.12, ease: ease.bounce, delay }}
+            transition={{ duration: duration.micro, ease: ease.bounce, delay }}
           >
             {ch}
           </motion.span>

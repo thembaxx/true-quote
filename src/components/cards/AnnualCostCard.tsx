@@ -4,7 +4,7 @@ import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { dealDelay, spring } from "@/lib/motion";
+import { dealDelay, spring, staggerDelay } from "@/lib/motion";
 import { useStreaming } from "@/components/streaming-context";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
@@ -172,6 +172,12 @@ export function AnnualCostCard({
           secondary={formatZar(monthlyPremiumZar)}
           secondaryLabel="premium / month"
         />
+        {/* Budget verdict with its figure (plans/020), as on OfferCardShell. */}
+        {withinBudget !== undefined && (
+          <div className="mt-2.5">
+            <WithinBudgetPill withinBudget={withinBudget} />
+          </div>
+        )}
         {/* The premium/care split and the structured costs lead at every
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
@@ -189,7 +195,7 @@ export function AnnualCostCard({
               style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ ...spring.gentle, delay: 0.06 }}
+              transition={{ ...spring.gentle, delay: staggerDelay(1) }}
             />
           </div>
           <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
@@ -208,7 +214,6 @@ export function AnnualCostCard({
             waitingPeriodNote,
           }}
         />
-        <WithinBudgetPill withinBudget={withinBudget} />
         <div data-card-more>
           <div className="mt-2.5 flex flex-col gap-1">
             <CoverLine

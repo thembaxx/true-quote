@@ -116,7 +116,7 @@ export function Sheet({
     // Hand the finger's velocity to the spring: the sheet continues from where
     // it is and at the speed it was moving, so there is no seam at release.
     animate(dragY, leaving ? viewportHeight : 0, {
-      ...spring.sheet,
+      ...spring.gentle,
       velocity: info.velocity.y,
       onComplete: leaving ? onClose : undefined,
     });
@@ -168,7 +168,7 @@ export function Sheet({
                 initial={{ opacity: 0, y: 24, scale: 0.975 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 18, scale: 0.98, transition: spring.snappy }}
-                transition={spring.sheet}
+                transition={spring.gentle}
                 className="w-full"
               >
                 <motion.div

@@ -27,7 +27,7 @@ export function CreditLine({
         target="_blank"
         rel="noreferrer"
         aria-label="themba.dev portfolio (opens in a new tab)"
-        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1 underline-offset-4 transition-[color,transform] duration-link-quick ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1 underline-offset-4 transition-[color,transform] duration-micro ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 ${
           onHero
             ? "text-on-hero focus-visible:outline-canvas"
             : "text-ink focus-visible:outline-accent"

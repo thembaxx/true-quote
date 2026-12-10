@@ -3,7 +3,7 @@
 import { Coins, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { spring } from "@/lib/motion";
+import { spring, staggerDelay } from "@/lib/motion";
 import type { CoverShares } from "@/components/cards/CardExtras";
 import { Figure } from "@/components/ui/Figure";
 
@@ -63,7 +63,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
                 }}
                 initial={reduce ? false : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ ...spring.gentle, delay: Math.min(index, 5) * 0.04 }}
+                transition={{ ...spring.gentle, delay: staggerDelay(index) }}
               />
             </span>
             <span className="w-11 shrink-0 text-right figure text-footnote font-semibold tabular-nums text-ink">
@@ -140,7 +140,7 @@ export function InstalmentBreakdown({
             }}
             initial={reduce ? false : { scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ ...spring.gentle, delay: index * 0.04 }}
+            transition={{ ...spring.gentle, delay: staggerDelay(index) }}
           />
         ))}
       </div>

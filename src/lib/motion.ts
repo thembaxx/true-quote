@@ -1,52 +1,55 @@
 /**
  * Motion tokens. Every spring, duration and easing used by `motion/react`
- * comes from here so the whole app moves with one physical voice.
+ * comes from here so the whole app moves with one physical voice. This file
+ * is the source of truth: the CSS tokens in src/app/globals.css mirror these
+ * values exactly (see the Motion block there), so a curve or duration changed
+ * here is changed in one place and then mirrored, never invented twice.
  *
  * Rules:
- * - Animate transform, opacity and clip-path only.
+ * - Animate transform, opacity and clip-path only. Colour transitions on
+ *   interactive states are the house exception (they repaint, not move);
+ *   box-shadow and border-radius are never transitioned — a focus ring is a
+ *   ring pseudo-element fading in on opacity, a radius is set, not animated.
  * - One spring per element; a child never runs a second spring while its
  *   parent is moving.
- * - Stagger 40ms per item, maximum six items, then the rest arrive together.
+ * - One stagger rhythm: 40ms per item, maximum six items, then the rest
+ *   arrive together. The one scoped exception is the Figure digit roll,
+ *   capped at 140ms so a scrubbed readout never lags the thumb.
  * - spring.bouncy is reserved for the receipt stamp and the verified seal.
  */
 
 export const spring = {
-  /** Press, toggle, segmented indicator, micro-interactions. Settles in
-   * ~180ms: press feedback is read on contact, not watched to completion. */
+  /** Press, toggle, segmented indicator, check pops, micro-interactions.
+   * Settles in ~180ms: press feedback is read on contact, not watched. */
   snappy: { type: "spring", stiffness: 700, damping: 40, mass: 0.6 },
-  /** Cards, layout shifts, pinned bar, crossfades. */
+  /** Cards, layout shifts, sheets, intake steps, hover lifts, entrances:
+   * the one arrival voice. Sheets and steps used to carry near-identical
+   * springs of their own (360/380 stiffness); they ride this one now. */
   gentle: { type: "spring", stiffness: 320, damping: 30, mass: 0.8 },
-  /** Modal sheets & drawers — authoritative Apple-style detent. */
-  sheet: { type: "spring", stiffness: 360, damping: 34, mass: 0.85 },
-  /** Directional intake steps & sliding panels. */
-  step: { type: "spring", stiffness: 380, damping: 34, mass: 0.75 },
-  /** Subtle tactile card hover lift. */
-  tactile: { type: "spring", stiffness: 440, damping: 32, mass: 0.65 },
   /** Receipt stamp and verified seal only. */
   bouncy: { type: "spring", stiffness: 380, damping: 20, mass: 0.7 },
-  /** A figure changing in place: settles fast, never overshoots the number. */
-  figure: { type: "spring", stiffness: 400, damping: 34, mass: 0.6 },
 } as const;
 
+/** Mirror of --duration-* in globals.css (seconds here, ms there). */
 export const duration = {
   micro: 0.12,
-  quick: 0.15,
   short: 0.2,
   medium: 0.32,
   long: 0.48,
 } as const;
 
+/** Mirror of the three canonical curves in globals.css. The old house,
+ * strong-out and reveal curves were all strong ease-outs within a few
+ * hundredths of `out`; entrances and reveals ride `out` now. `bounce`
+ * keeps its overshoot for the one job that needs it: a figure changing
+ * in place (plus the CSS alias that paints the same curve). */
 export const ease = {
-  /** Decisive Apple-style deceleration curve. */
+  /** Decisive deceleration: entrances, reveals, exits' arrivals. */
   out: [0.16, 1, 0.3, 1] as const,
-  /** Smooth symmetric curve for moves and exits. */
+  /** Smooth symmetric curve for moves and looping pulses. */
   inOut: [0.32, 0.72, 0, 1] as const,
-  /** Link house curve for screen moves (docs/research/link-by-stripe/05). */
-  house: [0.2, 1, 0.25, 1] as const,
-  /** Link value-change bounce (amount digits, checks). */
+  /** Value-change overshoot: amount digits, checks. */
   bounce: [0.34, 1.36, 0.64, 1] as const,
-  /** Link manifesto word-reveal curve (docs/research/link-by-stripe/05). */
-  reveal: [0.19, 0.1, 0.22, 1] as const,
 } as const;
 
 /** Press feedback: one tactile scale for every pressable surface. */
@@ -55,27 +58,22 @@ export const press = { scale: 0.97 } as const;
 /** Card press feedback: the same press, a touch lighter for large surfaces. */
 export const cardPress = { scale: 0.98 } as const;
 
-/** Stagger step between items in a list or grid arrival. */
+/** The one stagger step between items in a list or grid arrival. */
 export const STAGGER_MS = 40;
 
 /** Maximum items that get their own stagger step; the rest arrive together. */
 export const STAGGER_MAX_ITEMS = 6;
 
-/** Squint deal-in step (plans/016): cards dealt as a batch, 60ms per index. */
-export const DEAL_STAGGER_S = 0.06;
-
-/** Chrome step (plans/016): header and sheet children settle 30ms apart. */
-export const CHROME_STAGGER_S = 0.03;
-
 /** Batch-arrival delay for item `index`, capped at STAGGER_MAX_ITEMS. */
-export function dealDelay(index: number): number {
-  return Math.min(Math.max(index || 0, 0), STAGGER_MAX_ITEMS) * DEAL_STAGGER_S;
+export function staggerDelay(index: number): number {
+  return (Math.min(Math.max(index || 0, 0), STAGGER_MAX_ITEMS) * STAGGER_MS) / 1000;
 }
 
-/** Small-chrome delay for item `index` (30ms steps, no cap needed). */
-export function chromeDelay(index: number): number {
-  return Math.max(index || 0, 0) * CHROME_STAGGER_S;
-}
+/** Back-compatible names for the two arrival jobs that used to step at
+ * 60ms (cards dealt in) and 30ms (sheet chrome). Both ride the one rhythm
+ * now; the names stay so call sites keep reading as their job, not their delay. */
+export const dealDelay = staggerDelay;
+export const chromeDelay = staggerDelay;
 
 /**
  * Sheet dismissal thresholds, shared by every draggable surface.

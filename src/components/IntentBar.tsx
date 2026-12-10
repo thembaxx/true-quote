@@ -208,13 +208,15 @@ export function IntentBar({
 
   const composerSurface =
     dock === "inline" ? "border-line bg-surface-raised" : "border-edge bg-surface-raised";
+  // The focus ring is the .composer-focus-ring pseudo fading on opacity
+  // (globals.css): no box-shadow or border-radius is ever transitioned.
   const formClassName = showCollapsed
-    ? `squircle group/composer relative flex min-h-12 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color,box-shadow] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`
-    : `squircle group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color,box-shadow] duration-link-quick ease-strong-out focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_14%,transparent)]`;
+    ? `squircle composer-focus-ring group/composer relative flex min-h-12 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent`
+    : `squircle composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
 
   const fieldClassName = showCollapsed
     ? "squircle composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
-    : "squircle composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:text-ink-subtle";
+    : "squircle composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:whitespace-nowrap placeholder:text-ink-subtle";
 
   const placeholder = showCollapsed
     ? "Ask a follow-up"
@@ -267,7 +269,7 @@ export function IntentBar({
                   aria-label="Open adjust details controls"
                   whileTap={press}
                   transition={spring.snappy}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <SlidersHorizontal aria-hidden className="size-5" />
                 </motion.button>
@@ -316,7 +318,7 @@ export function IntentBar({
                       exit={{ opacity: 0, scale: 0.95 }}
                       whileTap={onStop ? press : undefined}
                       transition={spring.snappy}
-                      className="squircle inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-fill text-on-accent transition-[opacity,border-radius] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:rounded-full [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-fill text-on-accent transition-opacity duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <Stop aria-hidden className="size-3.5" weight="fill" />
                     </motion.button>
@@ -332,7 +334,7 @@ export function IntentBar({
                       exit={{ opacity: 0, scale: 0.95 }}
                       whileTap={value.trim() ? press : undefined}
                       transition={spring.snappy}
-                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-link-quick ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         value.trim()
                           ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                           : "bg-muted text-ink-subtle"

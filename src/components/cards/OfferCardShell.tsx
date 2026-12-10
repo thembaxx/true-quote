@@ -72,8 +72,10 @@ export interface OfferCardProps {
 
 /**
  * The trust shell every category card shares: provider row, the catch
- * leading at every width, the hero figure, the widgets this row's data
- * earns (resolved by `cardWidgetKinds`, so any credit or insurance row
+ * leading at every width, the hero figure with its budget verdict
+ * directly under it (plans/020: the verdict reads with the figure it
+ * judges, not after the cost rows), the widgets this row's data earns
+ * (resolved by `cardWidgetKinds`, so any credit or insurance row
  * carrying cover shares, an excess, a limit range, instalment parts or a
  * settle cost gets its widget without a card change), its structured
  * costs, provenance, and the one detail sheet button. Charges stay visible
@@ -81,7 +83,9 @@ export interface OfferCardProps {
  * wait for the sheet on phones (all three are in it). The button is the
  * real control at every width, so the catch and figures stay selectable on
  * desktop. Uniqueness lives in the variant's hero caption and basis plus
- * the widget stack its data resolves to, not in a second shell.
+ * the widget stack its data resolves to, not in a second shell. The prop
+ * union stays wide on purpose: it is the copied tool-row vocabulary every
+ * variant shares, and narrowing it would fork the shell per category.
  */
 export function OfferCardShell({
   card,
@@ -232,7 +236,7 @@ export function OfferCardShell({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       whileHover={
-        finePointer && !reduce ? { y: -2, transition: { ...spring.tactile, delay: 0 } } : undefined
+        finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
       }
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
@@ -271,6 +275,14 @@ export function OfferCardShell({
           cadence={showAnnual ? "/ year" : "/ month"}
           caption={heroCaption}
         />
+        {/* The budget verdict sits with the figure it judges, before the
+            widgets and cost rows, so the phone glance is catch, figure,
+            verdict, charges, CTA — in that order. */}
+        {withinBudget !== undefined && (
+          <div className="mt-2.5">
+            <WithinBudgetPill withinBudget={withinBudget} />
+          </div>
+        )}
         {kinds.map((kind) => {
           if (kind === "limit-range") {
             return (
@@ -377,7 +389,6 @@ export function OfferCardShell({
             waitingPeriodNote,
           }}
         />
-        <WithinBudgetPill withinBudget={withinBudget} />
         <div data-card-more>
           <div className="mt-2.5 flex flex-col gap-1">
             <CoverLine

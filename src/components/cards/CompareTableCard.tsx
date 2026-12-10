@@ -105,11 +105,11 @@ export function CompareTableCard({
               {rows.map((row) => (
                 <tr
                   key={row.key}
-                  className="group border-t border-line/70 transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+                  className="group border-t border-line/70 transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
+                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
                   >
                     {row.label}
                   </th>

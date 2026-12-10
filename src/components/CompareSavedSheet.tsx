@@ -79,11 +79,11 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
           {rows.map((row) => (
             <tr
               key={row.label}
-              className="group border-t border-line/70 transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+              className="group border-t border-line/70 transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
             >
               <th
                 scope="row"
-                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-link-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
+                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
               >
                 {row.label}
               </th>
@@ -172,6 +172,7 @@ export function CompareSavedSheet({
   // Transient confirmations and download feedback belong to the visit that opened the
   // shelf: closing it disarms "Clear all" rather than leaving the destructive panel armed
   // (possibly against a different quote count) for the next open.
+  /* oxlint-disable react/set-state-in-effect -- resetting transient shelf state when it closes */
   useEffect(() => {
     if (open) return;
     setConfirmClear(false);
@@ -180,6 +181,7 @@ export function CompareSavedSheet({
     setRemoved(null);
     if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
   }, [open]);
+  /* oxlint-enable react/set-state-in-effect */
 
   const handleRemove = (quote: SavedQuote) => {
     onRemove(savedQuoteKey(quote));

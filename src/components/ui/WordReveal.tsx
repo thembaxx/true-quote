@@ -34,7 +34,7 @@ export function WordReveal({ text }: { text: string }) {
             <motion.span
               variants={{
                 hidden: { opacity: 0, y: 8 },
-                visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: ease.reveal } },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: ease.out } },
               }}
               className="inline-block"
             >

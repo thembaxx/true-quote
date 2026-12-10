@@ -205,7 +205,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: duration.quick, ease: ease.out }}
+              transition={{ duration: duration.micro, ease: ease.out }}
               className="text-caption text-ink-subtle"
             >
               / {unit}
