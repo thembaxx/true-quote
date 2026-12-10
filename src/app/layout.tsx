@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { Geist, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -89,7 +90,14 @@ export const viewport: Viewport = {
  */
 const THEME_SCRIPT = `try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// The nonce read below is per-request data: this layout (and every page under it) renders
+// dynamically rather than prerendering, which Cache Components requires to be stated.
+export const instant = false;
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Per-request nonce from the proxy (src/proxy.ts); absent on prefetches and static
+  // fallbacks, where the next.config CSP's 'unsafe-inline' is the governing policy.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="en-ZA"
@@ -97,7 +105,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${inter.variable} ${geistDisplay.variable} h-full antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}

@@ -118,7 +118,8 @@ export interface MedicalPlan extends RateCardMeta {
   admissionCopayZar?: number;
   /**
    * Specialist visits covered per family per year before any co-payment applies, and the
-   * value covered per visit (Bonitas fine print: "2 per family to R2 590, then R285").
+   * total value covered across them (Bonitas 2027 brochure: "Limited to 2 visits per
+   * family up to R2 590", then the R285 co-payment per visit).
    */
   specialistCoveredVisitsPerYear?: number;
   specialistCoveredValueZar?: number;

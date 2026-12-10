@@ -3,12 +3,12 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 
 /**
- * Baseline security headers. The CSP is deliberately tight for a
- * same-origin app: scripts and styles may inline (the pre-paint theme
- * script in layout.tsx requires it), images are same-origin plus the
- * favicon service the provider marks fall back to, and nothing may be
- * framed, embedded as an object, or submitted off-site. Development relaxes
- * script evaluation for the dev client's HMR only.
+ * Baseline security headers. Page routes get the stricter nonce CSP from src/proxy.ts
+ * ('strict-dynamic', no inline scripts); this config CSP remains the policy for API
+ * responses, static assets, and prefetches the proxy skips, and browsers enforce the
+ * intersection where both apply. Everything is same-origin: nothing may be framed,
+ * embedded as an object, or submitted off-site. Development relaxes script evaluation
+ * for the dev client's HMR only.
  */
 const CSP = [
   "default-src 'self'",

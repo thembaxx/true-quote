@@ -273,9 +273,17 @@ function specialistAnnualCents(plan: MedicalPlan, visitsPerYear: number): number
   }
   const rawCents = rawMemberShareCents(plan, "specialist");
   if (plan.specialistCoveredVisitsPerYear) {
+    // The covered value is a family total across the covered visits (Bonitas 2027
+    // brochure: "Limited to 2 visits per family up to R2 590", basket including
+    // prescribed medicine and radiology), so inside those visits the member pays
+    // whatever of their combined cost exceeds R2 590; after them, the co-payment.
     const coveredCount = Math.min(visits, plan.specialistCoveredVisitsPerYear);
-    const coveredShareCents = Math.max(0, costCents - toCents(plan.specialistCoveredValueZar ?? 0));
-    return coveredShareCents * coveredCount + rawCents * (visits - coveredCount);
+    const coveredTotalCents = costCents * coveredCount;
+    const coveredShareCents = Math.max(
+      0,
+      coveredTotalCents - toCents(plan.specialistCoveredValueZar ?? 0),
+    );
+    return coveredShareCents + rawCents * (visits - coveredCount);
   }
   return rawCents * visits;
 }

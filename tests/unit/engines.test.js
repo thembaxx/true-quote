@@ -234,8 +234,9 @@ const CASES = [
       const byId = (id) => MEDICAL_PLANS.find((plan) => plan.id === id);
       const bonitas = byId("bonitas-bonstart-plus");
       const medihelp = byId("medihelp-medmove");
-      // Bonitas: the first 2 specialist visits per family are covered to R2 590, then
-      // the R285 co-payment applies — not R285 from the first visit.
+      // Bonitas (2027 brochure): "Limited to 2 visits per family up to R2 590", then
+      // the R285 co-payment per visit. At the R1 600 typical cost the covered pair
+      // leaves R3 200 − R2 590 = R610 to the family, not R285 from the first visit.
       assert.equal(outOfPocket(bonitas, "specialist").outOfPocketZar, 0);
       assert.equal(
         annualShortfall(bonitas, {
@@ -244,7 +245,7 @@ const CASES = [
           chronicMonthlyZar: 0,
           admissionsPerYear: 0,
         }),
-        570,
+        1180,
       );
       // Medihelp: the scheme pays the first R1 100 of specialist costs per family per
       // year (Member Guide 2027), so a R1 600 visit leaves R500, and twelve visits
