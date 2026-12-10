@@ -281,6 +281,7 @@ export function DeskMenu({
             onValueChange={setMode}
             label="Appearance"
             options={THEME_OPTIONS}
+            className="self-start"
           />
         </section>
       </div>
