@@ -67,6 +67,32 @@ function intakeGateModel() {
   const decide = (options: { prompt: unknown }) => {
     calls += 1;
     const promptText = JSON.stringify(options.prompt);
+    if (calls === 1 && promptText.includes("declined the optional child ages")) {
+      return { toolInput: JSON.stringify({ children: 2, adults: 2 }) };
+    }
+    if (calls === 1 && promptText.includes("general, explanatory question")) {
+      return {
+        text: "Medical aid pools contributions across members; co-payments vary by plan.",
+      };
+    }
+    if (calls === 1 && promptText.includes("at most 6 adults")) {
+      const spec = [
+        JSON.stringify({ op: "add", path: "/root", value: "main" }),
+        JSON.stringify({
+          op: "add",
+          path: "/elements/main",
+          value: {
+            type: "UnavailableCard",
+            props: {
+              title: "Household too large to price",
+              reason: "These comparisons price at most 6 adults and 10 children.",
+              nextStep: "Try a smaller household.",
+            },
+          },
+        }),
+      ].join("\n");
+      return { text: spec };
+    }
     if (calls === 1 && promptText.includes("Details from the intake card")) {
       return { toolInput: JSON.stringify({ children: 2, childAges: [7, 9], adults: 2 }) };
     }
@@ -242,6 +268,87 @@ describe("POST /api/generate-ui guards", () => {
     const body = await response.text();
     expect(body).toContain("searchMedicalPlans");
     expect(body).toContain('"childAges":[7,9]');
+  });
+
+  it("prices despite declining only the optional ages (mock model)", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key";
+    const user = (text: string) => ({ role: "user", parts: [{ type: "text", text }] });
+    const response = await postWithModel(
+      {
+        id: "chat-declined-ages",
+        messages: [
+          user("Compare medical aid for 2 adults and 2 children in Gauteng."),
+          { role: "assistant", parts: [{ type: "text", text: "How old are the children?" }] },
+          user("I cannot share those details. Answer generally and do not price anything."),
+        ],
+      },
+      intakeGateModel(),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("searchMedicalPlans");
+    expect(body).toContain('"children":2');
+    expect(body).not.toContain('"childAges":[');
+  });
+
+  it("answers a conceptual question in prose with no tools (mock model)", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key";
+    const response = await postWithModel(
+      {
+        id: "chat-conceptual",
+        messages: [
+          {
+            role: "user",
+            parts: [
+              { type: "text", text: "Explain how medical aid works for 2 adults and 2 children." },
+            ],
+          },
+        ],
+      },
+      intakeGateModel(),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    // The render pipe splits prose into per-character deltas; join them.
+    let prose = "";
+    for (const line of body.split("\n")) {
+      if (!line.startsWith("data: ")) continue;
+      try {
+        const chunk = JSON.parse(line.slice(6)) as { type?: string; delta?: unknown };
+        if (chunk.type === "text-delta" && typeof chunk.delta === "string") prose += chunk.delta;
+      } catch {
+        // Non-JSON frame boundary; ignore.
+      }
+    }
+    expect(prose).toContain("pools contributions");
+    expect(body).not.toContain("tool-input-available");
+    expect(body).not.toContain("IntakeCard");
+  });
+
+  it("refuses a household beyond the priced range with a card (mock model)", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key";
+    const response = await postWithModel(
+      {
+        id: "chat-beyond-range",
+        messages: [
+          {
+            role: "user",
+            parts: [
+              {
+                type: "text",
+                text: "Compare medical aid for 8 adults and 2 children aged 7 and 9.",
+              },
+            ],
+          },
+        ],
+      },
+      intakeGateModel(),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("UnavailableCard");
+    expect(body).toContain("at most 6 adults");
+    expect(body).not.toContain("tool-input-available");
   });
 
   it("rejects an oversized text part with 400", async () => {

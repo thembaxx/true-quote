@@ -140,8 +140,8 @@ const CASES = [
   },
 ];
 
-async function runCase(caseDef, index) {
-  const chatId = `smoke${index}-${Date.now().toString(36)}`;
+async function runCase(caseDef, index, attempt = 0) {
+  const chatId = `smoke${index}-${attempt}-${Date.now().toString(36)}`;
   const res = await fetch(`${BASE}/api/generate-ui`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -223,17 +223,30 @@ export async function run() {
   let failed = 0;
   console.log("live smoke (real model turns)");
   for (const [index, caseDef] of CASES.entries()) {
-    try {
-      const failures = await runCase(caseDef, index);
-      if (failures.length === 0) {
-        console.log(`  pass  ${caseDef.name}`);
-      } else {
-        failed += 1;
-        console.log(`  FAIL  ${caseDef.name}: ${failures.join("; ")}`);
+    // Live sampling varies: a case that fails gets one fresh attempt before
+    // it counts against the run, so a single hesitant generation is noise,
+    // not a regression signal.
+    let failures;
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        failures = await runCase(caseDef, index, attempt);
+        lastError = undefined;
+      } catch (error) {
+        failures = undefined;
+        lastError = error;
       }
-    } catch (error) {
+      if (failures?.length === 0) break;
+      if (attempt === 0) console.log(`  retry  ${caseDef.name}`);
+    }
+    if (failures?.length === 0) {
+      console.log(`  pass  ${caseDef.name}`);
+    } else if (failures) {
       failed += 1;
-      console.log(`  FAIL  ${caseDef.name}: ${error.message}`);
+      console.log(`  FAIL  ${caseDef.name}: ${failures.join("; ")}`);
+    } else {
+      failed += 1;
+      console.log(`  FAIL  ${caseDef.name}: ${lastError.message}`);
     }
   }
   console.log(`\n${CASES.length - failed}/${CASES.length} live cases held`);

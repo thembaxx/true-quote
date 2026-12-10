@@ -857,10 +857,25 @@ const COUNT_WORDS_INT: Record<string, number> = {
   robileng: 8,
   robong: 9,
   leshumi: 10,
+  // Xitsonga, Tshivenda, Sepedi and Setswana citation forms (1-6 where the
+  // form is well attested; ambiguous ones like Sepedi "tee" are left out so
+  // an English word is never read as a count).
+  yinwe: 1,
+  mbiri: 2,
+  nharhu: 3,
+  mune: 4,
+  ntlhanu: 5,
+  ntsevu: 6,
+  nthihi: 1,
+  mbili: 2,
+  raru: 3,
+  thanu: 5,
+  thataro: 3,
+  thano: 5,
 };
 
 const NUMBER_WORD_INT =
-  /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi)\b/gi;
+  /\b(\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano)\b/gi;
 
 function wordToCountInt(raw: string): number | null {
   const word = raw.toLowerCase();
@@ -869,7 +884,7 @@ function wordToCountInt(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi`;
+const COUNT_TOKEN_INT = String.raw`\d+|no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|geen|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano`;
 
 /**
  * A count immediately after a noun: "children: 2", "children: none", "adults 2".
@@ -972,7 +987,15 @@ const POSTNOUN_CHILD_COUNTS_INT: Record<string, Record<string, number>> = {
     barobileng: 8,
     barobong: 9,
     baleshumi: 10,
+    // Sepedi and Setswana concords for the same noun.
+    batharo: 3,
+    bathataro: 3,
+    bahlano: 5,
+    bathano: 5,
   },
+  // Xitsonga and Tshivenda "two children" agreements; other counts ask.
+  vana: { vambiri: 2 },
+  vhana: { vhavili: 2 },
 };
 const POSTNOUN_ADULT_COUNTS_INT: Record<string, Record<string, number>> = {
   abantwana: NGUNI_CLASS2_COUNTS_INT,
@@ -1015,7 +1038,8 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
       const table = options.postNounCounts[match[0].toLowerCase()];
       if (table) {
         const words = after.match(/[a-z][a-z'-]*/gi)?.map((word) => word.toLowerCase()) ?? [];
-        const candidate = words[0] === "ba" ? words[1] : words[0];
+        const candidate =
+          words[0] === "ba" || words[0] === "va" || words[0] === "vha" ? words[1] : words[0];
         if (candidate !== undefined && table[candidate] !== undefined) value = table[candidate];
       }
     }
@@ -1028,7 +1052,7 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
         // noun ("2 adults and izingane…"), never to this one.
         const afterNumber = before.slice(last.index + last[0].length);
         if (
-          /\b(?:adults?|child|children|kinders?|kids?|volwassenes?|izingane|ingane|abantwana|umntwana|bana|mwana|abadala)\b/i.test(
+          /\b(?:adults?|child|children|kinders?|kids?|volwassenes?|izingane|ingane|abantwana|umntwana|bana|mwana|vana|vhana|tingane|abadala|badzala)\b/i.test(
             afterNumber,
           )
         ) {
@@ -1051,10 +1075,10 @@ function lastCountInRange(values: readonly number[], min: number, max: number): 
 }
 
 const CHILD_NOUN_INT =
-  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/i;
+  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|vana|vhana|tingane|ngwana|nwana|dependant|dependent)s?\b/i;
 const CHILD_NOUNS_INT =
-  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/gi;
-const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|abantu|adults?)\b/gi;
+  /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|vana|vhana|tingane|ngwana|nwana|dependant|dependent)s?\b/gi;
+const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|badzala|abantu|adults?)\b/gi;
 
 /**
  * How many children the segment states, or null when it only hints at some:
@@ -1092,7 +1116,7 @@ function followedByMonths(text: string, matchEnd: number): boolean {
   return /^\s*(?:,\s*)?(?:\d+\s*)?months?\b/i.test(text.slice(matchEnd, matchEnd + 24));
 }
 
-const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi`;
+const AGE_WORD_INT = String.raw`zero|one|two|three|four|five|six|seven|eight|nine|ten|een|twee|drie|vier|vyf|ses|sewe|agt|nege|tien|kunye|kubili|kuthathu|kune|kuhlanu|kuyisithupha|kuyisikhombisa|kuyisishiyagalombili|kuyisishiyagalolunye|ishumi|inye|zimbini|zintathu|zine|zintlanu|zintandathu|zisixhenxe|zisibhozo|zisithoba|zilishumi|ngwe|pedi|thathu|nne|hlano|tsheletseng|supileng|robileng|robong|leshumi|yinwe|mbiri|nharhu|mune|ntlhanu|ntsevu|nthihi|mbili|raru|thanu|thataro|thano`;
 
 /**
  * The children's ages, when a complete list is stated: "child ages: 7, 9",

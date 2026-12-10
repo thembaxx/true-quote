@@ -796,6 +796,39 @@ const CASES = [
     },
   ],
   [
+    "tsonga, venda, sepedi, setswana and siswati nouns and concords read",
+    () => {
+      for (const noun of ["vana", "vhana", "tingane"]) {
+        assert.equal(
+          statedDetailsFromText(`Compare medical aid for 2 adults and 2 ${noun}.`).children,
+          2,
+          noun,
+        );
+      }
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 badzala and 2 children aged 7 and 9.")
+          .adults,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and bana ba batharo.").children,
+        3,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and bana ba bathano.").children,
+        5,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and vana va vambiri.").children,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and mbili vana.").children,
+        2,
+      );
+    },
+  ],
+  [
     "family totals with people, separators, triplets and decimal ages",
     () => {
       const family = statedDetailsFromText(
@@ -1046,6 +1079,45 @@ const CASES = [
               stated.adults === adults &&
               stated.children === children &&
               (children === 0 || JSON.stringify(stated.childAges) === JSON.stringify(ages))
+            );
+          },
+        ),
+        { numRuns: 120 },
+      );
+    },
+  ],
+  [
+    "extraction round-trips age styles, grown dependants and profile segments (property)",
+    () => {
+      const AGE_WORDS = { 3: "three", 5: "five", 7: "seven", 9: "nine" };
+      fc.assert(
+        fc.property(
+          fc.record({
+            adults: fc.integer({ min: 1, max: 5 }),
+            children: fc.integer({ min: 1, max: 4 }),
+            style: fc.constantFrom("digits", "words", "ampersand"),
+            grown: fc.boolean(),
+            profile: fc.boolean(),
+          }),
+          ({ adults, children, style, grown, profile }) => {
+            const baseAges = [3, 5, 7, 9].slice(0, children);
+            const effectiveGrown = grown && style !== "words";
+            const ages = effectiveGrown ? [...baseAges.slice(0, -1), 35] : baseAges;
+            const sep = style === "ampersand" ? " & " : " and ";
+            const ageText = ages
+              .map((age) => (style === "words" ? AGE_WORDS[age] : `${age}`))
+              .join(sep);
+            const text =
+              `Compare medical aid for ${adults} adults and ${children} children aged ${ageText}.` +
+              (profile ? "\n\nProfile: 3 adults, 1 child dependants." : "");
+            const stated = statedDetailsFromText(text);
+            const expectedChildren = children - (effectiveGrown ? 1 : 0);
+            const expectedAges = effectiveGrown ? baseAges.slice(0, -1) : baseAges;
+            return (
+              stated.adults === adults + (effectiveGrown ? 1 : 0) &&
+              stated.children === expectedChildren &&
+              (expectedAges.length === 0 ||
+                JSON.stringify(stated.childAges) === JSON.stringify(expectedAges))
             );
           },
         ),
