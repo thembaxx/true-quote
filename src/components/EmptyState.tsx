@@ -62,7 +62,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                 onClick={() => dispatchFillIntent(suggestion.prompt)}
                 whileTap={cardPress}
                 transition={spring.tactile}
-                className="group inline-flex min-h-12 w-full items-center gap-3 rounded-pill border border-line bg-surface-raised px-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+                className="group inline-flex min-h-12 w-full items-center gap-2.5 rounded-pill border border-line bg-surface-raised pl-2.5 pr-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
               >
                 <span
                   aria-hidden
@@ -72,13 +72,16 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                     <SuggestionIcon aria-hidden className="size-4" weight="fill" />
                   ) : null}
                 </span>
-                {/* The detail yields first: it is the qualifier, so it
-                    truncates before the label it qualifies ever ellipsizes. */}
-                <span className="shrink-0 text-callout font-normal text-ink">
-                  {suggestion.label}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-footnote tabular-nums text-ink-muted">
-                  {suggestion.detail}
+                {/* One baseline-aligned run, not separate flex items: the
+                    detail yields first (the qualifier truncates before the
+                    label ever ellipsizes), and less left padding buys it room. */}
+                <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
+                  <span className="shrink-0 text-callout font-normal text-ink">
+                    {suggestion.label}
+                  </span>
+                  <span className="min-w-0 truncate text-footnote tabular-nums text-ink-muted">
+                    {suggestion.detail}
+                  </span>
                 </span>
                 <CaretRight
                   aria-hidden
