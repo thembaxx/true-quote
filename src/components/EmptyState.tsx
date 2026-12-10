@@ -118,7 +118,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
 
         <nav
           aria-label="Legal"
-          className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-on-hero"
+          className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-on-hero"
         >
           {ENTRY_LEGAL_LINKS.map((link, index) => (
             <span key={link.href} className="inline-flex items-center gap-2">
@@ -137,7 +137,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
           ))}
         </nav>
 
-        <CreditLine tone="hero" className="mt-1" />
+        <CreditLine tone="hero" className="mt-2" />
       </motion.div>
     </section>
   );

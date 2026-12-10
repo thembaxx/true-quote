@@ -51,13 +51,13 @@ test("an ages-only intake card seeds its inputs from the counts the prompt state
 }) => {
   await seedIntakeTranscript(page);
 
-  const firstAge = page.getByLabel("Child 1 age");
+  const firstAge = page.getByLabel("Child 1 age", { exact: true });
   await expect(firstAge).toBeVisible();
-  await expect(page.getByLabel("Child 2 age")).toBeVisible();
+  await expect(page.getByLabel("Child 2 age", { exact: true })).toBeVisible();
   await expect(page.getByText("How many adults are on the policy?")).toHaveCount(0);
 
   await firstAge.pressSequentially("7");
-  await page.getByLabel("Child 2 age").pressSequentially("9");
+  await page.getByLabel("Child 2 age", { exact: true }).pressSequentially("9");
   await page.getByRole("button", { name: "Review" }).click();
 
   // The stated counts ride along as already-given context at review.
@@ -218,8 +218,8 @@ test("mobile result cards keep the catch and charges on the card, full details o
   await expect(await displayOf()).toBe("none");
 
   // The desk rule: the catch and the structured charges lead the price at
-  // every width. On a phone the catch prose clamps to three lines (it
-  // would otherwise set the whole swipe row's height) — but the structured
+  // every width. On a phone the catch shows whole sentences up to a budget
+  // and cuts at a sentence boundary, never mid-sentence — the structured
   // charges stay visible before any tap, and the whole catch is one tap
   // away in the detail sheet.
   const catchVisibleWhole = await page.evaluate(() => {
@@ -229,11 +229,27 @@ test("mobile result cards keep the catch and charges on the card, full details o
     return Boolean(card?.textContent?.replace(/\u00a0/g, " ").includes("non-network adds R13 230"));
   });
   await expect(catchVisibleWhole).toBe(true);
-  const catchClamped = await page.evaluate(() => {
-    const el = document.querySelector("[data-deck-card] [data-catch]");
-    return Boolean(el && el.scrollHeight > el.clientHeight + 4);
+  // The phone cut lands on a sentence: the lead is the first two sentences
+  // exactly, and the rest is hidden until the catch is read in full.
+  const catchCut = await page.evaluate(() => {
+    const btn = document.querySelector(
+      'button[aria-label="Read full catch for Bonitas BonStart Plus"]',
+    );
+    const id = btn?.getAttribute("aria-controls") ?? "";
+    const el = document.getElementById(id);
+    if (!el) return { lead: "", restHidden: false };
+    const clone = el.cloneNode(true) as HTMLElement;
+    clone.querySelector("[data-catch-rest]")?.remove();
+    const rest = el.querySelector("[data-catch-rest]");
+    return {
+      lead: (clone.textContent ?? "").replace(/\u00a0/g, " ").trim(),
+      restHidden: rest ? getComputedStyle(rest).display === "none" : false,
+    };
   });
-  await expect(catchClamped).toBe(true);
+  await expect(catchCut.lead).toBe(
+    "Network GP visits unlimited (authorisation after 10th) at R80 per visit.",
+  );
+  await expect(catchCut.restHidden).toBe(true);
   const copayVisible = await page.evaluate(() => {
     const matches = [...document.querySelectorAll("[data-deck-card] dt")].filter(
       (el) => el.textContent?.trim() === "GP co-payment",
@@ -260,7 +276,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
   await expect(page.getByRole("dialog").getByText(/Strong in-hospital cover/)).toBeVisible();
 });
 
-test("the phone card catch expands in place from its fade", async ({ page }) => {
+test("the phone card catch expands in place to the whole catch", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
 
@@ -274,11 +290,21 @@ test("the phone card catch expands in place from its fade", async ({ page }) => 
   await expect(
     page.getByRole("button", { name: "Show less of the catch for Bonitas BonStart Plus" }),
   ).toHaveAttribute("aria-expanded", "true");
-  const catchUnclamped = await page.evaluate(() => {
-    const el = document.querySelector("[data-deck-card] [data-catch]");
-    return Boolean(el && el.scrollHeight <= el.clientHeight + 4);
+  const catchRest = await page.evaluate(() => {
+    const btn = document.querySelector(
+      'button[aria-label="Show less of the catch for Bonitas BonStart Plus"]',
+    );
+    const id = btn?.getAttribute("aria-controls") ?? "";
+    const rest = document.getElementById(id)?.querySelector("[data-catch-rest]");
+    return {
+      visible: Boolean(rest && getComputedStyle(rest).display !== "none"),
+      text: (rest?.textContent ?? "").replace(/\u00a0/g, " ").trim(),
+    };
   });
-  await expect(catchUnclamped).toBe(true);
+  await expect(catchRest.visible).toBe(true);
+  await expect(catchRest.text.endsWith("Chronic medicine from DSP only or 30% co-payment.")).toBe(
+    true,
+  );
 });
 
 test("/quote redirects to the desk", async ({ page }) => {

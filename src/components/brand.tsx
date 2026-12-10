@@ -31,16 +31,24 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return <span className={"font-sans font-normal tracking-[-0.03em] " + className}>QuoteDesk</span>;
 }
 
-export function Brand({ className = "" }: { className?: string }) {
+export function Brand({
+  className = "",
+  crowded = true,
+}: {
+  className?: string;
+  /** True when Compare or New sit beside the lockup in the header. */
+  crowded?: boolean;
+}) {
   return (
     // The lockup only appears on the purple nav band, so its ink is the
-    // constant on-hero white in both appearances. The wordmark yields
-    // below 560px: with Compare and New beside it, the full lockup does not
-    // fit a compact phone and pushed Settings off-screen at 320px. The
-    // header link's aria-label carries the name the mark no longer shows.
+    // constant on-hero white in both appearances. When Compare or New sit
+    // beside it, the wordmark yields below 560px: the full lockup does not
+    // fit a compact phone and pushed Settings off-screen at 320px. With
+    // nothing beside it (the first run) the name always shows, so a new
+    // visitor on a phone sees the product, not only the mark.
     <span className={"inline-flex items-center gap-2.5 text-on-hero " + className}>
       <BrandMark className="size-7" />
-      <Wordmark className="text-body hidden min-[560px]:inline" />
+      <Wordmark className={"text-body " + (crowded ? "hidden min-[560px]:inline" : "inline")} />
     </span>
   );
 }

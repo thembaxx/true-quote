@@ -240,8 +240,8 @@ describe("desk", () => {
         .toBe("none");
 
       // The desk rule: the catch and the structured charges lead the price at
-      // every width. On a phone the catch prose clamps to three lines (it
-      // would otherwise set the whole swipe row's height) — but the structured
+      // every width. On a phone the catch shows whole sentences up to a budget
+      // and cuts at a sentence boundary, never mid-sentence — the structured
       // charges stay visible before any tap, and the whole catch is one tap
       // away in the detail sheet.
       await expect
@@ -259,11 +259,19 @@ describe("desk", () => {
       await expect
         .poll(() => {
           return browser.evaluate(() => {
-            const el = document.querySelector("[data-deck-card] [data-catch]");
-            return Boolean(el && el.scrollHeight > el.clientHeight + 4);
+            const btn = document.querySelector(
+              'button[aria-label="Read full catch for Bonitas BonStart Plus"]',
+            );
+            const el = document.getElementById(btn?.getAttribute("aria-controls") ?? "");
+            if (!el) return "";
+            const clone = el.cloneNode(true) as HTMLElement;
+            clone.querySelector("[data-catch-rest]")?.remove();
+            const rest = el.querySelector("[data-catch-rest]");
+            const lead = (clone.textContent ?? "").replace(/\u00a0/g, " ").trim();
+            return rest && getComputedStyle(rest).display === "none" ? lead : "";
           });
         })
-        .toBe(true);
+        .toBe("Network GP visits unlimited (authorisation after 10th) at R80 per visit.");
       await expect
         .poll(() => {
           return browser.evaluate(() => {
@@ -305,7 +313,7 @@ describe("desk", () => {
   );
 
   test(
-    "the phone card catch expands in place from its fade",
+    "the phone card catch expands in place to the whole catch",
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
@@ -326,8 +334,20 @@ describe("desk", () => {
       await expect
         .poll(() => {
           return browser.evaluate(() => {
-            const el = document.querySelector("[data-deck-card] [data-catch]");
-            return Boolean(el && el.scrollHeight <= el.clientHeight + 4);
+            const btn = document.querySelector(
+              'button[aria-label="Show less of the catch for Bonitas BonStart Plus"]',
+            );
+            const rest = document
+              .getElementById(btn?.getAttribute("aria-controls") ?? "")
+              ?.querySelector("[data-catch-rest]");
+            return Boolean(
+              rest &&
+              getComputedStyle(rest).display !== "none" &&
+              (rest.textContent ?? "")
+                .replace(/\u00a0/g, " ")
+                .trim()
+                .endsWith("Chronic medicine from DSP only or 30% co-payment."),
+            );
           });
         })
         .toBe(true);

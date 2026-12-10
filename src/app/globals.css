@@ -795,8 +795,8 @@
   }
 }
 
-/* Compact deck cards on phones: the header, the catch (first three lines,
- * see the clamp below), the figure, its structured costs (excess,
+/* Compact deck cards on phones: the header, the catch (its lead sentences,
+ * see the rest rule below), the figure, its structured costs (excess,
  * co-payments, fees) and the budget verdict stay visible. The catch and
  * the charges lead the flattering number, per the desk rules. Only cover
  * shares, provenance and the highlight (`[data-card-more]`) wait off-card,
@@ -815,32 +815,12 @@
   }
 
   /* The catch prose is the one unbounded block on a phone card (300+
-   * characters is ~7 lines and sets the whole swipe row's height), so it
-   * clamps to three lines on the card; the whole catch is in the detail
-   * sheet behind View details. The structured charges below it are never
-   * clamped: they carry the always-visible material terms. */
-  .result-grid [data-catch] {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
-
-  /* Reading the full catch expands the card in place instead of hiding the
-     tail behind the detail sheet: the clamp stays the default so the swipe
-     row keeps one height, and the fade signals that more text exists. */
-  .result-grid [data-catch-expanded="true"] [data-catch] {
-    display: block;
-    -webkit-line-clamp: unset;
-    overflow: visible;
-  }
-
-  .catch-fade {
+   * characters sets the whole swipe row's height), so the card shows only
+   * whole sentences up to a budget (lib/catch-preview). The rest waits
+   * behind Read full catch, which expands the card in place. The structured
+   * charges below it are never cut: they carry the material terms. */
+  .result-grid [data-catch-expanded="false"] [data-catch-rest] {
     display: none;
-  }
-
-  .result-grid [data-catch-expanded="false"] .catch-fade {
-    display: block;
   }
 
   .card-sheet-open {

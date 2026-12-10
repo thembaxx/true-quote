@@ -7,6 +7,7 @@ import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
+import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease } from "@/lib/motion";
 
@@ -167,8 +168,15 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
     <dl className="mt-2.5 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-0.5">
       {rows.map((row) => (
         <div key={row.label} className="flex items-baseline justify-between gap-4 py-1">
-          <dt className="text-caption font-medium text-ink-muted">{row.label}</dt>
-          <dd className="figure text-right text-footnote text-ink">{row.value}</dd>
+          <dt className="w-[46%] shrink-0 text-caption font-medium text-ink-muted">
+            {row.label.split(" ").map((word, i) => (
+              <span key={i} className={word.includes("-") ? "whitespace-nowrap" : undefined}>
+                {i > 0 ? " " : null}
+                {word}
+              </span>
+            ))}
+          </dt>
+          <dd className="figure min-w-0 flex-1 text-right text-footnote text-ink">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -176,12 +184,12 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
 }
 
 /**
- * The catch, leading its card: three clamped lines on phones with a fade
- * and an in-place expansion, whole at every wider width (globals.css owns
- * the clamp). Expansion bridges the height change instead of teleporting
- * it: the wrapper’s measured height animates over the medium duration on
- * ease.out while the clamp itself swaps underneath, so the text reflows
- * rather than scaling. Reduced motion snaps, as elsewhere.
+ * The catch, leading its card: on phones the whole sentences that fit a
+ * budget, cut at a sentence boundary, with the rest behind Read full catch;
+ * whole at every wider width (globals.css owns which part hides). Expansion
+ * bridges the height change instead of teleporting it: the wrapper’s
+ * measured height animates over the medium duration on ease.out while the
+ * text reflows underneath. Reduced motion snaps, as elsewhere.
  */
 export function CatchBlock({
   text,
@@ -197,8 +205,9 @@ export function CatchBlock({
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<Animation | null>(null);
-  /** The phone clamp hides roughly everything past three lines; only then does the fade and the expand control earn their place. */
-  const catchClamps = (text ?? "").length > 160;
+  const { lead, rest } = splitCatch(text ?? "");
+  /** The expand control earns its place only when a sentence falls behind the cut. */
+  const catchClamps = rest.length > 0;
 
   const toggleCatch = () => {
     const wrap = wrapRef.current;
@@ -237,14 +246,14 @@ export function CatchBlock({
       </p>
       <div ref={wrapRef} className="relative overflow-hidden">
         <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
-          <CatchText text={text} />
+          <CatchText text={lead} />
+          {catchClamps && (
+            <span data-catch-rest>
+              {" "}
+              <CatchText text={rest} />
+            </span>
+          )}
         </p>
-        {catchClamps && !catchExpanded && (
-          <span
-            aria-hidden
-            className="catch-fade pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-shell to-transparent"
-          />
-        )}
       </div>
       {catchClamps && (
         <button

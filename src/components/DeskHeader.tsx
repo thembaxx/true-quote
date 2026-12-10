@@ -85,7 +85,7 @@ export function DeskHeader({
             aria-label="QuoteDesk home"
             className="inline-flex min-h-11 items-center rounded-control transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
           >
-            <Brand />
+            <Brand crowded={(savedCount > 0 && !!onCompare) || hasMessages} />
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5">

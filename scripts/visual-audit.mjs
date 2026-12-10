@@ -7,13 +7,17 @@
 // override http://localhost:3000). Deliberately not part of `pnpm check`,
 // which stays browser-free; this is a pre-release ritual.
 
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
 const BASE = process.env.VISUAL_AUDIT_BASE_URL ?? "http://localhost:3000";
+// `seed` replays the medical transcript so the desk renders a finished
+// comparison (the results state), not the empty first run.
+const TRANSCRIPT = JSON.parse(readFileSync("tests/fixtures/medical-transcript.json", "utf8"));
 const ROUTES = [
   { path: "/", slug: "home" },
+  { path: "/", slug: "results", seed: true },
   { path: "/help", slug: "help" },
   { path: "/privacy", slug: "privacy" },
 ];
@@ -38,6 +42,14 @@ for (const viewport of VIEWPORTS) {
   const context = await browser.newContext({ viewport });
   for (const route of ROUTES) {
     const page = await context.newPage();
+    if (route.seed) {
+      await page.addInitScript((seedJson) => {
+        const seed = JSON.parse(seedJson);
+        if (sessionStorage.getItem("truequote.chat")) return;
+        sessionStorage.setItem("truequote.chat", seed.chatId);
+        sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+      }, JSON.stringify(TRANSCRIPT));
+    }
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(String(error).slice(0, 160)));
     const url = `${BASE}${route.path}`;
