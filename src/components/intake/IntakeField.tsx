@@ -226,6 +226,16 @@ export function IntakeField({
     const agesDescribedBy =
       [describedBy, anyTooOld ? agesRangeId : undefined].filter(Boolean).join(" ") || undefined;
 
+    // Validity is per child: an out-of-range age marks only its own input,
+    // even before the step is attempted (the group warning under the inputs
+    // carries the range message). A missing age counts only once the step
+    // was attempted and rejected, matching validateStep's per-index errors.
+    const ageInvalid = (index: number): boolean => {
+      const age = ages[index];
+      if (typeof age === "number") return age < 0 || age > 30;
+      return invalid && (age === undefined || age === null);
+    };
+
     const setAge = (index: number, nextAge: number | undefined) => {
       const next: Array<number | null | undefined> = Array.from(
         { length: children },
@@ -282,7 +292,7 @@ export function IntakeField({
                     // A two-digit age is complete: move on without another tap.
                     if (digits.length === 2) ageInputRefs.current[index + 1]?.focus();
                   }}
-                  aria-invalid={invalid || anyTooOld || undefined}
+                  aria-invalid={ageInvalid(index) || undefined}
                   aria-describedby={agesDescribedBy}
                   className={`${FIELD_INPUT} tabular-nums`}
                 />

@@ -64,6 +64,30 @@ export function Sheet({
   const startedRef = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  // These sheets are controlled (context state), so no Radix Trigger exists
+  // for focus restore to return to: close would drop focus on <body> and a
+  // keyboard reader would restart the page. While closed, remember the last
+  // control pressed or focused (capture phase, so the click that opens this
+  // sheet is recorded before its own handler runs) and restore it on close.
+  useEffect(() => {
+    if (open) return;
+    const remember = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest<HTMLElement>(
+        "button, a[href], input, select, textarea, [tabindex]",
+      );
+      if (control) openerRef.current = control;
+    };
+    document.addEventListener("click", remember, true);
+    document.addEventListener("focusin", remember, true);
+    return () => {
+      document.removeEventListener("click", remember, true);
+      document.removeEventListener("focusin", remember, true);
+    };
+  }, [open]);
 
   // Reset the drag position whenever the sheet opens fresh, and put the reader
   // back where they were if the sheet was dismissed and reopened.
@@ -122,6 +146,13 @@ export function Sheet({
             <Dialog.Content
               forceMount
               aria-describedby={undefined}
+              onCloseAutoFocus={(event) => {
+                const opener = openerRef.current;
+                if (opener && opener.isConnected) {
+                  event.preventDefault();
+                  opener.focus();
+                }
+              }}
               className="fixed inset-x-0 bottom-0 top-auto z-50 mx-auto my-0 flex w-full max-w-[600px] flex-col border-0 bg-transparent p-0 shadow-none outline-none outline-transparent sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4"
               data-snap={snap}
               style={{ outline: "none" }}

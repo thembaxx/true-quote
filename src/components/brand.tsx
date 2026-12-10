@@ -34,10 +34,13 @@ export function Wordmark({ className = "" }: { className?: string }) {
 export function Brand({ className = "" }: { className?: string }) {
   return (
     // The lockup only appears on the purple nav band, so its ink is the
-    // constant on-hero white in both appearances.
+    // constant on-hero white in both appearances. The wordmark yields
+    // below 560px: with Compare and New beside it, the full lockup does not
+    // fit a compact phone and pushed Settings off-screen at 320px. The
+    // header link's aria-label carries the name the mark no longer shows.
     <span className={"inline-flex items-center gap-2.5 text-on-hero " + className}>
       <BrandMark className="size-7" />
-      <Wordmark className="text-body" />
+      <Wordmark className="text-body hidden min-[560px]:inline" />
     </span>
   );
 }

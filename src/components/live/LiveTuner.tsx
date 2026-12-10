@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
 import { Sheet } from "@/components/ui/Sheet";
+import { WhatIfStickySummaryContext } from "./WhatIfControls";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { MedicalLiveInput } from "./MedicalLivePanel";
 import type { InsuranceLiveInput } from "./InsuranceLivePanel";
@@ -308,7 +309,11 @@ export function LiveTuner({
   if (!input) return null;
 
   if (variant === "sheet") {
-    return <Panel input={input} message={message} profile={profile} verified={verified} />;
+    return (
+      <WhatIfStickySummaryContext.Provider value={true}>
+        <Panel input={input} message={message} profile={profile} verified={verified} />
+      </WhatIfStickySummaryContext.Provider>
+    );
   }
   if (!isDesktop) return null;
 

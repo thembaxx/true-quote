@@ -55,6 +55,57 @@ describe("UnderwritingAuditFeed settle", () => {
     ).toBeTruthy();
   });
 
+  it("counts only calls still in flight in the header subtext", () => {
+    const message = {
+      id: "turn-2",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-searchMedicalPlans",
+          toolCallId: "call-done",
+          state: "output-available",
+          input: { adults: 2, children: 1 },
+          output: { ok: true },
+        },
+        {
+          type: "tool-planMedicalYear",
+          toolCallId: "call-running",
+          state: "input-available",
+          input: { adults: 2, children: 1 },
+        },
+      ],
+    } as UIMessage;
+    render(<UnderwritingAuditFeed message={message} streaming />);
+    expect(screen.getByText("1 call open")).toBeTruthy();
+    expect(screen.queryByText("2 calls open")).toBeNull();
+  });
+
+  it("reports the done/total split when a read fails partway", () => {
+    const message = {
+      id: "turn-3",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-searchMedicalPlans",
+          toolCallId: "call-done",
+          state: "output-available",
+          input: { adults: 2, children: 1 },
+          output: { ok: true },
+        },
+        {
+          type: "tool-planMedicalYear",
+          toolCallId: "call-failed",
+          state: "output-error",
+          input: { adults: 2, children: 1 },
+          output: { ok: false },
+        },
+      ],
+    } as UIMessage;
+    render(<UnderwritingAuditFeed message={message} streaming={false} />);
+    expect(screen.getByText("Read did not finish")).toBeTruthy();
+    expect(screen.getByText("1 of 2 calls read")).toBeTruthy();
+  });
+
   it("shows no toggle while the read is still running", () => {
     render(<UnderwritingAuditFeed message={messageWith("input-available")} streaming />);
     expect(screen.queryByRole("button", { name: /source detail/i })).toBeNull();

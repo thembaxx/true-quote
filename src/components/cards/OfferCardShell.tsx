@@ -159,6 +159,7 @@ export function OfferCardShell({
   const kinds = cardWidgetKinds(card);
   useDeckRegistration({
     productId,
+    category,
     monthlyZar,
     finePrintCatch,
     provider,

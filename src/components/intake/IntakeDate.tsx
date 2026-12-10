@@ -154,6 +154,14 @@ export function IntakeDate({
   // On a phone the card often sits near the bottom of the screen, so the
   // calendar opens upwards when below the field would run off the viewport.
   const [dropUp, setDropUp] = useState(false);
+  // The views grow as the reader drills in (years 206px, days 372px, days
+  // with Clear date 425px), so the direction chosen at open can overflow
+  // the viewport by the time a day grid exists — or start off-screen when
+  // the estimate at open was short. Refit on every view: flip toward the
+  // side with more room when the needed side cannot hold the popover, and
+  // cap the height to the space that side has (the popover scrolls inside
+  // its cap, header sticky, so every day stays reachable).
+  const [popMaxH, setPopMaxH] = useState<number | undefined>(undefined);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -202,6 +210,51 @@ export function IntakeDate({
   // The year page keeps the year in view near its middle: five older years and
   // six younger ones, so a birth date usually lands on the first page.
   const decadeStart = cursor.getFullYear() - YEAR_PAGE_OFFSET;
+
+  useEffect(() => {
+    if (!open) return;
+    const fitPopover = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      const pop = dialogRef.current;
+      if (!rect || !pop) return;
+      // The usable space ends where occluders/clippers begin, not at the
+      // viewport edges: the sticky desk header covers the top (the card's
+      // stacking context loses to it), the dock covers the bottom, and the
+      // first overflow-hidden ancestor (the deck slot's measuring wrapper)
+      // CLIPS the popover at its own top edge — measured: an upward popover
+      // extending past the slot top had its header row cut off entirely.
+      const headerRect = document.querySelector("header.sticky")?.getBoundingClientRect();
+      let safeTop = headerRect && headerRect.top < rect.top ? Math.max(0, headerRect.bottom) : 0;
+      for (let node = triggerRef.current?.parentElement; node; node = node.parentElement) {
+        const overflow = getComputedStyle(node).overflowY;
+        if (overflow === "hidden" || overflow === "clip") {
+          safeTop = Math.max(safeTop, node.getBoundingClientRect().top);
+          break;
+        }
+      }
+      const dockRect = document.querySelector('[data-material="chrome"]')?.getBoundingClientRect();
+      const safeBottom =
+        dockRect && dockRect.bottom > rect.bottom ? dockRect.top : window.innerHeight;
+      const below = safeBottom - rect.bottom;
+      const above = rect.top - safeTop;
+      const natural = pop.scrollHeight;
+      let up = dropUp;
+      if (!up && natural + 6 > below && above > below) up = true;
+      else if (up && natural + 6 > above && below > above) up = false;
+      if (up !== dropUp) setDropUp(up);
+      // 14px absorbs the 6px anchor margin plus border/rounding at the edge.
+      const space = (up ? above : below) - 14;
+      setPopMaxH(Math.max(160, Math.min(natural, space)));
+    };
+    const frame = window.requestAnimationFrame(fitPopover);
+    window.addEventListener("resize", fitPopover);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", fitPopover);
+    };
+    // Re-running after a flip is stable: the flip only ever moves toward
+    // the side with more space, so the next fit confirms the same choice.
+  }, [open, view, dropUp]);
 
   // Focus lands inside the calendar each time it opens or drills into a view,
   // never on the month arrows, so a keyboard user is not dropped back outside.
@@ -448,11 +501,12 @@ export function IntakeDate({
               animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
               transition={{ duration: duration.micro, ease: ease.out }}
-              className={`squircle absolute left-0 z-40 w-[min(20rem,100%)] rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
+              style={{ maxHeight: popMaxH }}
+              className={`squircle absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
                 dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
               }`}
             >
-              <div className="flex items-center justify-between gap-1">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-1 bg-surface-raised">
                 <button
                   type="button"
                   aria-label={`Previous ${stepLabel}`}

@@ -63,8 +63,8 @@ export function DeskHeader({
   return (
     <>
       <div className="bg-announcement text-on-announcement">
-        <div className="flex h-11 w-full items-center justify-center gap-3 px-4 sm:gap-4">
-          <p className="min-w-0 truncate text-caption sm:text-footnote">
+        <div className="flex min-h-11 w-full items-center justify-center gap-3 px-4 py-1 sm:gap-4 sm:py-0">
+          <p className="min-w-0 text-center text-caption sm:text-footnote">
             <span className="sm:hidden">Figures trace to dated rate tables</span>
             <span className="hidden sm:inline">{ENTRY_TRACE_LINE}.</span>
           </p>
@@ -106,7 +106,7 @@ export function DeskHeader({
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
                   >
                     <Scales aria-hidden className="size-4" weight="bold" />
-                    <span className="hidden whitespace-nowrap min-[480px]:inline">Compare</span>
+                    <span className="hidden whitespace-nowrap min-[430px]:inline">Compare</span>
                     <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-sunshine px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-announcement">
                       <RollCount value={savedCount} />
                     </span>
@@ -131,7 +131,7 @@ export function DeskHeader({
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-on-hero-soft bg-transparent px-4 text-footnote font-medium text-on-hero transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-on-hero-soft/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
                   >
                     <Plus aria-hidden className="size-4" weight="bold" />
-                    <span className="hidden whitespace-nowrap min-[480px]:inline">New</span>
+                    <span className="hidden whitespace-nowrap min-[430px]:inline">New</span>
                   </motion.button>
                 </Tooltip>
               )}

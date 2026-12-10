@@ -338,7 +338,12 @@ export function IntakeCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
+      // relative + z-10: the date/select popovers open upward over the
+      // previous turn when the field sits low, and the card's own stacking
+      // level must carry them above it (measured: the user bubble otherwise
+      // paints over the popover header). Still below the desk header (z-40)
+      // and dock (z-20), which the popover fit math treats as occluders.
+      className="squircle relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">

@@ -43,6 +43,14 @@ export function UnderwritingAuditFeed({
   if (calls.length === 0 && !active) return null;
 
   const tableLabel = `${calls.length} source${calls.length === 1 ? "" : "s"}`;
+  // The subtext counts only calls still in flight while active, and the
+  // done/total split on failure — "N calls open" must not count calls that
+  // already finished, and a failed read must not claim "Read N sources".
+  const openCount = calls.filter(
+    (call) => call.state === "streaming" || call.state === "running",
+  ).length;
+  const doneCount = calls.filter((call) => call.state === "done").length;
+  const callLabel = (count: number) => `${count} call${count === 1 ? "" : "s"}`;
   const summary = failed
     ? "Rate table read did not finish"
     : finished
@@ -85,8 +93,10 @@ export function UnderwritingAuditFeed({
             {calls.length > 0 && (
               <p className="mt-0.5 text-caption tabular-nums text-ink-muted">
                 {active
-                  ? `${calls.length} call${calls.length === 1 ? "" : "s"} open`
-                  : `Read ${tableLabel}`}
+                  ? `${callLabel(openCount)} open`
+                  : failed
+                    ? `${doneCount} of ${callLabel(calls.length)} read`
+                    : `Read ${tableLabel}`}
               </p>
             )}
           </div>

@@ -29,6 +29,9 @@ export function IntakeSelect({
   invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Height cap for the chosen side's usable space (see openList); the
+  // listbox scrolls internally beyond it.
+  const [listMaxH, setListMaxH] = useState<number | undefined>(undefined);
   // On a phone the card often sits near the bottom of the screen, so the list
   // opens upwards when below the field would run off the viewport (the same
   // rule as the calendar in IntakeDate).
@@ -64,8 +67,27 @@ export function IntakeSelect({
     const LIST_HEIGHT = 280;
     const rect = triggerRef.current?.getBoundingClientRect();
     if (rect) {
-      const below = window.innerHeight - rect.bottom;
-      setDropUp(below < LIST_HEIGHT && rect.top > below);
+      // Same bounds as the calendar popover (IntakeDate): the sticky desk
+      // header and dock occlude the extremes, and the first
+      // overflow-hidden ancestor (the deck slot) clips the list at its top
+      // edge, so usable space ends where those begin.
+      const headerRect = document.querySelector("header.sticky")?.getBoundingClientRect();
+      let safeTop = headerRect && headerRect.top < rect.top ? Math.max(0, headerRect.bottom) : 0;
+      for (let node = triggerRef.current?.parentElement; node; node = node.parentElement) {
+        const overflow = getComputedStyle(node).overflowY;
+        if (overflow === "hidden" || overflow === "clip") {
+          safeTop = Math.max(safeTop, node.getBoundingClientRect().top);
+          break;
+        }
+      }
+      const dockRect = document.querySelector('[data-material="chrome"]')?.getBoundingClientRect();
+      const safeBottom =
+        dockRect && dockRect.bottom > rect.bottom ? dockRect.top : window.innerHeight;
+      const below = safeBottom - rect.bottom;
+      const above = rect.top - safeTop;
+      const up = below < LIST_HEIGHT && above > below;
+      setDropUp(up);
+      setListMaxH(Math.max(120, Math.min(256, (up ? above : below) - 14)));
     }
     setOpen(true);
   };
@@ -167,6 +189,7 @@ export function IntakeSelect({
             animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: duration.micro, ease: ease.out }}
+            style={{ maxHeight: listMaxH }}
             className={`squircle absolute z-30 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-surface-raised p-1 shadow-overlay ${
               dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
             }`}

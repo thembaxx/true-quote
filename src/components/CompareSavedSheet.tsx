@@ -259,33 +259,6 @@ export function CompareSavedSheet({
           </div>
         )}
 
-        <AnimatePresence initial={false}>
-          {removed && onRestore && (
-            <motion.div
-              role="status"
-              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : 4 }}
-              transition={{ duration: duration.short, ease: ease.out }}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3"
-            >
-              <p className="text-footnote text-ink">
-                Removed {removed.provider} {removed.name}.
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  onRestore(removed);
-                  setRemoved(null);
-                }}
-              >
-                Undo
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {groups.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-center">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
@@ -501,6 +474,37 @@ export function CompareSavedSheet({
           Every row was matched to the dataset that priced it; indicative rows are not live provider
           quotes. Underwriting and final acceptance still sit with the provider.
         </p>
+
+        {/* At the end with sticky bottom: a removal happens wherever the
+            reader is scrolled, and a toast anchored at the content top
+            would sit hundreds of pixels off-screen (measured -783px)
+            until its 6-second Undo window closed. */}
+        <AnimatePresence initial={false}>
+          {removed && onRestore && (
+            <motion.div
+              role="status"
+              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : 4 }}
+              transition={{ duration: duration.short, ease: ease.out }}
+              className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3 shadow-link-widget"
+            >
+              <p className="text-footnote text-ink">
+                Removed {removed.provider} {removed.name}.
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  onRestore(removed);
+                  setRemoved(null);
+                }}
+              >
+                Undo
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </Sheet>
   );

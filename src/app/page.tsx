@@ -214,6 +214,10 @@ export default function QuoteDesk() {
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
+  // The person pressed Stop. Recorded even when the turn had not streamed
+  // its first part yet, when no assistant placeholder exists to mark in
+  // haltedIds and the halted note alone would leave a bare user bubble.
+  const [stoppedTurn, setStoppedTurn] = useState(false);
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const [saved, setSaved] = useState<SavedQuote[]>([]);
@@ -377,6 +381,23 @@ export default function QuoteDesk() {
     !latestHalted &&
     !latestSpec &&
     (status === "submitted" || (status === "ready" && awaitingFirstPart));
+
+  // Stopped before the first part streamed: the last user turn has no
+  // assistant content after it, so neither the halted note's turn nor a
+  // regenerate control exists to recover from. That empty case gets the
+  // error card (with retry) instead of the plain note.
+  const lastUserIndex = messages.reduce(
+    (acc, message, index) => (message.role === "user" ? index : acc),
+    -1,
+  );
+  const stoppedEmpty =
+    stoppedTurn &&
+    status === "ready" &&
+    !error &&
+    !latestAwaitingDetails &&
+    !messages
+      .slice(lastUserIndex + 1)
+      .some((message) => message.role === "assistant" && message.parts.length > 0);
 
   const liveAvailable = useMemo(() => {
     if (status !== "ready" || !latestAssistant) return false;
@@ -613,6 +634,7 @@ export default function QuoteDesk() {
   const submitIntent = useCallback(
     (text: string) => {
       shouldScroll.current = true;
+      setStoppedTurn(false);
       setWhatIfOpen(false);
       absorbStatedProfile(text);
       void sendMessage({ text: composeIntent(text, profile) });
@@ -639,6 +661,7 @@ export default function QuoteDesk() {
       const answers = withStated(cardAnswers, mergeStatedDetails(userTexts));
       setProfile((current) => profileWithAnswers(current, answers));
       shouldScroll.current = true;
+      setStoppedTurn(false);
       setWhatIfOpen(false);
       void sendMessage({ text: composeDetailsMessage(answers) });
       return true;
@@ -651,6 +674,7 @@ export default function QuoteDesk() {
   const declineDetails = useCallback((): boolean => {
     if (status === "streaming" || status === "submitted") return false;
     shouldScroll.current = true;
+    setStoppedTurn(false);
     setWhatIfOpen(false);
     void sendMessage({
       text: "I cannot share those details. Answer generally and do not price anything.",
@@ -722,6 +746,7 @@ export default function QuoteDesk() {
         return next;
       });
     }
+    setStoppedTurn(false);
     setWhatIfOpen(false);
     try {
       clearError();
@@ -734,6 +759,7 @@ export default function QuoteDesk() {
   }, [clearError, latestAssistant, regenerate]);
 
   const halt = useCallback(() => {
+    setStoppedTurn(true);
     const latest = messages[messages.length - 1];
     if (latest?.role === "assistant") {
       setHaltedIds((previous) => {
@@ -830,7 +856,7 @@ export default function QuoteDesk() {
                 {!hasMessages && (
                   <>
                     <div className="flex flex-1 flex-col bg-hero text-on-hero">
-                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-band-y sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                         <EmptyState
                           composer={
                             <IntentBar
@@ -916,6 +942,15 @@ export default function QuoteDesk() {
                             </motion.div>
                           );
                         }
+                        const precedingUser = messages[index - 1];
+                        const refillText =
+                          precedingUser?.role === "user"
+                            ? userFacingText(
+                                precedingUser.parts
+                                  .map((part) => (part.type === "text" ? part.text : ""))
+                                  .join(""),
+                              )
+                            : undefined;
                         return (
                           // Opacity only: the cards inside carry the movement.
                           // A rising wrapper plus rising cards is two entrances
@@ -933,6 +968,7 @@ export default function QuoteDesk() {
                               working={isLatest && status !== "ready"}
                               profile={profile}
                               stated={statedByAssistantId.get(message.id)}
+                              refillText={refillText}
                               halted={haltedIds.has(message.id)}
                               onRetry={isLatest ? retry : undefined}
                               retrying={isLatest ? retrying : false}
@@ -950,14 +986,25 @@ export default function QuoteDesk() {
                       })}
 
                       {showWorking && <UnderwritingAuditFeed message={null} />}
-                      {status === "ready" && latestHalted && !latestAwaitingDetails && (
-                        <p
-                          role="status"
-                          className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
-                        >
-                          Stopped before the check finished. Nothing from this turn can be
-                          shortlisted.
-                        </p>
+                      {status === "ready" &&
+                        latestHalted &&
+                        !latestAwaitingDetails &&
+                        !stoppedEmpty && (
+                          <p
+                            role="status"
+                            className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
+                          >
+                            Stopped before the check finished. Nothing from this turn can be
+                            shortlisted.
+                          </p>
+                        )}
+                      {stoppedEmpty && (
+                        <ErrorState
+                          message="Stopped before the check finished. Nothing from this turn can be shortlisted."
+                          onRetry={retry}
+                          retrying={retrying}
+                          onStartOver={newComparison}
+                        />
                       )}
                       {error && !latestAwaitingDetails && (
                         <ErrorState

@@ -9,7 +9,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { ArrowUp, SlidersHorizontal, Stop } from "@phosphor-icons/react";
+import { ArrowUp, PencilSimpleLine, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { ease, press, spring } from "@/lib/motion";
 import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
@@ -183,7 +183,7 @@ export function IntentBar({
     setCompactOpen(true);
   };
 
-  // Taps on the pill's icons and padding land on the form, not the textarea;
+  // Taps on the pill's icon and padding land on the form, not the textarea;
   // focus the (already mounted) field inside the tap's own gesture so the
   // keyboard still comes up.
   const focusField = () => fieldRef.current?.focus();
@@ -259,15 +259,6 @@ export function IntentBar({
               {dock === "docked" ? "Ask a follow-up" : "Describe what you need to compare"}
             </label>
 
-            {showCollapsed && (
-              <span
-                aria-hidden
-                className="pointer-events-none inline-flex shrink-0 items-center gap-2.5 text-ink"
-              >
-                <ArrowUp className="size-5" weight="bold" />
-              </span>
-            )}
-
             {whatIfAvailable && onWhatIf && !showCollapsed && (
               <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
                 <motion.button
@@ -301,11 +292,16 @@ export function IntentBar({
             />
 
             {showCollapsed ? (
+              // A pencil, not the send arrow: tapping the pill only opens
+              // the field for writing (the form focus above), so the glyph
+              // must not copy the enabled Send button beside it when the
+              // bar expands. Same tap-to-compose meaning as the example
+              // rows on the entry screen.
               <span
                 aria-hidden
                 className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
               >
-                <ArrowUp className="size-4" weight="bold" />
+                <PencilSimpleLine className="size-4" weight="bold" />
               </span>
             ) : (
               <AnimatePresence mode="popLayout" initial={false}>

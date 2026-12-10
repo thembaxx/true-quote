@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
+import type { QuoteCategory } from "@/components/quote-context";
 
 /**
  * The registration channel between a priced card and the SectionGrid that
@@ -11,6 +12,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, type ReactN
  */
 export interface DeckCardRow {
   productId: string;
+  /** Product family, so the section can phrase the annual definition (a medical annual figure includes expected out-of-pocket care; other families do not). */
+  category: QuoteCategory;
   monthlyZar: number;
   finePrintCatch: string;
   provider: string;
@@ -60,12 +63,21 @@ export function useDeckCadence(): DeckCadence {
  */
 export function useDeckRegistration(row: DeckCardRow): void {
   const context = useContext(DeckContext);
-  const { productId, monthlyZar, finePrintCatch, provider, name, annualTotalZar, annualFigureZar } =
-    row;
+  const {
+    productId,
+    category,
+    monthlyZar,
+    finePrintCatch,
+    provider,
+    name,
+    annualTotalZar,
+    annualFigureZar,
+  } = row;
   useEffect(() => {
     if (!context) return;
     return context.registerCard({
       productId,
+      category,
       monthlyZar,
       finePrintCatch,
       provider,
@@ -76,6 +88,7 @@ export function useDeckRegistration(row: DeckCardRow): void {
   }, [
     context,
     productId,
+    category,
     monthlyZar,
     finePrintCatch,
     provider,
@@ -96,6 +109,7 @@ export function useDeckRowRegistration(
         if (index === -1) return [...previous, row];
         const current = previous[index];
         if (
+          current.category === row.category &&
           current.monthlyZar === row.monthlyZar &&
           current.finePrintCatch === row.finePrintCatch &&
           current.provider === row.provider &&

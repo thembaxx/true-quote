@@ -233,6 +233,15 @@ export function LockQuoteSheet({
             : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
+      // The Save button unmounts with the footer on success, which would
+      // drop focus on the sheet container while the receipt renders below
+      // the fold. Move focus to the save section heading (scrolling it into
+      // view) so the confirmation is where the reader lands.
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.getElementById("save-record")?.focus();
+        });
+      });
     } catch {
       setError("The server could not be reached, so nothing was bound.");
     } finally {
@@ -510,7 +519,11 @@ export function LockQuoteSheet({
           className="flex flex-col gap-3 border-t border-line/70 pt-4"
         >
           <div>
-            <h3 id="save-record" className="font-sans text-title-3 font-semibold text-ink">
+            <h3
+              id="save-record"
+              tabIndex={-1}
+              className="font-sans text-title-3 font-semibold text-ink outline-none"
+            >
               Save a dated summary
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">

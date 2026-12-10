@@ -30,6 +30,8 @@ import { dealDelay, duration, ease, spring } from "@/lib/motion";
 import { RollCount } from "@/components/ui/RollCount";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
+import { useIntake } from "@/components/quote-context";
+import { dispatchFillIntent } from "@/lib/refine-event";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
 /**
@@ -128,6 +130,14 @@ export function SectionGrid({
   // One remembered cadence for every section and inline answer on this
   // device, instead of each section resetting to monthly on its own.
   const [cadence, setCadence] = useCadencePreference();
+  // Empty/malformed recovery: refill the composer with the person's own ask
+  // for this turn so they edit it (raise the budget, change a detail)
+  // instead of retyping from an empty box; focus alone when unknown.
+  const { refillText } = useIntake();
+  const adjustAndAskAgain = () => {
+    if (refillText) dispatchFillIntent(refillText);
+    else document.getElementById("intent")?.focus();
+  };
   const registerCard = useDeckRowRegistration(setRegisteredRows);
   const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
   const cardCount =
@@ -147,6 +157,9 @@ export function SectionGrid({
       (row) => row.annualFigureZar !== undefined && row.annualTotalZar === undefined,
     );
   const showingAnnual = cadence === "annual" && cadenceToggle;
+  // A medical annual figure also carries expected out-of-pocket care, so the
+  // visible definition under the toggle differs by family (below).
+  const annualIncludesCare = registeredRows.some((row) => row.category === "medical");
 
   // The explicit difference across the section. Mixed card types (a monthly
   // premium beside an annual total) produce no summary rather than a wrong one.
@@ -181,6 +194,9 @@ export function SectionGrid({
 
   // The phone deck is a snap scroller. These controls give it a visible, keyboard
   // reachable way forward; before, the only cue was a peek and hidden dots.
+  // Their visibility follows the deck's container query (below), not the
+  // viewport: at 640-705px viewports the column is still under 40rem, so the
+  // deck is active while a viewport-based rule would already hide them.
   const scrollDeck = (direction: -1 | 1) => {
     const node = scroller.current;
     if (!node) return;
@@ -224,7 +240,7 @@ export function SectionGrid({
         </div>
         <button
           type="button"
-          onClick={() => document.getElementById("intent")?.focus()}
+          onClick={adjustAndAskAgain}
           className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
@@ -284,19 +300,29 @@ export function SectionGrid({
         )}
 
         {cadenceToggle && (
-          <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
-            <div className="px-1">
-              <Segmented
-                label="Price period"
-                value={cadence}
-                onValueChange={setCadence}
-                options={[
-                  { value: "monthly", label: "Monthly" },
-                  { value: "annual", label: "Annual" },
-                ]}
-              />
-            </div>
-          </Tooltip>
+          <div className="flex flex-col gap-1.5">
+            <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+              <div className="px-1">
+                <Segmented
+                  label="Price period"
+                  value={cadence}
+                  onValueChange={setCadence}
+                  options={[
+                    { value: "monthly", label: "Monthly" },
+                    { value: "annual", label: "Annual" },
+                  ]}
+                />
+              </div>
+            </Tooltip>
+            {/* The definition the tooltip carries on hover, in the open once
+                Annual is showing: touch readers never see the hover text. */}
+            {showingAnnual && (
+              <p className="px-1 text-caption text-ink-muted">
+                Annual = 12 monthly premiums
+                {annualIncludesCare ? ", plus expected out-of-pocket care for medical aid" : ""}.
+              </p>
+            )}
+          </div>
         )}
 
         {priceSummary && (
@@ -337,7 +363,8 @@ export function SectionGrid({
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
                   <span className="font-medium text-verify">Lowest:</span>{" "}
-                  {priceSummary.cheapest.join(" · ")}
+                  {priceSummary.cheapest.join(" · ")} at {formatZar(priceSummary.min)}{" "}
+                  {priceSummary.cadence === "month" ? "a month" : "a year"}
                 </p>
               )}
             </div>
@@ -406,7 +433,7 @@ export function SectionGrid({
             </div>
             <button
               type="button"
-              onClick={() => document.getElementById("intent")?.focus()}
+              onClick={adjustAndAskAgain}
               className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
@@ -443,7 +470,7 @@ export function SectionGrid({
             </motion.div>
             {cardCount > 1 && (
               <>
-                <div className="hidden items-center justify-center gap-2 max-[40rem]:flex">
+                <div className="hidden items-center justify-center gap-2 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
                     <button
                       type="button"

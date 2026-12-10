@@ -112,6 +112,11 @@ export interface IntakeContextValue {
    * asked again.
    */
   stated?: IntakeAnswers;
+  /**
+   * The person's own ask for this turn, verbatim as they saw it, so an empty
+   * result can refill the composer for editing instead of asking a retype.
+   */
+  refillText?: string;
 }
 
 const IntakeContext = createContext<IntakeContextValue>({
@@ -127,6 +132,7 @@ export function IntakeProvider({
   onDecline,
   profile,
   stated,
+  refillText,
   children,
 }: {
   chatId: string | null;
@@ -135,11 +141,12 @@ export function IntakeProvider({
   onDecline?: () => boolean | void;
   profile?: Profile;
   stated?: IntakeAnswers;
+  refillText?: string;
   children: ReactNode;
 }) {
   const value = useMemo<IntakeContextValue>(
-    () => ({ chatId, messageId, onSubmit, onDecline, profile, stated }),
-    [chatId, messageId, onSubmit, onDecline, profile, stated],
+    () => ({ chatId, messageId, onSubmit, onDecline, profile, stated, refillText }),
+    [chatId, messageId, onSubmit, onDecline, profile, stated, refillText],
   );
   return <IntakeContext value={value}>{children}</IntakeContext>;
 }

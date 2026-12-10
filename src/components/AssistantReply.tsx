@@ -55,6 +55,7 @@ export function AssistantReply({
   retrying = false,
   onChangeDetails,
   stated,
+  refillText,
 }: {
   message: UIMessage;
   streaming: boolean;
@@ -68,6 +69,8 @@ export function AssistantReply({
   onChangeDetails?: () => void;
   /** Values the person's prompt already stated, seeding any intake card. */
   stated?: IntakeAnswers;
+  /** The person's ask for this turn, so an empty deck can refill the composer with it. */
+  refillText?: string;
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
@@ -304,6 +307,7 @@ export function AssistantReply({
                     onDecline={intake.onDecline}
                     profile={intake.profile}
                     stated={stated}
+                    refillText={refillText}
                   >
                     <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
                       <Renderer spec={renderedSpec} registry={registry} loading={streaming} />

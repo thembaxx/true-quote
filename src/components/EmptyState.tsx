@@ -3,12 +3,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Bank, Car, CaretRight, Heartbeat } from "@phosphor-icons/react";
+import { Bank, Car, Heartbeat, PencilSimpleLine } from "@phosphor-icons/react";
 import { cardPress, spring } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { CreditLine } from "@/components/CreditLine";
-import { Tooltip } from "@/components/ui/Tooltip";
 
 const SUGGESTION_ICONS = {
   "medical-aid": Heartbeat,
@@ -33,7 +32,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
   return (
     <section
       aria-labelledby="start-heading"
-      className="relative mx-auto flex w-full max-w-[36rem] flex-1 flex-col justify-center pb-10 pt-6 sm:pb-12 sm:pt-8"
+      className="relative mx-auto flex w-full max-w-[36rem] flex-1 flex-col justify-center pb-10 pt-4 sm:pb-12 sm:pt-8"
     >
       <div className="relative flex flex-col items-center text-center">
         <h1
@@ -42,54 +41,63 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         >
           A smarter way to compare.
         </h1>
-        <p className="mt-4 text-body text-on-hero">Compare side by side. See the catch first.</p>
+        <p className="mt-4 text-body text-on-hero">
+          Medical aid, car cover and personal loans, side by side. See the catch first.
+        </p>
       </div>
 
-      <div className="relative mt-6">{composer}</div>
+      <div className="relative mt-5 sm:mt-6">{composer}</div>
 
       <div
         className="relative mt-3 flex flex-col gap-2"
         role="group"
         aria-label="Example comparisons"
       >
+        {/* Visible on every pointer, unlike the tooltip this replaces: a tap
+            fills rather than sends, and touch users never see a hover hint. */}
+        <p className="px-1 text-caption text-on-hero">
+          Examples fill the box above. Edit, then send.
+        </p>
         {ENTRY_SUGGESTIONS.map((suggestion) => {
           const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
           return (
-            <Tooltip key={suggestion.id} label="Fills the composer. Edit it, then send">
-              <motion.button
-                type="button"
-                aria-label={`Fill the composer with: ${suggestion.prompt}`}
-                onClick={() => dispatchFillIntent(suggestion.prompt)}
-                whileTap={cardPress}
-                transition={spring.tactile}
-                className="group inline-flex min-h-12 w-full items-center gap-2.5 rounded-pill border border-line bg-surface-raised pl-2.5 pr-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+            <motion.button
+              key={suggestion.id}
+              type="button"
+              aria-label={`Fill the composer with: ${suggestion.prompt}`}
+              onClick={() => dispatchFillIntent(suggestion.prompt)}
+              whileTap={cardPress}
+              transition={spring.tactile}
+              className="inline-flex min-h-12 w-full items-center gap-2.5 rounded-pill border border-line bg-surface-raised pl-2.5 pr-4 text-left transition-[background-color,border-color,color] duration-link-quick ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+            >
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
               >
-                <span
-                  aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
-                >
-                  {SuggestionIcon ? (
-                    <SuggestionIcon aria-hidden className="size-4" weight="fill" />
-                  ) : null}
+                {SuggestionIcon ? (
+                  <SuggestionIcon aria-hidden className="size-4" weight="fill" />
+                ) : null}
+              </span>
+              {/* Below 480px the label and detail stack, so a figure such as
+                  the loan term never ellipsizes mid-number; at 480px and up
+                  they sit on one baseline and the detail yields first. */}
+              <span className="flex min-w-0 flex-1 flex-col items-start min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:gap-2.5">
+                <span className="shrink-0 text-callout font-normal text-ink">
+                  {suggestion.label}
                 </span>
-                {/* One baseline-aligned run, not separate flex items: the
-                    detail yields first (the qualifier truncates before the
-                    label ever ellipsizes), and less left padding buys it room. */}
-                <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                  <span className="shrink-0 text-callout font-normal text-ink">
-                    {suggestion.label}
-                  </span>
-                  <span className="min-w-0 truncate text-footnote tabular-nums text-ink-muted">
-                    {suggestion.detail}
-                  </span>
+                <span className="min-w-0 text-footnote tabular-nums text-ink-muted min-[480px]:truncate">
+                  {suggestion.detail}
                 </span>
-                <CaretRight
-                  aria-hidden
-                  weight="bold"
-                  className="size-4 shrink-0 text-ink-subtle transition-[color,transform] duration-link-quick ease-strong-out group-hover:translate-x-0.5 group-hover:text-ink"
-                />
-              </motion.button>
-            </Tooltip>
+              </span>
+              {/* A pencil, not a caret: the row edits in place, it does not
+                  navigate. Opacity-only state change keeps touch free of
+                  sticky hover shifts. */}
+              <PencilSimpleLine
+                aria-hidden
+                weight="bold"
+                className="size-4 shrink-0 text-ink-subtle"
+              />
+            </motion.button>
           );
         })}
       </div>

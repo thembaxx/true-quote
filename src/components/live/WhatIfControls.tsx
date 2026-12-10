@@ -1,12 +1,21 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 
 /**
+ * Set by the phone sheet variant: inside a sheet the pinned verdict cannot
+ * keep the headline in view (it sits behind the sheet), so the summary row
+ * sticks under the sheet header while the controls scroll beneath it.
+ * Inline on desktop the summary stays in flow, as before.
+ */
+export const WhatIfStickySummaryContext = createContext(false);
+
+/**
  * The what-if controls: the sliders and a one-line summary of the selected
- * option, in the same surface as the answer. No sticky rail; the pinned
- * verdict keeps the headline in view.
+ * option, in the same surface as the answer. No sticky rail inline; the
+ * pinned verdict keeps the headline in view there. In a sheet the summary
+ * row sticks instead (see the context above).
  */
 export function WhatIfControls({
   summary,
@@ -20,10 +29,20 @@ export function WhatIfControls({
   resetLabel?: string;
   children: ReactNode;
 }) {
+  const stickySummary = useContext(WhatIfStickySummaryContext);
   return (
     <div className="squircle flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5">
       {(summary || onReset) && (
-        <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
+        <div
+          className={
+            stickySummary
+              ? // top-69px clears the sheet's sticky header (44px close row +
+                // py-3 + hairline, measured); negative margins bleed the
+                // summary background to the card edges inside that padding.
+                "sticky top-[69px] z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 border-b border-line bg-shell px-4 pb-3 pt-4 sm:-mx-5 sm:-mt-5 sm:px-5 sm:pt-5"
+              : "flex items-start justify-between gap-3 border-b border-line pb-3"
+          }
+        >
           {summary && <div className="min-w-0 text-caption text-ink-muted">{summary}</div>}
           {onReset && (
             <button

@@ -91,6 +91,7 @@ export function AnnualCostCard({
   const arriveDelay = streaming || reduce ? 0 : dealDelay((rank ?? 1) - 1);
   useDeckRegistration({
     productId,
+    category,
     monthlyZar: monthlyPremiumZar,
     finePrintCatch,
     provider,
