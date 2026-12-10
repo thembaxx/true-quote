@@ -86,6 +86,18 @@ export function IntakeSelect({
       triggerRef.current?.focus();
     } else if (event.key === "Tab") {
       setOpen(false);
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Type-ahead: a letter jumps to the next option starting with it, so
+      // "K" lands on KwaZulu-Natal without nine arrow presses.
+      const query = event.key.toLowerCase();
+      const start = index >= 0 ? index + 1 : 0;
+      for (let offset = 0; offset < options.length; offset += 1) {
+        const candidate = (start + offset) % options.length;
+        if (options[candidate]?.toLowerCase().startsWith(query)) {
+          focusOption(candidate);
+          break;
+        }
+      }
     }
   };
 

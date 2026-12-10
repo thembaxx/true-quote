@@ -1,10 +1,10 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
 import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
-import { Toggle } from "@/components/ui/Toggle";
+import { Segmented } from "@/components/ui/Segmented";
 import { IntakeDate } from "./IntakeDate";
 import { IntakeSelect } from "./IntakeSelect";
 import { FIELD_INPUT } from "./field-styles";
@@ -68,6 +68,8 @@ export function IntakeField({
 }) {
   const field = FIELDS[id];
   const baseId = useId();
+  // Child-age inputs, so typing a two-digit age can move straight to the next child.
+  const ageInputRefs = useRef<Array<HTMLInputElement | null>>([]);
   // Link CodePuncher shake on becoming invalid (globals .field-error-shake).
   // Class-only: the node never remounts, so focus/caret survive; the error
   // text rendered by the caller always accompanies the shake.
@@ -139,11 +141,23 @@ export function IntakeField({
     const number = value;
     const decrease = Math.max(config.min, number - config.step);
     const increase = Math.min(config.max, number + config.step);
+    // "1 adults" reads wrong in the caption and to a screen reader; the unit
+    // words are a closed set here, so singularise by name, not by stripping s.
+    const singularUnit: Record<string, string> = {
+      children: "child",
+      adults: "adult",
+      months: "month",
+      years: "year",
+    };
+    const unitLabel = number === 1 ? (singularUnit[config.unit] ?? config.unit) : config.unit;
 
+    // The chosen value stays editable: a stepper alone can only land on step
+    // multiples (an 18-month term was unreachable), so the figure is a numeric
+    // input between the minus and plus buttons. Clearing it returns to the
+    // quick choices above instead of leaving a blank stepper.
     return (
       <div
         role="group"
-        aria-label={field.label}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
         className={`flex items-center gap-3 ${shake}`}
@@ -157,10 +171,37 @@ export function IntakeField({
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </button>
-        <output aria-live="polite" className="flex min-w-16 flex-col items-center text-center">
-          <span className="figure text-title-3 font-semibold text-ink">{number}</span>
-          <span className="text-caption text-ink-subtle">{config.unit}</span>
-        </output>
+        <div className="flex w-20 flex-col items-center text-center">
+          <input
+            type="text"
+            inputMode="numeric"
+            enterKeyHint="next"
+            autoComplete="off"
+            value={String(number)}
+            maxLength={String(config.max).length}
+            onChange={(event) => {
+              const digits = event.target.value
+                .replace(/[^\d]/g, "")
+                .slice(0, String(config.max).length);
+              onChange(digits === "" ? undefined : Number(digits));
+            }}
+            onFocus={(event) => event.currentTarget.select()}
+            aria-label={
+              config.unit && config.unit !== field.label.toLowerCase()
+                ? `${field.label} in ${config.unit}`
+                : field.label
+            }
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            className="figure min-h-11 w-full rounded-control bg-transparent text-center text-title-3 font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          />
+          <span className="text-caption text-ink-subtle">{unitLabel}</span>
+          {/* The button press changes the input under it; this mirrors the old
+              live output so a screen reader still hears the new value. */}
+          <span role="status" className="sr-only">
+            {number} {unitLabel}
+          </span>
+        </div>
         <button
           type="button"
           aria-label={`Increase ${field.label}`}
@@ -177,6 +218,24 @@ export function IntakeField({
   if (field.control === "ages") {
     const children = typeof answers?.children === "number" ? answers.children : 0;
     const ages: Array<number | null | undefined> = Array.isArray(value) ? value : [];
+    const agesRangeId = `${baseId}-ages-range`;
+    // Ages are capped at two digits by the input, so 31+ is reachable by typing
+    // but never silently: say the limit here, not only after Continue.
+    const anyTooOld = ages.slice(0, children).some((age) => typeof age === "number" && age > 30);
+    const agesDescribedBy =
+      [describedBy, anyTooOld ? agesRangeId : undefined].filter(Boolean).join(" ") || undefined;
+
+    const setAge = (index: number, nextAge: number | undefined) => {
+      const next: Array<number | null | undefined> = Array.from(
+        { length: children },
+        (_, position) => ages[position],
+      );
+      next[index] = nextAge;
+      onChange(next as number[]);
+    };
+
+    const stepButton =
+      "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
     return (
       <div
@@ -189,35 +248,61 @@ export function IntakeField({
         {Array.from({ length: children }, (_, index) => {
           const inputId = `${baseId}-age-${index}`;
           const age = ages[index];
+          const shownAge = typeof age === "number" && Number.isFinite(age) ? age : undefined;
           return (
             <div key={inputId} className="flex flex-col gap-1">
               <label htmlFor={inputId} className="text-caption text-ink-muted">
                 Child {index + 1} age
               </label>
-              <input
-                id={inputId}
-                type="text"
-                inputMode="numeric"
-                maxLength={2}
-                enterKeyHint="next"
-                placeholder="0–30"
-                value={typeof age === "number" && Number.isFinite(age) ? String(age) : ""}
-                onChange={(event) => {
-                  const digits = event.target.value.replace(/[^\d]/g, "");
-                  const next: Array<number | null | undefined> = Array.from(
-                    { length: children },
-                    (_, position) => ages[position],
-                  );
-                  next[index] = digits === "" ? undefined : Number(digits);
-                  onChange(next as number[]);
-                }}
-                aria-invalid={invalid || undefined}
-                aria-describedby={describedBy}
-                className={`${FIELD_INPUT} tabular-nums`}
-              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={`Decrease child ${index + 1} age`}
+                  disabled={shownAge === undefined || shownAge <= 0}
+                  onClick={() => setAge(index, Math.max(0, (shownAge ?? 1) - 1))}
+                  className={stepButton}
+                >
+                  <Minus aria-hidden className="size-4" weight="bold" />
+                </button>
+                <input
+                  ref={(element) => {
+                    ageInputRefs.current[index] = element;
+                  }}
+                  id={inputId}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={2}
+                  enterKeyHint="next"
+                  placeholder="0–30"
+                  value={shownAge === undefined ? "" : String(shownAge)}
+                  onChange={(event) => {
+                    const digits = event.target.value.replace(/[^\d]/g, "");
+                    setAge(index, digits === "" ? undefined : Number(digits));
+                    // A two-digit age is complete: move on without another tap.
+                    if (digits.length === 2) ageInputRefs.current[index + 1]?.focus();
+                  }}
+                  aria-invalid={invalid || anyTooOld || undefined}
+                  aria-describedby={agesDescribedBy}
+                  className={`${FIELD_INPUT} tabular-nums`}
+                />
+                <button
+                  type="button"
+                  aria-label={`Increase child ${index + 1} age`}
+                  disabled={shownAge !== undefined && shownAge >= 99}
+                  onClick={() => setAge(index, Math.min(99, (shownAge ?? 0) + 1))}
+                  className={stepButton}
+                >
+                  <Plus aria-hidden className="size-4" weight="bold" />
+                </button>
+              </div>
             </div>
           );
         })}
+        {anyTooOld && (
+          <p id={agesRangeId} className="text-footnote text-warn">
+            Child ages run 0 to 30 years.
+          </p>
+        )}
       </div>
     );
   }
@@ -239,32 +324,51 @@ export function IntakeField({
   }
 
   if (field.control === "toggle") {
+    // A yes/no question is a radio choice, not a setting: two labelled targets,
+    // and neither is selected until the person taps one. A switch here showed
+    // "No" for an answer nobody had given.
     return (
       <div className={shake}>
-        <Toggle
-          checked={value === true}
-          onChange={(checked) => onChange(checked)}
+        <Segmented
           label={field.label}
-          trailing={value === true ? "Yes" : "No"}
+          value={value === true ? "yes" : value === false ? "no" : ""}
+          onValueChange={(next) => onChange(next === "yes")}
+          options={[
+            { value: "yes", label: "Yes" },
+            { value: "no", label: "No" },
+          ]}
         />
       </div>
     );
   }
 
   // Money. The number is stored as typed digits, so the field never fights the
-  // caret with live thousands separators; the formatted figure sits below it.
+  // caret with live thousands separators; the formatted figure and the priced
+  // range sit below it. The placeholder is the example ("R" is already in the
+  // field); the limit stays on screen after typing starts, and turns into a
+  // warning the moment the figure leaves the range the validator enforces -
+  // the same early warning the date field gives for an unpriceable age.
   const quick = QUICK_AMOUNTS[id];
   const amount = typeof value === "number" ? value : undefined;
   const range = field.range;
-  const showRange = amount === undefined && range !== undefined;
   const rangeId = `${baseId}-range`;
   const rangeText = range
     ? range.min > 0
       ? `${formatZar(range.min)} to ${formatZar(range.max)}`
       : `Up to ${formatZar(range.max)}`
     : "";
+  const outOfRange =
+    amount !== undefined && range !== undefined && (amount < range.min || amount > range.max);
+  const rangeWarnText =
+    !range || amount === undefined
+      ? ""
+      : amount > range.max
+        ? `Up to ${formatZar(range.max)}`
+        : amount < range.min
+          ? `At least ${formatZar(range.min)}`
+          : "";
   const moneyDescribedBy =
-    [describedBy, showRange ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
+    [describedBy, range ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={`flex flex-col gap-2 ${shake}`}>
@@ -287,17 +391,23 @@ export function IntakeField({
           }}
           placeholder={field.placeholder ?? "0"}
           aria-label={field.label}
-          aria-invalid={invalid || undefined}
+          aria-invalid={invalid || outOfRange || undefined}
           aria-describedby={moneyDescribedBy}
           className={`${FIELD_INPUT} pl-8`}
         />
       </div>
-      {showRange && (
-        <p id={rangeId} className="text-caption tabular-nums text-ink-subtle">
-          {rangeText}
+      {range && (
+        <p
+          id={rangeId}
+          className={
+            "tabular-nums " +
+            (outOfRange ? "text-footnote font-medium text-warn" : "text-caption text-ink-subtle")
+          }
+        >
+          {outOfRange ? rangeWarnText : rangeText}
         </p>
       )}
-      {amount !== undefined && amount > 0 && (
+      {amount !== undefined && amount > 0 && !outOfRange && (
         <p className="text-footnote tabular-nums text-ink-subtle">{formatZar(amount)}</p>
       )}
       {quick && (

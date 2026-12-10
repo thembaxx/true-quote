@@ -7,11 +7,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { IntakeSelect } from "@/components/intake/IntakeSelect";
 import { IntakeProvider } from "@/components/quote-context";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { Slider } from "@/components/ui/Slider";
 import { usePersistLiveDraft } from "@/components/live/useLiveDraft";
 import { Stepper } from "@/components/ui/Stepper";
+import { formatZar } from "@/lib/engine/money";
+import type { IntakeAnswers, IntakeValue } from "@/lib/intake";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -391,5 +394,109 @@ describe("DeskMenu details", () => {
     expect(saved.monthlyIncomeZar).toBe(0);
     // ...while untouched details ride along from the form state.
     expect(saved.chronicMonthlyZar).toBe(1200);
+  });
+});
+
+describe("exact entry and limits on intake fields", () => {
+  /** A controlled harness for one field, so typed values come back as props. */
+  function Harness({
+    id,
+    initial,
+    answers,
+    onChange,
+  }: {
+    id: Parameters<typeof IntakeField>[0]["id"];
+    initial?: IntakeValue;
+    answers?: IntakeAnswers;
+    onChange?: (value: IntakeValue) => void;
+  }) {
+    const [value, setValue] = useState<IntakeValue>(initial);
+    return (
+      <IntakeField
+        id={id}
+        value={value}
+        answers={answers ?? {}}
+        onChange={(next) => {
+          setValue(next);
+          onChange?.(next);
+        }}
+      />
+    );
+  }
+
+  it("keeps the money limit visible and warns when a figure goes past it", () => {
+    render(<Harness id="monthlyIncome" />);
+    // en-ZA grouping spaces vary by ICU build; compare with them folded away.
+    const findLimit = () =>
+      screen.getByText(
+        (content) =>
+          content
+            .replace(/[^\S ]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim() === "Up to R1 000 000",
+      );
+    expect(findLimit()).toBeTruthy();
+
+    const input = screen.getByLabelText("Monthly income") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "2000000" } });
+
+    // The limit line turns into the warning before Continue is ever pressed,
+    // and the formatted figure is not offered for an out-of-range amount.
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(findLimit().className).toContain("text-warn");
+    expect(screen.queryByText(formatZar(2_000_000))).toBeNull();
+  });
+
+  it("accepts an exact loan term the +/- steps cannot land on", () => {
+    const onChange = vi.fn();
+    render(<Harness id="loanTerm" initial={240} onChange={onChange} />);
+    const input = screen.getByLabelText("Loan term in months") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "18" } });
+    expect(onChange).toHaveBeenLastCalledWith(18);
+    expect(input.value).toBe("18");
+  });
+
+  it("steps child ages and moves to the next child after a two-digit age", () => {
+    render(<Harness id="childAges" answers={{ children: 2 }} />);
+    const first = screen.getByLabelText("Child 1 age") as HTMLInputElement;
+    fireEvent.change(first, { target: { value: "12" } });
+    expect(document.activeElement).toBe(screen.getByLabelText("Child 2 age"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Increase child 2 age" }));
+    expect((screen.getByLabelText("Child 2 age") as HTMLInputElement).value).toBe("1");
+
+    // An age past the priced range warns beside the list, before Continue.
+    fireEvent.change(first, { target: { value: "45" } });
+    expect(screen.getByText("Child ages run 0 to 30 years.")).toBeTruthy();
+  });
+
+  it("asks self-employed as yes or no with nothing pre-selected", () => {
+    const onChange = vi.fn();
+    render(<Harness id="selfEmployed" onChange={onChange} />);
+    const yes = screen.getByRole("radio", { name: "Yes" });
+    const no = screen.getByRole("radio", { name: "No" });
+    // Unanswered is displayed as unanswered, never as a default "No".
+    expect(yes.getAttribute("aria-checked")).toBe("false");
+    expect(no.getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(no);
+    expect(onChange).toHaveBeenLastCalledWith(false);
+    expect(screen.getByRole("radio", { name: "No" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("jumps to the next option by first letter in the select list", () => {
+    render(
+      <IntakeSelect
+        label="Province"
+        options={["Eastern Cape", "Gauteng", "KwaZulu-Natal", "Limpopo"]}
+        value={undefined}
+        onChange={() => {}}
+        placeholder="Choose your province"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Choose your province/ }));
+    const focused = document.activeElement as HTMLElement;
+    fireEvent.keyDown(focused, { key: "k" });
+    expect(document.activeElement?.textContent).toContain("KwaZulu-Natal");
   });
 });
