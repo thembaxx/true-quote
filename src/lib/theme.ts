@@ -19,20 +19,32 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
+/**
+ * The last written mode, mirrored in memory: where storage refuses the write, a re-read
+ * snapshot would fall back to "auto" and the segmented control (and next system change)
+ * would undo the choice the person just made. A storage event (another tab's write) is
+ * the only thing that clears the mirror; an OS colour-scheme flip must not.
+ */
+let modeCache: ThemeMode | null = null;
+
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
-  const onChange = () => {
+  const onMediaChange = () => {
     // While following the system, keep <html data-theme> in step live.
     apply(getModeSnapshot());
     listener();
   };
+  const onStorage = () => {
+    modeCache = null;
+    onMediaChange();
+  };
   try {
     const query = window.matchMedia("(prefers-color-scheme: dark)");
-    query.addEventListener("change", onChange);
-    window.addEventListener("storage", onChange);
+    query.addEventListener("change", onMediaChange);
+    window.addEventListener("storage", onStorage);
     return () => {
-      query.removeEventListener("change", onChange);
-      window.removeEventListener("storage", onChange);
+      query.removeEventListener("change", onMediaChange);
+      window.removeEventListener("storage", onStorage);
       listeners.delete(listener);
     };
   } catch {
@@ -42,9 +54,13 @@ function subscribe(listener: Listener): () => void {
 }
 
 function getModeSnapshot(): ThemeMode {
+  if (modeCache !== null) return modeCache;
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark" || stored === "auto") return stored;
+    if (stored === "light" || stored === "dark" || stored === "auto") {
+      modeCache = stored;
+      return stored;
+    }
   } catch {
     // Private mode can refuse storage; auto still works.
   }
@@ -90,10 +106,11 @@ export function useTheme(): {
   const resolved = useSyncExternalStore(subscribe, getResolvedSnapshot, getResolvedServerSnapshot);
 
   const setMode = useCallback((next: ThemeMode) => {
+    modeCache = next;
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
-      // A refused store still gets the theme for this page view.
+      // A refused store still gets the theme for this page view (via the mirror above).
     }
     apply(next);
     notify();

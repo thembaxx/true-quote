@@ -216,6 +216,34 @@ describe("Slider numeric entry", () => {
     expect(onChange).toHaveBeenLastCalledWith(500000);
   });
 
+  it("can be cleared and typed through below-minimum intermediates", () => {
+    const onChange = vi.fn();
+    render(
+      <Slider
+        label="Loan amount"
+        value={50000}
+        min={1000}
+        max={500000}
+        onChange={onChange}
+        numeric
+      />,
+    );
+    const input = screen.getByLabelText("Loan amount amount") as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "" } });
+    expect(input.value).toBe("");
+    // "2" on the way to 20000 is below the minimum: held as a draft, not clamped over
+    // the caret, and nothing commits until the figure is in range.
+    fireEvent.change(input, { target: { value: "2" } });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("2");
+    fireEvent.change(input, { target: { value: "20000" } });
+    expect(onChange).toHaveBeenLastCalledWith(20000);
+    // Blur drops the draft back to the committed value.
+    fireEvent.blur(input);
+    expect(input.value).toBe("50000");
+  });
+
   it("shows the range ends so the ceiling is never silent", () => {
     render(
       <Slider

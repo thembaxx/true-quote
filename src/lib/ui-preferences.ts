@@ -58,9 +58,22 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
+/**
+ * In-memory mirrors of the last written values. Where localStorage refuses writes, the
+ * write below could only notify — and the re-read snapshot would fall back to the default,
+ * snapping the toggle back. The mirror serves this page view; a storage event (another
+ * tab's write) clears it so cross-tab sync still reads through.
+ */
+let cadenceCache: CadencePreference | null = null;
+let differencesOnlyCache: boolean | null = null;
+
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
-  const onStorage = () => notify();
+  const onStorage = () => {
+    cadenceCache = null;
+    differencesOnlyCache = null;
+    notify();
+  };
   try {
     window.addEventListener("storage", onStorage);
   } catch {
@@ -77,16 +90,20 @@ function subscribe(listener: Listener): () => void {
 }
 
 function getCadenceSnapshot(): CadencePreference | null {
+  if (cadenceCache !== null) return cadenceCache;
   try {
-    return readCadencePreference(window.localStorage);
+    cadenceCache = readCadencePreference(window.localStorage);
+    return cadenceCache;
   } catch {
     return null;
   }
 }
 
 function getDifferencesOnlySnapshot(): boolean | null {
+  if (differencesOnlyCache !== null) return differencesOnlyCache;
   try {
-    return readDifferencesOnlyPreference(window.localStorage);
+    differencesOnlyCache = readDifferencesOnlyPreference(window.localStorage);
+    return differencesOnlyCache;
   } catch {
     return null;
   }
@@ -97,19 +114,21 @@ function getServerSnapshot(): null {
 }
 
 export function writeCadencePreference(next: CadencePreference): void {
+  cadenceCache = next;
   try {
     window.localStorage.setItem(CADENCE_STORAGE_KEY, next);
   } catch {
-    // A refused store still gets the preference for this page view.
+    // A refused store still gets the preference for this page view (via the mirror above).
   }
   notify();
 }
 
 export function writeDifferencesOnlyPreference(next: boolean): void {
+  differencesOnlyCache = next;
   try {
     window.localStorage.setItem(DIFFERENCES_ONLY_STORAGE_KEY, next ? "true" : "false");
   } catch {
-    // A refused store still gets the preference for this page view.
+    // A refused store still gets the preference for this page view (via the mirror above).
   }
   notify();
 }

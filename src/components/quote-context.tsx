@@ -95,9 +95,14 @@ export function useQuote(): QuoteContextValue {
 export interface IntakeContextValue {
   chatId: string | null;
   messageId: string | null;
-  onSubmit: (answers: IntakeAnswers) => void;
-  /** The person chose not to share the requested details. */
-  onDecline?: () => void;
+  /**
+   * Sends the answers as the next turn. Returning false means the desk refused the send
+   * (a stream is already running), so the card must stay open and unsent — returning
+   * nothing (older handlers) counts as accepted.
+   */
+  onSubmit: (answers: IntakeAnswers) => boolean | void;
+  /** The person chose not to share the requested details; false refuses the send. */
+  onDecline?: () => boolean | void;
   /** Details already set in this tab, used to prefill a new intake card. */
   profile?: Profile;
   /**
@@ -126,8 +131,8 @@ export function IntakeProvider({
 }: {
   chatId: string | null;
   messageId?: string | null;
-  onSubmit: (answers: IntakeAnswers) => void;
-  onDecline?: () => void;
+  onSubmit: (answers: IntakeAnswers) => boolean | void;
+  onDecline?: () => boolean | void;
   profile?: Profile;
   stated?: IntakeAnswers;
   children: ReactNode;

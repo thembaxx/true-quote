@@ -68,6 +68,14 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Captured before the entry query is stripped, then consumed by the first-send effect. */
 let entryPrompt: string | null = null;
 
+/**
+ * The minted id, cached in memory: useSyncExternalStore requires a stable snapshot, and
+ * where sessionStorage refuses writes (private mode) re-deriving would mint a fresh id on
+ * every render — recreating the chat hook forever. A new-comparison redirect reloads the
+ * page, so this cache never outlives the chat it names.
+ */
+let cachedChatId: string | null = null;
+
 /** Stands in for the id for the one render before the browser has one. */
 const CHAT_PLACEHOLDER = "pending";
 
@@ -95,6 +103,7 @@ function ensureChatId(): string {
       // The module variable still carries the prompt for this page view.
     }
     const id = crypto.randomUUID().replace(/-/g, "");
+    cachedChatId = id;
     try {
       window.sessionStorage.setItem(CHAT_KEY, id);
     } catch {
@@ -104,14 +113,20 @@ function ensureChatId(): string {
     return id;
   }
 
+  if (cachedChatId) return cachedChatId;
+
   try {
     const saved = window.sessionStorage.getItem(CHAT_KEY);
-    if (saved && SAFE_ID.test(saved)) return saved;
+    if (saved && SAFE_ID.test(saved)) {
+      cachedChatId = saved;
+      return saved;
+    }
   } catch {
     // Private mode can refuse storage; the run below still works for this page view.
   }
 
   const id = crypto.randomUUID().replace(/-/g, "");
+  cachedChatId = id;
   try {
     window.sessionStorage.setItem(CHAT_KEY, id);
   } catch {
@@ -356,8 +371,13 @@ export default function QuoteDesk() {
   // Locking is the decision this app exists to measure: time from evidence to decision.
   // The pause is a server round trip, so a figure the rate table does not back is refused
   // here and stays refused no matter what the page sends.
+  // Sequence-guarded: two taps in flight resolve in network order, not tap order, so only
+  // the latest tap may open or error the sheet — a slower earlier response must never
+  // overwrite the quote the person most recently chose.
+  const openQuoteSeq = useRef(0);
   const openQuote = useCallback(
     async (candidate: LockedQuote, evidence?: LockEvidence) => {
+      const seq = ++openQuoteSeq.current;
       const turnId =
         evidence?.kind === "turn"
           ? evidence.turnId
@@ -396,6 +416,7 @@ export default function QuoteDesk() {
           error?: unknown;
         } | null;
 
+        if (seq !== openQuoteSeq.current) return;
         if (!response.ok || typeof payload?.decisionId !== "string") {
           setLockError(
             typeof payload?.error === "string"
@@ -425,6 +446,7 @@ export default function QuoteDesk() {
         });
         setLockOpen(true);
       } catch {
+        if (seq !== openQuoteSeq.current) return;
         setLockError("The server could not be reached, so nothing was locked.");
       }
     },
@@ -528,7 +550,13 @@ export default function QuoteDesk() {
       const staleDrafts: string[] = [];
       for (let index = 0; index < window.sessionStorage.length; index++) {
         const key = window.sessionStorage.key(index);
-        if (key?.startsWith("truequote.whatif.")) staleDrafts.push(key);
+        if (
+          key?.startsWith("truequote.whatif.") ||
+          key?.startsWith("truequote.messages.") ||
+          key?.startsWith("truequote.intake.")
+        ) {
+          staleDrafts.push(key);
+        }
       }
       for (const key of staleDrafts) window.sessionStorage.removeItem(key);
     } catch {
@@ -575,8 +603,12 @@ export default function QuoteDesk() {
   // Values the conversation already stated ride along underneath the answers,
   // so a card that asked only for child ages still submits the adult and
   // child counts the person said at the start.
+  // An intake card from an earlier turn stays live while a later turn streams, but sending
+  // into an active stream would corrupt it — so the desk refuses (false) and the card stays
+  // open and unsent, exactly like the refine guard below. The card collapses only on true.
   const submitDetails = useCallback(
-    (cardAnswers: IntakeAnswers) => {
+    (cardAnswers: IntakeAnswers): boolean => {
+      if (status === "streaming" || status === "submitted") return false;
       const userTexts = messages
         .filter((message) => message.role === "user")
         .map((message) =>
@@ -587,19 +619,22 @@ export default function QuoteDesk() {
       shouldScroll.current = true;
       setWhatIfOpen(false);
       void sendMessage({ text: composeDetailsMessage(answers) });
+      return true;
     },
-    [messages, sendMessage],
+    [messages, sendMessage, status],
   );
 
   // Declining the intake sends one plain instruction: answer without pricing,
   // and never fill the missing details with a guess.
-  const declineDetails = useCallback(() => {
+  const declineDetails = useCallback((): boolean => {
+    if (status === "streaming" || status === "submitted") return false;
     shouldScroll.current = true;
     setWhatIfOpen(false);
     void sendMessage({
       text: "I cannot share those details. Answer generally and do not price anything.",
     });
-  }, [sendMessage]);
+    return true;
+  }, [sendMessage, status]);
 
   // A generated follow-up (RefineButton or a catalog action) sends its text
   // exactly like a typed intent: same profile line, same intake guard.

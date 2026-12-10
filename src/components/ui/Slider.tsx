@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 /**
  * Native range input, styled as one crisp track with a tactile accent thumb
@@ -31,6 +31,10 @@ export function Slider({
 }) {
   const id = useId();
   const hintId = useId();
+  // The numeric box is a draft while focused: it can be empty or mid-typing below the
+  // minimum without the controlled value snapping back or clamping the first keystroke
+  // over the caret. Blur reverts the box to the committed value.
+  const [draft, setDraft] = useState<string | null>(null);
   const text = format(value);
   const pct = Math.min(Math.max(((value - min) / Math.max(max - min, 1)) * 100, 0), 100);
 
@@ -52,14 +56,20 @@ export function Slider({
               type="text"
               inputMode="numeric"
               aria-label={`${label} amount`}
-              value={String(value)}
+              value={draft ?? String(value)}
+              onFocus={() => setDraft(String(value))}
+              onBlur={() => setDraft(null)}
               onChange={(event) => {
                 const digits = event.target.value.replace(/[^\d]/g, "");
+                setDraft(digits);
                 if (!digits) return;
                 const parsed = Number(digits);
-                if (Number.isFinite(parsed)) {
-                  onChange(Math.min(Math.max(parsed, min), max));
-                }
+                if (!Number.isFinite(parsed)) return;
+                // Below the minimum the person may still be typing toward an in-range
+                // figure ("2" on the way to 20000): hold. Above the maximum there is
+                // nothing further to type toward, so clamp-commit as before.
+                if (parsed > max) onChange(max);
+                else if (parsed >= min) onChange(parsed);
               }}
               className="squircle figure w-28 min-w-0 rounded-md border border-edge bg-surface-raised px-2 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />

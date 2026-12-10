@@ -155,8 +155,19 @@ export function IntakeCard({
   const { chatId, messageId, onSubmit, onDecline, profile, stated } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
-  const { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear } =
-    useIntakeDraft(draftKey, seedFromStated(profile, safeFields, stated));
+  const {
+    answers,
+    setAnswers,
+    step,
+    setStep,
+    phase,
+    setPhase,
+    submitted,
+    setSubmitted,
+    declined,
+    setDeclined,
+    clear,
+  } = useIntakeDraft(draftKey, seedFromStated(profile, safeFields, stated));
   const steps = deriveSteps(safeFields, answers);
   // Answers that are context rather than steps (counts the prompt already
   // stated), shown on review so nothing inferred rides along invisibly.
@@ -181,8 +192,8 @@ export function IntakeCard({
   const focusKey = `${phase}:${stepIndex}`;
   const lastFocusKey = useRef(focusKey);
   // Declining is a local dead end: the card stops asking and sends nothing it
-  // would have had to guess.
-  const [declined, setDeclined] = useState(false);
+  // would have had to guess. The state lives in the persisted draft (useIntakeDraft),
+  // so a reload shows the same collapsed card instead of a fresh form.
 
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -251,17 +262,19 @@ export function IntakeCard({
 
   const submit = () => {
     if (submitted || declined || !allValid) return;
-    // The draft is kept, marked sent, so a failed request never loses the
-    // answers and a reload cannot send them a second time.
+    // The desk refuses while another turn streams (returns false): the card then stays
+    // open and unsent rather than collapsing onto answers that never left. On acceptance
+    // the draft is kept, marked sent, so a reload cannot send them a second time.
+    if (onSubmit(answers) === false) return;
     setSubmitted(true);
-    onSubmit(answers);
   };
 
   const decline = () => {
     if (declined || submitted) return;
+    if (onDecline?.() === false) return;
     clear();
+    setAnswers({});
     setDeclined(true);
-    onDecline?.();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

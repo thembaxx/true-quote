@@ -11,6 +11,8 @@ interface IntakeDraft {
   phase: IntakePhase;
   /** Kept so a reload cannot submit the same answers twice. */
   submitted: boolean;
+  /** Kept so a reload does not resurrect a declined card as a fresh form. */
+  declined?: boolean;
 }
 
 function readDraft(key: string | null): IntakeDraft | null {
@@ -24,6 +26,7 @@ function readDraft(key: string | null): IntakeDraft | null {
       step: typeof parsed.step === "number" && parsed.step >= 0 ? parsed.step : 0,
       phase: parsed.phase === "review" ? "review" : "form",
       submitted: parsed.submitted === true,
+      declined: parsed.declined === true,
     };
   } catch {
     return null;
@@ -52,16 +55,17 @@ export function useIntakeDraft(key: string | null, seed?: IntakeAnswers) {
   const [step, setStep] = useState(initial?.step ?? 0);
   const [phase, setPhase] = useState<IntakePhase>(initial?.phase ?? "form");
   const [submitted, setSubmitted] = useState(initial?.submitted ?? false);
+  const [declined, setDeclined] = useState(initial?.declined ?? false);
 
   useEffect(() => {
     if (!key) return;
     try {
-      const draft: IntakeDraft = { answers, step, phase, submitted };
+      const draft: IntakeDraft = { answers, step, phase, submitted, declined };
       window.sessionStorage.setItem(key, JSON.stringify(draft));
     } catch {
       // A full or refused store only costs the resume, not this view.
     }
-  }, [answers, step, phase, submitted, key]);
+  }, [answers, step, phase, submitted, declined, key]);
 
   const clear = useCallback(() => {
     if (!key) return;
@@ -72,5 +76,17 @@ export function useIntakeDraft(key: string | null, seed?: IntakeAnswers) {
     }
   }, [key]);
 
-  return { answers, setAnswers, step, setStep, phase, setPhase, submitted, setSubmitted, clear };
+  return {
+    answers,
+    setAnswers,
+    step,
+    setStep,
+    phase,
+    setPhase,
+    submitted,
+    setSubmitted,
+    declined,
+    setDeclined,
+    clear,
+  };
 }
