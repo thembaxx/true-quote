@@ -92,7 +92,12 @@ export function amortizedPaymentCents(
   annualRatePct: number,
   months: number,
 ): number {
-  const monthlyRate = annualRatePct / 100 / 12;
+  // Direct-call guards: the schemas bound these in-app, but a zero/NaN term would otherwise
+  // divide by zero into Infinity instalments that poison every downstream total.
+  if (!Number.isFinite(principalCents) || principalCents <= 0) return 0;
+  if (!Number.isFinite(months) || months <= 0) return 0;
+  const monthlyRate =
+    Number.isFinite(annualRatePct) && annualRatePct > 0 ? annualRatePct / 100 / 12 : 0;
   if (monthlyRate === 0) return Math.round(principalCents / months);
   return Math.round((principalCents * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months)));
 }

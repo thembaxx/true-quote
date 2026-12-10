@@ -6,7 +6,7 @@ import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { dealDelay, spring } from "@/lib/motion";
 import { useStreaming } from "@/components/streaming-context";
-import type { QuoteCategory } from "@/components/quote-context";
+import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { useDeckRegistration } from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
@@ -82,6 +82,8 @@ export function AnnualCostCard({
   chronicMedsCoverPct?: number;
 }) {
   const { openOffer } = useOfferDetail();
+  // Turn-scoped layoutId, as in OfferCardShell: no cross-turn shared-element snaps.
+  const { messageId } = useIntake();
   const reduce = useReducedMotion();
   const streaming = useStreaming();
   // Same deal-in as the offer cards: batch mounts stagger by rank;
@@ -129,12 +131,13 @@ export function AnnualCostCard({
       rank,
       basis: "Twelve months of premiums plus the expected out-of-pocket care gap.",
       source: CATEGORY_SOURCE[category],
+      messageId,
       ...(coverRows.length > 0 ? { rows: coverRows } : {}),
     });
 
   return (
     <motion.article
-      layoutId={`offer-card-${productId}`}
+      layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}

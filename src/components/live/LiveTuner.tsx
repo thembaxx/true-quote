@@ -281,7 +281,7 @@ export function LiveTuner({
 
   return (
     <section
-      id={`what-if-${message.id}`}
+      id={`what-if-${message.id}-panel`}
       aria-label="Adjust details"
       className="hidden w-full max-w-[44rem] scroll-mt-20 flex-col gap-5 md:flex"
     >

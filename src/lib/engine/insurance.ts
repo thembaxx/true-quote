@@ -14,10 +14,13 @@ export function insuranceMonthlyCents(
   ageYears: number,
 ): number {
   // The rate card is an annual rate per R1 000 of cover, so it is converted once here and
-  // the minimum premium and age surcharge are applied on the monthly figure.
-  const annualPremiumCents = (toCents(sumInsuredZar) * plan.ratePerMille) / 1000;
+  // the minimum premium and age surcharge are applied on the monthly figure. A non-finite
+  // sum insured (direct calls only; schemas bound it) prices at no cover, not NaN.
+  const coverCents = Number.isFinite(sumInsuredZar) ? toCents(sumInsuredZar) : 0;
+  const annualPremiumCents = (coverCents * plan.ratePerMille) / 1000;
   const baseCents = Math.max(toCents(plan.minMonthlyZar), annualPremiumCents / MONTHS_PER_YEAR);
-  const surcharge = ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
+  const surcharge =
+    Number.isFinite(ageYears) && ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
   return Math.round(baseCents * surcharge);
 }
 

@@ -30,7 +30,14 @@ import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { searchCreditCard, searchCreditCards, cardPayoff } from "@/lib/engine/credit-card";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { householdTotal } from "@/lib/engine/household";
-import { formatZar, scheduleTotalCents, toCents, toZar } from "@/lib/engine/money";
+import {
+  amortizedPaymentCents,
+  formatZar,
+  scheduleTotalCents,
+  toCents,
+  toZar,
+} from "@/lib/engine/money";
+import { insuranceMonthlyCents } from "@/lib/engine/insurance";
 
 const near = (actual, expected, label) =>
   assert.ok(Math.abs(actual - expected) <= 0.005, `${label}: expected ${expected}, got ${actual}`);
@@ -255,6 +262,26 @@ const CASES = [
     },
   ],
   [
+    "Bestmed's child rate ends at the brochure's under-24 line",
+    () => {
+      // Beat1 brochure 2027: "Dependants under the age of 24 years are regarded as
+      // child dependants" — so 23 pays the child rate and 24 pays the adult rate.
+      const beat1 = MEDICAL_PLANS.find((row) => row.id === "bestmed-beat1");
+      assert.ok(beat1);
+      const cents = (zar) => Math.round(zar * 100);
+      near(
+        householdPremiumCents(beat1, { children: 1, childAges: [23] }),
+        cents(beat1.principalMonthlyZar) + cents(beat1.childMonthlyZar),
+        "age 23 is a child dependant",
+      );
+      near(
+        householdPremiumCents(beat1, { children: 1, childAges: [24] }),
+        cents(beat1.principalMonthlyZar) + cents(beat1.adultDependantMonthlyZar),
+        "age 24 is an adult dependant",
+      );
+    },
+  ],
+  [
     "household total is the sum of its parts",
     () => {
       const result = householdTotal({
@@ -311,6 +338,26 @@ const CASES = [
       for (let i = 1; i < options.length; i += 1) {
         assert.ok(options[i].totalCostZar >= options[i - 1].totalCostZar);
       }
+    },
+  ],
+  [
+    "direct engine calls with degenerate inputs stay finite and whole",
+    () => {
+      // The tool schemas bound these in-app; a direct caller passing NaN or fractions
+      // must still not produce Infinity instalments, a 75% penalty for missing history,
+      // or 1.5 dependants.
+      assert.equal(lateJoinerPenaltyPct(Number.NaN, 0), 0);
+      assert.equal(amortizedPaymentCents(1_000_000, 12, 0), 0);
+      assert.ok(Number.isFinite(amortizedPaymentCents(1_000_000, Number.NaN, 12)));
+      assert.ok(Number.isFinite(insuranceMonthlyCents(INSURANCE_PLANS[0], Number.NaN, 40)));
+      const plan = MEDICAL_PLANS[0];
+      assert.equal(
+        householdPremiumCents(plan, { children: 1.9, adults: 1.9 }),
+        householdPremiumCents(plan, { children: 1, adults: 1 }),
+      );
+      assert.ok(
+        Number.isFinite(householdPremiumCents(plan, { children: Number.NaN, adults: Number.NaN })),
+      );
     },
   ],
   [

@@ -24,9 +24,14 @@ export interface MedicalHousehold {
  * The maximum late-joiner penalty for a principal member, per Regulation 13 of
  * the Medical Schemes Act: Z = age - (35 + creditable years), banded at 5% for
  * 1-4 years, 25% for 5-14, 50% for 15-24 and 75% for 25 or more. It is the one
- * age-related surcharge the law allows, and it is never a rate loading.
+ * age-related surcharge the law allows, and it is never a rate loading. (Formula and
+ * the 1-4 band at 5% confirmed against CMS Registrar rulings, Oct 2026 / Aug 2024.)
  */
 export function lateJoinerPenaltyPct(age: number, creditableYears: number): number {
+  // Direct-call guard: NaN comparisons fall through every band to the 75% maximum, the
+  // worst possible default for a missing input. Unknown history is no penalty here; the
+  // caller decides absence vs zero (lateJoinerPenaltyCents returns null upstream).
+  if (!Number.isFinite(age) || !Number.isFinite(creditableYears)) return 0;
   const years = Math.floor(Math.max(0, age - (35 + Math.max(0, creditableYears))));
   if (years <= 0) return 0;
   if (years <= 4) return 5;
@@ -64,8 +69,14 @@ export function lateJoinerPenaltyCents(
  * contribution because that is the only member whose history is collected.
  */
 export function householdPremiumCents(plan: MedicalPlan, household: MedicalHousehold): number {
-  const adults = Math.max(1, household.adults ?? 1);
-  const children = Math.max(0, household.children);
+  // Counts are people: fractional or non-finite direct-call values truncate/clamp to the
+  // whole-person counts the schemas enforce, never 1.5 dependants or a NaN premium.
+  const adults = Number.isFinite(household.adults)
+    ? Math.max(1, Math.floor(household.adults as number))
+    : 1;
+  const children = Number.isFinite(household.children)
+    ? Math.max(0, Math.floor(household.children))
+    : 0;
   const childAgeLimit = plan.childRateBelowAge;
 
   let adultDependants = adults - 1;

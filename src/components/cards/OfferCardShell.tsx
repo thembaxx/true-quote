@@ -7,7 +7,7 @@ import { dealDelay, spring } from "@/lib/motion";
 import { useStreaming } from "@/components/streaming-context";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import type { QuoteCategory } from "@/components/quote-context";
+import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { useDeckCadence, useDeckRegistration } from "@/components/deck-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
@@ -131,6 +131,9 @@ export function OfferCardShell({
     chronicMedsCoverPct,
   } = card;
   const { openOffer } = useOfferDetail();
+  // Shared-layout transitions stay inside the turn that mounted the card: the same plan in
+  // two turns must not duplicate one layoutId and snap from the earlier turn's card.
+  const { messageId } = useIntake();
   const reduce = useReducedMotion();
   const streaming = useStreaming();
   // Batch mounts (a finished turn deals in) stagger by rank; cards that
@@ -218,12 +221,13 @@ export function OfferCardShell({
       rank,
       basis,
       source,
+      messageId,
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
   return (
     <motion.article
-      layoutId={`offer-card-${productId}`}
+      layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
       whileHover={

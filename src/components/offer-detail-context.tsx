@@ -22,6 +22,8 @@ export interface OfferDetail {
   source?: string;
   /** Extra priced lines the card already carries, such as a monthly premium. */
   rows?: { label: string; value: string }[];
+  /** Turn the opening card belongs to; scopes the shared-layout morph to that turn. */
+  messageId?: string | null;
 }
 
 interface OfferDetailContextValue {

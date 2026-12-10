@@ -97,7 +97,11 @@ export function OfferDetailSheet() {
       {offer && (
         <motion.div
           key={offer.productId}
-          layoutId={`offer-card-${offer.productId}`}
+          layoutId={
+            offer.messageId
+              ? `offer-card-${offer.messageId}-${offer.productId}`
+              : `offer-card-${offer.productId}`
+          }
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={spring.gentle}

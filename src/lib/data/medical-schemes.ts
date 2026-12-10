@@ -249,7 +249,7 @@ export const MEDICAL_PLANS: MedicalPlan[] = [
     adultDependantMonthlyZar: 2106,
     childMonthlyZar: 1109,
     maxChargedChildren: 3,
-    childRateBelowAge: 25, // "dependants under the age of 24 years are regarded as child dependants" (2027 brochure)
+    childRateBelowAge: 24, // "dependants under the age of 24 years are regarded as child dependants" (2027 brochure, verified against the PDF)
     effectiveFrom: "2027-01-01", // 2027 benefit year (brochure updated September 2026)
     rateCardVersion: "Bestmed Beat1 Product Brochure 2027 (updated September 2026)",
     sourceUrl:

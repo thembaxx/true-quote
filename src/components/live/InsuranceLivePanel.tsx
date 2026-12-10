@@ -62,6 +62,9 @@ export function InsuranceLivePanel({
   verified?: boolean;
 }) {
   const range = SUM_INSURED_RANGE[initial.product];
+  // Phone premiums do not depend on age (the intake never asks it), so the panel must not
+  // invent one: no age slider, and no ageYears in the search or the lock evidence.
+  const isPhone = initial.product === "phone";
   const draftKey = liveDraftKey(turnId, "insurance");
   const [draft] = useState(() => readLiveDraft(draftKey));
   const [sumInsured, setSumInsured] = useState(() =>
@@ -109,15 +112,15 @@ export function InsuranceLivePanel({
       searchInsurance({
         product: initial.product,
         sumInsuredZar: sumInsured,
-        ageYears: age,
+        ...(isPhone ? {} : { ageYears: age }),
         ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
       }),
-    [initial.product, sumInsured, age, budget],
+    [initial.product, sumInsured, age, budget, isPhone],
   );
 
   const selected = quotes.find((quote) => quote.planId === selectedId) ?? quotes[0];
   const plan = INSURANCE_PLANS.find((item) => item.id === selected?.planId);
-  const annualPremiumZar = plan ? insuranceAnnual(plan, sumInsured, age) : 0;
+  const annualPremiumZar = plan ? insuranceAnnual(plan, sumInsured, isPhone ? 0 : age) : 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -149,13 +152,15 @@ export function InsuranceLivePanel({
           format={formatZar}
           numeric
         />
-        <Slider
-          label="Policyholder age"
-          value={age}
-          min={AGE_MIN}
-          max={AGE_MAX}
-          onChange={setAge}
-        />
+        {!isPhone && (
+          <Slider
+            label="Policyholder age"
+            value={age}
+            min={AGE_MIN}
+            max={AGE_MAX}
+            onChange={setAge}
+          />
+        )}
         <BudgetControl
           budget={budget}
           onChange={setBudget}
@@ -223,7 +228,7 @@ export function InsuranceLivePanel({
               inputs={{
                 product: initial.product,
                 sumInsuredZar: sumInsured,
-                ageYears: age,
+                ...(isPhone ? {} : { ageYears: age }),
                 ...(budget === null ? {} : { maxMonthlyBudgetZar: budget }),
               }}
               finePrintCatch={selected.finePrintCatch}
