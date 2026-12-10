@@ -7,6 +7,74 @@ export const metadata: Metadata = {
   description: "How QuoteDesk uses your question and details to build a checked comparison.",
 };
 
+/**
+ * Miniature card anatomies for the check trio below. Decorative only
+ * (aria-hidden): bars and labels sketch the shell a real card uses, and
+ * carry no figures, so nothing here can read as a quote.
+ */
+function CheckGraphic() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-2 rounded-row bg-inset p-4">
+      <div className="h-2.5 w-3/4 rounded-mini bg-line-strong" />
+      <div className="h-2.5 w-1/2 rounded-mini bg-line-strong" />
+      <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-mini bg-verify-soft px-2.5 py-1 text-caption font-semibold text-verify">
+        ✓ Matched to source
+      </span>
+    </div>
+  );
+}
+
+function CatchGraphic() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-2.5 rounded-row bg-inset p-4">
+      <div className="flex items-center gap-3">
+        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Co-payment</span>
+        <span className="h-2.5 flex-1 rounded-mini bg-line">
+          <span className="block h-full w-2/3 rounded-mini bg-warn/60" />
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Excess</span>
+        <span className="h-2.5 flex-1 rounded-mini bg-line">
+          <span className="block h-full w-1/2 rounded-mini bg-warn/60" />
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Premium</span>
+        <span className="h-2.5 flex-1 rounded-mini bg-line">
+          <span className="block h-full w-1/3 rounded-mini bg-accent-fill" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SourceGraphic() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-2.5 rounded-row bg-inset p-4">
+      <div className="flex items-center gap-3">
+        <span className="w-28 shrink-0 text-caption font-semibold text-ink-muted">
+          Published card
+        </span>
+        <span className="h-2.5 flex-1 rounded-mini bg-line">
+          <span className="block h-full w-3/5 rounded-mini bg-accent-fill" />
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <span className="w-28 shrink-0 text-caption font-semibold text-ink-muted">
+          Indicative set
+        </span>
+        <span className="h-2.5 flex-1 rounded-mini bg-line">
+          <span className="block h-full w-2/5 rounded-mini bg-line-strong" />
+        </span>
+      </div>
+      <span className="mt-1 inline-flex w-fit rounded-mini bg-accent-soft px-2.5 py-1 text-caption font-semibold text-accent">
+        Labelled on the card
+      </span>
+    </div>
+  );
+}
+
 export default function DataUsagePage() {
   return (
     <LegalPage
@@ -39,6 +107,80 @@ export default function DataUsagePage() {
         },
       ]}
     >
+      <section aria-labelledby="desk-checks-heading" className="flex flex-col gap-4">
+        <h2 id="desk-checks-heading" className="sr-only">
+          How the desk checks a comparison
+        </h2>
+        <p className="text-body text-ink-muted">
+          Three checks run on every comparison, before you see a figure.
+        </p>
+
+        <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <CheckGraphic />
+          <h3 className="text-callout font-semibold text-ink">Checked against the rate table</h3>
+          <p className="text-body text-ink-muted">
+            The model arranges the cards and asks the follow-up questions. It never sets a price.
+            Every rand is re-derived from the source datasets, and a figure they cannot back is
+            refused before it reaches the screen.
+          </p>
+          <a
+            href="#how-a-comparison-is-made"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Read how a comparison is made
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-short group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </a>
+        </article>
+
+        <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <CatchGraphic />
+          <h3 className="text-callout font-semibold text-ink">The catch leads</h3>
+          <p className="text-body text-ink-muted">
+            Co-payments, excesses and fees sit at the top of every card, before the monthly figure.
+            The flattering number never arrives without the cost attached to it.
+          </p>
+          <Link
+            href="/help"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            See where the prices come from
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-short group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </Link>
+        </article>
+
+        <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <SourceGraphic />
+          <h3 className="text-callout font-semibold text-ink">Traced to a dated source</h3>
+          <p className="text-body text-ink-muted">
+            Medical figures come from published scheme rate cards. Insurance and credit figures are
+            labelled indicative, with the dataset vintage on the card, and the rows it used are kept
+            so a shortlisted quote can be re-checked later.
+          </p>
+          <a
+            href="#what-is-stored-and-for-how-long"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Read what is stored, and for how long
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-short group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </a>
+        </article>
+      </section>
+
       <h2 id="how-a-comparison-is-made">How a comparison is made</h2>
       <ul>
         <li>
