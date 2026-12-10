@@ -894,7 +894,62 @@ interface MentionOptions {
   skipAdultDependants?: boolean;
   /** "2 adult dependants" counts dependants, not the policy's adult total. */
   skipDependantsAfter?: boolean;
+  /** Agreeing numeral words that follow the noun: "izingane ezimbili" (2). */
+  postNounCounts?: Record<string, Record<string, number>>;
 }
+
+/** Class-2 agreeing numerals shared by abantwana (children) and abantu/abadala (adults) in Nguni languages. */
+const NGUNI_CLASS2_COUNTS_INT: Record<string, number> = {
+  // isiXhosa forms
+  ababini: 2,
+  abathandathu: 6,
+  abasixhenxe: 7,
+  abasibhozo: 8,
+  abasithoba: 9,
+  abilishumi: 10,
+  // isiZulu forms (shared roots for 3-5 above)
+  ababili: 2,
+  abayisithupha: 6,
+  abayisikhombisa: 7,
+  abayisishiyagalombili: 8,
+  abayisishiyagalolunye: 9,
+  abayishumi: 10,
+  abathathu: 3,
+  abane: 4,
+  abahlanu: 5,
+};
+
+/** Post-noun agreeing counts: noun -> numeral word -> count. */
+const POSTNOUN_CHILD_COUNTS_INT: Record<string, Record<string, number>> = {
+  izingane: {
+    ezimbili: 2,
+    ezintathu: 3,
+    ezine: 4,
+    ezinhlanu: 5,
+    eziyisithupha: 6,
+    eziyisikhombisa: 7,
+    eziyisishiyagalombili: 8,
+    eziyisishiyagalolunye: 9,
+    eziyishumi: 10,
+  },
+  abantwana: NGUNI_CLASS2_COUNTS_INT,
+  bana: {
+    babedi: 2,
+    bararo: 3,
+    bane: 4,
+    bahlanu: 5,
+    batsheletseng: 6,
+    basupileng: 7,
+    barobileng: 8,
+    barobong: 9,
+    baleshumi: 10,
+  },
+};
+const POSTNOUN_ADULT_COUNTS_INT: Record<string, Record<string, number>> = {
+  abantwana: NGUNI_CLASS2_COUNTS_INT,
+  abantu: NGUNI_CLASS2_COUNTS_INT,
+  abadala: NGUNI_CLASS2_COUNTS_INT,
+};
 
 /**
  * Every stated count for a noun, in order. A labelled or immediate token after
@@ -925,6 +980,16 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
       continue;
     }
     let value = countAfterNoun(text, matchEnd);
+    if (value === null && options.postNounCounts) {
+      // Agreeing numeral after the noun: "izingane ezimbili", "bana ba bane"
+      // (Sesotho writes the concord "ba" as a separate word before it).
+      const table = options.postNounCounts[match[0].toLowerCase()];
+      if (table) {
+        const words = after.match(/[a-z][a-z'-]*/gi)?.map((word) => word.toLowerCase()) ?? [];
+        const candidate = words[0] === "ba" ? words[1] : words[0];
+        if (candidate !== undefined && table[candidate] !== undefined) value = table[candidate];
+      }
+    }
     if (value === null) {
       if (isUnusableCountPrefix(before)) continue;
       const hits = [...before.matchAll(NUMBER_WORD_INT)];
@@ -960,7 +1025,7 @@ const CHILD_NOUN_INT =
   /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/i;
 const CHILD_NOUNS_INT =
   /\b(?:child|children|kinders|kind|kid|kids|izingane|ingane|abantwana|umntwana|bana|mwana|dependant|dependent)s?\b/gi;
-const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|adults?)\b/gi;
+const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|abantu|adults?)\b/gi;
 
 /**
  * How many children the segment states, or null when it only hints at some:
@@ -970,7 +1035,10 @@ const ADULT_NOUNS_INT = /\b(?:volwassenes|volwassene|abadala|baholo|adults?)\b/g
 export function statedChildCount(text: string): number | null {
   if (/\b(?:childless|no dependants?|no dependents?)\b/i.test(text)) return 0;
   return lastCountInRange(
-    countMentions(text, CHILD_NOUNS_INT, { skipAdultDependants: true }),
+    countMentions(text, CHILD_NOUNS_INT, {
+      skipAdultDependants: true,
+      postNounCounts: POSTNOUN_CHILD_COUNTS_INT,
+    }),
     0,
     10,
   );
@@ -979,7 +1047,10 @@ export function statedChildCount(text: string): number | null {
 /** How many adults the segment states, including "just me" as one. */
 export function statedAdultCount(text: string): number | null {
   const stated = lastCountInRange(
-    countMentions(text, ADULT_NOUNS_INT, { skipDependantsAfter: true }),
+    countMentions(text, ADULT_NOUNS_INT, {
+      skipDependantsAfter: true,
+      postNounCounts: POSTNOUN_ADULT_COUNTS_INT,
+    }),
     1,
     6,
   );

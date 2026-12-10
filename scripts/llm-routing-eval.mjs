@@ -90,7 +90,7 @@ export const CASES = [
     accept: ["searchMedicalPlans", "searchInsuranceQuotes"],
   },
   {
-    text: "What would a GP visit cost me out of pocket? We have 2 adults and 1 child.",
+    text: "What would a GP visit cost me out of pocket? We have 2 adults and 1 child aged 8.",
     accept: ["simulateOutOfPocket", "searchMedicalPlans"],
   },
   { text: "Compare medical aid for my family", accept: [] },

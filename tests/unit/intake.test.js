@@ -771,11 +771,23 @@ const CASES = [
         statedDetailsFromText("Compare medical aid for 2 adults and 2 bana.").children,
         2,
       );
-      // Agreeing post-noun forms are not read; the count is asked instead.
-      // (And never borrowed from the adults' number before it.)
+      // Agreeing post-noun forms read their numeral, never a neighbour's.
       assert.equal(
         statedDetailsFromText("Compare medical aid for 3 adults and izingane ezimbili.").children,
-        undefined,
+        2,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and abantwana abathathu.").children,
+        3,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for 2 adults and bana ba bane.").children,
+        4,
+      );
+      assert.equal(
+        statedDetailsFromText("Compare medical aid for abantu ababili and izingane ezimbili.")
+          .adults,
+        2,
       );
     },
   ],
@@ -1004,6 +1016,36 @@ const CASES = [
           return true;
         }),
         { numRuns: 250 },
+      );
+    },
+  ],
+  [
+    "extraction round-trips generated household prompts by grammar (property)",
+    () => {
+      const WORDS = ["zero", "one", "two", "three", "four", "five", "six"];
+      fc.assert(
+        fc.property(
+          fc.record({
+            adults: fc.integer({ min: 1, max: 6 }),
+            children: fc.integer({ min: 0, max: 6 }),
+            words: fc.boolean(),
+            hedge: fc.boolean(),
+          }),
+          ({ adults, children, words, hedge }) => {
+            const num = (n) => (words ? WORDS[n] : `${n}`);
+            const ages = Array.from({ length: children }, (_, index) => 3 + index * 2);
+            const ageText = children > 0 ? `, children aged ${ages.join(" and ")}` : "";
+            const text = `Compare medical aid for ${hedge ? "about " : ""}${num(adults)} adults and ${num(children)} children${ageText}.`;
+            const stated = statedDetailsFromText(text);
+            if (hedge) return stated.adults === undefined;
+            return (
+              stated.adults === adults &&
+              stated.children === children &&
+              (children === 0 || JSON.stringify(stated.childAges) === JSON.stringify(ages))
+            );
+          },
+        ),
+        { numRuns: 120 },
       );
     },
   ],

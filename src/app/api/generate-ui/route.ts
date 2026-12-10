@@ -5,6 +5,7 @@ import {
   stepCountIs,
   streamText,
   toUIMessageStream,
+  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { after } from "next/server";
@@ -93,201 +94,216 @@ const bodySchema = z.object({
   messages: z.array(messageSchema).max(MAX_MESSAGES).optional(),
 });
 
-export async function POST(req: Request): Promise<Response> {
-  // Either model key can answer: Google normally, Flovia when it is the only
-  // key configured or after both Google model IDs have been retired. The
-  // Flovia config is read per request like the Google key check; the
-  // selector and model instance above are process-lifetime, like the model
-  // IDs, so keys are a deploy-time setting.
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && !floviaConfigFromEnv().enabled) {
-    return Response.json(
-      {
-        error:
-          "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
-      },
-      { status: 503 },
-    );
-  }
+/** Builds the model for a fallback stage; tests inject a mock through it. */
+export type ModelFactory = (stage: string) => LanguageModel;
 
-  // Before any body parsing or model spend: the instance-wide cap first
-  // (it holds even when connection keys are spoofed), then the
-  // per-connection window. Over either gets a plain 429 with Retry-After
-  // that a caller can back off from, whatever it sent.
-  const globalDecision = globalLimiter.allow("global");
-  if (!globalDecision.allowed) {
-    return Response.json(
-      { error: "Too many comparisons right now. Wait a moment, then try again." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
-      },
-    );
-  }
-  const decision = limiter.allow(clientIp(req.headers));
-  if (!decision.allowed) {
-    return Response.json(
-      { error: "Too many comparisons from this connection. Wait a moment, then try again." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
-      },
-    );
-  }
+function defaultModelFactory(stage: string): LanguageModel {
+  return stage === FLOVIA_STAGE && floviaModel
+    ? floviaModel
+    : google(stage === FLOVIA_STAGE ? modelIds.fallback : stage);
+}
 
-  const declaredBytes = Number(req.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredBytes) && declaredBytes > MAX_BODY_BYTES) {
-    return Response.json({ error: "That request is too large." }, { status: 413 });
-  }
-  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return Response.json({ error: "Malformed comparison request." }, { status: 400 });
-  }
-  const body = parsed.data;
-  if (!isSafeId(body.id)) {
-    return Response.json({ error: "A chat id is required." }, { status: 400 });
-  }
-  // Normalise once: every message carries a parts array from here on, so the
-  // text reads below cannot throw on a part-less message.
-  const messages = (body.messages ?? []).map((message) => ({
-    ...message,
-    parts: message.parts ?? [],
-  })) as unknown as UIMessage[];
+export function createGenerateHandler(
+  makeModel: ModelFactory = defaultModelFactory,
+  scheduleAfter: (task: () => Promise<void>) => void = (task) => {
+    after(task);
+  },
+) {
+  return async function POST(req: Request): Promise<Response> {
+    // Either model key can answer: Google normally, Flovia when it is the only
+    // key configured or after both Google model IDs have been retired. The
+    // Flovia config is read per request like the Google key check; the
+    // selector and model instance above are process-lifetime, like the model
+    // IDs, so keys are a deploy-time setting.
+    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && !floviaConfigFromEnv().enabled) {
+      return Response.json(
+        {
+          error:
+            "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
+        },
+        { status: 503 },
+      );
+    }
 
-  // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
-  // keys created after the cut-over), so the ID is overridable from the environment and
-  // the selector retires a dead stage in favour of the next one (see model-fallback.ts):
-  // Gemini primary, Gemini fallback, then Flovia when configured.
-  const stage = models.current();
-  const model =
-    stage === FLOVIA_STAGE && floviaModel
-      ? floviaModel
-      : google(stage === FLOVIA_STAGE ? modelIds.fallback : stage);
+    // Before any body parsing or model spend: the instance-wide cap first
+    // (it holds even when connection keys are spoofed), then the
+    // per-connection window. Over either gets a plain 429 with Retry-After
+    // that a caller can back off from, whatever it sent.
+    const globalDecision = globalLimiter.allow("global");
+    if (!globalDecision.allowed) {
+      return Response.json(
+        { error: "Too many comparisons right now. Wait a moment, then try again." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+        },
+      );
+    }
+    const decision = limiter.allow(clientIp(req.headers));
+    if (!decision.allowed) {
+      return Response.json(
+        { error: "Too many comparisons from this connection. Wait a moment, then try again." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+        },
+      );
+    }
 
-  // A turn that has not supplied a required detail must not be priced with an
-  // invented one. Read the person's own words, then close the tools for the
-  // first step so the model has to ask instead of calling a search.
-  const userTexts = messages
-    .filter((message) => message.role === "user")
-    .map((message) =>
-      message.parts.map((part) => (part.type === "text" ? part.text : "")).join(" "),
-    );
-  const latestUserText = userTexts[userTexts.length - 1] ?? "";
-  const evidenceText = userTexts.join("\n");
-  const missing = missingRequiredDetails(latestUserText, userTexts);
-  const uncollectable = requirementsForTools(toolsForText(latestUserText))
-    .filter((requirement) => requirement.field === null)
-    .map((requirement) => requirement.input);
-  const unpriceable = cannotBePricedWithTools(latestUserText);
-  const declined = declinedDetails(latestUserText);
-  // Read the person's words before asking for anything: a value they already
-  // stated (2 adults, 2 children, Gauteng) is given, never re-asked, and an
-  // unstated optional input is omitted rather than invented. Earlier turns
-  // count as evidence, latest statement winning, so a follow-up that changes
-  // a count supersedes the first ask instead of re-asking the rest.
-  const stated = mergeStatedDetails(userTexts);
-  const statedText = formatStatedDetails(stated);
-  // Declining the optional child-ages step still prices from the stated
-  // counts; declining anything the schemas require is respected as before.
-  const declinedButPriceable = declined && canPriceDespiteDecline(userTexts);
-  // An explanatory question is answered in prose, never priced: closing the
-  // tools keeps the model from inventing the optional inputs a price needs.
-  const conceptual = isConceptualOnly(latestUserText);
-  const given = statedText
-    ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
-    : "";
+    const declaredBytes = Number(req.headers.get("content-length") ?? 0);
+    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_BODY_BYTES) {
+      return Response.json({ error: "That request is too large." }, { status: 413 });
+    }
+    const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return Response.json({ error: "Malformed comparison request." }, { status: 400 });
+    }
+    const body = parsed.data;
+    if (!isSafeId(body.id)) {
+      return Response.json({ error: "A chat id is required." }, { status: 400 });
+    }
+    // Normalise once: every message carries a parts array from here on, so the
+    // text reads below cannot throw on a part-less message.
+    const messages = (body.messages ?? []).map((message) => ({
+      ...message,
+      parts: message.parts ?? [],
+    })) as unknown as UIMessage[];
 
-  // Measurement only: which fields the guard had to ask for, never their values.
-  if (missing.length > 0 || uncollectable.length > 0 || statedText) {
-    console.info(
-      `[intake] missing=${missing.join(",") || "-"} uncollectable=${uncollectable.join(",") || "-"} stated=${Object.keys(stated).join(",") || "-"}`,
-    );
-  }
+    // Gemini retires model IDs for new API keys without notice (2.5 Flash now 404s for
+    // keys created after the cut-over), so the ID is overridable from the environment and
+    // the selector retires a dead stage in favour of the next one (see model-fallback.ts):
+    // Gemini primary, Gemini fallback, then Flovia when configured.
+    const stage = models.current();
+    const model = makeModel(stage);
 
-  const beyondRange = householdBeyondPricingRange(latestUserText);
-  const gate = unpriceable
-    ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.${
-        beyondRange
-          ? " The gap here is household size: these comparisons price at most 6 adults and 10 children, so name that limit and offer pricing the household in parts."
-          : ""
-      }`
-    : missing.length > 0
-      ? `\n\nTHIS TURN: the person has not yet given ${missing.join(", ")}.${given} Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
-          uncollectable.length > 0
-            ? ` If ${uncollectable.join(", ")} is not clear from the question, ask for it in one short sentence instead of guessing.`
+    // A turn that has not supplied a required detail must not be priced with an
+    // invented one. Read the person's own words, then close the tools for the
+    // first step so the model has to ask instead of calling a search.
+    const userTexts = messages
+      .filter((message) => message.role === "user")
+      .map((message) =>
+        message.parts.map((part) => (part.type === "text" ? part.text : "")).join(" "),
+      );
+    const latestUserText = userTexts[userTexts.length - 1] ?? "";
+    const evidenceText = userTexts.join("\n");
+    const missing = missingRequiredDetails(latestUserText, userTexts);
+    const uncollectable = requirementsForTools(toolsForText(latestUserText))
+      .filter((requirement) => requirement.field === null)
+      .map((requirement) => requirement.input);
+    const unpriceable = cannotBePricedWithTools(latestUserText);
+    const declined = declinedDetails(latestUserText);
+    // Read the person's words before asking for anything: a value they already
+    // stated (2 adults, 2 children, Gauteng) is given, never re-asked, and an
+    // unstated optional input is omitted rather than invented. Earlier turns
+    // count as evidence, latest statement winning, so a follow-up that changes
+    // a count supersedes the first ask instead of re-asking the rest.
+    const stated = mergeStatedDetails(userTexts);
+    const statedText = formatStatedDetails(stated);
+    // Declining the optional child-ages step still prices from the stated
+    // counts; declining anything the schemas require is respected as before.
+    const declinedButPriceable = declined && canPriceDespiteDecline(userTexts);
+    // An explanatory question is answered in prose, never priced: closing the
+    // tools keeps the model from inventing the optional inputs a price needs.
+    const conceptual = isConceptualOnly(latestUserText);
+    const given = statedText
+      ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
+      : "";
+
+    // Measurement only: which fields the guard had to ask for, never their values.
+    if (missing.length > 0 || uncollectable.length > 0 || statedText) {
+      console.info(
+        `[intake] missing=${missing.join(",") || "-"} uncollectable=${uncollectable.join(",") || "-"} stated=${Object.keys(stated).join(",") || "-"}`,
+      );
+    }
+
+    const beyondRange = householdBeyondPricingRange(latestUserText);
+    const gate = unpriceable
+      ? `\n\nTHIS TURN: no tool can answer this from the data. Do not call a tool. Emit exactly one UnavailableCard: name the gap, say what is missing, what you can still do, and the next step. Put no figures in it.${
+          beyondRange
+            ? " The gap here is household size: these comparisons price at most 6 adults and 10 children, so name that limit and offer pricing the household in parts."
             : ""
         }`
-      : declinedButPriceable
-        ? `\n\nTHIS TURN: the person declined the optional child ages, but every required value is already stated: ${statedText}. Price from those exact values and omit childAges entirely; never invent ages.`
-        : declined
-          ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
-          : conceptual
-            ? `\n\nTHIS TURN: the person asked a general, explanatory question, not a priced comparison. Do not call a tool. Answer generally in prose, with no figures and no cards.`
-            : statedText
-              ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
-              : "";
+      : missing.length > 0
+        ? `\n\nTHIS TURN: the person has not yet given ${missing.join(", ")}.${given} Do not call a tool. Emit exactly one IntakeCard with these fields: ${missing.join(", ")}. Put no figures in it.${
+            uncollectable.length > 0
+              ? ` If ${uncollectable.join(", ")} is not clear from the question, ask for it in one short sentence instead of guessing.`
+              : ""
+          }`
+        : declinedButPriceable
+          ? `\n\nTHIS TURN: the person declined the optional child ages, but every required value is already stated: ${statedText}. Price from those exact values and omit childAges entirely; never invent ages.`
+          : declined
+            ? `\n\nTHIS TURN: the person declined to share details. Do not call a tool. Answer generally in prose. If a priced answer would need the missing details, add one UnavailableCard that says so and offers what you can still explain.`
+            : conceptual
+              ? `\n\nTHIS TURN: the person asked a general, explanatory question, not a priced comparison. Do not call a tool. Answer generally in prose, with no figures and no cards.`
+              : statedText
+                ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
+                : "";
 
-  let modelMessages;
-  try {
-    modelMessages = await convertToModelMessages(messages);
-  } catch {
-    return Response.json({ error: "Malformed comparison request." }, { status: 400 });
-  }
-
-  const result = streamText({
-    model,
-    system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
-    messages: modelMessages,
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
-    tools,
-    onError: ({ error }) => {
-      if (models.noteError(error)) {
-        console.error(
-          `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
-        );
-      }
-    },
-    stopWhen: stepCountIs(8),
-    prepareStep:
-      missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable)
-        ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
-        : undefined,
-  });
-
-  // The id is minted here so the journal, the browser and the decision endpoint all name
-  // the same turn. Without it the client invents its own id and no lock can be checked.
-  const uiStream = toUIMessageStream({
-    stream: result.fullStream,
-    tools,
-    originalMessages: messages,
-    generateMessageId: () => crypto.randomUUID(),
-  });
-
-  // The browser and the journal read the same frames. The run is recorded even if the
-  // tab closes halfway, and the log is what the resume endpoint replays and what the
-  // decision endpoint checks a lock against. A host whose disk is read-only still gets
-  // its answer: without a journal the turn is not on record, so a lock against it is
-  // refused rather than checked against nothing.
-  const journal = await openRunJournal(body.id, {
-    redact: [...incomeRedactions(evidenceText), ...dobRedactions(evidenceText)],
-  }).catch((error: unknown) => {
-    console.error("run journal unavailable", error);
-    return null;
-  });
-
-  const rendered = pipeJsonRender(uiStream);
-  if (!journal) {
-    return createUIMessageStreamResponse({ stream: rendered });
-  }
-
-  const [toBrowser, toJournal] = rendered.tee();
-  const recording = journalRun(journal, toJournal as ReadableStream<RunChunk>);
-  after(async () => {
+    let modelMessages;
     try {
-      await recording;
-    } catch (error) {
-      console.error("run journal failed", error);
+      modelMessages = await convertToModelMessages(messages);
+    } catch {
+      return Response.json({ error: "Malformed comparison request." }, { status: 400 });
     }
-  });
 
-  return createUIMessageStreamResponse({ stream: toBrowser });
+    const result = streamText({
+      model,
+      system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
+      messages: modelMessages,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      tools,
+      onError: ({ error }) => {
+        if (models.noteError(error)) {
+          console.error(
+            `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
+          );
+        }
+      },
+      stopWhen: stepCountIs(8),
+      prepareStep:
+        missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable)
+          ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
+          : undefined,
+    });
+
+    // The id is minted here so the journal, the browser and the decision endpoint all name
+    // the same turn. Without it the client invents its own id and no lock can be checked.
+    const uiStream = toUIMessageStream({
+      stream: result.fullStream,
+      tools,
+      originalMessages: messages,
+      generateMessageId: () => crypto.randomUUID(),
+    });
+
+    // The browser and the journal read the same frames. The run is recorded even if the
+    // tab closes halfway, and the log is what the resume endpoint replays and what the
+    // decision endpoint checks a lock against. A host whose disk is read-only still gets
+    // its answer: without a journal the turn is not on record, so a lock against it is
+    // refused rather than checked against nothing.
+    const journal = await openRunJournal(body.id, {
+      redact: [...incomeRedactions(evidenceText), ...dobRedactions(evidenceText)],
+    }).catch((error: unknown) => {
+      console.error("run journal unavailable", error);
+      return null;
+    });
+
+    const rendered = pipeJsonRender(uiStream);
+    if (!journal) {
+      return createUIMessageStreamResponse({ stream: rendered });
+    }
+
+    const [toBrowser, toJournal] = rendered.tee();
+    const recording = journalRun(journal, toJournal as ReadableStream<RunChunk>);
+    scheduleAfter(async () => {
+      try {
+        await recording;
+      } catch (error) {
+        console.error("run journal failed", error);
+      }
+    });
+
+    return createUIMessageStreamResponse({ stream: toBrowser });
+  };
 }
+
+export const POST = createGenerateHandler();

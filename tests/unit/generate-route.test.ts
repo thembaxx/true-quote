@@ -6,11 +6,13 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
+import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { afterEach, describe, expect, it } from "vitest";
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "truequote-generate-route-"));
 
-const { POST } = await import("@/app/api/generate-ui/route");
+const { POST, createGenerateHandler } = await import("@/app/api/generate-ui/route");
 
 let ipCounter = 0;
 function post(body: unknown) {
@@ -31,6 +33,113 @@ afterEach(() => {
   delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   delete process.env.FLOVIA_API_KEY;
 });
+
+/**
+ * A model that answers the intake gate like the real one should: an
+ * IntakeCard spec when details are missing, and the medical search with the
+ * submitted values when a details message arrives.
+ */
+const INTAKE_SPEC = [
+  JSON.stringify({ op: "add", path: "/root", value: "main" }),
+  JSON.stringify({
+    op: "add",
+    path: "/elements/main",
+    value: {
+      type: "IntakeCard",
+      props: {
+        title: "Medical aid for your household",
+        fields: ["childAges"],
+        submitLabel: "Compare plans",
+      },
+    },
+  }),
+].join("\n");
+
+function intakeGateModel() {
+  let calls = 0;
+  const usage = {
+    inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 10, text: 10, reasoning: 0 },
+    totalTokens: 20,
+  };
+  // First step: price when details were submitted, otherwise ask via spec.
+  // Later steps (after a tool result) just close the turn.
+  const decide = (options: { prompt: unknown }) => {
+    calls += 1;
+    const promptText = JSON.stringify(options.prompt);
+    if (calls === 1 && promptText.includes("Details from the intake card")) {
+      return { toolInput: JSON.stringify({ children: 2, childAges: [7, 9], adults: 2 }) };
+    }
+    return { text: calls === 1 ? INTAKE_SPEC : "Priced." };
+  };
+  return new MockLanguageModelV4({
+    doGenerate: async (options) => {
+      const decision = decide(options);
+      return decision.toolInput
+        ? {
+            content: [
+              {
+                type: "tool-call",
+                toolCallId: "call-1",
+                toolName: "searchMedicalPlans",
+                input: decision.toolInput,
+              },
+            ],
+            finishReason: { unified: "tool-calls", raw: "tool-calls" },
+            usage,
+            warnings: [],
+          }
+        : {
+            content: [{ type: "text", text: decision.text ?? "" }],
+            finishReason: { unified: "stop", raw: "stop" },
+            usage,
+            warnings: [],
+          };
+    },
+    doStream: async (options) => {
+      const decision = decide(options);
+      const parts: LanguageModelV4StreamPart[] = decision.toolInput
+        ? [
+            {
+              type: "tool-call",
+              toolCallId: "call-1",
+              toolName: "searchMedicalPlans",
+              input: decision.toolInput,
+            },
+            { type: "finish", finishReason: { unified: "tool-calls", raw: "tool-calls" }, usage },
+          ]
+        : [
+            { type: "text-start", id: "text-1" },
+            { type: "text-delta", id: "text-1", delta: decision.text ?? "" },
+            { type: "text-end", id: "text-1" },
+            { type: "finish", finishReason: { unified: "stop", raw: "stop" }, usage },
+          ];
+      return { stream: convertArrayToReadableStream(parts) };
+    },
+  });
+}
+
+function postWithModel(body: unknown, model: MockLanguageModelV4) {
+  ipCounter += 1;
+  // No Next request scope in tests: run the journal task inline instead of
+  // Next's after(), which throws outside one.
+  const handler = createGenerateHandler(
+    () => model,
+    (task) => {
+      void task();
+    },
+  );
+  return handler(
+    new Request("http://localhost/api/generate-ui", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": `192.0.2.${ipCounter}`,
+      },
+      body: JSON.stringify(body),
+    }),
+  );
+}
 
 describe("POST /api/generate-ui guards", () => {
   it("answers 503 without a model key, whatever was sent", async () => {
@@ -69,6 +178,70 @@ describe("POST /api/generate-ui guards", () => {
         })
       ).status,
     ).toBe(400);
+  });
+
+  it("asks only for child ages when the counts are already stated (mock model)", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key";
+    const response = await postWithModel(
+      {
+        id: "chat-intake-ages",
+        messages: [
+          {
+            role: "user",
+            parts: [
+              {
+                type: "text",
+                text: "Compare medical aid for 2 adults and 2 children in Gauteng.",
+              },
+            ],
+          },
+        ],
+      },
+      intakeGateModel(),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("IntakeCard");
+    expect(body).toContain('"childAges"');
+    expect(body).not.toContain("tool-input-available");
+  });
+
+  it("prices from submitted ages with the stated counts (mock model)", async () => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = "test-key";
+    const response = await postWithModel(
+      {
+        id: "chat-intake-submitted",
+        messages: [
+          {
+            role: "user",
+            parts: [
+              {
+                type: "text",
+                text: "Compare medical aid for 2 adults and 2 children in Gauteng.",
+              },
+            ],
+          },
+          {
+            role: "assistant",
+            parts: [{ type: "text", text: "How old are the children on your cover?" }],
+          },
+          {
+            role: "user",
+            parts: [
+              {
+                type: "text",
+                text: "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2\n- province: Gauteng (network note only, no rate change)\nUse these values when calling the tools. Income is a budget ceiling, not a premium.",
+              },
+            ],
+          },
+        ],
+      },
+      intakeGateModel(),
+    );
+    expect(response.status).toBe(200);
+    const body = await response.text();
+    expect(body).toContain("searchMedicalPlans");
+    expect(body).toContain('"childAges":[7,9]');
   });
 
   it("rejects an oversized text part with 400", async () => {
