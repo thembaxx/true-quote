@@ -144,7 +144,9 @@ export function AnnualCostCard({
       transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
       data-surface="card"
       data-deck-card=""
-      className="squircle relative flex h-full flex-col rounded-sheet border border-line/60 bg-shell px-4 py-3 shadow-link-widget"
+      className={`card-specular squircle relative flex h-full flex-col rounded-card border bg-shell px-4 py-4 ${
+        rank === 1 ? "border-accent/55" : "border-line"
+      }`}
     >
       {/* Logo first (plans/022), as on OfferCardShell: mark and rank on
           the top row, provider/plan name under the logo, then the catch. */}
@@ -152,7 +154,14 @@ export function AnnualCostCard({
         <div className="flex items-start justify-between gap-3.5">
           <ProviderTile name={provider} size="lg" layoutId={`offer-tile-${productId}`} />
           {rank ? (
-            <span aria-hidden className="shrink-0 pt-1 text-caption tabular-nums text-ink-subtle">
+            <span
+              aria-hidden
+              className={`shrink-0 rounded-md px-2 py-0.5 text-caption tabular-nums ${
+                rank === 1
+                  ? "border border-accent/20 bg-accent-soft font-semibold text-accent"
+                  : "border border-line bg-inset/70 font-medium text-ink-subtle"
+              }`}
+            >
               {String(rank).padStart(2, "0")}
             </span>
           ) : null}
@@ -169,7 +178,7 @@ export function AnnualCostCard({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div className="border-t border-line/70 py-3">
+      <div className="border-t border-line py-3.5">
         <MoneyPair
           primary={formatZar(annualTotalZar)}
           cadence="/ year"
@@ -186,16 +195,19 @@ export function AnnualCostCard({
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
         <div className="mt-3">
-          <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-warn-soft">
+          <div
+            aria-hidden
+            className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-warn-soft"
+          >
             <motion.span
-              className="h-full bg-accent-fill"
+              className="h-full rounded-full bg-accent-fill"
               style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={spring.gentle}
             />
             <motion.span
-              className="h-full bg-warn"
+              className="h-full rounded-full bg-warn"
               style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -219,7 +231,7 @@ export function AnnualCostCard({
           }}
         />
         <div data-card-more>
-          <div className="mt-2.5 flex flex-col gap-1">
+          <div className="mt-3 flex flex-col gap-1">
             <CoverLine
               cover={{
                 gpCoverPct,
@@ -232,7 +244,7 @@ export function AnnualCostCard({
             <ProvenanceLine productId={productId} />
           </div>
           {highlight && (
-            <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
+            <p className="mt-3 flex gap-2 border-t border-line pt-2.5 text-footnote text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
@@ -240,16 +252,23 @@ export function AnnualCostCard({
         </div>
       </div>
 
-      <div className="mt-auto border-t border-line/70 pt-2.5">
+      <div className="mt-auto border-t border-line pt-3">
         <button
           type="button"
           onClick={open}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border border-edge bg-shell px-4 text-callout font-semibold text-ink transition-[border-color,color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-semibold transition-[background-color,border-color,color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            rank === 1
+              ? "border-accent/35 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
+              : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+          }`}
         >
           <Eye aria-hidden className="size-4" />
           View details
-          <CaretRight aria-hidden className="size-4" />
+          <CaretRight
+            aria-hidden
+            className="size-4 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+          />
         </button>
       </div>
     </motion.article>

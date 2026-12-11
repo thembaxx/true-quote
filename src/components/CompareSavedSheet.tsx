@@ -57,13 +57,13 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
       <table className="w-full min-w-[26rem] border-collapse">
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
-          <tr>
-            <th scope="col" className="sticky left-0 z-10 w-[8.5rem] bg-shell" aria-hidden />
+          <tr className="border-b border-line">
+            <th scope="col" className="sticky left-0 z-10 w-[8.5rem] bg-shell pb-2" aria-hidden />
             {quotes.map((quote) => (
               <th
                 key={savedQuoteKey(quote)}
                 scope="col"
-                className="min-w-[6rem] px-1 pb-2 align-top"
+                className="min-w-[6rem] px-1 pb-2.5 align-top"
               >
                 <span className="flex flex-col items-center gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
@@ -75,15 +75,15 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr
               key={row.label}
-              className="group border-t border-line/70 transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+              className="group transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
             >
               <th
                 scope="row"
-                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
+                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
               >
                 {row.label}
               </th>
@@ -94,15 +94,15 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
                     <span
                       className={
                         isCheapest
-                          ? "figure relative inline-block px-2 py-0.5 text-callout font-semibold text-verify"
-                          : "figure inline-block px-2 py-0.5 text-callout text-ink"
+                          ? "figure relative inline-block px-2.5 py-0.5 text-callout font-semibold text-verify"
+                          : "figure inline-block px-2.5 py-0.5 text-callout text-ink"
                       }
                     >
                       {isCheapest && (
                         <motion.span
                           layoutId={`cheapest-cell-${group.category}`}
                           aria-hidden
-                          className="absolute inset-0 rounded-control bg-accent-soft"
+                          className="absolute inset-0 rounded-control border border-verify/25 bg-verify-soft"
                         />
                       )}
                       <span className="relative">{value}</span>
@@ -305,8 +305,8 @@ export function CompareSavedSheet({
                         onClick={() => setDiffOnly(!diffOnly)}
                         className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           diffOnly
-                            ? "border-accent/40 bg-shell text-ink"
-                            : "border-line/60 bg-shell/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                            ? "border-accent/35 bg-accent-soft/65 text-accent"
+                            : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                         }`}
                       >
                         Differences only
@@ -363,7 +363,7 @@ export function CompareSavedSheet({
                         exit={{ opacity: 0, scale: 0.98, x: 90 }}
                         transition={spring.gentle}
                       >
-                        <article className="border-t border-line/70 pt-4">
+                        <article className="rounded-card border border-line bg-page/55 p-4">
                           <header className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
                               <ProviderTile name={quote.provider} size="md" />
@@ -389,7 +389,7 @@ export function CompareSavedSheet({
                           </header>
 
                           {quote.finePrintCatch && (
-                            <div className="mt-3 border-t border-line/70 pt-3">
+                            <div className="mt-3 rounded-row border border-warn/25 bg-warn-soft/55 px-3.5 py-3">
                               <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
                                 <WarningCircle
                                   aria-hidden
@@ -489,7 +489,7 @@ export function CompareSavedSheet({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : 4 }}
               transition={{ duration: duration.short, ease: ease.out }}
-              className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line/60 bg-shell px-4 py-3 shadow-link-widget"
+              className="sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-row border border-line-strong bg-shell px-4 py-3 shadow-lift"
             >
               <p className="text-footnote text-ink">
                 Removed {removed.provider} {removed.name}.

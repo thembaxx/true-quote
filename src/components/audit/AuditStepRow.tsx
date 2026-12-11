@@ -14,7 +14,7 @@ function Marker({ state }: { state: AuditRowState }) {
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={spring.snappy}
-        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-verify text-white"
+        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
       >
         <Check aria-hidden weight="bold" className="size-2.5" />
       </motion.span>
@@ -23,7 +23,7 @@ function Marker({ state }: { state: AuditRowState }) {
 
   if (state === "failed") {
     return (
-      <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-warn text-white">
+      <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-warn text-on-warn">
         <WarningCircle aria-hidden weight="bold" className="size-2.5" />
       </span>
     );
@@ -72,7 +72,7 @@ export function AuditStepRow({
         <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">{step.detail}</p>
       </div>
       {step.tag && (
-        <span className="mt-0.5 shrink-0 rounded border border-line bg-muted/60 px-1.5 py-0.5 font-mono text-caption font-medium text-ink-muted">
+        <span className="mt-0.5 shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 font-mono text-caption font-medium text-ink-muted">
           {step.tag}
         </span>
       )}

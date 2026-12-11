@@ -27,7 +27,7 @@ export function UnavailableCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+      className="squircle flex w-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       <div className="flex items-start gap-3.5">
         <EmptyCollage />
@@ -38,7 +38,7 @@ export function UnavailableCard({
       </div>
 
       {canStill && (
-        <div className="border-t border-line/70 pt-4">
+        <div className="border-t border-line pt-4">
           <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
           <p className="mt-1.5 text-pretty break-words text-body text-ink">{canStill}</p>
         </div>

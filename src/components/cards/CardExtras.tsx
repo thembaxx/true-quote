@@ -165,9 +165,9 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-2.5 flex flex-col divide-y divide-line/70 border-t border-line/70 pt-0.5">
+    <dl className="mt-3 flex flex-col divide-y divide-line/60 border-t border-line pt-1">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1">
+        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
           <dt className="w-[46%] shrink-0 text-caption font-medium text-ink-muted">
             {row.label.split(" ").map((word, i) => (
               <span key={i} className={word.includes("-") ? "whitespace-nowrap" : undefined}>
@@ -187,7 +187,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
  * The catch, leading its card: on phones the whole sentences that fit a
  * budget, cut at a sentence boundary, with the rest behind Read full catch;
  * whole at every wider width (globals.css owns which part hides). Expansion
- * bridges the height change instead of teleporting it: the wrapper’s
+ * bridges the height change instead of teleporting it: the wrapper's
  * measured height animates over the medium duration on ease.out while the
  * text reflows underneath. Reduced motion snaps, as elsewhere.
  */
@@ -237,7 +237,7 @@ export function CatchBlock({
 
   return (
     <div
-      className="border-t border-line/70 py-3"
+      className="mb-3 rounded-row border border-warn/25 bg-warn-soft/55 px-3.5 py-3"
       data-catch-expanded={catchExpanded ? "true" : "false"}
     >
       <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">

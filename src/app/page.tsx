@@ -855,8 +855,8 @@ export default function QuoteDesk() {
                 {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                 {!hasMessages && (
                   <>
-                    <div className="flex flex-1 flex-col bg-hero text-on-hero">
-                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-10 sm:px-8 sm:py-16 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
+                    <div className="flex flex-1 flex-col bg-page text-ink">
+                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                         <EmptyState
                           composer={
                             <IntentBar
@@ -870,40 +870,45 @@ export default function QuoteDesk() {
                         />
                       </div>
                     </div>
-                    <section aria-label="How QuoteDesk works" className="grid md:grid-cols-2">
-                      <div className="bg-brand-700 px-5 py-16 text-on-hero sm:px-8 lg:px-12 lg:py-band-y">
-                        <div className="mx-auto max-w-[26rem] md:mr-0">
-                          <p className="text-eyebrow font-medium uppercase">The catch first</p>
-                          <h2 className="mt-4 text-balance text-title-2 font-normal">
+                    <section
+                      aria-label="How QuoteDesk works"
+                      className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
+                    >
+                      <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
+                        <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <p className="text-eyebrow font-semibold uppercase text-accent">
+                            The catch first
+                          </p>
+                          <h2 className="mt-3 text-balance text-title-2 font-normal text-ink">
                             Every figure traces to a dated rate table.
                           </h2>
-                          <p className="mt-4 text-body">
+                          <p className="mt-3 text-body text-ink-muted">
                             Co-payments, excesses, and initiation fees lead on every card before the
                             monthly price. No account needed.
                           </p>
                         </div>
-                      </div>
-                      <div className="bg-accent-soft px-5 py-16 text-ink sm:px-8 lg:px-12 lg:py-band-y">
-                        <div className="mx-auto max-w-[26rem] md:ml-0">
-                          <p className="text-eyebrow font-medium uppercase">Side by side</p>
-                          <h2 className="mt-4 text-balance text-title-2 font-normal">
+                        <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <p className="text-eyebrow font-semibold uppercase text-accent">
+                            Side by side
+                          </p>
+                          <h2 className="mt-3 text-balance text-title-2 font-normal text-ink">
                             Contact is never the price of admission.
                           </h2>
-                          <p className="mt-4 text-body">
+                          <p className="mt-3 text-body text-ink-muted">
                             Compare medical aid, car and asset cover, personal loans, and credit
                             cards, with optional callbacks turned off by default.
                           </p>
                           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link
                               href="/help"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline underline-offset-4 transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               How it works
                               <ArrowRight aria-hidden className="size-4" weight="bold" />
                             </Link>
                             <Link
                               href="/data-usage"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline underline-offset-4 transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               What stays private
                               <ArrowRight aria-hidden className="size-4" weight="bold" />
@@ -936,7 +941,7 @@ export default function QuoteDesk() {
                               transition={spring.gentle}
                               className={`flex w-full scroll-mt-24 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                             >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/25 bg-surface-2 px-4 py-2.5 text-pretty text-footnote text-ink shadow-link-widget sm:max-w-[min(78%,40rem)]">
+                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/20 bg-accent-soft/75 px-4 py-2.5 text-pretty text-footnote text-ink shadow-rest sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}
                               </p>
                             </motion.div>
@@ -992,7 +997,7 @@ export default function QuoteDesk() {
                         !stoppedEmpty && (
                           <p
                             role="status"
-                            className="squircle rounded-row border border-line/60 bg-shell px-4 py-3 text-footnote text-ink-muted shadow-link-widget"
+                            className="squircle rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
                           >
                             Stopped before the check finished. Nothing from this turn can be
                             shortlisted.
@@ -1024,7 +1029,7 @@ export default function QuoteDesk() {
                 <div
                   ref={dockRef}
                   data-material="chrome"
-                  className="sticky bottom-0 z-20 border-t border-line/70 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
+                  className="sticky bottom-0 z-20 border-t border-line bg-page/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
                 >
                   <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                     <p className="sr-only" role="status" aria-live="polite">
@@ -1062,7 +1067,7 @@ export default function QuoteDesk() {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 6 }}
                                 transition={spring.gentle}
-                                className="mb-2 flex items-center gap-2.5 rounded-row border border-line/60 bg-shell py-1.5 pl-1.5 pr-1 shadow-link-widget"
+                                className="mb-2 flex items-center gap-2.5 rounded-row border border-line-strong bg-shell py-1.5 pl-1.5 pr-1 shadow-lift"
                               >
                                 <ProviderTile name={saveToast.provider} size="md" />
                                 <p className="min-w-0 flex-1 text-footnote text-ink-muted">

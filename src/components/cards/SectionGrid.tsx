@@ -227,7 +227,7 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
       >
         <div className="flex w-full flex-col gap-3">
           <p className="text-callout font-semibold text-ink">
@@ -241,7 +241,7 @@ export function SectionGrid({
         <button
           type="button"
           onClick={adjustAndAskAgain}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </button>
@@ -347,14 +347,16 @@ export function SectionGrid({
                 animate={{ scaleX: 1, opacity: 1 }}
                 transition={spring.gentle}
                 style={{ transformOrigin: "left" }}
-                className="relative mx-1 h-2 rounded-full bg-line"
+                className="relative mx-1 h-2 rounded-full border border-line bg-inset"
               >
                 {priceSummary.ticks.map((tick) => (
                   <span
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                      tick.cheapest ? "h-4 w-2 bg-verify" : "h-3.5 w-1.5 bg-ink-subtle"
+                      tick.cheapest
+                        ? "h-4 w-2 bg-verify ring-2 ring-shell"
+                        : "h-3 w-1.5 bg-ink-subtle"
                     }`}
                     style={{ left: `${Math.min(100, Math.max(0, tick.fraction * 100))}%` }}
                   />
@@ -362,7 +364,7 @@ export function SectionGrid({
               </motion.div>
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
-                  <span className="font-medium text-verify">Lowest:</span>{" "}
+                  <span className="font-semibold text-verify">Lowest:</span>{" "}
                   {priceSummary.cheapest.join(" · ")} at {formatZar(priceSummary.min)}{" "}
                   {priceSummary.cadence === "month" ? "a month" : "a year"}
                 </p>
@@ -389,25 +391,26 @@ export function SectionGrid({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...spring.gentle, delay: dealDelay(index) }}
                 >
-                  <Card className="flex min-h-[260px] flex-col gap-3 px-4 py-3">
+                  <Card className="flex min-h-[260px] flex-col gap-3 px-4 py-4">
                     {/* Mirrors the logo-first card header (plans/022). */}
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex items-start justify-between gap-3.5">
                       <Skeleton className="size-14 shrink-0 rounded-tile" />
-                      <div className="flex min-w-0 flex-col gap-2.5">
-                        <Skeleton className="h-2.5 w-24" />
-                        <Skeleton className="h-5 w-3/5" />
-                      </div>
+                      <Skeleton className="h-5 w-8 rounded-md" />
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <Skeleton className="h-3 w-16" />
+                    <div className="flex min-w-0 flex-col gap-2">
+                      <Skeleton className="h-3.5 w-2/5" />
+                      <Skeleton className="h-3 w-3/5" />
+                    </div>
+                    <div className="flex flex-col gap-2 rounded-row border border-warn/15 bg-warn-soft/35 px-3.5 py-3">
+                      <Skeleton className="h-2.5 w-16" />
                       <Skeleton className="h-2.5 w-full" />
                       <Skeleton className="h-2.5 w-4/5" />
                     </div>
-                    <div>
-                      <Skeleton className="h-9 w-2/5" />
+                    <div className="border-t border-line pt-3">
+                      <Skeleton className="h-8 w-2/5" />
                     </div>
-                    <div className="mt-auto flex min-h-11 items-center">
-                      <Skeleton className="h-3 w-20" />
+                    <div className="mt-auto border-t border-line pt-3">
+                      <Skeleton className="h-11 w-full rounded-control" />
                     </div>
                   </Card>
                 </motion.div>
@@ -421,7 +424,7 @@ export function SectionGrid({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring.gentle}
-            className="squircle flex flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+            className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
@@ -435,7 +438,7 @@ export function SectionGrid({
             <button
               type="button"
               onClick={adjustAndAskAgain}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-edge bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
             </button>
@@ -471,44 +474,48 @@ export function SectionGrid({
             </motion.div>
             {cardCount > 1 && (
               <>
-                <div className="hidden items-center justify-center gap-2 @max-[40rem]:flex">
+                <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
                     <button
                       type="button"
                       onClick={() => scrollDeck(-1)}
                       disabled={active <= 0}
                       aria-label="Previous option"
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </button>
                   </Tooltip>
-                  <div aria-hidden className="flex items-center gap-1.5">
-                    {Array.from({ length: cardCount }, (_, index) => (
-                      <motion.span
-                        key={index}
-                        animate={{
-                          opacity: index === active ? 1 : 0.35,
-                          scaleX: index === active ? 1.8 : 1,
-                        }}
-                        transition={reducedMotion ? { duration: 0 } : spring.snappy}
-                        className="h-1.5 w-1.5 rounded-full bg-ink"
-                      />
-                    ))}
-                  </div>
-                  <span
+                  <div
                     aria-hidden
-                    className="inline-flex min-w-10 items-center justify-center gap-1 text-center text-caption tabular-nums text-ink-muted"
+                    className="flex items-center gap-2 rounded-full border border-line bg-shell px-3 py-1.5 shadow-rest"
                   >
-                    <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
-                  </span>
+                    <div className="flex items-center gap-1.5">
+                      {Array.from({ length: cardCount }, (_, index) => (
+                        <motion.span
+                          key={index}
+                          animate={{
+                            opacity: index === active ? 1 : 0.4,
+                            scaleX: index === active ? 1.85 : 1,
+                          }}
+                          transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            index === active ? "bg-accent-fill" : "bg-line-strong"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="inline-flex min-w-8 items-center justify-center gap-0.5 border-l border-line pl-2 text-center text-caption font-medium tabular-nums text-ink-muted">
+                      <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
+                    </span>
+                  </div>
                   <Tooltip label="Next option">
                     <button
                       type="button"
                       onClick={() => scrollDeck(1)}
                       disabled={active >= cardCount - 1}
                       aria-label="Next option"
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line/70 bg-shell text-ink-muted transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretRight aria-hidden className="size-4" weight="bold" />
                     </button>

@@ -68,7 +68,9 @@ export async function GET(): Promise<Response> {
       ok,
       store: mode,
       database: database ? "ok" : "unavailable",
-      modelKeyConfigured: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY) || flovia.enabled,
+      modelKeyConfigured:
+        Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY) ||
+        flovia.enabled,
       floviaFallbackConfigured: flovia.enabled,
     },
     { status: ok ? 200 : 503 },

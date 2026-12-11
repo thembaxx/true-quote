@@ -11,14 +11,14 @@ export function HelpGraphic() {
   return (
     <div
       aria-hidden
-      className="relative mt-8 h-40 overflow-hidden rounded-card border border-line bg-surface sm:h-44"
+      className="relative mt-8 h-40 overflow-hidden rounded-card border border-line bg-inset sm:h-44"
     >
       <div className="halftone-dots absolute inset-0" />
       <div className="relative flex h-full items-center justify-center">
-        <span className="grid size-20 rotate-8 place-items-center rounded-card-md bg-brand-900 text-brand-200 shadow-link-card">
+        <span className="grid size-20 rotate-8 place-items-center rounded-card-sm bg-ink text-canvas shadow-link-card">
           <Scales className="size-8" />
         </span>
-        <span className="-ml-5 grid size-20 -rotate-8 place-items-center rounded-card-md border border-line bg-surface-raised text-ink shadow-link-card">
+        <span className="-ml-5 grid size-20 -rotate-8 place-items-center rounded-card-sm border border-line bg-shell text-accent shadow-link-card">
           <Receipt className="size-8" />
         </span>
       </div>

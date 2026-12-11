@@ -9,274 +9,188 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: one lead, the rest illustration --------------------------
-   * LS Purple #5423e7 leads (plans/020): it is the canvas (hero band +
-   * top nav, --color-hero, constant across themes), the deep-purple step
-   * carries the announcement bar and the below-hero panel, and on white
-   * below the fold it is the primary pill fill and the accent text (white
-   * on the purple is 7.58:1). Sunshine, hot pink, soft pink, orchid plum
-   * and tangerine no longer paint any UI surface: their tokens stay as
-   * raw spec values for illustration accents only (the help graphic's
-   * plum-on-ink tile is the one live user), and check:contrast keeps
-   * guarding their pairings. Ink is near-true-black #121217, never pure
-   * black. The spec's muted #6c6c89 is 4.47:1 on the lavender surface-2
-   * wash, so secondary sentences use it deepened one step (#65657f,
-   * --color-ink-muted) and the raw step survives as --color-ls-gray /
-   * --color-edge where it carries boundaries. Trust green #1e874c is
-   * scoped to confirmation indicators; as small text it deepens to
-   * #176b3c (--color-verify, 5.78:1 on its wash). Alert red #d50b3e is
-   * the functional warn semantic (the catch and errors must read as
-   * such, always with an icon and label, never colour alone). Semantic
-   * tokens only; components never reference a hex value. Every pair is
-   * checked by `check:contrast`.
+  /* ---- Colour: Quiet Swiss alabaster + precision indigo ------------------
+   * Alabaster (#F8F8F6) grounds the reading canvas; elevated paper cards
+   * (#FFFFFF) sit on it with 1px hairlines (#E5E5E0) and warm stone inset
+   * wells (#F2F2EE). Precision indigo (#3424D4) leads interactive actions and
+   * active rank indicators. Every semantic pairing is verified by
+   * `check:contrast` across light, dark, and increased-contrast modes.
    * -------------------------------------------------------------------- */
-  --color-ls-purple: #5423e7; /* LS Purple: raw spec token */
-  --color-hero: #5423e7; /* hero band + top-nav canvas, both themes */
-  --color-on-hero: #ffffff; /* white text on the purple canvas */
-  --color-on-hero-soft: #ffffff; /* white outline pill on the purple canvas (border, never text) */
-  --color-sunshine: #ffc233; /* sunshine yellow: raw spec token, illustration only */
-  --color-announcement: #ffc233; /* raw spec token retained for the contrast guard; the bar paints brand-700 now */
-  --color-on-announcement: #121217; /* ink on sunshine (11.57:1), illustration pairings only */
-  --color-hot-pink: #db0bb9; /* hot pink: raw spec token, illustration only */
-  --color-pink-soft: #fbb1c4; /* soft pink: raw spec token, illustration only */
-  --color-plum: #cf75ff; /* orchid plum: illustration accents only (dark accent text is the violet step below) */
-  --color-tangerine: #ff571f; /* vivid orange: illustration callouts only */
-  --color-link-blue: #0075ad; /* link blue: raw spec token */
-  --color-trust-green: #1e874c; /* trust green: confirmation indicators */
-  --color-alert-red: #d50b3e; /* alert red: raw spec token */
-  --color-brand-mark: #5423e7; /* purple receipt glyph inside the white brand-mark square */
-  --color-mark-bg: #ffffff; /* brand-mark square fill, constant across themes */
-  --color-mark-ink: #121217; /* check detail on the mark, constant across themes */
-  --color-canvas: #ffffff; /* the white body band */
-  --color-canvas-light: #ffffff; /* the page background */
-  --color-canvas-deep: #f7f7f8; /* surface-1 */
-  --color-surface: #f7f7f8; /* surface-1: wells and quiet fills */
-  --color-surface-1: #f7f7f8; /* raw spec token */
-  --color-surface-2: #f0eafd; /* violet wash: the lavender surface, pink cast pulled (plans/020) */
-  --color-surface-raised: #ffffff; /* raised white: dashboard tablet, inset rows */
-  /* Shell system (quote page): the desk sits on the white page, each quote
-   * is a surface-1 shell card, and rows inside it are inset white. page
-   * #ffffff · shell #f7f7f8 · inset #ffffff, so a shell reads as a card on
-   * the page and its rows read as pressed into the shell — the surface
-   * transition plus the hairline is the only depth, there are no shadows. */
-  --color-page: #ffffff;
-  --color-shell: #f7f7f8; /* surface-1 */
-  --color-inset: #ffffff;
-  --color-muted: #f0eafd; /* surface-2: icon wells, chips, skeleton track */
-  --color-line: #e8e8ed; /* hairline (decorative, border-only) */
-  --color-line-strong: #d4d4e0; /* stronger decorative step for dotted leaders */
-  --color-hairline: #e8e8ed;
-  --color-hairline-mute: #d4d4e0;
-  --color-divider-soft: #e8e8ed;
-  --color-surface-app: #f7f7f8;
-  --color-link: #0075ad; /* link blue: inline links (5.06:1 on white) */
-  /* Meaningful boundaries: input borders, selected indicators, table rules.
-   * Must clear 3:1 against canvas and surface (WCAG 1.4.11); the spec's
-   * muted step #6c6c89 clears at 5.07:1 on white. Decorative hairlines use
-   * --color-line / -strong and never carry meaning or fill a surface. */
-  --color-edge: #6c6c89;
-  --color-ink: #121217; /* near-true-black: every text job */
-  --color-ink-muted: #65657f; /* secondary sentences: #6c6c89 deepened one step (5.6:1 on white) */
-  --color-ink-subtle: #6c6c89; /* meta sentences: the raw spec step, 4.73:1 on surface-1 */
-  --color-ink-soft: #333333; /* legal-copy dark grey */
-  --color-ls-gray: #6c6c89; /* raw spec muted step */
-  /* Quaternary: disabled and decorative only, never a sentence to read. */
-  --color-ink-faint: #bfbfbf;
-  --color-ink-mute: #999999; /* decorative chrome only, never sentence text */
-  --color-ink-disabled: #bfbfbf;
-  --color-accent: #5423e7; /* LS Purple as text and focus: 7.58:1 on white */
-  --color-accent-fill: #5423e7; /* the violet fill: primary pill on light, progress, slider, chart bars */
-  --color-accent-deep: #3d16b8; /* pressed/hover step of the violet fill */
-  --color-accent-soft: #f0eafd; /* surface-2 wash; accent text clears 4.5:1 on it */
-  --color-on-accent: #ffffff; /* white on the violet fill (7.58:1) */
-  --color-warn: #d50b3e; /* alert red: functional semantic only, always icon + label */
-  --color-warn-soft: #fdeef4; /* pale rose wash; warn text clears 4.5:1 on it */
-  --color-on-warn: #ffffff; /* white on the solid warn badge (5.32:1) */
-  --color-verify: #176b3c; /* trust green deepened for text: 6.55:1 on white */
-  --color-verify-soft: #e6f4ec; /* pale trust-green wash */
-  --color-on-verify: #ffffff; /* white on the solid verify badge */
-  --color-sun: #ffc233; /* sunshine yellow, retained for rating marks only */
-  --color-scrim: rgb(0 0 0 / 0.45); /* sheet scrim */
+  --color-ls-purple: #3424d4;
+  --color-hero: #3424d4;
+  --color-on-hero: #ffffff;
+  --color-on-hero-soft: #ffffff;
+  --color-sunshine: #ffc233;
+  --color-announcement: #ffc233;
+  --color-on-announcement: #141418;
+  --color-hot-pink: #c9184a;
+  --color-pink-soft: #fdecef;
+  --color-plum: #8b82ff;
+  --color-tangerine: #ff571f;
+  --color-link-blue: #0e5a8a;
+  --color-trust-green: #146c43;
+  --color-alert-red: #c9184a;
+  --color-brand-mark: #ffffff; /* white receipt glyph inside the indigo brand tile */
+  --color-mark-bg: #3424d4; /* precision indigo brand-mark square */
+  --color-mark-ink: #3424d4; /* precision check inside the white receipt */
+  --color-canvas: #f8f8f6; /* warm alabaster page ground */
+  --color-canvas-light: #f8f8f6;
+  --color-canvas-deep: #f2f2ee; /* warm stone well */
+  --color-surface: #ffffff; /* crisp elevated paper surface */
+  --color-surface-1: #f2f2ee;
+  --color-surface-2: #eef0fd; /* restrained indigo wash */
+  --color-surface-raised: #ffffff;
+  --color-page: #f8f8f6;
+  --color-shell: #ffffff;
+  --color-inset: #f2f2ee;
+  --color-muted: #ecece7;
+  --color-line: #e5e5e0; /* crisp 1px architectural hairline */
+  --color-line-strong: #cfcfc7;
+  --color-hairline: #e5e5e0;
+  --color-hairline-mute: #cfcfc7;
+  --color-divider-soft: #e5e5e0;
+  --color-surface-app: #f2f2ee;
+  --color-link: #0e5a8a;
+  --color-edge: #6b6b76; /* >= 3:1 meaningful boundaries */
+  --color-ink: #141418; /* crisp deep obsidian */
+  --color-ink-muted: #555560;
+  --color-ink-subtle: #5c5c68; /* >= 4.5:1 on page, shell, and inset */
+  --color-ink-soft: #33333a;
+  --color-ls-gray: #6b6b76;
+  --color-ink-faint: #b8b8c0;
+  --color-ink-mute: #8e8e98;
+  --color-ink-disabled: #b8b8c0;
+  --color-accent: #3424d4; /* precision indigo text & focus */
+  --color-accent-fill: #3424d4; /* primary action fill */
+  --color-accent-deep: #2518a8; /* hover/pressed indigo */
+  --color-accent-soft: #eef0fd; /* soft indigo tint */
+  --color-on-accent: #ffffff;
+  --color-warn: #c9184a; /* semantic crimson for the catch & errors */
+  --color-warn-soft: #fdecef;
+  --color-on-warn: #ffffff;
+  --color-verify: #146c43; /* forest green for verified matches */
+  --color-verify-soft: #e8f5ee;
+  --color-on-verify: #ffffff;
+  --color-sun: #ffc233;
+  --color-scrim: rgb(18 18 24 / 0.42);
 
-  /* ---- LS Purple ramp (reference scale around #5423e7) -------------------
-   * Available to components as bg-brand-200 etc. The 200 step is the
-   * spec's orchid plum: an illustration accent on ink, never small text
-   * on white (2.75:1) and never on the purple hero, and no UI surface
-   * paints it (plans/020). The dark end collapses to ink: the brand-mark
-   * tile is a white square with a purple glyph, and illustration tiles
-   * sit ink with a plum glyph. Steps 700-800 are UI paint: the deep
-   * purple of the announcement bar and the below-hero panel. */
-  --color-brand-25: #f6f0ff;
-  --color-brand-50: #ece2ff;
-  --color-brand-100: #d9c6ff;
-  --color-brand-200: #cf75ff; /* orchid plum step */
-  --color-brand-300: #b45cff;
-  --color-brand-400: #8b3dff;
-  --color-brand-500: #5423e7; /* LS Purple */
-  --color-brand-600: #3d16b8;
-  --color-brand-700: #2e0d8c;
-  --color-brand-800: #1d085c;
-  --color-brand-850: #150540;
-  --color-brand-900: #121217; /* ink: the illustration tile ground */
+  --color-brand-25: #f6f7fe;
+  --color-brand-50: #eef0fd;
+  --color-brand-100: #dce0fb;
+  --color-brand-200: #a5a0ff;
+  --color-brand-300: #7c72f7;
+  --color-brand-400: #5848f5;
+  --color-brand-500: #3424d4;
+  --color-brand-600: #2518a8;
+  --color-brand-700: #2518a8;
+  --color-brand-800: #1a117a;
+  --color-brand-850: #130c59;
+  --color-brand-900: #141418;
 
-  /* Two typefaces with a strict role split. Circular Pro Book is
-   * licensed; Geist at weight 400 is the spec's named free substitute for
-   * display, loaded self-hosted in layout.tsx (a locally installed
-   * Circular Pro wins where present). Inter carries every body and label
-   * role. Mono stays system except the Receipt's scoped Geist. */
   --font-sans: "Inter", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    "Circular Pro Book", var(--font-geist-display), "Geist", ui-sans-serif, system-ui, sans-serif;
+    var(--font-geist-display), "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  /* ---- Single weight -------------------------------------------------------
-   * Display never exceeds 400: the tiers read loud through size and
-   * negative tracking, never through weight. UI emphasis stops at the
-   * spec's 500 (body-strong, buttons, eyebrow), so the semibold utility
-   * collapses onto 500 in the token layer and existing markup keeps its
-   * class names. Bold (700) survives only for inline emphasis in prose,
-   * never as a display weight. */
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 500;
+  --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* ---- Type ramp ---------------------------------------------------------
-   * The Lemon Squeezy ladder, carried on this app's role names: 80px
-   * display at -3.2px tracking and line-height 1.0, 56px section at
-   * -1.68px, 38.4px and 26px feature tiers, then Inter at 18px with the
-   * generous 1.7 leading for paragraphs. The 16px floor for every
-   * sentence (callout/footnote/field) is this project's rule and sits on
-   * the spec's body-md step; caption (14px) is labels only, never a
-   * sentence, and the eyebrow is the spec's 14px / 500 / 2px-tracked
-   * uppercase label. Micro (12px) is timestamps and codes. Callout and
-   * footnote share the 16px floor, so they differ by rhythm, never by
-   * size or weight (plans/020): callout is primary reading at 1.6 leading
-   * with tight tracking, footnote is dense meta at 1.45 — hierarchy in
-   * the leading and the ink, with weight capped at 500 by the class.
-   * Fluid sizes reach their upper bound at 1280px; phones step the hero
-   * down from 80px (never below body sizes).
-   * -------------------------------------------------------------------- */
-  --text-large-title: clamp(2.75rem, 1.35rem + 5.2vw, 5rem);
-  --text-large-title--line-height: 1;
-  --text-large-title--letter-spacing: -0.04em;
-  --text-title-1: clamp(2rem, 1.55rem + 1.9vw, 3.5rem);
-  --text-title-1--line-height: 1.14;
+  /* ---- Refined Swiss type ramp ----------------------------------------- */
+  --text-large-title: clamp(2.375rem, 1.35rem + 4.2vw, 4.25rem);
+  --text-large-title--line-height: 1.04;
+  --text-large-title--letter-spacing: -0.035em;
+  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 3rem);
+  --text-title-1--line-height: 1.12;
   --text-title-1--letter-spacing: -0.03em;
-  --text-title-2: clamp(1.625rem, 1.45rem + 0.9vw, 2.4rem);
-  --text-title-2--line-height: 1.2;
-  --text-title-2--letter-spacing: -0.02em;
-  --text-title-3: 1.625rem;
-  --text-title-3--line-height: 1.22;
+  --text-title-2: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
+  --text-title-2--line-height: 1.18;
+  --text-title-2--letter-spacing: -0.025em;
+  --text-title-3: 1.3125rem;
+  --text-title-3--line-height: 1.24;
   --text-title-3--letter-spacing: -0.02em;
-  --text-body: 1.125rem;
-  --text-body--line-height: 1.7;
-  --text-body--letter-spacing: 0;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-body--letter-spacing: -0.005em;
   --text-callout: 1rem;
-  --text-callout--line-height: 1.6;
+  --text-callout--line-height: 1.55;
   --text-callout--letter-spacing: -0.01em;
   --text-footnote: 1rem;
   --text-footnote--line-height: 1.45;
   --text-footnote--letter-spacing: 0;
   --text-caption: 0.875rem;
-  --text-caption--line-height: 1.6;
+  --text-caption--line-height: 1.5;
   --text-caption--letter-spacing: 0;
   --text-micro: 0.75rem;
-  --text-micro--line-height: 1.2;
-  --text-micro--letter-spacing: 0;
-  --text-eyebrow: 0.875rem;
-  --text-eyebrow--line-height: 1.6;
-  --text-eyebrow--letter-spacing: 0.143em; /* 2px at 14px */
-  --text-figure-hero: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
-  --text-figure-hero--line-height: 1;
+  --text-micro--line-height: 1.25;
+  --text-micro--letter-spacing: 0.01em;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-figure-hero: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
+  --text-figure-hero--line-height: 1.02;
   --text-figure-hero--letter-spacing: -0.03em;
-  --text-figure: clamp(1.75rem, 1.5rem + 1.1vw, 2.4rem);
-  --text-figure--line-height: 1.2;
-  --text-figure--letter-spacing: -0.02em;
+  --text-figure: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  --text-figure--line-height: 1.15;
+  --text-figure--letter-spacing: -0.025em;
   --text-figure-row: 1.125rem;
   --text-figure-row--line-height: 1.2;
   --text-figure-row--letter-spacing: -0.02em;
 
-  /* 16px on purpose: iOS Safari zooms the page when a smaller field takes focus. */
+  /* 16px floor prevents iOS Safari auto-zoom on focus. */
   --text-field: 1rem;
-  --text-field--line-height: 1.6;
+  --text-field--line-height: 1.55;
   --text-field--letter-spacing: 0;
 
-  /* ---- Shape -------------------------------------------------------------
-   * The radius scale is binary: sharp (0px) on full-bleed bands, or
-   * generous pill geometry on every action. Buttons and controls are
-   * full pills; dense shell cards sit at the 40px step (--radius-card,
-   * the 2xl tier) and sheets at 32px (xl, the checkout-card step), with
-   * inset rows at 20px (lg) nested inside them. Text inputs take the
-   * spec's 8px small-surface step (--radius-input / --radius-md), never
-   * the pill. The 12-24px middle tier stays off primary CTAs: a control
-   * is either a pill or an 8px field. Circles at 50% carry avatars and
-   * provider tiles. */
+  /* ---- Crisp architectural radii --------------------------------------- */
   --radius-pill: 999px;
-  --radius-card-mid: 2.5rem; /* 40px: the 2xl tier, legacy alias */
-  --radius-control: 999px; /* every button and icon control is a pill */
-  --radius-input: 0.5rem; /* text-input: the 8px step */
-  --radius-md: 0.5rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 2rem;
-  --radius-2xl: 2.5rem;
-  --radius-3xl: 3rem;
-  --radius-card: 2.5rem; /* 40px shell cards */
-  --radius-sheet: 2rem; /* 32px sheets */
-  --radius-card-sm: 2rem;
-  --radius-row: 1.25rem; /* 20px inset rows */
+  --radius-card-mid: 1.5rem;
+  --radius-control: 999px;
+  --radius-input: 0.625rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.25rem;
+  --radius-card-sm: 1rem;
+  --radius-row: 0.75rem;
   --radius-tile: 50%;
-  --radius-xs: 0.5rem; /* bubble tail, chart-bar tops, small icon wells */
-  --radius-mini: 999px; /* skeleton bars, inline-link focus, code chips */
+  --radius-xs: 0.5rem;
+  --radius-mini: 999px;
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-card: 1.25rem;
   --spacing-card-md: 1.5rem;
-  --spacing-band-y: 7.5rem; /* 120px full-bleed section stride */
-  --spacing-band-x: 2.5rem; /* 40px band gutter */
-  --spacing-cta-x: 1.5rem; /* 24px pill horizontal padding */
+  --spacing-band-y: 5.5rem;
+  --spacing-band-x: 2.5rem;
+  --spacing-cta-x: 1.5rem;
 
-  /* ---- Elevation ----------------------------------------------------------
-   * None. The system ships essentially no CSS box-shadow on its surfaces:
-   * depth comes from the surface transition (purple canvas to white card
-   * to surface-1 well) and hairline borders. The shadow tokens stay defined as none so
-   * the shadow-* utilities components already carry render flat; focus
-   * rings (outlines) and the composer's focus glow are indicators, not
-   * elevation, and are unaffected.
-   * -------------------------------------------------------------------- */
-  --shadow-rest: none;
-  --shadow-lift: none;
-  --shadow-overlay: none;
-  --shadow-link-card: none;
-  --shadow-link-widget: none;
+  /* ---- Restrained Swiss elevation --------------------------------------- */
+  --shadow-rest: 0 1px 2px rgb(20 20 24 / 0.04), 0 0 0 1px rgb(20 20 24 / 0.015);
+  --shadow-lift: 0 8px 24px rgb(20 20 24 / 0.06), 0 2px 6px rgb(20 20 24 / 0.03);
+  --shadow-overlay: 0 16px 40px rgb(20 20 24 / 0.12);
+  --shadow-link-card: 0 1px 2px rgb(20 20 24 / 0.04);
+  --shadow-link-widget: 0 1px 2px rgb(20 20 24 / 0.03);
 
-  /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ----------
-   * Three curves and four durations, mirrored exactly from the TS tokens:
-   * out / inOut / bounce and 120 / 200 / 320 / 480ms. The ui, strong-out
-   * and house names survive as aliases onto `out` alone — they were three
-   * strong ease-outs a few hundredths apart, and existing class names keep
-   * working while only one curve is ever painted. The 80ms and 150ms
-   * link steps are gone: their jobs ride duration-micro (120ms). */
+  /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-strong-out: cubic-bezier(0.16, 1, 0.3, 1); /* alias of ease-ui (TS ease.out) */
-  --ease-house: cubic-bezier(0.16, 1, 0.3, 1); /* alias of ease-ui (TS ease.out) */
+  --ease-strong-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-house: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
   --duration-micro: 120ms;
   --duration-short: 200ms;
   --duration-medium: 320ms;
   --duration-long: 480ms;
-  --spacing-field: 3.4375rem; /* field/button height: 55px */
+  --spacing-field: 3.375rem;
 }
 
-/* Declared before the dark override so `[data-theme="dark"]` wins the cascade for
- * `color-scheme` too; native controls follow the theme instead of staying light. */
 :root {
   color-scheme: light;
-  /* mdxcn graph tokens (plans/019), mapped onto house tokens like the
-   * shadcn bridge below: one accent, and every var follows both themes
-   * because the house tokens it names are redefined under dark. */
   --graph-accent: var(--color-accent);
   --graph-accent-2: var(--graph-accent);
   --graph-accent-3: var(--graph-accent);
@@ -289,53 +203,45 @@
   --contrast-70: var(--color-ink-muted);
 }
 
-/* ---- Dark: designed, not inverted (plans/020) ---------------------------
- * Dark is its own ladder, not the light tokens flipped: grounds step up
- * from the LS ink #121217 through violet-tinted near-blacks (page, shell,
- * inset), separation is lightness steps plus hairlines, and washes are
- * retinted violet rather than the light lavender darkened. The purple
- * leads in both themes (inherited from @theme): the hero/nav band with
- * white text (7.58:1) and the deep-purple announcement bar and panel.
- * Accent *text* lightens to a violet step tuned for dark grounds
- * (#a78bfa: 5.2:1 or better as text on every dark surface, checked),
- * scoped below the fold and never on the hero; the plum token itself is
- * illustration only now. The violet fill stays #5423e7 with white text
- * in both themes. Warn/verify lighten to their own dark steps. Shadows
- * stay none. ---------------------------------------------------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #121217;
-  --color-canvas-deep: #121217;
-  --color-surface: #1e1e28;
-  --color-surface-1: #1e1e28;
-  --color-surface-2: #221a3a; /* dark violet wash (designed step, not inverted lavender) */
-  --color-surface-raised: #2a2a38;
-  --color-page: #121217; /* page behind the shells */
-  --color-shell: #1e1e28; /* shell card surface */
-  --color-inset: #2a2a38; /* rows pressed into the shell */
-  --color-muted: #2a2a38;
-  --color-line: rgb(235 235 245 / 0.18); /* decorative hairline */
-  --color-line-strong: rgb(235 235 245 / 0.32);
-  --color-edge: #8e8ea3; /* neutral boundary, clears 3:1 */
-  --color-link: #57bce9; /* link blue lightened for dark text (link blue alone is 3.69:1 here) */
-  --color-ink: #ffffff;
-  --color-ink-muted: #c6c6d9;
-  --color-ink-subtle: #a8a8bd;
-  --color-ink-faint: #6e6e73; /* disabled and decorative only */
-  --color-accent: #a78bfa; /* violet step tuned for dark text: clears 4.5:1 on every dark surface */
-  --color-accent-fill: #5423e7; /* the violet fill in both themes */
-  --color-accent-deep: #3d16b8;
-  --color-accent-soft: #241243; /* dark violet wash; violet accent text clears 4.5:1 on it */
+  --color-canvas: #0e0e12;
+  --color-canvas-deep: #16161c;
+  --color-surface: #16161c;
+  --color-surface-1: #1f1f27;
+  --color-surface-2: #1e1b3a;
+  --color-surface-raised: #1f1f27;
+  --color-page: #0e0e12;
+  --color-shell: #16161c;
+  --color-inset: #1f1f27;
+  --color-muted: #1f1f27;
+  --color-line: rgb(245 245 247 / 0.13);
+  --color-line-strong: rgb(245 245 247 / 0.25);
+  --color-edge: #8e8ea0;
+  --color-link: #60b8f0;
+  --color-ink: #f5f5f7;
+  --color-ink-muted: #c4c4d0;
+  --color-ink-subtle: #a4a4b4;
+  --color-ink-faint: #636372;
+  --color-accent: #9890ff;
+  --color-accent-fill: #5848f5;
+  --color-accent-deep: #4335d8;
+  --color-accent-soft: #1e1b3a;
   --color-on-accent: #ffffff;
-  --color-warn: #ff7a9e; /* alert red lightened to clear 4.5:1 on its wash */
-  --color-warn-soft: #3a1220;
-  --color-on-warn: #121217; /* ink on the lightened solid warn badge */
-  --color-verify: #3ecf7a; /* trust green lightened for dark text */
-  --color-verify-soft: #0f2e1d;
-  --color-on-verify: #121217; /* ink on the lightened solid verify badge */
-  --color-sun: #ffc233; /* sunshine yellow */
-  --color-scrim: rgb(18 18 23 / 0.62); /* darker veil over ink surfaces */
+  --color-warn: #ff7a9c;
+  --color-warn-soft: #381422;
+  --color-on-warn: #0e0e12;
+  --color-verify: #3dd68c;
+  --color-verify-soft: #0f2d1e;
+  --color-on-verify: #0e0e12;
+  --color-sun: #ffc233;
+  --color-scrim: rgb(8 8 12 / 0.68);
+  --shadow-rest: none;
+  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 18px 48px rgb(0 0 0 / 0.55);
+  --shadow-link-card: none;
+  --shadow-link-widget: none;
 }
 
 /* ---- shadcn bridge ------------------------------------------------------
@@ -516,9 +422,9 @@
 @layer components {
   .figure {
     font-family: var(--font-sans);
-    font-weight: 400;
+    font-weight: 500;
     font-variant-numeric: tabular-nums lining-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     word-spacing: normal;
   }
 
@@ -561,35 +467,9 @@
 }
 
 /* ---- Surfaces ---- */
-
-/* Superellipse corners where the browser supports them; the border radius
- * alone is the fallback. Pair with a rounded-* utility. */
+/* Crisp Swiss architectural radii live directly on the --radius-* tokens. */
 .squircle {
-  corner-shape: squircle;
-}
-
-/* The radius tokens are the squircle system: every card, sheet, inset row
- * and control sized by them takes the superellipse where supported, so a
- * surface cannot forget it by omitting the paired class (`.squircle` above
- * remains for arbitrary radii). Circles stay circles: rounded-tile (50%)
- * is deliberately outside this list, and pills (`rounded-full`, and the
- * 999px control/input tokens whose end radius saturates either way) stay
- * round. */
-.rounded-control,
-.rounded-input,
-.rounded-md,
-.rounded-lg,
-.rounded-xl,
-.rounded-2xl,
-.rounded-3xl,
-.rounded-card,
-.rounded-card-sm,
-.rounded-sheet,
-.rounded-t-sheet,
-.rounded-row,
-.rounded-xs,
-.rounded-t-xs {
-  corner-shape: squircle;
+  border-collapse: separate;
 }
 
 /* ---- Provider tiles --------------------------------------------------------
@@ -988,8 +868,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  corner-shape: squircle;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 65%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-micro) var(--ease-ui);

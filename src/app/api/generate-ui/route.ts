@@ -1,4 +1,4 @@
-import { google } from "@ai-sdk/google";
+import { createGoogleGenerativeAI, google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -64,9 +64,12 @@ const globalLimiter = createRateLimiter({
 });
 const modelIds = modelIdsFromEnv();
 const flovia = floviaConfigFromEnv();
+const googleApiKey = () =>
+  process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() || process.env.GEMINI_API_KEY?.trim() || "";
+
 const models = createModelSelector(modelIds.primary, modelIds.fallback, {
   flovia: flovia.enabled,
-  startWithFlovia: flovia.enabled && !process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  startWithFlovia: flovia.enabled && !googleApiKey(),
 });
 const floviaModel = flovia.enabled ? createFloviaLanguageModel(flovia) : null;
 
@@ -100,9 +103,12 @@ const bodySchema = z.object({
 export type ModelFactory = (stage: string) => LanguageModel;
 
 function defaultModelFactory(stage: string): LanguageModel {
-  return stage === FLOVIA_STAGE && floviaModel
-    ? floviaModel
-    : google(stage === FLOVIA_STAGE ? modelIds.fallback : stage);
+  if (stage === FLOVIA_STAGE && floviaModel) return floviaModel;
+  const modelId = stage === FLOVIA_STAGE ? modelIds.fallback : stage;
+  const apiKey = googleApiKey();
+  return apiKey && !process.env.GOOGLE_GENERATIVE_AI_API_KEY
+    ? createGoogleGenerativeAI({ apiKey })(modelId)
+    : google(modelId);
 }
 
 export function createGenerateHandler(
@@ -117,7 +123,7 @@ export function createGenerateHandler(
     // Flovia config is read per request like the Google key check; the
     // selector and model instance above are process-lifetime, like the model
     // IDs, so keys are a deploy-time setting.
-    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && !floviaConfigFromEnv().enabled) {
+    if (!googleApiKey() && !floviaConfigFromEnv().enabled) {
       return Response.json(
         {
           error:

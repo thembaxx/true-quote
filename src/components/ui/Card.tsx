@@ -47,7 +47,7 @@ export function Card({
       role={role}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
-      className={`squircle rounded-card border border-line/60 bg-shell ${className}`}
+      className={`squircle rounded-card border border-line bg-shell shadow-rest ${className}`}
     >
       {children}
     </Tag>

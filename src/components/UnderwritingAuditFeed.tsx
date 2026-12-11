@@ -63,7 +63,7 @@ export function UnderwritingAuditFeed({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle relative w-full overflow-hidden rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+      className="squircle relative w-full overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       {active && (
         <span
@@ -75,7 +75,7 @@ export function UnderwritingAuditFeed({
         {summary}
       </p>
 
-      <header className="relative flex items-center justify-between gap-3 py-2">
+      <header className="relative flex items-center justify-between gap-3 py-1.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {active ? (
             <Dots tone="verify" className="mt-0.5 shrink-0" />
@@ -132,7 +132,7 @@ export function UnderwritingAuditFeed({
         aria-hidden={!expanded}
         className="overflow-hidden"
       >
-        <ol className="flex flex-col divide-y divide-line/70">
+        <ol className="flex flex-col divide-y divide-line border-t border-line">
           {calls.length === 0 ? (
             <li className="flex items-start gap-3 py-3.5">
               <Dots tone="accent" className="mt-1 shrink-0" />
@@ -150,7 +150,7 @@ export function UnderwritingAuditFeed({
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.2, ease: ease.out }}
-                className="flex items-start gap-3 py-3.5"
+                className="flex items-start gap-3 py-3"
               >
                 <span className="mt-0.5 shrink-0">
                   {call.state === "failed" ? (
@@ -164,7 +164,7 @@ export function UnderwritingAuditFeed({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
                     <p className="text-callout font-medium text-ink">{call.title}</p>
-                    <span className="shrink-0 text-caption text-ink-subtle">
+                    <span className="shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 text-caption font-medium text-ink-subtle">
                       {STATE_LABEL[call.state]}
                     </span>
                   </div>

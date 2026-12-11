@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { Geist, Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+
+const Analytics = () => null;
 
 // Two typefaces with a strict role split (see the font tokens in
 // globals.css). Circular Pro Book is licensed, so display uses Geist at
@@ -18,13 +19,13 @@ import "./globals.css";
 // every other font-mono role falls back to the system mono stack.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
 });
 
 const geistDisplay = Geist({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500"],
   variable: "--font-geist-display",
 });
 
@@ -67,10 +68,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    // The purple nav band is what sits at the top of the viewport in both
-    // appearances, so the browser chrome takes LS Purple in light.
-    { media: "(prefers-color-scheme: light)", color: "#5423e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#121217" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e12" },
   ],
   colorScheme: "light dark",
   width: "device-width",

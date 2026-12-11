@@ -181,7 +181,7 @@ export function Sheet({
                   dragElastic={{ top: 0, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
-                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-card-mid border border-line/60 bg-shell text-ink ${
+                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-card-mid border border-line bg-shell text-ink shadow-overlay ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
                 >
@@ -191,7 +191,7 @@ export function Sheet({
                     onPointerDown={(event) => dragControls.start(event)}
                     className="flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
                   >
-                    <span className="h-1 w-10 rounded-full bg-line-strong/80" />
+                    <span className="h-1 w-10 rounded-full bg-line-strong" />
                   </div>
 
                   <div
@@ -204,13 +204,15 @@ export function Sheet({
                   >
                     <div
                       data-material="surface"
-                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell px-5 py-3 sm:-mx-6 sm:px-6 ${
-                        hideHeaderTitle ? "" : "border-b border-line/70"
+                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                        hideHeaderTitle ? "" : "border-b border-line"
                       }`}
                     >
                       <Dialog.Title
                         className={
-                          hideHeaderTitle ? "sr-only" : "text-title-3 font-normal text-ink"
+                          hideHeaderTitle
+                            ? "sr-only"
+                            : "text-title-3 font-semibold text-ink"
                         }
                       >
                         {title}
@@ -231,7 +233,7 @@ export function Sheet({
                     <div className={hideHeaderTitle ? "pt-1" : "pt-4"}>{children}</div>
                   </div>
                   {footer && (
-                    <div className="shrink-0 border-t border-line/70 bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+                    <div className="shrink-0 border-t border-line bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
                       {footer}
                     </div>
                   )}

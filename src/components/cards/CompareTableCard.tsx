@@ -46,7 +46,7 @@ export function CompareTableCard({
   const rows = showDiffsOnly ? diffRows : allRows;
 
   return (
-    <Card as="article" className="flex flex-col gap-3 p-4">
+    <Card as="article" className="flex flex-col gap-3.5 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-callout font-semibold leading-snug text-ink">
@@ -64,8 +64,8 @@ export function CompareTableCard({
               onClick={() => setShowDiffsOnly(!showDiffsOnly)}
               className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
-                  ? "border-accent/40 bg-inset text-ink"
-                  : "border-line/70 bg-inset/60 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                  ? "border-accent/35 bg-accent-soft/65 text-accent"
+                  : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
               }`}
             >
               {showDiffsOnly ? "Differences only" : "All terms"}
@@ -82,17 +82,17 @@ export function CompareTableCard({
           <table className="w-full min-w-[30rem] border-collapse">
             <caption className="sr-only">Attribute comparison of the priced offers</caption>
             <thead>
-              <tr>
+              <tr className="border-b border-line">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 w-[9rem] bg-shell align-bottom"
+                  className="sticky left-0 z-10 w-[9rem] bg-shell pb-2.5 align-bottom"
                   aria-hidden
                 />
                 {views.map((view) => (
-                  <th key={view.id} scope="col" className="min-w-[7.5rem] px-1 pb-2 align-top">
+                  <th key={view.id} scope="col" className="min-w-[7.5rem] px-1.5 pb-3 align-top">
                     <span className="flex flex-col items-center gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-center text-caption font-medium text-ink">
+                      <span className="text-center text-caption font-semibold text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>
@@ -101,22 +101,22 @@ export function CompareTableCard({
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-line">
               {rows.map((row) => (
                 <tr
                   key={row.key}
-                  className="group border-t border-line/70 transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+                  className="group transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset"
+                    className="sticky left-0 bg-shell py-2.5 pr-3 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
                   >
                     {row.label}
                   </th>
                   {views.map((view) => {
                     const value = row.values[view.id] ?? null;
                     return (
-                      <td key={view.id} className="px-1 py-2.5 text-center">
+                      <td key={view.id} className="px-1.5 py-2.5 text-center">
                         <span
                           className={
                             value === null

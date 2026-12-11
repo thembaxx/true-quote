@@ -34,7 +34,7 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex flex-col justify-center rounded-sheet border border-edge/50 bg-surface-raised px-3.5 shadow-link-widget"
+      className="relative z-30 flex flex-col justify-center rounded-row border border-line-strong bg-shell px-3.5 shadow-rest"
     >
       <div className="flex items-center gap-3">
         <Tooltip label="Back to this comparison">
@@ -73,7 +73,7 @@ export function PinnedVerdict({
               aria-label="Adjust details"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               <span className="hidden min-[480px]:inline">Adjust details</span>
@@ -88,7 +88,7 @@ export function PinnedVerdict({
           button's accessible name above, and in the desk's live
           announcement. The dock height is measured by the desk, so the
           second line's height is absorbed by the bottom padding. */}
-      <p className="line-clamp-2 pb-2.5 text-caption text-ink-subtle">{summary.basis}</p>
+      <p className="line-clamp-2 pb-2 text-caption text-ink-subtle">{summary.basis}</p>
     </div>
   );
 }

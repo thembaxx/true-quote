@@ -53,7 +53,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
             </span>
             <span
               aria-hidden
-              className="h-2 min-w-12 flex-1 overflow-hidden rounded-full bg-line/60"
+              className="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full border border-line/60 bg-inset"
             >
               <motion.span
                 className={`block h-full rounded-full ${row.pct >= 100 ? "bg-verify" : "bg-accent-fill"}`}
@@ -72,7 +72,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-line/70 pt-2 text-footnote">
+      <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2 text-footnote">
         <span className="text-ink-muted">Lowest cover</span>
         <span className="font-medium text-ink">
           {lowest.label} {lowest.pct}%
@@ -86,12 +86,12 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
 export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
   if (excessZar === undefined) return null;
   return (
-    <div className="mt-3 flex items-center gap-3 border-t border-line/70 pt-3">
+    <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-warn-soft"
+        className="flex size-9 shrink-0 items-center justify-center rounded-row border border-warn/25 bg-warn-soft"
       >
-        <WarningCircle weight="fill" className="size-5 text-warn" />
+        <WarningCircle weight="fill" className="size-4 text-warn" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
@@ -127,9 +127,9 @@ export function InstalmentBreakdown({
   if (total <= 0) return null;
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 border-t border-line pt-3">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
-      <div aria-hidden className="mt-2.5 flex h-2.5 gap-[3px]">
+      <div aria-hidden className="mt-2.5 flex h-2 gap-0.5">
         {segments.map((segment, index) => (
           <motion.span
             key={segment.label}
@@ -144,7 +144,7 @@ export function InstalmentBreakdown({
           />
         ))}
       </div>
-      <ul className="mt-2 flex flex-col gap-1">
+      <ul className="mt-2.5 flex flex-col gap-1">
         {segments.map((segment) => (
           <li key={segment.label} className="flex items-baseline gap-2 text-footnote">
             <span
@@ -196,9 +196,9 @@ export function LimitRangeBar({
   const showMarkerLabel = markerPct !== null && markerPct >= 10 && markerPct <= 90;
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 border-t border-line pt-3">
       <WidgetLabel>Limit range</WidgetLabel>
-      <div className="relative mt-7 h-2.5 rounded-full bg-accent-soft">
+      <div className="relative mt-8 h-2 rounded-full border border-line/70 bg-inset">
         {markerPct !== null && (
           <>
             <motion.span
@@ -212,7 +212,7 @@ export function LimitRangeBar({
             {showMarkerLabel && (
               <span
                 aria-hidden
-                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap text-caption font-semibold tabular-nums text-accent"
+                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-caption font-semibold tabular-nums text-accent"
                 style={{ left: `${markerPct}%` }}
               >
                 {formatZar(desiredLimitZar as number)}
@@ -220,7 +220,7 @@ export function LimitRangeBar({
             )}
             <span
               aria-hidden
-              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent-fill bg-shell"
+              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent-fill bg-shell shadow-rest"
               style={{ left: `${markerPct}%` }}
             />
           </>
@@ -251,14 +251,14 @@ export function CostSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="mt-3 border-t border-line/70 pt-3">
-      <span className="flex items-center gap-1.5">
-        <Coins aria-hidden className="size-4 shrink-0 text-warn" />
-        <span className="whitespace-nowrap text-caption font-semibold leading-none text-ink-muted">
-          {label}
+    <div className="mt-3 border-t border-line pt-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="flex items-center gap-1.5">
+          <Coins aria-hidden className="size-4 shrink-0 text-warn" />
+          <span className="whitespace-nowrap text-caption font-semibold leading-none text-ink-muted">
+            {label}
+          </span>
         </span>
-      </span>
-      <div className="mt-1.5 flex justify-end">
         <Figure value={formatZar(amountZar)} size="figure" tone="warn" className="shrink-0" />
       </div>
       {hint && <p className="mt-1.5 text-footnote text-ink-muted">{hint}</p>}

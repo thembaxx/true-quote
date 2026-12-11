@@ -295,7 +295,7 @@ export function LockQuoteSheet({
         {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
 
         <div className="flex flex-col gap-3">
-          <dl className="flex flex-col divide-y divide-line/70">
+          <dl className="flex flex-col divide-y divide-line border-y border-line">
             <div className="flex items-baseline justify-between gap-4 py-2">
               <dt className="text-footnote text-ink-muted">Monthly premium · indicative</dt>
               <dd>
@@ -367,7 +367,7 @@ export function LockQuoteSheet({
         {!bound && lockFields.length > 0 && (
           <section
             aria-labelledby="lock-details"
-            className="flex flex-col gap-4 border-t border-line/70 pt-4"
+            className="flex flex-col gap-4 border-t border-line pt-4"
           >
             <div>
               <h3 id="lock-details" className="font-sans text-title-3 font-semibold text-ink">
@@ -431,7 +431,7 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="callback"
-          className="flex flex-col gap-3 border-t border-line/70 pt-4"
+          className="flex flex-col gap-3 border-t border-line pt-4"
         >
           <div className="flex items-start gap-2.5">
             <PhoneCall
@@ -454,7 +454,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-row border border-line/60 bg-shell px-4 py-3.5 text-footnote text-ink"
+              className="flex items-start gap-2 rounded-row border border-line bg-shell px-4 py-3.5 text-footnote text-ink shadow-rest"
             >
               {callbackRecorded ? (
                 <CheckCircle
@@ -516,7 +516,7 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="save-record"
-          className="flex flex-col gap-3 border-t border-line/70 pt-4"
+          className="flex flex-col gap-3 border-t border-line pt-4"
         >
           <div>
             <h3
@@ -573,7 +573,7 @@ export function LockQuoteSheet({
                   stamped
                 />
                 {bound.details && Object.keys(bound.details).length > 0 && (
-                  <dl className="mt-3 flex flex-col gap-1.5 rounded-row border border-line/60 bg-shell px-4 py-3.5">
+                  <dl className="mt-3 flex flex-col gap-1.5 rounded-row border border-line bg-shell px-4 py-3.5 shadow-rest">
                     {Object.entries(bound.details).map(([id, value]) => (
                       <div key={id} className="flex items-baseline justify-between gap-3">
                         <dt className="text-caption text-ink-subtle">

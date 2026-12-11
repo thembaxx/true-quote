@@ -8,22 +8,22 @@ const TONE: Record<
   CalloutTone,
   { surface: string; text: string; icon?: ReactNode; label: string }
 > = {
-  // The catch is an inset row inside a shell card: same grey well as the
-  // provider and figure rows, so the card reads as one stacked packet.
+  // The catch is a crimson-tinted Swiss inset inside a paper card so its
+  // condition stays visually unmistakable without heavy frames.
   catch: {
-    surface: "rounded-row bg-inset px-4 py-3.5",
+    surface: "rounded-row border border-warn/25 bg-warn-soft/55 px-3.5 py-3",
     text: "text-ink",
     icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-warn" />,
     label: "The catch",
   },
   verified: {
-    surface: "rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5",
+    surface: "rounded-row border border-verify/25 bg-verify-soft/60 px-3.5 py-3",
     text: "text-ink",
     icon: <SealCheck weight="fill" aria-hidden className="size-3.5 shrink-0 text-verify" />,
     label: "Matched",
   },
   info: {
-    surface: "rounded-row bg-inset px-4 py-3.5",
+    surface: "rounded-row border border-line bg-inset/80 px-3.5 py-3",
     text: "text-ink",
     icon: <Info aria-hidden className="size-3.5 shrink-0 text-accent" />,
     label: "Note",

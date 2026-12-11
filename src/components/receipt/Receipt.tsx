@@ -82,7 +82,7 @@ export function Receipt({
   return (
     <div
       onPointerMove={trackSheen}
-      className={`${GeistMono.variable} squircle relative overflow-hidden rounded-row border border-line/60 bg-shell p-4 shadow-link-widget`}
+      className={`${GeistMono.variable} squircle relative overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest`}
     >
       <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
       <div className="relative flex items-center gap-3">
@@ -105,7 +105,7 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-line/70 pt-3">
+      <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-line pt-3">
         <div className="min-w-0">
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
@@ -126,7 +126,7 @@ export function Receipt({
                 ? "Copy sample reference"
                 : "Copy quote reference"
           }
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line/60 bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line-strong bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui hover:border-accent/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (

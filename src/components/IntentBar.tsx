@@ -207,16 +207,18 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const composerSurface =
-    dock === "inline" ? "border-line bg-surface-raised" : "border-edge bg-surface-raised";
+    dock === "inline"
+      ? "border-line-strong bg-shell shadow-rest"
+      : "border-line-strong bg-shell shadow-rest";
   // The focus ring is the .composer-focus-ring pseudo fading on opacity
   // (globals.css): no box-shadow or border-radius is ever transitioned.
   const formClassName = showCollapsed
-    ? `squircle composer-focus-ring group/composer relative flex min-h-12 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle focus-within:border-accent`
-    : `squircle composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
+    ? `composer-focus-ring group/composer relative flex min-h-11 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge focus-within:border-accent`
+    : `composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
 
   const fieldClassName = showCollapsed
-    ? "squircle composer-field min-h-12 flex-1 resize-none bg-transparent py-2.5 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
-    : "squircle composer-field max-h-32 min-h-12 flex-1 resize-none bg-transparent px-3 py-2.5 text-field text-ink outline-none placeholder:whitespace-nowrap placeholder:text-ink-subtle";
+    ? "composer-field min-h-11 flex-1 resize-none bg-transparent py-2 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
+    : "composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2 text-field text-ink outline-none placeholder:whitespace-nowrap placeholder:text-ink-subtle";
 
   const placeholder = showCollapsed
     ? "Ask a follow-up"

@@ -40,7 +40,7 @@ export function Segmented<V extends string>({
       value={value}
       onValueChange={(next) => onValueChange(next as V)}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-line p-0.5",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-inset p-1",
         className,
       )}
     >
@@ -51,8 +51,8 @@ export function Segmented<V extends string>({
             key={option.value}
             value={option.value}
             className={cn(
-              "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote font-normal transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              checked ? "text-ink" : "text-ink-muted hover:text-ink",
+              "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              checked ? "font-semibold text-ink" : "font-medium text-ink-muted hover:text-ink",
             )}
           >
             {checked && (
@@ -60,7 +60,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-edge/40 bg-surface-raised"
+                className="absolute inset-0 rounded-pill border border-line-strong bg-shell shadow-rest"
               />
             )}
             <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
