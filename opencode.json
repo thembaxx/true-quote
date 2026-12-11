@@ -5,6 +5,10 @@
       "e2e": {
         "type": "local",
         "command": ["pnpm", "exec", "e2e", "mcp"]
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/"
       }
     }
   }
