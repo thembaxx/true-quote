@@ -194,7 +194,7 @@ export function IntakeField({
             }
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
-            className="figure min-h-11 w-full rounded-control bg-transparent text-center text-title-3 font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="figure min-h-11 w-full rounded-input bg-transparent text-center text-title-3 font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           />
           <span className="text-caption text-ink-subtle">{unitLabel}</span>
           {/* The button press changes the input under it; this mirrors the old

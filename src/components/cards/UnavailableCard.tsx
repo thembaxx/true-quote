@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { cardExit, spring } from "@/lib/motion";
+import { useDeckLayoutTransitions } from "@/components/deck-context";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
 /**
@@ -21,9 +22,14 @@ export function UnavailableCard({
   nextStep?: string;
 }) {
   const reduce = useReducedMotion();
+  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
 
   return (
     <motion.article
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}

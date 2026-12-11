@@ -21,6 +21,13 @@ export default defineConfig({
         ),
       },
       {
+        find: /^geist\/font\/sans$/,
+        replacement: resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          "tests/unit/stubs/geist-sans.ts",
+        ),
+      },
+      {
         find: /^@\/(.*)$/,
         replacement: resolve(dirname(fileURLToPath(import.meta.url)), "src/$1"),
       },

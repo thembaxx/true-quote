@@ -3,12 +3,13 @@
 import { SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
-import { useDeckEntranceDelay } from "@/components/deck-context";
+import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { formatZar } from "@/lib/engine/money";
 import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
 } from "@/lib/motion";
 
 const CADENCE_LABEL = {
@@ -45,6 +46,9 @@ export function MetricCard({
 }) {
   const reduce = useReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
+  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
   const toneName = TONE[tone];
   // The typed amount wins over parsing the display text; the string stays as
   // the accessible rendering for turns emitted before amountZar existed.
@@ -73,9 +77,11 @@ export function MetricCard({
     <motion.article
       data-surface="card"
       data-entrance-delay={arriveDelay}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      transition={cardEntranceTransition(arriveDelay, reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="squircle flex h-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       <div className="flex flex-1 flex-col gap-2.5">

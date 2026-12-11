@@ -3,4 +3,4 @@
  * (iOS never zooms), squircle corners and the warn border when invalid.
  */
 export const FIELD_INPUT =
-  "squircle min-h-field w-full rounded-md border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";
+  "squircle min-h-field w-full rounded-input border border-edge bg-surface-raised px-3 text-field text-ink placeholder:text-ink-subtle transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-warn";

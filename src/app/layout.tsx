@@ -1,33 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import { Geist, Inter } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 const Analytics = () => null;
 
-// Two typefaces with a strict role split (see the font tokens in
-// globals.css). Circular Pro Book is licensed, so display uses Geist at
-// weight 400 — the design spec's named free substitute, tracked tight by
-// the ramp tokens and never bolded. Inter carries every body and label
-// role (400, 500 for button/strong emphasis, 700 only for inline prose
-// emphasis). Both are self-hosted by next/font, so no request leaves for
-// Google Fonts at runtime; Geist loads at the single display weight to
-// keep the low-bandwidth cost to one extra static cut.
-// Geist Mono is deliberately not loaded here: its only designed use is the
-// quote reference in Receipt (which scopes the variable class itself), and
-// every other font-mono role falls back to the system mono stack.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
-
-const geistDisplay = Geist({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-geist-display",
-});
+// Geist only (see the font tokens in globals.css): Geist Sans carries every
+// prose, label, figure and display role (display stays at weight 400,
+// tracked tight by the ramp tokens; 500/600/700 serve emphasis). Geist Mono
+// is the same family in its mono cut, loaded once here for the roles that
+// need a fixed advance: the quote reference, code, the audit timestamps
+// and the graph frames. Both are variable fonts self-hosted by next/font
+// (via the geist package), so no request leaves for Google Fonts at
+// runtime and the low-bandwidth cost is one file per cut.
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://true-quote-ten.vercel.app"),
@@ -101,7 +88,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="en-ZA"
       suppressHydrationWarning
-      className={`${inter.variable} ${geistDisplay.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -44,7 +44,7 @@
   --axis-ink: var(--muted); /* chart tick labels (charts.js) */
   --ink: var(--text);
 
-  --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --fs-title: 24px;
   --fs-section: 16px;
   --fs-kpi: 30px;

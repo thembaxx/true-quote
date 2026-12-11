@@ -307,6 +307,83 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
   );
 });
 
+test("filtering on a wide viewport glides the surviving cards into place", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await seedTranscript(page);
+  await expect(page.getByRole("group", { name: "Filter by provider" })).toBeVisible();
+  // Let the card entrances settle so the recorder starts from rest.
+  await page.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 800)));
+
+  // Arrange: record every deck card's position every 20ms, and pick the
+  // last card's provider as the filter. The last card always has cards
+  // of other providers before it, so filtering to its provider must
+  // move it; a teleport would show only its start and end positions.
+  const arrange = await page.evaluate(() => {
+    const keyOf = (el: Element) =>
+      el.querySelector("h3")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+    const providerOf = (el: Element) =>
+      el.querySelector("h3 span")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+    const cards = [...document.querySelectorAll("[data-deck-card]")];
+    const lastProvider = providerOf(cards[cards.length - 1]);
+    const holder = window as unknown as {
+      __layoutSamples?: Record<string, [number, number]>[];
+      __layoutTimer?: number;
+    };
+    const samples: Record<string, [number, number]>[] = [];
+    holder.__layoutTimer = window.setInterval(() => {
+      const snap: Record<string, [number, number]> = {};
+      document.querySelectorAll("[data-deck-card]").forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        snap[keyOf(el)] = [Math.round(rect.x), Math.round(rect.y)];
+      });
+      samples.push(snap);
+    }, 20);
+    holder.__layoutSamples = samples;
+    return {
+      lastKey: keyOf(cards[cards.length - 1]),
+      lastProvider,
+      survivorCount: cards.filter((el) => providerOf(el) === lastProvider).length,
+    };
+  });
+
+  const escaped = arrange.lastProvider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await page
+    .getByRole("group", { name: "Filter by provider" })
+    .getByRole("button", { name: new RegExp(`^${escaped}`) })
+    .click();
+
+  // Act settles when only the chosen provider's cards remain...
+  await expect
+    .poll(() => page.evaluate(() => document.querySelectorAll("[data-deck-card]").length))
+    .toBe(arrange.survivorCount);
+  // ...plus one glide length, so the recorder sees the whole flight.
+  await page.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 700)));
+  const samples = await page.evaluate(() => {
+    const holder = window as unknown as {
+      __layoutSamples?: Record<string, [number, number]>[];
+      __layoutTimer?: number;
+    };
+    if (holder.__layoutTimer) window.clearInterval(holder.__layoutTimer);
+    return holder.__layoutSamples ?? [];
+  });
+
+  // Assert: the last card started somewhere, ended somewhere else, and
+  // was sampled in between (a glide, not a teleport to the new slot).
+  const positions = samples
+    .map((snap) => snap[arrange.lastKey])
+    .filter((pos): pos is [number, number] => Boolean(pos));
+  const start = positions[0];
+  const end = positions[positions.length - 1];
+  if (!start || !end) throw new Error("recorder never saw the last card");
+  expect(end[0] !== start[0] || end[1] !== start[1]).toBe(true);
+  expect(
+    positions.some(
+      (pos) =>
+        (pos[0] !== start[0] || pos[1] !== start[1]) && (pos[0] !== end[0] || pos[1] !== end[1]),
+    ),
+  ).toBe(true);
+});
+
 test("/quote redirects to the desk", async ({ page }) => {
   await page.goto("/quote");
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
@@ -75,7 +75,7 @@ describe("Comparison card staggered entrance during streaming", () => {
     ]);
   });
 
-  it("re-indexes stagger delays cleanly when filtering by provider and caps at STAGGER_MAX_ITEMS", () => {
+  it("re-indexes stagger delays cleanly when filtering by provider and caps at STAGGER_MAX_ITEMS", async () => {
     const items = Array.from({ length: 8 }, (_, index) => ({
       id: `opt-${index + 1}`,
       provider: index < 2 ? "Discovery Health" : "Bonitas",
@@ -120,10 +120,14 @@ describe("Comparison card staggered entrance during streaming", () => {
 
     const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
     fireEvent.click(within(filterGroup).getByRole("button", { name: /Bonitas/ }));
-    const filteredDelays = [...container.querySelectorAll("article[data-entrance-delay]")].map(
-      (card) => Number(card.getAttribute("data-entrance-delay")),
-    );
-    expect(filteredDelays).toEqual([0, 0.04, 0.08, 0.12, 0.16, 0.2]);
+    // The grid now wraps cards in AnimatePresence, so filtered-out cards
+    // leave on the next frame even with no exit running at this width.
+    await waitFor(() => {
+      const filteredDelays = [...container.querySelectorAll("article[data-entrance-delay]")].map(
+        (card) => Number(card.getAttribute("data-entrance-delay")),
+      );
+      expect(filteredDelays).toEqual([0, 0.04, 0.08, 0.12, 0.16, 0.2]);
+    });
   });
 
   it("staggers MetricCard and ScenarioSimulatorCard inside SectionGrid during streaming", () => {

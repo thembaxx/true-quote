@@ -4,12 +4,13 @@ import { motion, useReducedMotion } from "motion/react";
 import { Callout } from "@/components/ui/Callout";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { useDeckEntranceDelay } from "@/components/deck-context";
+import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { formatZar } from "@/lib/engine/money";
 import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
   spring,
 } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
@@ -54,18 +55,23 @@ export function ScenarioSimulatorCard({
   const reduce = useReducedMotion();
   const finePointer = useFinePointer();
   const arriveDelay = useDeckEntranceDelay();
+  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
 
   return (
     <motion.article
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       whileHover={
         finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
       }
-      transition={cardEntranceTransition(arriveDelay, reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="squircle flex h-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       {/* Logo first (plans/022), as on the offer cards. */}

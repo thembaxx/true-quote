@@ -8,13 +8,18 @@ import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
   spring,
   staggerDelay,
 } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { useDeckEntranceDelay, useDeckRegistration } from "@/components/deck-context";
+import {
+  useDeckEntranceDelay,
+  useDeckLayoutTransitions,
+  useDeckRegistration,
+} from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
@@ -95,6 +100,11 @@ export function AnnualCostCard({
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
+  // Wide-grid filtering/reordering glides this card to its new slot and
+  // fades it out when it leaves; the phone deck swaps instantly, and
+  // reduced motion keeps only the exit fade (cardExit drops the movement).
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
   useDeckRegistration({
     productId,
     category,
@@ -145,6 +155,8 @@ export function AnnualCostCard({
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       whileHover={

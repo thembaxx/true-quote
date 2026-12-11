@@ -89,7 +89,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         >
           Examples fill the box above. Edit, then send.
         </motion.p>
-        <div className="mt-2 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest">
+        <div className="squircle mt-2 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest">
           {ENTRY_SUGGESTIONS.map((suggestion, index) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
             return (
@@ -106,7 +106,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
               >
                 <span
                   aria-hidden
-                  className="grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro group-hover:text-accent"
+                  className="squircle grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro group-hover:text-accent"
                 >
                   {SuggestionIcon ? <SuggestionIcon aria-hidden className="size-4.5" /> : null}
                 </span>

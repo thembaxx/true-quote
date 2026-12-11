@@ -87,11 +87,12 @@
   --color-brand-850: #130c59;
   --color-brand-900: #141418;
 
-  --font-sans: "Inter", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-geist-display), "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  /* Geist only: Sans for prose, labels, figures and display; Mono (the
+   * same family) only where a fixed advance matters. The generic
+   * fallbacks name no loaded family, they only catch a font-load failure. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -126,9 +127,6 @@
   --text-micro: 0.75rem;
   --text-micro--line-height: 1.25;
   --text-micro--letter-spacing: 0.01em;
-  --text-eyebrow: 0.75rem;
-  --text-eyebrow--line-height: 1.4;
-  --text-eyebrow--letter-spacing: 0.12em;
   --text-figure-hero: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
   --text-figure-hero--line-height: 1.02;
   --text-figure-hero--letter-spacing: -0.03em;
@@ -148,7 +146,7 @@
   --radius-pill: 999px;
   --radius-card-mid: 1.5rem;
   --radius-control: 999px;
-  --radius-input: 0.625rem;
+  --radius-input: 1.25rem; /* every text-entry surface: 20px corners */
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-xl: 1.25rem;
@@ -467,9 +465,23 @@
 }
 
 /* ---- Surfaces ---- */
-/* Crisp Swiss architectural radii live directly on the --radius-* tokens. */
+/* Crisp Swiss architectural radii live directly on the --radius-* tokens.
+ * Every rounded rectangle wears a squircle corner: corner-shape turns the
+ * circular arc into a superellipse, so cards, sheets, fields, buttons and
+ * tiles all bend the same way. Browsers without corner-shape (still most
+ * of the supported matrix) keep the plain border-radius, which is the same
+ * shape a notch softer. The explicit .squircle class keeps older call
+ * sites honest; the attribute rule makes the shape hold everywhere a
+ * rounded-* utility lands, including surfaces built later.
+ * True circles are the one exception, because they have no corners to
+ * squircle: rounded-full (status dots, round icon buttons, progress
+ * pills) and rounded-tile (the provider monogram circles) stay circular. */
 .squircle {
-  border-collapse: separate;
+  corner-shape: squircle;
+}
+
+[class*="rounded-"]:not([class*="rounded-full"]):not([class*="rounded-tile"]) {
+  corner-shape: squircle;
 }
 
 /* ---- Provider tiles --------------------------------------------------------
@@ -884,6 +896,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  corner-shape: squircle;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
   opacity: 0;
   pointer-events: none;

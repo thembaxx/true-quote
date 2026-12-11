@@ -64,6 +64,32 @@ function providerOf(child: ReactNode): string | undefined {
     : undefined;
 }
 
+/**
+ * The section width above which the grid (not the phone swipe deck) owns the
+ * cards. Mirrors the `@container (max-width: 40rem)` deck breakpoint and the
+ * `@container (min-width: 40.01rem)` grid rules in globals.css, at the 16px
+ * root size both are written against. Layout transitions for filtering and
+ * reordering run only above it.
+ */
+const DESKTOP_GRID_MIN_WIDTH_PX = 640;
+
+/**
+ * A card's own identity for keying the grid, so a filter or a reorder moves
+ * the same DOM node instead of remounting by position. Priced cards carry
+ * their productId either directly or nested on the spec element, as with
+ * providerOf above; cards without one keep their positional key.
+ */
+function cardIdentityOf(child: ReactNode): string | undefined {
+  if (!isValidElement(child)) return undefined;
+  const props = child.props as Record<string, unknown>;
+  if (typeof props.productId === "string" && props.productId.trim()) {
+    return props.productId.trim();
+  }
+  const element = props.element as { props?: Record<string, unknown> } | undefined;
+  const nestedId = element?.props?.productId;
+  return typeof nestedId === "string" && nestedId.trim() ? nestedId.trim() : undefined;
+}
+
 /** The intake card is an input, not a comparison panel, so it owns its own frame. */
 function isIntakeCard(child: ReactNode): boolean {
   if (!isValidElement(child)) return false;
@@ -126,6 +152,10 @@ export function SectionGrid({
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
+  // Wide-grid form, measured from the section itself (the container the CSS
+  // breakpoint reads), so layout transitions follow the grid/deck switch
+  // exactly rather than approximating it from the viewport.
+  const [desktopGrid, setDesktopGrid] = useState(false);
   const [baselineRows, setBaselineRows] = useState<DeckCardRow[]>([]);
   // A section that only holds another section is a group, not a panel: it must
   // not draw a second frame around the one its child already draws. Detected
@@ -186,6 +216,22 @@ export function SectionGrid({
       return !provider || provider === activeProvider;
     });
   }, [items, activeProvider]);
+
+  // Stable grid keys: a priced card follows its productId through a filter
+  // or a reorder, so Motion can glide the same node to its new slot instead
+  // of unmounting it and dealing a fresh copy in. A duplicated identity
+  // (the same plan twice in one spec) falls back to the positional key.
+  const keyedVisibleItems = useMemo(() => {
+    const seen = new Set<string>();
+    return visibleItems.map((child, index) => {
+      const identity = cardIdentityOf(child);
+      if (identity && !seen.has(identity)) {
+        seen.add(identity);
+        return { child, key: identity };
+      }
+      return { child, key: child.key ?? index };
+    });
+  }, [visibleItems]);
 
   const deckCount = visibleItems.filter(
     (child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""),
@@ -260,6 +306,10 @@ export function SectionGrid({
   const syncDeckMetrics = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
+    // The section is the container the breakpoint reads; the scroller can be
+    // narrower than it (a lone card caps at 34rem), so measure the section.
+    const sectionWidth = el.closest(".section-grid")?.clientWidth ?? el.clientWidth;
+    setDesktopGrid(sectionWidth > DESKTOP_GRID_MIN_WIDTH_PX);
     const items = deckItems(el);
     if (items.length === 0) return;
 
@@ -476,6 +526,7 @@ export function SectionGrid({
     <DeckRegistrationProvider
       registerCard={registerCard}
       cadence={showingAnnual ? "annual" : "monthly"}
+      layoutTransitions={desktopGrid}
     >
       <section
         aria-label={heading || undefined}
@@ -785,14 +836,19 @@ export function SectionGrid({
                 });
               }}
             >
-              {visibleItems.map((child, index) => (
-                <DeckSlotStaggerProvider
-                  key={child.key ?? index}
-                  slotIndex={repeatSection ? null : index}
-                >
-                  {child}
-                </DeckSlotStaggerProvider>
-              ))}
+              {/* popLayout on the wide grid: a filtered-out card leaves the
+                  layout at once (its exit fades over its old slot) while the
+                  survivors glide into the gap on their layout spring, and a
+                  reorder glides every card to its new slot. Below the grid
+                  breakpoint cards carry no layout or exit, so the phone deck
+                  keeps swapping instantly as before. */}
+              <AnimatePresence initial={false} mode="popLayout">
+                {keyedVisibleItems.map(({ child, key }, index) => (
+                  <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
+                    {child}
+                  </DeckSlotStaggerProvider>
+                ))}
+              </AnimatePresence>
             </motion.div>
             {cardCount > 1 && (
               <>

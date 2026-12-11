@@ -102,6 +102,22 @@ export function cardEntranceTransition(
   };
 }
 
+/** Shared exit state for a comparison card leaving the desktop grid when the
+ * provider filter (or a reorder) takes it out: a short fade and settle back
+ * toward its entrance, never scale(0) and never the entrance stagger delay,
+ * so every leaving card goes at once while survivors glide into the gap.
+ * Reduced motion keeps the opacity fade only, with no movement. */
+export function cardExit(reduce: boolean | null) {
+  return reduce
+    ? ({ opacity: 0, transition: { duration: duration.micro, ease: ease.out } } as const)
+    : ({
+        opacity: 0,
+        y: 8,
+        scale: 0.98,
+        transition: { duration: duration.micro, ease: ease.out },
+      } as const);
+}
+
 /**
  * Sheet dismissal thresholds, shared by every draggable surface.
  * Drag past the distance, or flick past the velocity.

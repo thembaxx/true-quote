@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { useDeckEntranceDelay } from "@/components/deck-context";
+import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
@@ -11,6 +11,7 @@ import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
 } from "@/lib/motion";
 import type { Category } from "@/lib/verify/grounding";
 
@@ -44,6 +45,9 @@ export function CompareTableCard({
   // default until they choose once.
   const reduce = useReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
+  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
   const [showDiffsOnly, setShowDiffsOnly] = useDifferencesOnlyPreference(differencesOnly);
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
@@ -57,9 +61,11 @@ export function CompareTableCard({
     <motion.article
       data-surface="card"
       data-entrance-delay={arriveDelay}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      transition={cardEntranceTransition(arriveDelay, reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="squircle flex flex-col gap-3.5 rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">

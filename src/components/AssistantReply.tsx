@@ -227,28 +227,20 @@ export function AssistantReply({
                 }
               >
                 {checked ? (
-                  // The check draws itself in (plans/016 item 8): one motion,
-                  // the stroke, on the seal spring. Reduced motion: static.
+                  // The Phosphor check stamps in on the seal spring (plans/016
+                  // item 8). Reduced motion: static.
                   reduceMotion ? (
                     <Check aria-hidden className="size-3.5" weight="bold" />
                   ) : (
-                    <motion.svg
+                    <motion.span
                       aria-hidden
-                      viewBox="0 0 256 256"
-                      className="size-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="32"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                      className="inline-flex"
+                      initial={{ scale: 0.5, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={spring.bouncy}
                     >
-                      <motion.path
-                        d="M40 128 L100 188 L216 68"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={spring.bouncy}
-                      />
-                    </motion.svg>
+                      <Check aria-hidden className="size-3.5" weight="bold" />
+                    </motion.span>
                   )
                 ) : failedCheck ? (
                   <WarningCircle aria-hidden className="size-3.5" weight="fill" />

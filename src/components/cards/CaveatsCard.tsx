@@ -2,12 +2,13 @@
 
 import { WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useDeckEntranceDelay } from "@/components/deck-context";
+import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
 } from "@/lib/motion";
 
 /**
@@ -24,14 +25,19 @@ export function CaveatsCard({
 }) {
   const reduce = useReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
+  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
   if (items.length === 0) return null;
   return (
     <motion.article
       data-surface="card"
       data-entrance-delay={arriveDelay}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      transition={cardEntranceTransition(arriveDelay, reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       <div>

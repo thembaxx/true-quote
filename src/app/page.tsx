@@ -875,11 +875,8 @@ export default function QuoteDesk() {
                       className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
                     >
                       <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
-                        <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                          <p className="text-eyebrow font-semibold uppercase text-accent">
-                            The catch first
-                          </p>
-                          <h2 className="mt-3 text-balance text-title-2 font-normal text-ink">
+                        <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <h2 className="text-balance text-title-2 font-normal text-ink">
                             Every figure traces to a dated rate table.
                           </h2>
                           <p className="mt-3 text-body text-ink-muted">
@@ -887,11 +884,8 @@ export default function QuoteDesk() {
                             monthly price. No account needed.
                           </p>
                         </div>
-                        <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                          <p className="text-eyebrow font-semibold uppercase text-accent">
-                            Side by side
-                          </p>
-                          <h2 className="mt-3 text-balance text-title-2 font-normal text-ink">
+                        <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <h2 className="text-balance text-title-2 font-normal text-ink">
                             Contact is never the price of admission.
                           </h2>
                           <p className="mt-3 text-body text-ink-muted">

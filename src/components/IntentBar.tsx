@@ -213,8 +213,8 @@ export function IntentBar({
   // The focus ring is the .composer-focus-ring pseudo fading on opacity
   // (globals.css): no box-shadow or border-radius is ever transitioned.
   const formClassName = showCollapsed
-    ? `composer-focus-ring group/composer relative flex min-h-11 w-full items-center gap-2.5 rounded-row border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge focus-within:border-accent`
-    : `composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-row border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
+    ? `composer-focus-ring group/composer relative flex min-h-11 w-full items-center gap-2.5 rounded-input border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge focus-within:border-accent`
+    : `composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-input border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
 
   const fieldClassName = showCollapsed
     ? "composer-field min-h-11 flex-1 resize-none bg-transparent py-2 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"

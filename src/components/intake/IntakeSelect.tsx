@@ -165,7 +165,7 @@ export function IntakeSelect({
         data-invalid={invalid || undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onTriggerKeyDown}
-        className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-md border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
+        className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
       >
         <span className={value ? "text-ink" : "text-ink-subtle"}>{value ?? placeholder}</span>
         <CaretDown

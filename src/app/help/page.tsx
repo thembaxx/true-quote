@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { GeistMono } from "geist/font/mono";
+// Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { HelpGraphic } from "@/components/ui/HelpGraphic";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
  * Help centre (Link support pattern, research doc 08 §3): short answers
  * first, in the open. The questions live in faq.mdx inside an mdxcn Faq
  * frame (plans/019 MDX pilot), every answer grounded in the behaviour
- * the desk already states on the Privacy and Data Usage pages. Geist
- * Mono is scoped to the frame only, as in the Receipt: the layout does
- * not load it globally.
+ * the desk already states on the Privacy and Data Usage pages. The FAQ
+ * frame sits on the mono grid (Geist Mono, loaded by the root layout),
+ * as in the Receipt.
  */
 export default function HelpPage() {
   return (
@@ -26,9 +27,10 @@ export default function HelpPage() {
       <main className="mx-auto w-full max-w-[52rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          ← Back to the quote desk
+          <ArrowLeft aria-hidden className="size-4" weight="bold" />
+          Back to the quote desk
         </Link>
 
         <h1 className="mt-6 text-balance text-title-2 text-ink">
@@ -45,10 +47,7 @@ export default function HelpPage() {
 
         <div className="mt-8">
           <h2 className="sr-only">Frequently asked questions</h2>
-          <div
-            className={GeistMono.variable}
-            style={{ "--graph-surface": "var(--color-page)" } as CSSProperties}
-          >
+          <div style={{ "--graph-surface": "var(--color-page)" } as CSSProperties}>
             <HelpFaq />
           </div>
         </div>

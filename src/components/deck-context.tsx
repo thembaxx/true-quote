@@ -31,6 +31,12 @@ export type DeckCadence = "monthly" | "annual";
 interface DeckContextValue {
   registerCard: (row: DeckCardRow) => () => void;
   cadence: DeckCadence;
+  /**
+   * True while the owning section is in its wide (grid) form, above the
+   * phone-deck breakpoint. Cards enable layout and exit motion only then:
+   * the swipe deck below the breakpoint swaps cards instantly instead.
+   */
+  layoutTransitions: boolean;
 }
 
 const DeckContext = createContext<DeckContextValue | null>(null);
@@ -39,15 +45,17 @@ const DeckSlotStaggerContext = createContext<number | null>(null);
 export function DeckRegistrationProvider({
   registerCard,
   cadence = "monthly",
+  layoutTransitions = false,
   children,
 }: {
   registerCard: (row: DeckCardRow) => () => void;
   cadence?: DeckCadence;
+  layoutTransitions?: boolean;
   children: ReactNode;
 }) {
   const value = useMemo<DeckContextValue>(
-    () => ({ registerCard, cadence }),
-    [registerCard, cadence],
+    () => ({ registerCard, cadence, layoutTransitions }),
+    [registerCard, cadence, layoutTransitions],
   );
   return <DeckContext value={value}>{children}</DeckContext>;
 }
@@ -70,6 +78,16 @@ export function useDeckEntranceDelay(fallbackRank?: number): number {
   if (reduce) return 0;
   if (slotIndex !== null) return dealDelay(slotIndex);
   return dealDelay((fallbackRank ?? 1) - 1);
+}
+
+/**
+ * Whether the owning section is wide enough to run layout transitions when
+ * filtering or reordering its cards. False outside a section and in the
+ * phone deck, where cards swap without layout motion.
+ */
+export function useDeckLayoutTransitions(): boolean {
+  const context = useContext(DeckContext);
+  return context?.layoutTransitions ?? false;
 }
 
 /** The cadence the owning section is showing; monthly outside a section. */

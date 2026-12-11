@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
-import { GeistMono } from "geist/font/mono";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
@@ -82,7 +81,7 @@ export function Receipt({
   return (
     <div
       onPointerMove={trackSheen}
-      className={`${GeistMono.variable} squircle relative overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest`}
+      className="squircle relative overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest"
     >
       <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
       <div className="relative flex items-center gap-3">

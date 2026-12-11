@@ -90,7 +90,7 @@ export function Slider({
                 if (parsed > max) onChange(max);
                 else if (parsed >= min) onChange(parsed);
               }}
-              className={`squircle figure min-w-0 rounded-md border border-line-strong bg-shell px-2.5 py-1 text-right text-field font-semibold text-ink shadow-rest outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
+              className={`squircle figure min-w-0 rounded-input border border-line-strong bg-shell px-2.5 py-1 text-right text-field font-semibold text-ink shadow-rest outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
             />
             {numericConfig.suffix && (
               <span aria-hidden className="text-field text-ink-muted">

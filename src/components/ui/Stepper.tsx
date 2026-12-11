@@ -73,7 +73,7 @@ export function Stepper({
             if (parsed > max) onChange(max);
             else if (parsed >= min) onChange(parsed);
           }}
-          className="figure min-w-0 flex-1 rounded-control bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="figure min-w-0 flex-1 rounded-input bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <motion.button
           type="button"

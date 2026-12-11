@@ -7,6 +7,7 @@ import {
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
+  cardExit,
   spring,
 } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
@@ -16,6 +17,7 @@ import { useOfferDetail } from "@/components/offer-detail-context";
 import {
   useDeckCadence,
   useDeckEntranceDelay,
+  useDeckLayoutTransitions,
   useDeckRegistration,
 } from "@/components/deck-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
@@ -150,6 +152,11 @@ export function OfferCardShell({
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
+  // Wide-grid filtering/reordering glides this card to its new slot and
+  // fades it out when it leaves; the phone deck swaps instantly, and
+  // reduced motion keeps only the exit fade (cardExit drops the movement).
+  const wideGrid = useDeckLayoutTransitions();
+  const layoutTransitions = wideGrid && !reduce;
   // Desktop-only tactile lift: no hover transform on touch, where the swipe
   // deck owns the gesture (plans/016 item 6).
   const finePointer = useFinePointer();
@@ -239,6 +246,8 @@ export function OfferCardShell({
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
+      layout={layoutTransitions}
+      exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       whileHover={

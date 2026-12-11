@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+// Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
+import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
 import { LegalPage } from "@/components/LegalPage";
 
 export const metadata: Metadata = {
@@ -18,7 +20,8 @@ function CheckGraphic() {
       <div className="h-2.5 w-3/4 rounded-mini bg-line-strong" />
       <div className="h-2.5 w-1/2 rounded-mini bg-line-strong" />
       <span className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-mini bg-verify-soft px-2.5 py-1 text-caption font-semibold text-verify">
-        ✓ Matched to source
+        <Check aria-hidden className="size-3.5" weight="bold" />
+        Matched to source
       </span>
     </div>
   );
@@ -130,9 +133,9 @@ export default function DataUsagePage() {
             Read how a comparison is made
             <span
               aria-hidden="true"
-              className="transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
             >
-              →
+              <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>
           </a>
         </article>
@@ -151,9 +154,9 @@ export default function DataUsagePage() {
             See where the prices come from
             <span
               aria-hidden="true"
-              className="transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
             >
-              →
+              <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>
           </Link>
         </article>
@@ -173,9 +176,9 @@ export default function DataUsagePage() {
             Read what is stored, and for how long
             <span
               aria-hidden="true"
-              className="transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
             >
-              →
+              <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>
           </a>
         </article>
