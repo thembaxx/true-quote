@@ -10,6 +10,9 @@
  *   interactive states are the house exception (they repaint, not move);
  *   box-shadow and border-radius are never transitioned — a focus ring is a
  *   ring pseudo-element fading in on opacity, a radius is set, not animated.
+ *   The second exception is a 2px filter blur that masks icon crossfades
+ *   (Button loading swap, CodeBlock copy confirmation): blur bridges the
+ *   gap between two glyphs so the swap reads as one morph, never decoration.
  * - One spring per element; a child never runs a second spring while its
  *   parent is moving.
  * - One stagger rhythm: 40ms per item, maximum six items, then the rest

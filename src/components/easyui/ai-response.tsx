@@ -410,6 +410,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   className,
 }) => {
   const { copied, copy } = useCopy();
+  const reduceMotion = useReducedMotion();
+  // Copy -> Copied crossfades under a 2px blur mask (opacity only when
+  // reduced motion is preferred), so icon and label morph as one surface.
+  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <figure className={cx("my-4 overflow-hidden rounded-card", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
@@ -422,12 +426,23 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           aria-label={copied ? "Code copied" : "Copy code"}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
         >
-          {copied ? (
-            <Check aria-hidden weight="bold" className="h-3 w-3 text-verify" />
-          ) : (
-            <Copy aria-hidden className="h-3 w-3" />
-          )}
-          <span className={copied ? "text-verify" : ""}>{copied ? "Copied" : "Copy"}</span>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={copied ? "copied" : "copy"}
+              initial={{ opacity: 0, filter: blur }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: blur }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="inline-flex items-center gap-1.5"
+            >
+              {copied ? (
+                <Check aria-hidden weight="bold" className="h-3 w-3 text-verify" />
+              ) : (
+                <Copy aria-hidden className="h-3 w-3" />
+              )}
+              <span className={copied ? "text-verify" : ""}>{copied ? "Copied" : "Copy"}</span>
+            </motion.span>
+          </AnimatePresence>
         </motion.button>
       </figcaption>
       <pre

@@ -2,8 +2,8 @@
 
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
-import { motion, type HTMLMotionProps } from "motion/react";
-import { press, spring } from "@/lib/motion";
+import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
@@ -67,6 +67,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const blocked = disabled || loading;
+  const reduceMotion = useReducedMotion();
+  // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
+  // the swap reads as one surface morphing instead of two glyphs trading
+  // places. Reduced motion drops the blur and keeps the opacity fade.
+  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <motion.button
       ref={ref}
@@ -78,7 +83,25 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={`relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
-      {loading ? <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" /> : icon}
+      {(loading || (icon != null && icon !== false)) && (
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={loading ? "loading" : "icon"}
+            aria-hidden
+            initial={{ opacity: 0, filter: blur }}
+            animate={{ opacity: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, filter: blur }}
+            transition={{ duration: duration.micro, ease: ease.out }}
+            className="grid place-items-center"
+          >
+            {loading ? (
+              <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" />
+            ) : (
+              icon
+            )}
+          </motion.span>
+        </AnimatePresence>
+      )}
       {children != null && children !== false && <span>{children}</span>}
     </motion.button>
   );
