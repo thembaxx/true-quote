@@ -6,7 +6,7 @@ import { CaretDown, Check, ShieldCheck, WarningCircle } from "@phosphor-icons/re
 import { motion } from "motion/react";
 import { Dots } from "@/components/ui/Dots";
 import { readAuditCalls, type AuditCall } from "@/lib/audit-steps";
-import { ease, press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 const STATE_LABEL: Record<AuditCall["state"], string> = {
   streaming: "Reading",
@@ -143,7 +143,7 @@ export function UnderwritingAuditFeed({
                 key={call.id}
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.2, ease: ease.out }}
+                transition={{ duration: duration.short, ease: ease.out }}
                 className="flex items-start gap-3 py-3"
               >
                 <span className="mt-0.5 shrink-0">

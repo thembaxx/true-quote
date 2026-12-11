@@ -1,6 +1,11 @@
 import type { Transition, Variants } from "motion/react";
+import { STAGGER_MS, duration, ease, staggerDelay } from "@/lib/motion";
 
-export const easeOutCubic = [0.215, 0.61, 0.355, 1] as const;
+/**
+ * Graph reveals ride the house motion tokens (`src/lib/motion.ts` is the
+ * source of truth): this module used to fork its own cubic and 0.22s
+ * duration, a third easing voice beside `ease.out` and the editorial curve.
+ */
 
 export const DIM_OPACITY = 0.4;
 
@@ -20,8 +25,8 @@ export function graphTransition(reduce: boolean | null, extras?: Transition): Tr
   }
 
   return {
-    duration: 0.22,
-    ease: easeOutCubic,
+    duration: duration.short,
+    ease: ease.out,
     ...extras,
   };
 }
@@ -44,7 +49,7 @@ export function fadeUp(reduce: boolean | null): Variants {
   };
 }
 
-export function staggerList(reduce: boolean | null, stagger = 0.04): Variants {
+export function staggerList(reduce: boolean | null, stagger = STAGGER_MS / 1000): Variants {
   return {
     hidden: {},
     show: {
@@ -53,12 +58,13 @@ export function staggerList(reduce: boolean | null, stagger = 0.04): Variants {
   };
 }
 
-export function fillDelay(reduce: boolean | null, index: number, step = 0.03) {
+export function fillDelay(reduce: boolean | null, index: number) {
   if (reduce) {
     return 0;
   }
 
-  return Math.min(index * step, 0.28);
+  // The one house stagger rhythm (40ms, capped at six items), via the token helper.
+  return staggerDelay(index);
 }
 
 export function clamp01(value: number) {

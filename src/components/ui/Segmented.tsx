@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
@@ -33,12 +33,32 @@ export function Segmented<V extends string>({
 }) {
   const layoutId = useId();
   const reduce = useReducedMotion();
+  // Input modality, tracked in the capture phase so the render that changes
+  // the selection already knows how it was triggered: the thumb glides for
+  // pointer/touch selection but lands instantly for keyboard selection —
+  // keyboard-initiated changes never animate.
+  const [keyboardModality, setKeyboardModality] = useState(false);
 
   return (
     <RadioGroup.Root
       aria-label={label}
       value={value}
       onValueChange={(next) => onValueChange(next as V)}
+      onPointerDownCapture={() => setKeyboardModality(false)}
+      onKeyDownCapture={(event: KeyboardEvent) => {
+        if (
+          event.key === "ArrowLeft" ||
+          event.key === "ArrowRight" ||
+          event.key === "ArrowUp" ||
+          event.key === "ArrowDown" ||
+          event.key === "Home" ||
+          event.key === "End" ||
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+          setKeyboardModality(true);
+        }
+      }}
       className={cn(
         "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-inset p-1",
         className,
@@ -61,7 +81,7 @@ export function Segmented<V extends string>({
               <motion.span
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
-                transition={reduce ? { duration: 0 } : spring.snappy}
+                transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
                 className="absolute inset-0 rounded-pill border border-line-strong bg-shell shadow-rest"
               />
             )}

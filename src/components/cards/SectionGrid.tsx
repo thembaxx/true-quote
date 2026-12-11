@@ -161,8 +161,9 @@ export function SectionGrid({
   const filterId = useId();
   // The phone pager position without a render per scroll tick: the scroll
   // handler is rAF-throttled and only commits state when the rounded
-  // position actually changes, while updating --deck-offset directly on
-  // card DOM nodes for finger-coupled 60fps depth scaling.
+  // position actually changes. The finger-coupled depth is MobileDeckCard's
+  // scroll-linked transform — no CSS-variable writes on the scroll path,
+  // since an inherited custom property change recalcs every card subtree.
   const activeRef = useRef(0);
   const scrollFrame = useRef<number | null>(null);
   const glideFrame = useRef<number | null>(null);
@@ -386,8 +387,6 @@ export function SectionGrid({
 
     const { hasGeometry, step } = measureDeckStep(el, items);
     const scrollLeft = el.scrollLeft;
-    const isHorizontalDeck =
-      !reducedMotion && hasGeometry && el.scrollWidth > el.clientWidth + 4 && items.length > 1;
 
     let nearest = 0;
     if (hasGeometry) {
@@ -402,19 +401,8 @@ export function SectionGrid({
           bestDistance = distance;
           nearest = index;
         }
-        if (isHorizontalDeck) {
-          const normalized = Math.min(1, distance / step);
-          item.style.setProperty("--deck-offset", normalized.toFixed(3));
-        } else if (item.style.getPropertyValue("--deck-offset")) {
-          item.style.removeProperty("--deck-offset");
-        }
       });
     } else {
-      for (const item of items) {
-        if (item.style.getPropertyValue("--deck-offset")) {
-          item.style.removeProperty("--deck-offset");
-        }
-      }
       nearest = Math.round(scrollLeft / step);
     }
 
@@ -425,7 +413,7 @@ export function SectionGrid({
         setActive(clamped);
       }
     }
-  }, [cardCount, reducedMotion]);
+  }, [cardCount]);
 
   const cancelGlide = useCallback(() => {
     if (glideFrame.current !== null) {

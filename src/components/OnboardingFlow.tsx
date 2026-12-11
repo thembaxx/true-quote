@@ -17,7 +17,14 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { EASE_EDITORIAL, SPRING_TACTILE, TAP_SCALE, spring, stepperPress } from "@/lib/motion";
+import {
+  EASE_EDITORIAL,
+  SPRING_TACTILE,
+  TAP_SCALE,
+  duration,
+  spring,
+  stepperPress,
+} from "@/lib/motion";
 import {
   EditorialReveal,
   StaggerCard,
@@ -259,7 +266,7 @@ function StepperRow({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
+              transition={{ duration: duration.short, ease: EASE_EDITORIAL }}
               className="inline-block tabular-nums"
             >
               {value}
@@ -492,13 +499,24 @@ export function OnboardingFlow({
           >
             Custom ZAR
           </OptionTile>
-          {(customField === "value" || !CAR_VALUES.includes(draft.valueZar)) && (
-            <ZarInput
-              label="Car value in rand"
-              value={draft.valueZar}
-              onChange={(valueZar) => update({ valueZar })}
-            />
-          )}
+          <AnimatePresence initial={false}>
+            {(customField === "value" || !CAR_VALUES.includes(draft.valueZar)) && (
+              <motion.div
+                key="custom-car-value"
+                initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={spring.gentle}
+                className="overflow-hidden"
+              >
+                <ZarInput
+                  label="Car value in rand"
+                  value={draft.valueZar}
+                  onChange={(valueZar) => update({ valueZar })}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       );
     }
@@ -528,13 +546,24 @@ export function OnboardingFlow({
             >
               Custom ZAR
             </OptionTile>
-            {(customField === "amount" || !LOAN_AMOUNTS.includes(draft.amountZar)) && (
-              <ZarInput
-                label="Loan amount in rand"
-                value={draft.amountZar}
-                onChange={(amountZar) => update({ amountZar })}
-              />
-            )}
+            <AnimatePresence initial={false}>
+              {(customField === "amount" || !LOAN_AMOUNTS.includes(draft.amountZar)) && (
+                <motion.div
+                  key="custom-loan-amount"
+                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                  exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  transition={spring.gentle}
+                  className="overflow-hidden"
+                >
+                  <ZarInput
+                    label="Loan amount in rand"
+                    value={draft.amountZar}
+                    onChange={(amountZar) => update({ amountZar })}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           <div className="flex flex-col gap-3">
             <SectionLabel>Term</SectionLabel>
@@ -556,7 +585,11 @@ export function OnboardingFlow({
     }
     if (category === "card") {
       return (
-        <div className="mt-7 flex flex-col gap-6">
+        <motion.div
+          layout
+          transition={{ layout: { ...spring.gentle } }}
+          className="mt-7 flex flex-col gap-6"
+        >
           <div className="flex flex-col gap-3">
             <SectionLabel>What are you doing with the card?</SectionLabel>
             <div role="group" aria-label="Credit card intent" className="flex flex-col gap-2.5">
@@ -592,53 +625,80 @@ export function OnboardingFlow({
               />
             </div>
           </div>
-          {draft.cardIntent === "limit" ? (
-            <div className="flex flex-col gap-3">
-              <SectionLabel>Card limit</SectionLabel>
-              <div role="group" aria-label="Card limit" className="grid grid-cols-3 gap-2">
-                {CARD_LIMITS.map((limit) => (
-                  <OptionTile
-                    key={limit}
-                    selected={draft.limitZar === limit}
-                    onClick={() => {
-                      setCustomField(null);
-                      update({ limitZar: limit });
-                    }}
-                  >
-                    {formatZar(limit)}
-                  </OptionTile>
-                ))}
-              </div>
-              <OptionTile
-                selected={customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)}
-                onClick={() => setCustomField("limit")}
-                className="w-full"
+          <AnimatePresence initial={false} mode="popLayout">
+            {draft.cardIntent === "limit" ? (
+              <motion.div
+                key="limit"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={spring.gentle}
+                className="flex flex-col gap-3"
               >
-                Custom ZAR
-              </OptionTile>
-              {(customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)) && (
+                <SectionLabel>Card limit</SectionLabel>
+                <div role="group" aria-label="Card limit" className="grid grid-cols-3 gap-2">
+                  {CARD_LIMITS.map((limit) => (
+                    <OptionTile
+                      key={limit}
+                      selected={draft.limitZar === limit}
+                      onClick={() => {
+                        setCustomField(null);
+                        update({ limitZar: limit });
+                      }}
+                    >
+                      {formatZar(limit)}
+                    </OptionTile>
+                  ))}
+                </div>
+                <OptionTile
+                  selected={customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)}
+                  onClick={() => setCustomField("limit")}
+                  className="w-full"
+                >
+                  Custom ZAR
+                </OptionTile>
+                <AnimatePresence initial={false}>
+                  {(customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)) && (
+                    <motion.div
+                      key="custom-card-limit"
+                      initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                      exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={spring.gentle}
+                      className="overflow-hidden"
+                    >
+                      <ZarInput
+                        label="Card limit in rand"
+                        value={draft.limitZar}
+                        onChange={(limitZar) => update({ limitZar })}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="payoff"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                transition={spring.gentle}
+                className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2"
+              >
                 <ZarInput
-                  label="Card limit in rand"
-                  value={draft.limitZar}
-                  onChange={(limitZar) => update({ limitZar })}
+                  label="Balance you owe"
+                  value={draft.balanceZar}
+                  onChange={(balanceZar) => update({ balanceZar })}
                 />
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
-              <ZarInput
-                label="Balance you owe"
-                value={draft.balanceZar}
-                onChange={(balanceZar) => update({ balanceZar })}
-              />
-              <ZarInput
-                label="You can pay each month"
-                value={draft.paymentZar}
-                onChange={(paymentZar) => update({ paymentZar })}
-              />
-            </div>
-          )}
-        </div>
+                <ZarInput
+                  label="You can pay each month"
+                  value={draft.paymentZar}
+                  onChange={(paymentZar) => update({ paymentZar })}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
       );
     }
     // Medical aid is the default slide-2 surface; with no category picked the
@@ -794,7 +854,9 @@ export function OnboardingFlow({
                         initial={false}
                         animate={{ scaleX: segment <= step ? 1 : 0 }}
                         transition={
-                          reduce ? { duration: 0 } : { duration: 0.32, ease: EASE_EDITORIAL }
+                          reduce
+                            ? { duration: 0 }
+                            : { duration: duration.medium, ease: EASE_EDITORIAL }
                         }
                         style={{ transformOrigin: "left" }}
                         className="block h-full w-full rounded-full bg-accent-fill"

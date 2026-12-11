@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 
@@ -27,12 +27,15 @@ export function Receipt({
   sample?: boolean;
   note?: string;
 }) {
-  // Pointer sheen only where a fine pointer exists (plans/016 item 7):
-  // touch never gets the moving highlight, and it costs nothing on phones.
+  // Pointer sheen only where a fine pointer exists (plans/016 item 7) and
+  // motion is welcome: touch never gets the moving highlight, and a
+  // reduced-motion pointer never inherits a highlight chasing the cursor.
   const finePointer = useFinePointer();
+  const reduceMotion = useReducedMotion();
+  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
 
   const trackSheen = (event: PointerEvent<HTMLDivElement>) => {
-    if (!finePointer) return;
+    if (!finePointer || reduceMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty(
       "--sx",
@@ -127,14 +130,18 @@ export function Receipt({
           }
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line-strong bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <AnimatePresence mode="wait" initial={false}>
+          {/* PopLayout crossfade under the blur mask (the Button pattern):
+              mode="wait" serialised the swap through a dead gap, and the
+              check rode spring.bouncy, which the house reserves for the
+              seal stamp above — a copy check pops on snappy instead. */}
+          <AnimatePresence mode="popLayout" initial={false}>
             {copied ? (
               <motion.span
                 key="check"
-                initial={{ scale: 0.6, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.6, opacity: 0 }}
-                transition={spring.bouncy}
+                initial={{ scale: 0.85, opacity: 0, filter: blur }}
+                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                exit={{ scale: 0.85, opacity: 0, filter: blur }}
+                transition={spring.snappy}
                 className="inline-flex items-center gap-1.5 text-verify"
               >
                 <Check weight="bold" aria-hidden className="size-3.5" />
@@ -143,9 +150,9 @@ export function Receipt({
             ) : (
               <motion.span
                 key="copy"
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
+                initial={{ scale: 0.9, opacity: 0, filter: blur }}
+                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                exit={{ scale: 0.9, opacity: 0, filter: blur }}
                 transition={spring.snappy}
                 className="inline-flex items-center gap-1.5"
               >
@@ -177,7 +184,7 @@ export function Receipt({
         ))}
       </div>
       {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}
-      {finePointer && (
+      {finePointer && !reduceMotion && (
         <span aria-hidden className="receipt-sheen pointer-events-none absolute inset-0" />
       )}
     </div>

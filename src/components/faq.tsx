@@ -95,7 +95,7 @@ function Faq({
 }: FaqProps) {
   const reduce = useReducedMotion();
   const item = fadeUp(reduce);
-  const list = staggerList(reduce, 0.06);
+  const list = staggerList(reduce);
   const entries = entriesProp ?? entriesOf(children);
 
   return (

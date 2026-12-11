@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
 import { Segmented } from "@/components/ui/Segmented";
@@ -77,6 +77,30 @@ export function IntakeField({
   // Class-only: the node never remounts, so focus/caret survive; the error
   // text rendered by the caller always accompanies the shake.
   const shake = invalid ? "field-error-shake" : "";
+  const reduceMotion = useReducedMotion();
+  const shakeRef = useRef<HTMLDivElement | null>(null);
+  const prevInvalidRef = useRef(invalid);
+  const prevValueRef = useRef(value);
+  // Changing the value while staying invalid replays the same keyframes via
+  // WAAPI on the shake-bearing root (the CSS class alone cannot restart its
+  // animation while it stays applied). Becoming invalid is left to the class.
+  useEffect(() => {
+    const changedWhileInvalid =
+      invalid && prevInvalidRef.current && !Object.is(prevValueRef.current, value);
+    prevInvalidRef.current = invalid;
+    prevValueRef.current = value;
+    if (!changedWhileInvalid || reduceMotion) return;
+    shakeRef.current?.animate(
+      [
+        { transform: "translateX(0)" },
+        { transform: "translateX(8px)", offset: 0.2 },
+        { transform: "translateX(-6px)", offset: 0.45 },
+        { transform: "translateX(4px)", offset: 0.7 },
+        { transform: "translateX(0)" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+    );
+  }, [invalid, value, reduceMotion]);
 
   if (field.control === "date") {
     return (
@@ -87,6 +111,7 @@ export function IntakeField({
         describedBy={describedBy}
         invalid={invalid}
         shake={shake}
+        shakeRef={shakeRef}
       />
     );
   }
@@ -106,6 +131,7 @@ export function IntakeField({
           aria-label={field.label}
           aria-describedby={describedBy}
           data-invalid={invalid || undefined}
+          ref={shakeRef}
           className={`flex flex-wrap gap-2 ${shake}`}
         >
           {quick.map((option) => (
@@ -167,6 +193,7 @@ export function IntakeField({
         role="group"
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
+        ref={shakeRef}
         className={`flex items-center gap-3 ${shake}`}
       >
         <motion.button
@@ -264,6 +291,7 @@ export function IntakeField({
         aria-label={field.label}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
+        ref={shakeRef}
         className={`flex flex-col gap-2 ${shake}`}
       >
         {Array.from({ length: children }, (_, index) => {
@@ -334,7 +362,7 @@ export function IntakeField({
 
   if (field.control === "select") {
     return (
-      <div className={shake}>
+      <div ref={shakeRef} className={shake}>
         <IntakeSelect
           label={field.label}
           options={field.options ?? []}
@@ -353,7 +381,7 @@ export function IntakeField({
     // and neither is selected until the person taps one. A switch here showed
     // "No" for an answer nobody had given.
     return (
-      <div className={shake}>
+      <div ref={shakeRef} className={shake}>
         <Segmented
           label={field.label}
           value={value === true ? "yes" : value === false ? "no" : ""}
@@ -396,7 +424,7 @@ export function IntakeField({
     [describedBy, range ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={`flex flex-col gap-2 ${shake}`}>
+    <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
       <div className="relative">
         <span
           aria-hidden

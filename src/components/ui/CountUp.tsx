@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
+import { ease } from "@/lib/motion";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -40,12 +41,28 @@ export function CountUp({
     const startedAt = performance.now();
     let frame = 0;
     let cancelled = false;
+    // Sample the house ease.out curve directly (Newton-Raphson on the
+    // cubic, the same sampler SectionGrid's glide uses) so the count rides
+    // the one easing voice instead of a private cubic polynomial.
+    const [p1x, p1y, p2x, p2y] = ease.out;
+    const sampleEase = (t: number) => {
+      let u = t;
+      for (let k = 0; k < 5; k++) {
+        const mu = 1 - u;
+        const x = 3 * mu * mu * u * p1x + 3 * mu * u * u * p2x + u * u * u - t;
+        const dx = 3 * mu * mu * p1x + 6 * mu * u * (p2x - p1x) + 3 * u * u * (1 - p2x);
+        if (Math.abs(x) < 1e-4 || Math.abs(dx) < 1e-5) break;
+        u = Math.max(0, Math.min(1, u - x / dx));
+      }
+      const mu = 1 - u;
+      return 3 * mu * mu * u * p1y + 3 * mu * u * u * p2y + u * u * u;
+    };
     const tick = (now: number) => {
       if (cancelled) return;
       // The first animation frame can carry a timestamp from before the effect
       // started, so the floor keeps the first painted figure at the start value.
       const progress = Math.min(Math.max((now - startedAt) / duration, 0), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
+      const eased = sampleEase(progress);
       el.textContent = format(from + (value - from) * eased);
       if (progress < 1) {
         frame = requestAnimationFrame(tick);

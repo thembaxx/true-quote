@@ -8,6 +8,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type Ref,
 } from "react";
 import { CalendarDots, CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -125,6 +126,7 @@ export function IntakeDate({
   describedBy,
   invalid = false,
   shake = "",
+  shakeRef,
 }: {
   label: string;
   value: string | undefined;
@@ -133,6 +135,8 @@ export function IntakeDate({
   invalid?: boolean;
   /** The caller's invalid-shake class, kept on the field it belongs to. */
   shake?: string;
+  /** The caller's shake-retrigger ref, attached to the root below. */
+  shakeRef?: Ref<HTMLDivElement>;
 }) {
   const baseId = useId();
   const rangeId = `${baseId}-age`;
@@ -430,7 +434,7 @@ export function IntakeDate({
   const described = [describedBy, rangeId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={`flex flex-col gap-2 ${shake}`}>
+    <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
       <div
         ref={wrapperRef}
         className="relative"

@@ -3,7 +3,7 @@
 import { ArrowClockwise, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
-import { ease } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 
 /** A failed turn, framed as something that stopped rather than something that found nothing. */
 export function ErrorState({
@@ -24,7 +24,7 @@ export function ErrorState({
       role="alert"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: ease.out }}
+      transition={{ duration: duration.short, ease: ease.out }}
       className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-4 shadow-link-widget"
     >
       <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">

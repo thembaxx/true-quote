@@ -802,9 +802,10 @@
   /* Scroll-linked depth on the phone deck is owned by MobileDeckCard
    * (useScroll/useTransform in components/motion/primitives.tsx): the
    * centred card sits at scale 1 / opacity 1 and neighbours settle to
-   * 0.95 / 0.72. The --deck-offset custom property SectionGrid still
-   * writes drives its pager maths, not a CSS scale, so the two never
-   * multiply. Unwrapped deck cards keep no depth transform. */
+   * 0.95 / 0.72. SectionGrid writes no custom property on the scroll
+   * path — an inherited variable change would recalc every card subtree
+   * per frame for a value no rule consumed. Unwrapped deck cards keep
+   * no depth transform. */
   .result-grid > [data-mobile-deck-card] {
     transform-origin: center 35%;
     will-change: transform, opacity;

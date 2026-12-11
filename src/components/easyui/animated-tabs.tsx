@@ -102,7 +102,7 @@ export function AnimatedTabs({
 
       {renderContent && currentTab?.content && (
         <div className="relative">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={activeTab}
               initial={reduce ? false : { opacity: 0, y: 4 }}

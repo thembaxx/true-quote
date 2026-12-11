@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -121,6 +121,48 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
         <p className="pt-2 text-footnote text-ink-subtle">Full catches stay on each card below.</p>
       )}
     </div>
+  );
+}
+
+/**
+ * Swipe-to-remove with a velocity handoff (the Sheet pattern): the row owns
+ * its x motion value, so on release the finger's velocity carries into the
+ * settle spring instead of dead-stopping at the constraint. Dismissal starts
+ * the row's exit at once; this layer keeps travelling right underneath it.
+ */
+function SwipeToRemoveRow({
+  finePointer,
+  onRemove,
+  children,
+}: {
+  finePointer: boolean;
+  onRemove: () => void;
+  children: ReactNode;
+}) {
+  const x = useMotionValue(0);
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      style={{ x }}
+      drag={finePointer ? "x" : false}
+      dragDirectionLock
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.6}
+      dragMomentum={false}
+      onDragEnd={(_, info) => {
+        const projected = info.offset.x + projectMomentum(info.velocity.x);
+        const dismiss = projected > DISMISS_OFFSET_PX || info.velocity.x > DISMISS_VELOCITY_PX_S;
+        if (reduceMotion) {
+          if (dismiss) onRemove();
+          else x.set(0);
+          return;
+        }
+        animate(x, dismiss ? 360 : 0, { ...spring.gentle, velocity: info.velocity.x });
+        if (dismiss) onRemove();
+      }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -349,118 +391,109 @@ export function CompareSavedSheet({
                       <motion.li
                         key={key}
                         layout
-                        drag={finePointer ? "x" : false}
-                        dragDirectionLock
-                        dragConstraints={{ left: 0, right: 0 }}
-                        dragElastic={0.6}
-                        dragMomentum={false}
-                        onDragEnd={(_, info) => {
-                          const projected = info.offset.x + projectMomentum(info.velocity.x);
-                          if (
-                            projected > DISMISS_OFFSET_PX ||
-                            info.velocity.x > DISMISS_VELOCITY_PX_S
-                          ) {
-                            handleRemove(quote);
-                          }
-                        }}
                         exit={{ opacity: 0, scale: 0.98, x: 90 }}
                         transition={spring.gentle}
                       >
-                        <article className="rounded-card border border-line bg-page/55 p-4">
-                          <header className="flex items-start justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <ProviderTile name={quote.provider} size="md" />
-                              <div className="min-w-0">
-                                <p className="min-w-0 break-words text-footnote text-ink-subtle">
-                                  {quote.provider}
-                                </p>
-                                <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug text-ink">
-                                  {quote.name}
-                                </h4>
+                        <SwipeToRemoveRow
+                          finePointer={finePointer}
+                          onRemove={() => handleRemove(quote)}
+                        >
+                          <article className="rounded-card border border-line bg-page/55 p-4">
+                            <header className="flex items-start justify-between gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <ProviderTile name={quote.provider} size="md" />
+                                <div className="min-w-0">
+                                  <p className="min-w-0 break-words text-footnote text-ink-subtle">
+                                    {quote.provider}
+                                  </p>
+                                  <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug text-ink">
+                                    {quote.name}
+                                  </h4>
+                                </div>
                               </div>
-                            </div>
-                            <Tooltip label="Remove from shelf">
-                              <motion.button
-                                type="button"
-                                onClick={() => handleRemove(quote)}
-                                whileTap={press}
-                                transition={spring.snappy}
-                                aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                                className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                              >
-                                <X aria-hidden className="size-4" />
-                              </motion.button>
-                            </Tooltip>
-                          </header>
+                              <Tooltip label="Remove from shelf">
+                                <motion.button
+                                  type="button"
+                                  onClick={() => handleRemove(quote)}
+                                  whileTap={press}
+                                  transition={spring.snappy}
+                                  aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
+                                  className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                  <X aria-hidden className="size-4" />
+                                </motion.button>
+                              </Tooltip>
+                            </header>
 
-                          {quote.finePrintCatch && (
-                            <div className="mt-3 rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
-                              <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
-                                <WarningCircle
-                                  aria-hidden
-                                  className="size-3.5 shrink-0"
-                                  weight="fill"
-                                />
-                                The catch
-                              </p>
-                              <p className="mt-1.5 text-pretty text-callout text-ink">
-                                <CatchText text={quote.finePrintCatch} />
-                              </p>
-                            </div>
-                          )}
-
-                          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-                            <div className="flex items-baseline gap-1.5">
-                              <Figure value={formatZar(quote.monthlyZar)} size="figure" />
-                              <span className="text-caption text-ink-subtle">/ month</span>
-                            </div>
-                            {cheapest && (
-                              <Pill tone="verify" dot>
-                                Cheapest here
-                              </Pill>
+                            {quote.finePrintCatch && (
+                              <div className="mt-3 rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
+                                <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+                                  <WarningCircle
+                                    aria-hidden
+                                    className="size-3.5 shrink-0"
+                                    weight="fill"
+                                  />
+                                  The catch
+                                </p>
+                                <p className="mt-1.5 text-pretty text-callout text-ink">
+                                  <CatchText text={quote.finePrintCatch} />
+                                </p>
+                              </div>
                             )}
-                          </div>
 
-                          {group.quotes.length > 1 && !cheapest && (
-                            <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
-                              +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month
-                              over the cheapest here
-                            </p>
-                          )}
+                            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
+                              <div className="flex items-baseline gap-1.5">
+                                <Figure value={formatZar(quote.monthlyZar)} size="figure" />
+                                <span className="text-caption text-ink-subtle">/ month</span>
+                              </div>
+                              {cheapest && (
+                                <Pill tone="verify" dot>
+                                  Cheapest here
+                                </Pill>
+                              )}
+                            </div>
 
-                          {quote.riskLabel &&
-                            typeof quote.riskZar === "number" &&
-                            quote.riskZar > 0 && (
-                              <p className="mt-2 flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
-                                <span>{quote.riskLabel}</span>
-                                <span className="figure text-ink-muted">
-                                  {formatZar(quote.riskZar)}
-                                </span>
+                            {group.quotes.length > 1 && !cheapest && (
+                              <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
+                                +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month
+                                over the cheapest here
                               </p>
                             )}
 
-                          <div className="mt-3 flex flex-wrap items-center gap-1">
-                            {quote.evidence && (
+                            {quote.riskLabel &&
+                              typeof quote.riskZar === "number" &&
+                              quote.riskZar > 0 && (
+                                <p className="mt-2 flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
+                                  <span>{quote.riskLabel}</span>
+                                  <span className="figure text-ink-muted">
+                                    {formatZar(quote.riskZar)}
+                                  </span>
+                                </p>
+                              )}
+
+                            <div className="mt-3 flex flex-wrap items-center gap-1">
+                              {quote.evidence && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => onReopen(quote)}
+                                  icon={<ArrowRight aria-hidden className="size-4" />}
+                                >
+                                  Reopen
+                                </Button>
+                              )}
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => onReopen(quote)}
-                                icon={<ArrowRight aria-hidden className="size-4" />}
+                                loading={downloading === key}
+                                onClick={() => void download(quote)}
+                                icon={<DownloadSimple aria-hidden className="size-4" />}
                               >
-                                Reopen
+                                {downloaded === key ? "Download again" : "Download schedule"}
                               </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              loading={downloading === key}
-                              onClick={() => void download(quote)}
-                              icon={<DownloadSimple aria-hidden className="size-4" />}
-                            >
-                              {downloaded === key ? "Download again" : "Download schedule"}
-                            </Button>
-                          </div>
-                        </article>
+                            </div>
+                          </article>
+                        </SwipeToRemoveRow>
                       </motion.li>
                     );
                   })}

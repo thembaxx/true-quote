@@ -11,7 +11,7 @@ import {
 } from "react";
 import { ArrowUp, PencilSimpleLine, SlidersHorizontal, Stop } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { ease, press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 import { Tooltip } from "@/components/ui/Tooltip";
 
@@ -232,7 +232,9 @@ export function IntentBar({
         <motion.div
           initial={dock === "docked" ? { opacity: 0, y: 16, scale: 0.98 } : false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={dock === "docked" ? spring.gentle : { duration: 0.18, ease: ease.out }}
+          transition={
+            dock === "docked" ? spring.gentle : { duration: duration.short, ease: ease.out }
+          }
           className="flex flex-col gap-1.5"
         >
           <AnimatePresence initial={false}>
@@ -245,7 +247,7 @@ export function IntentBar({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -2 }}
-                transition={{ duration: 0.16 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
                 className="min-h-6 px-1 text-footnote text-ink-subtle"
               >
                 {status}

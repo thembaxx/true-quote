@@ -15,6 +15,7 @@ import {
 import {
   DISMISS_OFFSET_PX,
   DISMISS_VELOCITY_PX_S,
+  duration,
   ease,
   press,
   projectMomentum,
@@ -132,7 +133,7 @@ export function Sheet({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: ease.out }}
+                transition={{ duration: duration.short, ease: ease.out }}
                 className="fixed inset-0 z-50"
               >
                 <motion.div
@@ -178,7 +179,7 @@ export function Sheet({
                   dragControls={dragControls}
                   dragListener={false}
                   dragConstraints={{ top: 0, bottom: viewportHeight }}
-                  dragElastic={{ top: 0, bottom: 0.55 }}
+                  dragElastic={{ top: 0.3, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
                   className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-card-mid border border-line bg-shell text-ink shadow-overlay ${

@@ -60,11 +60,6 @@
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-press: 120ms;
-  --t-hover: 120ms; /* mirrors --duration-micro in globals.css / motion.ts */
-  --t-ui: 200ms;
 }
 /* dark: one true-neutral ground, elevation by lightness; two greys that read apart (not #aaa beside #969696) */
 :root[data-theme="dark"] {
