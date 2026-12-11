@@ -59,6 +59,8 @@ export const ease = {
   out: [0.16, 1, 0.3, 1] as const,
   /** Smooth symmetric curve for moves and looping pulses. */
   inOut: [0.32, 0.72, 0, 1] as const,
+  /** Strong symmetric curve for on-screen movement that travels a distance (deck glide). */
+  inOutStrong: [0.77, 0, 0.175, 1] as const,
   /** Value-change overshoot: amount digits, checks. */
   bounce: [0.34, 1.36, 0.64, 1] as const,
 } as const;

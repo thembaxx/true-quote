@@ -1,6 +1,6 @@
 # 026 — Add :active press feedback to plain buttons that lack it
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-11) — saved-toast Undo/dismiss shipped as motion buttons with `whileTap={press}` in aa40940 (the house exemplar, in place of this plan's plain-button CSS); quick-amount chips gained the CSS `active:scale-[0.97]` transition in the commit closing this plan. Step 4 grep: no remaining colour-only transitions on pressable plain buttons in the touched files — the toast buttons' CSS transitions cover colour while motion owns transform, the house Button pattern.
 - **Commit**: 460d6ff
 - **Severity**: MEDIUM
 - **Category**: Physicality & origin (§3)

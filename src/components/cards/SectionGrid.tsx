@@ -474,7 +474,8 @@ export function SectionGrid({
     }
   };
 
-  // Interruptible ease.out glide for the Prev/Next buttons: suspends CSS
+  // Interruptible 200ms ease-in-out-strong glide for the Prev/Next buttons
+  // (retargets from the current scrollLeft on rapid re-clicks): suspends CSS
   // snap momentarily so the browser does not fight scrollLeft updates, while
   // touch/wheel cancels it immediately so the thumb wins. Keyboard paging
   // (arrows, Home, End) passes `instant`: a key repeat held down must land
@@ -516,7 +517,7 @@ export function SectionGrid({
       return;
     }
 
-    const [p1x, p1y, p2x, p2y] = ease.out;
+    const [p1x, p1y, p2x, p2y] = ease.inOutStrong;
     const sampleBezierY = (t: number) => {
       // Newton-Raphson solve for cubic-bezier x(u) = t, then evaluate y(u).
       let u = t;
@@ -534,7 +535,7 @@ export function SectionGrid({
     glidingRef.current = true;
     el.style.scrollSnapType = "none";
     const startTime = performance.now();
-    const totalMs = duration.medium * 1000;
+    const totalMs = duration.short * 1000;
 
     const tick = (now: number) => {
       if (!scroller.current || !glidingRef.current) return;

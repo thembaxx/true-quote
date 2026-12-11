@@ -1,6 +1,6 @@
 # 024 — Tooltip: scale from trigger, instant after first, gate hover motion
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-11, aa40940) — scale-from-trigger at 0.97 on the positioned element itself (motion `x`/`y` carry the centring transform; no inner span), 120ms micro entry, instant succession via a 600ms window from the last close. Hover gating was applied app-wide including colour hovers, beyond this plan's boundary.
 - **Commit**: 460d6ff
 - **Severity**: MEDIUM
 - **Category**: Physicality & origin (§3) + Purpose/easing (§§1–2) + Accessibility (§6)

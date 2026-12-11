@@ -444,7 +444,7 @@ export function IntakeField({
               onClick={() => onChange(option)}
               aria-pressed={amount === option}
               className={
-                "inline-flex min-h-11 items-center rounded-control border px-3.5 text-footnote font-medium transition-colors duration-short " +
+                "inline-flex min-h-11 items-center rounded-control border px-3.5 text-footnote font-medium transition-[background-color,border-color,color,transform] duration-micro ease-ui active:scale-[0.97] " +
                 (amount === option
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-line bg-surface text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")

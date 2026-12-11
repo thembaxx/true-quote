@@ -1,6 +1,6 @@
 # 025 — Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-11) — keyboard-instant shipped in aa40940 (boolean `instant` flag instead of an opts object, same behaviour, call sites verified: only the keyboard handler passes it); pointer glide moved to `ease.inOutStrong` at `duration.short` (200ms) in the commit closing this plan.
 - **Commit**: 460d6ff
 - **Severity**: HIGH
 - **Category**: Purpose & frequency (§1) + Easing & duration (§2) + Interruptibility (§4)
