@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { motion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,11 +32,13 @@ export function Toggle({
   const descriptionId = useId();
 
   return (
-    <div
+    <motion.div
       data-toggle=""
       onClick={() => {
         if (!disabled) onChange(!checked);
       }}
+      whileTap={!disabled ? press : undefined}
+      transition={spring.snappy}
       className={cn(
         "group/toggle flex min-h-11 w-full items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent",
         disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer",
@@ -81,6 +83,6 @@ export function Toggle({
           />
         </Switch.Thumb>
       </Switch.Root>
-    </div>
+    </motion.div>
   );
 }

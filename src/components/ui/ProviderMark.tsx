@@ -46,7 +46,7 @@ const LOGO_IMG_PADDING: Record<ProviderTileSize, string> = {
 const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
   // 36px inline mark (marquee, captions): initials shrink with the tile, so
   // the mark stays a solid coloured tile instead of crammed 10px text.
-  sm: { box: "size-9 rounded-xs", text: "text-[12px]" },
+  sm: { box: "size-9 rounded-xs", text: "text-[13px]" },
   md: { box: "size-12 rounded-tile", text: "text-[15px]" },
   // Large tiles draw the one-letter monogram at logo scale (see
   // providerMonogram); acronyms stay whole at a step smaller.

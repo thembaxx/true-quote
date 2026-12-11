@@ -9,6 +9,7 @@ import {
   cardEntranceInitial,
   cardEntranceTransition,
   cardExit,
+  press,
   spring,
   staggerDelay,
 } from "@/lib/motion";
@@ -211,10 +212,7 @@ export function AnnualCostCard({
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
         <div className="mt-3">
-          <div
-            aria-hidden
-            className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-warn-soft"
-          >
+          <div aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-warn-soft">
             <motion.span
               className="h-full rounded-full bg-accent-fill"
               style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
@@ -269,11 +267,13 @@ export function AnnualCostCard({
       </div>
 
       <div className="mt-4 border-t border-line/80 pt-3.5">
-        <button
+        <motion.button
           type="button"
           onClick={open}
+          whileTap={press}
+          transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-semibold transition-[background-color,border-color,color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
               : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
@@ -285,7 +285,7 @@ export function AnnualCostCard({
             aria-hidden
             className="size-4 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
           />
-        </button>
+        </motion.button>
       </div>
     </motion.article>
   );

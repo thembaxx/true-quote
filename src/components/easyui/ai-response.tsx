@@ -27,7 +27,7 @@ import {
   Wrench,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { duration, ease } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 /* -------------------------------------------------------------------------- */
 /*  AIResponse — a streaming-ready AI message: markdown, code, sources, tools, */
@@ -414,9 +414,11 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
     <figure className={cx("my-4 overflow-hidden rounded-card", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
         <span className={`truncate font-mono text-caption ${muted}`}>{filename || language}</span>
-        <button
+        <motion.button
           type="button"
           onClick={() => copy(code)}
+          whileTap={press}
+          transition={spring.snappy}
           aria-label={copied ? "Code copied" : "Copy code"}
           className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
         >
@@ -426,7 +428,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
             <Copy aria-hidden className="h-3 w-3" />
           )}
           <span className={copied ? "text-verify" : ""}>{copied ? "Copied" : "Copy"}</span>
-        </button>
+        </motion.button>
       </figcaption>
       <pre
         tabIndex={0}
@@ -838,14 +840,16 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
 
   return (
     <div className={cx("pt-1", className)}>
-      <button
+      <motion.button
         type="button"
         aria-expanded={open}
         onClick={() => {
           setOpen((v) => !v);
           onToggleDetails?.();
         }}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color,transform] duration-micro active:scale-[0.97] [@media(hover:hover)]:hover:text-ink ${focus}`}
+        whileTap={press}
+        transition={spring.snappy}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color] duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
       >
         <Wrench aria-hidden className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
@@ -853,7 +857,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
           aria-hidden
           className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")}
         />
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {open && tools.length > 0 && (
@@ -903,9 +907,11 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
 
   return (
     <div className={cx("-ml-2 flex items-center gap-0.5", className)}>
-      <button
+      <motion.button
         type="button"
         onClick={copyContent}
+        whileTap={press}
+        transition={spring.snappy}
         className={iconBtn}
         aria-label={copied ? "Response copied" : "Copy response"}
         title="Copy"
@@ -915,45 +921,51 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         ) : (
           <Copy aria-hidden className="h-[15px] w-[15px]" />
         )}
-      </button>
+      </motion.button>
 
       {onRegenerate && (
-        <button
+        <motion.button
           type="button"
           onClick={onRegenerate}
           disabled={busy}
+          whileTap={!busy ? press : undefined}
+          transition={spring.snappy}
           className={`${iconBtn} disabled:pointer-events-none disabled:opacity-30`}
           aria-label="Regenerate response"
           title="Regenerate"
         >
           <ArrowClockwise aria-hidden className={cx("h-[15px] w-[15px]", busy && "animate-spin")} />
-        </button>
+        </motion.button>
       )}
 
       {onFeedback && (
         <>
           <span className="mx-1 h-4 w-px bg-line-strong" aria-hidden />
 
-          <button
+          <motion.button
             type="button"
             onClick={() => onFeedback?.("like")}
+            whileTap={press}
+            transition={spring.snappy}
             aria-pressed={feedback === "like"}
             aria-label="Good response"
             title="Good response"
             className={cx(iconBtn, feedback === "like" && "bg-muted text-ink")}
           >
             <ThumbsUp aria-hidden className="h-[15px] w-[15px]" />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
             onClick={() => onFeedback?.("dislike")}
+            whileTap={press}
+            transition={spring.snappy}
             aria-pressed={feedback === "dislike"}
             aria-label="Poor response"
             title="Poor response"
             className={cx(iconBtn, feedback === "dislike" && "bg-muted text-ink")}
           >
             <ThumbsDown aria-hidden className="h-[15px] w-[15px]" />
-          </button>
+          </motion.button>
         </>
       )}
     </div>
@@ -982,7 +994,7 @@ export interface AIResponseProps {
 export const AIResponse: React.FC<AIResponseProps> = ({
   content = "",
   status = "complete",
-  modelName = "EasyAI 2.0",
+  modelName = "",
   sources = [],
   accentColor,
   onRegenerate,

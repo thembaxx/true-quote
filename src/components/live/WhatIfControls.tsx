@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { press, spring } from "@/lib/motion";
 
 /**
  * Set by the phone sheet variant: inside a sheet the pinned verdict cannot
@@ -45,14 +47,16 @@ export function WhatIfControls({
         >
           {summary && <div className="min-w-0 text-caption text-ink-muted">{summary}</div>}
           {onReset && (
-            <button
+            <motion.button
               type="button"
               onClick={onReset}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-medium text-ink-muted transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              whileTap={press}
+              transition={spring.snappy}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <ArrowCounterClockwise aria-hidden className="size-3.5" />
               {resetLabel}
-            </button>
+            </motion.button>
           )}
         </div>
       )}

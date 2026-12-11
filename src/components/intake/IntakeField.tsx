@@ -2,12 +2,14 @@
 
 import { useId, useRef } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
 import { Segmented } from "@/components/ui/Segmented";
 import { IntakeDate } from "./IntakeDate";
 import { IntakeSelect } from "./IntakeSelect";
 import { FIELD_INPUT } from "./field-styles";
+import { press, spring } from "@/lib/motion";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
@@ -107,19 +109,21 @@ export function IntakeField({
           className={`flex flex-wrap gap-2 ${shake}`}
         >
           {quick.map((option) => (
-            <button
+            <motion.button
               key={option}
               type="button"
               onClick={() => onChange(option)}
-              className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-footnote font-medium text-ink transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              whileTap={press}
+              transition={spring.snappy}
+              className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {quickLabel(id, option)}
-            </button>
+            </motion.button>
           ))}
           {/* The stepper behind the quick row reaches higher (6 adults, 10
               children); say so, or a larger household reads the row as a cap. */}
           {config.max > (quick[quick.length - 1] ?? config.min) && (
-            <button
+            <motion.button
               type="button"
               onClick={() =>
                 onChange(
@@ -129,11 +133,13 @@ export function IntakeField({
                   ),
                 )
               }
+              whileTap={press}
+              transition={spring.snappy}
               aria-label={`More ${config.unit || field.label.toLowerCase()}`}
-              className="inline-flex min-h-11 items-center rounded-control border border-dashed border-line bg-surface px-4 text-footnote font-medium text-ink-muted transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center rounded-control border border-dashed border-line bg-surface px-4 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               More
-            </button>
+            </motion.button>
           )}
         </div>
       );
@@ -163,15 +169,17 @@ export function IntakeField({
         data-invalid={invalid || undefined}
         className={`flex items-center gap-3 ${shake}`}
       >
-        <button
+        <motion.button
           type="button"
           aria-label={`Decrease ${field.label}`}
           disabled={number <= config.min}
           onClick={() => onChange(decrease)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Minus aria-hidden className="size-4" weight="bold" />
-        </button>
+        </motion.button>
         <div className="flex w-20 flex-col items-center text-center">
           <input
             type="text"
@@ -203,15 +211,17 @@ export function IntakeField({
             {number} {unitLabel}
           </span>
         </div>
-        <button
+        <motion.button
           type="button"
           aria-label={`Increase ${field.label}`}
           disabled={number >= config.max}
           onClick={() => onChange(increase)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" weight="bold" />
-        </button>
+        </motion.button>
       </div>
     );
   }
@@ -246,7 +256,7 @@ export function IntakeField({
     };
 
     const stepButton =
-      "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+      "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
     return (
       <div
@@ -266,15 +276,17 @@ export function IntakeField({
                 Child {index + 1} age
               </label>
               <div className="flex items-center gap-2">
-                <button
+                <motion.button
                   type="button"
                   aria-label={`Decrease child ${index + 1} age`}
                   disabled={shownAge === undefined || shownAge <= 0}
                   onClick={() => setAge(index, Math.max(0, (shownAge ?? 1) - 1))}
+                  whileTap={press}
+                  transition={spring.snappy}
                   className={stepButton}
                 >
                   <Minus aria-hidden className="size-4" weight="bold" />
-                </button>
+                </motion.button>
                 <input
                   ref={(element) => {
                     ageInputRefs.current[index] = element;
@@ -296,15 +308,17 @@ export function IntakeField({
                   aria-describedby={agesDescribedBy}
                   className={`${FIELD_INPUT} tabular-nums`}
                 />
-                <button
+                <motion.button
                   type="button"
                   aria-label={`Increase child ${index + 1} age`}
                   disabled={shownAge !== undefined && shownAge >= 99}
                   onClick={() => setAge(index, Math.min(99, (shownAge ?? 0) + 1))}
+                  whileTap={press}
+                  transition={spring.snappy}
                   className={stepButton}
                 >
                   <Plus aria-hidden className="size-4" weight="bold" />
-                </button>
+                </motion.button>
               </div>
             </div>
           );

@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { motion, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -63,10 +63,14 @@ export function Segmented<V extends string>({
                 className="absolute inset-0 rounded-pill border border-line-strong bg-shell shadow-rest"
               />
             )}
-            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
+            <motion.span
+              whileTap={press}
+              transition={spring.snappy}
+              className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
               {checked && option.activeIcon ? option.activeIcon : option.icon}
               {option.label}
-            </span>
+            </motion.span>
           </RadioGroup.Item>
         );
       })}

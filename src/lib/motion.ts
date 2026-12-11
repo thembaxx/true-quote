@@ -86,11 +86,7 @@ export function cardEntranceAnimate(reduce: boolean | null) {
 }
 
 /** Tactile spring + short fade arrival aligned to each card's stagger beat. */
-export function cardEntranceTransition(
-  delay: number,
-  reduce: boolean | null,
-  withLayout = false,
-) {
+export function cardEntranceTransition(delay: number, reduce: boolean | null, withLayout = false) {
   if (reduce) {
     return { duration: duration.micro, ease: ease.out } as const;
   }

@@ -15,6 +15,7 @@ import {
   DISMISS_VELOCITY_PX_S,
   duration,
   ease,
+  press,
   projectMomentum,
   spring,
 } from "@/lib/motion";
@@ -299,18 +300,20 @@ export function CompareSavedSheet({
                         : "Same monthly price"}
                     </p>
                     <Tooltip label="Hide figures that are the same across these quotes">
-                      <button
+                      <motion.button
                         type="button"
                         aria-pressed={diffOnly}
                         onClick={() => setDiffOnly(!diffOnly)}
-                        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        whileTap={press}
+                        transition={spring.snappy}
+                        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           diffOnly
                             ? "border-accent/35 bg-accent-soft/65 text-accent"
                             : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                         }`}
                       >
                         Differences only
-                      </button>
+                      </motion.button>
                     </Tooltip>
                   </span>
                 )}
@@ -377,14 +380,16 @@ export function CompareSavedSheet({
                               </div>
                             </div>
                             <Tooltip label="Remove from shelf">
-                              <button
+                              <motion.button
                                 type="button"
                                 onClick={() => handleRemove(quote)}
+                                whileTap={press}
+                                transition={spring.snappy}
                                 aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                                className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                               >
                                 <X aria-hidden className="size-4" />
-                              </button>
+                              </motion.button>
                             </Tooltip>
                           </header>
 

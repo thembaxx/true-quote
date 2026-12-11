@@ -105,10 +105,7 @@ export function Slider({
         )}
       </div>
       <div className="relative flex h-11 items-center">
-        <span
-          aria-hidden
-          className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line"
-        >
+        <span aria-hidden className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line">
           <span
             className="block h-full w-full rounded-full bg-accent-fill"
             style={{ transform: `translateX(-${100 - pct}%)` }}

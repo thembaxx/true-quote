@@ -1,8 +1,10 @@
 "use client";
 
 import { formatZar } from "@/lib/engine/money";
+import { motion } from "motion/react";
 import { Slider } from "@/components/ui/Slider";
 import { Toggle } from "@/components/ui/Toggle";
+import { press, spring } from "@/lib/motion";
 
 /**
  * The budget verdict for one option row. An absent verdict means the person
@@ -60,14 +62,16 @@ export function BudgetControl({
         format={formatZar}
         numeric
       />
-      <button
+      <motion.button
         type="button"
         onClick={() => onChange(null)}
+        whileTap={press}
+        transition={spring.snappy}
         aria-label={`Remove the ${formatZar(budget)} a month budget`}
-        className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Remove budget
-      </button>
+      </motion.button>
     </div>
   );
 }

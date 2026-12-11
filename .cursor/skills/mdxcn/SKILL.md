@@ -209,7 +209,7 @@ Full table: https://mdxcn.dev/docs/grammar.
 ## Import
 
 ```tsx
-import { GraphFlow } from "@/registry/default/graph-flow/graph-flow"
+import { GraphFlow } from "@/registry/default/graph-flow/graph-flow";
 ```
 
 Named export matches the folder: `graph-<name>/graph-<name>`. Do not invent a barrel. Skip this when the host is Comark, Knap, or plain Markdown.
@@ -218,10 +218,10 @@ MDX wiring (once per app). `withMdxcn` keeps parsing working when a docs framewo
 
 ```tsx
 // mdx-components.tsx
-import { withMdxcn } from "@/registry/default/mdx/mdx"
+import { withMdxcn } from "@/registry/default/mdx/mdx";
 
 export function useMDXComponents(components) {
-  return withMdxcn({ ...components, GraphTimeline, Callout })
+  return withMdxcn({ ...components, GraphTimeline, Callout });
 }
 ```
 
@@ -230,7 +230,7 @@ In a plain `.md` that a site renders with `withMdxcn`, `> [!WARNING]` is already
 Comark wiring (once per app, after `all.json`):
 
 ```tsx
-import { graphComponents } from "@/registry/default/graph-comark/graph-comark"
+import { graphComponents } from "@/registry/default/graph-comark/graph-comark";
 ```
 
 Pass `graphComponents` to Comark's `components` prop.
@@ -238,12 +238,12 @@ Pass `graphComponents` to Comark's `components` prop.
 Knap wiring (once per app, after `all.json`):
 
 ```tsx
-import { createEngine, standardFilters } from "knap"
-import { graphFilters } from "@/registry/default/graph-knap/graph-knap"
+import { createEngine, standardFilters } from "knap";
+import { graphFilters } from "@/registry/default/graph-knap/graph-knap";
 
 const engine = createEngine({
   filters: { ...standardFilters, ...graphFilters },
-})
+});
 ```
 
 The Knap CLI does not load these filters.
@@ -251,18 +251,18 @@ The Knap CLI does not load these filters.
 Subset (only some graphs copied):
 
 ```tsx
-import { createGraphComponents } from "@/registry/default/graph-comark/graph-comark"
-import { GraphTable } from "@/registry/default/graph-table/graph-table"
+import { createGraphComponents } from "@/registry/default/graph-comark/graph-comark";
+import { GraphTable } from "@/registry/default/graph-table/graph-table";
 
 const graphComponents = createGraphComponents({
   "graph-table": GraphTable,
-})
+});
 ```
 
 ```ts
-import { createGraphFilters } from "@/registry/default/graph-knap/graph-knap"
+import { createGraphFilters } from "@/registry/default/graph-knap/graph-knap";
 
-const graphFilters = createGraphFilters(["graph_table", "graph_timeline"])
+const graphFilters = createGraphFilters(["graph_table", "graph_timeline"]);
 ```
 
 ## Rules

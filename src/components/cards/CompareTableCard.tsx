@@ -12,6 +12,8 @@ import {
   cardEntranceInitial,
   cardEntranceTransition,
   cardExit,
+  press,
+  spring,
 } from "@/lib/motion";
 import type { Category } from "@/lib/verify/grounding";
 
@@ -79,18 +81,20 @@ export function CompareTableCard({
         </div>
         {canToggle && (
           <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
-            <button
+            <motion.button
               type="button"
               aria-pressed={showDiffsOnly}
               onClick={() => setShowDiffsOnly(!showDiffsOnly)}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              whileTap={press}
+              transition={spring.snappy}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
                   ? "border-accent/30 bg-accent-soft/65 text-accent"
                   : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
               }`}
             >
               {showDiffsOnly ? "Differences only" : "All terms"}
-            </button>
+            </motion.button>
           </Tooltip>
         )}
       </div>

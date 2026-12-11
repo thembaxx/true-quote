@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { duration, ease, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 /** Adapted from EasyUI's Animated Tabs (easyui.site), re-themed as a quiet segmented control. */
 export interface TabItem {
@@ -64,13 +64,15 @@ export function AnimatedTabs({
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
           return (
-            <button
+            <motion.button
               key={tab.id}
               type="button"
               onClick={() => handleTabClick(tab.id)}
+              whileTap={press}
+              transition={spring.snappy}
               aria-pressed={active}
               className={cx(
-                "relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xs px-3.5 text-footnote font-semibold transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "relative inline-flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-xs px-3.5 text-footnote font-semibold transition-[color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 active ? "text-ink" : "text-ink-muted hover:text-ink",
               )}
             >
@@ -91,7 +93,7 @@ export function AnimatedTabs({
                   </span>
                 )}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

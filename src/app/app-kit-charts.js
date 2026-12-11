@@ -214,7 +214,7 @@
       t = document.createElement("div");
       t.className = "chart-tip";
       t.style.cssText =
-        "position:absolute;pointer-events:none;padding:6px 8px;font:inherit;font-size:12px;line-height:1.35;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity 120ms ease;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--grid,#e5e7eb)";
+        "position:absolute;pointer-events:none;padding:6px 8px;font:inherit;font-size:13px;line-height:1.5;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity 120ms ease;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--grid,#e5e7eb)";
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
       el.appendChild(t);
     }
@@ -576,7 +576,7 @@
     return n;
   }
   const legendCss =
-    ":where(.chart-legend){list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:16px;color:var(--muted,#5f6368)}:where(.chart-legend li){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}:where(.chart-legend svg){flex:none;overflow:visible}@media (max-width:480px){:where(.chart-legend){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}";
+    ":where(.chart-legend){list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:18px;color:var(--muted,#5f6368)}:where(.chart-legend li){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}:where(.chart-legend svg){flex:none;overflow:visible}@media (max-width:480px){:where(.chart-legend){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}";
   function legendEl(items, target) {
     if (!document.getElementById("charts-legend-css")) {
       const st = document.createElement("style");
@@ -1215,7 +1215,7 @@
     const t = document.createElement("div");
     t.style.cssText =
       "position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-variant-numeric:tabular-nums";
-    t.innerHTML = `<div style="font-size:${Math.round(size / 5.5)}px;font-weight:600;line-height:1">${esc(label)}</div>${sub ? `<div style="font-size:12px;opacity:.7;margin-top:4px">${esc(sub)}</div>` : ""}`;
+    t.innerHTML = `<div style="font-size:${Math.round(size / 5.5)}px;font-weight:600;line-height:1">${esc(label)}</div>${sub ? `<div style="font-size:13px;opacity:.7;margin-top:4px">${esc(sub)}</div>` : ""}`;
     wrap.appendChild(t);
     el.appendChild(wrap);
   }

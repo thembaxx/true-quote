@@ -189,7 +189,9 @@ export function SectionGrid({
 
   const providerOptions = useMemo(() => {
     const counts = new Map<string, number>();
-    const fromItems = items.map(providerOf).filter((provider): provider is string => Boolean(provider));
+    const fromItems = items
+      .map(providerOf)
+      .filter((provider): provider is string => Boolean(provider));
     if (fromItems.length > 0) {
       for (const name of fromItems) {
         counts.set(name, (counts.get(name) ?? 0) + 1);
@@ -413,7 +415,10 @@ export function SectionGrid({
       hasGeometry && list[targetIndex]
         ? Math.min(
             maxScroll || Infinity,
-            Math.max(0, list[targetIndex].getBoundingClientRect().left - list[0].getBoundingClientRect().left),
+            Math.max(
+              0,
+              list[targetIndex].getBoundingClientRect().left - list[0].getBoundingClientRect().left,
+            ),
           )
         : targetIndex * step;
 
@@ -511,13 +516,15 @@ export function SectionGrid({
             quote. Ask again and it will be rebuilt from the source datasets.
           </p>
         </div>
-        <button
+        <motion.button
           type="button"
           onClick={adjustAndAskAgain}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          whileTap={press}
+          transition={spring.snappy}
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
-        </button>
+        </motion.button>
       </div>
     );
   }
@@ -790,13 +797,15 @@ export function SectionGrid({
                 </p>
               </div>
             </div>
-            <button
+            <motion.button
               type="button"
               onClick={adjustAndAskAgain}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              whileTap={press}
+              transition={spring.snappy}
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
-            </button>
+            </motion.button>
           </motion.div>
         ) : visibleItems.length > 0 ? (
           <>

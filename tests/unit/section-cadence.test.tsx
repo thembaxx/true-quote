@@ -203,5 +203,3 @@ describe("SectionGrid provider filter pill row", () => {
     expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
   });
 });
-
-

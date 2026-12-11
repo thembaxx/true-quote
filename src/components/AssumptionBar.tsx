@@ -1,7 +1,9 @@
 "use client";
 
 import { PencilSimple } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import type { AssumptionChip } from "@/lib/assumptions";
+import { press, spring } from "@/lib/motion";
 
 /**
  * The inputs a priced turn ran on, stated in the open. It is a receipt, not a
@@ -39,14 +41,16 @@ export function AssumptionBar({
         ))}
       </span>
       {onChange && (
-        <button
+        <motion.button
           type="button"
           onClick={onChange}
-          className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-caption font-medium text-accent transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-caption font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <PencilSimple aria-hidden className="size-3.5" />
           Adjust details
-        </button>
+        </motion.button>
       )}
     </div>
   );

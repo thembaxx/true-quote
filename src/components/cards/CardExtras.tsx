@@ -2,14 +2,14 @@
 
 import { useId, useRef, useState } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
-import { duration, ease } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -259,9 +259,11 @@ export function CatchBlock({
         </p>
       </div>
       {catchClamps && (
-        <button
+        <motion.button
           type="button"
           onClick={toggleCatch}
+          whileTap={press}
+          transition={spring.snappy}
           aria-expanded={catchExpanded}
           aria-controls={catchId}
           aria-label={
@@ -269,10 +271,10 @@ export function CatchBlock({
               ? `Show less of the catch for ${provider} ${name}`
               : `Read full catch for ${provider} ${name}`
           }
-          className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color,transform] duration-micro ease-ui active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {catchExpanded ? "Show less" : "Read full catch"}
-        </button>
+        </motion.button>
       )}
     </div>
   );

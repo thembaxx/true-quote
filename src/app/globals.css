@@ -124,8 +124,8 @@
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.5;
   --text-caption--letter-spacing: 0;
-  --text-micro: 0.75rem;
-  --text-micro--line-height: 1.25;
+  --text-micro: 0.8125rem;
+  --text-micro--line-height: 1.4;
   --text-micro--letter-spacing: 0.01em;
   --text-figure-hero: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
   --text-figure-hero--line-height: 1.02;
@@ -1052,4 +1052,10 @@
     var(--graph-frame) 0 2px,
     transparent 2px 7px
   );
+}
+
+@utility text-micro {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: var(--text-micro--letter-spacing);
 }
