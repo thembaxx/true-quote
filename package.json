@@ -49,6 +49,7 @@
     "check:agents": "node scripts/agent-text-check.mjs",
     "check:emdash": "node scripts/em-dash-check.mjs",
     "visual:audit": "node scripts/visual-audit.mjs",
+    "accessibility:audit": "node scripts/accessibility-audit.mjs",
     "audit:agents": "node scripts/agent-text-audit.mjs"
   },
   "dependencies": {

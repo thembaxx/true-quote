@@ -73,6 +73,15 @@ components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCa
 
 ## Decision log
 
+- 2026-12-11 — Origin-informed refinements (`docs/research/origin-ai-budget-planner/`,
+  `plans/origin-implementation-plan.md`): the shared offer shell gains an optional
+  quantified-impact widget, a category chip and a per-card action label (all copied from
+  tool rows, never computed); the pinned verdict states a like-for-like change from the
+  previous comparison; the empty-state trust line and the intake header state no-account /
+  no-phone positioning explicitly; the working card drops its gradient sweep for the dots
+  signal and carries the honest footer. An `/accessibility` page declares supported
+  features. Additive within existing components; no new catalog component and no
+  frozen-surface change.
 - 2026-12-10 — One card per category ask, composed at runtime: the single
   generic comparison card is replaced by MedicalAidCard (cover-share bars),
   InsuranceCard (excess spotlight), PersonalLoanCard (instalment breakdown),

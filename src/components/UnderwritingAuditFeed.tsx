@@ -65,12 +65,6 @@ export function UnderwritingAuditFeed({
       transition={spring.gentle}
       className="squircle relative w-full overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest"
     >
-      {active && (
-        <span
-          aria-hidden
-          className="audit-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-accent/10 to-transparent"
-        />
-      )}
       <p role="status" aria-live="polite" className="sr-only">
         {summary}
       </p>
@@ -178,6 +172,17 @@ export function UnderwritingAuditFeed({
             ))
           )}
         </ol>
+
+        {finished && !failed && (
+          <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
+            <ShieldCheck
+              aria-hidden
+              className="mt-px size-3.5 shrink-0 text-verify"
+              weight="fill"
+            />
+            <span>Indicative 2025 rates. No provider is contacted.</span>
+          </footer>
+        )}
 
         {failed && (
           <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">

@@ -42,6 +42,7 @@ export const OFFER_NUMERIC_ATTRIBUTES: readonly OfferAttributeDef[] = [
   { key: "monthlyFeeZar", label: "Account fee" },
   { key: "minLimitZar", label: "Lowest limit" },
   { key: "maxLimitZar", label: "Highest limit" },
+  { key: "impactZar", label: "Impact" },
   { key: "gpCopayZar", label: "GP co-payment" },
   { key: "specialistCopayZar", label: "Specialist co-payment" },
   { key: "admissionCopayZar", label: "Hospital admission co-payment" },
@@ -51,6 +52,7 @@ export const OFFER_NUMERIC_ATTRIBUTES: readonly OfferAttributeDef[] = [
 export const OFFER_STRING_ATTRIBUTES: readonly OfferAttributeDef[] = [
   { key: "dayToDayNote", label: "Day-to-day note" },
   { key: "waitingPeriodNote", label: "Waiting-period note" },
+  { key: "impactLabel", label: "Impact label" },
 ];
 
 /**
@@ -93,6 +95,7 @@ export const BUILDER_ATTRIBUTE_KEYS = {
     "monthlyServiceFeeZar",
     "monthlyCreditLifeZar",
     "initiationFeeZar",
+    "impactZar",
     "totalCostZar",
     "totalRepayableZar",
   ],
@@ -116,5 +119,6 @@ export const BUILDER_ATTRIBUTE_KEYS = {
     "gpCopayZar",
     "specialistCopayZar",
     "admissionCopayZar",
+    "impactZar",
   ],
 } as const;

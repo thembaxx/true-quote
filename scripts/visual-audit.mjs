@@ -20,10 +20,12 @@ const ROUTES = [
   { path: "/", slug: "results", seed: true },
   { path: "/help", slug: "help" },
   { path: "/privacy", slug: "privacy" },
+  { path: "/accessibility", slug: "accessibility" },
 ];
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 },
+  { name: "phone-small", width: 320, height: 568 },
 ];
 const OUT = join(process.cwd(), "test-results", "visual-audit");
 

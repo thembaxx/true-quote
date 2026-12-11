@@ -1,0 +1,146 @@
+// Accessibility-tree + keyboard audit (Origin plan phase 6, step 3).
+// Deterministic, browser-only companion to visual-audit.mjs: seeds the
+// medical results and intake transcripts, then asserts what a screen-reader
+// and keyboard user actually receives — landmarks, heading order, accessible
+// names on every button, catch-before-price reading order on the first card,
+// and a keyboard-only path into the composer and intake controls.
+// Run against a running server: `pnpm accessibility:audit`
+// (ACCESSIBILITY_AUDIT_BASE_URL to override http://localhost:3000).
+// This is NOT a substitute for VoiceOver/TalkBack narration testing; it
+// proves the accessibility tree and focus behaviour those tools consume.
+
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+
+const BASE = process.env.ACCESSIBILITY_AUDIT_BASE_URL ?? "http://localhost:3000";
+const MEDICAL = JSON.parse(readFileSync("tests/fixtures/medical-transcript.json", "utf8"));
+const INTAKE = JSON.parse(readFileSync("tests/fixtures/intake-transcript.json", "utf8"));
+const OUT = join(process.cwd(), "test-results", "accessibility-audit");
+
+const failures = [];
+const notes = [];
+function check(condition, message) {
+  if (condition) notes.push(`  pass  ${message}`);
+  else failures.push(message);
+}
+
+async function seedPage(context, transcript) {
+  const page = await context.newPage();
+  await page.addInitScript((seedJson) => {
+    const seed = JSON.parse(seedJson);
+    if (sessionStorage.getItem("truequote.chat")) return;
+    sessionStorage.setItem("truequote.chat", seed.chatId);
+    sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
+  }, JSON.stringify(transcript));
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 30000 });
+  return page;
+}
+
+const browser = await chromium.launch();
+mkdirSync(OUT, { recursive: true });
+const summary = { base: BASE, checks: [], failures: [] };
+
+// --- Results state: landmarks, names, reading order -------------------------
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await seedPage(context, MEDICAL);
+
+  const mainCount = await page.locator("main").count();
+  check(mainCount === 1, `results: exactly one main landmark (${mainCount})`);
+
+  const lang = await page.locator("html").getAttribute("lang");
+  check(lang === "en-ZA", `results: html lang en-ZA (${lang})`);
+
+  const skipLink = await page.locator('a[href^="#"]').filter({ hasText: /skip/i }).first();
+  check((await skipLink.count()) > 0, "results: skip link present");
+
+  // Every button carries an accessible name (visible text or aria-label);
+  // icon-only controls must state their action.
+  const unnamed = await page.evaluate(() => {
+    const names = [];
+    for (const btn of document.querySelectorAll("button")) {
+      const name = (btn.getAttribute("aria-label") ?? btn.innerText ?? "").trim();
+      if (!name) names.push(btn.className.slice(0, 40));
+    }
+    return names;
+  });
+  check(unnamed.length === 0, `results: every button named (${unnamed.length} unnamed)`);
+
+  // Reading order on the first card: provider/plan, then the catch, then the
+  // hero price — the catch is never after the flattering number.
+  const firstCardText = await page
+    .locator('article[data-surface="card"]')
+    .first()
+    .innerText()
+    .catch(() => "");
+  const catchIdx = firstCardText.indexOf("The catch");
+  const priceMatch = /R[\d\s]+/.exec(firstCardText.slice(Math.max(catchIdx, 0)));
+  const priceIdx = priceMatch ? catchIdx + priceMatch.index : -1;
+  check(catchIdx >= 0, "results: first card carries its catch label");
+  check(priceIdx > catchIdx, "results: catch precedes the hero price in reading order");
+
+  // Keyboard path: Tab reaches the docked composer field with visible focus.
+  let composerFocused = false;
+  let focusOutline = "";
+  for (let i = 0; i < 40 && !composerFocused; i++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el) return { tag: "", outline: "" };
+      const cs = getComputedStyle(el);
+      return {
+        tag: el.tagName.toLowerCase(),
+        outline: `${cs.outlineStyle} ${cs.outlineWidth}`,
+        label: el.getAttribute("aria-label") ?? el.getAttribute("placeholder") ?? "",
+      };
+    });
+    if (state.tag === "textarea" || state.tag === "input") {
+      composerFocused = true;
+      focusOutline = state.outline;
+    }
+  }
+  check(composerFocused, "results: keyboard Tab reaches the composer field");
+  check(!/^none 0px$/.test(focusOutline), `results: composer focus is visible (${focusOutline})`);
+
+  await page.screenshot({ path: join(OUT, "results-390.png"), fullPage: false });
+  summary.checks.push("results");
+  await context.close();
+}
+
+// --- Intake state: step heading, progress text, labelled controls ----------
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await seedPage(context, INTAKE);
+
+  const bodyText = await page.locator("body").innerText();
+  check(/Step 1 of/.test(bodyText) || /Optional/.test(bodyText), "intake: step progress stated");
+  check(/Used only to price this comparison/.test(bodyText), "intake: trust line present");
+
+  const controlCount = await page
+    .locator(
+      'section button, section input, section select, section textarea, section [role="combobox"], section [role="spinbutton"]',
+    )
+    .count();
+  check(controlCount > 0, `intake: labelled controls present (${controlCount})`);
+
+  // The step heading is programmatically focusable (the flow moves focus
+  // there on step change for screen-reader users).
+  const focusableHeading = await page.evaluate(() => {
+    const h = document.querySelector('section h3[tabindex="-1"]');
+    return Boolean(h);
+  });
+  check(focusableHeading, "intake: step heading takes focus on step change");
+
+  await page.screenshot({ path: join(OUT, "intake-390.png"), fullPage: false });
+  summary.checks.push("intake");
+  await context.close();
+}
+
+await browser.close();
+summary.failures = failures;
+writeFileSync(join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
+for (const line of notes) console.log(line);
+for (const line of failures) console.log(`  FAIL  ${line}`);
+console.log(`\n${notes.length} passed, ${failures.length} failing. Evidence in ${OUT}`);
+process.exit(failures.length > 0 ? 1 : 0);

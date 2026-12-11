@@ -35,10 +35,23 @@ import {
   CostSpotlight,
   CoverBars,
   ExcessSpotlight,
+  ImpactSpotlight,
   InstalmentBreakdown,
   LimitRangeBar,
 } from "@/components/cards/CardWidgets";
+import { Pill } from "@/components/ui/Pill";
 import { cardWidgetKinds } from "@/lib/card-widgets";
+
+/** Origin-style category eyebrow a row may carry (SAVINGS, CREDIT, RESERVES…). */
+export type OfferCategoryChip = "cash-flow" | "spending" | "reserves" | "savings" | "credit";
+
+const CATEGORY_CHIP_LABEL: Record<OfferCategoryChip, string> = {
+  "cash-flow": "Cash flow",
+  spending: "Spending",
+  reserves: "Reserves",
+  savings: "Savings",
+  credit: "Credit",
+};
 
 /** Every prop any offer card variant can hero or list, copied from a tool row. */
 export interface OfferCardProps {
@@ -51,6 +64,12 @@ export interface OfferCardProps {
   finePrintCatch: string;
   rank?: number;
   withinBudget?: boolean;
+  /** Quantified impact copied from the tool row (the catch, sized). */
+  impactZar?: number;
+  impactLabel?: string;
+  /** Overrides the card's one detail action label; the catch still leads. */
+  nextActionLabel?: string;
+  categoryChip?: OfferCategoryChip;
   tier?: "hospital-only" | "saver" | "comprehensive";
   excessZar?: number;
   annualPremiumZar?: number;
@@ -117,6 +136,10 @@ export function OfferCardShell({
     finePrintCatch,
     rank,
     withinBudget,
+    impactZar,
+    impactLabel,
+    nextActionLabel,
+    categoryChip,
     tier,
     excessZar,
     annualPremiumZar,
@@ -175,6 +198,11 @@ export function OfferCardShell({
   // Widgets the row earned: figures they already show are not repeated as
   // attribute rows beneath them (the detail sheet still lists every row).
   const kinds = cardWidgetKinds(card);
+  // When the impact widget already sizes a charge, its attribute row and
+  // sheet row would repeat the same figure; suppress by label so a future
+  // impact sourced elsewhere never hides an unrelated charge.
+  const impactIsInitiation = impactLabel === "Initiation fee once-off";
+  const impactIsLateJoiner = impactLabel === "Late-joiner penalty a month";
   useDeckRegistration({
     productId,
     category,
@@ -207,13 +235,15 @@ export function OfferCardShell({
     detailRows.push({ label: "Service fee a month", value: formatZar(monthlyServiceFeeZar) });
   if (monthlyCreditLifeZar !== undefined)
     detailRows.push({ label: "Credit life a month", value: formatZar(monthlyCreditLifeZar) });
-  if (initiationFeeZar !== undefined)
+  if (initiationFeeZar !== undefined && !impactIsInitiation)
     detailRows.push({ label: "Initiation fee once-off", value: formatZar(initiationFeeZar) });
-  if (lateJoinerPenaltyZar !== undefined && lateJoinerPenaltyZar > 0)
+  if (lateJoinerPenaltyZar !== undefined && lateJoinerPenaltyZar > 0 && !impactIsLateJoiner)
     detailRows.push({
       label: "Late-joiner penalty a month",
       value: formatZar(lateJoinerPenaltyZar),
     });
+  if (impactZar !== undefined)
+    detailRows.push({ label: impactLabel ?? "Impact", value: formatZar(impactZar) });
   if (totalCostZar !== undefined)
     detailRows.push({ label: "Cost of credit", value: formatZar(totalCostZar) });
   // The cover shares the phone card hides ride along to the sheet, so the
@@ -227,6 +257,8 @@ export function OfferCardShell({
     detailRows.push({ label: "Hospital cover", value: `${admissionCoverPct}%` });
   if (chronicMedsCoverPct !== undefined)
     detailRows.push({ label: "Chronic meds cover", value: `${chronicMedsCoverPct}%` });
+
+  const actionLabel = nextActionLabel?.trim() ? nextActionLabel.trim() : "View details";
 
   const open = () =>
     openOffer({
@@ -270,18 +302,21 @@ export function OfferCardShell({
             {name}
           </span>
         </h3>
-        {rank ? (
-          <span
-            aria-hidden
-            className={`shrink-0 self-start rounded-md px-2 py-0.5 text-caption tabular-nums ${
-              rank === 1
-                ? "border border-accent/20 bg-accent-soft font-semibold text-accent dark:border-accent/25"
-                : "border border-line bg-inset/70 font-medium text-ink-subtle"
-            }`}
-          >
-            {String(rank).padStart(2, "0")}
-          </span>
-        ) : null}
+        <div className="flex shrink-0 flex-col items-end gap-1 self-start">
+          {categoryChip && <Pill tone="neutral">{CATEGORY_CHIP_LABEL[categoryChip]}</Pill>}
+          {rank ? (
+            <span
+              aria-hidden
+              className={`shrink-0 self-start rounded-md px-2 py-0.5 text-caption tabular-nums ${
+                rank === 1
+                  ? "border border-accent/20 bg-accent-soft font-semibold text-accent dark:border-accent/25"
+                  : "border border-line bg-inset/70 font-medium text-ink-subtle"
+              }`}
+            >
+              {String(rank).padStart(2, "0")}
+            </span>
+          ) : null}
+        </div>
       </header>
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
@@ -301,6 +336,11 @@ export function OfferCardShell({
           </div>
         )}
         {kinds.map((kind) => {
+          if (kind === "impact") {
+            return (
+              <ImpactSpotlight key={kind} label={impactLabel ?? "Impact"} amountZar={impactZar} />
+            );
+          }
           if (kind === "limit-range") {
             return (
               <LimitRangeBar
@@ -393,8 +433,8 @@ export function OfferCardShell({
             monthlyCreditLifeZar: kinds.includes("instalment-breakdown")
               ? undefined
               : monthlyCreditLifeZar,
-            initiationFeeZar,
-            lateJoinerPenaltyZar,
+            initiationFeeZar: impactIsInitiation ? undefined : initiationFeeZar,
+            lateJoinerPenaltyZar: impactIsLateJoiner ? undefined : lateJoinerPenaltyZar,
             lateJoinerPenaltyPct,
             totalRepayableZar,
             monthsToSettle: kinds.includes("cost-to-settle") ? undefined : monthsToSettle,
@@ -441,7 +481,7 @@ export function OfferCardShell({
           onClick={open}
           whileTap={press}
           transition={spring.snappy}
-          aria-label={`View details for ${provider} ${name} and shortlist`}
+          aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
           className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
@@ -449,7 +489,7 @@ export function OfferCardShell({
           }`}
         >
           <Eye aria-hidden className="size-4" />
-          View details
+          {actionLabel}
           <CaretRight
             aria-hidden
             className="size-4 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"

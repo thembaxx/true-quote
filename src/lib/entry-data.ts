@@ -42,16 +42,18 @@ export const ENTRY_LEGAL_LINKS = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Help", href: "/help" },
   { label: "Data Usage", href: "/data-usage" },
+  { label: "Accessibility", href: "/accessibility" },
 ] as const;
 
 export const ENTRY_SAMPLE_NOTICE =
   "Sample prompts: amounts are editable examples, not quotes." as const;
-export const ENTRY_TRUST_LINE = "No account needed." as const;
+export const ENTRY_TRUST_LINE =
+  "No account or phone number needed to compare. One callback, only if you ask." as const;
 export const ENTRY_TRACE_LINE = "Every figure traces to a dated rate table" as const;
 
 // Figures that must agree, checked wherever this module loads.
 console.assert(ENTRY_SUGGESTIONS.length === 3, "entry suggestions must number 3");
-console.assert(ENTRY_LEGAL_LINKS.length === 3, "entry legal links must number 3");
+console.assert(ENTRY_LEGAL_LINKS.length === 4, "entry legal links must number 4");
 console.assert(
   ENTRY_SUGGESTIONS[1].prompt.includes(formatZar(ENTRY_CAR_VALUE_ZAR)),
   "car prompt must carry the car value figure",

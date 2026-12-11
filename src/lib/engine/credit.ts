@@ -26,6 +26,9 @@ export interface CreditOptionResult {
   monthlyCreditLifeZar: number;
   monthlyTotalZar: number;
   initiationFeeZar: number;
+  /** The once-off initiation fee, sized as the card's quantified impact when owed. */
+  impactZar?: number;
+  impactLabel?: string;
   totalCostZar: number;
   totalRepayableZar: number;
   /** Absent when no budget was given: there is nothing to be within. */
@@ -69,6 +72,9 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
     monthlyCreditLifeZar: toZar(creditLifeCents),
     monthlyTotalZar: toZar(monthlyTotalCents),
     initiationFeeZar: toZar(initiationCents),
+    ...(initiationCents > 0
+      ? { impactZar: toZar(initiationCents), impactLabel: "Initiation fee once-off" }
+      : {}),
     totalCostZar: toZar(totalRepayableCents - principalCents),
     totalRepayableZar: toZar(totalRepayableCents),
     finePrintCatch: offer.finePrintCatch,

@@ -765,6 +765,30 @@ const CASES = [
     expect: { ok: true, codes: [] },
   },
   {
+    // The builder copies the row's quantified impact (the once-off initiation
+    // fee) onto the loan card; grounding checks it against the same row field.
+    name: "a server-built personal loan spec verifies its wired impact",
+    spec: buildSpecFromToolParts([
+      {
+        type: "tool-calculateCreditOptions",
+        output: await tools.calculateCreditOptions.execute(
+          { principalZar: 50000, termMonths: 36 },
+          {},
+        ),
+      },
+    ]),
+    parts: [
+      {
+        type: "tool-calculateCreditOptions",
+        output: await tools.calculateCreditOptions.execute(
+          { principalZar: 50000, termMonths: 36 },
+          {},
+        ),
+      },
+    ],
+    expect: { ok: true, codes: [] },
+  },
+  {
     // Year call first (2 children), monthly call second (0): under
     // first-row-wins the monthly cards were checked against the year's
     // higher premiums and every one failed price_mismatch.

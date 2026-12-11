@@ -66,7 +66,7 @@ import {
 } from "@/lib/saved-quotes";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { dispatchFillIntent, REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
-import { readTurnSummary } from "@/lib/turn-summary";
+import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
 const CHAT_KEY = "truequote.chat";
@@ -359,6 +359,18 @@ export default function QuoteDesk() {
     if (!latestAssistant || !latestReport?.ok || latestReport.figures === 0) return null;
     return readTurnSummary(latestAssistant);
   }, [latestAssistant, latestReport]);
+
+  // What changed since the previous priced turn, like-for-like only: the
+  // pinned verdict states the difference in its own figure, never a forecast.
+  const summaryChange = useMemo(() => {
+    if (!annualSummary) return null;
+    const assistants = messages.filter((message) => message.role === "assistant");
+    const previousAssistant = assistants.length >= 2 ? assistants[assistants.length - 2] : null;
+    return compareTurnSummaries(
+      previousAssistant ? readTurnSummary(previousAssistant) : null,
+      annualSummary,
+    );
+  }, [annualSummary, messages]);
 
   const latestSpec = useMemo(
     () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
@@ -1044,6 +1056,7 @@ export default function QuoteDesk() {
                             >
                               <PinnedVerdict
                                 summary={annualSummary}
+                                change={summaryChange}
                                 onWhatIf={liveAvailable ? openWhatIf : undefined}
                                 onJump={jumpToLatest}
                               />

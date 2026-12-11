@@ -350,6 +350,10 @@ export function IntakeCard({
           {title}
         </h2>
         {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
+        <p className="text-caption text-ink-subtle">
+          Used only to price this comparison. No account or phone number needed, and nothing is sent
+          to a provider.
+        </p>
       </header>
 
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>

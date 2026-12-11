@@ -486,6 +486,8 @@ export interface RateRow {
   monthlyServiceFeeZar?: number;
   monthlyCreditLifeZar?: number;
   initiationFeeZar?: number;
+  impactZar?: number;
+  impactLabel?: string;
   lateJoinerPenaltyZar?: number;
   lateJoinerPenaltyPct?: number;
   totalRepayableZar?: number;
@@ -581,6 +583,8 @@ function readRow(item: Record<string, unknown>, fallback?: Category): RateRow | 
     ...attribute("monthlyServiceFeeZar", num("monthlyServiceFeeZar")),
     ...attribute("monthlyCreditLifeZar", num("monthlyCreditLifeZar")),
     ...attribute("initiationFeeZar", num("initiationFeeZar")),
+    ...attribute("impactZar", num("impactZar")),
+    ...attribute("impactLabel", typeof item.impactLabel === "string" ? item.impactLabel : null),
     ...attribute("lateJoinerPenaltyZar", num("lateJoinerPenaltyZar")),
     ...attribute("lateJoinerPenaltyPct", num("lateJoinerPenaltyPct")),
     ...attribute("totalRepayableZar", num("totalRepayableZar")),

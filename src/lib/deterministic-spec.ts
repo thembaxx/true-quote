@@ -41,6 +41,11 @@ function putBool(props: Record<string, unknown>, row: Record<string, unknown>, k
   if (value !== undefined) props[key] = value;
 }
 
+function putStr(props: Record<string, unknown>, row: Record<string, unknown>, key: string) {
+  const value = str(row, key);
+  if (value) props[key] = value;
+}
+
 const TIERS = new Set(["hospital-only", "saver", "comprehensive"]);
 
 function medicalExtras(props: Record<string, unknown>, row: Record<string, unknown>) {
@@ -48,6 +53,7 @@ function medicalExtras(props: Record<string, unknown>, row: Record<string, unkno
   const tier = str(row, "tier");
   if (TIERS.has(tier)) props.tier = tier;
   for (const key of BUILDER_ATTRIBUTE_KEYS.medical) putNum(props, row, key);
+  putStr(props, row, "impactLabel");
   const dayToDay = str(row, "dayToDayNote");
   if (dayToDay) props.dayToDayNote = dayToDay;
   const waiting = str(row, "waitingPeriodNote");
@@ -310,6 +316,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         for (const key of BUILDER_ATTRIBUTE_KEYS.credit) {
           putNum(props, row, key);
         }
+        putStr(props, row, "impactLabel");
         return offerCard(builder, props, "PersonalLoanCard");
       });
       sectionIds.push(section(builder, "Personal loan options", ids));

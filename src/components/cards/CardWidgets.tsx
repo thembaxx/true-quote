@@ -281,3 +281,30 @@ export function CostSpotlight({
     </div>
   );
 }
+
+/**
+ * The quantified impact the row carries (Origin's "free up $360 a month"):
+ * one figure, copied from the tool row, with its plain-language label. It
+ * leads the widget stack so the size of the catch is read before any
+ * breakdown; with no amount it renders nothing and invents nothing.
+ */
+export function ImpactSpotlight({
+  label,
+  amountZar,
+  hint,
+}: {
+  label: string;
+  amountZar?: number;
+  hint?: string;
+}) {
+  if (amountZar === undefined) return null;
+  return (
+    <div className="mt-3.5 border-t border-line/80 pt-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+        <WidgetLabel>{label}</WidgetLabel>
+        <Figure value={formatZar(amountZar)} size="figure" className="shrink-0" />
+      </div>
+      {hint && <p className="mt-1.5 text-footnote text-ink-muted">{hint}</p>}
+    </div>
+  );
+}

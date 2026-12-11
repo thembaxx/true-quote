@@ -12,6 +12,7 @@
  */
 
 export type CardWidgetKind =
+  | "impact"
   | "limit-range"
   | "cover-bars"
   | "excess"
@@ -34,10 +35,18 @@ export interface CardWidgetData {
   monthsToSettle?: number;
   minLimitZar?: number;
   maxLimitZar?: number;
+  /** Quantified impact copied from the tool row, when the row carries one. */
+  impactZar?: number;
 }
 
 export function cardWidgetKinds(card: CardWidgetData): CardWidgetKind[] {
   const kinds: CardWidgetKind[] = [];
+
+  // The quantified impact leads the widget stack: it is the one figure the
+  // catch and hero leave unstated, so it is read before any breakdown.
+  if (card.impactZar !== undefined && card.impactZar > 0) {
+    kinds.push("impact");
+  }
 
   if (
     card.minLimitZar !== undefined &&

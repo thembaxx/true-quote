@@ -4,7 +4,7 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-import { readTurnSummary } from "@/lib/turn-summary";
+import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 
 const message = (...parts) => ({ id: "m", role: "assistant", parts });
 const tool = (name, output) => ({
@@ -185,6 +185,37 @@ const CASES = [
     () => {
       assert.equal(readTurnSummary(message({ type: "text", text: "Which province?" })), null);
       assert.equal(readTurnSummary(null), null);
+    },
+  ],
+  [
+    "like-for-like summaries state what changed, unlike ones stay silent",
+    () => {
+      const medical = (premiums) =>
+        readTurnSummary(
+          message(
+            tool("searchMedicalPlans", {
+              options: premiums.map((monthlyPremiumZar) => ({ monthlyPremiumZar })),
+            }),
+          ),
+        );
+      const before = medical([1000, 2000]);
+      const lower = compareTurnSummaries(before, medical([900, 2000]));
+      assert.equal(lower?.zar, 1200);
+      assert.equal(lower?.tone, "gain");
+      assert.match(lower?.label ?? "", /lower/);
+
+      const higher = compareTurnSummaries(before, medical([1100, 2000]));
+      assert.equal(higher?.zar, 1200);
+      assert.equal(higher?.tone, "warn");
+      assert.match(higher?.label ?? "", /higher/);
+
+      assert.equal(compareTurnSummaries(before, before), null);
+      const insurance = readTurnSummary(
+        message(tool("searchInsuranceQuotes", { quotes: [{ monthlyPremiumZar: 1000 }] })),
+      );
+      assert.equal(compareTurnSummaries(before, insurance), null);
+      assert.equal(compareTurnSummaries(null, before), null);
+      assert.equal(compareTurnSummaries(before, null), null);
     },
   ],
 ];

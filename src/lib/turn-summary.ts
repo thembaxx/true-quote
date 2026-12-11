@@ -52,6 +52,48 @@ export interface TurnSummary {
   note?: SummaryNote;
 }
 
+/** What changed between two comparable summaries, in the headline's own unit. */
+export interface TurnChange {
+  /** Absolute difference between the two headline figures. */
+  zar: number;
+  previousZar: number;
+  currentZar: number;
+  tone: SummaryTone;
+  label: string;
+}
+
+/**
+ * The proactive "what changed and why" line (Origin lesson 4), stated only
+ * when the two summaries are like-for-like: same category, headline and
+ * cadence, so a premium is never compared with an annual total. Both figures
+ * come from tool results; the difference is arithmetic, never a forecast.
+ * Lower is better for every headline this module derives (premiums, totals,
+ * fees and care gaps); a rise reads as a warning, not a verdict on the plan.
+ */
+export function compareTurnSummaries(
+  previous: TurnSummary | null | undefined,
+  current: TurnSummary | null | undefined,
+): TurnChange | null {
+  if (!previous || !current) return null;
+  if (
+    previous.category !== current.category ||
+    previous.cadence !== current.cadence ||
+    previous.headlineLabel !== current.headlineLabel
+  ) {
+    return null;
+  }
+  const delta = current.headlineZar - previous.headlineZar;
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.005) return null;
+  const lower = delta < 0;
+  return {
+    zar: Math.abs(delta),
+    previousZar: previous.headlineZar,
+    currentZar: current.headlineZar,
+    tone: lower ? "gain" : "warn",
+    label: lower ? "lower than the previous comparison" : "higher than the previous comparison",
+  };
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 

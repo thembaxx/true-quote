@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUpRight, SlidersHorizontal } from "@phosphor-icons/react";
+import { ArrowUpRight, SlidersHorizontal, TrendDown, TrendUp } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
 import { press, spring } from "@/lib/motion";
-import type { TurnSummary } from "@/lib/turn-summary";
+import type { TurnChange, TurnSummary } from "@/lib/turn-summary";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 function shortHeadlineLabel(label: string) {
@@ -24,10 +24,13 @@ function shortHeadlineLabel(label: string) {
  */
 export function PinnedVerdict({
   summary,
+  change,
   onWhatIf,
   onJump,
 }: {
   summary: TurnSummary;
+  /** Like-for-like difference from the previous comparison, when one exists. */
+  change?: TurnChange | null;
   onWhatIf?: () => void;
   onJump: () => void;
 }) {
@@ -41,7 +44,7 @@ export function PinnedVerdict({
           <motion.button
             type="button"
             onClick={onJump}
-            aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}`}
+            aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}${change ? ` ${formatZar(change.zar)} ${change.label}.` : ""}`}
             whileTap={press}
             transition={spring.snappy}
             className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -89,6 +92,22 @@ export function PinnedVerdict({
           announcement. The dock height is measured by the desk, so the
           second line's height is absorbed by the bottom padding. */}
       <p className="line-clamp-2 pb-2 text-caption text-ink-subtle">{summary.basis}</p>
+      {change && (
+        <p className="flex items-center gap-1.5 pb-2 text-caption">
+          {change.tone === "gain" ? (
+            <TrendDown aria-hidden className="size-3.5 shrink-0 text-verify" weight="bold" />
+          ) : (
+            <TrendUp aria-hidden className="size-3.5 shrink-0 text-warn" weight="bold" />
+          )}
+          <Figure
+            value={formatZar(change.zar)}
+            size="row"
+            tone={change.tone === "gain" ? "verify" : "warn"}
+            className="shrink-0"
+          />
+          <span className="text-ink-muted">{change.label}</span>
+        </p>
+      )}
     </div>
   );
 }

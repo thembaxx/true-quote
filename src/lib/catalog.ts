@@ -16,6 +16,12 @@ const offerCardBase = {
   highlight: z.string().max(120).optional(),
   rank: z.number().int().min(1).optional(),
   withinBudget: z.boolean().optional(),
+  /** Quantified impact copied from the tool row (the catch, sized). Never computed. */
+  impactZar: zarAmount.optional(),
+  impactLabel: z.string().max(80).optional(),
+  /** Overrides the card's one detail action label; the catch still leads the card. */
+  nextActionLabel: z.string().max(40).optional(),
+  categoryChip: z.enum(["cash-flow", "spending", "reserves", "savings", "credit"]).optional(),
 };
 
 /**
@@ -66,7 +72,7 @@ export const uiCatalog = defineCatalog(schema, {
         annualZar: zarAmount.optional(),
       }),
       description:
-        "One medical scheme plan from searchMedicalPlans (or a household medical part). The premium heroes, then cover-share bars show what the scheme pays (gpCoverPct, specialistCoverPct, dayClinicCoverPct, admissionCoverPct, chronicMedsCoverPct). Field map: productId = planId; provider = scheme; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy tier, the five cover shares, the co-payments gpCopayZar, specialistCopayZar, admissionCopayZar, lateJoinerPenaltyPct and lateJoinerPenaltyZar (when both age inputs were given), dayToDayNote, waitingPeriodNote, withinBudget and annualZar (a household part) exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One medical scheme plan from searchMedicalPlans (or a household medical part). The premium heroes, then cover-share bars show what the scheme pays (gpCoverPct, specialistCoverPct, dayClinicCoverPct, admissionCoverPct, chronicMedsCoverPct). Field map: productId = planId; provider = scheme; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy tier, the five cover shares, the co-payments gpCopayZar, specialistCopayZar, admissionCopayZar, lateJoinerPenaltyPct and lateJoinerPenaltyZar (when both age inputs were given), dayToDayNote, waitingPeriodNote, withinBudget and annualZar (a household part) exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     InsuranceCard: {
       props: z.object({
@@ -76,7 +82,7 @@ export const uiCatalog = defineCatalog(schema, {
         annualPremiumZar: zarAmount.optional(),
       }),
       description:
-        "One short-term or life insurance quote from searchInsuranceQuotes (or a household insurance part). The premium heroes, then the excess per claim spotlights what the policyholder pays when claiming. Field map: productId = planId; provider = provider; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy excessZar, annualPremiumZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One short-term or life insurance quote from searchInsuranceQuotes (or a household insurance part). The premium heroes, then the excess per claim spotlights what the policyholder pays when claiming. Field map: productId = planId; provider = provider; name = plan; monthlyZar = monthlyPremiumZar; highlight = highlight when present. Copy excessZar, annualPremiumZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     PersonalLoanCard: {
       props: z.object({
@@ -91,7 +97,7 @@ export const uiCatalog = defineCatalog(schema, {
         totalRepayableZar: zarAmount.optional(),
       }),
       description:
-        "One personal or car loan offer from calculateCreditOptions (or a household loan part). The monthly total heroes, then a breakdown bar splits it into instalment, service fee and credit life. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyInstalmentZar, monthlyServiceFeeZar, monthlyCreditLifeZar, initiationFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One personal or car loan offer from calculateCreditOptions (or a household loan part). The monthly total heroes, then a breakdown bar splits it into instalment, service fee and credit life. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyInstalmentZar, monthlyServiceFeeZar, monthlyCreditLifeZar, initiationFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     CreditCardLimitCard: {
       props: z.object({
@@ -104,7 +110,7 @@ export const uiCatalog = defineCatalog(schema, {
         desiredLimitZar: zarAmount.optional(),
       }),
       description:
-        "One bank's credit card from searchCreditCards, for a wanted limit. The account fee a month heroes, then a limit-range bar marks the wanted limit (desiredLimitZar, the search's wanted limit) inside the range this card can offer (minLimitZar to maxLimitZar). Field map: productId = offerId; provider = lender (the bank); name = product; monthlyZar = monthlyFeeZar (the account fee a month); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, minLimitZar, maxLimitZar and desiredLimitZar exactly when the result carries them. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One bank's credit card from searchCreditCards, for a wanted limit. The account fee a month heroes, then a limit-range bar marks the wanted limit (desiredLimitZar, the search's wanted limit) inside the range this card can offer (minLimitZar to maxLimitZar). Field map: productId = offerId; provider = lender (the bank); name = product; monthlyZar = monthlyFeeZar (the account fee a month); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, minLimitZar, maxLimitZar and desiredLimitZar exactly when the result carries them. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     CreditCardPayoffCard: {
       props: z.object({
@@ -117,7 +123,7 @@ export const uiCatalog = defineCatalog(schema, {
         totalRepayableZar: zarAmount.optional(),
       }),
       description:
-        "One credit card payoff offer from calculateCreditCardOptions, settling a balance owed. The fixed monthly payment heroes, then the cost to settle spotlights totalCostZar over monthsToSettle. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyPaymentZar (the fixed monthly payment); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, monthsToSettle, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One credit card payoff offer from calculateCreditCardOptions, settling a balance owed. The fixed monthly payment heroes, then the cost to settle spotlights totalCostZar over monthsToSettle. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyPaymentZar (the fixed monthly payment); highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, monthsToSettle, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     HomeLoanCard: {
       props: z.object({
@@ -129,7 +135,7 @@ export const uiCatalog = defineCatalog(schema, {
         totalRepayableZar: zarAmount.optional(),
       }),
       description:
-        "One home loan (bond) offer from calculateHomeLoanOptions. The monthly total heroes, then the total cost of credit spotlights totalCostZar, with registration and transfer costs named as excluded. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Shortlist is built in.",
+        "One home loan (bond) offer from calculateHomeLoanOptions. The monthly total heroes, then the total cost of credit spotlights totalCostZar, with registration and transfer costs named as excluded. Field map: productId = offerId; provider = lender; name = product; monthlyZar = monthlyTotalZar; highlight = highlight when present. Copy annualRatePct, monthlyFeeZar, totalCostZar, totalRepayableZar and withinBudget exactly when the row carries them; omit any field it does not. finePrintCatch is REQUIRED and shown as an amber callout. Copy impactZar, impactLabel, nextActionLabel and categoryChip exactly when the row carries them; omit any field it does not. Shortlist is built in.",
     },
     AnnualCostCard: {
       props: z.object({

@@ -26,7 +26,10 @@ const CASES = [
       assert.deepEqual(cardWidgetKinds(insurance), ["excess"]);
 
       const loan = searchCredit({ principalZar: 50000, termMonths: 36 }).options[0];
-      assert.deepEqual(cardWidgetKinds(loan), ["instalment-breakdown"]);
+      assert.deepEqual(cardWidgetKinds(loan), ["impact", "instalment-breakdown"]);
+      // The wired impact is the sourced once-off fee, labelled as itself.
+      assert.equal(loan.impactZar, loan.initiationFeeZar);
+      assert.equal(loan.impactLabel, "Initiation fee once-off");
 
       const limit = searchCreditCards({ desiredLimitZar: 5000 }).options[0];
       assert.deepEqual(cardWidgetKinds(limit), ["limit-range"]);
@@ -69,6 +72,22 @@ const CASES = [
       // A total cost alone says nothing about settling or a bond.
       assert.deepEqual(cardWidgetKinds({ totalCostZar: 5000 }), []);
       assert.deepEqual(cardWidgetKinds({ productId: "fnb-personal-loan", totalCostZar: 5000 }), []);
+    },
+  ],
+  [
+    "a quantified impact leads the stack, and only when the row carries one",
+    () => {
+      assert.deepEqual(cardWidgetKinds({ impactZar: 360 }), ["impact"]);
+      assert.deepEqual(
+        cardWidgetKinds({
+          productId: "example-credit-card",
+          impactZar: 1200,
+          monthsToSettle: 6,
+          totalCostZar: 5000,
+        }),
+        ["impact", "cost-to-settle"],
+      );
+      assert.deepEqual(cardWidgetKinds({ productId: "example" }), []);
     },
   ],
 ];
