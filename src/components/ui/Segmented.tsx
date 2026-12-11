@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { motion, useReducedMotion } from "motion/react";
-import { press, spring } from "@/lib/motion";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -52,7 +52,9 @@ export function Segmented<V extends string>({
             value={option.value}
             className={cn(
               "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              checked ? "font-semibold text-ink" : "font-medium text-ink-muted hover:text-ink",
+              checked
+                ? "font-semibold text-ink"
+                : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
             )}
           >
             {checked && (
@@ -63,14 +65,12 @@ export function Segmented<V extends string>({
                 className="absolute inset-0 rounded-pill border border-line-strong bg-shell shadow-rest"
               />
             )}
-            <motion.span
-              whileTap={press}
-              transition={spring.snappy}
-              className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
+            {/* Press feedback lives on the item itself (active:scale above):
+                a second whileTap spring here compounded to ~0.94. */}
+            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
               {checked && option.activeIcon ? option.activeIcon : option.icon}
               {option.label}
-            </motion.span>
+            </span>
           </RadioGroup.Item>
         );
       })}

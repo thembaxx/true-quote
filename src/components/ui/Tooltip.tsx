@@ -12,7 +12,7 @@ import {
   type MouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";
 
 /**
@@ -25,7 +25,10 @@ import { duration, ease } from "@/lib/motion";
  * hover-capable fine pointers only: a tap on touch already activates the
  * control, so a pre-tap tooltip there would be unreachable noise. Content is
  * wired to the trigger with `aria-describedby` while open. Rendered in a
- * portal so scrollers and sheets cannot clip it.
+ * portal so scrollers and sheets cannot clip it. Entry is a 120ms scale from
+ * 0.97 out of the trigger edge; exit is instant (unmount on hide), and the
+ * next tooltip in the same hover session opens instantly, so a toolbar reads
+ * as one surface rather than a run of delayed popovers.
  */
 
 type TriggerProps = {
@@ -39,6 +42,19 @@ type TriggerProps = {
 
 const HOVER_DELAY_MS = 400;
 
+/**
+ * Instant-succession state, shared across every tooltip instance: once one
+ * tooltip has been open (or closed within the last 600ms), hovering the next
+ * trigger opens its tooltip immediately, with no delay and no animation
+ * clock of its own beyond the entry scale. Moving along a toolbar of
+ * icon-only controls then reads as one continuous surface instead of a
+ * fresh 400ms wait per control. Module state is deliberate: the succession
+ * is an app-wide hover session, not a property of any one trigger.
+ */
+let tooltipOpen = false;
+let tooltipClosedAt = 0;
+const INSTANT_WINDOW_MS = 600;
+
 function finePointer(): boolean {
   try {
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -48,6 +64,7 @@ function finePointer(): boolean {
 }
 
 export function Tooltip({ label, children }: { label: string; children: ReactElement }) {
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ left: number; top: number; below: boolean } | null>(null);
   const tooltipId = useId();
@@ -70,11 +87,14 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
         : viewportWidth / 2;
     const below = rect.top < 72;
     setAnchor({ left, top: below ? rect.bottom + 8 : rect.top - 8, below });
+    tooltipOpen = true;
     setOpen(true);
   }, []);
 
   const hide = useCallback(() => {
     clearHover();
+    tooltipOpen = false;
+    tooltipClosedAt = Date.now();
     setOpen(false);
   }, [clearHover]);
 
@@ -82,21 +102,27 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
   // floating where it used to be.
   useEffect(() => {
     if (!open) return;
-    const close = () => setOpen(false);
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") hide();
     };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", hide);
+    window.addEventListener("scroll", hide, true);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", hide);
+      window.removeEventListener("scroll", hide, true);
     };
-  }, [open]);
+  }, [open, hide]);
 
-  useEffect(() => clearHover, [clearHover]);
+  useEffect(
+    () => () => {
+      clearHover();
+      tooltipOpen = false;
+      tooltipClosedAt = Date.now();
+    },
+    [clearHover],
+  );
 
   const childProps = children.props as TriggerProps;
   const describedBy = open
@@ -110,10 +136,17 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
       childProps.onMouseEnter?.(event);
       clearHover();
       if (!finePointer() || childProps.disabled) return;
-      hoverTimer.current = setTimeout(
-        () => show(event.currentTarget as HTMLElement),
-        HOVER_DELAY_MS,
-      );
+      const target = event.currentTarget as HTMLElement;
+      // A tooltip is already up, or one just closed: show instantly. The
+      // first tooltip of a hover session still waits out the delay.
+      if (
+        tooltipOpen ||
+        (tooltipClosedAt > 0 && Date.now() - tooltipClosedAt < INSTANT_WINDOW_MS)
+      ) {
+        show(target);
+        return;
+      }
+      hoverTimer.current = setTimeout(() => show(target), HOVER_DELAY_MS);
     },
     onMouseLeave: (event: MouseEvent) => {
       childProps.onMouseLeave?.(event);
@@ -139,14 +172,33 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
           <motion.span
             id={tooltipId}
             role="tooltip"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: duration.short, ease: ease.out }}
+            initial={
+              reduceMotion
+                ? { opacity: 0, x: "-50%", y: anchor.below ? "0%" : "-100%" }
+                : {
+                    opacity: 0,
+                    scale: 0.97,
+                    x: "-50%",
+                    y: anchor.below ? "0%" : "-100%",
+                  }
+            }
+            animate={
+              reduceMotion
+                ? { opacity: 1, x: "-50%", y: anchor.below ? "0%" : "-100%" }
+                : {
+                    opacity: 1,
+                    scale: 1,
+                    x: "-50%",
+                    y: anchor.below ? "0%" : "-100%",
+                  }
+            }
+            transition={{ duration: duration.micro, ease: ease.out }}
             className="pointer-events-none fixed z-[70] max-w-[16rem] rounded-control bg-ink px-2.5 py-1.5 text-caption font-medium text-canvas shadow-link-widget"
             style={{
               left: anchor.left,
               top: anchor.top,
-              transform: anchor.below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
+              // Scales out of the trigger edge it sits against, never the centre.
+              transformOrigin: anchor.below ? "top center" : "bottom center",
             }}
           >
             {label}

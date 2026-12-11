@@ -947,34 +947,6 @@
   -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 72%);
 }
 
-/* ---- Sheet motion (Radix data-state) ------------------------------------ */
-
-@keyframes overlay-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes overlay-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes sheet-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-@keyframes sheet-fade-out {
-  to {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
 /* ---- Reduced motion: drop movement, keep state feedback ----------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1102,7 +1074,7 @@
 }
 
 .skeleton-shimmer {
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  animation: skeleton-shimmer 1.6s var(--ease-inout) infinite;
 }
 
 /* ---- Receipt paper grain and sheen (plans/016) ----------------------------

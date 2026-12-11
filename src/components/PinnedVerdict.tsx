@@ -49,7 +49,7 @@ export function PinnedVerdict({
             transition={spring.snappy}
             className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="truncate text-caption font-medium text-ink-muted transition-colors group-hover:text-ink group-focus-visible:text-ink">
+            <span className="truncate text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:text-ink">
               <span className="min-[480px]:hidden">
                 {shortHeadlineLabel(summary.headlineLabel)}
               </span>
@@ -63,7 +63,7 @@ export function PinnedVerdict({
             <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
             <ArrowUpRight
               aria-hidden
-              className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
+              className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
             />
           </motion.button>
         </Tooltip>
@@ -76,7 +76,7 @@ export function PinnedVerdict({
               aria-label="Adjust details"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               <span className="hidden min-[480px]:inline">Adjust details</span>

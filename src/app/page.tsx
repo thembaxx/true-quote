@@ -67,7 +67,7 @@ import { formatZar } from "@/lib/engine/money";
 import { ENTRY_LEGAL_LINKS } from "@/lib/entry-data";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import {
   addSavedQuote,
   groupSavedQuotes,
@@ -1050,14 +1050,14 @@ export default function QuoteDesk() {
                           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link
                               href="/help"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               How it works
                               <ArrowRight aria-hidden className="size-3.5" weight="bold" />
                             </Link>
                             <Link
                               href="/data-usage"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               What stays private
                               <ArrowRight aria-hidden className="size-3.5" weight="bold" />
@@ -1080,7 +1080,7 @@ export default function QuoteDesk() {
                             ) : null}
                             <Link
                               href={link.href}
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               {link.label}
                             </Link>
@@ -1252,21 +1252,25 @@ export default function QuoteDesk() {
                                     {saveToast.name}. Find it under Compare.
                                   </span>
                                 </p>
-                                <button
+                                <motion.button
                                   type="button"
                                   onClick={undoSaveToast}
-                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  whileTap={press}
+                                  transition={spring.snappy}
+                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   Undo
-                                </button>
-                                <button
+                                </motion.button>
+                                <motion.button
                                   type="button"
                                   onClick={() => setSaveToast(null)}
                                   aria-label="Dismiss saved message"
-                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  whileTap={press}
+                                  transition={spring.snappy}
+                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   <X aria-hidden className="size-3.5" />
-                                </button>
+                                </motion.button>
                               </motion.div>
                             )}
                           </AnimatePresence>
@@ -1287,14 +1291,16 @@ export default function QuoteDesk() {
                                   weight="fill"
                                 />
                                 <span className="flex-1 text-pretty">{lockError}</span>
-                                <button
+                                <motion.button
                                   type="button"
                                   onClick={() => setLockError(null)}
                                   aria-label="Dismiss lock message"
-                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short hover:bg-warn/15 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  whileTap={press}
+                                  transition={spring.snappy}
+                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   <X className="size-3.5" aria-hidden />
-                                </button>
+                                </motion.button>
                               </motion.div>
                             )}
                           </AnimatePresence>

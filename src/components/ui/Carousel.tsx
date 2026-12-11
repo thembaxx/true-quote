@@ -188,7 +188,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const NAV_BUTTON =
-  "absolute z-10 grid size-11 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-[background-color,scale] duration-micro ease-strong-out hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
+  "absolute z-10 grid size-11 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-[background-color,scale] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
 
 function CarouselPrevious({ className, onClick, ...props }: React.ComponentProps<"button">) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();

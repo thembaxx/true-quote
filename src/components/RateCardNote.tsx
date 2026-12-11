@@ -102,7 +102,7 @@ export function RateCardNote({
             href={meta.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-accent underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open the publisher&apos;s rate table
             <ArrowSquareOut aria-hidden className="size-3.5" />

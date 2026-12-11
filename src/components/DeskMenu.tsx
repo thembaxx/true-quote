@@ -175,7 +175,7 @@ function DetailsForm({
         onClick={save}
         whileTap={press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-footnote font-medium text-on-accent transition-colors hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-footnote font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Save details
       </motion.button>
@@ -254,7 +254,7 @@ export function DeskMenu({
             aria-controls="menu-details-fields"
             whileTap={press}
             transition={spring.snappy}
-            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span className="inline-flex items-center gap-2.5">
               <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
@@ -296,7 +296,7 @@ export function DeskMenu({
               onClick={onReplayOnboarding}
               whileTap={press}
               transition={spring.snappy}
-              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-2.5">
                 <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">

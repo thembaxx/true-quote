@@ -178,7 +178,7 @@ const muted = "text-ink-muted";
 const hair = "ring-1 ring-line";
 const wash = "bg-muted/60";
 const focus = "outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-micro active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:bg-muted [@media(hover:hover)]:hover:text-ink ${focus}`;
+const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-micro active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`;
 
 /* ========================================================================== */
 /*  Markdown (small, streaming-friendly, never touches innerHTML)             */
@@ -323,7 +323,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
             referrerPolicy: "no-referrer" as const,
           }
         : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro [@media(hover:hover)]:hover:decoration-current ${focus} rounded-mini`}
+      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-current ${focus} rounded-mini`}
     >
       {children}
       {external && (
@@ -420,7 +420,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           whileTap={press}
           transition={spring.snappy}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
         >
           {copied ? (
             <Check aria-hidden weight="bold" className="h-3 w-3 text-verify" />
@@ -577,13 +577,15 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             {content || "The connection dropped or the model timed out."}
           </p>
           {onRegenerate && (
-            <button
+            <motion.button
               type="button"
               onClick={onRegenerate}
-              className={`mt-2 rounded-control text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
+              whileTap={press}
+              transition={spring.snappy}
+              className={`mt-2 inline-flex min-h-11 items-center rounded-control px-1 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
             >
               Try again
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
@@ -732,19 +734,24 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
 
   return (
     <div className={cx("pt-2", className)}>
-      <button
+      <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
+        whileTap={press}
+        transition={spring.snappy}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
       >
         <CaretDown
           aria-hidden
-          className={cx("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")}
+          className={cx(
+            "h-3.5 w-3.5 transition-transform duration-short ease-ui",
+            open && "rotate-180",
+          )}
         />
         {title}
         <span className="tabular-nums text-ink-subtle">{sources.length}</span>
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {open && (
@@ -797,7 +804,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                             referrerPolicy: "no-referrer" as const,
                           }
                         : {})}
-                      className={`${row} transition-colors duration-micro [@media(hover:hover)]:hover:bg-muted/60 ${focus}`}
+                      className={`${row} transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/60 ${focus}`}
                     >
                       {inner}
                     </a>
@@ -849,13 +856,16 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
         }}
         whileTap={press}
         transition={spring.snappy}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color] duration-micro [@media(hover:hover)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color] duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
       >
         <Wrench aria-hidden className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
         <CaretDown
           aria-hidden
-          className={cx("h-3 w-3 transition-transform duration-200", open && "rotate-180")}
+          className={cx(
+            "h-3 w-3 transition-transform duration-short ease-ui",
+            open && "rotate-180",
+          )}
         />
       </motion.button>
 

@@ -128,12 +128,12 @@ export default function DataUsagePage() {
           </p>
           <a
             href="#how-a-comparison-is-made"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Read how a comparison is made
             <span
               aria-hidden="true"
-              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
             >
               <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>
@@ -149,12 +149,12 @@ export default function DataUsagePage() {
           </p>
           <Link
             href="/help"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             See where the prices come from
             <span
               aria-hidden="true"
-              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
             >
               <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>
@@ -171,12 +171,12 @@ export default function DataUsagePage() {
           </p>
           <a
             href="#what-is-stored-and-for-how-long"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Read what is stored, and for how long
             <span
               aria-hidden="true"
-              className="inline-flex transition-transform duration-short group-hover:translate-x-0.5"
+              className="inline-flex transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
             >
               <ArrowRight aria-hidden className="size-4" weight="bold" />
             </span>

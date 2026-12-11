@@ -34,7 +34,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { spring, staggerDelay } from "@/lib/motion";
+import { press, spring, staggerDelay } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 import { buildShareText } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
@@ -377,12 +377,14 @@ export function LockQuoteSheet({
                 Optional. Filled from your saved profile where known, and stored with your summary.
                 Nothing here is sent anywhere on its own.
               </p>
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setDetailsOpen((value) => !value)}
                 aria-expanded={detailsOpen}
                 aria-controls="lock-details-fields"
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                whileTap={press}
+                transition={spring.snappy}
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown
@@ -390,7 +392,7 @@ export function LockQuoteSheet({
                   className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
                   weight="bold"
                 />
-              </button>
+              </motion.button>
             </div>
             <div id="lock-details-fields" className="reveal" data-open={detailsOpen}>
               <div>
@@ -502,7 +504,7 @@ export function LockQuoteSheet({
                     handled is described in the{" "}
                     <Link
                       href="/privacy"
-                      className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       Privacy Policy
                     </Link>
@@ -601,14 +603,14 @@ export function LockQuoteSheet({
                   handled as described in the{" "}
                   <Link
                     href="/privacy"
-                    className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Privacy Policy
                   </Link>{" "}
                   and{" "}
                   <Link
                     href="/data-usage"
-                    className="underline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Data Usage
                   </Link>

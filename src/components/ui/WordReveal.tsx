@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { STAGGER_MS, ease } from "@/lib/motion";
+import { STAGGER_MS, duration, ease } from "@/lib/motion";
 
 /**
  * Link manifesto word reveal (docs/research/link-by-stripe/05 §3.4): words
@@ -34,7 +34,11 @@ export function WordReveal({ text }: { text: string }) {
             <motion.span
               variants={{
                 hidden: { opacity: 0, y: 8 },
-                visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: ease.out } },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: duration.long, ease: ease.out },
+                },
               }}
               className="inline-block"
             >

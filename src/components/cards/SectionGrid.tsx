@@ -474,10 +474,13 @@ export function SectionGrid({
     }
   };
 
-  // Interruptible ease.out glide for Prev/Next buttons and keyboard arrows:
-  // suspends CSS snap momentarily so the browser does not fight scrollLeft
-  // updates, while touch/wheel cancels it immediately so the thumb wins.
-  const scrollToIndex = (rawIndex: number) => {
+  // Interruptible ease.out glide for the Prev/Next buttons: suspends CSS
+  // snap momentarily so the browser does not fight scrollLeft updates, while
+  // touch/wheel cancels it immediately so the thumb wins. Keyboard paging
+  // (arrows, Home, End) passes `instant`: a key repeat held down must land
+  // card by card with no glide chasing it, so the deck stays glued to the
+  // key instead of trailing behind it.
+  const scrollToIndex = (rawIndex: number, instant = false) => {
     const el = scroller.current;
     if (!el || cardCount <= 1) return;
     const targetIndex = Math.max(0, Math.min(cardCount - 1, rawIndex));
@@ -499,7 +502,7 @@ export function SectionGrid({
     setActive(targetIndex);
     cancelGlide();
 
-    if (reducedMotion || typeof el.scrollLeft !== "number") {
+    if (reducedMotion || instant || typeof el.scrollLeft !== "number") {
       el.scrollLeft = targetLeft;
       syncDeckMetrics();
       return;
@@ -551,8 +554,8 @@ export function SectionGrid({
     glideFrame.current = window.requestAnimationFrame(tick);
   };
 
-  const scrollDeck = (direction: -1 | 1) => {
-    scrollToIndex(activeRef.current + direction);
+  const scrollDeck = (direction: -1 | 1, instant = false) => {
+    scrollToIndex(activeRef.current + direction, instant);
   };
 
   // A common generation wraps a single card section in a second section, which
@@ -907,16 +910,16 @@ export function SectionGrid({
                 if (cardCount <= 1) return;
                 if (event.key === "ArrowRight") {
                   event.preventDefault();
-                  scrollDeck(1);
+                  scrollDeck(1, true);
                 } else if (event.key === "ArrowLeft") {
                   event.preventDefault();
-                  scrollDeck(-1);
+                  scrollDeck(-1, true);
                 } else if (event.key === "Home") {
                   event.preventDefault();
-                  scrollToIndex(0);
+                  scrollToIndex(0, true);
                 } else if (event.key === "End") {
                   event.preventDefault();
-                  scrollToIndex(cardCount - 1);
+                  scrollToIndex(cardCount - 1, true);
                 }
               }}
               onScroll={() => {

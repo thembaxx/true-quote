@@ -19,12 +19,13 @@ export type ButtonSize = "sm" | "md";
  */
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
-    "border border-edge bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
+    "border border-edge bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
-    "bg-transparent text-ink-muted enabled:hover:bg-muted enabled:hover:text-ink disabled:text-ink-faint/60",
-  danger: "bg-warn text-canvas enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
+    "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
+  danger:
+    "bg-warn text-canvas [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**

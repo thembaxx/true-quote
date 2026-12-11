@@ -82,7 +82,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                 >
                   <span
                     aria-hidden
-                    className="squircle grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro group-hover:text-accent"
+                    className="squircle grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
                   >
                     {SuggestionIcon ? <SuggestionIcon aria-hidden className="size-4.5" /> : null}
                   </span>

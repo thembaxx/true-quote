@@ -87,9 +87,9 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-body font-semibold text-on-accent shadow-rest transition-colors duration-micro ease-strong-out hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-body font-semibold text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45";
 const GHOST_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out hover:text-ink";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
 function SelectionMark({ selected }: { selected: boolean }) {
   return (
@@ -129,7 +129,7 @@ function ChoiceRow({
       className={`flex w-full items-center gap-3.5 rounded-3xl border px-4 py-3.5 text-left transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-accent bg-accent-soft/50 shadow-rest"
-          : "border-line bg-shell/70 hover:bg-inset/70"
+          : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       }`}
     >
       {leading}
@@ -178,7 +178,7 @@ function OptionTile({
       className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-body font-semibold transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-transparent bg-accent-fill text-on-accent shadow-rest"
-          : "border-line bg-shell/70 text-ink hover:bg-inset/70"
+          : "border-line bg-shell/70 text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       } ${className}`}
     >
       {children}
@@ -232,7 +232,7 @@ function StepperRow({
   onChange: (next: number) => void;
 }) {
   const buttonClass =
-    "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-colors duration-micro ease-strong-out hover:bg-inset disabled:cursor-not-allowed disabled:opacity-40";
+    "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-2">
       <span className="text-body font-medium text-ink">{label}</span>
@@ -764,7 +764,7 @@ export function OnboardingFlow({
                     onClick={dismiss}
                     whileTap={{ scale: TAP_SCALE }}
                     transition={SPRING_TACTILE}
-                    className={`grid size-11 shrink-0 place-items-center rounded-full bg-inset text-ink-muted transition-colors duration-micro ease-strong-out hover:text-ink ${FOCUS_RING}`}
+                    className={`grid size-11 shrink-0 place-items-center rounded-full bg-inset text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${FOCUS_RING}`}
                   >
                     <X aria-hidden className="size-4.5" weight="bold" />
                   </motion.button>
@@ -917,7 +917,7 @@ export function OnboardingFlow({
                         onClick={dismiss}
                         whileTap={{ scale: TAP_SCALE }}
                         transition={SPRING_TACTILE}
-                        className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink hover:underline ${FOCUS_RING}`}
+                        className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
                       >
                         Skip to free-text prompt
                         <ArrowRight aria-hidden className="ml-1 size-3.5" weight="bold" />

@@ -75,7 +75,7 @@ export function DeckSlot({
             aria-hidden={hasDeck}
             inert={hasDeck}
             style={{ opacity: hasDeck ? 0 : 1, pointerEvents: hasDeck ? "none" : "auto" }}
-            className="[grid-area:1/1] self-start transition-opacity duration-200 ease-out"
+            className="[grid-area:1/1] self-start transition-opacity duration-short ease-strong-out"
           >
             {skeleton}
           </div>

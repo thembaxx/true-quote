@@ -165,13 +165,13 @@ export function IntakeSelect({
         data-invalid={invalid || undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onTriggerKeyDown}
-        className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
+        className="squircle flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-raised px-3 text-left text-field text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
       >
         <span className={value ? "text-ink" : "text-ink-subtle"}>{value ?? placeholder}</span>
         <CaretDown
           aria-hidden
           className={
-            "size-4 shrink-0 text-ink-subtle transition-transform duration-short " +
+            "size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui " +
             (open ? "rotate-180" : "")
           }
         />
@@ -210,7 +210,7 @@ export function IntakeSelect({
                       "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xs px-3 text-left text-callout transition-colors duration-micro " +
                       (selected
                         ? "bg-accent-soft text-ink"
-                        : "text-ink-muted hover:bg-muted hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent")
+                        : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent")
                     }
                   >
                     {option}

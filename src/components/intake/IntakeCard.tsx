@@ -16,7 +16,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { duration, ease, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -539,16 +539,18 @@ export function IntakeCard({
                       {formatAnswer(id, answers[id])}
                     </p>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => editStep(index)}
                     disabled={declined || submitted}
+                    whileTap={declined || submitted ? undefined : press}
+                    transition={spring.snappy}
                     aria-label={`Edit ${FIELDS[id].label}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <PencilSimple aria-hidden className="size-3.5" />
                     Edit
-                  </button>
+                  </motion.button>
                 </li>
               ))}
             </ul>
@@ -624,13 +626,15 @@ export function IntakeCard({
             Skipped. Nothing was priced.
           </p>
         ) : (
-          <button
+          <motion.button
             type="button"
             onClick={decline}
-            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            whileTap={press}
+            transition={spring.snappy}
+            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             I can&apos;t share these
-          </button>
+          </motion.button>
         ))}
     </motion.section>
   );

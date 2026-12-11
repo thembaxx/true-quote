@@ -176,7 +176,7 @@ export function IntakeField({
           onClick={() => onChange(decrease)}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </motion.button>
@@ -218,7 +218,7 @@ export function IntakeField({
           onClick={() => onChange(increase)}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </motion.button>
@@ -256,7 +256,7 @@ export function IntakeField({
     };
 
     const stepButton =
-      "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 disabled:hover:border-edge disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+      "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
     return (
       <div
@@ -447,7 +447,7 @@ export function IntakeField({
                 "inline-flex min-h-11 items-center rounded-control border px-3.5 text-footnote font-medium transition-colors duration-short " +
                 (amount === option
                   ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-ink-muted hover:border-edge hover:text-ink")
+                  : "border-line bg-surface text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
               }
             >
               {formatZar(option)}

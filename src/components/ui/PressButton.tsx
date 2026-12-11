@@ -9,11 +9,11 @@ export type PressButtonVariant = "primary" | "secondary" | "outline";
 
 const VARIANT: Record<PressButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
-    "border border-line bg-surface text-ink enabled:hover:border-accent/60 enabled:hover:bg-accent-soft/40 disabled:text-ink-faint",
+    "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:text-ink-faint",
   outline:
-    "border border-accent/40 bg-transparent text-accent enabled:hover:border-accent/60 enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
+    "border border-accent/40 bg-transparent text-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
 };
 
 export interface PressButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {

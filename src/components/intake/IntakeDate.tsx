@@ -107,7 +107,7 @@ function defaultBirthMonth(): Date {
 }
 
 const iconButton =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const cellBase =
   "flex h-11 items-center justify-center rounded-control text-callout transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
@@ -476,7 +476,7 @@ export function IntakeDate({
           aria-expanded={open}
           aria-controls={open ? popoverId : undefined}
           onClick={() => (open ? close(false) : openCalendar())}
-          className={`absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             open ? "text-accent" : ""
           }`}
         >
@@ -526,7 +526,7 @@ export function IntakeDate({
                         ? `Choose year, showing ${title}`
                         : title
                   }
-                  className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-colors duration-short ease-ui hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
                 >
                   {title}
                   {view !== "years" && (
@@ -566,8 +566,8 @@ export function IntakeDate({
                         : !enabled
                           ? "cursor-not-allowed text-ink-faint opacity-60"
                           : outside
-                            ? "text-ink-subtle hover:bg-muted"
-                            : "text-ink hover:bg-muted";
+                            ? "text-ink-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+                            : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted";
                       return (
                         <button
                           key={key}
@@ -613,7 +613,7 @@ export function IntakeDate({
                             ? "cursor-not-allowed text-ink-faint opacity-60"
                             : active
                               ? "bg-accent-fill font-semibold text-on-accent"
-                              : "text-ink hover:bg-muted"
+                              : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
                         }`}
                       >
                         {month.slice(0, 3)}
@@ -644,7 +644,7 @@ export function IntakeDate({
                             ? "cursor-not-allowed text-ink-faint opacity-60"
                             : active
                               ? "bg-accent-fill font-semibold text-on-accent"
-                              : "text-ink hover:bg-muted"
+                              : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
                         }`}
                       >
                         {year}
@@ -663,7 +663,7 @@ export function IntakeDate({
                       setText("");
                       onChange(undefined);
                     }}
-                    className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-medium text-ink-muted transition-colors duration-short hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-medium text-ink-muted transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Clear date
                   </button>

@@ -35,7 +35,7 @@ export function LiveOptionRow({
       aria-pressed={selected}
       whileTap={cardPress}
       transition={spring.snappy}
-      className="group/row relative flex w-full items-center gap-3 overflow-hidden rounded-row border border-line bg-shell px-3.5 py-3 text-left shadow-rest transition-[border-color,background-color] duration-micro ease-ui hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group/row relative flex w-full items-center gap-3 overflow-hidden rounded-row border border-line bg-shell px-3.5 py-3 text-left shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       {selected && (
         <motion.span

@@ -104,12 +104,12 @@ export function UnderwritingAuditFeed({
             aria-controls={bodyId}
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <CaretDown
               aria-hidden
               className={
-                "size-4 transition-transform duration-short ease-out " +
+                "size-4 transition-transform duration-short ease-ui " +
                 (expanded ? "rotate-180" : "")
               }
             />
