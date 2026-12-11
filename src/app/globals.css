@@ -652,6 +652,9 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
+    /* Vertical breathing space keeps subtle card shadows and focus outlines unclipped inside overflow-x. */
+    padding-block: 4px;
+    margin-block: -4px;
     /* A sideways swipe stays in the deck; a vertical one still scrolls the page. */
     overscroll-behavior-x: contain;
   }
@@ -667,6 +670,15 @@
   .result-grid[data-columns="1"] > [data-deck-card] {
     flex: 0 0 86%;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .result-grid[data-columns="2"] > [data-deck-card],
+  .result-grid[data-columns="3"] > [data-deck-card],
+  .result-grid[data-columns="1"] > [data-deck-card] {
+    scale: calc(1 - var(--deck-offset, 0) * 0.032);
+    transform-origin: center 35%;
+    will-change: scale;
   }
 
   .result-grid[data-columns="2"] > .section-grid,
@@ -856,6 +868,10 @@
   *::after {
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     transition-duration: 120ms !important;
+  }
+
+  .result-grid [data-deck-card] {
+    scale: 1 !important;
   }
 }
 

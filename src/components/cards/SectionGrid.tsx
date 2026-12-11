@@ -5,7 +5,9 @@ import {
   Fragment,
   cloneElement,
   isValidElement,
+  useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -26,7 +28,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { dealDelay, duration, ease, spring } from "@/lib/motion";
+import { dealDelay, duration, ease, press, spring } from "@/lib/motion";
 import { RollCount } from "@/components/ui/RollCount";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
@@ -97,18 +99,15 @@ export function SectionGrid({
   const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
+  const pagerId = useId();
   // The phone pager position without a render per scroll tick: the scroll
   // handler is rAF-throttled and only commits state when the rounded
-  // position actually changes, so swiping the deck does not re-render the
-  // section (and every card in it) at scroll-event rate.
+  // position actually changes, while updating --deck-offset directly on
+  // card DOM nodes for finger-coupled 60fps depth scaling.
   const activeRef = useRef(0);
   const scrollFrame = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
-    },
-    [],
-  );
+  const glideFrame = useRef<number | null>(null);
+  const glidingRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   // A section that only holds another section is a group, not a panel: it must
@@ -192,16 +191,175 @@ export function SectionGrid({
     };
   }, [registeredRows, showingAnnual]);
 
-  // The phone deck is a snap scroller. These controls give it a visible, keyboard
-  // reachable way forward; before, the only cue was a peek and hidden dots.
-  // Their visibility follows the deck's container query (below), not the
-  // viewport: at 640-705px viewports the column is still under 40rem, so the
-  // deck is active while a viewport-based rule would already hide them.
+  const deckItems = (el: HTMLElement): HTMLElement[] =>
+    Array.from(el.children).filter(
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && !node.classList.contains("section-grid"),
+    );
+
+  const measureDeckStep = (el: HTMLElement, items: HTMLElement[]) => {
+    const measured =
+      items.length > 1
+        ? items[1].getBoundingClientRect().left - items[0].getBoundingClientRect().left
+        : 0;
+    const step = measured > 16 ? measured : Math.max(1, el.clientWidth * 0.86 + 16);
+    return { hasGeometry: measured > 16, step };
+  };
+
+  const syncDeckMetrics = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const items = deckItems(el);
+    if (items.length === 0) return;
+
+    const { hasGeometry, step } = measureDeckStep(el, items);
+    const scrollLeft = el.scrollLeft;
+    const isHorizontalDeck =
+      !reducedMotion && hasGeometry && el.scrollWidth > el.clientWidth + 4 && items.length > 1;
+
+    let nearest = 0;
+    if (hasGeometry) {
+      const originLeft = items[0].getBoundingClientRect().left;
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      let bestDistance = Infinity;
+      items.forEach((item, index) => {
+        const rawSnap = Math.max(0, item.getBoundingClientRect().left - originLeft);
+        const snapLeft = maxScroll > 0 ? Math.min(maxScroll, rawSnap) : rawSnap;
+        const distance = Math.abs(snapLeft - scrollLeft);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          nearest = index;
+        }
+        if (isHorizontalDeck) {
+          const normalized = Math.min(1, distance / step);
+          item.style.setProperty("--deck-offset", normalized.toFixed(3));
+        } else if (item.style.getPropertyValue("--deck-offset")) {
+          item.style.removeProperty("--deck-offset");
+        }
+      });
+    } else {
+      for (const item of items) {
+        if (item.style.getPropertyValue("--deck-offset")) {
+          item.style.removeProperty("--deck-offset");
+        }
+      }
+      nearest = Math.round(scrollLeft / step);
+    }
+
+    if (!glidingRef.current) {
+      const clamped = Math.max(0, Math.min(cardCount - 1, nearest));
+      if (clamped !== activeRef.current) {
+        activeRef.current = clamped;
+        setActive(clamped);
+      }
+    }
+  }, [cardCount, reducedMotion]);
+
+  const cancelGlide = useCallback(() => {
+    if (glideFrame.current !== null) {
+      window.cancelAnimationFrame(glideFrame.current);
+      glideFrame.current = null;
+    }
+    glidingRef.current = false;
+    if (scroller.current) {
+      scroller.current.style.scrollSnapType = "";
+    }
+  }, []);
+
+  useEffect(() => {
+    syncDeckMetrics();
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === "undefined") {
+      return () => {
+        if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+        cancelGlide();
+      };
+    }
+    const observer = new ResizeObserver(() => syncDeckMetrics());
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+      cancelGlide();
+    };
+  }, [syncDeckMetrics, cancelGlide, items.length]);
+
+  // Interruptible ease.out glide for Prev/Next buttons and keyboard arrows:
+  // suspends CSS snap momentarily so the browser does not fight scrollLeft
+  // updates, while touch/wheel cancels it immediately so the thumb wins.
+  const scrollToIndex = (rawIndex: number) => {
+    const el = scroller.current;
+    if (!el || cardCount <= 1) return;
+    const targetIndex = Math.max(0, Math.min(cardCount - 1, rawIndex));
+    const list = deckItems(el);
+    const { hasGeometry, step } = measureDeckStep(el, list);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const targetLeft =
+      hasGeometry && list[targetIndex]
+        ? Math.min(
+            maxScroll || Infinity,
+            Math.max(0, list[targetIndex].getBoundingClientRect().left - list[0].getBoundingClientRect().left),
+          )
+        : targetIndex * step;
+
+    activeRef.current = targetIndex;
+    setActive(targetIndex);
+    cancelGlide();
+
+    if (reducedMotion || typeof el.scrollLeft !== "number") {
+      el.scrollLeft = targetLeft;
+      syncDeckMetrics();
+      return;
+    }
+
+    const startLeft = el.scrollLeft;
+    const delta = targetLeft - startLeft;
+    if (Math.abs(delta) < 1) {
+      el.scrollLeft = targetLeft;
+      syncDeckMetrics();
+      return;
+    }
+
+    const [p1x, p1y, p2x, p2y] = ease.out;
+    const sampleBezierY = (t: number) => {
+      // Newton-Raphson solve for cubic-bezier x(u) = t, then evaluate y(u).
+      let u = t;
+      for (let k = 0; k < 5; k++) {
+        const mu = 1 - u;
+        const x = 3 * mu * mu * u * p1x + 3 * mu * u * u * p2x + u * u * u - t;
+        const dx = 3 * mu * mu * p1x + 6 * mu * u * (p2x - p1x) + 3 * u * u * (1 - p2x);
+        if (Math.abs(x) < 1e-4 || Math.abs(dx) < 1e-5) break;
+        u = Math.max(0, Math.min(1, u - x / dx));
+      }
+      const mu = 1 - u;
+      return 3 * mu * mu * u * p1y + 3 * mu * u * u * p2y + u * u * u;
+    };
+
+    glidingRef.current = true;
+    el.style.scrollSnapType = "none";
+    const startTime = performance.now();
+    const totalMs = duration.medium * 1000;
+
+    const tick = (now: number) => {
+      if (!scroller.current || !glidingRef.current) return;
+      const elapsed = Math.min(1, (now - startTime) / totalMs);
+      const eased = sampleBezierY(elapsed);
+      scroller.current.scrollLeft = startLeft + delta * eased;
+      syncDeckMetrics();
+      if (elapsed < 1) {
+        glideFrame.current = window.requestAnimationFrame(tick);
+      } else {
+        glideFrame.current = null;
+        glidingRef.current = false;
+        scroller.current.style.scrollSnapType = "";
+        syncDeckMetrics();
+      }
+    };
+    glideFrame.current = window.requestAnimationFrame(tick);
+  };
+
   const scrollDeck = (direction: -1 | 1) => {
-    const node = scroller.current;
-    if (!node) return;
-    const step = node.clientWidth * 0.86 + 16;
-    node.scrollBy({ left: direction * step, behavior: reducedMotion ? "auto" : "smooth" });
+    scrollToIndex(activeRef.current + direction);
   };
 
   // A common generation wraps a single card section in a second section, which
@@ -454,19 +612,30 @@ export function SectionGrid({
               tabIndex={cardCount > 1 ? 0 : undefined}
               role={cardCount > 1 ? "group" : undefined}
               aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
-              onScroll={(event) => {
-                const el = event.currentTarget;
+              onPointerDown={cancelGlide}
+              onTouchStart={cancelGlide}
+              onWheel={cancelGlide}
+              onKeyDown={(event) => {
+                if (cardCount <= 1) return;
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  scrollDeck(1);
+                } else if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  scrollDeck(-1);
+                } else if (event.key === "Home") {
+                  event.preventDefault();
+                  scrollToIndex(0);
+                } else if (event.key === "End") {
+                  event.preventDefault();
+                  scrollToIndex(cardCount - 1);
+                }
+              }}
+              onScroll={() => {
                 if (scrollFrame.current !== null) return;
                 scrollFrame.current = window.requestAnimationFrame(() => {
                   scrollFrame.current = null;
-                  const step = el.clientWidth * 0.86 + 16;
-                  const next = Math.max(
-                    0,
-                    Math.min(cardCount - 1, Math.round(el.scrollLeft / step)),
-                  );
-                  if (next === activeRef.current) return;
-                  activeRef.current = next;
-                  setActive(next);
+                  syncDeckMetrics();
                 });
               }}
             >
@@ -476,49 +645,65 @@ export function SectionGrid({
               <>
                 <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => scrollDeck(-1)}
                       disabled={active <= 0}
                       aria-label="Previous option"
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      whileTap={active <= 0 || reducedMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
-                    </button>
+                    </motion.button>
                   </Tooltip>
                   <div
                     aria-hidden
-                    className="flex items-center gap-2 rounded-full border border-line bg-shell px-3 py-1.5 shadow-rest"
+                    className="flex items-center gap-2.5 rounded-full border border-line bg-shell px-3.5 py-2 shadow-rest"
                   >
-                    <div className="flex items-center gap-1.5">
-                      {Array.from({ length: cardCount }, (_, index) => (
-                        <motion.span
-                          key={index}
-                          animate={{
-                            opacity: index === active ? 1 : 0.4,
-                            scaleX: index === active ? 1.85 : 1,
-                          }}
-                          transition={reducedMotion ? { duration: 0 } : spring.snappy}
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            index === active ? "bg-accent-fill" : "bg-line-strong"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="inline-flex min-w-8 items-center justify-center gap-0.5 border-l border-line pl-2 text-center text-caption font-medium tabular-nums text-ink-muted">
+                    {cardCount <= 8 && (
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: cardCount }, (_, index) => {
+                          const current = index === active;
+                          return (
+                            <span
+                              key={index}
+                              className="relative flex h-3 w-3.5 items-center justify-center"
+                            >
+                              <span className="size-1.5 rounded-full bg-line-strong/80" />
+                              {current && (
+                                <motion.span
+                                  layoutId={`deck-pager-${pagerId}`}
+                                  transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                                  className="absolute inset-x-0 h-1.5 rounded-full bg-accent-fill"
+                                />
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <span
+                      className={
+                        "inline-flex min-w-8 items-center justify-center gap-0.5 text-center text-caption font-medium tabular-nums text-ink-muted" +
+                        (cardCount <= 8 ? " border-l border-line pl-2.5" : "")
+                      }
+                    >
                       <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
                     </span>
                   </div>
                   <Tooltip label="Next option">
-                    <button
+                    <motion.button
                       type="button"
                       onClick={() => scrollDeck(1)}
                       disabled={active >= cardCount - 1}
                       aria-label="Next option"
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretRight aria-hidden className="size-4" weight="bold" />
-                    </button>
+                    </motion.button>
                   </Tooltip>
                 </div>
                 <p className="sr-only" role="status" aria-live="polite">

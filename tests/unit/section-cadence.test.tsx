@@ -87,3 +87,40 @@ describe("annual definition under the price-period toggle", () => {
     expect(container.textContent).not.toContain("out-of-pocket care for medical aid");
   });
 });
+
+describe("SectionGrid mobile deck pager navigation", () => {
+  it("advances and rewinds active option via pager buttons and keyboard arrows", () => {
+    render(
+      <SectionGrid title="Plans" columns={3}>
+        <StubCard category="medical" productId="plan-a" monthlyZar={1000} annualFigureZar={12000} />
+        <StubCard category="medical" productId="plan-b" monthlyZar={1500} annualFigureZar={18000} />
+        <StubCard category="medical" productId="plan-c" monthlyZar={2000} annualFigureZar={24000} />
+      </SectionGrid>,
+    );
+
+    const status = screen.getByRole("status");
+    const prev = screen.getByRole("button", { name: "Previous option" });
+    const next = screen.getByRole("button", { name: "Next option" });
+    const group = screen.getByRole("group", { name: "Plans" });
+
+    expect(status.textContent).toBe("Option 1 of 3");
+    expect((prev as HTMLButtonElement).disabled).toBe(true);
+    expect((next as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(next);
+    expect(status.textContent).toBe("Option 2 of 3");
+    expect((prev as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.keyDown(group, { key: "End" });
+    expect(status.textContent).toBe("Option 3 of 3");
+    expect((next as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.keyDown(group, { key: "ArrowLeft" });
+    expect(status.textContent).toBe("Option 2 of 3");
+
+    fireEvent.keyDown(group, { key: "Home" });
+    expect(status.textContent).toBe("Option 1 of 3");
+    expect((prev as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
