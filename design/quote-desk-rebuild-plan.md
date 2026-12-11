@@ -174,8 +174,9 @@ The concrete tokens live in `src/app/globals.css` and every pair is checked by
       after the first turn.
 - [x] Cards: white or near-white surfaces, 16px radius, 1px hairline, minimal shadow.
 
-- [ ] Keep the catch visually distinct from generic errors. It is a material term, not a
-      failure.
+- [x] Keep the catch visually distinct from generic errors. It is a material term, not a
+      failure. Done 2026-12-11: dedicated amber `--color-catch` tokens for catch surfaces;
+      errors keep crimson `--color-warn` (see `design/design.md` §6).
 - [ ] Use one accent. No gradient flood. A restrained static gradient is allowed only on a
       small brand or send control if it still reads as one system.
 - [ ] Shape: pill for chips and icon buttons, about 24px for the composer, 16px for cards,

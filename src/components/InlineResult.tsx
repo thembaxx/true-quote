@@ -166,7 +166,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         {/* The catch precedes the figure itself: the flattering number
             never outruns the fine print (same order as the full card). */}
         <div className="w-full border-t border-line/70 pt-4 text-left">
-          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>

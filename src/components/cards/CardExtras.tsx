@@ -240,10 +240,10 @@ export function CatchBlock({
 
   return (
     <div
-      className="mb-3.5 rounded-row border border-warn/20 bg-warn-soft/50 px-3.5 py-3 dark:border-warn/22 dark:bg-warn-soft/45"
+      className="mb-3.5 rounded-row border border-catch/20 bg-catch-soft/50 px-3.5 py-3 dark:border-catch/22 dark:bg-catch-soft/45"
       data-catch-expanded={catchExpanded ? "true" : "false"}
     >
-      <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+      <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
         <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
         The catch
       </p>

@@ -8,12 +8,12 @@ const TONE: Record<
   CalloutTone,
   { surface: string; text: string; icon?: ReactNode; label: string }
 > = {
-  // The catch is a crimson-tinted Swiss inset inside a paper card so its
+  // The catch is an amber-tinted Swiss inset inside a paper card so its
   // condition stays visually unmistakable without heavy frames.
   catch: {
-    surface: "rounded-row border border-warn/25 bg-warn-soft/55 px-3.5 py-3",
+    surface: "rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3",
     text: "text-ink",
-    icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-warn" />,
+    icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-catch" />,
     label: "The catch",
   },
   verified: {
@@ -52,7 +52,7 @@ export function Callout({
 }) {
   const style = TONE[tone];
   const labelTone =
-    tone === "catch" ? "text-warn" : tone === "verified" ? "text-verify" : "text-accent";
+    tone === "catch" ? "text-catch" : tone === "verified" ? "text-verify" : "text-accent";
 
   return (
     <div role="note" className={`flex flex-col gap-1.5 ${style.surface} ${className}`}>

@@ -167,6 +167,10 @@ const PAIRS = [
   // Semantic states, with their washes.
   ["text", "color-warn", "color-warn-soft"],
   ["text", "color-ink", "color-warn-soft"],
+  // The catch: amber material terms, distinct from the red error token.
+  ["text", "color-catch", "color-catch-soft"],
+  ["text", "color-ink", "color-catch-soft"],
+  ["ui", "color-catch", "color-shell"],
   ["text", "color-verify", "color-verify-soft"],
   ["text", "color-ink", "color-verify-soft"],
   // Solid badge pairings (Pill): on-colour text on the saturated fill.

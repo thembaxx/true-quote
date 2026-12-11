@@ -145,8 +145,8 @@ export function OfferDetailSheet() {
             </motion.p>
           </header>
 
-          <div className="rounded-row border border-warn/25 bg-warn-soft/55 px-4 py-3.5">
-            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">
+          <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>

@@ -98,9 +98,9 @@ export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
     <div className="mt-3.5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-t border-line/80 pt-3">
       <span
         aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-row border border-warn/20 bg-warn-soft/75 dark:border-warn/22 dark:bg-warn-soft/55"
+        className="flex size-9 shrink-0 items-center justify-center rounded-row border border-catch/20 bg-catch-soft/75 dark:border-catch/22 dark:bg-catch-soft/55"
       >
-        <WarningCircle weight="fill" className="size-4 text-warn" />
+        <WarningCircle weight="fill" className="size-4 text-catch" />
       </span>
       <div className="min-w-0">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">

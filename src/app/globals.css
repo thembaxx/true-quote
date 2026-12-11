@@ -65,9 +65,11 @@
   --color-accent-deep: #2518a8; /* hover/pressed indigo */
   --color-accent-soft: #eef0fd; /* soft indigo tint */
   --color-on-accent: #ffffff;
-  --color-warn: #c9184a; /* semantic crimson for the catch & errors */
+  --color-warn: #c9184a; /* semantic crimson for errors only */
   --color-warn-soft: #fdecef;
   --color-on-warn: #ffffff;
+  --color-catch: #9a3412; /* burnt amber for material terms: the catch, excess, co-payments */
+  --color-catch-soft: #fdf3e3;
   --color-verify: #146c43; /* forest green for verified matches */
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #ffffff;
@@ -230,6 +232,8 @@
   --color-warn: #ff7a9c;
   --color-warn-soft: #381422;
   --color-on-warn: #0e0e12;
+  --color-catch: #fbbf24;
+  --color-catch-soft: #2e2113;
   --color-verify: #3dd68c;
   --color-verify-soft: #0f2d1e;
   --color-on-verify: #0e0e12;
