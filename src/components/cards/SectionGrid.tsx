@@ -50,6 +50,19 @@ function elementTypeOf(child: ReactNode): string | undefined {
   return typeof element?.type === "string" ? element.type : undefined;
 }
 
+function providerOf(child: ReactNode): string | undefined {
+  if (!isValidElement(child)) return undefined;
+  const props = child.props as Record<string, unknown>;
+  if (typeof props.provider === "string" && props.provider.trim()) {
+    return props.provider.trim();
+  }
+  const element = props.element as { props?: Record<string, unknown> } | undefined;
+  const nestedProvider = element?.props?.provider;
+  return typeof nestedProvider === "string" && nestedProvider.trim()
+    ? nestedProvider.trim()
+    : undefined;
+}
+
 /** The intake card is an input, not a comparison panel, so it owns its own frame. */
 function isIntakeCard(child: ReactNode): boolean {
   if (!isValidElement(child)) return false;
@@ -100,6 +113,7 @@ export function SectionGrid({
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
   const pagerId = useId();
+  const filterId = useId();
   // The phone pager position without a render per scroll tick: the scroll
   // handler is rAF-throttled and only commits state when the rounded
   // position actually changes, while updating --deck-offset directly on
@@ -110,6 +124,8 @@ export function SectionGrid({
   const glidingRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
+  const [baselineRows, setBaselineRows] = useState<DeckCardRow[]>([]);
   // A section that only holds another section is a group, not a panel: it must
   // not draw a second frame around the one its child already draws. Detected
   // from the child elements themselves, so it is right on first render —
@@ -138,27 +154,61 @@ export function SectionGrid({
     else document.getElementById("intent")?.focus();
   };
   const registerCard = useDeckRowRegistration(setRegisteredRows);
-  const deckCount = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
+  const sourceRows = selectedProvider === null ? registeredRows : baselineRows;
+
+  const providerOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    const fromItems = items.map(providerOf).filter((provider): provider is string => Boolean(provider));
+    if (fromItems.length > 0) {
+      for (const name of fromItems) {
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+    } else {
+      for (const row of sourceRows) {
+        if (row.provider) {
+          counts.set(row.provider, (counts.get(row.provider) ?? 0) + 1);
+        }
+      }
+    }
+    return Array.from(counts, ([name, count]) => ({ name, count }));
+  }, [items, sourceRows]);
+
+  const activeProvider =
+    selectedProvider && providerOptions.some((option) => option.name === selectedProvider)
+      ? selectedProvider
+      : null;
+
+  const visibleItems = useMemo(() => {
+    if (!activeProvider) return items;
+    return items.filter((child) => {
+      const provider = providerOf(child);
+      return !provider || provider === activeProvider;
+    });
+  }, [items, activeProvider]);
+
+  const deckCount = visibleItems.filter(
+    (child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""),
+  ).length;
   const cardCount =
     repeatSection && registeredRows.length > 0
       ? registeredRows.length
       : deckCount > 0
         ? deckCount
-        : items.length;
+        : visibleItems.length;
 
   // The annual view is offered only while every registered row publishes a
   // like-for-like annual figure and none is an annual-cost card (whose hero
   // is already annual). Credit rows publish no annual figure, so their
   // sections never offer it (plans/017 item 12).
   const cadenceToggle =
-    registeredRows.length >= 2 &&
-    registeredRows.every(
+    sourceRows.length >= 2 &&
+    sourceRows.every(
       (row) => row.annualFigureZar !== undefined && row.annualTotalZar === undefined,
     );
   const showingAnnual = cadence === "annual" && cadenceToggle;
   // A medical annual figure also carries expected out-of-pocket care, so the
   // visible definition under the toggle differs by family (below).
-  const annualIncludesCare = registeredRows.some((row) => row.category === "medical");
+  const annualIncludesCare = sourceRows.some((row) => row.category === "medical");
 
   // The explicit difference across the section. Mixed card types (a monthly
   // premium beside an annual total) produce no summary rather than a wrong one.
@@ -282,7 +332,21 @@ export function SectionGrid({
       if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
       cancelGlide();
     };
-  }, [syncDeckMetrics, cancelGlide, items.length]);
+  }, [syncDeckMetrics, cancelGlide, visibleItems.length, activeProvider]);
+
+  const selectProvider = (next: string | null) => {
+    const resolved = next === activeProvider ? null : next;
+    if (resolved !== null && activeProvider === null) {
+      setBaselineRows(registeredRows);
+    }
+    setSelectedProvider(resolved);
+    cancelGlide();
+    activeRef.current = 0;
+    setActive(0);
+    if (scroller.current) {
+      scroller.current.scrollLeft = 0;
+    }
+  };
 
   // Interruptible ease.out glide for Prev/Next buttons and keyboard arrows:
   // suspends CSS snap momentarily so the browser does not fight scrollLeft
@@ -531,6 +595,88 @@ export function SectionGrid({
           </>
         )}
 
+        {!wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
+          <div
+            role="group"
+            aria-label="Filter by provider"
+            className="flex flex-wrap items-center gap-2 px-1"
+          >
+            <motion.button
+              type="button"
+              aria-pressed={activeProvider === null}
+              onClick={() => selectProvider(null)}
+              whileTap={reducedMotion ? undefined : press}
+              transition={spring.snappy}
+              className={
+                "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                (activeProvider === null
+                  ? "border-transparent text-canvas"
+                  : "border-line bg-shell text-ink-muted shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+              }
+            >
+              {activeProvider === null && (
+                <motion.span
+                  layoutId={`provider-filter-${filterId}`}
+                  aria-hidden
+                  transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                  className="absolute inset-0 rounded-full bg-ink"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span>All</span>
+                <span
+                  className={
+                    "tabular-nums " +
+                    (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
+                  }
+                >
+                  {providerOptions.reduce((sum, option) => sum + option.count, 0)}
+                </span>
+              </span>
+            </motion.button>
+            {providerOptions.map((option) => {
+              const selected = activeProvider === option.name;
+              return (
+                <motion.button
+                  key={option.name}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => selectProvider(option.name)}
+                  whileTap={reducedMotion ? undefined : press}
+                  transition={spring.snappy}
+                  className={
+                    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                    (selected
+                      ? "border-transparent text-canvas"
+                      : "border-line bg-shell text-ink-muted shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                  }
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId={`provider-filter-${filterId}`}
+                      aria-hidden
+                      transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>{option.name}</span>
+                    {option.count > 1 && (
+                      <span
+                        className={
+                          "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
+                        }
+                      >
+                        {option.count}
+                      </span>
+                    )}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Pop the placeholder out of flow on exit so the first card takes its
           place immediately while the skeleton fades over it. */}
         <AnimatePresence initial={false} mode="popLayout">
@@ -600,7 +746,7 @@ export function SectionGrid({
               Adjust and ask again
             </button>
           </motion.div>
-        ) : items.length > 0 ? (
+        ) : visibleItems.length > 0 ? (
           <>
             <motion.div
               ref={scroller}
@@ -638,7 +784,7 @@ export function SectionGrid({
                 });
               }}
             >
-              {items}
+              {visibleItems}
             </motion.div>
             {cardCount > 1 && (
               <>

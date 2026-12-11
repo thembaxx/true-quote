@@ -27,18 +27,20 @@ function StubCard({
   productId,
   monthlyZar,
   annualFigureZar,
+  provider = "Test Provider",
 }: {
   category: QuoteCategory;
   productId: string;
   monthlyZar: number;
   annualFigureZar: number;
+  provider?: string;
 }) {
   useDeckRegistration({
     productId,
     category,
     monthlyZar,
     finePrintCatch: "catch",
-    provider: "Test Provider",
+    provider,
     name: productId,
     annualFigureZar,
   });
@@ -123,4 +125,83 @@ describe("SectionGrid mobile deck pager navigation", () => {
     expect((prev as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe("SectionGrid provider filter pill row", () => {
+  it("hides the provider filter row when all cards belong to a single provider", () => {
+    renderDeck("medical");
+    expect(screen.queryByRole("group", { name: "Filter by provider" })).toBeNull();
+  });
+
+  it("filters cards by provider, preserves the cadence toggle, and restores all options", () => {
+    render(
+      <SectionGrid title="Hospital plans" columns={3}>
+        <StubCard
+          category="medical"
+          provider="Discovery Health"
+          productId="discovery-essential"
+          monthlyZar={2200}
+          annualFigureZar={28400}
+        />
+        <StubCard
+          category="medical"
+          provider="Discovery Health"
+          productId="discovery-coastal"
+          monthlyZar={2650}
+          annualFigureZar={33200}
+        />
+        <StubCard
+          category="medical"
+          provider="Bonitas"
+          productId="bonitas-bonessential"
+          monthlyZar={1950}
+          annualFigureZar={25400}
+        />
+      </SectionGrid>,
+    );
+
+    const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
+    expect(filterGroup).toBeTruthy();
+
+    const allButton = screen.getByRole("button", { name: /All\s*3/ });
+    const discoveryButton = screen.getByRole("button", { name: /Discovery Health\s*2/ });
+    const bonitasButton = screen.getByRole("button", { name: "Bonitas" });
+
+    expect(allButton.getAttribute("aria-pressed")).toBe("true");
+    expect(discoveryButton.getAttribute("aria-pressed")).toBe("false");
+    expect(bonitasButton.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
+
+    fireEvent.click(discoveryButton);
+
+    expect(discoveryButton.getAttribute("aria-pressed")).toBe("true");
+    expect(allButton.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByText("discovery-essential")).not.toBeNull();
+    expect(screen.queryByText("discovery-coastal")).not.toBeNull();
+    expect(screen.queryByText("bonitas-bonessential")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Option 1 of 2");
+
+    fireEvent.click(bonitasButton);
+
+    expect(bonitasButton.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
+    expect(screen.queryByText("discovery-essential")).toBeNull();
+    // Monthly/Annual toggle stays available even when filtering down to 1 option
+    expect(screen.getByRole("radio", { name: /Annual/ })).toBeTruthy();
+
+    // Clicking the already selected provider toggles back to All
+    fireEvent.click(bonitasButton);
+    expect(allButton.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("discovery-essential")).not.toBeNull();
+    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
+
+    // Switching back via the All button also restores every card
+    fireEvent.click(discoveryButton);
+    expect(screen.queryByText("bonitas-bonessential")).toBeNull();
+    fireEvent.click(allButton);
+    expect(allButton.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
+  });
+});
+
 
