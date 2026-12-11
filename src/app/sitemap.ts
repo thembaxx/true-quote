@@ -11,7 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const reviewed = new Date("2026-12-01");
   return [
     {
-      url: `${SITE_URL}/`,
+      // No trailing slash: the rendered canonical for "/" drops it, and the
+      // sitemap loc should match the canonical byte for byte.
+      url: SITE_URL,
       lastModified: new Date("2026-12-11"),
       changeFrequency: "weekly",
       priority: 1,

@@ -1,0 +1,277 @@
+// Agent-readiness eval: scores the search-engine and AI-agent surfaces
+// shipped in the SEO pass (canonical facts, sitemap, robots rules for AI
+// crawlers, llms.txt / llms-full.txt briefings, structured data, OG image)
+// the way an answer engine or agent would consume them.
+//
+// Run with `pnpm eval:agents` for the deterministic static half (source
+// files and pure route functions only: no network, no model). Add
+// BASE_URL=http://localhost:3000 (against `pnpm start`) for the live half:
+// real fetches of /, /robots.txt, /sitemap.xml, the llms files and the OG
+// image, including AI-crawler user-agent probes. Unlike eval:routing this
+// eval is a gate: every check is deterministic, so any FAIL exits 1.
+
+import "./lib/alias-hooks.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
+
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function check(section, name, ok, detail = "") {
+  if (ok) {
+    passed += 1;
+    console.log(`  PASS ${name}${detail ? ` (${detail})` : ""}`);
+  } else {
+    failed += 1;
+    failures.push(`${section}: ${name}`);
+    console.log(`  FAIL ${name}${detail ? ` (${detail})` : ""}`);
+  }
+}
+
+function section(title) {
+  console.log(`\n${title}`);
+}
+
+/* ------------------------------------------------------------------ *
+ * Static half: canonical facts, sitemap, robots, briefings, metadata.
+ * ------------------------------------------------------------------ */
+
+const { SITE_URL, SITE_NAME, SITE_OPERATOR, SITE_DESCRIPTION } = await import("../src/lib/site.ts");
+const sitemap = (await import("../src/app/sitemap.ts")).default;
+const robots = (await import("../src/app/robots.ts")).default;
+
+section("Canonical facts (src/lib/site.ts)");
+check("site", "origin is https", SITE_URL.startsWith("https://"), SITE_URL);
+check(
+  "site",
+  "name and operator set",
+  SITE_NAME === "QuoteDesk" && SITE_OPERATOR === "ClearCompare SA",
+);
+check(
+  "site",
+  "description fits a search snippet",
+  SITE_DESCRIPTION.length <= 165,
+  `${SITE_DESCRIPTION.length} chars`,
+);
+check("site", "no em-dash in description", !SITE_DESCRIPTION.includes("—"));
+
+section("Sitemap (src/app/sitemap.ts)");
+const urls = sitemap();
+const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
+check("sitemap", "exactly the five content routes", paths.length === 5, paths.join(", "));
+check("sitemap", "home first at priority 1", paths[0] === "/" && urls[0].priority === 1);
+check(
+  "sitemap",
+  "no api or redirect routes",
+  urls.every((u) => !u.url.includes("/api/") && !u.url.endsWith("/quote")),
+);
+check(
+  "sitemap",
+  "every entry dated and under the canonical origin",
+  urls.every(
+    (u) =>
+      u.url.startsWith(SITE_URL) &&
+      u.lastModified instanceof Date &&
+      !Number.isNaN(u.lastModified.getTime()),
+  ),
+);
+
+section("Robots (src/app/robots.ts)");
+const rules = robots();
+const byAgent = new Map(
+  (Array.isArray(rules.rules) ? rules.rules : [rules.rules]).map((r) => [r.userAgent, r]),
+);
+const wildcard = byAgent.get("*");
+check(
+  "robots",
+  "wildcard allows content, disallows /api/",
+  wildcard?.allow === "/" && String(wildcard?.disallow).includes("/api/"),
+);
+const aiGroup = (Array.isArray(rules.rules) ? rules.rules : []).find((r) =>
+  [r.userAgent].flat().includes("GPTBot"),
+);
+const aiAgents = aiGroup ? [aiGroup.userAgent].flat() : [];
+for (const bot of ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+  check("robots", `${bot} explicitly welcomed`, aiAgents.includes(bot));
+}
+check("robots", "ai group also excludes /api/", String(aiGroup?.disallow).includes("/api/"));
+check("robots", "sitemap pointer on canonical origin", rules.sitemap === `${SITE_URL}/sitemap.xml`);
+check("robots", "host matches origin", rules.host === SITE_URL);
+
+section("llms.txt (public/llms.txt)");
+const llmsPath = join(ROOT, "public/llms.txt");
+check("llms.txt", "file exists", existsSync(llmsPath));
+const llms = existsSync(llmsPath) ? read("public/llms.txt") : "";
+check("llms.txt", "opens with the project H1", llms.startsWith("# QuoteDesk"));
+check("llms.txt", "has the blockquote summary", /^> /m.test(llms));
+const llmsLinks = [...llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((m) => m[1]);
+check("llms.txt", "links at least four pages", llmsLinks.length >= 4, `${llmsLinks.length} links`);
+check(
+  "llms.txt",
+  "every link on the canonical origin",
+  llmsLinks.every((u) => u.startsWith(SITE_URL)),
+);
+check(
+  "llms.txt",
+  "content links are in the sitemap (briefing files exempt)",
+  llmsLinks.every((u) => {
+    const p = u.replace(SITE_URL, "") || "/";
+    return paths.includes(p) || p === "/llms.txt" || p === "/llms-full.txt";
+  }),
+);
+check("llms.txt", "no em-dash", !llms.includes("—"));
+
+section("llms-full.txt (public/llms-full.txt)");
+const fullPath = join(ROOT, "public/llms-full.txt");
+check("llms-full", "file exists", existsSync(fullPath));
+const full = existsSync(fullPath) ? read("public/llms-full.txt") : "";
+check("llms-full", "opens with an H1", full.startsWith("# QuoteDesk"));
+for (const topic of ["Medical aid", "personal loan", "shortlist", "indicative"]) {
+  check("llms-full", `covers "${topic}"`, full.toLowerCase().includes(topic.toLowerCase()));
+}
+check("llms-full", "states shortlisting is not an application", /not an application/i.test(full));
+check("llms-full", "states the opt-in contact rule", /tick the callback box/i.test(full));
+check("llms-full", "no em-dash", !full.includes("—"));
+check(
+  "llms-full",
+  "sane briefing size",
+  full.length > 1500 && full.length < 20000,
+  `${full.length} chars`,
+);
+
+section("Metadata and structured data (source)");
+const layout = read("src/app/layout.tsx");
+check("metadata", "metadataBase reads the shared origin", layout.includes("new URL(SITE_URL)"));
+check("metadata", "canonical root declared", /canonical:\s*"\//.test(layout));
+check(
+  "metadata",
+  "markdown alternate to llms.txt",
+  layout.includes('"text/markdown": "/llms.txt"'),
+);
+check(
+  "metadata",
+  "robots index follow",
+  layout.includes("index: true") && layout.includes("follow: true"),
+);
+check("metadata", "en_ZA locale", layout.includes('locale: "en_ZA"'));
+check("metadata", "JSON-LD graph present", layout.includes("application/ld+json"));
+for (const type of ["Organization", "WebSite", "SoftwareApplication"]) {
+  check("metadata", `JSON-LD includes ${type}`, layout.includes(`"@type": "${type}"`));
+}
+check("metadata", "no invented aggregateRating", !layout.includes("aggregateRating"));
+
+for (const route of ["help", "privacy", "data-usage", "accessibility"]) {
+  const src = read(`src/app/${route}/page.tsx`);
+  check("metadata", `/${route} declares its own canonical`, src.includes(`canonical: "/${route}"`));
+  check("metadata", `/${route} declares its own og url`, src.includes(`url: "/${route}"`));
+}
+
+section("OG image (src/app/opengraph-image.tsx)");
+const ogPath = join(ROOT, "src/app/opengraph-image.tsx");
+check("og", "generator exists", existsSync(ogPath));
+const og = existsSync(ogPath) ? read("src/app/opengraph-image.tsx") : "";
+check(
+  "og",
+  "1200x630 png",
+  og.includes("width: 1200") && og.includes("height: 630") && og.includes("image/png"),
+);
+check("og", "no fetched assets", !/https?:\/\//.test(og.replace(/^\s*\/\/.*$/gm, "")));
+
+/* ------------------------------------------------------------------ *
+ * Live half (opt-in): real fetches against a running server.
+ * ------------------------------------------------------------------ */
+
+const BASE = (process.env.BASE_URL ?? "").replace(/\/$/, "");
+if (BASE) {
+  section(`Live fetches (${BASE})`);
+  const fetchChecked = async (path, okStatuses = [200]) => {
+    try {
+      const res = await fetch(BASE + path, { redirect: "follow" });
+      const text = await res.text();
+      return {
+        status: res.status,
+        headers: res.headers,
+        text,
+        ok: okStatuses.includes(res.status),
+      };
+    } catch (e) {
+      return { status: 0, headers: new Headers(), text: `fetch error: ${e.message}`, ok: false };
+    }
+  };
+
+  const home = await fetchChecked("/");
+  check("live", "home 200", home.ok);
+  const canonicalTag = home.text.match(/<link[^>]*rel="canonical"[^>]*>/)?.[0] ?? "";
+  check(
+    "live",
+    "home canonical absolute",
+    canonicalTag.includes(`href="${SITE_URL}"`) || canonicalTag.includes(`href="${SITE_URL}/"`),
+    canonicalTag,
+  );
+  check("live", "home markdown alternate", home.text.includes("/llms.txt"));
+  const ldMatch = home.text.match(/application\/ld\+json[^>]*>(.*?)<\/script>/s);
+  let ldOk = false;
+  try {
+    const graph = JSON.parse(ldMatch[1]);
+    ldOk = (graph["@graph"] ?? []).some((n) => n["@type"] === "SoftwareApplication");
+  } catch {
+    ldOk = false;
+  }
+  check("live", "home JSON-LD parses with SoftwareApplication", ldOk);
+
+  const robotsTxt = await fetchChecked("/robots.txt");
+  check("live", "robots.txt served", robotsTxt.ok && robotsTxt.text.includes("Sitemap:"));
+  const sitemapXml = await fetchChecked("/sitemap.xml");
+  check(
+    "live",
+    "sitemap.xml served with routes",
+    sitemapXml.ok && sitemapXml.text.includes("<loc>"),
+  );
+  const llmsLive = await fetchChecked("/llms.txt");
+  check("live", "llms.txt served", llmsLive.ok && llmsLive.text.startsWith("# QuoteDesk"));
+  check(
+    "live",
+    "llms.txt Link header to llms-full",
+    (llmsLive.headers.get("link") ?? "").includes("llms-full.txt"),
+  );
+  const fullLive = await fetchChecked("/llms-full.txt");
+  check("live", "llms-full.txt served", fullLive.ok && fullLive.text.length > 1500);
+
+  try {
+    const res = await fetch(BASE + "/opengraph-image");
+    const type = res.headers.get("content-type") ?? "";
+    check("live", "og image is png", res.status === 200 && type.startsWith("image/png"), type);
+  } catch {
+    check("live", "og image is png", false, "fetch failed");
+  }
+
+  for (const ua of ["GPTBot", "ClaudeBot", "PerplexityBot"]) {
+    try {
+      const res = await fetch(BASE + "/", { headers: { "User-Agent": ua } });
+      check("live", `${ua} user-agent gets 200`, res.status === 200);
+    } catch {
+      check("live", `${ua} user-agent gets 200`, false, "fetch failed");
+    }
+  }
+} else {
+  section("Live fetches");
+  console.log(
+    "  SKIP set BASE_URL=http://localhost:3000 against `pnpm start` to run the live half",
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+const total = passed + failed;
+console.log(
+  `\nAGENT READINESS: ${passed}/${total} checks passed (${Math.round((passed / total) * 100)}%)`,
+);
+if (failures.length) {
+  console.log("Failures:");
+  for (const f of failures) console.log(`  - ${f}`);
+}
+process.exit(failed === 0 ? 0 : 1);
