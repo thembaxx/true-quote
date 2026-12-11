@@ -4,11 +4,17 @@ import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { dealDelay, spring, staggerDelay } from "@/lib/motion";
-import { useStreaming } from "@/components/streaming-context";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  spring,
+  staggerDelay,
+} from "@/lib/motion";
+import { useFinePointer } from "@/lib/use-fine-pointer";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { useDeckRegistration } from "@/components/deck-context";
+import { useDeckEntranceDelay, useDeckRegistration } from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CATEGORY_SOURCE } from "@/lib/categories";
@@ -85,10 +91,10 @@ export function AnnualCostCard({
   // Turn-scoped layoutId, as in OfferCardShell: no cross-turn shared-element snaps.
   const { messageId } = useIntake();
   const reduce = useReducedMotion();
-  const streaming = useStreaming();
-  // Same deal-in as the offer cards: batch mounts stagger by rank;
-  // cards that stream in one by one never wait.
-  const arriveDelay = streaming || reduce ? 0 : dealDelay((rank ?? 1) - 1);
+  const finePointer = useFinePointer();
+  // Cards inside a SectionGrid stagger by their visible slot (including while
+  // streaming in batches or after filtering); standalone cards fall back to rank.
+  const arriveDelay = useDeckEntranceDelay(rank);
   useDeckRegistration({
     productId,
     category,
@@ -139,11 +145,15 @@ export function AnnualCostCard({
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      whileHover={
+        finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
+      }
+      transition={cardEntranceTransition(arriveDelay, reduce, true)}
       data-surface="card"
       data-deck-card=""
+      data-entrance-delay={arriveDelay}
       className={`card-specular squircle relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-4 py-4 ${
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
       }`}
@@ -196,16 +206,16 @@ export function AnnualCostCard({
             <motion.span
               className="h-full rounded-full bg-accent-fill"
               style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
-              initial={{ scaleX: 0 }}
+              initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={spring.gentle}
+              transition={{ ...spring.gentle, delay: arriveDelay }}
             />
             <motion.span
               className="h-full rounded-full bg-warn"
               style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
-              initial={{ scaleX: 0 }}
+              initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ ...spring.gentle, delay: staggerDelay(1) }}
+              transition={{ ...spring.gentle, delay: arriveDelay + staggerDelay(1) }}
             />
           </div>
           <p className="mt-2 text-footnote tabular-nums text-ink-subtle">

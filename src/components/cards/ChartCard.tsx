@@ -2,10 +2,17 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Card } from "@/components/ui/Card";
+import { useDeckEntranceDelay } from "@/components/deck-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, spring, staggerDelay } from "@/lib/motion";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  duration,
+  spring,
+  staggerDelay,
+} from "@/lib/motion";
 import { CountUp } from "@/components/ui/CountUp";
 
 export interface ChartPoint {
@@ -54,6 +61,7 @@ export function ChartCard({
   comparisonLabel?: string;
 }) {
   const reduce = useReducedMotion();
+  const arriveDelay = useDeckEntranceDelay();
   const [selected, setSelected] = useState<number | null>(null);
   // Bars are tap targets, so their count follows the card's measured width:
   // at most one bar per 44px (a 31-point home-loan trend on a phone card
@@ -103,7 +111,14 @@ export function ChartCard({
     : "Tap or focus a bar for its value.";
 
   return (
-    <Card as="article" className="flex flex-col gap-3 p-4">
+    <motion.article
+      data-surface="card"
+      data-entrance-delay={arriveDelay}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce)}
+      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+    >
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
         {subtitle && (
@@ -159,7 +174,7 @@ export function ChartCard({
                     animate={reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }}
                     transition={{
                       ...spring.gentle,
-                      delay: staggerDelay(index),
+                      delay: arriveDelay + staggerDelay(index),
                       opacity: { duration: duration.short },
                     }}
                   />
@@ -174,7 +189,7 @@ export function ChartCard({
                       }
                       transition={{
                         ...spring.gentle,
-                        delay: staggerDelay(index),
+                        delay: arriveDelay + staggerDelay(index),
                         opacity: { duration: duration.short },
                       }}
                     />
@@ -221,6 +236,6 @@ export function ChartCard({
           </li>
         ))}
       </ul>
-    </Card>
+    </motion.article>
   );
 }

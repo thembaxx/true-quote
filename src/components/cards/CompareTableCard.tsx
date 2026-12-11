@@ -1,11 +1,17 @@
 "use client";
 
-import { Card } from "@/components/ui/Card";
+import { motion, useReducedMotion } from "motion/react";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { useDeckEntranceDelay } from "@/components/deck-context";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+} from "@/lib/motion";
 import type { Category } from "@/lib/verify/grounding";
 
 function formatValue(key: string, format: string, value: string | number | null): string {
@@ -36,6 +42,8 @@ export function CompareTableCard({
 }) {
   // The reader's remembered view choice wins; the turn's own setting is the
   // default until they choose once.
+  const reduce = useReducedMotion();
+  const arriveDelay = useDeckEntranceDelay();
   const [showDiffsOnly, setShowDiffsOnly] = useDifferencesOnlyPreference(differencesOnly);
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
@@ -46,7 +54,14 @@ export function CompareTableCard({
   const rows = showDiffsOnly ? diffRows : allRows;
 
   return (
-    <Card as="article" className="flex flex-col gap-3.5 p-4">
+    <motion.article
+      data-surface="card"
+      data-entrance-delay={arriveDelay}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce)}
+      className="squircle flex flex-col gap-3.5 rounded-card border border-line bg-shell p-4 shadow-rest"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-callout font-semibold leading-snug text-ink">
@@ -135,6 +150,6 @@ export function CompareTableCard({
           </table>
         </div>
       )}
-    </Card>
+    </motion.article>
   );
 }

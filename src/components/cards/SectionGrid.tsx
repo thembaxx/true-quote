@@ -21,6 +21,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useStreaming } from "@/components/streaming-context";
 import {
   DeckRegistrationProvider,
+  DeckSlotStaggerProvider,
   useDeckRowRegistration,
   type DeckCardRow,
 } from "@/components/deck-context";
@@ -784,7 +785,14 @@ export function SectionGrid({
                 });
               }}
             >
-              {visibleItems}
+              {visibleItems.map((child, index) => (
+                <DeckSlotStaggerProvider
+                  key={child.key ?? index}
+                  slotIndex={repeatSection ? null : index}
+                >
+                  {child}
+                </DeckSlotStaggerProvider>
+              ))}
             </motion.div>
             {cardCount > 1 && (
               <>

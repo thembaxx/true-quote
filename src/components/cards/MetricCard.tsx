@@ -1,9 +1,15 @@
 "use client";
 
 import { SealCheck, WarningCircle } from "@phosphor-icons/react";
-import { Card } from "@/components/ui/Card";
+import { motion, useReducedMotion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
+import { useDeckEntranceDelay } from "@/components/deck-context";
 import { formatZar } from "@/lib/engine/money";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+} from "@/lib/motion";
 
 const CADENCE_LABEL = {
   month: "/ month",
@@ -37,6 +43,8 @@ export function MetricCard({
   tone?: "emerald" | "amber" | "neutral";
   variant?: "card" | "row";
 }) {
+  const reduce = useReducedMotion();
+  const arriveDelay = useDeckEntranceDelay();
   const toneName = TONE[tone];
   // The typed amount wins over parsing the display text; the string stays as
   // the accessible rendering for turns emitted before amountZar existed.
@@ -62,7 +70,14 @@ export function MetricCard({
   }
 
   return (
-    <Card as="article" className="flex h-full flex-col gap-3 p-4">
+    <motion.article
+      data-surface="card"
+      data-entrance-delay={arriveDelay}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce)}
+      className="squircle flex h-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+    >
       <div className="flex flex-1 flex-col gap-2.5">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-caption font-medium text-ink-subtle">{label}</p>
@@ -89,6 +104,6 @@ export function MetricCard({
         )}
       </div>
       {hint && <p className="pb-1 text-footnote text-ink-muted">{hint}</p>}
-    </Card>
+    </motion.article>
   );
 }

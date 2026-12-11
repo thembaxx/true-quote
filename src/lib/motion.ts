@@ -75,6 +75,33 @@ export function staggerDelay(index: number): number {
 export const dealDelay = staggerDelay;
 export const chromeDelay = staggerDelay;
 
+/** Shared entrance state for comparison cards arriving on the desk. */
+export function cardEntranceInitial(reduce: boolean | null) {
+  return reduce ? ({ opacity: 0 } as const) : ({ opacity: 0, y: 18, scale: 0.97 } as const);
+}
+
+/** Shared settled state for comparison cards. */
+export function cardEntranceAnimate(reduce: boolean | null) {
+  return reduce ? ({ opacity: 1 } as const) : ({ opacity: 1, y: 0, scale: 1 } as const);
+}
+
+/** Tactile spring + short fade arrival aligned to each card's stagger beat. */
+export function cardEntranceTransition(
+  delay: number,
+  reduce: boolean | null,
+  withLayout = false,
+) {
+  if (reduce) {
+    return { duration: duration.micro, ease: ease.out } as const;
+  }
+  return {
+    ...spring.gentle,
+    delay,
+    opacity: { duration: duration.short, ease: ease.out, delay },
+    ...(withLayout ? { layout: { ...spring.gentle } } : {}),
+  };
+}
+
 /**
  * Sheet dismissal thresholds, shared by every draggable surface.
  * Drag past the distance, or flick past the velocity.

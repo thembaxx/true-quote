@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useReducedMotionConfig } from "motion/react";
+import { dealDelay } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 
 /**
@@ -32,6 +34,7 @@ interface DeckContextValue {
 }
 
 const DeckContext = createContext<DeckContextValue | null>(null);
+const DeckSlotStaggerContext = createContext<number | null>(null);
 
 export function DeckRegistrationProvider({
   registerCard,
@@ -47,6 +50,26 @@ export function DeckRegistrationProvider({
     [registerCard, cadence],
   );
   return <DeckContext value={value}>{children}</DeckContext>;
+}
+
+/** Supplies the visual slot index inside SectionGrid so cards stagger cleanly during streaming and filtering. */
+export function DeckSlotStaggerProvider({
+  slotIndex,
+  children,
+}: {
+  slotIndex: number | null;
+  children: ReactNode;
+}) {
+  return <DeckSlotStaggerContext value={slotIndex}>{children}</DeckSlotStaggerContext>;
+}
+
+/** Stagger delay in seconds for a comparison card, honoring reduced motion. */
+export function useDeckEntranceDelay(fallbackRank?: number): number {
+  const reduce = useReducedMotionConfig();
+  const slotIndex = useContext(DeckSlotStaggerContext);
+  if (reduce) return 0;
+  if (slotIndex !== null) return dealDelay(slotIndex);
+  return dealDelay((fallbackRank ?? 1) - 1);
 }
 
 /** The cadence the owning section is showing; monthly outside a section. */

@@ -27,7 +27,13 @@ function WidgetLabel({ children, className = "" }: { children: string; className
 }
 
 /** Medical aid: what the scheme pays for each kind of care, as shares. */
-export function CoverBars({ cover }: { cover: CoverShares }) {
+export function CoverBars({
+  cover,
+  entranceDelay = 0,
+}: {
+  cover: CoverShares;
+  entranceDelay?: number;
+}) {
   const reduce = useReducedMotion();
   const rows: { label: string; pct: number }[] = [];
   if (cover.gpCoverPct !== undefined) rows.push({ label: "GP", pct: cover.gpCoverPct });
@@ -66,7 +72,7 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
                 }}
                 initial={reduce ? false : { scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ ...spring.gentle, delay: staggerDelay(index) }}
+                transition={{ ...spring.gentle, delay: entranceDelay + staggerDelay(index) }}
               />
             </span>
             <span className="text-right figure text-footnote font-semibold tabular-nums text-ink">
@@ -112,10 +118,12 @@ export function InstalmentBreakdown({
   instalmentZar,
   serviceFeeZar,
   creditLifeZar,
+  entranceDelay = 0,
 }: {
   instalmentZar?: number;
   serviceFeeZar?: number;
   creditLifeZar?: number;
+  entranceDelay?: number;
 }) {
   const reduce = useReducedMotion();
   const segments: { label: string; value: number; barClass: string }[] = [];
@@ -143,7 +151,7 @@ export function InstalmentBreakdown({
             }}
             initial={reduce ? false : { scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ ...spring.gentle, delay: staggerDelay(index) }}
+            transition={{ ...spring.gentle, delay: entranceDelay + staggerDelay(index) }}
           />
         ))}
       </div>
@@ -179,10 +187,12 @@ export function LimitRangeBar({
   minLimitZar,
   maxLimitZar,
   desiredLimitZar,
+  entranceDelay = 0,
 }: {
   minLimitZar?: number;
   maxLimitZar?: number;
   desiredLimitZar?: number;
+  entranceDelay?: number;
 }) {
   const reduce = useReducedMotion();
   if (minLimitZar === undefined || maxLimitZar === undefined || maxLimitZar <= minLimitZar)
@@ -213,7 +223,7 @@ export function LimitRangeBar({
               style={{ width: `${markerPct}%`, transformOrigin: "left" }}
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={spring.gentle}
+              transition={{ ...spring.gentle, delay: entranceDelay }}
             />
             {showMarkerLabel && (
               <span

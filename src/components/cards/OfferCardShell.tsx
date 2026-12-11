@@ -3,13 +3,21 @@
 import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { dealDelay, spring } from "@/lib/motion";
-import { useStreaming } from "@/components/streaming-context";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  spring,
+} from "@/lib/motion";
 import { useFinePointer } from "@/lib/use-fine-pointer";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { useDeckCadence, useDeckRegistration } from "@/components/deck-context";
+import {
+  useDeckCadence,
+  useDeckEntranceDelay,
+  useDeckRegistration,
+} from "@/components/deck-context";
 import { CATEGORY_SOURCE } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -139,11 +147,9 @@ export function OfferCardShell({
   // two turns must not duplicate one layoutId and snap from the earlier turn's card.
   const { messageId } = useIntake();
   const reduce = useReducedMotion();
-  const streaming = useStreaming();
-  // Batch mounts (a finished turn deals in) stagger by rank; cards that
-  // stream in one by one are cause and effect, so they never wait (plans/015,
-  // plans/016 item 1).
-  const arriveDelay = streaming || reduce ? 0 : dealDelay((rank ?? 1) - 1);
+  // Cards inside a SectionGrid stagger by their visible slot (including while
+  // streaming in batches or after filtering); standalone cards fall back to rank.
+  const arriveDelay = useDeckEntranceDelay(rank);
   // Desktop-only tactile lift: no hover transform on touch, where the swipe
   // deck owns the gesture (plans/016 item 6).
   const finePointer = useFinePointer();
@@ -233,14 +239,15 @@ export function OfferCardShell({
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
       whileHover={
         finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
       }
-      transition={{ ...spring.gentle, delay: arriveDelay, layout: { ...spring.gentle } }}
+      transition={cardEntranceTransition(arriveDelay, reduce, true)}
       data-surface="card"
       data-deck-card=""
+      data-entrance-delay={arriveDelay}
       className={`card-specular squircle relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-4 py-4 ${
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
       }`}
@@ -291,6 +298,7 @@ export function OfferCardShell({
                 minLimitZar={minLimitZar}
                 maxLimitZar={maxLimitZar}
                 desiredLimitZar={card.desiredLimitZar}
+                entranceDelay={arriveDelay}
               />
             );
           }
@@ -309,6 +317,7 @@ export function OfferCardShell({
                     admissionCoverPct,
                     chronicMedsCoverPct,
                   }}
+                  entranceDelay={arriveDelay}
                 />
               </div>
             );
@@ -323,6 +332,7 @@ export function OfferCardShell({
                 instalmentZar={monthlyInstalmentZar}
                 serviceFeeZar={monthlyServiceFeeZar}
                 creditLifeZar={monthlyCreditLifeZar}
+                entranceDelay={arriveDelay}
               />
             );
           }
