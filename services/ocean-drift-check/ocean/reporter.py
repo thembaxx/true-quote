@@ -25,8 +25,8 @@ def _metric_client():
             from google.cloud import monitoring_v3  # type: ignore
 
             _client_metric = monitoring_v3.MetricServiceClient()
-        except ImportError:
-            print("[ocean] google-cloud-monitoring not installed; scores will not be exported")
+        except Exception:
+            print("[ocean] google-cloud-monitoring unavailable; scores will not be exported")
             _client_metric = False  # sentinel: tried and unavailable
     return _client_metric or None
 
@@ -43,8 +43,8 @@ def _pubsub():
 
             _publisher = pubsub_v1.PublisherClient()
             _topic_path = _publisher.topic_path(GCP_PROJECT, PUBSUB_TOPIC_ID)
-        except ImportError:
-            print("[ocean] google-cloud-pubsub not installed; alerts will be logged only")
+        except Exception:
+            print("[ocean] google-cloud-pubsub unavailable; alerts will be logged only")
             _publisher = False  # sentinel
     return (_publisher, _topic_path) if _publisher else (None, None)
 
