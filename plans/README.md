@@ -69,7 +69,7 @@ Second audit pass over the post-001–012 surface (onboarding carousel/popup, sh
 | 024 | Tooltip: scale from trigger, instant after first, gate hover motion          | MEDIUM   | TODO   | —                             |
 | 025 | Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer | HIGH     | TODO   | —                             |
 | 026 | Add :active press feedback to plain buttons that lack it                     | MEDIUM   | TODO   | —                             |
-| 027 | Embla: honour reduced motion with jump scrolls, tune programmatic duration   | MEDIUM   | TODO   | 023 (same file; do 023 first) |
+| 027 | Embla: honour reduced motion with jump scrolls, tune programmatic duration   | MEDIUM   | DONE (moot — Carousel removed as unused)   | 023 (same file; do 023 first) |
 
 Recommended execution order: 023 → 027 (same file, avoid conflict), then 024, 025, 026 in any order.
 

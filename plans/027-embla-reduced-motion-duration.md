@@ -1,6 +1,6 @@
 # 027 — Embla: honour reduced motion with jump scrolls, tune programmatic duration
 
-- **Status**: TODO
+- **Status**: DONE (moot) — `src/components/ui/Carousel.tsx` had no imports anywhere and was removed with the `embla-carousel-react` dependency; the OnboardingFlow slide travel already rides `StepTransition`'s reduced-motion variants.
 - **Commit**: 460d6ff (onboarding code is uncommitted working-tree state; excerpts authoritative)
 - **Severity**: MEDIUM
 - **Category**: Accessibility (§6) + Cohesion (§7)
