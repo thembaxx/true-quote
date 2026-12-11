@@ -10,6 +10,7 @@ import { TIER_LABEL } from "@/lib/compare-attributes";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease, press, spring } from "@/lib/motion";
+import { CatchPulseBadge } from "@/components/motion/primitives";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -239,43 +240,45 @@ export function CatchBlock({
   };
 
   return (
-    <div
-      className="mb-3.5 rounded-row border border-catch/20 bg-catch-soft/50 px-3.5 py-3 dark:border-catch/22 dark:bg-catch-soft/45"
-      data-catch-expanded={catchExpanded ? "true" : "false"}
-    >
-      <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
-        <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-        The catch
-      </p>
-      <div ref={wrapRef} className="relative overflow-hidden">
-        <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
-          <CatchText text={lead} />
-          {catchClamps && (
-            <span data-catch-rest>
-              {" "}
-              <CatchText text={rest} />
-            </span>
-          )}
+    <CatchPulseBadge pulseKey={text}>
+      <div
+        className="mb-3.5 rounded-row border border-catch/20 bg-catch-soft/50 px-3.5 py-3 dark:border-catch/22 dark:bg-catch-soft/45"
+        data-catch-expanded={catchExpanded ? "true" : "false"}
+      >
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          The catch
         </p>
+        <div ref={wrapRef} className="relative overflow-hidden">
+          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
+            <CatchText text={lead} />
+            {catchClamps && (
+              <span data-catch-rest>
+                {" "}
+                <CatchText text={rest} />
+              </span>
+            )}
+          </p>
+        </div>
+        {catchClamps && (
+          <motion.button
+            type="button"
+            onClick={toggleCatch}
+            whileTap={press}
+            transition={spring.snappy}
+            aria-expanded={catchExpanded}
+            aria-controls={catchId}
+            aria-label={
+              catchExpanded
+                ? `Show less of the catch for ${provider} ${name}`
+                : `Read full catch for ${provider} ${name}`
+            }
+            className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {catchExpanded ? "Show less" : "Read full catch"}
+          </motion.button>
+        )}
       </div>
-      {catchClamps && (
-        <motion.button
-          type="button"
-          onClick={toggleCatch}
-          whileTap={press}
-          transition={spring.snappy}
-          aria-expanded={catchExpanded}
-          aria-controls={catchId}
-          aria-label={
-            catchExpanded
-              ? `Show less of the catch for ${provider} ${name}`
-              : `Read full catch for ${provider} ${name}`
-          }
-          className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {catchExpanded ? "Show less" : "Read full catch"}
-        </motion.button>
-      )}
-    </div>
+    </CatchPulseBadge>
   );
 }

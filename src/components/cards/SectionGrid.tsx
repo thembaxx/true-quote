@@ -29,7 +29,8 @@ import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { dealDelay, duration, ease, press, spring } from "@/lib/motion";
+import { duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
+import { MobileDeckCard, StaggerDeck } from "@/components/motion/primitives";
 import { RollCount } from "@/components/ui/RollCount";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
@@ -752,7 +753,7 @@ export function SectionGrid({
                   key={index}
                   initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...spring.gentle, delay: dealDelay(index) }}
+                  transition={{ ...spring.gentle, delay: staggerFastDelay(index) }}
                 >
                   <Card className="grid min-h-[260px] grid-rows-[auto_auto_1fr_auto] px-4 py-4">
                     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5">
@@ -809,7 +810,7 @@ export function SectionGrid({
           </motion.div>
         ) : visibleItems.length > 0 ? (
           <>
-            <motion.div
+            <StaggerDeck
               ref={scroller}
               className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               data-columns={columns}
@@ -854,11 +855,18 @@ export function SectionGrid({
               <AnimatePresence initial={false} mode="popLayout">
                 {keyedVisibleItems.map(({ child, key }, index) => (
                   <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                    {child}
+                    <MobileDeckCard
+                      containerRef={scroller}
+                      index={index}
+                      enabled={!desktopGrid && !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")}
+                      className="min-w-0"
+                    >
+                      {child}
+                    </MobileDeckCard>
                   </DeckSlotStaggerProvider>
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </StaggerDeck>
             {cardCount > 1 && (
               <>
                 <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">

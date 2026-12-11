@@ -178,6 +178,7 @@
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-strong-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-house: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
@@ -663,7 +664,8 @@
 @container (max-width: 40rem) {
   .result-grid[data-columns="2"],
   .result-grid[data-columns="3"],
-  .result-grid[data-columns="1"]:has(> [data-deck-card]) {
+  .result-grid[data-columns="1"]:has(> [data-deck-card]),
+  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -677,24 +679,29 @@
 
   .result-grid[data-columns="2"]::-webkit-scrollbar,
   .result-grid[data-columns="3"]::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-deck-card])::-webkit-scrollbar {
+  .result-grid[data-columns="1"]:has(> [data-deck-card])::-webkit-scrollbar,
+  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card])::-webkit-scrollbar {
     display: none;
   }
 
   .result-grid[data-columns="2"] > *,
   .result-grid[data-columns="3"] > *,
-  .result-grid[data-columns="1"] > [data-deck-card] {
+  .result-grid[data-columns="1"] > [data-deck-card],
+  .result-grid[data-columns="1"] > [data-mobile-deck-card] {
     flex: 0 0 86%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
 
-  .result-grid[data-columns="2"] > [data-deck-card],
-  .result-grid[data-columns="3"] > [data-deck-card],
-  .result-grid[data-columns="1"] > [data-deck-card] {
-    scale: calc(1 - var(--deck-offset, 0) * 0.032);
+  /* Scroll-linked depth on the phone deck is owned by MobileDeckCard
+   * (useScroll/useTransform in components/motion/primitives.tsx): the
+   * centred card sits at scale 1 / opacity 1 and neighbours settle to
+   * 0.95 / 0.72. The --deck-offset custom property SectionGrid still
+   * writes drives its pager maths, not a CSS scale, so the two never
+   * multiply. Unwrapped deck cards keep no depth transform. */
+  .result-grid > [data-mobile-deck-card] {
     transform-origin: center 35%;
-    will-change: scale;
+    will-change: transform, opacity;
   }
 
   .result-grid[data-columns="2"] > .section-grid,

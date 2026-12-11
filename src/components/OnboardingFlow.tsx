@@ -15,15 +15,15 @@ import {
   X,
 } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { press, spring, staggerDelay } from "@/lib/motion";
+import { EASE_EDITORIAL, SPRING_TACTILE, TAP_SCALE, spring, stepperPress } from "@/lib/motion";
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/Carousel";
+  EditorialReveal,
+  StaggerCard,
+  StaggerDeck,
+  StepTransition,
+} from "@/components/motion/primitives";
 import {
   CATCHES_FOR_CATEGORY,
   CATCH_LABELS,
@@ -124,8 +124,8 @@ function ChoiceRow({
       aria-pressed={selected}
       data-selected={selected}
       onClick={onClick}
-      whileTap={press}
-      transition={spring.snappy}
+      whileTap={{ scale: TAP_SCALE }}
+      transition={SPRING_TACTILE}
       className={`flex w-full items-center gap-3.5 rounded-3xl border px-4 py-3.5 text-left transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-accent bg-accent-soft/50 shadow-rest"
@@ -173,8 +173,8 @@ function OptionTile({
       aria-pressed={selected}
       data-selected={selected}
       onClick={onClick}
-      whileTap={press}
-      transition={spring.snappy}
+      whileTap={{ scale: TAP_SCALE }}
+      transition={SPRING_TACTILE}
       className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-body font-semibold transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-transparent bg-accent-fill text-on-accent shadow-rest"
@@ -242,8 +242,8 @@ function StepperRow({
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, value - 1))}
-          whileTap={press}
-          transition={spring.snappy}
+          whileTap={stepperPress}
+          transition={SPRING_TACTILE}
           className={`${buttonClass} ${FOCUS_RING}`}
         >
           <Minus aria-hidden className="size-4.5" weight="bold" />
@@ -253,15 +253,26 @@ function StepperRow({
           aria-label={`${value} ${label.toLowerCase()}`}
           className="min-w-10 text-center text-title-3 font-semibold tabular-nums text-ink"
         >
-          {value}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={value}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
+              className="inline-block tabular-nums"
+            >
+              {value}
+            </motion.span>
+          </AnimatePresence>
         </span>
         <motion.button
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
-          whileTap={press}
-          transition={spring.snappy}
+          whileTap={stepperPress}
+          transition={SPRING_TACTILE}
           className={`${buttonClass} ${FOCUS_RING}`}
         >
           <Plus aria-hidden className="size-4.5" weight="bold" />
@@ -276,10 +287,11 @@ function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 /**
- * The opening setup as a carousel popup card over a blurred scrim: pick a
- * comparison, dial in its baseline, then choose which catch leads. Slides
- * move with buttons, the progress segments, arrow keys, or a horizontal
- * swipe; a slide cannot be left forwards until its choices are valid.
+ * The opening setup as a popup card over a blurred scrim: pick a
+ * comparison, dial in its baseline, then choose which catch leads. Steps
+ * move with buttons, the progress segments, or arrow keys, drifting
+ * directionally (`StepTransition`); a step cannot be left forwards until
+ * its choices are valid.
  * Purely local — the draft lives here until the person finishes, so closing
  * mid-replay discards the edits and keeps the calibration they already had.
  */
@@ -302,12 +314,11 @@ export function OnboardingFlow({
   const completedRef = useRef(false);
   const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [celebrating, setCelebrating] = useState(false);
-  const [api, setApi] = useState<CarouselApi>(undefined);
-  const [current, setCurrent] = useState(0);
-  const step = (current + 1) as Step;
+  const [step, setStep] = useState<Step>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [customField, setCustomField] = useState<string | null>(null);
   // Smart default: the entry-chip baseline category is preselected, so the
-  // first slide can be passed with one tap and a swipe already advances.
+  // first slide can be passed with one tap and Continue already advances.
   const [draft, setDraft] = useState<Draft>(() =>
     initial ? { ...initial } : { ...DEFAULT_ONBOARDING_CALIBRATION },
   );
@@ -328,38 +339,13 @@ export function OnboardingFlow({
 
   const canAdvance = step === 1 ? category !== null : amountValid;
 
-  // Embla swipes freely, so forwards progress is gated here: the select
-  // handler below bounces back any settle that would skip a valid slide.
-  // Buttons and segments check the same rule before scrolling at all.
+  // Forwards progress is gated here: a step cannot be left forwards until
+  // its choices are valid. Buttons, segments and arrow keys all transition
+  // through `goTo`, which records the direction the slide should drift.
   const stepRef = useRef(step);
-  const hasCategoryRef = useRef(category !== null);
-  const amountValidRef = useRef(amountValid);
   useEffect(() => {
     stepRef.current = step;
-    hasCategoryRef.current = category !== null;
-    amountValidRef.current = amountValid;
   });
-
-  useEffect(() => {
-    if (!api) return;
-    const onSelect = () => {
-      const index = api.selectedScrollSnap();
-      const from = stepRef.current - 1;
-      const allowed = from === 0 ? hasCategoryRef.current : amountValidRef.current;
-      if (index > from && !allowed) {
-        api.scrollTo(from);
-        return;
-      }
-      setCurrent(index);
-    };
-    onSelect();
-    api.on("select", onSelect);
-    api.on("reInit", onSelect);
-    return () => {
-      api.off("select", onSelect);
-      api.off("reInit", onSelect);
-    };
-  }, [api]);
 
   const goTo = (target: Step) => {
     if (target === step) return;
@@ -369,20 +355,22 @@ export function OnboardingFlow({
       if (target === 3 && !amountValid) return;
       if (step === 2 && !amountValid) return;
     }
-    api?.scrollTo(target - 1);
+    setDirection(target > step ? 1 : -1);
+    setStep(target);
   };
   const goNext = () => {
-    if (step < 3 && canAdvance) api?.scrollNext();
+    if (step < 3 && canAdvance) goTo((step + 1) as Step);
   };
   const goPrev = () => {
-    if (step > 1) api?.scrollPrev();
+    if (step > 1) goTo((step - 1) as Step);
   };
 
-  // A new slide is a new page in the setup: land focus on its heading so a
-  // keyboard or screen-reader user is not left on a control that went inert.
-  useEffect(() => {
-    headingRefs.current[step]?.focus({ preventScroll: true });
-  }, [step]);
+  // A new slide is a new page in the setup: land focus on its heading once
+  // the transition settles, so a keyboard or screen-reader user is not left
+  // on a control that went inert. `StepTransition` fires this on entry.
+  const focusStepHeading = () => {
+    headingRefs.current[stepRef.current]?.focus({ preventScroll: true });
+  };
 
   // Local funnel: one "shown" per mount, one view per slide reached. The
   // refs keep dev StrictMode's double effect from counting twice.
@@ -444,14 +432,6 @@ export function OnboardingFlow({
               : "The household the premiums are priced for."
         : "Optional: we lead every card with the fine print you want to avoid. Pick any that matter most.";
 
-  const rise = (index: number) =>
-    reduce
-      ? { initial: false as const }
-      : {
-          initial: { opacity: 0, y: 8 },
-          transition: { ...spring.gentle, delay: staggerDelay(index) },
-        };
-
   const slideTitle = (slide: Step): string =>
     slide === 1
       ? "What are you comparing today?"
@@ -460,16 +440,11 @@ export function OnboardingFlow({
         : "Which catch matters most to you?";
 
   const renderSlide1 = () => (
-    <div role="group" aria-label="Comparison" className="mt-7 flex flex-col gap-3">
-      {CATEGORY_CARDS.map((card, index) => {
+    <StaggerDeck role="group" aria-label="Comparison" className="mt-7 flex flex-col gap-3">
+      {CATEGORY_CARDS.map((card) => {
         const selected = category === card.id;
         return (
-          <motion.div
-            key={card.id}
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...spring.gentle, delay: staggerDelay(index) }}
-          >
+          <StaggerCard key={card.id}>
             <ChoiceRow
               selected={selected}
               onClick={() => update({ category: card.id })}
@@ -485,10 +460,10 @@ export function OnboardingFlow({
                 </IconTile>
               }
             />
-          </motion.div>
+          </StaggerCard>
         );
       })}
-    </div>
+    </StaggerDeck>
   );
 
   const renderSlide2 = () => {
@@ -670,11 +645,7 @@ export function OnboardingFlow({
     // slide is unreachable forwards, so this also covers the cold-start draft.
     return (
       <div className="mt-7 flex flex-col gap-6">
-        <motion.div
-          {...rise(0)}
-          animate={{ opacity: 1, y: 0 }}
-          className="overflow-hidden rounded-3xl border border-line bg-shell/70 shadow-rest"
-        >
+        <EditorialReveal className="overflow-hidden rounded-3xl border border-line bg-shell/70 shadow-rest">
           <div className="divide-y divide-line">
             <StepperRow
               label="Adults"
@@ -691,7 +662,7 @@ export function OnboardingFlow({
               onChange={(children) => update({ children })}
             />
           </div>
-        </motion.div>
+        </EditorialReveal>
         <div className="flex flex-col gap-3">
           <SectionLabel>What matters most</SectionLabel>
           <div role="group" aria-label="Medical priority" className="flex flex-col gap-2.5">
@@ -790,8 +761,8 @@ export function OnboardingFlow({
                     type="button"
                     aria-label="Close setup"
                     onClick={dismiss}
-                    whileTap={press}
-                    transition={spring.snappy}
+                    whileTap={{ scale: TAP_SCALE }}
+                    transition={SPRING_TACTILE}
                     className={`grid size-11 shrink-0 place-items-center rounded-full bg-inset text-ink-muted transition-colors duration-micro ease-strong-out hover:text-ink ${FOCUS_RING}`}
                   >
                     <X aria-hidden className="size-4.5" weight="bold" />
@@ -816,12 +787,18 @@ export function OnboardingFlow({
                     onClick={() => goTo(segment)}
                     className={`h-6 flex-1 rounded-full bg-transparent outline-none disabled:cursor-default ${FOCUS_RING}`}
                   >
-                    <span
-                      aria-hidden
-                      className={`block h-1.5 rounded-full transition-colors duration-short ease-ui ${
-                        segment <= step ? "bg-accent-fill" : "bg-line"
-                      }`}
-                    />
+                    <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line">
+                      <motion.span
+                        data-progress-fill={segment}
+                        initial={false}
+                        animate={{ scaleX: segment <= step ? 1 : 0 }}
+                        transition={
+                          reduce ? { duration: 0 } : { duration: 0.32, ease: EASE_EDITORIAL }
+                        }
+                        style={{ transformOrigin: "left" }}
+                        className="block h-full w-full rounded-full bg-accent-fill"
+                      />
+                    </span>
                   </button>
                 ))}
               </div>
@@ -853,8 +830,8 @@ export function OnboardingFlow({
                 <motion.button
                   type="button"
                   onClick={completeNow}
-                  whileTap={press}
-                  transition={spring.snappy}
+                  whileTap={{ scale: TAP_SCALE }}
+                  transition={SPRING_TACTILE}
                   className={`${PRIMARY_BUTTON} mt-8 max-w-72 ${FOCUS_RING}`}
                 >
                   See the comparison
@@ -862,50 +839,37 @@ export function OnboardingFlow({
               </div>
             ) : (
               <>
-                <Carousel
-                  setApi={setApi}
-                  opts={{ align: "start", loop: false }}
+                <div
+                  role="region"
+                  aria-roledescription="carousel"
                   aria-label="Getting started steps"
                   className="flex min-h-0 flex-1 flex-col"
                 >
-                  <CarouselContent
-                    className="h-full ml-0 select-none"
-                    viewportClassName="min-h-0 flex-1"
-                  >
-                    {STEPS.map((slide) => {
-                      const active = slide === step;
-                      return (
-                        <CarouselItem
-                          key={slide}
-                          aria-label={slideTitle(slide)}
-                          aria-hidden={!active}
-                          inert={!active}
-                          className="h-full overflow-hidden pl-0"
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                    <div className="flex min-h-full flex-col px-6 sm:px-8">
+                      <StepTransition
+                        step={step}
+                        direction={direction}
+                        onEntered={focusStepHeading}
+                        className="mx-auto my-auto w-full max-w-xl py-6"
+                      >
+                        <h2
+                          ref={(el) => {
+                            headingRefs.current[step] = el;
+                          }}
+                          tabIndex={-1}
+                          className="text-balance text-title-1 font-normal text-ink outline-none"
                         >
-                          <div className="h-full overflow-y-auto overscroll-contain">
-                            <div className="flex min-h-full flex-col px-6 sm:px-8">
-                              <div className="mx-auto my-auto w-full max-w-xl py-6">
-                                <h2
-                                  ref={(el) => {
-                                    headingRefs.current[slide] = el;
-                                  }}
-                                  tabIndex={-1}
-                                  className="text-balance text-title-1 font-normal text-ink outline-none"
-                                >
-                                  {slideTitle(slide)}
-                                </h2>
-                                <p className="mt-3 max-w-[44ch] text-body text-ink-muted">
-                                  {stepSubtext(slide)}
-                                </p>
-                                {renderSlide(slide)}
-                              </div>
-                            </div>
-                          </div>
-                        </CarouselItem>
-                      );
-                    })}
-                  </CarouselContent>
-                </Carousel>
+                          {slideTitle(step)}
+                        </h2>
+                        <p className="mt-3 max-w-[44ch] text-body text-ink-muted">
+                          {stepSubtext(step)}
+                        </p>
+                        {renderSlide(step)}
+                      </StepTransition>
+                    </div>
+                  </div>
+                </div>
 
                 <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-md sm:px-8">
                   <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
@@ -914,8 +878,8 @@ export function OnboardingFlow({
                         type="button"
                         disabled={!canAdvance}
                         onClick={goNext}
-                        whileTap={press}
-                        transition={spring.snappy}
+                        whileTap={{ scale: TAP_SCALE }}
+                        transition={SPRING_TACTILE}
                         className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
                       >
                         Continue
@@ -926,8 +890,8 @@ export function OnboardingFlow({
                         type="button"
                         disabled={!category || !amountValid}
                         onClick={finish}
-                        whileTap={press}
-                        transition={spring.snappy}
+                        whileTap={{ scale: TAP_SCALE }}
+                        transition={SPRING_TACTILE}
                         className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
                       >
                         Show side-by-side quotes
@@ -938,8 +902,8 @@ export function OnboardingFlow({
                         <motion.button
                           type="button"
                           onClick={goPrev}
-                          whileTap={press}
-                          transition={spring.snappy}
+                          whileTap={{ scale: TAP_SCALE }}
+                          transition={SPRING_TACTILE}
                           className={`${GHOST_BUTTON} ${FOCUS_RING}`}
                         >
                           <ArrowLeft aria-hidden className="size-4" weight="bold" />
@@ -950,8 +914,8 @@ export function OnboardingFlow({
                       <motion.button
                         type="button"
                         onClick={dismiss}
-                        whileTap={press}
-                        transition={spring.snappy}
+                        whileTap={{ scale: TAP_SCALE }}
+                        transition={SPRING_TACTILE}
                         className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink hover:underline ${FOCUS_RING}`}
                       >
                         Skip to free-text prompt

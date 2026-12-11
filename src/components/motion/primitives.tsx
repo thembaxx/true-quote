@@ -1,0 +1,413 @@
+"use client";
+
+/**
+ * Calm, tactile motion primitives for QuoteDesk, translated from Origin
+ * Financial's native iOS spring physics into web-native `motion/react`
+ * tokens. Every token lives in `src/lib/motion.ts` (re-exported here so
+ * call sites import one module); this file owns only the choreography.
+ *
+ * Feel rules, enforced by construction:
+ * - Weighted, never bouncy: `EASE_EDITORIAL` (quintic-out) for tweens and
+ *   `SPRING_TACTILE` (380/32/0.9, zero overshoot) for settles. Everything
+ *   reads as heavy paper or frosted glass coming to rest.
+ * - GPU-only properties: `x`, `y`, `scale` and `opacity` are the only
+ *   animated values anywhere below. Sizes are never animated.
+ * - Reduced motion: the app root wraps everything in
+ *   `<MotionConfig reducedMotion="user">` (src/app/page.tsx), and each
+ *   primitive also reads `useReducedMotionConfig` itself so spatial
+ *   movement collapses to a short opacity fade even standalone.
+ */
+
+import { forwardRef, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotionConfig,
+  useScroll,
+  useTransform,
+  type HTMLMotionProps,
+  type MotionValue,
+  type Variants,
+} from "motion/react";
+import { EASE_EDITORIAL, SPRING_TACTILE, STAGGER_FAST, duration } from "@/lib/motion";
+
+export {
+  EASE_EDITORIAL,
+  SPRING_TACTILE,
+  STAGGER_FAST,
+  TAP_SCALE,
+  stepperPress,
+} from "@/lib/motion";
+
+/** The one editorial tween length for hero and catch arrivals. */
+export const EDITORIAL_DURATION = 0.45;
+
+/* ------------------------------------------------------------------ *
+ * EditorialReveal: fade + 10px drift for hero type and trust lines.
+ * ------------------------------------------------------------------ */
+
+export interface EditorialRevealProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "transition"
+> {
+  /** Seconds before the reveal starts. Hero beats use 0, 0.06, 0.12. */
+  delay?: number;
+  /** Tween length in seconds. Defaults to the editorial 0.45s. */
+  duration?: number;
+  children?: ReactNode;
+}
+
+export const EditorialReveal = forwardRef<HTMLDivElement, EditorialRevealProps>(
+  function EditorialReveal(
+    { delay = 0, duration: tween = EDITORIAL_DURATION, children, ...props },
+    ref,
+  ) {
+    const reduce = useReducedMotionConfig();
+    return (
+      <motion.div
+        ref={ref}
+        data-motion="editorial-reveal"
+        initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduce ? duration.micro : tween,
+          ease: EASE_EDITORIAL,
+          delay: reduce ? 0 : delay,
+        }}
+        {...props}
+      >
+        {children}
+      </motion.div>
+    );
+  },
+);
+
+/* ------------------------------------------------------------------ *
+ * StaggerDeck / StaggerCard: 55ms sequential arrivals.
+ * ------------------------------------------------------------------ */
+
+export const staggerCardVariants: Variants = {
+  hidden: { opacity: 0, y: 12, scale: 0.985 },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { ...SPRING_TACTILE },
+  },
+};
+
+const staggerCardReducedVariants: Variants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: duration.micro, ease: EASE_EDITORIAL } },
+};
+
+export interface StaggerDeckProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "transition" | "variants"
+> {
+  /** Seconds between successive cards. Defaults to `STAGGER_FAST` (55ms). */
+  stagger?: number;
+  /** Seconds before the first card starts. */
+  delayChildren?: number;
+  children?: ReactNode;
+}
+
+export const StaggerDeck = forwardRef<HTMLDivElement, StaggerDeckProps>(function StaggerDeck(
+  { stagger = STAGGER_FAST, delayChildren = 0, children, ...props },
+  ref,
+) {
+  const reduce = useReducedMotionConfig();
+  return (
+    <motion.div
+      ref={ref}
+      data-motion="stagger-deck"
+      initial="hidden"
+      animate="show"
+      variants={{
+        hidden: {},
+        show: {
+          transition: reduce ? { staggerChildren: 0 } : { staggerChildren: stagger, delayChildren },
+        },
+      }}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+});
+
+export interface StaggerCardProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "transition" | "variants"
+> {
+  children?: ReactNode;
+}
+
+/**
+ * One card in a `StaggerDeck`. Variants only: the deck owns the clock, so a
+ * card never springs twice while its parent is still dealing it in.
+ */
+export const StaggerCard = forwardRef<HTMLDivElement, StaggerCardProps>(function StaggerCard(
+  { children, ...props },
+  ref,
+) {
+  const reduce = useReducedMotionConfig();
+  return (
+    <motion.div
+      ref={ref}
+      data-motion="stagger-card"
+      variants={reduce ? staggerCardReducedVariants : staggerCardVariants}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+});
+
+/* ------------------------------------------------------------------ *
+ * StepTransition: directional onboarding steps.
+ * ------------------------------------------------------------------ */
+
+export const stepTransitionVariants: Variants = {
+  enter: (direction: number) => ({ opacity: 0, x: 14 * direction }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({ opacity: 0, x: -14 * direction }),
+};
+
+const stepTransitionReducedVariants: Variants = {
+  enter: { opacity: 0, x: 0 },
+  center: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: 0 },
+};
+
+export interface StepTransitionProps {
+  /** The current step identity; the entering slide is keyed by it. */
+  step: number | string;
+  /**
+   * 1 to advance, -1 to go back. Optional: derived from the previous step
+   * when omitted, so `<StepTransition step={step}>` alone is enough.
+   */
+  direction?: number;
+  className?: string;
+  /** Fires with the entering variant label once the new step settles. */
+  onEntered?: (definition: unknown) => void;
+  children?: ReactNode;
+}
+
+export function StepTransition({
+  step,
+  direction,
+  className,
+  onEntered,
+  children,
+}: StepTransitionProps) {
+  const reduce = useReducedMotionConfig();
+  const previousStep = useRef<number | string>(step);
+  const numericStep = typeof step === "number" ? step : Number(step);
+  // Reading the previous step during render is the direction derivation
+  // itself; the ref is only ever written in the effect below.
+  /* oxlint-disable-next-line react/refs -- previous-step read, written in an effect */
+  const numericPrevious = Number(previousStep.current);
+  const resolvedDirection =
+    direction ??
+    (Number.isFinite(numericStep - numericPrevious) && numericStep < numericPrevious ? -1 : 1);
+
+  useEffect(() => {
+    previousStep.current = step;
+  }, [step]);
+
+  return (
+    <AnimatePresence mode="wait" initial={false} custom={resolvedDirection}>
+      <motion.div
+        key={String(step)}
+        data-motion="step-transition"
+        data-step={step}
+        custom={resolvedDirection}
+        variants={reduce ? stepTransitionReducedVariants : stepTransitionVariants}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{
+          duration: reduce ? duration.micro : 0.22,
+          ease: EASE_EDITORIAL,
+        }}
+        onAnimationComplete={(definition) => {
+          if (definition === "center") onEntered?.(definition);
+        }}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * MobileDeckCard: scroll-linked depth for the phone snap deck.
+ * ------------------------------------------------------------------ */
+
+export interface MobileDeckCardProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "transition" | "variants"
+> {
+  /**
+   * The horizontal snap-scroll container this card lives in. Its `scrollX`
+   * drives the depth transform; without one, page scroll is tracked.
+   */
+  containerRef?: RefObject<HTMLElement | null>;
+  /** Alias for `containerRef` (the name snap-scroll call sites reach for). */
+  scrollRef?: RefObject<HTMLElement | null>;
+  /** Alias for `containerRef`. */
+  container?: RefObject<HTMLElement | null>;
+  /**
+   * An explicit scroll value to track instead of the container's. Passing a
+   * `motionValue` makes the mapping deterministic for tests and pagers.
+   */
+  scrollX?: MotionValue<number>;
+  /** Card position in the deck, used with `step` to locate the card centre. */
+  index?: number;
+  /** Pixels per card slot (card width plus gap). */
+  step?: number;
+  /** Centre of this card in scroll-content coordinates, in pixels. */
+  cardCenter?: number;
+  /** Visible width of the scroll container in pixels. */
+  viewportWidth?: number;
+  /**
+   * When false the card stays settled at full scale (desktop grid, non-deck
+   * blocks, reduced motion). Defaults to true.
+   */
+  enabled?: boolean;
+  /** Render hidden from `md` up: a phone-only deck. Defaults to false. */
+  mobileOnly?: boolean;
+  children?: ReactNode;
+}
+
+export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
+  function MobileDeckCard(
+    {
+      containerRef,
+      scrollRef,
+      container,
+      scrollX: scrollXProp,
+      index,
+      step,
+      cardCenter,
+      viewportWidth,
+      enabled = true,
+      mobileOnly = false,
+      className = "",
+      style,
+      children,
+      ...props
+    },
+    forwardedRef,
+  ) {
+    const reduce = useReducedMotionConfig();
+    const containerObject = containerRef ?? scrollRef ?? container;
+    const { scrollX: containerScrollX } = useScroll(
+      containerObject ? { container: containerObject } : {},
+    );
+    const source = scrollXProp ?? containerScrollX;
+    const cardRef = useRef<HTMLDivElement | null>(null);
+
+    const setRefs = (node: HTMLDivElement | null) => {
+      cardRef.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    };
+
+    const depth = useTransform(source, (scrollLeft: number) => {
+      if (reduce || !enabled) return 0;
+      const containerEl = containerObject?.current ?? null;
+      // The wide grid never scrolls sideways, so its cards stay settled.
+      // An explicit scroll value is the caller opting into the mapping, so
+      // it applies even where the container reports no overflow (tests).
+      if (!scrollXProp && containerEl && containerEl.scrollWidth <= containerEl.clientWidth + 4) {
+        return 0;
+      }
+      const viewport =
+        viewportWidth ?? containerEl?.clientWidth ?? cardRef.current?.clientWidth ?? 0;
+      const slot = step ?? (viewport > 0 ? viewport * 0.86 + 16 : 0);
+      let centre = cardCenter;
+      if (centre === undefined && index !== undefined && slot > 0) {
+        centre = index * slot + slot / 2;
+      }
+      if (centre === undefined) {
+        const cardEl = cardRef.current;
+        if (cardEl && containerEl) {
+          const cardRect = cardEl.getBoundingClientRect();
+          const containerRect = containerEl.getBoundingClientRect();
+          centre = scrollLeft + (cardRect.left - containerRect.left) + cardRect.width / 2;
+        } else if (cardEl) {
+          centre = cardEl.offsetLeft + cardEl.offsetWidth / 2;
+        }
+      }
+      if (centre === undefined || slot <= 0 || viewport <= 0) return 0;
+      const distance = Math.abs(scrollLeft + viewport / 2 - centre);
+      return Math.min(1, distance / slot);
+    });
+
+    const scale = useTransform(depth, (value) => 1 - 0.05 * value);
+    const opacity = useTransform(depth, (value) => 1 - 0.28 * value);
+    const settled = reduce || !enabled;
+
+    return (
+      <motion.div
+        ref={setRefs}
+        data-motion="mobile-deck-card"
+        data-mobile-deck-card=""
+        {...props}
+        style={{
+          ...style,
+          transformOrigin: "center 35%",
+          ...(settled ? {} : { scale, opacity }),
+        }}
+        className={`${mobileOnly ? "md:hidden " : ""}${className}`}
+      >
+        {children}
+      </motion.div>
+    );
+  },
+);
+
+/* ------------------------------------------------------------------ *
+ * CatchPulseBadge: one-time settle on the catch callout.
+ * ------------------------------------------------------------------ */
+
+export interface CatchPulseBadgeProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "transition"
+> {
+  /**
+   * Identity of the result the badge belongs to. Changing it remounts the
+   * pulse, so new comparison results settle once and never loop.
+   */
+  pulseKey?: string | number;
+  /** Seconds before the settle starts (usually the card's own beat). */
+  delay?: number;
+  children?: ReactNode;
+}
+
+export const CatchPulseBadge = forwardRef<HTMLDivElement, CatchPulseBadgeProps>(
+  function CatchPulseBadge({ pulseKey, delay = 0, children, ...props }, ref) {
+    const reduce = useReducedMotionConfig();
+    return (
+      <motion.div
+        key={pulseKey}
+        ref={ref}
+        data-motion="catch-pulse-badge"
+        data-catch-pulse=""
+        initial={{ opacity: reduce ? 0 : 0.7, scale: reduce ? 1 : 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{
+          duration: reduce ? duration.micro : EDITORIAL_DURATION,
+          ease: EASE_EDITORIAL,
+          delay: reduce ? 0 : delay,
+        }}
+        {...props}
+      >
+        {children}
+      </motion.div>
+    );
+  },
+);

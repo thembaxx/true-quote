@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useReducedMotionConfig } from "motion/react";
-import { dealDelay } from "@/lib/motion";
+import { deckDelay } from "@/lib/motion";
 import type { QuoteCategory } from "@/components/quote-context";
 
 /**
@@ -76,8 +76,8 @@ export function useDeckEntranceDelay(fallbackRank?: number): number {
   const reduce = useReducedMotionConfig();
   const slotIndex = useContext(DeckSlotStaggerContext);
   if (reduce) return 0;
-  if (slotIndex !== null) return dealDelay(slotIndex);
-  return dealDelay((fallbackRank ?? 1) - 1);
+  if (slotIndex !== null) return deckDelay(slotIndex);
+  return deckDelay((fallbackRank ?? 1) - 1);
 }
 
 /**

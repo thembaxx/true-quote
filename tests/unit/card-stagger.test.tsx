@@ -8,7 +8,7 @@ import { MetricCard } from "@/components/cards/MetricCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { SectionGrid } from "@/components/cards/SectionGrid";
 import { StreamingScope } from "@/components/streaming-context";
-import { STAGGER_MAX_ITEMS, STAGGER_MS } from "@/lib/motion";
+import { STAGGER_FAST, STAGGER_MAX_ITEMS } from "@/lib/motion";
 
 function stubMatchMedia() {
   (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn((query: string) => ({
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe("Comparison card staggered entrance during streaming", () => {
-  it("deals offer cards in on the 40ms stagger rhythm even while streaming is active", () => {
+  it("deals offer cards in on the 55ms editorial stagger even while streaming is active", () => {
     const { container } = render(
       <StreamingScope streaming>
         <SectionGrid title="Hospital plans" columns={3}>
@@ -70,8 +70,8 @@ describe("Comparison card staggered entrance during streaming", () => {
     expect(cards).toHaveLength(3);
     expect(cards.map((card) => Number(card.getAttribute("data-entrance-delay")))).toEqual([
       0,
-      STAGGER_MS / 1000,
-      (2 * STAGGER_MS) / 1000,
+      STAGGER_FAST,
+      2 * STAGGER_FAST,
     ]);
   });
 
@@ -109,13 +109,13 @@ describe("Comparison card staggered entrance during streaming", () => {
     );
     expect(initialDelays).toEqual([
       0,
-      0.04,
-      0.08,
-      0.12,
-      0.16,
-      0.2,
-      (STAGGER_MAX_ITEMS * STAGGER_MS) / 1000,
-      (STAGGER_MAX_ITEMS * STAGGER_MS) / 1000,
+      STAGGER_FAST,
+      2 * STAGGER_FAST,
+      3 * STAGGER_FAST,
+      4 * STAGGER_FAST,
+      5 * STAGGER_FAST,
+      STAGGER_MAX_ITEMS * STAGGER_FAST,
+      STAGGER_MAX_ITEMS * STAGGER_FAST,
     ]);
 
     const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
@@ -126,7 +126,14 @@ describe("Comparison card staggered entrance during streaming", () => {
       const filteredDelays = [...container.querySelectorAll("article[data-entrance-delay]")].map(
         (card) => Number(card.getAttribute("data-entrance-delay")),
       );
-      expect(filteredDelays).toEqual([0, 0.04, 0.08, 0.12, 0.16, 0.2]);
+      expect(filteredDelays).toEqual([
+        0,
+        STAGGER_FAST,
+        2 * STAGGER_FAST,
+        3 * STAGGER_FAST,
+        4 * STAGGER_FAST,
+        5 * STAGGER_FAST,
+      ]);
     });
   });
 
@@ -150,7 +157,7 @@ describe("Comparison card staggered entrance during streaming", () => {
     const delays = [...container.querySelectorAll("article[data-entrance-delay]")].map((card) =>
       Number(card.getAttribute("data-entrance-delay")),
     );
-    expect(delays).toEqual([0, 0.04]);
+    expect(delays).toEqual([0, STAGGER_FAST]);
   });
 
   it("collapses all entrance delays to 0 when reduced motion is preferred", () => {

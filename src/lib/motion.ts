@@ -16,6 +16,14 @@
  *   arrive together. The one scoped exception is the Figure digit roll,
  *   capped at 140ms so a scrubbed readout never lags the thumb.
  * - spring.bouncy is reserved for the receipt stamp and the verified seal.
+ *
+ * Editorial exception (components/motion/primitives.tsx): the Origin-style
+ * entrance voice for the hero, the onboarding flow and the comparison deck
+ * rides the EASE_EDITORIAL / SPRING_TACTILE / STAGGER_FAST tokens below
+ * (weighted quintic, zero-bounce tactile spring, 55ms deck stagger). These
+ * are additive: the house tokens above keep every in-place list, chart and
+ * sheet exactly as calm as before, and the deck names its own delay helper
+ * (`deckDelay`) so the two rhythms never blur into one another.
  */
 
 export const spring = {
@@ -52,6 +60,21 @@ export const ease = {
   bounce: [0.34, 1.36, 0.64, 1] as const,
 } as const;
 
+/** Weighted quintic for editorial arrivals: serif headline, hero prompt, card reveals. */
+export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
+
+/** Zero-bounce tactile settle for onboarding steps, filter pills, toggles and card entrances. */
+export const SPRING_TACTILE = { type: "spring", stiffness: 380, damping: 32, mass: 0.9 } as const;
+
+/** The editorial stagger step: comparison deck cards and hero example chips. */
+export const STAGGER_FAST = 0.055;
+
+/** Subtle physical press for editorial surfaces (buttons, chips, category tiles). */
+export const TAP_SCALE = 0.975;
+
+/** The stepper press: small round controls read a deeper press than full-row tiles. */
+export const stepperPress = { scale: 0.92 } as const;
+
 /** Press feedback: one tactile scale for every pressable surface. */
 export const press = { scale: 0.97 } as const;
 
@@ -75,9 +98,17 @@ export function staggerDelay(index: number): number {
 export const dealDelay = staggerDelay;
 export const chromeDelay = staggerDelay;
 
+/** Batch-arrival delay on the editorial rhythm, capped like the house stagger. */
+export function staggerFastDelay(index: number): number {
+  return Math.min(Math.max(index || 0, 0), STAGGER_MAX_ITEMS) * STAGGER_FAST;
+}
+
+/** The comparison deck's arrival delay: 0ms, 55ms, 110ms across the first three cards. */
+export const deckDelay = staggerFastDelay;
+
 /** Shared entrance state for comparison cards arriving on the desk. */
 export function cardEntranceInitial(reduce: boolean | null) {
-  return reduce ? ({ opacity: 0 } as const) : ({ opacity: 0, y: 18, scale: 0.97 } as const);
+  return reduce ? ({ opacity: 0 } as const) : ({ opacity: 0, y: 12, scale: 0.985 } as const);
 }
 
 /** Shared settled state for comparison cards. */
@@ -85,15 +116,15 @@ export function cardEntranceAnimate(reduce: boolean | null) {
   return reduce ? ({ opacity: 1 } as const) : ({ opacity: 1, y: 0, scale: 1 } as const);
 }
 
-/** Tactile spring + short fade arrival aligned to each card's stagger beat. */
+/** Tactile spring + short editorial fade arrival aligned to each card's stagger beat. */
 export function cardEntranceTransition(delay: number, reduce: boolean | null, withLayout = false) {
   if (reduce) {
-    return { duration: duration.micro, ease: ease.out } as const;
+    return { duration: duration.micro, ease: EASE_EDITORIAL } as const;
   }
   return {
-    ...spring.gentle,
+    ...SPRING_TACTILE,
     delay,
-    opacity: { duration: duration.short, ease: ease.out, delay },
+    opacity: { duration: duration.short, ease: EASE_EDITORIAL, delay },
     ...(withLayout ? { layout: { ...spring.gentle } } : {}),
   };
 }
