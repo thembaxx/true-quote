@@ -623,3 +623,152 @@ test("saved quotes compare side by side, differences only on request", async ({ 
   await expect(filteredText).not.toContain("Expected out-of-pocket");
   await expect(filteredText).toContain("Monthly");
 });
+
+// Pointer drag with intermediate timed moves so motion velocity tracking
+// sees a flick, not a teleport.
+async function dragPointer(
+  page: import("@playwright/test").Page,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  steps = 14,
+) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(
+      from.x + ((to.x - from.x) * i) / steps,
+      from.y + ((to.y - from.y) * i) / steps,
+    );
+    await page.waitForTimeout(16);
+  }
+  await page.mouse.up();
+}
+
+test("settings sheet swipes down to dismiss", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Close setup" }).click();
+  await page.getByRole("button", { name: "Open settings" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const handle = page.locator('[role="dialog"] .touch-none').first();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error("sheet drag handle has no box");
+  await dragPointer(
+    page,
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    { x: box.x + box.width / 2, y: box.y + 420 },
+  );
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
+  // Swipe-remove is a fine-pointer gesture by design (plans/017 item 8);
+  // the touch project keeps the X buttons.
+  test.skip(
+    testInfo.project.name === "mobile-chromium",
+    "swipe-remove is fine-pointer only by design",
+  );
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const now = Date.now();
+  await page.goto("/");
+  await page.evaluate(
+    (seed: string) => {
+      localStorage.setItem("truequote.saved", seed);
+      return null;
+    },
+    JSON.stringify([
+      {
+        productId: "med-a",
+        category: "medical",
+        provider: "Bonitas",
+        name: "BonStart Plus",
+        monthlyZar: 4119,
+        savedAt: now,
+        finePrintCatch: "GP co-payment applies after the tenth visit.",
+        riskLabel: "Expected out-of-pocket, year",
+        riskZar: 900,
+      },
+      {
+        productId: "med-b",
+        category: "medical",
+        provider: "Medihelp",
+        name: "MedMove",
+        monthlyZar: 5544,
+        savedAt: now,
+        finePrintCatch: "Specialist visits share R1 100 per family a year.",
+        riskLabel: "Expected out-of-pocket, year",
+        riskZar: 900,
+      },
+    ]),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Close setup" }).click();
+  await page.getByRole("button", { name: /Compare 2 saved/ }).click();
+  await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
+  const card = page.locator("article", { hasText: "BonStart Plus" }).first();
+  const box = await card.boundingBox();
+  if (!box) throw new Error("saved card has no box");
+  await dragPointer(page, { x: box.x + 36, y: box.y + 28 }, { x: box.x + 320, y: box.y + 28 });
+  await expect(page.getByText("Removed Bonitas BonStart Plus.")).toBeVisible();
+  await expect(page.locator("article", { hasText: "BonStart Plus" })).toHaveCount(0);
+});
+
+test("phone deck swipes to the next card", async ({ browser }, testInfo) => {
+  test.skip(
+    !["chromium", "mobile-chromium"].includes(testInfo.project.name),
+    "touch drag needs CDP (Chromium projects)",
+  );
+  test.setTimeout(120_000);
+  // Own touch context: the desktop Chromium project has no touch input, and
+  // CDP touch events are ignored without it.
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: testInfo.project.name === "mobile-chromium",
+  });
+  const page = await context.newPage();
+  try {
+    await seedTranscript(page);
+    await expect(page.locator("[data-deck-card]").first()).toBeVisible();
+    // Sections can nest (section-in-section turns), so several .result-grid
+    // scrollers exist; the deck is the widest scrollable one once the cards
+    // have rendered (before that, the skeleton widths mislead the pick).
+    const scrollerIndex = await page.evaluate(() => {
+      const grids = [...document.querySelectorAll(".result-grid")];
+      let best = 0;
+      grids.forEach((el, i) => {
+        if (el.scrollWidth > grids[best].scrollWidth) best = i;
+      });
+      return best;
+    });
+    const scroller = page.locator(".result-grid").nth(scrollerIndex);
+    await expect(scroller).toBeVisible();
+    await scroller.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    const box = await scroller.boundingBox();
+    if (!box) throw new Error("deck scroller has no box");
+    const before = await scroller.evaluate((el) => el.scrollLeft);
+    const y = box.y + box.height / 2;
+    const x0 = box.x + box.width * 0.75;
+    const session = await context.newCDPSession(page);
+    const pt = (x: number) => ({ x, y, id: 0, radiusX: 12, radiusY: 12, force: 1 });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [pt(x0)],
+    });
+    for (let i = 1; i <= 12; i++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [pt(x0 - i * 22)],
+      });
+      await page.waitForTimeout(24);
+    }
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollLeft), { timeout: 10_000 })
+      .toBeGreaterThan(before + 100);
+  } finally {
+    await context.close();
+  }
+});
