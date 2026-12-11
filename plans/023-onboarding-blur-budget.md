@@ -13,13 +13,15 @@ The onboarding popup stacks three backdrop filters: a 24px blur on the fullscree
 `src/components/OnboardingFlow.tsx:773` — current:
 
 ```tsx
-className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/30 p-4 text-ink outline-none backdrop-blur-xl backdrop-saturate-150 sm:p-6"
+className =
+  "fixed inset-0 z-50 flex items-center justify-center bg-scrim/30 p-4 text-ink outline-none backdrop-blur-xl backdrop-saturate-150 sm:p-6";
 ```
 
 `src/components/OnboardingFlow.tsx:780` — current:
 
 ```tsx
-className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-2xl backdrop-saturate-150"
+className =
+  "squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-2xl backdrop-saturate-150";
 ```
 
 `src/components/OnboardingFlow.tsx:910` — current (footer):

@@ -6,9 +6,9 @@ All observations trace to `01-app-store-and-website-deep-dive.md`. Each lesson s
 
 **What Origin does.** Every advice card names the problem, the fix, and the dollar value before anything flattering: "$23,400 earning almost nothing (~0.01%) → ~$975/year", "Free up $360 a month on the truck", "dining and travel $2,300 over plan".
 
-**Why it works.** In finance, the fine print *is* the product. A user decides from the cost/risk, not the headline premium. Putting the material figure first builds trust and speeds decisions.
+**Why it works.** In finance, the fine print _is_ the product. A user decides from the cost/risk, not the headline premium. Putting the material figure first builds trust and speeds decisions.
 
-**QuoteDesk application.** Already codified: `finePrintCatch` is required on every offer card, rendered at `--text-callout` (16px) in full ink, never muted, never collapsed, never behind a tap. The catch block leads the card before the hero figure. Extend this by making the catch *quantified* where the data supports it — e.g. an expected co-payment or excess shown as a figure inside the catch (`CatchText` already bolds rand amounts). Do not invent figures; only copy tool-returned amounts.
+**QuoteDesk application.** Already codified: `finePrintCatch` is required on every offer card, rendered at `--text-callout` (16px) in full ink, never muted, never collapsed, never behind a tap. The catch block leads the card before the hero figure. Extend this by making the catch _quantified_ where the data supports it — e.g. an expected co-payment or excess shown as a figure inside the catch (`CatchText` already bolds rand amounts). Do not invent figures; only copy tool-returned amounts.
 
 ## Lesson 2 — One ranked next action per card
 
@@ -28,7 +28,7 @@ All observations trace to `01-app-store-and-website-deep-dive.md`. Each lesson s
 
 ## Lesson 4 — Proactive "what to do next and why"
 
-**What Origin does.** Daily Market Briefing, Weekly Market Recap, Instant Insights ("what changed and why"), real-time alerts. The product tells you what to do next *when it counts*.
+**What Origin does.** Daily Market Briefing, Weekly Market Recap, Instant Insights ("what changed and why"), real-time alerts. The product tells you what to do next _when it counts_.
 
 **Why it works.** Reduces the user's burden of knowing what matters. Trust increases when the app surfaces the decision-relevant fact unprompted.
 

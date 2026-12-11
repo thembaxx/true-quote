@@ -107,15 +107,15 @@ Done when: `pnpm check` passes; screenshots match the "calm instrument" design t
 
 ## Delivery order (tied to existing plan)
 
-| Order | Phase | Shippable? | Depends on |
-|---|---|---|---|
-| 1 | Phase 0 trust audit | Yes (doc + verification) | — |
-| 2 | Phase 1 card anatomy | Yes (additive props) | Phase 0 |
-| 3 | Phase 2 onboarding refinement | Yes (existing intake) | Phase 0 |
-| 4 | Phase 3 proactive change notes | Yes | Phase 2 |
-| 5 | Phase 4 visual/motion calm | Yes (verification) | Phase 1 |
-| 6 | Phase 5 accessibility declaration | Yes (doc) | Phase 4 |
-| 7 | Phase 6 evidence & sign-off | Yes | all phases |
+| Order | Phase                             | Shippable?               | Depends on |
+| ----- | --------------------------------- | ------------------------ | ---------- |
+| 1     | Phase 0 trust audit               | Yes (doc + verification) | —          |
+| 2     | Phase 1 card anatomy              | Yes (additive props)     | Phase 0    |
+| 3     | Phase 2 onboarding refinement     | Yes (existing intake)    | Phase 0    |
+| 4     | Phase 3 proactive change notes    | Yes                      | Phase 2    |
+| 5     | Phase 4 visual/motion calm        | Yes (verification)       | Phase 1    |
+| 6     | Phase 5 accessibility declaration | Yes (doc)                | Phase 4    |
+| 7     | Phase 6 evidence & sign-off       | Yes                      | all phases |
 
 Each phase runs `pnpm typecheck && pnpm lint && pnpm build && pnpm check` at its end. No phase adds a catalog component or tool without editing `docs/PRODUCT_GOAL.md` and adding a decision-log entry (freeze gate).
 

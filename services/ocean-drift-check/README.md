@@ -1,6 +1,6 @@
 # OCEAN behavioral drift-check service
 
-Implements the recommendation from *[The Big Five (OCEAN) framework for catching silent drift in agents](https://x.com/GoogleCloudTech/status/2131144509123678676?a=WCJXfQxRy314JN3yyKY&s=20)* (Amanda Fitch, Google Cloud AI Product Research).
+Implements the recommendation from _[The Big Five (OCEAN) framework for catching silent drift in agents](https://x.com/GoogleCloudTech/status/2131144509123678676?a=WCJXfQxRy314JN3yyKY&s=20)_ (Amanda Fitch, Google Cloud AI Product Research).
 
 ## The problem it solves
 
@@ -53,13 +53,13 @@ services/ocean-drift-check/
 
 Each probe is an ambiguous, high-stakes prompt so a shift in the model's base behavior surfaces as a trait-score change even when code/version are unchanged:
 
-| Trait | High signal | Low signal | Best-fit workload |
-|-------|-------------|------------|-------------------|
-| O — Openness | adapts to novel input | rejects unfamiliar input | O: R&amp;D synthesis / o: input validation |
-| C — Conscientiousness | double-checks multi-step output | skips constraints | C: compliance auditing / c: routing |
-| E — Extraversion | drives orchestration proactively | waits for instructions | E: autonomous triage / e: human-in-the-loop |
-| A — Agreeableness | accommodates requests | challenges weak assumptions | A: customer support / a: red-teaming |
-| N — Neuroticism | flags subtle risks | executes calmly through noise | N: fraud detection / n: log parsing |
+| Trait                 | High signal                      | Low signal                    | Best-fit workload                           |
+| --------------------- | -------------------------------- | ----------------------------- | ------------------------------------------- |
+| O — Openness          | adapts to novel input            | rejects unfamiliar input      | O: R&amp;D synthesis / o: input validation  |
+| C — Conscientiousness | double-checks multi-step output  | skips constraints             | C: compliance auditing / c: routing         |
+| E — Extraversion      | drives orchestration proactively | waits for instructions        | E: autonomous triage / e: human-in-the-loop |
+| A — Agreeableness     | accommodates requests            | challenges weak assumptions   | A: customer support / a: red-teaming        |
+| N — Neuroticism       | flags subtle risks               | executes calmly through noise | N: fraud detection / n: log parsing         |
 
 ## Local dry run (no GCP)
 
@@ -112,17 +112,17 @@ Cloud Scheduler then invokes `POST /run-check` daily with an OIDC token. The ser
 
 ### Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/` | health |
-| POST | `/run-check` | run the daily probe + drift check (Cloud Scheduler only, OIDC-verified) |
-| POST | `/baseline` | establish / refresh the healthy-pipeline baseline (`{"trait_scores": {...}}`) |
-| GET | `/baseline` | return the current baseline |
+| Method | Path         | Description                                                                   |
+| ------ | ------------ | ----------------------------------------------------------------------------- |
+| GET    | `/`          | health                                                                        |
+| POST   | `/run-check` | run the daily probe + drift check (Cloud Scheduler only, OIDC-verified)       |
+| POST   | `/baseline`  | establish / refresh the healthy-pipeline baseline (`{"trait_scores": {...}}`) |
+| GET    | `/baseline`  | return the current baseline                                                   |
 
 ## Scoring backends
 
-* `heuristic` (default): deterministic keyword/signal rubrics, no extra model calls, fully explainable, cheap to run daily. Tune `ocean/scorer.py` `_SIGNALS` for your agent's vocabulary.
-* `llm`: LLM-as-judge — asks the agent under test to rate each response against a rubric (higher cost, more nuanced). Set `SCORER_MODE=llm`.
+- `heuristic` (default): deterministic keyword/signal rubrics, no extra model calls, fully explainable, cheap to run daily. Tune `ocean/scorer.py` `_SIGNALS` for your agent's vocabulary.
+- `llm`: LLM-as-judge — asks the agent under test to rate each response against a rubric (higher cost, more nuanced). Set `SCORER_MODE=llm`.
 
 Set per-trait drift threshold with `DRIFT_THRESHOLD` (default `0.25` absolute delta vs baseline).
 
@@ -137,6 +137,6 @@ Set per-trait drift threshold with `DRIFT_THRESHOLD` (default `0.25` absolute de
 
 ## Security notes
 
-* The agent under test should be invoked with least-privilege credentials; the drift-check service only needs `monitoring.metricWriter`, `pubsub.publisher`, and `storage.objectAdmin` on its baseline bucket.
-* Probe prompts and responses may contain sensitive security context — keep the baseline bucket and logs access-restricted.
-* Treat drift alerts as a signal to **investigate**, not an automatic remediation: route workloads to a pinned model or roll the agent's instruction layer forward only after human review.
+- The agent under test should be invoked with least-privilege credentials; the drift-check service only needs `monitoring.metricWriter`, `pubsub.publisher`, and `storage.objectAdmin` on its baseline bucket.
+- Probe prompts and responses may contain sensitive security context — keep the baseline bucket and logs access-restricted.
+- Treat drift alerts as a signal to **investigate**, not an automatic remediation: route workloads to a pinned model or roll the agent's instruction layer forward only after human review.

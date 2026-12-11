@@ -458,28 +458,28 @@ export function OfferCardShell({
           card can set them in its left column under the catch (globals.css),
           while the ordinary card keeps them directly under its cost rows. */}
       <div data-card-more className="mt-3.5 border-t border-line/70 pt-3">
-          <div className="flex flex-col gap-1">
-            <CoverLine
-              cover={
-                kinds.includes("cover-bars")
-                  ? {}
-                  : {
-                      gpCoverPct,
-                      specialistCoverPct,
-                      dayClinicCoverPct,
-                      admissionCoverPct,
-                      chronicMedsCoverPct,
-                    }
-              }
-            />
-            <ProvenanceLine productId={productId} />
-          </div>
-          {highlight && (
-            <p className="mt-3 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
-              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
-              <span>{keepMoneyTogether(highlight)}</span>
-            </p>
-          )}
+        <div className="flex flex-col gap-1">
+          <CoverLine
+            cover={
+              kinds.includes("cover-bars")
+                ? {}
+                : {
+                    gpCoverPct,
+                    specialistCoverPct,
+                    dayClinicCoverPct,
+                    admissionCoverPct,
+                    chronicMedsCoverPct,
+                  }
+            }
+          />
+          <ProvenanceLine productId={productId} />
+        </div>
+        {highlight && (
+          <p className="mt-3 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
+            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+            <span>{keepMoneyTogether(highlight)}</span>
+          </p>
+        )}
       </div>
 
       <div data-card-action="" className="mt-4 border-t border-line/80 pt-3.5">

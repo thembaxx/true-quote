@@ -63,13 +63,13 @@ they are executed.
 
 Second audit pass over the post-001–012 surface (onboarding carousel/popup, sheets, deck, live panels). Auditors' raw findings were re-read and vetted; settled 001–012 items were not re-reported. The onboarding code is uncommitted working-tree state at the stamp commit — plan excerpts are authoritative over line numbers.
 
-| #   | Title                                                        | Severity | Status | Depends on |
-| --- | ------------------------------------------------------------ | -------- | ------ | ---------- |
-| 023 | Bring the onboarding popup's stacked backdrop blur under budget | HIGH     | DONE   | —          |
-| 024 | Tooltip: scale from trigger, instant after first, gate hover motion | MEDIUM   | TODO   | —          |
-| 025 | Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer | HIGH | TODO | — |
-| 026 | Add :active press feedback to plain buttons that lack it    | MEDIUM   | TODO   | —          |
-| 027 | Embla: honour reduced motion with jump scrolls, tune programmatic duration | MEDIUM | TODO | 023 (same file; do 023 first) |
+| #   | Title                                                                        | Severity | Status | Depends on                    |
+| --- | ---------------------------------------------------------------------------- | -------- | ------ | ----------------------------- |
+| 023 | Bring the onboarding popup's stacked backdrop blur under budget              | HIGH     | DONE   | —                             |
+| 024 | Tooltip: scale from trigger, instant after first, gate hover motion          | MEDIUM   | TODO   | —                             |
+| 025 | Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer | HIGH     | TODO   | —                             |
+| 026 | Add :active press feedback to plain buttons that lack it                     | MEDIUM   | TODO   | —                             |
+| 027 | Embla: honour reduced motion with jump scrolls, tune programmatic duration   | MEDIUM   | TODO   | 023 (same file; do 023 first) |
 
 Recommended execution order: 023 → 027 (same file, avoid conflict), then 024, 025, 026 in any order.
 

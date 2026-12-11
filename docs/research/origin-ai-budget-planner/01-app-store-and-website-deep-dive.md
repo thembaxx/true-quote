@@ -4,17 +4,17 @@ Source: https://apps.apple.com/us/app/origin-ai-budget-planner/id1637693312 and 
 
 ## Product identity
 
-| Field | Value |
-|---|---|
-| App name | Origin: AI Budget Planner |
-| Subtitle | Expense & Net Worth Tracker |
-| Price | Free (no ads, ever) |
-| Platforms | iPhone, iPad; iOS 16.4+; English only |
-| Size | 109.1 MB |
-| Rating | 4.6 / 5 (4.1K ratings) |
-| Latest version | 4.19.0, released 2 Dec 2026 |
-| Seller | Blend Financial Inc. dba Origin Financial |
-| Accolade | Forbes "Best Budgeting App", July 2024 |
+| Field          | Value                                     |
+| -------------- | ----------------------------------------- |
+| App name       | Origin: AI Budget Planner                 |
+| Subtitle       | Expense & Net Worth Tracker               |
+| Price          | Free (no ads, ever)                       |
+| Platforms      | iPhone, iPad; iOS 16.4+; English only     |
+| Size           | 109.1 MB                                  |
+| Rating         | 4.6 / 5 (4.1K ratings)                    |
+| Latest version | 4.19.0, released 2 Dec 2026               |
+| Seller         | Blend Financial Inc. dba Origin Financial |
+| Accolade       | Forbes "Best Budgeting App", July 2024    |
 
 ## Core promise (from the App Store description)
 
@@ -48,7 +48,7 @@ The website structures value as a three-step narrative, each with quantified, na
 3. **We guide your next move** — a Financial Health Score plus a ranked list of actions, personalised by name:
    > "John, the highest-impact this month is rebalancing 15% out of bonds into index funds."
 
-Each action card answers three questions: *What's wrong? What's the fix? What's it worth?* Examples:
+Each action card answers three questions: _What's wrong? What's the fix? What's it worth?_ Examples:
 
 - Cash flow: "Free up $360 a month on the truck" — refinance the truck to a longer term at a lower rate.
 - Spending: "Two categories push over budget" — dining and travel $2,300 over plan.
