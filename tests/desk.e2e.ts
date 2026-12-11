@@ -75,10 +75,6 @@ describe("desk", () => {
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
     await expect(screen.getByRole("button", "Send request")).toBeDisabled();
-
-    // Skipping marked the setup done, so the empty state offers a way back in.
-    await screen.getByRole("button", "Replay the opening setup").click();
-    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
   });
 
   test(

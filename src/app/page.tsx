@@ -17,6 +17,7 @@ import { ArrowRight, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
+import { CreditLine } from "@/components/CreditLine";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -63,6 +64,7 @@ import {
   type OnboardingMetricEvent,
 } from "@/lib/onboarding";
 import { formatZar } from "@/lib/engine/money";
+import { ENTRY_LEGAL_LINKS } from "@/lib/entry-data";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { spring } from "@/lib/motion";
@@ -231,7 +233,6 @@ export default function QuoteDesk() {
   // device, then only when replayed from Settings or when a link carries a
   // calibration in its URL (params win over the stored copy).
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [onboardingDone, setOnboardingDone] = useState(false);
   const [onboardingMode, setOnboardingMode] = useState<"first" | "replay">("first");
   const [onboardingInitial, setOnboardingInitial] = useState<OnboardingCalibration | null>(null);
   const [onboardingNonce, setOnboardingNonce] = useState(0);
@@ -342,7 +343,6 @@ export default function QuoteDesk() {
       const fromParams = parseOnboardingParams(window.location.search);
       const stored = readStoredOnboarding(window.localStorage);
       /* oxlint-disable react/set-state-in-effect -- reading URL and device storage, not deriving state */
-      if (stored?.done) setOnboardingDone(true);
       if (fromParams) {
         setOnboardingInitial(fromParams);
         setOnboardingMode("replay");
@@ -389,7 +389,6 @@ export default function QuoteDesk() {
         // A refused history write only costs the shareable snapshot.
       }
       setOnboardingInitial(calibration);
-      setOnboardingDone(true);
       setOnboardingOpen(false);
       if (calibration.category === "medical") {
         setProfile((current) => ({
@@ -419,7 +418,6 @@ export default function QuoteDesk() {
     recordMetric("skipped");
     setOnboardingOpen(false);
     if (onboardingMode === "first") {
-      setOnboardingDone(true);
       // Skipping once marks the setup done on this device. Any calibration
       // already kept rides along untouched; a mid-replay abort writes nothing.
       try {
@@ -1015,7 +1013,6 @@ export default function QuoteDesk() {
                     <div className="flex flex-1 flex-col bg-page text-ink">
                       <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                         <EmptyState
-                          onReplayOnboarding={onboardingDone ? replayOnboarding : undefined}
                           composer={
                             <IntentBar
                               busy={busy}
@@ -1069,6 +1066,29 @@ export default function QuoteDesk() {
                         </div>
                       </div>
                     </section>
+                    <footer className="border-t border-line px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
+                      <nav
+                        aria-label="Legal"
+                        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
+                      >
+                        {ENTRY_LEGAL_LINKS.map((link, index) => (
+                          <span key={link.href} className="inline-flex items-center gap-2">
+                            {index > 0 ? (
+                              <span aria-hidden className="text-line-strong">
+                                ·
+                              </span>
+                            ) : null}
+                            <Link
+                              href={link.href}
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                              {link.label}
+                            </Link>
+                          </span>
+                        ))}
+                      </nav>
+                      <CreditLine tone="page" className="mt-2" />
+                    </footer>
                   </>
                 )}
 

@@ -1,13 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowCounterClockwise, ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
+import { ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring, staggerDelay } from "@/lib/motion";
-import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
+import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { CreditLine } from "@/components/CreditLine";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
 import { WordReveal } from "@/components/ui/WordReveal";
 
@@ -21,14 +19,7 @@ const SUGGESTION_ICONS = {
  * Quiet Swiss entry hero on warm alabaster: provenance trace, editorial
  * headline, elevated paper composer, and crisp hairline prompt ledger rows.
  */
-export function EmptyState({
-  composer,
-  onReplayOnboarding,
-}: {
-  composer: ReactNode;
-  /** Returning users who already finished the setup get a quiet way back in. */
-  onReplayOnboarding?: () => void;
-}) {
+export function EmptyState({ composer }: { composer: ReactNode }) {
   const reduce = useReducedMotion();
   const rise = (index: number) =>
     reduce
@@ -70,14 +61,16 @@ export function EmptyState({
           className="flex items-center gap-3 px-1"
         >
           <EmptyCollage />
-          <span>
-            <span className="block text-callout font-medium text-ink">Start from an example</span>
-            <span className="block text-footnote text-ink-muted">
+          <span className="flex flex-col gap-1.5">
+            <span className="block text-footnote font-semibold leading-none text-ink">
+              Start from an example
+            </span>
+            <span className="block text-caption text-ink-muted">
               Tap one and it fills the box above. Nothing sends until you do.
             </span>
           </span>
         </motion.div>
-        <div className="squircle mt-2 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest">
+        <div className="squircle mt-5 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest">
           {ENTRY_SUGGESTIONS.map((suggestion, index) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
             return (
@@ -90,7 +83,7 @@ export function EmptyState({
                 animate={{ opacity: 1, y: 0 }}
                 whileTap={cardPress}
                 transition={{ ...spring.snappy, delay: staggerDelay(index + 3) }}
-                className="group inline-flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                className="group inline-flex min-h-13 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
               >
                 <span
                   aria-hidden
@@ -116,46 +109,6 @@ export function EmptyState({
           })}
         </div>
       </div>
-
-      <motion.div {...rise(6)} animate={{ opacity: 1, y: 0 }}>
-        <p className="mt-6 text-center text-footnote text-ink-muted">{ENTRY_TRUST_LINE}</p>
-
-        <nav
-          aria-label="Legal"
-          className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
-        >
-          {ENTRY_LEGAL_LINKS.map((link, index) => (
-            <span key={link.href} className="inline-flex items-center gap-2">
-              {index > 0 ? (
-                <span aria-hidden className="text-line-strong">
-                  ·
-                </span>
-              ) : null}
-              <Link
-                href={link.href}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                {link.label}
-              </Link>
-            </span>
-          ))}
-        </nav>
-
-        <CreditLine tone="page" className="mt-2" />
-
-        {onReplayOnboarding && (
-          <div className="mt-1 flex justify-center">
-            <button
-              type="button"
-              onClick={onReplayOnboarding}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <ArrowCounterClockwise aria-hidden className="size-3.5" weight="bold" />
-              Replay the opening setup
-            </button>
-          </div>
-        )}
-      </motion.div>
     </section>
   );
 }

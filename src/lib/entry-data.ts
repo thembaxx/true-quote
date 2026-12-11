@@ -47,9 +47,6 @@ export const ENTRY_LEGAL_LINKS = [
 
 export const ENTRY_SAMPLE_NOTICE =
   "Sample prompts: amounts are editable examples, not quotes." as const;
-export const ENTRY_TRUST_LINE =
-  "No account or phone number needed to compare. One callback, only if you ask." as const;
-
 // Figures that must agree, checked wherever this module loads.
 console.assert(ENTRY_SUGGESTIONS.length === 3, "entry suggestions must number 3");
 console.assert(ENTRY_LEGAL_LINKS.length === 4, "entry legal links must number 4");

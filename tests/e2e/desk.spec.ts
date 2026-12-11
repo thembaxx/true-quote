@@ -16,10 +16,6 @@ test("the desk renders its empty state", async ({ page }) => {
   await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send request" })).toBeDisabled();
-
-  // Skipping marked the setup done, so the empty state offers a way back in.
-  await page.getByRole("button", { name: "Replay the opening setup" }).click();
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
 });
 
 // Seeds a finished turn so the desk renders its docked follow-up composer.
