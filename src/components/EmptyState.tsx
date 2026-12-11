@@ -3,14 +3,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Bank, Car, Heartbeat, SealCheck } from "@phosphor-icons/react";
+import { ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring, staggerDelay } from "@/lib/motion";
-import {
-  ENTRY_LEGAL_LINKS,
-  ENTRY_SUGGESTIONS,
-  ENTRY_TRACE_LINE,
-  ENTRY_TRUST_LINE,
-} from "@/lib/entry-data";
+import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { CreditLine } from "@/components/CreditLine";
 import { WordReveal } from "@/components/ui/WordReveal";
@@ -41,27 +36,6 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       className="relative mx-auto flex w-full max-w-[38rem] flex-1 flex-col justify-center pb-8 pt-2 sm:pb-12 sm:pt-6"
     >
       <div className="relative flex flex-col items-center text-center">
-        <motion.div
-          {...rise(0)}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-caption text-ink-muted"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <SealCheck aria-hidden className="size-4 text-verify" weight="fill" />
-            <span>{ENTRY_TRACE_LINE}</span>
-          </span>
-          <span aria-hidden className="text-line-strong">
-            ·
-          </span>
-          <Link
-            href="/help"
-            className="inline-flex min-h-11 items-center gap-1 rounded-control px-1 font-medium text-accent underline-offset-4 transition-colors duration-micro hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Read more
-            <ArrowRight aria-hidden className="size-3.5" weight="bold" />
-          </Link>
-        </motion.div>
-
         <h1
           id="start-heading"
           className="max-w-[20ch] text-balance text-large-title font-normal text-ink"

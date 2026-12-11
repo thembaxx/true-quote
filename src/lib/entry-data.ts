@@ -49,7 +49,6 @@ export const ENTRY_SAMPLE_NOTICE =
   "Sample prompts: amounts are editable examples, not quotes." as const;
 export const ENTRY_TRUST_LINE =
   "No account or phone number needed to compare. One callback, only if you ask." as const;
-export const ENTRY_TRACE_LINE = "Every figure traces to a dated rate table" as const;
 
 // Figures that must agree, checked wherever this module loads.
 console.assert(ENTRY_SUGGESTIONS.length === 3, "entry suggestions must number 3");
