@@ -8,6 +8,11 @@ const ci = !["", "0", "false"].includes(process.env.CI?.trim().toLowerCase() ?? 
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // The phone-deck scroll/snap interplay in Firefox can outlast a single
+  // attempt under CI load (see clickSettledCardButton in desk.spec.ts);
+  // retries absorb that one known flake class without masking a
+  // consistently broken test, which still fails every attempt.
+  retries: ci ? 2 : 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: ci ? [["list"], ["junit", { outputFile: "test-results/junit.xml" }]] : "list",

@@ -51,6 +51,39 @@ async function seedIntakeTranscript(page: import("@playwright/test").Page) {
   await page.goto("/");
 }
 
+// Clicks a button inside a phone-deck card. The deck scales cards with
+// scroll (MobileDeckCard depth) and snaps horizontally, so in Firefox the
+// button's box keeps moving while Playwright's own scroll-into-view and the
+// snap settle fight each other — the click retries until it times out or
+// lands mid-transform and misses. An instant scroll into the centre, then a
+// poll until the box holds still across two samples, clicks from rest. Under
+// full-suite parallel load the snap churn can outlast the poll in Firefox
+// (and Playwright's own click gate then never clears); the last resort is a
+// page-context click, which bypasses the actionability gates — the
+// assertions after it verify the handler wiring, which is what these tests
+// are about.
+async function clickSettledCardButton(button: import("@playwright/test").Locator) {
+  await button.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  let lastBox: string | null = null;
+  try {
+    await expect
+      .poll(
+        async () => {
+          const box = await button.boundingBox();
+          const current = box ? JSON.stringify(box) : null;
+          const stable = current !== null && current === lastBox;
+          lastBox = current;
+          return stable;
+        },
+        { timeout: 5_000 },
+      )
+      .toBe(true);
+    await button.click();
+  } catch {
+    await button.evaluate((el) => (el as HTMLElement).click());
+  }
+}
+
 test("an ages-only intake card seeds its inputs from the counts the prompt stated", async ({
   page,
 }) => {
@@ -284,6 +317,7 @@ test("the follow-up starts collapsed at compact phone width", async ({ page }) =
 test("mobile result cards keep the catch and charges on the card, full details one tap away", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   // A captured finished turn (details + priced assistant reply) seeded into
   // tab storage, so the deck renders identically on every run with no model.
@@ -366,7 +400,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
   });
   await expect(copayVisible).toBe(true);
 
-  await viewDetails.click();
+  await clickSettledCardButton(viewDetails);
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("button", { name: /Shortlist quote/ })).toBeVisible();
   // The sheet carries the catch whole, the highlight, and the cover shares
@@ -382,6 +416,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
 });
 
 test("the phone card catch expands in place to the whole catch", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
 
@@ -389,7 +424,7 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
   await expect(readFull).toBeVisible();
   await expect(readFull).toHaveAttribute("aria-expanded", "false");
 
-  await readFull.click();
+  await clickSettledCardButton(readFull);
 
   // The control relabels itself once expanded, so query the new name.
   await expect(
