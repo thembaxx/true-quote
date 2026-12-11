@@ -1,34 +1,34 @@
 "use client";
 
 /**
- * The brand-mark square: a purple receipt on a white tile, the check
- * (the product promise) cut through it in ink. Constant across themes —
- * the mark sits on the purple nav band in both appearances.
+ * The QuoteDesk mark: an open-ground sculptural Q formed by a soft superellipse
+ * intersecting a 45-degree comparator lens via evenodd geometry, rendered pure in
+ * ink on warm alabaster (or deep obsidian in dark mode) with no container box.
  */
+const MARK_PATH =
+  "M78.70 45.70C78.70 65.00 65.00 78.70 45.70 78.70C26.40 78.70 12.70 65.00 12.70 45.70C12.70 26.40 26.40 12.70 45.70 12.70C65.00 12.70 78.70 26.40 78.70 45.70ZM83.10 62.59C88.76 68.25 88.76 77.43 83.10 83.10C77.43 88.76 68.25 88.76 62.59 83.10L34.30 54.81C28.64 49.15 28.64 39.97 34.30 34.30C39.97 28.64 49.15 28.64 54.81 34.30Z";
+
 export function BrandMark({ className = "size-8" }: { className?: string }) {
   return (
-    <span className="inline-flex shrink-0">
-      <svg viewBox="0 0 32 32" aria-hidden className={"shrink-0 " + className}>
-        <rect width="32" height="32" rx="8" className="fill-mark-bg" />
-        <path
-          d="M9.5 8h13v15.6l-2.17-1.35-2.16 1.35-2.17-1.35-2.17 1.35-2.16-1.35L9.5 23.6V8Z"
-          className="fill-brand-mark"
-        />
-        <path
-          d="m12.6 15 2.3 2.2 4.5-4.8"
-          fill="none"
-          className="stroke-mark-ink"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+    <span className="inline-flex shrink-0 items-center justify-center">
+      <svg
+        viewBox="0 0 100 100"
+        fill="none"
+        aria-hidden
+        className={"shrink-0 text-ink " + className}
+      >
+        <path d={MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
       </svg>
     </span>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={"font-sans font-semibold tracking-[-0.025em] " + className}>QuoteDesk</span>;
+  return (
+    <span className={"font-display font-medium tracking-[-0.03em] text-ink " + className}>
+      QuoteDesk
+    </span>
+  );
 }
 
 export function Brand({
@@ -40,7 +40,7 @@ export function Brand({
   crowded?: boolean;
 }) {
   return (
-    <span className={"inline-flex items-center gap-2.5 text-ink " + className}>
+    <span className={"inline-flex items-center gap-2 text-ink " + className}>
       <BrandMark className="size-7" />
       <Wordmark className={"text-body " + (crowded ? "hidden min-[560px]:inline" : "inline")} />
     </span>
