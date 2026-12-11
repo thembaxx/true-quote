@@ -907,17 +907,17 @@ export default function QuoteDesk() {
                           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <Link
                               href="/help"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               How it works
-                              <ArrowRight aria-hidden className="size-4" weight="bold" />
+                              <ArrowRight aria-hidden className="size-3.5" weight="bold" />
                             </Link>
                             <Link
                               href="/data-usage"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               What stays private
-                              <ArrowRight aria-hidden className="size-4" weight="bold" />
+                              <ArrowRight aria-hidden className="size-3.5" weight="bold" />
                             </Link>
                           </div>
                         </div>
