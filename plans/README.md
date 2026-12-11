@@ -65,7 +65,7 @@ Second audit pass over the post-001–012 surface (onboarding carousel/popup, sh
 
 | #   | Title                                                        | Severity | Status | Depends on |
 | --- | ------------------------------------------------------------ | -------- | ------ | ---------- |
-| 023 | Bring the onboarding popup's stacked backdrop blur under budget | HIGH     | TODO   | —          |
+| 023 | Bring the onboarding popup's stacked backdrop blur under budget | HIGH     | DONE   | —          |
 | 024 | Tooltip: scale from trigger, instant after first, gate hover motion | MEDIUM   | TODO   | —          |
 | 025 | Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer | HIGH | TODO | — |
 | 026 | Add :active press feedback to plain buttons that lack it    | MEDIUM   | TODO   | —          |

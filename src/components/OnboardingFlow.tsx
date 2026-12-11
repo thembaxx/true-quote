@@ -741,14 +741,15 @@ export function OnboardingFlow({
               goPrev();
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/30 p-4 text-ink outline-none backdrop-blur-xl backdrop-saturate-150 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/30 p-4 text-ink outline-none backdrop-blur-[6px] backdrop-saturate-150 sm:p-6"
         >
           <Dialog.Title className="sr-only">Getting started setup</Dialog.Title>
           <motion.div
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={spring.gentle}
-            className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-2xl backdrop-saturate-150"
+            data-material="surface"
+            className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-md backdrop-saturate-150"
           >
             <header className="shrink-0 px-6 pt-6 sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
@@ -871,7 +872,7 @@ export function OnboardingFlow({
                   </div>
                 </div>
 
-                <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-md sm:px-8">
+                <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-8">
                   <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
                     {step < 3 ? (
                       <motion.button

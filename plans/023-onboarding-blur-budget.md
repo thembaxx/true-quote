@@ -1,6 +1,6 @@
 # 023 — Bring the onboarding popup's stacked backdrop blur under budget
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-11) — scrim at `backdrop-blur-[6px]`, card at `backdrop-blur-md` with `data-material="surface"`, footer flat. Grep confirms exactly two backdrop blurs in `OnboardingFlow.tsx`, none above 12px.
 - **Commit**: 460d6ff (note: the onboarding code is uncommitted working-tree state at this commit; the excerpts below are authoritative, line numbers may drift)
 - **Severity**: HIGH
 - **Category**: Performance (§5)
