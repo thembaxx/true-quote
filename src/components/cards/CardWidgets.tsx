@@ -43,17 +43,20 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
   const lowest = rows.reduce((min, row) => (row.pct < min.pct ? row : min), rows[0]);
 
   return (
-    <div className="mt-3">
+    <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>Scheme pays</WidgetLabel>
-      <ul className="mt-2.5 flex flex-col gap-2.5">
+      <ul className="mt-2.5 grid gap-2.5">
         {rows.map((row, index) => (
-          <li key={row.label} className="flex items-center gap-2.5">
-            <span className="min-w-0 flex-[0_1_8.5rem] whitespace-normal break-words hyphens-auto text-footnote text-ink-muted">
+          <li
+            key={row.label}
+            className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-2.5"
+          >
+            <span className="min-w-0 whitespace-normal break-words hyphens-auto text-footnote text-ink-muted">
               {row.label}
             </span>
             <span
               aria-hidden
-              className="h-1.5 min-w-12 flex-1 overflow-hidden rounded-full border border-line/60 bg-inset"
+              className="h-1.5 min-w-12 overflow-hidden rounded-full border border-line/50 bg-inset"
             >
               <motion.span
                 className={`block h-full rounded-full ${row.pct >= 100 ? "bg-verify" : "bg-accent-fill"}`}
@@ -66,15 +69,15 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
                 transition={{ ...spring.gentle, delay: staggerDelay(index) }}
               />
             </span>
-            <span className="w-11 shrink-0 text-right figure text-footnote font-semibold tabular-nums text-ink">
+            <span className="text-right figure text-footnote font-semibold tabular-nums text-ink">
               {row.pct}%
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2 text-footnote">
+      <p className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line/70 pt-2 text-footnote">
         <span className="text-ink-muted">Lowest cover</span>
-        <span className="font-medium text-ink">
+        <span className="font-medium tabular-nums text-ink">
           {lowest.label} {lowest.pct}%
         </span>
       </p>
@@ -86,15 +89,15 @@ export function CoverBars({ cover }: { cover: CoverShares }) {
 export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
   if (excessZar === undefined) return null;
   return (
-    <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
+    <div className="mt-3.5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-t border-line/80 pt-3">
       <span
         aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-row border border-warn/25 bg-warn-soft"
+        className="flex size-9 shrink-0 items-center justify-center rounded-row border border-warn/20 bg-warn-soft/75 dark:border-warn/22 dark:bg-warn-soft/55"
       >
         <WarningCircle weight="fill" className="size-4 text-warn" />
       </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
+      <div className="min-w-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
           <WidgetLabel className="whitespace-nowrap">Excess per claim</WidgetLabel>
           <Figure value={formatZar(excessZar)} size="figure" className="shrink-0" />
         </div>
@@ -127,7 +130,7 @@ export function InstalmentBreakdown({
   if (total <= 0) return null;
 
   return (
-    <div className="mt-3 border-t border-line pt-3">
+    <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
       <div aria-hidden className="mt-2.5 flex h-2 gap-0.5">
         {segments.map((segment, index) => (
@@ -144,18 +147,21 @@ export function InstalmentBreakdown({
           />
         ))}
       </div>
-      <ul className="mt-2.5 flex flex-col gap-1">
+      <ul className="mt-2.5 grid gap-1.5">
         {segments.map((segment) => (
-          <li key={segment.label} className="flex items-baseline gap-2 text-footnote">
+          <li
+            key={segment.label}
+            className="grid grid-cols-[auto_minmax(0,1fr)_2.75rem_auto] items-baseline gap-x-2 text-footnote"
+          >
             <span
               aria-hidden
               className={`size-2 shrink-0 translate-y-[-1px] rounded-full ${segment.barClass}`}
             />
-            <span className="flex-1 text-ink-muted">{segment.label}</span>
-            <span className="figure tabular-nums text-ink-subtle">
+            <span className="min-w-0 text-ink-muted">{segment.label}</span>
+            <span className="figure text-right tabular-nums text-ink-subtle">
               {Math.round((segment.value / total) * 100)}%
             </span>
-            <span className="figure shrink-0 text-ink">{formatZar(segment.value)}</span>
+            <span className="figure text-right text-ink">{formatZar(segment.value)}</span>
           </li>
         ))}
       </ul>
@@ -196,9 +202,9 @@ export function LimitRangeBar({
   const showMarkerLabel = markerPct !== null && markerPct >= 10 && markerPct <= 90;
 
   return (
-    <div className="mt-3 border-t border-line pt-3">
+    <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>Limit range</WidgetLabel>
-      <div className="relative mt-8 h-2 rounded-full border border-line/70 bg-inset">
+      <div className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset">
         {markerPct !== null && (
           <>
             <motion.span
@@ -251,8 +257,8 @@ export function CostSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="mt-3 border-t border-line pt-3">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className="mt-3.5 border-t border-line/80 pt-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-warn" />
           <span className="whitespace-nowrap text-caption font-semibold leading-none text-ink-muted">

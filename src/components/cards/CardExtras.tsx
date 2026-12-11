@@ -165,10 +165,13 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-3 flex flex-col divide-y divide-line/60 border-t border-line pt-1">
+    <dl className="mt-3.5 grid divide-y divide-line/60 border-t border-line/80 pt-1">
       {rows.map((row) => (
-        <div key={row.label} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt className="w-[46%] shrink-0 text-caption font-medium text-ink-muted">
+        <div
+          key={row.label}
+          className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
+        >
+          <dt className="min-w-0 text-caption font-medium text-ink-muted">
             {row.label.split(" ").map((word, i) => (
               <span key={i} className={word.includes("-") ? "whitespace-nowrap" : undefined}>
                 {i > 0 ? " " : null}
@@ -176,7 +179,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
               </span>
             ))}
           </dt>
-          <dd className="figure min-w-0 flex-1 text-right text-footnote text-ink">{row.value}</dd>
+          <dd className="figure min-w-0 text-right text-footnote text-ink">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -237,7 +240,7 @@ export function CatchBlock({
 
   return (
     <div
-      className="mb-3 rounded-row border border-warn/25 bg-warn-soft/55 px-3.5 py-3"
+      className="mb-3.5 rounded-row border border-warn/20 bg-warn-soft/50 px-3.5 py-3 dark:border-warn/22 dark:bg-warn-soft/45"
       data-catch-expanded={catchExpanded ? "true" : "false"}
     >
       <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">

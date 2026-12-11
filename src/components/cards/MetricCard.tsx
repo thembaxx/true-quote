@@ -50,8 +50,8 @@ export function MetricCard({
 
   if (variant === "row") {
     return (
-      <div className="flex items-baseline justify-between gap-4 py-2">
-        <span className="text-footnote text-ink-muted">{label}</span>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2">
+        <span className="min-w-0 text-footnote text-ink-muted">{label}</span>
         {isFigure ? (
           <Figure value={displayValue} size="row" tone={toneName} />
         ) : (

@@ -64,7 +64,7 @@ export function CompareTableCard({
               onClick={() => setShowDiffsOnly(!showDiffsOnly)}
               className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
-                  ? "border-accent/35 bg-accent-soft/65 text-accent"
+                  ? "border-accent/30 bg-accent-soft/65 text-accent"
                   : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
               }`}
             >
@@ -82,7 +82,7 @@ export function CompareTableCard({
           <table className="w-full min-w-[30rem] border-collapse">
             <caption className="sr-only">Attribute comparison of the priced offers</caption>
             <thead>
-              <tr className="border-b border-line">
+              <tr className="border-b border-line/80">
                 <th
                   scope="col"
                   className="sticky left-0 z-10 w-[9rem] bg-shell pb-2.5 align-bottom"
@@ -101,7 +101,7 @@ export function CompareTableCard({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line/65">
               {rows.map((row) => (
                 <tr
                   key={row.key}
