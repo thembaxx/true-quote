@@ -22,7 +22,7 @@ Files: `design/trust-signal-placement.md` (spec), `src/components/EmptyState.tsx
 
 Done when: placement map verified against the running build; gaps listed in `design/trust-signal-placement.md` §4.
 
-Checks: `npm run typecheck && npm run lint && npm run build && npm run check`.
+Checks: `pnpm typecheck && pnpm lint && pnpm build && pnpm check`.
 
 ## Phase 1 — Card anatomy: catch-first order & quantified impact (Origin lessons 1, 2, 3)
 
@@ -36,9 +36,9 @@ Files: `design/card-component-spec.md` (spec), `src/components/cards/OfferCardSh
 4. Keep one next action per card: rank-1 accent, rank-N secondary; no competing CTAs; RefineButton stays outside SectionGrid.
 5. Verify table view row opens the Lock sheet, arrow-key operable, real `<th scope="col">`.
 
-Done when: catch-first order verified on all four viewports in both themes; `npm run check:contrast` passes; keyboard-only run reaches a card action.
+Done when: catch-first order verified on all four viewports in both themes; `pnpm check:contrast` passes; keyboard-only run reaches a card action.
 
-Checks: `npm run typecheck && npm run lint && npm run build && npm run check && npm run check:contrast`.
+Checks: `pnpm typecheck && pnpm lint && pnpm build && pnpm check && pnpm check:contrast`.
 
 ## Phase 2 — Onboarding flow refinement (Origin lessons 4, 5, 6)
 
@@ -55,7 +55,7 @@ Files: `design/onboarding-flow.md` (spec), `src/lib/intake.ts`, `src/components/
 
 Done when: medical-aid intake runs end to end with keyboard, screen reader, reduced motion, 16px inputs; submitting produces verified cards; `scripts/intake-check.mjs` (33 cases) passes.
 
-Checks: `npm run typecheck && npm run lint && npm run build && npm run check`.
+Checks: `pnpm typecheck && pnpm lint && pnpm build && pnpm check`.
 
 ## Phase 3 — Proactive "what changed and why" (Origin lesson 4)
 
@@ -67,7 +67,7 @@ Files: `src/components/PinnedVerdict.tsx`, `src/components/VerificationStrip.tsx
 2. Keep verification pill expanded by default when it blocks a decision ("Unverified · N figures do not match").
 3. Keep working-card honest footer ("Indicative 2025 rates. No broker is contacted.").
 
-Done when: no invented figures; every change line traces to a tool result; `npm run check` passes.
+Done when: no invented figures; every change line traces to a tool result; `pnpm check` passes.
 
 ## Phase 4 — Visual & motion calm (Origin lessons 7, 8, 10)
 
@@ -80,9 +80,9 @@ Files: `design/redesign-plan.md` §4 & §8 (anti-slop), `src/app/globals.css`, `
 3. Confirm `spring.bouncy` reserved for receipt stamp; no ambient looping in results; `prefers-reduced-motion` respected.
 4. Confirm light + dark + increased-contrast + forced-colors render without flash.
 
-Done when: `npm run check:contrast` passes; 320/390/768/1440 screenshots in light and dark captured to `design/redesign-2026/`.
+Done when: `pnpm check:contrast` passes; 320/390/768/1440 screenshots in light and dark captured to `design/redesign-2026/`.
 
-Checks: `npm run typecheck && npm run lint && npm run build && npm run check && npm run check:contrast`.
+Checks: `pnpm typecheck && pnpm lint && pnpm build && pnpm check && pnpm check:contrast`.
 
 ## Phase 5 — Accessibility declaration & documentation (Origin lesson 9 gap)
 
@@ -94,7 +94,7 @@ Files: new accessibility page (docs), `src/app/layout.tsx` (lang/landmarks/skip 
 2. Confirm `lang="en-ZA"`, landmarks, one h1 per route, skip link on both routes.
 3. Screen-rear inspection pass: VoiceOver/TalkBack for one full run (question → working → cards → table → lock → receipt) — noted in redesign-plan §8 item 4 as pending.
 
-Done when: accessibility page exists; `npm run check` passes; screen-reader inspection logged.
+Done when: accessibility page exists; `pnpm check` passes; screen-reader inspection logged.
 
 ## Phase 6 — Evidence & sign-off
 
@@ -117,7 +117,7 @@ Done when: `pnpm check` passes; screenshots match the "calm instrument" design t
 | 6 | Phase 5 accessibility declaration | Yes (doc) | Phase 4 |
 | 7 | Phase 6 evidence & sign-off | Yes | all phases |
 
-Each phase runs `npm run typecheck && npm run lint && npm run build && npm run check` at its end. No phase adds a catalog component or tool without editing `docs/PRODUCT_GOAL.md` and adding a decision-log entry (freeze gate).
+Each phase runs `pnpm typecheck && pnpm lint && pnpm build && pnpm check` at its end. No phase adds a catalog component or tool without editing `docs/PRODUCT_GOAL.md` and adding a decision-log entry (freeze gate).
 
 ## Risks
 
