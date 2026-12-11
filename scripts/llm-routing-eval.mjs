@@ -120,6 +120,7 @@ async function modelRoute(text, modelId) {
     import("ai"),
     import("@ai-sdk/google"),
   ]);
+  const startedAt = Date.now();
   const result = await generateText({
     model: google(modelId),
     system: SYSTEM_RULES,
@@ -127,7 +128,12 @@ async function modelRoute(text, modelId) {
     tools,
     stopWhen: stepCountIs(1),
   });
-  return [...new Set(result.toolCalls.map((call) => call.toolName))];
+  const usage = result.usage ?? {};
+  return {
+    tools: [...new Set(result.toolCalls.map((call) => call.toolName))],
+    ms: Date.now() - startedAt,
+    tokens: usage.totalTokens ?? (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0),
+  };
 }
 
 export async function run() {
@@ -136,6 +142,9 @@ export async function run() {
   let detHits = 0;
   let modelHits = 0;
   let modelRun = 0;
+  let modelMsTotal = 0;
+  let modelMsMax = 0;
+  let modelTokens = 0;
 
   console.log(
     `routing eval${key ? ` (model ${modelId})` : " (no API key: deterministic half only)"}`,
@@ -152,21 +161,33 @@ export async function run() {
       try {
         model = await modelRoute(test.text, modelId);
         modelRun += 1;
-        modelOk = hits(model, test.accept);
+        modelMsTotal += model.ms;
+        modelMsMax = Math.max(modelMsMax, model.ms);
+        modelTokens += model.tokens;
+        modelOk = hits(model.tools, test.accept);
         if (modelOk) modelHits += 1;
       } catch (error) {
-        model = [`error: ${String(error?.message ?? error).slice(0, 80)}`];
+        model = {
+          tools: [`error: ${String(error?.message ?? error).slice(0, 80)}`],
+          ms: 0,
+          tokens: 0,
+        };
       }
     }
     const mark = (ok) => (ok === null ? "  ? " : ok ? " ok " : "MISS");
     console.log(
-      `${mark(detOk)}det ${mark(modelOk)}model  ${test.text.slice(0, 64).padEnd(66)} det=[${det.join(",")}] model=[${model ? model.join(",") : "-"}] accept=[${test.accept.join(",")}]`,
+      `${mark(detOk)}det ${mark(modelOk)}model  ${test.text.slice(0, 64).padEnd(66)} det=[${det.join(",")}] model=[${model ? model.tools.join(",") : "-"}]${model ? ` ${model.ms}ms` : ""} accept=[${test.accept.join(",")}]`,
     );
   }
   console.log("");
   console.log(
     `deterministic: ${detHits}/${CASES.length}  model: ${key ? `${modelHits}/${modelRun} run` : "skipped (no key)"}`,
   );
+  if (modelRun > 0) {
+    console.log(
+      `model cost: ${modelRun} calls, avg ${Math.round(modelMsTotal / modelRun)}ms, max ${modelMsMax}ms, ${modelTokens} tokens`,
+    );
+  }
   return { failed: 0, total: CASES.length };
 }
 
