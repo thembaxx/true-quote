@@ -2,12 +2,17 @@ name: Ops audit
 
 # Weekly (and on demand): the scheduled watcher half of `pnpm ops:audit`.
 # In this repo it covers the rate tables, which live in git: a stale row
-# fails the run, a due-soon row warns in the report. The journal half only
-# sees turns where the store lives, so on the operator host the same
-# command reads DATA_DIR and means more; here the journal section reports
-# an empty ephemeral store, honestly labelled. The printed report is
-# uploaded as an artifact; it carries ids and counts, never turn content.
-# See plans/022-ops-audit-scheduled-watcher.md.
+# fails the run (after the artifact and issue steps below), a due-soon row
+# warns in the report and in the issue. The journal half only sees turns
+# where the store lives, so on the operator host the same command reads
+# DATA_DIR and means more; here the journal section reports an empty
+# ephemeral store, honestly labelled. The printed report is uploaded as
+# an artifact; it carries ids and counts, never turn content.
+#
+# Actionable findings (anything above info severity) open one deduped
+# issue labelled `ops-audit`, or comment on it if it is already open, via
+# scripts/ops-audit-notify.mjs. The issue carries blank checklists and
+# turn ids only. See plans/022-ops-audit-scheduled-watcher.md.
 
 on:
   schedule:
@@ -16,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: ${{ github.workflow }}
@@ -35,9 +41,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run ops audit
+        id: audit
         run: |
-          set -o pipefail
+          set +e
           pnpm ops:audit --json | tee ops-report.json
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Prepare issue body
+        if: ${{ !cancelled() }}
+        id: notify
+        run: |
+          node scripts/ops-audit-notify.mjs \
+            --report ops-report.json \
+            --body-file ops-issue-body.md \
+            --github-output "$GITHUB_OUTPUT"
       - name: Upload report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -46,3 +62,30 @@ jobs:
           path: ops-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Open or update the ops audit issue
+        if: ${{ !cancelled() && steps.notify.outputs.actionable == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ steps.notify.outputs.title }}
+          ISSUE_LABEL: ${{ steps.notify.outputs.label }}
+        run: |
+          gh label create "$ISSUE_LABEL" --color B60205 \
+            --description "Automated ops audit findings" --force
+          existing=$(gh issue list --repo "${{ github.repository }}" \
+            --label "$ISSUE_LABEL" --state open \
+            --json number,title \
+            --jq --arg title "$ISSUE_TITLE" \
+              '.[] | select(.title == $title) | .number' | head -n 1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "${{ github.repository }}" \
+              --body-file ops-issue-body.md
+          else
+            gh issue create --repo "${{ github.repository }}" \
+              --title "$ISSUE_TITLE" --label "$ISSUE_LABEL" \
+              --body-file ops-issue-body.md
+          fi
+      - name: Fail on breach
+        if: ${{ steps.audit.outputs.exit_code == '1' }}
+        run: |
+          echo "::error::Ops audit reported a breach. See the ops-audit-report artifact and the ops-audit issue."
+          exit 1

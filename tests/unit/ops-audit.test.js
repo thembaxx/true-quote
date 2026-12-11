@@ -6,7 +6,14 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-import { MAX_LISTED_TURN_IDS, buildOpsReport, formatOpsReport } from "@/lib/ops-audit";
+import {
+  MAX_LISTED_TURN_IDS,
+  OPS_AUDIT_ISSUE_LABEL,
+  OPS_AUDIT_ISSUE_TITLE,
+  buildOpsIssue,
+  buildOpsReport,
+  formatOpsReport,
+} from "@/lib/ops-audit";
 
 const NOW = new Date("2026-12-11T00:00:00Z");
 
@@ -251,6 +258,43 @@ const CASES = [
       });
       const severities = r.findings.map((f) => f.severity);
       assert.deepEqual(severities, ["breach", "warning", "info"]);
+    },
+  ],
+  [
+    "the issue builder is actionable on warnings, carries blank checklists, and keeps the dedupe title",
+    () => {
+      const r = report({ rates: [publishedRow({ status: "stale" })] });
+      const issue = buildOpsIssue(r);
+      assert.equal(issue.actionable, true);
+      assert.equal(issue.title, OPS_AUDIT_ISSUE_TITLE);
+      assert.equal(issue.title, "Ops audit: rate or journal findings need attention");
+      assert.equal(issue.label, OPS_AUDIT_ISSUE_LABEL);
+      assert.match(issue.body, /\[breach\] `stale_rate_card`/);
+      assert.match(issue.body, /TODO figures per dependant class/);
+      assert.ok(!issue.body.includes("Fixture checklist"), "no failed turns, no fixture section");
+    },
+  ],
+  [
+    "the issue builder stays silent on info-only runs and lists unverified turns as fixtures",
+    () => {
+      const empty = buildOpsIssue(report());
+      assert.equal(empty.actionable, false);
+
+      const failed = pair({ turnId: "t_issue", ok: false, traced: 3, errorCount: 1 });
+      const r = report({ turns: [failed.turn], events: [failed.event] });
+      const issue = buildOpsIssue(r);
+      assert.equal(issue.actionable, true);
+      assert.match(issue.body, /Convert turn `t_issue` into a grounding replay case/);
+    },
+  ],
+  [
+    "no turn content reaches the issue body either",
+    () => {
+      const { turn, event } = pair({ ok: false, traced: 3, errorCount: 1 });
+      const leaky = { ...turn, rows: [{ monthlyZar: 987654, provider: "Sentinel Scheme" }] };
+      const issue = buildOpsIssue(report({ turns: [leaky], events: [event] }));
+      assert.ok(!issue.body.includes("987654"), "a figure leaked into the issue body");
+      assert.ok(!issue.body.includes("Sentinel Scheme"), "a row leaked into the issue body");
     },
   ],
 ];

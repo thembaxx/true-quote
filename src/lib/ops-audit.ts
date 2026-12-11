@@ -400,3 +400,78 @@ export function formatOpsReport(report: OpsReport): string {
   );
   return out.join("\n");
 }
+
+/** The one issue title the weekly workflow dedupes on. Changing it orphans the old issue and opens a twin. */
+export const OPS_AUDIT_ISSUE_TITLE = "Ops audit: rate or journal findings need attention";
+
+/** The label the workflow applies so open audit issues are findable as a set. */
+export const OPS_AUDIT_ISSUE_LABEL = "ops-audit";
+
+export interface OpsIssue {
+  /** True when any finding is above info severity. Info-only runs (a fresh CI store) stay silent. */
+  actionable: boolean;
+  title: string;
+  label: string;
+  body: string;
+}
+
+/**
+ * Renders a report as a GitHub issue body: findings, blank refresh
+ * checklists, and one checkbox per unverified turn to convert into a
+ * grounding fixture. Carries the same no-figures rule as the report, so
+ * the issue is safe to paste anywhere. The workflow dedupes on
+ * title+label: it comments on the open issue instead of opening twins.
+ */
+export function buildOpsIssue(report: OpsReport): OpsIssue {
+  const actionable = report.findings.some((finding) => finding.severity !== "info");
+  const lines: string[] = [
+    `Automated findings from \`pnpm ops:audit\` at ${report.now} (plan 022). ` +
+      "Refresh figures by hand from publisher documents; nothing here fills one in.",
+    "",
+    `Rates: ${report.rates.stale} stale, ${report.rates.dueSoon} due soon, ${report.rates.current} current. ` +
+      `Journal: ${report.journal.turns} turns, ${report.journal.unverifiedTurns} failed the check, ` +
+      `${report.journal.signals.locksFromUnverifiedTurns} lock(s) from failed turns.`,
+    "",
+    "## Findings",
+    "",
+  ];
+  if (report.findings.length === 0) lines.push("- none");
+  for (const finding of report.findings) {
+    lines.push(
+      `- [${finding.severity}] \`${finding.code}\`${finding.subject ? ` (${finding.subject})` : ""}: ${finding.message}`,
+    );
+  }
+  if (report.rates.drafts.length > 0) {
+    lines.push("", "## Refresh checklists (blank on purpose)", "");
+    for (const draft of report.rates.drafts) {
+      lines.push(
+        `- [ ] ${draft.label} [${draft.group}] lapses ${draft.staleFrom ?? "unknown"}: ${draft.completesWhen}.`,
+      );
+      for (const item of draft.checklist) lines.push(`  - ${item}`);
+    }
+  }
+  if (report.journal.unverifiedTurnIds.length > 0) {
+    lines.push("", "## Fixture checklist", "");
+    for (const turnId of report.journal.unverifiedTurnIds) {
+      lines.push(
+        `- [ ] Convert turn \`${turnId}\` into a grounding replay case (the pattern in tests/unit/grounding.test.js)`,
+      );
+    }
+    if (report.journal.unverifiedTurnIdsTruncated) {
+      lines.push(
+        `- [ ] And the remaining unverified turns beyond the ${MAX_LISTED_TURN_IDS} listed: see the full report artifact`,
+      );
+    }
+  }
+  lines.push(
+    "",
+    "The full JSON report is in the workflow run's `ops-audit-report` artifact. " +
+      "This issue is updated by a fresh comment on each weekly run while findings persist; close it when the findings clear.",
+  );
+  return {
+    actionable,
+    title: OPS_AUDIT_ISSUE_TITLE,
+    label: OPS_AUDIT_ISSUE_LABEL,
+    body: lines.join("\n"),
+  };
+}

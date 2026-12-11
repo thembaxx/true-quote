@@ -46,3 +46,10 @@ One read-only command, `pnpm ops:audit`, that an operator or a scheduler runs an
 - `pnpm ops:audit --json` parses as JSON and contains no figure from any turn.
 - `pnpm check` passes unchanged (the new suite runs inside it via Vitest; the script itself is operational tooling like `signals`, deliberately outside `check-all`).
 - **Done when**: a contributor who has never run the audit can point at next quarter's lapses and last night's failed turns from one command, and the day the freshness check would fail is a date the weekly run already warned about inside its 90-day horizon.
+
+## Addendum (2026-12-11): auditor to issue, and the host schedule
+
+The weekly run initially only printed warnings into a CI log nobody re-read. Two additions close the loop without touching the boundaries above:
+
+1. **Issue automation.** `buildOpsIssue` in `src/lib/ops-audit.ts` renders a report as a GitHub issue body (findings, blank refresh checklists, one fixture checkbox per unverified turn id; still no figures). `scripts/ops-audit-notify.mjs` writes the body file and the workflow outputs (`actionable`, `title`, `label`). The workflow now captures the audit exit code without failing fast, uploads the artifact, opens one deduped issue labelled `ops-audit` (matching on `OPS_AUDIT_ISSUE_TITLE`), comments on it weekly while findings persist, and only then fails the job on a breach. Info-only runs (the empty CI journal) stay silent. The title is a dedupe key: changing it orphans the old issue.
+2. **Host schedule.** The journal half needs the real store, and the production image ships only the standalone build (no `scripts/`), so the schedule runs from an operator checkout against the volume mountpoint. The README carries the weekly crontab line. This is a documented operator step, not shipped automation: there is no in-repo scheduler to trust with `DATA_DIR`.

@@ -281,7 +281,15 @@ pnpm ops:audit --json  # the same report as data, for cron or CI
 pnpm ops:audit --now=2028-12-08  # preview a future date, like rate-cards
 ```
 
-One read-only pass over the two things that age silently: rate rows classified stale, due soon or current (stale exits 1; due-soon rows come with a blank refresh checklist a person fills from the publisher document, never an auto-filled figure), and the turn journal cross-checked against its events. A lock taken from a failed turn, a one-sided turn/event pair, or a turn record that cannot be true (aborted but passing, traced more than read) is a breach; consistently failed or aborted turns warn and name their turn ids, which are the next grounding fixtures. The report carries dates, counts and ids only, never a turn's figures or rows, so it is safe as a CI artifact. The weekly GitHub workflow (`.github/workflows/ops-audit.yml`) covers the rate half against the repo; run the same command on the operator host against `DATA_DIR` for the journal half to see real turns. It is deliberately not part of `pnpm check`: `check:freshness` already gates stale rows, and an empty journal is a normal state, not a broken build. See `plans/022-ops-audit-scheduled-watcher.md`.
+One read-only pass over the two things that age silently: rate rows classified stale, due soon or current (stale exits 1; due-soon rows come with a blank refresh checklist a person fills from the publisher document, never an auto-filled figure), and the turn journal cross-checked against its events. A lock taken from a failed turn, a one-sided turn/event pair, or a turn record that cannot be true (aborted but passing, traced more than read) is a breach; consistently failed or aborted turns warn and name their turn ids, which are the next grounding fixtures. The report carries dates, counts and ids only, never a turn's figures or rows, so it is safe as a CI artifact. The weekly GitHub workflow (`.github/workflows/ops-audit.yml`) covers the rate half against the repo and opens one deduped issue labelled `ops-audit` (commenting weekly while findings persist) whenever anything above info severity appears; run the same command on the operator host against `DATA_DIR` for the journal half to see real turns. The production image ships only the standalone build, so the host schedule runs from a checkout, weekly, e.g.:
+
+```sh
+# /etc/cron.d/truequote-ops-audit — fill in the volume mountpoint from
+# `docker volume inspect` on the host:
+0 5 * * 1 cd /opt/true-quote && DATA_DIR=/var/lib/docker/volumes/<project>_truequote-data/_data pnpm ops:audit >> /var/log/truequote-ops-audit.log 2>&1
+```
+
+It is deliberately not part of `pnpm check`: `check:freshness` already gates stale rows, and an empty journal is a normal state, not a broken build. See `plans/022-ops-audit-scheduled-watcher.md`.
 
 ## Layout
 
