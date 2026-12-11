@@ -212,7 +212,7 @@ export function CompareSavedSheet({
     <Sheet open={open} onClose={onClose} title="Saved quotes" snap="tall">
       <div className="flex flex-col gap-5 pb-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="max-w-[46ch] text-footnote text-ink-muted">
+          <p className="max-w-narrow text-footnote text-ink-muted">
             {total === 0
               ? "Quotes you keep wait here, so you can weigh them side by side."
               : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}

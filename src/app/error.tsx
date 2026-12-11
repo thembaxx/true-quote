@@ -36,7 +36,7 @@ export default function DeskError({
             <h1 className="font-sans text-title-2 font-semibold text-ink">
               The quote desk hit a snag
             </h1>
-            <p className="max-w-[46ch] text-body text-ink-muted">
+            <p className="max-w-narrow text-body text-ink-muted">
               Something on this page failed to render. Your saved comparison in this tab is kept.
               Reload to pick it up again. Nothing unfinished was checked or saved.
             </p>

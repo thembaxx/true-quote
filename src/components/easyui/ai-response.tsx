@@ -602,7 +602,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx("space-y-4 max-w-[62ch] text-callout text-ink", className)}
+      className={cx("space-y-4 max-w-wide text-callout text-ink", className)}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;

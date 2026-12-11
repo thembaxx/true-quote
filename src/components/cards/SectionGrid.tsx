@@ -65,6 +65,16 @@ function providerOf(child: ReactNode): string | undefined {
     : undefined;
 }
 
+/** The card's rank, so the top-ranked card can take the row at grid widths. */
+function rankOf(child: ReactNode): number | undefined {
+  if (!isValidElement(child)) return undefined;
+  const props = child.props as Record<string, unknown>;
+  if (typeof props.rank === "number") return props.rank;
+  const element = props.element as { props?: Record<string, unknown> } | undefined;
+  const nested = element?.props?.rank;
+  return typeof nested === "number" ? nested : undefined;
+}
+
 /**
  * The section width above which the grid (not the phone swipe deck) owns the
  * cards. Mirrors the `@container (max-width: 40rem)` deck breakpoint and the
@@ -73,6 +83,13 @@ function providerOf(child: ReactNode): string | undefined {
  * reordering run only above it.
  */
 const DESKTOP_GRID_MIN_WIDTH_PX = 640;
+
+/**
+ * The section width at which the top-ranked card takes the whole row as a
+ * record. It matches the short-answer panel's two-column threshold (44rem in
+ * globals.css), so the answer above and the card below change shape together.
+ */
+const RECORD_GRID_MIN_WIDTH_PX = 704;
 
 /**
  * A card's own identity for keying the grid, so a filter or a reorder moves
@@ -157,6 +174,11 @@ export function SectionGrid({
   // breakpoint reads), so layout transitions follow the grid/deck switch
   // exactly rather than approximating it from the viewport.
   const [desktopGrid, setDesktopGrid] = useState(false);
+  // The record form (a featured card across the row) and the column count the
+  // grid actually has, both read from the rendered grid so the parity maths
+  // below follows the CSS instead of guessing it.
+  const [recordGrid, setRecordGrid] = useState(false);
+  const [gridColumnCount, setGridColumnCount] = useState(1);
   const [baselineRows, setBaselineRows] = useState<DeckCardRow[]>([]);
   // A section that only holds another section is a group, not a panel: it must
   // not draw a second frame around the one its child already draws. Detected
@@ -291,6 +313,38 @@ export function SectionGrid({
     };
   }, [registeredRows, showingAnnual]);
 
+  // The card the short answer leads with: the engine's rank 1, or the cheapest
+  // row when the spec carries no rank — the same fallback readInlineSummary
+  // uses, so the featured card and the panel never name different options.
+  const leadId = useMemo(() => {
+    if (registeredRows.length < 2) return null;
+    const valueOf = (row: DeckCardRow) =>
+      showingAnnual
+        ? (row.annualFigureZar ?? row.monthlyZar)
+        : (row.annualTotalZar ?? row.monthlyZar);
+    return registeredRows.reduce((best, row) => (valueOf(row) < valueOf(best) ? row : best))
+      .productId;
+  }, [registeredRows, showingAnnual]);
+
+  // The top-ranked card is the answer, so at grid widths it takes the whole
+  // row (globals.css lays it out as a record) and the rest stay two-up. An
+  // odd card left alone in the last row is centred at a card's width instead
+  // of stretching. Both follow the measured grid, not the window.
+  const featuredIndex =
+    recordGrid && gridColumnCount > 1 && keyedVisibleItems.length > 1
+      ? keyedVisibleItems.findIndex(({ child }) => {
+          const rank = rankOf(child);
+          if (rank !== undefined) return rank === 1;
+          const identity = cardIdentityOf(child);
+          return identity !== undefined && identity === leadId;
+        })
+      : -1;
+  const remainder = featuredIndex >= 0 ? keyedVisibleItems.length - 1 : keyedVisibleItems.length;
+  const loneLastIndex =
+    recordGrid && gridColumnCount > 1 && remainder % gridColumnCount === 1
+      ? keyedVisibleItems.length - 1
+      : -1;
+
   const deckItems = (el: HTMLElement): HTMLElement[] =>
     Array.from(el.children).filter(
       (node): node is HTMLElement =>
@@ -306,13 +360,27 @@ export function SectionGrid({
     return { hasGeometry: measured > 16, step };
   };
 
-  const syncDeckMetrics = useCallback(() => {
+  /**
+   * The grid's shape (two-up, three-up, or the phone deck) changes only when
+   * the section resizes or the visible cards change, so it is read there and
+   * not on every scroll frame: a computed-style read forces a style recalc,
+   * and a scroll must stay a position update only.
+   */
+  const measureGridShape = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
     // The section is the container the breakpoint reads; the scroller can be
     // narrower than it (a lone card caps at 34rem), so measure the section.
     const sectionWidth = el.closest(".section-grid")?.clientWidth ?? el.clientWidth;
     setDesktopGrid(sectionWidth > DESKTOP_GRID_MIN_WIDTH_PX);
+    setRecordGrid(sectionWidth >= RECORD_GRID_MIN_WIDTH_PX);
+    const renderedColumns = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean);
+    setGridColumnCount(renderedColumns.length);
+  }, [setDesktopGrid, setGridColumnCount, setRecordGrid]);
+
+  const syncDeckMetrics = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
     const items = deckItems(el);
     if (items.length === 0) return;
 
@@ -371,6 +439,7 @@ export function SectionGrid({
   }, []);
 
   useEffect(() => {
+    measureGridShape();
     syncDeckMetrics();
     const el = scroller.current;
     if (!el || typeof ResizeObserver === "undefined") {
@@ -379,14 +448,17 @@ export function SectionGrid({
         cancelGlide();
       };
     }
-    const observer = new ResizeObserver(() => syncDeckMetrics());
+    const observer = new ResizeObserver(() => {
+      measureGridShape();
+      syncDeckMetrics();
+    });
     observer.observe(el);
     return () => {
       observer.disconnect();
       if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
       cancelGlide();
     };
-  }, [syncDeckMetrics, cancelGlide, visibleItems.length, activeProvider]);
+  }, [measureGridShape, syncDeckMetrics, cancelGlide, visibleItems.length, activeProvider]);
 
   const selectProvider = (next: string | null) => {
     const resolved = next === activeProvider ? null : next;
@@ -512,7 +584,7 @@ export function SectionGrid({
           <p className="text-callout font-semibold text-ink">
             This comparison couldn&apos;t be laid out
           </p>
-          <p className="max-w-[52ch] text-body text-ink-muted">
+          <p className="max-w-prose text-body text-ink-muted">
             The answer came back in a shape we could not read, so nothing here is treated as a
             quote. Ask again and it will be rebuilt from the source datasets.
           </p>
@@ -549,13 +621,19 @@ export function SectionGrid({
             // A group that only wraps other sections labels the set, it does
             // not title it: an eyebrow above the section headings, so the two
             // never read as one heading repeated at the same weight.
-            <header className="hidden flex-col gap-1.5 px-1 sm:flex">
+            // The eyebrow is the only label that says what the group is, so
+            // it shows at every width; the subtitle waits for room.
+            <header className="flex flex-col gap-1.5 px-1">
               {heading && (
                 <h2 className="font-sans text-caption font-semibold uppercase tracking-[0.14em] text-ink-subtle">
                   {displayHeading}
                 </h2>
               )}
-              {subtitle && <p className="max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>}
+              {subtitle && (
+                <p className="hidden max-w-wide text-footnote text-ink-muted sm:block">
+                  {subtitle}
+                </p>
+              )}
             </header>
           )
         ) : (
@@ -578,7 +656,7 @@ export function SectionGrid({
                 </p>
               )}
               {subtitle && (
-                <p className="mt-1.5 max-w-[62ch] text-footnote text-ink-muted">{subtitle}</p>
+                <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
               )}
             </div>
           </header>
@@ -796,7 +874,7 @@ export function SectionGrid({
               <EmptyCollage />
               <div className="flex flex-col gap-1">
                 <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
-                <p className="max-w-[52ch] text-body text-ink-muted">
+                <p className="max-w-prose text-body text-ink-muted">
                   Raise the budget or change your details below and the options will fill in.
                 </p>
               </div>
@@ -863,6 +941,9 @@ export function SectionGrid({
                       index={index}
                       enabled={!desktopGrid && !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")}
                       className="min-w-0"
+                      data-featured={index === featuredIndex ? "" : undefined}
+                      data-lone-last={index === loneLastIndex ? "" : undefined}
+                      data-lone-cols={index === loneLastIndex ? String(gridColumnCount) : undefined}
                     >
                       {child}
                     </MobileDeckCard>

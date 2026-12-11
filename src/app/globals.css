@@ -139,6 +139,14 @@
   --text-figure-row--line-height: 1.2;
   --text-figure-row--letter-spacing: -0.02em;
 
+  /* ---- Reading measures ------------------------------------------------
+   * Three named line lengths, so prose stops drifting between 46ch, 52ch
+   * and 62ch per file. `prose` is the default body measure, `wide` is a
+   * panel's lead sentence, `narrow` a short intro or an error line. */
+  --container-narrow: 46ch;
+  --container-prose: 52ch;
+  --container-wide: 62ch;
+
   /* 16px floor prevents iOS Safari auto-zoom on focus. */
   --text-field: 1rem;
   --text-field--line-height: 1.55;
@@ -586,6 +594,25 @@
   container-type: inline-size;
 }
 
+/* The reply column is the container the short-answer panel measures, so its
+ * two-column form follows the width it is given rather than the window: a
+ * 1024px laptop (736px column) gets the same wide panel as a 1440px desk
+ * (992px column). The sheet inside it portals to the body, so the layout
+ * containment this adds cannot trap it. */
+.reply-column {
+  container-type: inline-size;
+}
+
+/* The short answer's figure is the headline of the turn, so it takes the
+ * hero step once the panel has the room for it. */
+@container (min-width: 44rem) {
+  [data-inline-figure] .figure {
+    font-size: var(--text-figure-hero);
+    line-height: var(--text-figure-hero--line-height);
+    letter-spacing: var(--text-figure-hero--letter-spacing);
+  }
+}
+
 .result-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -657,6 +684,84 @@
 
 .result-grid > .section-grid ~ * {
   grid-column: 1 / -1;
+}
+
+/* The top-ranked card is the answer, so at grid widths it takes the whole
+ * row and reads as a record: who it is and the catch on the left, the
+ * figure and its costs on the right, the action across the foot. The
+ * alternatives stay two-up beneath it. Each part carries a data attribute
+ * (header, catch, body, more, action), so the layout does not depend on the
+ * order or the number of a card's children, and a card without them is
+ * never forced into the template. */
+@container (min-width: 44rem) {
+  /* The span and the record template need the named parts. A card type that
+   * carries none keeps its own layout in a normal cell, instead of being
+   * stretched into a two-column template it has no content for. */
+  .result-grid > [data-featured]:has(> [data-deck-card] > [data-card-header]) {
+    grid-column: 1 / -1;
+  }
+
+  .result-grid > [data-featured]:has(> [data-deck-card] > [data-card-header]) > [data-deck-card] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 2.5rem;
+  }
+
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-header] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-catch] {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-body] {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+    padding-top: 0;
+    padding-left: 2rem;
+  }
+
+  /* Provenance sits under the catch in the left column; the action closes the
+   * card across both. These are named parts, not positions, so a card that
+   * adds a child between them keeps the same layout. */
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-more] {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-action] {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+/* An odd card left alone in the last row keeps a card's width and centres
+ * in the row instead of stretching across it. The width follows the column
+ * count the grid actually rendered, which SectionGrid reads from the DOM. */
+/* The centring assumes the featured card spans the row, so it waits for the
+ * same parts the span needs: a card that did not take the row leaves the
+ * last card in its normal cell. */
+@container (min-width: 44rem) {
+  .result-grid:has([data-featured] > [data-deck-card] > [data-card-header]) > [data-lone-last] {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .result-grid:has([data-featured] > [data-deck-card] > [data-card-header])
+    > [data-lone-last][data-lone-cols="2"] {
+    width: calc(50% - 0.5rem);
+  }
+
+  .result-grid:has([data-featured] > [data-deck-card] > [data-card-header])
+    > [data-lone-last][data-lone-cols="3"] {
+    width: calc((100% - 2rem) / 3);
+  }
 }
 
 /* On phones, a comparison grid becomes a swipeable row of wide cards,

@@ -263,20 +263,24 @@ export function AssistantReply({
 
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
-            {text ? (
-              <AIResponse
-                content={keepMoneyTogether(text)}
-                status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-                className="min-w-0"
-                onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
-              >
-                <AIResponseContent />
-                {showInline && inline && <InlineResult summary={inline} />}
-                <AIResponseActions />
-              </AIResponse>
-            ) : (
-              showInline && inline && <InlineResult summary={inline} />
-            )}
+            {/* The reply column is the container the short-answer panel
+                measures, so its wide form follows the column, not the window. */}
+            <div className="reply-column">
+              {text ? (
+                <AIResponse
+                  content={keepMoneyTogether(text)}
+                  status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                  className="min-w-0"
+                  onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+                >
+                  <AIResponseContent />
+                  {showInline && inline && <InlineResult summary={inline} />}
+                  <AIResponseActions />
+                </AIResponse>
+              ) : (
+                showInline && inline && <InlineResult summary={inline} />
+              )}
+            </div>
 
             {/* One measured slot for placeholder and deck: the height springs
                 from the skeleton's to the deck's instead of jumping when the

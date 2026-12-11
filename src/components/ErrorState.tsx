@@ -37,7 +37,7 @@ export function ErrorState({
           <p className="font-sans text-title-2 font-semibold text-ink">
             {offline ? "The connection was lost" : "That comparison stopped midway"}
           </p>
-          <p className="max-w-[46ch] text-body text-ink-muted">
+          <p className="max-w-narrow text-body text-ink-muted">
             {offline
               ? "Reconnect, then try again. Nothing from the unfinished comparison was saved, and none of it can be shortlisted."
               : message}

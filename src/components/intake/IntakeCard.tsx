@@ -519,10 +519,10 @@ export function IntakeCard({
               >
                 Check your details
               </h3>
-              <p className="mt-1 max-w-[62ch] text-footnote text-ink-muted">
+              <p className="mt-1 max-w-wide text-footnote text-ink-muted">
                 Check these before we compare.
               </p>
-              <p className="mt-1 max-w-[62ch] text-footnote text-ink-subtle">
+              <p className="mt-1 max-w-wide text-footnote text-ink-subtle">
                 Used for this comparison only. Nothing is sent to a provider.
               </p>
             </div>

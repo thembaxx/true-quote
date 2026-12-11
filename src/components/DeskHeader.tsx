@@ -164,7 +164,7 @@ export function DeskHeader({
               tabIndex={-1}
               className="flex flex-wrap items-center justify-between gap-3 rounded-row border border-line bg-shell px-4 py-3.5 shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <p className="max-w-[52ch] text-footnote text-ink-muted">
+              <p className="max-w-prose text-footnote text-ink-muted">
                 Start a new comparison? This clears the conversation in this tab. Quotes you kept
                 stay on this device.
               </p>

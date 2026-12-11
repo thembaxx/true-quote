@@ -36,7 +36,7 @@ export default function HelpPage() {
         <h1 className="mt-6 text-balance text-title-2 text-ink">
           Help &amp; frequently asked questions
         </h1>
-        <p className="mt-6 max-w-[62ch] text-body text-ink-muted">
+        <p className="mt-6 max-w-wide text-body text-ink-muted">
           Short answers first. Anything here that does not match what the desk does, the behaviour
           you can see wins.
         </p>

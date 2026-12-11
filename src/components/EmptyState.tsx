@@ -40,7 +40,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
             <WordReveal text="A smarter way to compare." />
           </h1>
         </EditorialReveal>
-        <EditorialReveal delay={0.06} className="mt-4 max-w-[46ch]">
+        <EditorialReveal delay={0.06} className="mt-4 max-w-narrow">
           <p className="text-body text-ink-muted">
             Medical aid, car cover and personal loans, side by side. See the catch first.
           </p>

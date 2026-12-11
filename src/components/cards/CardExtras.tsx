@@ -216,10 +216,14 @@ export function CatchBlock({
   text,
   provider,
   name,
+  variant = "card",
 }: {
   text: string;
   provider: string;
   name: string;
+  /** `card` is the boxed callout on an offer card; `inline` is the plain
+   *  block inside the short-answer panel, which is not a card. */
+  variant?: "card" | "inline";
 }) {
   const [catchExpanded, setCatchExpanded] = useState(false);
   const catchId = useId();
@@ -256,8 +260,24 @@ export function CatchBlock({
     });
   };
 
+  // The short-answer panel is not a card, so its catch keeps the same label,
+  // colour and measure without the box, the phone clamp or the expand control.
+  if (variant === "inline") {
+    return (
+      <div data-catch-block className="text-left">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          The catch
+        </p>
+        <p className="mt-1.5 max-w-wide text-pretty text-callout text-ink">
+          <CatchText text={text ?? ""} />
+        </p>
+      </div>
+    );
+  }
+
   return (
-    <CatchPulseBadge pulseKey={text}>
+    <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
         className="mb-3.5 rounded-row border border-catch/20 bg-catch-soft/50 px-3.5 py-3 dark:border-catch/22 dark:bg-catch-soft/45"
         data-catch-expanded={catchExpanded ? "true" : "false"}

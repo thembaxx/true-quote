@@ -171,7 +171,10 @@ export function AnnualCostCard({
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
       }`}
     >
-      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5">
+      <header
+        data-card-header=""
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5"
+      >
         <ProviderTile name={provider} size="md" layoutId={`offer-tile-${productId}`} />
         <h3 className="min-w-0 font-sans text-callout font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
@@ -195,7 +198,7 @@ export function AnnualCostCard({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div className="flex flex-col border-t border-line/80 pt-3.5">
+      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-3.5">
         <MoneyPair
           primary={formatZar(annualTotalZar)}
           cadence="/ year"
@@ -244,7 +247,11 @@ export function AnnualCostCard({
             waitingPeriodNote,
           }}
         />
-        <div data-card-more className="mt-3.5 border-t border-line/70 pt-3">
+      </div>
+
+      {/* Provenance and the highlight are their own child, so the featured card
+          can set them in its left column under the catch (globals.css). */}
+      <div data-card-more className="mt-3.5 border-t border-line/70 pt-3">
           <div className="flex flex-col gap-1">
             <CoverLine
               cover={{
@@ -263,10 +270,9 @@ export function AnnualCostCard({
               <span>{keepMoneyTogether(highlight)}</span>
             </p>
           )}
-        </div>
       </div>
 
-      <div className="mt-4 border-t border-line/80 pt-3.5">
+      <div data-card-action="" className="mt-4 border-t border-line/80 pt-3.5">
         <motion.button
           type="button"
           onClick={open}
