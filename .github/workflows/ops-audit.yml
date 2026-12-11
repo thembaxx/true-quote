@@ -1,0 +1,48 @@
+name: Ops audit
+
+# Weekly (and on demand): the scheduled watcher half of `pnpm ops:audit`.
+# In this repo it covers the rate tables, which live in git: a stale row
+# fails the run, a due-soon row warns in the report. The journal half only
+# sees turns where the store lives, so on the operator host the same
+# command reads DATA_DIR and means more; here the journal section reports
+# an empty ephemeral store, honestly labelled. The printed report is
+# uploaded as an artifact; it carries ids and counts, never turn content.
+# See plans/022-ops-audit-scheduled-watcher.md.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  ops-audit:
+    name: ops audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run ops audit
+        run: |
+          set -o pipefail
+          pnpm ops:audit --json | tee ops-report.json
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-audit-report
+          path: ops-report.json
+          if-no-files-found: warn
+          retention-days: 30
