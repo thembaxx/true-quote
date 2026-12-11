@@ -114,7 +114,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                   <span className="shrink-0 text-callout font-medium text-ink">
                     {suggestion.label}
                   </span>
-                  <span className="min-w-0 text-footnote text-ink-muted min-[480px]:truncate">
+                  <span className="min-w-0 text-caption text-ink-muted min-[480px]:truncate">
                     {suggestion.detail}
                   </span>
                 </span>
