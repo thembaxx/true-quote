@@ -61,3 +61,15 @@ jobs:
       - name: Run live smoke
         if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: BASE_URL=http://127.0.0.1:3000 pnpm smoke:live
+      # Deterministic browser audits against the same server: keyboard and
+      # screen-reader surfaces, then the visual checks (overflow, type
+      # floors, header wrap). Nightly, not per-PR, by their own design.
+      - name: Install Chromium for audits
+        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Accessibility audit
+        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
+        run: ACCESSIBILITY_AUDIT_BASE_URL=http://127.0.0.1:3000 pnpm accessibility:audit
+      - name: Visual audit
+        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
+        run: VISUAL_AUDIT_BASE_URL=http://127.0.0.1:3000 pnpm visual:audit

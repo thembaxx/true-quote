@@ -27,6 +27,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
+      # Agent/SEO surfaces (sitemap, robots, llms briefings, structured
+      # data) scored from source; the live half runs in the e2e job.
+      - run: pnpm eval:agents
       # pnpm check = text-policy script checks + the full Vitest run.
       - run: pnpm check
 
@@ -54,6 +57,20 @@ jobs:
       # build must exist first.
       - name: Build
         run: pnpm build
+
+      # Live agent-readiness half against the production build, then hand
+      # the port back to Playwright's own webServer.
+      - name: Agent readiness (live)
+        run: |
+          nohup pnpm start > agent-eval-server.log 2>&1 &
+          trap 'pkill -f "next-server" || true; pkill -f "next start" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          BASE_URL=http://127.0.0.1:3000 pnpm eval:agents
 
       - name: Run e2e
         run: pnpm exec playwright test

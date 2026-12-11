@@ -170,6 +170,24 @@ for (const route of ["help", "privacy", "data-usage", "accessibility"]) {
   check("metadata", `/${route} declares its own og url`, src.includes(`url: "/${route}"`));
 }
 
+section("Facts drift (same story on every surface)");
+const footerSrc = read("src/components/UnderwritingAuditFeed.tsx");
+const ratesYear = footerSrc.match(/Indicative (\d{4}) rates/)?.[1] ?? null;
+check("drift", "audit footer states its rates year", ratesYear !== null, ratesYear ?? "not found");
+const fullRatesYear = full.match(/indicative[^.\n]*?\b(20\d\d)\b/i)?.[1] ?? null;
+check(
+  "drift",
+  "briefing never contradicts the rates year",
+  fullRatesYear === null || fullRatesYear === ratesYear,
+  fullRatesYear ?? "no year claimed",
+);
+check("drift", "operator named in llms.txt", llms.includes(SITE_OPERATOR));
+check("drift", "operator named in llms-full.txt", full.includes(SITE_OPERATOR));
+check("drift", "tagline verbatim in llms.txt", llms.includes("Ask once. Compare side by side."));
+for (const category of ["medical aid", "car cover", "personal loans"]) {
+  check("drift", `briefing covers ${category}`, full.toLowerCase().includes(category));
+}
+
 section("OG image (src/app/opengraph-image.tsx)");
 const ogPath = join(ROOT, "src/app/opengraph-image.tsx");
 check("og", "generator exists", existsSync(ogPath));
@@ -247,6 +265,45 @@ if (BASE) {
     check("live", "og image is png", res.status === 200 && type.startsWith("image/png"), type);
   } catch {
     check("live", "og image is png", false, "fetch failed");
+  }
+
+  // Link integrity: every sitemap route and every llms.txt link resolves,
+  // and every in-page TOC anchor on the legal pages points at an id that
+  // exists. Drift here is how agent surfaces rot silently.
+  for (const u of urls) {
+    const p = u.url.replace(SITE_URL, "") || "/";
+    const r = await fetchChecked(p);
+    check("live", `sitemap route ${p} 200`, r.ok);
+  }
+  for (const link of llmsLinks) {
+    const p = link.replace(SITE_URL, "") || "/";
+    const r = await fetchChecked(p);
+    check("live", `llms.txt link ${p} 200`, r.ok);
+  }
+  for (const p of ["/privacy", "/data-usage", "/accessibility", "/help"]) {
+    const r = await fetchChecked(p);
+    const ids = new Set([...r.text.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    const hrefs = [...r.text.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    const missing = hrefs.filter((h) => !ids.has(h));
+    check(
+      "live",
+      `${p} anchors resolve`,
+      r.ok && missing.length === 0,
+      missing.join(",") || `${hrefs.length} anchors`,
+    );
+  }
+
+  // Weight budgets for the static SEO surfaces: HTML only (JS/CSS chunks
+  // are the desk app's concern, judged in the browser audits).
+  for (const p of ["/help", "/privacy", "/data-usage", "/accessibility"]) {
+    const r = await fetchChecked(p);
+    const bytes = Buffer.byteLength(r.text);
+    check(
+      "live",
+      `${p} HTML under 250KB`,
+      r.ok && bytes < 250_000,
+      `${Math.round(bytes / 1024)}KB`,
+    );
   }
 
   for (const ua of ["GPTBot", "ClaudeBot", "PerplexityBot"]) {
