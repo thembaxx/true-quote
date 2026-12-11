@@ -1,9 +1,11 @@
 name: Live smoke
 
 # Nightly (and on demand): drives real model turns against a production
-# build and asserts routing/spec behaviour the offline checks cannot see.
-# Needs the GOOGLE_GENERATIVE_AI_API_KEY repository secret; without it the
-# job skips cleanly instead of failing. Costs a handful of model calls.
+# build and asserts routing/spec behaviour the offline checks cannot see,
+# then runs the deterministic browser audits against the same server.
+# The model smoke needs the GOOGLE_GENERATIVE_AI_API_KEY repository
+# secret and skips cleanly without it; the audits run either way. Costs a
+# handful of model calls when the secret is set.
 
 on:
   schedule:
@@ -31,21 +33,17 @@ jobs:
             echo "::warning::GOOGLE_GENERATIVE_AI_API_KEY secret is not set; skipping live smoke."
             exit 0
           fi
+      # Infrastructure and the deterministic audits run even when the
+      # model secret is unset; only the live model smoke itself is gated.
       - uses: actions/checkout@v4
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
       - uses: pnpm/action-setup@v4
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
       - uses: actions/setup-node@v4
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
       - run: pnpm build
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
       - name: Start the production server
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: |
           nohup pnpm start > server.log 2>&1 &
           for attempt in $(seq 1 30); do
@@ -65,11 +63,8 @@ jobs:
       # screen-reader surfaces, then the visual checks (overflow, type
       # floors, header wrap). Nightly, not per-PR, by their own design.
       - name: Install Chromium for audits
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: pnpm exec playwright install --with-deps chromium
       - name: Accessibility audit
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: ACCESSIBILITY_AUDIT_BASE_URL=http://127.0.0.1:3000 pnpm accessibility:audit
       - name: Visual audit
-        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: VISUAL_AUDIT_BASE_URL=http://127.0.0.1:3000 pnpm visual:audit
