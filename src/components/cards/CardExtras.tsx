@@ -90,8 +90,21 @@ export interface OfferAttributes {
   waitingPeriodNote?: string;
 }
 
+/** Labels break at spaces; a hyphenated word stays whole. */
+function LabelWords({ label }: { label: string }) {
+  return label.split(" ").map((word, i) => (
+    <span key={i} className={word.includes("-") ? "whitespace-nowrap" : undefined}>
+      {i > 0 ? " " : null}
+      {word}
+    </span>
+  ));
+}
+
 export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
-  const rows: { label: string; value: string }[] = [];
+  // `stack` marks a sentence value rather than a figure: it reads under its
+  // label at full width, because a long note in the figure column would
+  // squeeze the label to a single character per line.
+  const rows: { label: string; value: string; stack?: boolean }[] = [];
   if (attributes.tier) {
     rows.push({ label: "Plan tier", value: TIER_LABEL[attributes.tier] ?? attributes.tier });
   }
@@ -114,10 +127,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
     });
   }
   if (attributes.dayToDayNote) {
-    rows.push({ label: "Day-to-day cover", value: attributes.dayToDayNote });
+    rows.push({ label: "Day-to-day cover", value: attributes.dayToDayNote, stack: true });
   }
   if (attributes.waitingPeriodNote) {
-    rows.push({ label: "Waiting periods", value: attributes.waitingPeriodNote });
+    rows.push({ label: "Waiting periods", value: attributes.waitingPeriodNote, stack: true });
   }
   if (attributes.excessZar !== undefined) {
     rows.push({ label: "Excess per claim", value: formatZar(attributes.excessZar) });
@@ -167,22 +180,26 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   if (rows.length === 0) return null;
   return (
     <dl className="mt-3.5 grid divide-y divide-line/60 border-t border-line/80 pt-1">
-      {rows.map((row) => (
-        <div
-          key={row.label}
-          className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
-        >
-          <dt className="min-w-0 text-caption font-medium text-ink-muted">
-            {row.label.split(" ").map((word, i) => (
-              <span key={i} className={word.includes("-") ? "whitespace-nowrap" : undefined}>
-                {i > 0 ? " " : null}
-                {word}
-              </span>
-            ))}
-          </dt>
-          <dd className="figure min-w-0 text-right text-footnote text-ink">{row.value}</dd>
-        </div>
-      ))}
+      {rows.map((row) =>
+        row.stack ? (
+          <div key={row.label} className="flex flex-col gap-0.5 py-2">
+            <dt className="min-w-0 text-caption font-medium text-ink-muted">
+              <LabelWords label={row.label} />
+            </dt>
+            <dd className="min-w-0 text-pretty text-footnote text-ink">{row.value}</dd>
+          </div>
+        ) : (
+          <div
+            key={row.label}
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
+          >
+            <dt className="min-w-0 text-caption font-medium text-ink-muted">
+              <LabelWords label={row.label} />
+            </dt>
+            <dd className="figure min-w-0 text-right text-footnote text-ink">{row.value}</dd>
+          </div>
+        ),
+      )}
     </dl>
   );
 }

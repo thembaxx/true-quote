@@ -546,9 +546,12 @@ export function SectionGrid({
       >
         {wrapsGrid ? (
           (heading || subtitle) && (
-            <header className="hidden flex-col gap-1 sm:flex">
+            // A group that only wraps other sections labels the set, it does
+            // not title it: an eyebrow above the section headings, so the two
+            // never read as one heading repeated at the same weight.
+            <header className="hidden flex-col gap-1.5 px-1 sm:flex">
               {heading && (
-                <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
+                <h2 className="font-sans text-caption font-semibold uppercase tracking-[0.14em] text-ink-subtle">
                   {displayHeading}
                 </h2>
               )}

@@ -122,9 +122,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-4 shadow-link-widget"
+      className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-4 shadow-link-widget xl:grid xl:max-w-none xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start xl:gap-x-10 xl:gap-y-4 xl:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 xl:col-span-2 xl:row-start-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
           <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
           <span className="font-semibold text-verify">
@@ -145,40 +145,47 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      <div className="flex flex-col items-start gap-2 py-2 text-left">
-        <div className="flex w-full items-center gap-3.5">
-          <ProviderTile name={best.provider} size="lg" />
-          <div className="min-w-0">
-            <h3 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
-              {best.provider}
-            </h3>
-            <p className="break-words text-footnote text-ink-muted">{best.name}</p>
-            {summary.count > 1 && (
-              <p className="text-caption text-ink-muted">
-                {summary.basis === "rank"
-                  ? `Best of ${summary.count}`
-                  : `Lowest of ${summary.count}`}
-              </p>
-            )}
+      {/* Who the option is and what it costs sit in one column; the catch keeps
+          the other at a reading measure. At desk width the whole panel takes the
+          row instead of a 34rem card in a mostly empty one. */}
+      <div className="flex flex-col gap-2 xl:col-start-1 xl:row-start-2">
+        <div className="flex flex-col items-start gap-2 py-2 text-left">
+          <div className="flex w-full items-center gap-3.5">
+            <ProviderTile name={best.provider} size="lg" />
+            <div className="min-w-0">
+              <h3 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
+                {best.provider}
+              </h3>
+              <p className="break-words text-footnote text-ink-muted">{best.name}</p>
+              {summary.count > 1 && (
+                <p className="text-caption text-ink-muted">
+                  {summary.basis === "rank"
+                    ? `Best of ${summary.count}`
+                    : `Lowest of ${summary.count}`}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* The catch precedes the figure itself: the flattering number
+            never outruns the fine print (same order as the full card). */}
+          <div className="w-full border-t border-line/70 pt-4 text-left">
+            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+              The catch
+            </p>
+            <p className="mt-1.5 max-w-[62ch] text-pretty text-callout text-ink">
+              {best.finePrintCatch ? (
+                <CatchText text={best.finePrintCatch} />
+              ) : (
+                "No further catch was returned with this row."
+              )}
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* The catch precedes the figure itself: the flattering number
-            never outruns the fine print (same order as the full card). */}
-        <div className="w-full border-t border-line/70 pt-4 text-left">
-          <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
-            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-            The catch
-          </p>
-          <p className="mt-1.5 max-w-[62ch] text-pretty text-callout text-ink">
-            {best.finePrintCatch ? (
-              <CatchText text={best.finePrintCatch} />
-            ) : (
-              "No further catch was returned with this row."
-            )}
-          </p>
-        </div>
-
+      <div className="flex flex-col gap-2 xl:col-start-2 xl:row-start-2 xl:self-stretch xl:border-l xl:border-line/70 xl:pl-8">
         {hasAnnual && (
           <Tooltip label="Yearly is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
             <div className="mt-2 shrink-0">
@@ -226,24 +233,24 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             </motion.p>
           )}
         </AnimatePresence>
+
+        {summary.metrics.length > 0 && (
+          <dl className="flex flex-col divide-y divide-line/70">
+            {summary.metrics.map((item, index) => (
+              <MetricRow key={`${item.label}-${index}`} metric={item} />
+            ))}
+          </dl>
+        )}
       </div>
 
       {best.highlight && (
-        <p className="flex items-start gap-2 text-footnote text-ink-muted">
+        <p className="flex items-start gap-2 text-footnote text-ink-muted xl:col-start-1 xl:row-start-3">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      {summary.metrics.length > 0 && (
-        <dl className="flex flex-col divide-y divide-line/70">
-          {summary.metrics.map((item, index) => (
-            <MetricRow key={`${item.label}-${index}`} metric={item} />
-          ))}
-        </dl>
-      )}
-
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pb-1 text-caption text-ink-subtle">
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pb-1 text-caption text-ink-subtle xl:col-span-2">
         {CATEGORY_SOURCE[best.category]}
       </div>
     </motion.section>

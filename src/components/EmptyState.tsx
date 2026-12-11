@@ -32,8 +32,11 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       className="relative mx-auto flex w-full max-w-[38rem] flex-1 flex-col justify-center pb-8 pt-2 sm:pb-12 sm:pt-6"
     >
       <div className="relative flex flex-col items-center text-center">
-        <EditorialReveal delay={0.06} className="max-w-[20ch]">
-          <h1 id="start-heading" className="text-balance text-large-title font-normal text-ink">
+        <EditorialReveal delay={0.06} className="w-full">
+          <h1
+            id="start-heading"
+            className="mx-auto max-w-[18ch] text-balance text-large-title font-normal text-ink"
+          >
             <WordReveal text="A smarter way to compare." />
           </h1>
         </EditorialReveal>
