@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, Check, Monitor, Moon, Sun, UserCircle } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  CaretDown,
+  Check,
+  Monitor,
+  Moon,
+  Sun,
+  UserCircle,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
@@ -199,11 +207,14 @@ export function DeskMenu({
   onClose,
   profile,
   onProfileChange,
+  onReplayOnboarding,
 }: {
   open: boolean;
   onClose: () => void;
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
+  /** Reopen the opening setup with the saved calibration pre-filled. */
+  onReplayOnboarding?: () => void;
 }) {
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -268,6 +279,34 @@ export function DeskMenu({
             </div>
           </div>
         </section>
+
+        {onReplayOnboarding && (
+          <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
+            <div>
+              <h3 id="menu-onboarding" className="font-sans text-title-3 font-semibold text-ink">
+                Getting started
+              </h3>
+              <p className="mt-1 text-footnote text-ink-muted">
+                Re-run the opening setup with your saved choices filled in. Nothing changes until
+                you finish it. No signup, ever: it stays on this device.
+              </p>
+            </div>
+            <motion.button
+              type="button"
+              onClick={onReplayOnboarding}
+              whileTap={press}
+              transition={spring.snappy}
+              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
+                  <ArrowCounterClockwise aria-hidden weight="bold" className="size-4.5" />
+                </span>
+                Replay getting started
+              </span>
+            </motion.button>
+          </section>
+        )}
 
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>

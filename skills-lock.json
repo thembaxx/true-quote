@@ -1,5 +1,12 @@
 {
   "skills": {
+    "onboarding-design": {
+      "commit": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
+      "computedHash": "5c2bdb7ffcfa7ba09d903ee4b01f69d9a7218e781573c690b9f06542cea823c8",
+      "skillPath": "interaction-design/skills/onboarding-design/SKILL.md",
+      "source": "Owl-Listener/designer-skills",
+      "sourceType": "github"
+    },
     "uncheap-the-ui": {
       "commit": "fe20fb9033576de295cab710a0a2f1bf4ff7ebf4",
       "computedHash": "a40fb01d99ae47b1043ee640369c563aaa0e910d7d37ba1c33a7f266e36eecd6",

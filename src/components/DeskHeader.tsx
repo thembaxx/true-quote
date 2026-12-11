@@ -23,6 +23,7 @@ export function DeskHeader({
   onCompare,
   profile,
   onProfileChange,
+  onReplayOnboarding,
 }: {
   onNewComparison: () => void;
   hasMessages?: boolean;
@@ -31,6 +32,8 @@ export function DeskHeader({
   onCompare?: () => void;
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
+  /** Reopen the opening setup from Settings. */
+  onReplayOnboarding?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -195,6 +198,14 @@ export function DeskHeader({
         onClose={() => setMenuOpen(false)}
         profile={profile}
         onProfileChange={onProfileChange}
+        onReplayOnboarding={
+          onReplayOnboarding
+            ? () => {
+                setMenuOpen(false);
+                onReplayOnboarding();
+              }
+            : undefined
+        }
       />
     </header>
   );

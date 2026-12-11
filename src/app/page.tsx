@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
+import { OnboardingFlow } from "@/components/OnboardingFlow";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
   IntakeProvider,
@@ -51,6 +52,16 @@ import {
   writeStoredProfile,
   type Profile,
 } from "@/lib/profile";
+import {
+  calibrationToSearchParams,
+  onboardingPrompt,
+  parseOnboardingParams,
+  readStoredOnboarding,
+  recordOnboardingMetric,
+  writeStoredOnboarding,
+  type OnboardingCalibration,
+  type OnboardingMetricEvent,
+} from "@/lib/onboarding";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -65,7 +76,12 @@ import {
   type SavedQuote,
 } from "@/lib/saved-quotes";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { dispatchFillIntent, REFINE_QUERY_EVENT, type RefineQueryDetail } from "@/lib/refine-event";
+import {
+  dispatchFillIntent,
+  dispatchRefineQuery,
+  REFINE_QUERY_EVENT,
+  type RefineQueryDetail,
+} from "@/lib/refine-event";
 import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -211,6 +227,14 @@ export default function QuoteDesk() {
   const [lockSession, setLockSession] = useState(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
   const [profileReady, setProfileReady] = useState(false);
+  // The opening setup: shown until it is finished or skipped once on this
+  // device, then only when replayed from Settings or when a link carries a
+  // calibration in its URL (params win over the stored copy).
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingDone, setOnboardingDone] = useState(false);
+  const [onboardingMode, setOnboardingMode] = useState<"first" | "replay">("first");
+  const [onboardingInitial, setOnboardingInitial] = useState<OnboardingCalibration | null>(null);
+  const [onboardingNonce, setOnboardingNonce] = useState(0);
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -306,6 +330,126 @@ export default function QuoteDesk() {
       // A refused store only costs the restored profile after a reload.
     }
   }, [profile, profileReady]);
+
+  // Decide once, as soon as the tab's chat id resolves, whether the opening
+  // setup is up: a calibration in the URL always opens it pre-filled;
+  // otherwise it opens until the person finishes or skips it once here.
+  const onboardingDecided = useRef(false);
+  useEffect(() => {
+    if (!chatId || onboardingDecided.current) return;
+    onboardingDecided.current = true;
+    try {
+      const fromParams = parseOnboardingParams(window.location.search);
+      const stored = readStoredOnboarding(window.localStorage);
+      /* oxlint-disable react/set-state-in-effect -- reading URL and device storage, not deriving state */
+      if (stored?.done) setOnboardingDone(true);
+      if (fromParams) {
+        setOnboardingInitial(fromParams);
+        setOnboardingMode("replay");
+        setOnboardingOpen(true);
+      } else if (!stored?.done && initialMessages.length === 0 && !entryPrompt) {
+        // A tab that already holds a conversation (or an arriving link
+        // prompt) is not a first visit: the setup never interrupts it.
+        // Replay stays available from Settings.
+        setOnboardingInitial(stored?.calibration ?? null);
+        setOnboardingOpen(true);
+      } else if (stored?.calibration) {
+        setOnboardingInitial(stored.calibration);
+      }
+      /* oxlint-enable react/set-state-in-effect */
+    } catch {
+      // A refused store only costs the setup this visit; the prompt still works.
+    }
+  }, [chatId, initialMessages.length]);
+
+  // Local funnel counters only: counts, never answers, never leaves the device.
+  const recordMetric = useCallback((event: OnboardingMetricEvent) => {
+    try {
+      recordOnboardingMetric(window.localStorage, event);
+    } catch {
+      // A refused store only costs the counter for this visit.
+    }
+  }, []);
+
+  const completeOnboarding = useCallback(
+    (calibration: OnboardingCalibration) => {
+      recordMetric("completed");
+      try {
+        writeStoredOnboarding(window.localStorage, { done: true, calibration });
+      } catch {
+        // The mirror in memory still carries the setup for this page view.
+      }
+      try {
+        window.history.replaceState(
+          null,
+          "",
+          `/?${calibrationToSearchParams(calibration).toString()}`,
+        );
+      } catch {
+        // A refused history write only costs the shareable snapshot.
+      }
+      setOnboardingInitial(calibration);
+      setOnboardingDone(true);
+      setOnboardingOpen(false);
+      if (calibration.category === "medical") {
+        setProfile((current) => ({
+          ...current,
+          adults: calibration.adults,
+          children: calibration.children,
+        }));
+      }
+      // Finishing the setup is an explicit "show me quotes": run it straight
+      // away, the first-value moment. While a stream is running the refine
+      // channel would drop it, so fall back to filling the composer instead.
+      // (Entry chips and links stay fill-only: nobody tapped a commit there.)
+      const prompt = onboardingPrompt(calibration);
+      if (status === "streaming" || status === "submitted") {
+        dispatchFillIntent(prompt);
+        // The dialog makes the background inert until it unmounts, so the focus
+        // lands on the composer after the close renders.
+        window.requestAnimationFrame(() => document.getElementById("intent")?.focus());
+      } else {
+        dispatchRefineQuery(prompt);
+      }
+    },
+    [recordMetric, status],
+  );
+
+  const dismissOnboarding = useCallback(() => {
+    recordMetric("skipped");
+    setOnboardingOpen(false);
+    if (onboardingMode === "first") {
+      setOnboardingDone(true);
+      // Skipping once marks the setup done on this device. Any calibration
+      // already kept rides along untouched; a mid-replay abort writes nothing.
+      try {
+        const stored = readStoredOnboarding(window.localStorage);
+        writeStoredOnboarding(window.localStorage, {
+          done: true,
+          calibration: stored?.calibration ?? onboardingInitial,
+        });
+      } catch {
+        // Nothing else to mark.
+      }
+    }
+    window.requestAnimationFrame(() => document.getElementById("intent")?.focus());
+  }, [onboardingInitial, onboardingMode, recordMetric]);
+
+  const replayOnboarding = useCallback(() => {
+    let initial = onboardingInitial;
+    try {
+      initial =
+        parseOnboardingParams(window.location.search) ??
+        readStoredOnboarding(window.localStorage)?.calibration ??
+        initial;
+    } catch {
+      // The in-memory copy is enough for this page view.
+    }
+    setOnboardingInitial(initial);
+    setOnboardingMode("replay");
+    setOnboardingNonce((nonce) => nonce + 1);
+    setOnboardingOpen(true);
+  }, [onboardingInitial]);
 
   const commitSaved = useCallback((next: SavedQuote[]) => {
     savedRef.current = next;
@@ -856,6 +1000,7 @@ export default function QuoteDesk() {
                 onCompare={() => setCompareOpen(true)}
                 profile={profile}
                 onProfileChange={setProfile}
+                onReplayOnboarding={replayOnboarding}
               />
 
               <main
@@ -870,6 +1015,7 @@ export default function QuoteDesk() {
                     <div className="flex flex-1 flex-col bg-page text-ink">
                       <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                         <EmptyState
+                          onReplayOnboarding={onboardingDone ? replayOnboarding : undefined}
                           composer={
                             <IntentBar
                               busy={busy}
@@ -929,8 +1075,9 @@ export default function QuoteDesk() {
                 <div className={hasMessages ? "mt-2" : ""}>
                   <div className="flex min-w-0 flex-col gap-6">
                     <section
+                      id="comparison"
                       aria-label="Comparison results"
-                      className="flex min-w-0 flex-col gap-6"
+                      className="flex min-w-0 flex-col gap-6 scroll-mt-24"
                     >
                       {messages.map((message, index) => {
                         const isLatest = index === messages.length - 1;
@@ -1176,6 +1323,16 @@ export default function QuoteDesk() {
               open={lockOpen}
               onClose={closeQuote}
               profile={profile}
+            />
+          )}
+
+          {onboardingOpen && (
+            <OnboardingFlow
+              key={`onboarding-${onboardingNonce}`}
+              initial={onboardingInitial}
+              onComplete={completeOnboarding}
+              onDismiss={dismissOnboarding}
+              onMetric={recordMetric}
             />
           )}
         </QuoteProvider>

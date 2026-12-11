@@ -66,10 +66,19 @@ describe("desk", () => {
   test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
 
+    // First visit: the fullscreen opening setup covers the desk.
+    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+
+    await screen.getByRole("button", "Close setup").click();
+
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
     await expect(screen.getByRole("button", "Send request")).toBeDisabled();
+
+    // Skipping marked the setup done, so the empty state offers a way back in.
+    await screen.getByRole("button", "Replay the opening setup").click();
+    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
   });
 
   test(
@@ -77,6 +86,10 @@ describe("desk", () => {
     { tags: ["desk"] },
     async ({ app, screen }) => {
       await app.open("/");
+
+      // Skipping the first-visit setup brings the example rows back.
+      await screen.getByRole("button", /Skip to free-text prompt/).click();
+      await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
 
       await screen.getByRole("button", /Fill the composer with: Compare medical aid/).click();
 
@@ -87,8 +100,109 @@ describe("desk", () => {
     },
   );
 
+  test(
+    "onboarding calibrates medical aid and runs the comparison",
+    { tags: ["desk"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/");
+
+      await screen.getByRole("button", /Medical aid/).click();
+      await screen.getByRole("button", "Continue").click();
+      await expect(screen.getByRole("heading", "Dial in the baseline")).toBeVisible();
+
+      await screen.getByRole("button", "Increase adults").click();
+      await screen.getByRole("button", "Zero hospital co-payment").click();
+      await screen.getByRole("button", "Continue").click();
+      await expect(screen.getByRole("heading", "Which catch matters most to you?")).toBeVisible();
+
+      await screen.getByRole("button", "Network hospital restrictions").click();
+      await screen.getByRole("button", "Show side-by-side quotes").click();
+
+      // Completion gets its beat, then the comparison lands.
+      await expect(screen.getByRole("heading", "You’re set")).toBeVisible();
+
+      // Finishing runs the comparison straight away: the built prompt is the
+      // sent turn, and the calibration rides in the URL.
+      await expect(browser).toHaveURL(/category=medical&adults=3&children=2/);
+      await expect(
+        screen.getByText(/Compare medical aid for 3 adults and 2 children/),
+      ).toBeVisible();
+      await expect(screen.getByText(/zero hospital co-payment/)).toBeVisible();
+      await expect(screen.getByText(/network hospital restrictions/)).toBeVisible();
+      await expect(screen.getByRole("heading", "What are you comparing today?")).toHaveCount(0);
+
+      // Done on this device: a reload without the URL snapshot keeps it closed.
+      await app.open("/");
+      await expect(screen.getByRole("heading", "What are you comparing today?")).toHaveCount(0);
+    },
+  );
+
+  test(
+    "settings replays onboarding and an abort keeps the saved calibration",
+    { tags: ["desk"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/");
+      await browser.evaluate(() => {
+        localStorage.setItem(
+          "truequote.onboarding",
+          JSON.stringify({
+            done: true,
+            calibration: {
+              category: "car",
+              adults: 2,
+              children: 2,
+              priority: "lowest-premium",
+              valueZar: 400000,
+              amountZar: 50000,
+              termMonths: 36,
+              cardIntent: "limit",
+              limitZar: 20000,
+              balanceZar: 5000,
+              paymentZar: 1000,
+              catches: ["excess"],
+            },
+          }),
+        );
+        return null;
+      });
+      await app.open("/");
+
+      // The dev overlay badge parks over the header corner and intercepts
+      // the tap point; production has no overlay.
+      await browser.evaluate(() => {
+        document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
+        return null;
+      });
+      await screen.getByRole("button", "Open settings").click();
+      await expect(screen.getByRole("heading", "Getting started")).toBeVisible();
+      await screen.getByRole("button", /Replay getting started/).click();
+
+      // Pre-filled from the saved calibration: car is already chosen.
+      await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+      await screen.getByRole("button", "Continue").click();
+      await expect(screen.getByRole("button", /R400\s000/)).toHaveAttribute("aria-pressed", "true");
+
+      // Closing mid-replay discards the draft; the stored calibration stays.
+      await screen.getByRole("button", "Close setup").click();
+      await expect(screen.getByRole("heading", "Dial in the baseline")).toHaveCount(0);
+      await expect
+        .poll(() =>
+          browser.evaluate(() => {
+            const stored = JSON.parse(localStorage.getItem("truequote.onboarding") ?? "{}") as {
+              done?: boolean;
+              calibration?: { valueZar?: number };
+            };
+            return stored.calibration?.valueZar ?? null;
+          }),
+        )
+        .toBe(400000);
+    },
+  );
+
   test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
+
+    await screen.getByRole("button", "Close setup").click();
 
     // Real keystrokes, not fill(): fill() sets the value directly and fires no
     // key events, so it would not prove the composer reacts to typing.
@@ -122,6 +236,15 @@ describe("desk", () => {
   test("the desk renders at phone width", { tags: ["desk"] }, async ({ app, screen, browser }) => {
     await browser.setViewport({ width: 390, height: 844 });
     await app.open("/");
+
+    // The fullscreen setup is the first thing a phone visitor meets.
+    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+    // The dev overlay badge parks over the header corner at phone widths.
+    await browser.evaluate(() => {
+      document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
+      return null;
+    });
+    await screen.getByRole("button", "Close setup").click();
 
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
@@ -458,6 +581,13 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await app.open("/");
 
+      await screen.getByRole("button", "Close setup").click();
+
+      // Same dev-overlay badge as above: it covers the settings button here.
+      await browser.evaluate(() => {
+        document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
+        return null;
+      });
       await screen.getByRole("button", "Open settings").click();
       await expect(screen.getByRole("dialog")).toBeVisible();
       await expect(screen.getByRole("heading", "Your details")).toBeVisible();
@@ -524,6 +654,7 @@ describe("desk", () => {
       );
       await app.open("/");
 
+      await screen.getByRole("button", "Close setup").click();
       await screen.getByRole("button", /Compare 3 saved/).click();
       await expect(screen.getByRole("heading", "Saved quotes")).toBeVisible();
 

@@ -3,11 +3,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
 import { cardPress, spring, staggerDelay } from "@/lib/motion";
 import { ENTRY_LEGAL_LINKS, ENTRY_SUGGESTIONS, ENTRY_TRUST_LINE } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { CreditLine } from "@/components/CreditLine";
+import { EmptyCollage } from "@/components/ui/EmptyCollage";
 import { WordReveal } from "@/components/ui/WordReveal";
 
 const SUGGESTION_ICONS = {
@@ -20,7 +21,14 @@ const SUGGESTION_ICONS = {
  * Quiet Swiss entry hero on warm alabaster: provenance trace, editorial
  * headline, elevated paper composer, and crisp hairline prompt ledger rows.
  */
-export function EmptyState({ composer }: { composer: ReactNode }) {
+export function EmptyState({
+  composer,
+  onReplayOnboarding,
+}: {
+  composer: ReactNode;
+  /** Returning users who already finished the setup get a quiet way back in. */
+  onReplayOnboarding?: () => void;
+}) {
   const reduce = useReducedMotion();
   const rise = (index: number) =>
     reduce
@@ -56,13 +64,19 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       </motion.div>
 
       <div role="group" aria-label="Example comparisons" className="relative mt-5">
-        <motion.p
+        <motion.div
           {...rise(3)}
           animate={{ opacity: 1, y: 0 }}
-          className="px-1 text-caption text-ink-subtle"
+          className="flex items-center gap-3 px-1"
         >
-          Examples fill the box above. Edit, then send.
-        </motion.p>
+          <EmptyCollage />
+          <span>
+            <span className="block text-callout font-medium text-ink">Start from an example</span>
+            <span className="block text-footnote text-ink-muted">
+              Tap one and it fills the box above. Nothing sends until you do.
+            </span>
+          </span>
+        </motion.div>
         <div className="squircle mt-2 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest">
           {ENTRY_SUGGESTIONS.map((suggestion, index) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
@@ -128,6 +142,19 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         </nav>
 
         <CreditLine tone="page" className="mt-2" />
+
+        {onReplayOnboarding && (
+          <div className="mt-1 flex justify-center">
+            <button
+              type="button"
+              onClick={onReplayOnboarding}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <ArrowCounterClockwise aria-hidden className="size-3.5" weight="bold" />
+              Replay the opening setup
+            </button>
+          </div>
+        )}
       </motion.div>
     </section>
   );

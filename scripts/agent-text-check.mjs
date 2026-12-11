@@ -47,6 +47,9 @@ export const ALLOWED_PACKAGES = new Set([
   "@radix-ui/react-dialog",
   "@radix-ui/react-radio-group",
   "@radix-ui/react-switch",
+  // The shadcn carousel (src/components/ui/Carousel.tsx) is Embla under the
+  // hood; the component owns the API, this package only moves slides.
+  "embla-carousel-react",
   // MDX pilot (plans/019): @next/mdx and @mdx-js/loader are config-time
   // only (next.config.ts, outside src/); @mdx-js/react provides the MDX
   // runtime provider, and "mdx" is the type-only MDXComponents interface

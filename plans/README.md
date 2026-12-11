@@ -58,3 +58,21 @@ they are executed.
 | 020 | Premium minimal refinement               | DONE (purple-led palette, hero entrance, motion consolidation, type rhythm, hairline examples, offer-card glance order, designed dark) shipped 2026-12-10; see `020-premium-minimal-refinement.md` | 016, 017, 018, 019                                   |
 | 021 | Premium-minimal polish                   | DONE — catch clamp at a sentence, attribute rows, brand presence, footer, hyphen-safe catch, results audit route; see `021-premium-minimal-polish.md`                                              | 020                                                  |
 | 022 | Ops audit: scheduled watcher + auditor   | DONE (2026-12-11) — `pnpm ops:audit` weekly in CI for rates, on the operator host for the journal; see `022-ops-audit-scheduled-watcher.md`                                                        | 013                                                  |
+
+## Animation audit II (improve-animations, 2026-12-11, commit `460d6ff`)
+
+Second audit pass over the post-001–012 surface (onboarding carousel/popup, sheets, deck, live panels). Auditors' raw findings were re-read and vetted; settled 001–012 items were not re-reported. The onboarding code is uncommitted working-tree state at the stamp commit — plan excerpts are authoritative over line numbers.
+
+| #   | Title                                                        | Severity | Status | Depends on |
+| --- | ------------------------------------------------------------ | -------- | ------ | ---------- |
+| 023 | Bring the onboarding popup's stacked backdrop blur under budget | HIGH     | TODO   | —          |
+| 024 | Tooltip: scale from trigger, instant after first, gate hover motion | MEDIUM   | TODO   | —          |
+| 025 | Deck glide: instant for keyboard, strong ease-in-out under 300ms for pointer | HIGH | TODO | — |
+| 026 | Add :active press feedback to plain buttons that lack it    | MEDIUM   | TODO   | —          |
+| 027 | Embla: honour reduced motion with jump scrolls, tune programmatic duration | MEDIUM | TODO | 023 (same file; do 023 first) |
+
+Recommended execution order: 023 → 027 (same file, avoid conflict), then 024, 025, 026 in any order.
+
+Vetted but **not planned** (runners-up, plan on request): Segmented keyboard thumb glide (MEDIUM; iOS precedent animates it, fix needs input-modality tracking), graph-motion token fork + FAQ 60ms stagger (MEDIUM, cheap), CountUp third easing voice (MEDIUM), card hover springs vs ease (MEDIUM), DeckSlot/AuditFeed/CardExtras height animations (deliberate tradeoffs, architectural fixes), SectionGrid popLayout on busy page (MEDIUM), deck CSS-var scroll effect (MEDIUM), receipt cluster — seal/check scales, bouncy on copy check, sheen under reduce, `mode="wait"` swaps in Receipt/LockQuoteSheet (LOW–MEDIUM), CompareSavedSheet swipe velocity handoff (MEDIUM), Sheet dragElastic top stop (LOW), field-error-shake retrigger (LOW), token cleanup cluster — app-kit dead fork, shimmer keyword easing, hardcoded durations in Sheet/AuditFeed/ErrorState/IntentBar/IntakeCard, built-in `ease-out` in DeckSlot/AuditFeed (LOW), onboarding gated-swipe bounce-back velocity (MEDIUM, fix complexity high).
+
+Missed opportunities (additive, unplanned): onboarding credit-card intent swap teleport, custom-ZAR reveal teleport, InlineResult yearly-hint height teleport, BudgetControl layout swap teleport in live panels.
