@@ -11,6 +11,13 @@ import HelpFaq from "./faq.mdx";
 export const metadata: Metadata = {
   title: "Help & frequently asked questions",
   description: "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
+  alternates: { canonical: "/help" },
+  openGraph: {
+    title: "Help & frequently asked questions: QuoteDesk",
+    description:
+      "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
+    url: "/help",
+  },
 };
 
 /**

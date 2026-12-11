@@ -5,6 +5,12 @@ import { ContactNote } from "@/components/ContactNote";
 export const metadata: Metadata = {
   title: "Accessibility",
   description: "The accessibility features QuoteDesk supports, and what is still being tested.",
+  alternates: { canonical: "/accessibility" },
+  openGraph: {
+    title: "Accessibility: QuoteDesk",
+    description: "The accessibility features QuoteDesk supports, and what is still being tested.",
+    url: "/accessibility",
+  },
 };
 
 export default function AccessibilityPage() {

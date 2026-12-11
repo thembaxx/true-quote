@@ -7,6 +7,12 @@ import { LegalPage } from "@/components/LegalPage";
 export const metadata: Metadata = {
   title: "Data Usage",
   description: "How QuoteDesk uses your question and details to build a checked comparison.",
+  alternates: { canonical: "/data-usage" },
+  openGraph: {
+    title: "Data Usage: QuoteDesk",
+    description: "How QuoteDesk uses your question and details to build a checked comparison.",
+    url: "/data-usage",
+  },
 };
 
 /**

@@ -6,6 +6,12 @@ import { ContactNote } from "@/components/ContactNote";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "What QuoteDesk collects, where it is kept, and the choices you have.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: "Privacy Policy: QuoteDesk",
+    description: "What QuoteDesk collects, where it is kept, and the choices you have.",
+    url: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {

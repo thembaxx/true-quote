@@ -1,0 +1,17 @@
+# QuoteDesk
+
+> Ask once. Compare side by side. QuoteDesk is a comparison desk for South African medical aid, car insurance and personal loans. Every figure is matched to a checked rate table, and the fine print (excesses, co-payments and fees) is shown next to the price. Comparing needs no account and no phone number.
+
+QuoteDesk is operated by ClearCompare SA. This file is the agent-readable index of the site: the live product is the conversation at the first link below, and the pages after it explain how comparisons work, what data is used, and what QuoteDesk deliberately does not do. For the full briefing in one file, read llms-full.txt.
+
+## Pages
+
+- [QuoteDesk desk](https://true-quote-ten.vercel.app/): Ask a comparison question in plain language and compare priced options side by side, with the catch on every card.
+- [Help and frequently asked questions](https://true-quote-ten.vercel.app/help): How QuoteDesk compares, where its prices come from, and what shortlisting a quote does.
+- [Data Usage](https://true-quote-ten.vercel.app/data-usage): How your question and details are used to build a checked comparison, step by step.
+- [Privacy Policy](https://true-quote-ten.vercel.app/privacy): What QuoteDesk collects, where it is kept, and the choices you have.
+- [Accessibility](https://true-quote-ten.vercel.app/accessibility): The accessibility features QuoteDesk supports, and what is still being tested.
+
+## Optional
+
+- [llms-full.txt](https://true-quote-ten.vercel.app/llms-full.txt): The full plain-text briefing for agents: what QuoteDesk compares, how matching and shortlisting work, the privacy position in brief, and the limits of its figures.

@@ -38,6 +38,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Agent discovery: each briefing file points at the other.
+        source: "/llms.txt",
+        headers: [{ key: "Link", value: '</llms-full.txt>; rel="alternate"; type="text/plain"' }],
+      },
+      {
+        source: "/llms-full.txt",
+        headers: [{ key: "Link", value: '</llms.txt>; rel="alternate"; type="text/plain"' }],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "Content-Security-Policy", value: CSP },

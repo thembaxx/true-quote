@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const Analytics = () => null;
@@ -17,14 +18,35 @@ const Analytics = () => null;
 // runtime and the low-bandwidth cost is one file per cut.
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://true-quote-ten.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "QuoteDesk: Ask once. Compare side by side.",
     template: "%s: QuoteDesk",
   },
-  description:
-    "Ask once. Compare side by side. QuoteDesk compares South African medical aid, car cover and personal loans, then shows the rate-table line behind every rand.",
-  applicationName: "QuoteDesk",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_OPERATOR }],
+  publisher: SITE_OPERATOR,
+  category: "Finance",
+  alternates: {
+    canonical: "/",
+    // Agent discovery: the plain-text briefing for AI agents and answer
+    // engines (llmstxt.org convention), offered as a markdown alternate.
+    types: {
+      "text/markdown": "/llms.txt",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   appleWebApp: {
     capable: true,
     title: "QuoteDesk",
@@ -40,7 +62,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_ZA",
-    siteName: "QuoteDesk",
+    url: "/",
+    siteName: SITE_NAME,
     title: "QuoteDesk: Ask once. Compare side by side.",
     description:
       "Ask once. Compare side by side. Medical aid, car cover and personal loans, with the rate-table line behind every rand.",
@@ -76,6 +99,44 @@ export const viewport: Viewport = {
  */
 const THEME_SCRIPT = `try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
+/**
+ * Structured data for search and answer engines: who operates QuoteDesk,
+ * the site itself, and the application. Facts only (no ratings, reviews or
+ * founding details the site does not state), mirrored from the metadata
+ * above and `src/lib/site.ts`.
+ */
+const STRUCTURED_DATA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_OPERATOR,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en-ZA",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#application`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      description: SITE_DESCRIPTION,
+      inLanguage: "en-ZA",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "ZAR" },
+    },
+  ],
+}).replace(/</g, "\\u003c");
+
 // The nonce read below is per-request data: this layout (and every page under it) renders
 // dynamically rather than prerendering, which Cache Components requires to be stated.
 export const instant = false;
@@ -92,6 +153,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          nonce={nonce}
+          dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
+        />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}

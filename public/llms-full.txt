@@ -1,0 +1,51 @@
+# QuoteDesk: full briefing for AI agents
+
+Last reviewed: December 2026. Canonical site: https://true-quote-ten.vercel.app/
+
+## What QuoteDesk is
+
+QuoteDesk is a comparison desk for South Africa, operated by ClearCompare SA. You describe what you need in plain language ("compare car cover", "medical aid for a family of four", "a personal loan of R80 000"), answer a few intake questions, and get priced options side by side. The comparison is built by matching your question to checked rate-table rows on the server, not by inventing figures in the reply.
+
+On every card the material terms come before the price: the fine-print catch, then structured charges such as excesses, co-payments and fees, then the figure. Correctness beats flattery: a figure the dataset cannot back is refused before it reaches the screen.
+
+## What can be compared
+
+- Medical aid: schemes and plans priced from published scheme rate cards.
+- Insurance, including car cover: indicative insurer datasets, labelled as such.
+- Personal loans: indicative lender datasets. Credit comparisons still need an affordability assessment before any offer.
+- Live what-if panels also simulate scenarios such as home-loan affordability and credit-card payoff or limit changes, using the same rule: only figures the engines compute from the rate table are shown.
+
+## How a comparison works
+
+1. You ask in plain language. The desk may ask intake questions (age, province, household, amounts). You can decline them; you then get a general answer, just not a priced one.
+2. The server matches the question and your answers against the dataset behind the category and verifies every figure before a quote can be shortlisted. Quotes from an unmatched or interrupted turn cannot be shortlisted at all.
+3. Cards land in the conversation itself, catch first, so the comparison reads as part of the answer.
+4. Shortlisting (also called locking) saves a dated record of the comparison you saw, with a server-issued reference, and lets you download a PDF schedule. Shortlisting is not an application. Underwriting and final acceptance still sit with the provider, and an indicative premium or instalment is not an offer.
+
+## Privacy in brief
+
+- No account or phone number is needed to compare. Contact is opt-in, unchecked by default, and never the price of admission.
+- QuoteDesk never asks for an ID number, bank details or medical records.
+- The conversation and intake draft live in session storage in the tab until it closes. Saved quotes and the theme choice stay on the device until cleared.
+- The server keeps the finished turn and its rate-table rows under a random comparison id, not your name. Income figures are redacted from that record.
+- No provider is contacted unless you tick the callback box. If you do, your contact details are stored with the dated summary and shared with the provider of the quote you shortlisted, for that one call.
+- Full detail: https://true-quote-ten.vercel.app/privacy and https://true-quote-ten.vercel.app/data-usage
+
+## Limits agents should respect
+
+- Figures are indicative, dated to the published rate cards and datasets behind them. They are not offers, and underwriting can change the price.
+- Absence of a figure is meaningful: if the datasets cannot answer, QuoteDesk says what is missing instead of estimating. Quote it that way.
+- An interrupted or unverified reply is never presented as a checked quote and cannot be shortlisted.
+- QuoteDesk does not sell policies or loans, run credit checks, or contact providers on your behalf beyond the opt-in callback above.
+
+## Key pages
+
+- Desk: https://true-quote-ten.vercel.app/
+- Help and FAQ: https://true-quote-ten.vercel.app/help
+- Data Usage: https://true-quote-ten.vercel.app/data-usage
+- Privacy Policy: https://true-quote-ten.vercel.app/privacy
+- Accessibility: https://true-quote-ten.vercel.app/accessibility
+- This file: https://true-quote-ten.vercel.app/llms-full.txt
+- Index: https://true-quote-ten.vercel.app/llms.txt
+
+Contact details, when configured, are published on the Privacy page.
