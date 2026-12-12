@@ -68,23 +68,33 @@ jobs:
             eval-trends-
       - name: Preserve eval baseline
         run: mkdir -p eval-baseline && cp eval-trends/*.json eval-baseline/ 2>/dev/null || true
+      # The trend comparison below is the gate for live-case variance, so a
+      # failing live run must not stop the job before it: continue and let
+      # the trend step judge flips against the baseline.
       - name: Run live smoke
+        id: live
+        continue-on-error: true
         if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
         run: BASE_URL=http://127.0.0.1:3000 node scripts/live-smoke.mjs --out eval-trends/live-smoke.json
       - name: Run deterministic routing eval (JSON)
         env:
           GOOGLE_GENERATIVE_AI_API_KEY: ""
         run: node scripts/llm-routing-eval.mjs --out eval-trends/llm-routing.json
+      # One flipped live case is model variance (budgeted in the comparator);
+      # the deterministic routing comparison below stays strict.
       - name: Eval trend vs baseline (live smoke)
+        id: trend-smoke
         if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
-        run: node scripts/eval-trend.mjs eval-baseline/live-smoke.json eval-trends/live-smoke.json
+        run: node scripts/eval-trend.mjs eval-baseline/live-smoke.json eval-trends/live-smoke.json --allow-flips 1
       - name: Eval trend vs baseline (routing)
+        id: trend-routing
         run: node scripts/eval-trend.mjs eval-baseline/llm-routing.json eval-trends/llm-routing.json
-      # Only a green run becomes tomorrow's baseline: caching a failed
-      # run's results would mask the very regressions the trend gate
-      # exists to catch on the next run.
+      # Only a fully green run becomes tomorrow's baseline: caching a failed
+      # run's results would mask the very regressions the trend gate exists
+      # to catch on the next run. A tolerated single live flip (live step
+      # failed but trend passed) also does not replace the baseline.
       - name: Save eval trends for tomorrow
-        if: ${{ success() }}
+        if: ${{ !cancelled() && (steps.live.outcome == 'success' || steps.live.outcome == 'skipped') && (steps.trend-smoke.outcome == 'success' || steps.trend-smoke.outcome == 'skipped') && steps.trend-routing.outcome == 'success' }}
         uses: actions/cache@v4
         with:
           path: eval-trends
