@@ -72,9 +72,14 @@ export function draftString(
  * synchronous sessionStorage write (plus a JSON stringify) on every tick is
  * main-thread work competing with the thumb. The latest values flush on
  * unmount and pagehide, so closing the sheet or reloading mid-scrub still
- * keeps the last position.
+ * keeps the last position. Returns a cancel: dropping the pending write (and
+ * removing the stored key, the caller's job) so a commit — a saved form, a
+ * recorded consent — cannot be resurrected by the unmount flush.
  */
-export function usePersistLiveDraft(key: string | null, values: Record<string, unknown>): void {
+export function usePersistLiveDraft(
+  key: string | null,
+  values: Record<string, unknown>,
+): () => void {
   const serialized = JSON.stringify(values);
   const pendingRef = useRef<{ key: string; serialized: string } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -94,6 +99,14 @@ export function usePersistLiveDraft(key: string | null, values: Record<string, u
     }
   }, []);
 
+  const clear = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    pendingRef.current = null;
+  }, []);
+
   useEffect(() => {
     if (!key) return;
     pendingRef.current = { key, serialized };
@@ -108,6 +121,8 @@ export function usePersistLiveDraft(key: string | null, values: Record<string, u
       flush();
     };
   }, [flush]);
+
+  return clear;
 }
 
 /**

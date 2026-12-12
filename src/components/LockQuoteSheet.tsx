@@ -118,7 +118,11 @@ export function LockQuoteSheet({
   // Persist only after the first edit, so a mount-time snapshot of the
   // profile-seeded values can never resurrect over a newer profile later.
   const [lockTouched, setLockTouched] = useState(false);
-  usePersistLiveDraft(lockTouched ? lockDraftKey : null, { callback, detailsOpen, details });
+  const clearLockDraft = usePersistLiveDraft(lockTouched ? lockDraftKey : null, {
+    callback,
+    detailsOpen,
+    details,
+  });
 
   if (!quote) return null;
 
@@ -257,7 +261,18 @@ export function LockQuoteSheet({
       setCallbackRecorded(payload.callbackRequested === true);
       // The choice is recorded now: clear the draft inputs so a later reopen
       // starts from the profile again, never replaying a spent consent. The
-      // bound receipt above keeps its own recorded copy.
+      // bound receipt above keeps its own recorded copy. The stored draft is
+      // removed explicitly too, cancelling any pending write: with an
+      // untouched restored draft the persist key is null, so local resets
+      // alone would leave the spent consent on disk to replay next open.
+      clearLockDraft();
+      if (lockDraftKey) {
+        try {
+          window.sessionStorage.removeItem(lockDraftKey);
+        } catch {
+          // A refused store only costs the stale draft this visit.
+        }
+      }
       setCallback(false);
       setDetails({});
       setDetailsOpen(false);

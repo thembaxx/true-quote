@@ -668,6 +668,7 @@ export default function QuoteDesk() {
     [chatId],
   );
   const closeQuote = useCallback(() => setLockOpen(false), []);
+  const clearLockError = useCallback(() => setLockError(null), []);
 
   // Saving keeps the snapshot the server approved, plus where it came from, so the
   // shelf can show it beside another quote and propose it again with fresh evidence.
@@ -1023,6 +1024,8 @@ export default function QuoteDesk() {
         <QuoteProvider
           onOpen={openQuote}
           openingProductId={openingProductId}
+          lockError={lockError}
+          onClearLockError={clearLockError}
           saved={saved}
           onSave={saveQuote}
           onUnsave={unsaveQuote}

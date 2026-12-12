@@ -123,7 +123,7 @@ function DetailsForm({
   // Persist only after the first edit: a mount-time write would snapshot the
   // profile as a "draft" and later resurrect it over newer profile values.
   const [edited, setEdited] = useState(false);
-  usePersistLiveDraft(
+  const clearDetailsDraft = usePersistLiveDraft(
     edited ? DETAILS_DRAFT_KEY : null,
     answers as unknown as Record<string, unknown>,
   );
@@ -166,6 +166,16 @@ function DetailsForm({
       return;
     }
     onSave(toProfile(answers));
+    // The draft is committed now: invalidate it (cancelling the pending write
+    // so the unmount flush cannot recreate it), or a later profile change
+    // would be silently overwritten by this snapshot on the next open.
+    // Closing without saving keeps the draft untouched.
+    clearDetailsDraft();
+    try {
+      window.sessionStorage.removeItem(DETAILS_DRAFT_KEY);
+    } catch {
+      // A refused store only costs the stale draft this visit.
+    }
     setSaved(true);
   };
 

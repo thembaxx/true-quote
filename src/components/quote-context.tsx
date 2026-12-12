@@ -50,6 +50,13 @@ interface QuoteContextValue {
   openQuote: (quote: LockedQuote, evidence?: LockEvidence) => Promise<boolean> | boolean | void;
   /** productId of the quote currently being proposed, or null when idle. */
   openingProductId: string | null;
+  /**
+   * Why the last propose was refused, so the sheet that launched it can show
+   * the failure beside its retry control instead of behind its own scrim
+   * (the dock copy stays for sheet-less surfaces).
+   */
+  lockError: string | null;
+  clearLockError: () => void;
   /** Quotes kept on the compare shelf for this chat. */
   saved: readonly SavedQuote[];
   /** Keep this server-approved quote for side-by-side comparison. */
@@ -60,6 +67,8 @@ interface QuoteContextValue {
 const QuoteContext = createContext<QuoteContextValue>({
   openQuote: () => false,
   openingProductId: null,
+  lockError: null,
+  clearLockError: () => {},
   saved: [],
   saveQuote: () => {},
   unsaveQuote: () => {},
@@ -68,6 +77,8 @@ const QuoteContext = createContext<QuoteContextValue>({
 export function QuoteProvider({
   onOpen,
   openingProductId = null,
+  lockError = null,
+  onClearLockError,
   saved = [],
   onSave,
   onUnsave,
@@ -76,6 +87,9 @@ export function QuoteProvider({
   onOpen: (quote: LockedQuote, evidence?: LockEvidence) => Promise<boolean> | boolean | void;
   /** productId mid-propose, so the tapped button can show its pending state. */
   openingProductId?: string | null;
+  /** Refusal message from the last propose, shown inside the launching sheet. */
+  lockError?: string | null;
+  onClearLockError?: () => void;
   saved?: readonly SavedQuote[];
   onSave?: (quote: LockedQuote) => void;
   onUnsave?: (key: string) => void;
@@ -87,11 +101,13 @@ export function QuoteProvider({
     () => ({
       openQuote: onOpen,
       openingProductId,
+      lockError,
+      clearLockError: onClearLockError ?? (() => {}),
       saved,
       saveQuote: onSave ?? (() => {}),
       unsaveQuote: onUnsave ?? (() => {}),
     }),
-    [onOpen, openingProductId, saved, onSave, onUnsave],
+    [onOpen, openingProductId, lockError, onClearLockError, saved, onSave, onUnsave],
   );
   return <QuoteContext value={value}>{children}</QuoteContext>;
 }

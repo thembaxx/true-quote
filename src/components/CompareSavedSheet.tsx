@@ -192,7 +192,7 @@ export function CompareSavedSheet({
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
 }) {
-  const { openingProductId } = useQuote();
+  const { openingProductId, lockError, clearLockError } = useQuote();
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -273,6 +273,27 @@ export function CompareSavedSheet({
             </Button>
           )}
         </div>
+
+        {/* A refused Reopen keeps this sheet up (its button shows the retry),
+            so the refusal is stated here too: the dock copy sits behind the
+            sheet's scrim where it cannot be seen. */}
+        {lockError && (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/40 px-4 py-3 text-footnote text-ink"
+          >
+            <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+            <span className="flex-1">{lockError}</span>
+            <button
+              type="button"
+              onClick={clearLockError}
+              aria-label="Dismiss proposal error"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <X aria-hidden className="size-4" />
+            </button>
+          </p>
+        )}
 
         {confirmClear && (
           <div
