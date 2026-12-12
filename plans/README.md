@@ -59,6 +59,12 @@ they are executed.
 | 021 | Premium-minimal polish                   | DONE — catch clamp at a sentence, attribute rows, brand presence, footer, hyphen-safe catch, results audit route; see `021-premium-minimal-polish.md`                                              | 020                                                  |
 | 022 | Ops audit: scheduled watcher + auditor   | DONE (2026-12-11) — `pnpm ops:audit` weekly in CI for rates, on the operator host for the journal; see `022-ops-audit-scheduled-watcher.md`                                                        | 013                                                  |
 
+## Next-quarter roadmap (operator-set ÷30 premise, 2026-12-12)
+
+| #   | Title                                                       | Status                                                                                                                                                                                       | Depends on |
+| --- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 037 | Roadmap Q1 2027: launch gate first, bets killed on evidence | PROPOSED (2026-12-12) — build ÷30, review/attention/decision unchanged; Stream A launch gate (comprehension + legal/POPIA + screen reader) precedes everything; see `037-roadmap-q1-2027.md` | —          |
+
 ## Animation audit II (improve-animations, 2026-12-11, commit `460d6ff`)
 
 Second audit pass over the post-001–012 surface (onboarding carousel/popup, sheets, deck, live panels). Auditors' raw findings were re-read and vetted; settled 001–012 items were not re-reported. The onboarding code is uncommitted working-tree state at the stamp commit — plan excerpts are authoritative over line numbers.
