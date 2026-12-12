@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
 import { motion } from "motion/react";
@@ -277,6 +277,16 @@ function Panel({
   );
 }
 
+/** Desktop "Adjust details" actions (pinned verdict, Change details) expand the inline panel via this event. */
+export const OPEN_WHATIF_EVENT = "truequote:open-whatif";
+
+export function dispatchOpenWhatIf(turnId: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<{ turnId: string }>(OPEN_WHATIF_EVENT, { detail: { turnId } }),
+  );
+}
+
 /**
  * What-if controls. Inline on a desktop behind an "Adjust details"
  * disclosure (the sliders are an advanced tool, not part of the answer, and
@@ -298,6 +308,17 @@ export function LiveTuner({
   latest?: boolean;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The pinned-verdict / Change-details actions land here on desktop: expand
+  // the disclosure for this turn so the tap opens the controls, not just
+  // scrolls to a collapsed heading.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const turnId = (event as CustomEvent<{ turnId?: string }>).detail?.turnId;
+      if (turnId === message.id) setDetailsOpen(true);
+    };
+    window.addEventListener(OPEN_WHATIF_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_WHATIF_EVENT, onOpen);
+  }, [message.id]);
   const input = useMemo(() => readInput(message), [message]);
   // The inline panel is CSS-hidden below md, but mounting it still fired
   // the dynamic imports on phones — the audience least able to pay for
@@ -324,9 +345,11 @@ export function LiveTuner({
   if (!isDesktop || !latest) return null;
 
   const panelId = `what-if-${message.id}-panel`;
+  const controlsId = `${panelId}-controls`;
 
   return (
     <section
+      id={panelId}
       aria-label="Adjust details"
       className="hidden w-full max-w-[44rem] scroll-mt-4 flex-col gap-3 md:flex"
     >
@@ -342,7 +365,7 @@ export function LiveTuner({
           type="button"
           onClick={() => setDetailsOpen((value) => !value)}
           aria-expanded={detailsOpen}
-          aria-controls={panelId}
+          aria-controls={controlsId}
           whileTap={press}
           transition={spring.snappy}
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -356,7 +379,7 @@ export function LiveTuner({
         </motion.button>
       </div>
       {detailsOpen && (
-        <div id={panelId} className="scroll-mt-4">
+        <div id={controlsId} className="scroll-mt-4">
           <Panel input={input} message={message} profile={profile} verified={verified} />
         </div>
       )}

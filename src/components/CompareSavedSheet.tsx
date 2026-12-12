@@ -206,6 +206,19 @@ export function CompareSavedSheet({
   const finePointer = useFinePointer();
   const reduce = useReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
+  const lockErrorRef = useRef<HTMLParagraphElement | null>(null);
+
+  // A refused Reopen can land while the reader is scrolled to the bottom of a
+  // long shelf: bring the alert to them instead of leaving them at the row
+  // with a silently restored button.
+  useEffect(() => {
+    if (lockError) {
+      lockErrorRef.current?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+  }, [lockError, reduce]);
 
   useEffect(
     () => () => {
@@ -279,6 +292,7 @@ export function CompareSavedSheet({
             sheet's scrim where it cannot be seen. */}
         {lockError && (
           <p
+            ref={lockErrorRef}
             role="alert"
             className="flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/40 px-4 py-3 text-footnote text-ink"
           >

@@ -45,7 +45,7 @@ import {
   type IntakeAnswers,
 } from "@/lib/intake";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
-import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
+import { WhatIfSheet, dispatchOpenWhatIf, hasTunableInput } from "@/components/live/LiveTuner";
 import {
   DEFAULT_PROFILE,
   PROFILE_SESSION_KEY,
@@ -964,6 +964,9 @@ export default function QuoteDesk() {
       document
         .getElementById("what-if-" + whatIfMessage.id)
         ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      // The inline panel sits behind a disclosure now: expand it too, so the
+      // action opens the controls instead of landing on a collapsed heading.
+      dispatchOpenWhatIf(whatIfMessage.id);
       return;
     }
     setWhatIfOpen(true);
