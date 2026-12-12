@@ -74,6 +74,41 @@ const MATRIX = [
     },
   ],
   [
+    "an APICallError-shaped 404 whose model-gone text lives in response.body retires",
+    () => {
+      const selector = selectorAt(0);
+      const apiError = Object.assign(new Error("Not Found"), {
+        name: "AI_APICallError",
+        statusCode: 404,
+        response: {
+          status: 404,
+          body: JSON.stringify({
+            error: {
+              code: 404,
+              message: "models/gemini-2.5-flash is not found for API version v1beta",
+              status: "NOT_FOUND",
+            },
+          }),
+        },
+      });
+      assert.equal(selector.noteError(apiError), true);
+      assert.equal(selector.current(), "fallback-model");
+    },
+  ],
+  [
+    "a wrapped cause chain still retires on the inner model-gone error",
+    () => {
+      const selector = selectorAt(0);
+      const wrapped = new Error("stream failed", { cause: gone404() });
+      assert.equal(selector.noteError(wrapped), true);
+      assert.equal(selector.current(), "fallback-model");
+      // A quota error wrapped the same way still does not retire.
+      const selector2 = selectorAt(0);
+      assert.equal(selector2.noteError(new Error("stream failed", { cause: quota() })), false);
+      assert.equal(selector2.current(), "primary-model");
+    },
+  ],
+  [
     "a stale stage's late model-gone error retires nothing further",
     () => {
       const selector = selectorAt(1);

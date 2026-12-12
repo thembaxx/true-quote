@@ -34,24 +34,44 @@ export function modelIdsFromEnv(env: NodeJS.ProcessEnv = process.env): {
 }
 
 function errorText(error: unknown): { name: string; message: string; statusCode: number | null } {
-  if (error instanceof Error) {
-    const status = (error as { statusCode?: unknown }).statusCode;
-    return {
-      name: error.name,
-      message: error.message,
-      statusCode: typeof status === "number" ? status : null,
-    };
-  }
-  if (typeof error === "string") return { name: "", message: error, statusCode: null };
-  if (error && typeof error === "object") {
-    const record = error as { name?: unknown; message?: unknown; statusCode?: unknown };
-    return {
-      name: typeof record.name === "string" ? record.name : "",
-      message: typeof record.message === "string" ? record.message : "",
-      statusCode: typeof record.statusCode === "number" ? record.statusCode : null,
-    };
-  }
-  return { name: "", message: "", statusCode: null };
+  const names: string[] = [];
+  const parts: string[] = [];
+  let statusCode: number | null = null;
+  // Providers wrap the decisive text: an APICallError keeps the provider's
+  // "models/x is not found" body on response.body under a generic top-level
+  // message, and stream machinery rethrows with the original as `cause`.
+  // Walk the chain (bounded) gathering names, messages, any nested
+  // response/data body text, and the first numeric status seen, so the
+  // gone-model check sees the same words however the error was wrapped.
+  const visit = (value: unknown, depth: number): void => {
+    if (value === null || value === undefined || depth > 4) return;
+    if (typeof value === "string") {
+      parts.push(value);
+      return;
+    }
+    if (typeof value !== "object") return;
+    const record = value as Record<string, unknown>;
+    if (typeof record.name === "string") names.push(record.name);
+    if (typeof record.message === "string") parts.push(record.message);
+    if (typeof record.statusCode === "number" && statusCode === null) {
+      statusCode = record.statusCode;
+    }
+    const response = record.response as Record<string, unknown> | undefined;
+    if (response && typeof response === "object") {
+      if (typeof response.status === "number" && statusCode === null) statusCode = response.status;
+      if (typeof response.body === "string") parts.push(response.body);
+      else if (response.body && typeof response.body === "object") {
+        parts.push(JSON.stringify(response.body));
+      }
+    }
+    const data = record.data as Record<string, unknown> | undefined;
+    if (data && typeof data === "object" && typeof data.message === "string") {
+      parts.push(data.message);
+    }
+    if ("cause" in record) visit(record.cause, depth + 1);
+  };
+  visit(error, 0);
+  return { name: names.join(" "), message: parts.join(" "), statusCode };
 }
 
 /** True only when the failure says the model ID itself is gone, not the call. */

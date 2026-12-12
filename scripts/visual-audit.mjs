@@ -1,6 +1,8 @@
 // Full-page visual audit (plans/018, skill section 5 made repeatable).
 // Screenshots desktop and 390x844 mobile for the entry, help and privacy
-// routes, then asserts the failures a screenshot review would catch:
+// routes plus a worst-case seeded results desk (hundred-character names,
+// billion-rand figures, padded fine print), then asserts the failures a
+// screenshot review would catch:
 // horizontal overflow, a headline stuck below full opacity, sub-13px text
 // in the opening viewport, and a header that wraps to more than one line.
 // Run against a dev server: `pnpm visual:audit` (VISUAL_AUDIT_BASE_URL to
@@ -18,10 +20,50 @@ const TRANSCRIPT = JSON.parse(readFileSync("tests/fixtures/medical-transcript.js
 const ROUTES = [
   { path: "/", slug: "home" },
   { path: "/", slug: "results", seed: true },
+  { path: "/", slug: "results-worst", seed: "worst" },
   { path: "/help", slug: "help" },
   { path: "/privacy", slug: "privacy" },
   { path: "/accessibility", slug: "accessibility" },
 ];
+
+const WORST_PROVIDER = "A Very Long Mutual Medical Scheme Administrator Holdings";
+const WORST_PLAN = "Comprehensive Hospital Network Plus Saver Executive Royal Prestige";
+
+/** The medical transcript with extreme-but-plausible display strings swapped in. */
+function worstCaseTranscript() {
+  let json = JSON.stringify(TRANSCRIPT);
+  json = json
+    .replaceAll("BonStart Plus", WORST_PLAN)
+    .replaceAll("MedMove", WORST_PLAN)
+    .replaceAll("Medihelp", WORST_PROVIDER)
+    .replaceAll("Bonitas", WORST_PROVIDER);
+  json = json.replaceAll(
+    '"finePrintCatch":"',
+    '"finePrintCatch":"Every GP, specialist, medicine and scan cost is paid by you in full, and non-network admission attracts the full penalty co-payment, ',
+  );
+  // Scale money fields uniformly so the desk's own arithmetic re-check
+  // (annualPremium = 12 x monthly, annualTotal = premium + shortfall)
+  // still holds on the seeded transcript.
+  const scale = (key) => new RegExp(`"${key}":(\\d+(?:\\.\\d+)?)`, "g");
+  for (const key of [
+    "monthlyPremiumZar",
+    "annualPremiumZar",
+    "annualTotalZar",
+    "annualShortfallZar",
+    "monthlyZar",
+  ]) {
+    json = json.replace(
+      scale(key),
+      (_m, v) => `"${key}":${Math.round(Number(v) * 1_000_000 * 100) / 100}`,
+    );
+  }
+  const parsed = JSON.parse(json);
+  // A distinct chat id: the results route seeds the same context first, and
+  // the init guard keys on the chat id, so the worst-case seed must not
+  // collide with the transcript it replaces.
+  parsed.chatId = `${TRANSCRIPT.chatId}-worst`;
+  return parsed;
+}
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 },
@@ -45,12 +87,13 @@ for (const viewport of VIEWPORTS) {
   for (const route of ROUTES) {
     const page = await context.newPage();
     if (route.seed) {
+      const seedData = route.seed === "worst" ? worstCaseTranscript() : TRANSCRIPT;
       await page.addInitScript((seedJson) => {
         const seed = JSON.parse(seedJson);
-        if (sessionStorage.getItem("truequote.chat")) return;
+        if (sessionStorage.getItem("truequote.chat") === seed.chatId) return;
         sessionStorage.setItem("truequote.chat", seed.chatId);
         sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
-      }, JSON.stringify(TRANSCRIPT));
+      }, JSON.stringify(seedData));
     }
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(String(error).slice(0, 160)));
@@ -92,6 +135,7 @@ for (const viewport of VIEWPORTS) {
         h1MinOpacity: h1Opacities.length ? Math.min(...h1Opacities) : null,
         smallText,
         headerHeight: header ? header.getBoundingClientRect().height : null,
+        worstMarker: document.body.innerText.includes("Very Long Mutual"),
       };
     });
 
@@ -113,6 +157,12 @@ for (const viewport of VIEWPORTS) {
       pageErrors.length === 0,
       `${where}: no page errors${pageErrors.length ? ` (${pageErrors.join("; ")})` : ""}`,
     );
+    if (route.slug === "results-worst") {
+      check(
+        audit.worstMarker,
+        `${where}: worst-case provider name actually rendered (seed took effect)`,
+      );
+    }
     await page.close();
   }
   await context.close();

@@ -267,6 +267,34 @@ function evaluate(entry) {
   return problems;
 }
 
+describe("routing corpus paraphrase mutations", () => {
+  // Surface mutations that must never change a classification: member casing,
+  // surrounding whitespace, and trailing politeness punctuation. A gate that
+  // flips on casing alone would ask again for a detail already given.
+  const mutations = [
+    ["lowercased", (t) => t.toLowerCase()],
+    ["uppercased", (t) => t.toUpperCase()],
+    ["padded", (t) => `  ${t}  `],
+    ["polite suffix", (t) => `${t.replace(/[.\s]+$/, "")} please.`],
+    ["shouted first word", (t) => t.replace(/^\S+/, (w) => w.toUpperCase())],
+  ];
+  for (const [label, mutate] of mutations) {
+    it(`every entry still routes as labelled when ${label}`, () => {
+      const failures = [];
+      for (const entry of CORPUS) {
+        const mutated = { ...entry, texts: entry.texts.map(mutate) };
+        const problems = evaluate(mutated);
+        if (problems.length > 0) {
+          failures.push(
+            `[${entry.cls}] ${entry.texts[entry.texts.length - 1].slice(0, 50)}: ${problems.join("; ")}`,
+          );
+        }
+      }
+      assert.deepEqual(failures, [], failures.join("\n"));
+    });
+  }
+});
+
 describe("offline routing corpus", () => {
   it("every corpus entry routes as labelled", () => {
     const failures = [];
