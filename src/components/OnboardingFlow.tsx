@@ -48,6 +48,52 @@ import { readLiveDraft } from "@/components/live/useLiveDraft";
 type Draft = Omit<OnboardingCalibration, "category"> & { category: OnboardingCategory | null };
 type Step = 1 | 2 | 3;
 
+/**
+ * Seeds the working draft from an interrupted-setup draft without normalizing
+ * it: a deliberately cleared amount is stored as 0 and must stay blank (and
+ * invalid) on reopen, where `resolveCalibration` would clamp it up to a
+ * passing minimum. Committed-calibration normalization still happens in
+ * `completeNow`. Only shape is validated here (finite numbers pass through,
+ * enum fields are checked against their lists).
+ */
+function draftFromStored(stored: Record<string, unknown>, base: OnboardingCalibration): Draft {
+  const merged: Draft = { ...base };
+  const categories: readonly string[] = ["medical", "car", "loan", "card"];
+  if (typeof stored.category === "string" && categories.includes(stored.category)) {
+    merged.category = stored.category as OnboardingCategory;
+  }
+  const numeric = [
+    "adults",
+    "children",
+    "valueZar",
+    "amountZar",
+    "termMonths",
+    "limitZar",
+    "balanceZar",
+    "paymentZar",
+  ] as const;
+  for (const key of numeric) {
+    const value = stored[key];
+    if (typeof value === "number" && Number.isFinite(value)) merged[key] = value;
+  }
+  if (stored.cardIntent === "payoff" || stored.cardIntent === "limit") {
+    merged.cardIntent = stored.cardIntent;
+  }
+  if (
+    stored.priority === "lowest-premium" ||
+    stored.priority === "zero-copayment" ||
+    stored.priority === "day-to-day"
+  ) {
+    merged.priority = stored.priority;
+  }
+  if (Array.isArray(stored.catches)) {
+    merged.catches = stored.catches.filter(
+      (catchId): catchId is CatchId => typeof catchId === "string",
+    );
+  }
+  return merged;
+}
+
 const STEPS: readonly Step[] = [1, 2, 3];
 
 const CATEGORY_CARDS: readonly {
@@ -337,10 +383,7 @@ export function OnboardingFlow({
   // first slide can be passed with one tap and Continue already advances.
   const [draft, setDraft] = useState<Draft>(() =>
     storedDraft
-      ? resolveCalibration({
-          ...(initial ?? DEFAULT_ONBOARDING_CALIBRATION),
-          ...(storedDraft as Partial<OnboardingCalibration>),
-        })
+      ? draftFromStored(storedDraft, initial ?? DEFAULT_ONBOARDING_CALIBRATION)
       : initial
         ? { ...initial }
         : { ...DEFAULT_ONBOARDING_CALIBRATION },
