@@ -57,7 +57,7 @@ export const PRODUCTS: readonly ProductDef[] = [
     // person already owes is routed to the payoff tool by intent in
     // requirements.ts, never priced with this search.
     tool: "searchCreditCards",
-    keywords: ["credit card"],
+    keywords: ["credit card", "credit limit"],
   },
   {
     id: "phone-insurance",
@@ -87,6 +87,11 @@ export const PRODUCTS: readonly ProductDef[] = [
       "medical",
       "mediese fonds",
       "mediese hulp",
+      "mediese skema",
+      "gesondheidsversekering",
+      "ezokwelapha",
+      "lwezokwelapha",
+      "umshwalense wezempilo",
       "siekefonds",
     ],
   },

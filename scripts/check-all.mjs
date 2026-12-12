@@ -20,6 +20,7 @@ const checks = [
   ["agents", await import("./agent-text-check.mjs")],
   ["emdash", await import("./em-dash-check.mjs")],
   ["secrets", await import("./secret-check.mjs")],
+  ["trends", await import("./eval-trend.mjs")],
 ];
 
 let failed = 0;

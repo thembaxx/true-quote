@@ -56,9 +56,43 @@ jobs:
           echo "server did not come up"
           cat server.log
           exit 1
+      # Eval trend gate: the previous run's JSON results become the baseline;
+      # a pass->fail flip or a >2pt accuracy drop fails the nightly instead
+      # of hiding inside a green binary verdict.
+      - name: Restore eval trend baseline
+        uses: actions/cache@v4
+        with:
+          path: eval-trends
+          key: eval-trends-${{ github.run_id }}
+          restore-keys: |
+            eval-trends-
+      - name: Preserve eval baseline
+        run: mkdir -p eval-baseline && cp eval-trends/*.json eval-baseline/ 2>/dev/null || true
       - name: Run live smoke
         if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
-        run: BASE_URL=http://127.0.0.1:3000 pnpm smoke:live
+        run: BASE_URL=http://127.0.0.1:3000 node scripts/live-smoke.mjs --out eval-trends/live-smoke.json
+      - name: Run deterministic routing eval (JSON)
+        env:
+          GOOGLE_GENERATIVE_AI_API_KEY: ""
+        run: node scripts/llm-routing-eval.mjs --out eval-trends/llm-routing.json
+      - name: Eval trend vs baseline (live smoke)
+        if: env.GOOGLE_GENERATIVE_AI_API_KEY != ''
+        run: node scripts/eval-trend.mjs eval-baseline/live-smoke.json eval-trends/live-smoke.json
+      - name: Eval trend vs baseline (routing)
+        run: node scripts/eval-trend.mjs eval-baseline/llm-routing.json eval-trends/llm-routing.json
+      - name: Save eval trends for tomorrow
+        if: ${{ !cancelled() }}
+        uses: actions/cache@v4
+        with:
+          path: eval-trends
+          key: eval-trends-${{ github.run_id }}
+      - name: Upload eval results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-trends
+          path: eval-trends/*.json
+          if-no-files-found: ignore
       # Deterministic browser audits against the same server: keyboard and
       # screen-reader surfaces, then the visual checks (overflow, type
       # floors, header wrap). Nightly, not per-PR, by their own design.

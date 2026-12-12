@@ -5,6 +5,9 @@
 
 import "./lib/alias-hooks.mjs";
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const { buildSpecFromToolParts } = await import("../src/lib/deterministic-spec.ts");
@@ -290,6 +293,7 @@ async function runCase(caseDef, index, attempt = 0) {
 
 export async function run() {
   let failed = 0;
+  const results = [];
   console.log("live smoke (real model turns)");
   for (const [index, caseDef] of CASES.entries()) {
     // Live sampling varies: a case that fails gets one fresh attempt before
@@ -310,15 +314,38 @@ export async function run() {
     }
     if (failures?.length === 0) {
       console.log(`  pass  ${caseDef.name}`);
+      results.push({ name: caseDef.name, pass: true, failures: [] });
     } else if (failures) {
       failed += 1;
       console.log(`  FAIL  ${caseDef.name}: ${failures.join("; ")}`);
+      results.push({ name: caseDef.name, pass: false, failures });
     } else {
       failed += 1;
       console.log(`  FAIL  ${caseDef.name}: ${lastError.message}`);
+      results.push({ name: caseDef.name, pass: false, failures: [String(lastError?.message)] });
     }
   }
   console.log(`\n${CASES.length - failed}/${CASES.length} live cases held`);
+  const outIndex = process.argv.indexOf("--out");
+  const outPath = outIndex >= 0 ? process.argv[outIndex + 1] : undefined;
+  if (outPath) {
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(
+      outPath,
+      JSON.stringify(
+        {
+          suite: "live-smoke",
+          generatedAt: new Date().toISOString(),
+          passed: CASES.length - failed,
+          total: CASES.length,
+          cases: results,
+        },
+        null,
+        2,
+      ),
+    );
+    console.log(`wrote ${outPath}`);
+  }
   return { failed, total: CASES.length };
 }
 

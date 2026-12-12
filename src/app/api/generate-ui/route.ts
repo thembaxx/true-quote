@@ -269,19 +269,21 @@ export function createGenerateHandler(
       return Response.json({ error: "Malformed comparison request." }, { status: 400 });
     }
 
+    const noteRetired = (error: unknown) => {
+      if (models.noteError(error, stage)) {
+        console.error(
+          `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
+        );
+      }
+    };
+
     const result = streamText({
       model,
       system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
-      onError: ({ error }) => {
-        if (models.noteError(error, stage)) {
-          console.error(
-            `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
-          );
-        }
-      },
+      onError: ({ error }) => noteRetired(error),
       stopWhen: stepCountIs(8),
       prepareStep:
         missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable)
@@ -289,10 +291,46 @@ export function createGenerateHandler(
           : undefined,
     });
 
+    // Tap the full stream for retirement: onError sees errors the SDK
+    // processes itself, but a provider stream that errors at its start
+    // throws through fullStream without onError ever firing, and a
+    // model-gone error there must still retire the stage for the retry.
+    // Error parts (the other provider shape) retire here too; a second
+    // observation of the same error is a no-op (stage already moved on).
+    const tapped = (async function* () {
+      try {
+        for await (const part of result.fullStream) {
+          if (part.type === "error") noteRetired(part.error);
+          yield part;
+        }
+      } catch (error) {
+        noteRetired(error);
+        throw error;
+      }
+    })();
+    const tappedIterator = tapped[Symbol.asyncIterator]();
+    type TappedPart = Exclude<Awaited<ReturnType<typeof tapped.next>>["value"], undefined>;
+    const tappedStream = new ReadableStream<TappedPart>({
+      async pull(controller) {
+        try {
+          const next = await tappedIterator.next();
+          if (next.done) controller.close();
+          else controller.enqueue(next.value);
+        } catch (error) {
+          controller.error(error);
+        }
+      },
+      async cancel(reason) {
+        await tappedIterator.return?.(reason);
+      },
+    });
+
     // The id is minted here so the journal, the browser and the decision endpoint all name
     // the same turn. Without it the client invents its own id and no lock can be checked.
     const uiStream = toUIMessageStream({
-      stream: result.fullStream,
+      // Same part stream, re-chunked through the tap above; the cast only
+      // bridges the AsyncIterableStream wrapper type.
+      stream: tappedStream as unknown as typeof result.fullStream,
       tools,
       originalMessages: messages,
       generateMessageId: () => crypto.randomUUID(),

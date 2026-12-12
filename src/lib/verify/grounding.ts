@@ -888,7 +888,9 @@ export function verifySpec(
 
     // The card's category is what the decision log counts and what a panel re-derives from,
     // so a medical premium labelled as a loan instalment is a real error, not a style choice.
-    if (isCategory(props.category) && row.category && row.category !== props.category) {
+    // Any stated category that is not the row's own — including a string that
+    // is not a category at all — fails: only omission falls back to the row.
+    if (props.category !== undefined && row.category && row.category !== props.category) {
       record({
         code: "category_mismatch",
         severity: "error",
@@ -1370,15 +1372,31 @@ export function verifySpec(
       });
     }
 
-    const cheapest = Math.min(...priced.map((row) => row.price));
-    const featured = priced.find((row) => row.rank === 1);
-    if (featured && Math.abs(featured.price - cheapest) > 0.005) {
-      record({
-        code: "rank_mismatch",
-        severity: "error",
-        element: key,
-        message: `Rank 1 is ${rand(featured.price)} but the cheapest card is ${rand(cheapest)}.`,
-      });
+    // Every stated rank must be the card's price-order position. Ties may
+    // take any rank inside their price group (the builder's stable sort
+    // order is not the grid's), but a rank outside it — duplicated,
+    // fractional, or on the wrong card — mislabels the order the grid shows.
+    const indexed = priced.map((row, index) => ({ row, index }));
+    const byPrice = [...indexed].sort((a, b) => a.row.price - b.row.price || a.index - b.index);
+    // Repeat-expanded grids past screen-realistic sizes are already refused
+    // as untraceable when over the expansion bound; price positions in a
+    // truncated prefix are meaningless, so the rank loop only judges grids
+    // a screen can actually show (no catalog category prices more).
+    const seen = new Set<string>();
+    for (const entry of priced.length <= 60 ? indexed : []) {
+      if (entry.row.rank === null) continue;
+      const group = byPrice.filter((other) => Math.abs(other.row.price - entry.row.price) <= 0.005);
+      const expected = group.map((other) => byPrice.indexOf(other) + 1);
+      const offence = `${entry.row.price}|${entry.row.rank}`;
+      if (!expected.includes(entry.row.rank) && !seen.has(offence)) {
+        seen.add(offence);
+        record({
+          code: "rank_mismatch",
+          severity: "error",
+          element: key,
+          message: `A card priced at ${rand(entry.row.price)} carries rank ${entry.row.rank}, but its price position is ${expected.join(" or ")}.`,
+        });
+      }
     }
   };
 

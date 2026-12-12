@@ -1113,6 +1113,17 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
         ) {
           continue;
         }
+        // A list item belonging to the previous clause's subject: in "Ages
+        // are 40 and 38, kids are 7 and 9" the number before "kids" is the
+        // last adult age, and "kids" is the subject of "are" with its own
+        // count after it. Reading 38 as a child count would refuse an
+        // ordinary household as beyond the pricing range.
+        if (
+          /^\s*(?:are|is)\b/i.test(after) &&
+          /\d+(?:\s*,\s*\d+|\s+and\s+\d+)+$/.test(before.slice(0, last.index) + last[0])
+        ) {
+          continue;
+        }
         value = wordToCountInt(last[1]);
       }
     }
@@ -1691,6 +1702,10 @@ const UNPRICEABLE = [
   // A network *question*, not the word alone: a submitted province line
   // ("network note only") must never read as a hospital-list ask.
   /\b(?:which hospitals?|hospital list|network hospitals?|hospital network|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
+  // A named hospital/facility asked about against the network ("Is Netcare
+  // in my network?"), still a network question, never a priced ask.
+  /\bis\s+(?:[a-z][a-z'-]*\s+){0,2}?in\s+(?:my|the|your)\s+network\b/i,
+  /\b(?:hospitals?|doctors?|specialists?|facilities|facility|providers?)\b[^.\n]{0,30}\bin\s+(?:my|the|your)\s+network\b/i,
   /\b(?:live|current) rate card\b|\brate card today\b|\beffective rate\b/i,
   /\brank\b[^.\n]{0,60}\b(?:medical|car|insurance|loan)\b[^.\n]{0,40}\b(?:against|vs|versus)\b/i,
 ];

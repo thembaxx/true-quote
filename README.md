@@ -135,7 +135,7 @@ after 30 days and has its own Clear.
 
 ```sh
 pnpm check              # everything below, in order
-pnpm check:grounding    # replay cases through the verifier
+pnpm check:grounding    # replay cases + mutation fuzz through the verifier
 pnpm check:engines      # money invariants on the live engines
 pnpm check:freshness    # provenance rules: every row dated, stale rows fail
 pnpm check:summary      # annual-summary rules on the live derivation
@@ -143,7 +143,7 @@ pnpm check:pdf          # PDF-schedule rules on the generated document
 pnpm check:share-text   # shareable quote text: catch first, no decision id, no intake inputs
 pnpm check:properties   # money properties over generated cases
 pnpm check:impossible   # IMPOSSIBLE.md entries match the code
-pnpm check:decisions    # rules of the lock/bind loop, retention and erasure
+pnpm check:decisions    # rules of the lock/bind loop, retention, erasure, fault-injection rollback
 pnpm check:inline       # inline answer projected from verified cards
 pnpm check:saved        # compare-shelf rules on the live module
 pnpm check:intake       # intake registry, validators and derivations
@@ -151,13 +151,14 @@ pnpm check:compare      # attribute diffing for comparison sections
 pnpm check:coverage     # every tool field is rendered by the catalog or allowlisted
 pnpm check:freeze       # tool/component surface matches the archived freeze
 pnpm check:assumptions  # assumption chips show only engine-used values, never income
-pnpm check:privacy      # journal redaction rules (income and date of birth)
-pnpm check:ratelimit    # guardrail rules: per-connection + global limits, model retirement
+pnpm check:privacy      # journal redaction rules + per-field canary sweep (journal, store, PDF, share text)
+pnpm check:ratelimit    # guardrail rules: per-connection + global limits, model retirement, provider chaos
+pnpm check:trends       # live-eval trend comparator fixtures (nightly regression gate)
 pnpm check:ops-audit    # scheduled ops audit: journal breaches, blank rate-refresh drafts
 pnpm check:contrast     # colour-token contrast in both themes
 pnpm check:type         # type-ramp rules across components
 pnpm check:agents       # agent-facing text rules (component sources, catalog parity)
-pnpm test               # Vitest: HTTP handler guards and component behaviour
+pnpm test               # Vitest: handler guards, component behaviour, routing corpus, freshness boundaries, abuse bounds, worst-case data
 pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile (CI matrix)
 pnpm test:e2e:fast      # e2e local tier: only the tests a change since HEAD can reach
 pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
@@ -200,6 +201,19 @@ model tests need Bun on PATH even in this Node project. Property-based testing s
 fast-check (`pnpm check:properties`); tear is used only for sequences and
 interleavings. A nightly job explores 2000 trials per model with a rotating
 seed.
+
+**Hardening evals.** A set of offline evals in the Vitest suite pins the
+boundaries the named cases sample: a per-field canary privacy sweep over
+every persisted surface, mutation fuzzing of the grounding verifier,
+a golden routing corpus (EN/AF/Zu phrasings scored per class against the
+pure gate), fault-injection rollback for every commitment pair, freshness
+boundaries at ±1 day around each lapse rule, a provider-chaos matrix
+(error taxonomy × selector stage, plus route-level stream failures), abuse
+boundaries (forged forwarding chains, exact body caps), and worst-case
+data through cards, PDF, and share text. The live evals write JSON results
+that the nightly smoke workflow trend-compares against the previous run's
+cached baseline, so a pass→fail flip or an accuracy drop fails the nightly
+instead of hiding inside a green binary verdict.
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
 resolving `@/...` through a small loader hook (`scripts/lib/alias-hooks.mjs`).
