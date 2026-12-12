@@ -80,8 +80,11 @@ jobs:
         run: node scripts/eval-trend.mjs eval-baseline/live-smoke.json eval-trends/live-smoke.json
       - name: Eval trend vs baseline (routing)
         run: node scripts/eval-trend.mjs eval-baseline/llm-routing.json eval-trends/llm-routing.json
+      # Only a green run becomes tomorrow's baseline: caching a failed
+      # run's results would mask the very regressions the trend gate
+      # exists to catch on the next run.
       - name: Save eval trends for tomorrow
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         uses: actions/cache@v4
         with:
           path: eval-trends
