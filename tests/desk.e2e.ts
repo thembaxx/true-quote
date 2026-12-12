@@ -41,6 +41,20 @@ describe("desk", () => {
     await app.open("/");
   }
 
+  // Seeds device saved-check state (repeat counts and kept checks) over a
+  // seeded transcript, so the offer and the composer menu render from stored
+  // shapes with no model in the loop.
+  async function seedSavedChecks(
+    { app, browser }: Pick<WebFixtures, "app" | "browser">,
+    state: unknown,
+  ) {
+    await browser.evaluate((seedJson: string) => {
+      localStorage.setItem("truequote.checks", seedJson);
+      return null;
+    }, JSON.stringify(state));
+    await app.open("/");
+  }
+
   test(
     "an ages-only intake card seeds its inputs from the counts the prompt stated",
     { tags: ["desk"] },
@@ -669,6 +683,177 @@ describe("desk", () => {
       // The identical risk row (R900 everywhere) is filtered out of the matrix.
       await expect.poll(tableText).not.toContain("Expected out-of-pocket");
       await expect.poll(tableText).toContain("Monthly");
+    },
+  );
+
+  test(
+    "a saved check fills the follow-up box from the menu above it",
+    { tags: ["saved", "followup"] },
+    async ({ app, screen, browser }) => {
+      await seedTranscript({ app, browser });
+      await seedSavedChecks(
+        { app, browser },
+        {
+          records: {},
+          checks: [
+            {
+              key: "medical-year:2:2",
+              category: "medical",
+              label: "Medical aid for a year",
+              detail: "2 adults · 2 children",
+              fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+              savedAt: Date.now(),
+            },
+          ],
+          invoked: false,
+        },
+      );
+
+      await screen.getByRole("button", "Saved checks").click();
+      await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
+      await screen.getByRole("menuitem", /Medical aid for a year/).click();
+
+      // The kept intent lands in the box for editing; nothing sends, and the
+      // reopen is remembered on this device.
+      const field = screen.getByLabel("Ask a follow-up");
+      await expect(field).toBeVisible();
+      await expect(field).toHaveValue(
+        "Price medical aid over twelve months for 2 adults and 2 children.",
+      );
+      await expect
+        .poll(() =>
+          browser.evaluate(() => {
+            const raw = localStorage.getItem("truequote.checks");
+            return raw ? (JSON.parse(raw) as { invoked: unknown }).invoked === true : false;
+          }),
+        )
+        .toBe(true);
+    },
+  );
+
+  test(
+    "removing a saved check from the menu clears it on this device",
+    { tags: ["saved", "followup"] },
+    async ({ app, screen, browser }) => {
+      await seedTranscript({ app, browser });
+      await seedSavedChecks(
+        { app, browser },
+        {
+          records: {},
+          checks: [
+            {
+              key: "medical-year:2:2",
+              category: "medical",
+              label: "Medical aid for a year",
+              detail: "2 adults · 2 children",
+              fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+              savedAt: Date.now(),
+            },
+          ],
+          invoked: false,
+        },
+      );
+
+      await screen.getByRole("button", "Saved checks").click();
+      await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
+      await screen.getByRole("button", "Remove Medical aid for a year").click();
+
+      await expect(screen.getByText(/No saved checks yet/)).toBeVisible();
+      await expect
+        .poll(() =>
+          browser.evaluate(() => {
+            const raw = localStorage.getItem("truequote.checks");
+            if (!raw) return 0;
+            return (JSON.parse(raw) as { checks: unknown[] }).checks.length;
+          }),
+        )
+        .toBe(0);
+    },
+  );
+
+  test(
+    "saved checks open from the entry screen composer",
+    { tags: ["saved", "desk"] },
+    async ({ app, screen, browser }) => {
+      await app.open("/");
+      await browser.evaluate(
+        (seedJson: string) => {
+          localStorage.setItem("truequote.checks", seedJson);
+          return null;
+        },
+        JSON.stringify({
+          records: {},
+          checks: [
+            {
+              key: "medical-year:2:2",
+              category: "medical",
+              label: "Medical aid for a year",
+              detail: "2 adults · 2 children",
+              fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+              savedAt: Date.now(),
+            },
+          ],
+          invoked: false,
+        }),
+      );
+      await app.open("/");
+
+      await screen.getByRole("button", "Close setup").click();
+      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+
+      await screen.getByRole("button", "Saved checks").click();
+      await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
+      await screen.getByRole("menuitem", /Medical aid for a year/).click();
+
+      await expect(screen.getByLabel("Describe what you need to compare")).toHaveValue(
+        "Price medical aid over twelve months for 2 adults and 2 children.",
+      );
+    },
+  );
+
+  test(
+    "the third priced comparison of a shape offers to save it as a check",
+    { tags: ["saved", "cards"] },
+    async ({ app, screen, browser }) => {
+      await seedTranscript({ app, browser });
+      const now = Date.now();
+      await seedSavedChecks(
+        { app, browser },
+        {
+          records: {
+            "medical-year:2:2": {
+              key: "medical-year:2:2",
+              category: "medical",
+              label: "Medical aid for a year",
+              detail: "2 adults · 2 children",
+              fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+              count: 2,
+              lastSeenAt: now,
+              countedTurnIds: ["seed-a", "seed-b"],
+              dismissedAt: null,
+            },
+          },
+          checks: [],
+          invoked: false,
+        },
+      );
+
+      // The seeded turn is the third of its shape: the offer appears beneath
+      // the receipt, and saving keeps it on this device for the menu above.
+      await expect(screen.getByText("Save this as a check?")).toBeVisible();
+      await screen.getByRole("button", "Save check").click();
+
+      await expect(screen.getByRole("button", "Undo")).toBeVisible();
+      await expect
+        .poll(() =>
+          browser.evaluate(() => {
+            const raw = localStorage.getItem("truequote.checks");
+            if (!raw) return "";
+            const parsed = JSON.parse(raw) as { checks: { key: string }[] };
+            return parsed.checks[0]?.key ?? "";
+          }),
+        )
+        .toBe("medical-year:2:2");
     },
   );
 });

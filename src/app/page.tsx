@@ -77,6 +77,19 @@ import {
   writeSavedQuotes,
   type SavedQuote,
 } from "@/lib/saved-quotes";
+import {
+  clearAllSavedChecks,
+  dismissRepeatCheck,
+  emptySavedChecksState,
+  markSavedCheckInvoked,
+  readSavedChecksState,
+  recordRepeatTurn,
+  removeSavedCheck,
+  saveRepeatCheck,
+  writeSavedChecksState,
+  type CheckFingerprint,
+  type SavedChecksState,
+} from "@/lib/saved-checks";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import {
   dispatchFillIntent,
@@ -246,6 +259,14 @@ export default function QuoteDesk() {
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const [saved, setSaved] = useState<SavedQuote[]>([]);
+  // Saved checks: device-only repeat counts and kept intents, read once after
+  // mount like the shelf. Counts are category and slots, never prompt text.
+  const [savedChecksState, setSavedChecksState] = useState<SavedChecksState>(emptySavedChecksState);
+  const savedChecksRef = useRef<SavedChecksState>(emptySavedChecksState());
+  // Child effects run before this page's load effect, so recording stays gated
+  // until the stored state is in the ref: an early record would overwrite the
+  // device list with an empty one before it was ever read.
+  const [savedChecksReady, setSavedChecksReady] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   // Transient confirmation for a keep, with Undo (plans/016 item 3). Chrome
   // only: it restates the provider the reader just kept, never a figure.
@@ -306,6 +327,22 @@ export default function QuoteDesk() {
     savedRef.current = loaded;
     // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
     setSaved(loaded);
+  }, []);
+
+  // Saved-check counts and keeps are device-wide too, read once after mount.
+  // An empty start until then is deliberate: the server render has no storage
+  // and must not guess at a habit the reader may not have.
+  useEffect(() => {
+    let loaded: SavedChecksState = emptySavedChecksState();
+    try {
+      loaded = readSavedChecksState(window.localStorage);
+    } catch {
+      loaded = emptySavedChecksState();
+    }
+    savedChecksRef.current = loaded;
+    // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
+    setSavedChecksState(loaded);
+    setSavedChecksReady(true);
   }, []);
 
   // The profile lives in this tab's session storage alongside the transcript
@@ -458,6 +495,54 @@ export default function QuoteDesk() {
       // A refused store only costs the shelf after a reload, not this page.
     }
   }, []);
+
+  // The ref is the current saved-check state even when a recording, a save and
+  // a dismiss land in the same tick; an unchanged state writes nothing.
+  const commitSavedChecks = useCallback((next: SavedChecksState) => {
+    if (next === savedChecksRef.current) return;
+    savedChecksRef.current = next;
+    setSavedChecksState(next);
+    writeSavedChecksState(window.localStorage, next);
+  }, []);
+
+  const recordRepeatTurnForTurn = useCallback(
+    (fingerprint: CheckFingerprint, turnId: string) => {
+      commitSavedChecks(recordRepeatTurn(savedChecksRef.current, fingerprint, turnId, Date.now()));
+    },
+    [commitSavedChecks],
+  );
+
+  const saveRepeatCheckForKey = useCallback(
+    (key: string) => {
+      commitSavedChecks(saveRepeatCheck(savedChecksRef.current, key, Date.now()));
+    },
+    [commitSavedChecks],
+  );
+
+  const dismissRepeatCheckForKey = useCallback(
+    (key: string) => {
+      commitSavedChecks(dismissRepeatCheck(savedChecksRef.current, key, Date.now()));
+    },
+    [commitSavedChecks],
+  );
+
+  const undoSavedCheckForKey = useCallback(
+    (key: string) => {
+      commitSavedChecks(removeSavedCheck(savedChecksRef.current, key, Date.now()));
+    },
+    [commitSavedChecks],
+  );
+
+  const invokeSavedCheck = useCallback(
+    (_key: string) => {
+      commitSavedChecks(markSavedCheckInvoked(savedChecksRef.current));
+    },
+    [commitSavedChecks],
+  );
+
+  const clearSavedChecks = useCallback(() => {
+    commitSavedChecks(clearAllSavedChecks());
+  }, [commitSavedChecks]);
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
@@ -1020,6 +1105,10 @@ export default function QuoteDesk() {
                               onSubmit={submitIntent}
                               onStop={halt}
                               dock="inline"
+                              savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
+                              onInvokeSavedCheck={invokeSavedCheck}
+                              onRemoveSavedCheck={undoSavedCheckForKey}
+                              onClearSavedChecks={clearSavedChecks}
                             />
                           }
                         />
@@ -1155,6 +1244,18 @@ export default function QuoteDesk() {
                                   ? () => {
                                       if (liveAvailable) openWhatIf();
                                       else document.getElementById("intent")?.focus();
+                                    }
+                                  : undefined
+                              }
+                              repeatCheck={
+                                savedChecksReady
+                                  ? {
+                                      state: savedChecksState,
+                                      isCurrent: isLatest,
+                                      onRecordTurn: recordRepeatTurnForTurn,
+                                      onSave: saveRepeatCheckForKey,
+                                      onDismiss: dismissRepeatCheckForKey,
+                                      onUndo: undoSavedCheckForKey,
                                     }
                                   : undefined
                               }
@@ -1322,6 +1423,15 @@ export default function QuoteDesk() {
                             dock="docked"
                             whatIfAvailable={liveAvailable && !annualSummary}
                             onWhatIf={openWhatIf}
+                            savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
+                            savedChecksHint={
+                              savedChecksReady &&
+                              savedChecksState.checks.length > 0 &&
+                              !savedChecksState.invoked
+                            }
+                            onInvokeSavedCheck={invokeSavedCheck}
+                            onRemoveSavedCheck={undoSavedCheckForKey}
+                            onClearSavedChecks={clearSavedChecks}
                           />
                         </div>
                       </div>
