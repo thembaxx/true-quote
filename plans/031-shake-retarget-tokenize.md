@@ -1,6 +1,6 @@
 # 031 — Retarget the error shake from its current position and tokenize it
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: MEDIUM
 - **Category**: Interruptibility (§4) + Cohesion (§7)

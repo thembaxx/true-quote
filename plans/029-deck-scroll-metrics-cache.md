@@ -1,6 +1,6 @@
 # 029 — Stop reading layout every scroll frame on the deck
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: HIGH
 - **Category**: Performance (§5)

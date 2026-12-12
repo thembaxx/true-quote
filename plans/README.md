@@ -81,17 +81,17 @@ Missed opportunities (additive, unplanned): onboarding credit-card intent swap t
 
 Fresh survey after plans 024–027 and the Emil pass landed. Runners-up from audit II were implemented in `a62c54c` (teleports, token forks, receipt cluster, velocity handoffs); the shimmer/DeckSlot/AuditFeed easing items were already fixed there too. New findings below are what remains.
 
-| #   | Title                                                                           | Severity | Status | Depends on        |
-| --- | ------------------------------------------------------------------------------- | -------- | ------ | ----------------- |
-| 028 | Make keyboard-initiated changes instant                                         | MEDIUM   | TODO   | —                 |
-| 029 | Stop reading layout every scroll frame on the deck                              | HIGH     | TODO   | —                 |
-| 030 | Bring ordinary-UI durations under 300ms                                         | MEDIUM   | TODO   | —                 |
-| 031 | Retarget the error shake from its current position and tokenize it              | MEDIUM   | TODO   | 030 (shake var)   |
-| 032 | Blur-mask the remaining state swaps                                             | MEDIUM   | TODO   | —                 |
-| 033 | Reduced-motion and hover-gate leftovers                                         | MEDIUM   | TODO   | —                 |
-| 034 | Explicit ease on duration-only transitions, tokenize the last literals          | LOW      | TODO   | 028 (IntakeCard)  |
-| 035 | Add the house ease to duration-only Tailwind transitions                        | LOW      | TODO   | —                 |
-| 036 | Presence polish: pinned change line, review stagger, calendar origin, save beat | LOW      | TODO   | 032 (blur values) |
+| #   | Title                                                                           | Severity | Status            | Depends on        |
+| --- | ------------------------------------------------------------------------------- | -------- | ----------------- | ----------------- |
+| 028 | Make keyboard-initiated changes instant                                         | MEDIUM   | DONE (2026-12-12) | —                 |
+| 029 | Stop reading layout every scroll frame on the deck                              | HIGH     | DONE (2026-12-12) | —                 |
+| 030 | Bring ordinary-UI durations under 300ms                                         | MEDIUM   | DONE (2026-12-12) | —                 |
+| 031 | Retarget the error shake from its current position and tokenize it              | MEDIUM   | DONE (2026-12-12) | 030 (shake var)   |
+| 032 | Blur-mask the remaining state swaps                                             | MEDIUM   | DONE (2026-12-12) | —                 |
+| 033 | Reduced-motion and hover-gate leftovers                                         | MEDIUM   | DONE (2026-12-12) | —                 |
+| 034 | Explicit ease on duration-only transitions, tokenize the last literals          | LOW      | DONE (2026-12-12) | 028 (IntakeCard)  |
+| 035 | Add the house ease to duration-only Tailwind transitions                        | LOW      | DONE (2026-12-12) | —                 |
+| 036 | Presence polish: pinned change line, review stagger, calendar origin, save beat | LOW      | DONE (2026-12-12) | 032 (blur values) |
 
 Recommended execution order: 028 → 029 → 030 → 031 → 032 → 033 → 034 → 035 → 036. 031 after 030 (shared shake lines); 034 after 028 (IntakeCard :368 condition); 036 after 032 (shared blur derivation).
 

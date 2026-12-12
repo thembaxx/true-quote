@@ -1,6 +1,6 @@
 # 028 — Make keyboard-initiated changes instant
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: MEDIUM
 - **Category**: Purpose & frequency (§1)

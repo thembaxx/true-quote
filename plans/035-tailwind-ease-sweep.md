@@ -1,6 +1,6 @@
 # 035 — Add the house ease to duration-only Tailwind transitions
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: LOW
 - **Category**: Easing & duration (§2) + Cohesion (§7)

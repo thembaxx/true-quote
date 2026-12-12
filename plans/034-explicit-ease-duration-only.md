@@ -1,6 +1,6 @@
 # 034 — Explicit ease on duration-only transitions, tokenize the last literals
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: LOW
 - **Category**: Easing & duration (§2) + Cohesion (§7)

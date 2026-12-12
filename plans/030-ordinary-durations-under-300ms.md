@@ -1,6 +1,6 @@
 # 030 — Bring ordinary-UI durations under 300ms
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: MEDIUM
 - **Category**: Easing & duration (§2)

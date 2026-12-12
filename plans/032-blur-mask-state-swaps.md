@@ -1,6 +1,6 @@
 # 032 — Blur-mask the remaining state swaps
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: MEDIUM
 - **Category**: Cohesion & tokens (§7)

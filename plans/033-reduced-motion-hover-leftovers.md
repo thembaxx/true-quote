@@ -1,6 +1,6 @@
 # 033 — Reduced-motion and hover-gate leftovers
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: MEDIUM
 - **Category**: Accessibility (§6)

@@ -1,6 +1,6 @@
 # 036 — Presence polish: pinned change line, review stagger, calendar origin, save beat
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-12, a414914)
 - **Commit**: ee720dc
 - **Severity**: LOW
 - **Category**: Missed opportunities (§8) + Physicality (§3)
