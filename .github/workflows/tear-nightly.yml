@@ -1,0 +1,36 @@
+name: Tear nightly
+
+on:
+  schedule:
+    # PRs run 200 trials per model; nightly explores 2000 with a fresh seed
+    # so rare interleavings surface here, with a replay token in the log.
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tear-nightly:
+    name: tear nightly (2000 runs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: pnpm install --frozen-lockfile
+      - name: Seed from the date
+        id: seed
+        run: echo "seed=$(( $(date +%s) % 900000000 + 100000000 ))" >> "$GITHUB_OUTPUT"
+      - run: pnpm exec tear test --runs 2000 --seed ${{ steps.seed.outputs.seed }}
