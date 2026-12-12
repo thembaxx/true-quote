@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
@@ -28,10 +29,15 @@ export function LiveOptionRow({
   /** Drawn as the row's tile; the name still travels in `title` as text. */
   provider?: string;
 }) {
+  const [keyboardModality, setKeyboardModality] = useState(false);
   return (
     <motion.button
       type="button"
       onClick={onSelect}
+      onPointerDownCapture={() => setKeyboardModality(false)}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Enter" || event.key === " ") setKeyboardModality(true);
+      }}
       aria-pressed={selected}
       whileTap={cardPress}
       transition={spring.snappy}
@@ -41,7 +47,7 @@ export function LiveOptionRow({
         <motion.span
           aria-hidden
           layoutId={selectionId}
-          transition={spring.snappy}
+          transition={keyboardModality ? { duration: 0 } : spring.snappy}
           className="pointer-events-none absolute inset-0 rounded-row bg-accent-soft/50 ring-1 ring-inset ring-accent/45"
         />
       )}
@@ -59,10 +65,10 @@ export function LiveOptionRow({
 
       <span
         aria-hidden
-        className={`relative grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-micro ${
+        className={`relative grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-micro ease-ui ${
           selected
             ? "border-accent-fill bg-accent-fill text-on-accent"
-            : "border-line-strong text-transparent group-hover/row:border-ink-subtle"
+            : "border-line-strong text-transparent [@media(hover:hover)_and_(pointer:fine)]:group-hover/row:border-ink-subtle"
         }`}
       >
         <motion.span

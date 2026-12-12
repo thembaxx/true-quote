@@ -80,11 +80,11 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
           {rows.map((row) => (
             <tr
               key={row.label}
-              className="group transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
+              className="group transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
             >
               <th
                 scope="row"
-                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
+                className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
               >
                 {row.label}
               </th>

@@ -34,17 +34,23 @@ export function Receipt({
   const reduceMotion = useReducedMotion();
   const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
 
+  // rAF-throttled: at most one rect read + style write per frame, however
+  // many pointermove events fire between frames.
+  const sheenFrame = useRef<number | null>(null);
+  const sheenPoint = useRef<{ x: number; y: number } | null>(null);
   const trackSheen = (event: PointerEvent<HTMLDivElement>) => {
     if (!finePointer || reduceMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty(
-      "--sx",
-      `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`,
-    );
-    event.currentTarget.style.setProperty(
-      "--sy",
-      `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`,
-    );
+    sheenPoint.current = { x: event.clientX, y: event.clientY };
+    if (sheenFrame.current !== null) return;
+    const el = event.currentTarget;
+    sheenFrame.current = window.requestAnimationFrame(() => {
+      sheenFrame.current = null;
+      const pt = sheenPoint.current;
+      if (!pt) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--sx", `${(((pt.x - rect.left) / rect.width) * 100).toFixed(1)}%`);
+      el.style.setProperty("--sy", `${(((pt.y - rect.top) / rect.height) * 100).toFixed(1)}%`);
+    });
   };
 
   const [copied, setCopied] = useState(false);
@@ -53,6 +59,7 @@ export function Receipt({
   useEffect(
     () => () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
+      if (sheenFrame.current !== null) window.cancelAnimationFrame(sheenFrame.current);
     },
     [],
   );
@@ -138,9 +145,9 @@ export function Receipt({
             {copied ? (
               <motion.span
                 key="check"
-                initial={{ scale: 0.85, opacity: 0, filter: blur }}
+                initial={{ scale: 0.9, opacity: 0, filter: blur }}
                 animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                exit={{ scale: 0.85, opacity: 0, filter: blur }}
+                exit={{ scale: 0.9, opacity: 0, filter: blur }}
                 transition={spring.snappy}
                 className="inline-flex items-center gap-1.5 text-verify"
               >

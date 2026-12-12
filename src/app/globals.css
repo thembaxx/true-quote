@@ -461,9 +461,9 @@
     [class*="bg-inset"],
     [class*="bg-canvas"] {
       transition:
-        background-color var(--duration-medium) var(--ease-ui),
-        border-color var(--duration-medium) var(--ease-ui),
-        color var(--duration-medium) var(--ease-ui);
+        background-color var(--duration-short) var(--ease-ui),
+        border-color var(--duration-short) var(--ease-ui),
+        color var(--duration-short) var(--ease-ui);
     }
   }
 }
@@ -808,7 +808,6 @@
    * no depth transform. */
   .result-grid > [data-mobile-deck-card] {
     transform-origin: center 35%;
-    will-change: transform, opacity;
   }
 
   .result-grid[data-columns="2"] > .section-grid,
@@ -932,7 +931,7 @@
 }
 
 .field-error-shake {
-  animation: field-error-shake var(--duration-medium) var(--ease-ui);
+  animation: field-error-shake var(--duration-short) var(--ease-ui);
 }
 
 /* ---- Halftone dot fade (Link agents-card graphic, research doc 08) -------
@@ -1039,14 +1038,16 @@
     var(--shadow-rest);
 }
 
-.card-specular:hover {
-  box-shadow: var(--shadow-lift);
-}
+@media (hover: hover) and (pointer: fine) {
+  .card-specular:hover {
+    box-shadow: var(--shadow-lift);
+  }
 
-[data-theme="dark"] .card-specular:hover {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    var(--shadow-lift);
+  [data-theme="dark"] .card-specular:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      var(--shadow-lift);
+  }
 }
 
 /* Subtle horizontal sweep used only while a live rate-table query is running. */
@@ -1060,7 +1061,7 @@
 }
 
 .audit-sweep {
-  animation: audit-sweep 1.8s var(--ease-inout) infinite;
+  animation: audit-sweep 1.8s linear infinite;
 }
 
 /* ---- Skeleton shimmer (plans/016, Squint sk-shimmer) ----------------------
@@ -1076,7 +1077,7 @@
 }
 
 .skeleton-shimmer {
-  animation: skeleton-shimmer 1.6s var(--ease-inout) infinite;
+  animation: skeleton-shimmer 1.6s linear infinite;
 }
 
 /* ---- Receipt paper grain and sheen (plans/016) ----------------------------

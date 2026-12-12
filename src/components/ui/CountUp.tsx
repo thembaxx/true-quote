@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
-import { ease } from "@/lib/motion";
+import { duration as durationTokens, ease } from "@/lib/motion";
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -15,7 +15,7 @@ export function CountUp({
   value,
   format,
   className = "",
-  duration = 800,
+  duration = durationTokens.long * 1000,
 }: {
   value: number;
   /** Formatter for every frame; keep it stable (a module-level function). */

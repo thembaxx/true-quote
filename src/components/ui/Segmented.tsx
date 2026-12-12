@@ -2,8 +2,8 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { motion, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -88,7 +88,20 @@ export function Segmented<V extends string>({
             {/* Press feedback lives on the item itself (active:scale above):
                 a second whileTap spring here compounded to ~0.94. */}
             <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
-              {checked && option.activeIcon ? option.activeIcon : option.icon}
+              {(option.icon || option.activeIcon) && (
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.span
+                    key={checked && option.activeIcon ? "active" : "regular"}
+                    initial={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
+                    transition={{ duration: duration.micro, ease: ease.out }}
+                    className="inline-flex"
+                  >
+                    {checked && option.activeIcon ? option.activeIcon : option.icon}
+                  </motion.span>
+                </AnimatePresence>
+              )}
               {option.label}
             </span>
           </RadioGroup.Item>

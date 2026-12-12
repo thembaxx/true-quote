@@ -40,7 +40,7 @@ export {
 } from "@/lib/motion";
 
 /** The one editorial tween length for hero and catch arrivals. */
-export const EDITORIAL_DURATION = 0.45;
+export const EDITORIAL_DURATION = duration.long;
 
 /* ------------------------------------------------------------------ *
  * EditorialReveal: fade + 10px drift for hero type and trust lines.
@@ -183,6 +183,8 @@ const stepTransitionReducedVariants: Variants = {
 export interface StepTransitionProps {
   /** The current step identity; the entering slide is keyed by it. */
   step: number | string;
+  /** Keyboard-driven step changes land instantly instead of sliding. */
+  instant?: boolean;
   /**
    * 1 to advance, -1 to go back. Optional: derived from the previous step
    * when omitted, so `<StepTransition step={step}>` alone is enough.
@@ -197,6 +199,7 @@ export interface StepTransitionProps {
 export function StepTransition({
   step,
   direction,
+  instant = false,
   className,
   onEntered,
   children,
@@ -228,7 +231,7 @@ export function StepTransition({
         animate="center"
         exit="exit"
         transition={{
-          duration: reduce ? duration.micro : 0.22,
+          duration: instant ? 0 : reduce ? duration.micro : duration.short,
           ease: EASE_EDITORIAL,
         }}
         onAnimationComplete={(definition) => {
@@ -316,18 +319,53 @@ export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
       else if (forwardedRef) forwardedRef.current = node;
     };
 
+    // Container metrics cached at measure time, so the per-tick depth
+    // callback reads no layout in the common (scrollable) case. A
+    // ResizeObserver keeps the cache fresh across resizes; when the cache
+    // says "not scrollable" the callback re-measures once per tick (one
+    // cheap container read, layout clean) so streamed-in cards can enable
+    // depth when they arrive.
+    const metricsRef = useRef<{ viewport: number; slot: number; scrollable: boolean } | null>(null);
+    const measureMetrics = () => {
+      const containerEl = containerObject?.current;
+      if (!containerEl) return;
+      const viewport = viewportWidth ?? containerEl.clientWidth;
+      metricsRef.current = {
+        viewport,
+        slot: step ?? (viewport > 0 ? viewport * 0.86 + 16 : 0),
+        scrollable: containerEl.scrollWidth > containerEl.clientWidth + 4,
+      };
+    };
+    useEffect(() => {
+      if (!containerObject?.current) return;
+      measureMetrics();
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(measureMetrics);
+      observer.observe(containerObject.current);
+      return () => observer.disconnect();
+      // measureMetrics reads refs/props only; container identity drives it.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [containerObject, step, viewportWidth]);
+
     const depth = useTransform(source, (scrollLeft: number) => {
       if (reduce || !enabled) return 0;
       const containerEl = containerObject?.current ?? null;
       // The wide grid never scrolls sideways, so its cards stay settled.
       // An explicit scroll value is the caller opting into the mapping, so
       // it applies even where the container reports no overflow (tests).
-      if (!scrollXProp && containerEl && containerEl.scrollWidth <= containerEl.clientWidth + 4) {
-        return 0;
+      if (!scrollXProp && containerEl) {
+        if (!metricsRef.current?.scrollable) {
+          measureMetrics();
+          if (!metricsRef.current?.scrollable) return 0;
+        }
       }
       const viewport =
-        viewportWidth ?? containerEl?.clientWidth ?? cardRef.current?.clientWidth ?? 0;
-      const slot = step ?? (viewport > 0 ? viewport * 0.86 + 16 : 0);
+        viewportWidth ??
+        metricsRef.current?.viewport ??
+        containerEl?.clientWidth ??
+        cardRef.current?.clientWidth ??
+        0;
+      const slot = step ?? metricsRef.current?.slot ?? (viewport > 0 ? viewport * 0.86 + 16 : 0);
       let centre = cardCenter;
       if (centre === undefined && index !== undefined && slot > 0) {
         centre = index * slot + slot / 2;
@@ -400,7 +438,7 @@ export const CatchPulseBadge = forwardRef<HTMLDivElement, CatchPulseBadgeProps>(
         initial={{ opacity: reduce ? 0 : 0.7, scale: reduce ? 1 : 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{
-          duration: reduce ? duration.micro : EDITORIAL_DURATION,
+          duration: reduce ? duration.micro : duration.short,
           ease: EASE_EDITORIAL,
           delay: reduce ? 0 : delay,
         }}

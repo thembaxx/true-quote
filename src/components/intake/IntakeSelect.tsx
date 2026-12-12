@@ -207,7 +207,7 @@ export function IntakeSelect({
                     tabIndex={-1}
                     onClick={() => choose(option)}
                     className={
-                      "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xs px-3 text-left text-callout transition-colors duration-micro " +
+                      "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xs px-3 text-left text-callout transition-colors duration-micro ease-ui " +
                       (selected
                         ? "bg-accent-soft text-ink"
                         : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent")

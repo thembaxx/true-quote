@@ -178,7 +178,7 @@ const muted = "text-ink-muted";
 const hair = "ring-1 ring-line";
 const wash = "bg-muted/60";
 const focus = "outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-micro active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`;
+const iconBtn = `grid h-11 min-w-11 place-items-center rounded-control text-ink-muted transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`;
 
 /* ========================================================================== */
 /*  Markdown (small, streaming-friendly, never touches innerHTML)             */
@@ -323,7 +323,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
             referrerPolicy: "no-referrer" as const,
           }
         : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-current ${focus} rounded-mini`}
+      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-current ${focus} rounded-mini`}
     >
       {children}
       {external && (
@@ -424,7 +424,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           whileTap={press}
           transition={spring.snappy}
           aria-label={copied ? "Code copied" : "Copy code"}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-caption text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
         >
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
@@ -483,7 +483,9 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
       }}
       animate={active && !reduce ? { rotate: 360 } : { rotate: 0 }}
       transition={
-        active && !reduce ? { repeat: Infinity, duration: 7, ease: "linear" } : { duration: 0.3 }
+        active && !reduce
+          ? { repeat: Infinity, duration: 7, ease: "linear" }
+          : { duration: duration.short, ease: ease.out }
       }
     />
   );
@@ -516,6 +518,7 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   className,
 }) => {
   const { status, modelName, accentColor } = useAIResponseContext();
+  const reduce = useReducedMotion();
   const badge = modelBadge || modelName;
   const busy = status === "streaming" || status === "generating";
 
@@ -534,7 +537,14 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
       >
         {status === "streaming" && (
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verify" aria-hidden />
+            <motion.span
+              aria-hidden
+              className="h-1.5 w-1.5 rounded-full bg-verify"
+              animate={reduce ? { opacity: 1 } : { opacity: [1, 0.4, 1] }}
+              transition={
+                reduce ? undefined : { repeat: Infinity, duration: 1.4, ease: ease.inOut }
+              }
+            />
             Streaming
           </span>
         )}
@@ -629,7 +639,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             key={key}
             initial={enter}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: duration.medium, ease: ease.out }}
+            transition={{ duration: duration.short, ease: ease.out }}
           >
             {node}
           </motion.div>
@@ -755,7 +765,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
         aria-expanded={open}
         whileTap={press}
         transition={spring.snappy}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-control pr-2 text-caption text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
       >
         <CaretDown
           aria-hidden
@@ -819,7 +829,7 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                             referrerPolicy: "no-referrer" as const,
                           }
                         : {})}
-                      className={`${row} transition-colors duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/60 ${focus}`}
+                      className={`${row} transition-[color,background-color,transform] duration-micro ease-ui active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/60 ${focus}`}
                     >
                       {inner}
                     </a>
@@ -849,7 +859,7 @@ export interface AIResponseToolsSummaryProps {
   className?: string;
 }
 
-const DOT = { success: "bg-verify", running: "animate-pulse bg-warn", error: "bg-warn" } as const;
+const DOT = { success: "bg-verify", running: "bg-warn", error: "bg-warn" } as const;
 
 export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   toolCount,
@@ -858,6 +868,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   className,
 }) => {
   const [open, setOpen] = useState(false);
+  const reduce = useReducedMotion();
   if (toolCount <= 0) return null;
 
   return (
@@ -871,7 +882,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
         }}
         whileTap={press}
         transition={spring.snappy}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color] duration-micro [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-muted/60 pl-3 pr-2.5 text-caption text-ink-muted ${hair} transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink ${focus}`}
       >
         <Wrench aria-hidden className="h-3 w-3" />
         Used {toolCount} {toolCount === 1 ? "tool" : "tools"}
@@ -898,9 +909,19 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
                 className="flex items-center justify-between gap-3 px-1 py-1.5 text-footnote"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])}
+                  <motion.span
                     aria-hidden
+                    className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])}
+                    animate={
+                      (t.status ?? "success") === "running" && !reduce
+                        ? { opacity: [1, 0.4, 1] }
+                        : { opacity: 1 }
+                    }
+                    transition={
+                      (t.status ?? "success") === "running" && !reduce
+                        ? { repeat: Infinity, duration: 1.4, ease: ease.inOut }
+                        : undefined
+                    }
                   />
                   <span className="truncate font-mono text-ink">{t.name}</span>
                   <span className="sr-only">{t.status ?? "success"}</span>

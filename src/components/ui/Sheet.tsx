@@ -223,7 +223,7 @@ export function Sheet({
                           title="Close"
                           whileTap={press}
                           transition={spring.snappy}
-                          className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           <X aria-hidden className="size-4.5" />
                         </motion.button>

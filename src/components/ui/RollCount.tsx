@@ -11,7 +11,16 @@ import { duration, ease } from "@/lib/motion";
  * this; it keeps the Figure digit roll. The settled value is announced
  * once from sr-only text, and reduced motion renders the plain value.
  */
-export function RollCount({ value, className = "" }: { value: number; className?: string }) {
+export function RollCount({
+  value,
+  className = "",
+  instant = false,
+}: {
+  value: number;
+  className?: string;
+  /** Keyboard-driven changes land without the roll (deck pager). */
+  instant?: boolean;
+}) {
   const reduced = useReducedMotion();
   const [previous, setPrevious] = useState(value);
   const dir = value >= previous ? 1 : -1;
@@ -23,7 +32,7 @@ export function RollCount({ value, className = "" }: { value: number; className?
     return () => clearTimeout(id);
   }, [value, previous]);
 
-  if (reduced) return <span className={className}>{value}</span>;
+  if (reduced || instant) return <span className={className}>{value}</span>;
 
   return (
     <span className={`relative inline-flex ${className}`}>

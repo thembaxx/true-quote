@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
-import { ArrowRight, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowRight, Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
@@ -1243,6 +1243,15 @@ export default function QuoteDesk() {
                                 transition={spring.gentle}
                                 className="mb-2 flex items-center gap-2.5 rounded-row border border-line-strong bg-shell py-1.5 pl-1.5 pr-1 shadow-lift"
                               >
+                                <motion.span
+                                  aria-hidden
+                                  initial={{ scale: 0.85, opacity: 0 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  transition={{ ...spring.snappy, delay: 0.05 }}
+                                  className="grid size-5 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
+                                >
+                                  <Check aria-hidden className="size-3" weight="bold" />
+                                </motion.span>
                                 <ProviderTile name={saveToast.provider} size="md" />
                                 <p className="min-w-0 flex-1 text-footnote text-ink-muted">
                                   <span className="block truncate font-semibold text-ink">
@@ -1257,7 +1266,7 @@ export default function QuoteDesk() {
                                   onClick={undoSaveToast}
                                   whileTap={press}
                                   transition={spring.snappy}
-                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   Undo
                                 </motion.button>
@@ -1267,7 +1276,7 @@ export default function QuoteDesk() {
                                   aria-label="Dismiss saved message"
                                   whileTap={press}
                                   transition={spring.snappy}
-                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   <X aria-hidden className="size-3.5" />
                                 </motion.button>
@@ -1297,7 +1306,7 @@ export default function QuoteDesk() {
                                   aria-label="Dismiss lock message"
                                   whileTap={press}
                                   transition={spring.snappy}
-                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
                                   <X className="size-3.5" aria-hidden />
                                 </motion.button>

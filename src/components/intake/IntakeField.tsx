@@ -9,7 +9,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { IntakeDate } from "./IntakeDate";
 import { IntakeSelect } from "./IntakeSelect";
 import { FIELD_INPUT } from "./field-styles";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
@@ -90,15 +90,24 @@ export function IntakeField({
     prevInvalidRef.current = invalid;
     prevValueRef.current = value;
     if (!changedWhileInvalid || reduceMotion) return;
-    shakeRef.current?.animate(
+    const el = shakeRef.current;
+    if (!el) return;
+    // Retarget from the current position: cancel any in-flight shake, then
+    // prepend the computed offset so rapid typing never snaps back to zero.
+    el.getAnimations().forEach((a) => a.cancel());
+    const matrix = getComputedStyle(el).transform;
+    const currentX = matrix.startsWith("matrix(")
+      ? Number(matrix.slice(7, -1).split(",")[4]) || 0
+      : 0;
+    el.animate(
       [
-        { transform: "translateX(0)" },
+        { transform: `translateX(${currentX}px)` },
         { transform: "translateX(8px)", offset: 0.2 },
         { transform: "translateX(-6px)", offset: 0.45 },
         { transform: "translateX(4px)", offset: 0.7 },
         { transform: "translateX(0)" },
       ],
-      { duration: 320, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      { duration: duration.short * 1000, easing: `cubic-bezier(${ease.out.join(", ")})` },
     );
   }, [invalid, value, reduceMotion]);
 

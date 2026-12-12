@@ -14,7 +14,7 @@ import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { chromeDelay, duration, spring } from "@/lib/motion";
+import { chromeDelay, duration, ease, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /**
@@ -106,7 +106,7 @@ export function OfferDetailSheet() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, delay: chromeDelay(0) }}
+              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(0) }}
             >
               <ProviderTile
                 name={offer.provider}
@@ -117,7 +117,7 @@ export function OfferDetailSheet() {
             <motion.h2
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, delay: chromeDelay(1) }}
+              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(1) }}
               className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink"
             >
               {offer.provider}
@@ -125,7 +125,7 @@ export function OfferDetailSheet() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, delay: chromeDelay(2) }}
+              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(2) }}
               className="text-callout text-ink-muted"
             >
               {offer.name}
@@ -133,7 +133,7 @@ export function OfferDetailSheet() {
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, delay: chromeDelay(3) }}
+              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(3) }}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-inset/80 px-3 py-1 text-caption font-medium text-ink-subtle"
             >
               <span>{CATEGORY_LABEL[offer.category]}</span>

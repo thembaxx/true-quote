@@ -74,6 +74,7 @@ export function AssistantReply({
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
+  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
@@ -217,9 +218,9 @@ export function AssistantReply({
               <motion.span
                 key={statusKey}
                 aria-live="polite"
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
+                initial={{ opacity: 0, y: 3, filter: blurMask }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -3, filter: blurMask }}
                 transition={spring.snappy}
                 className={
                   "inline-flex items-center gap-1.5 text-caption font-medium " +

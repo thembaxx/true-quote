@@ -2,8 +2,8 @@
 
 import { useId, type ReactNode } from "react";
 import * as Switch from "@radix-ui/react-switch";
-import { motion } from "motion/react";
-import { press, spring } from "@/lib/motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,6 +30,7 @@ export function Toggle({
 }) {
   const labelId = useId();
   const descriptionId = useId();
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
@@ -54,7 +55,23 @@ export function Toggle({
           </span>
         )}
       </span>
-      {trailing && <span className="shrink-0 text-caption text-ink-muted">{trailing}</span>}
+      {trailing &&
+        (typeof trailing === "string" ? (
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={trailing}
+              initial={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="shrink-0 text-caption text-ink-muted"
+            >
+              {trailing}
+            </motion.span>
+          </AnimatePresence>
+        ) : (
+          <span className="shrink-0 text-caption text-ink-muted">{trailing}</span>
+        ))}
       <Switch.Root
         checked={checked}
         disabled={disabled}
@@ -68,7 +85,7 @@ export function Toggle({
           "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked
             ? "justify-end border-ink bg-ink"
-            : "justify-start border-line-strong bg-muted group-hover/toggle:border-ink-subtle/60",
+            : "justify-start border-line-strong bg-muted [@media(hover:hover)_and_(pointer:fine)]:group-hover/toggle:border-ink-subtle/60",
         )}
       >
         <Switch.Thumb asChild>
@@ -76,7 +93,7 @@ export function Toggle({
             layout
             transition={spring.snappy}
             className={cn(
-              "block size-6 rounded-full transition-[scale,background-color] duration-micro",
+              "block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
               !disabled && "group-active/toggle:scale-x-[1.16]",
               checked ? "origin-right bg-canvas" : "origin-left bg-surface-raised",
             )}

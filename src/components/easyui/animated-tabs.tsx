@@ -42,6 +42,7 @@ export function AnimatedTabs({
   const activeTab = controlledActiveTab !== undefined ? controlledActiveTab : internalActiveTab;
   const uniqueId = useId();
   const reduce = useReducedMotion();
+  const [keyboardModality, setKeyboardModality] = useState(false);
   const indicatorLayoutId = customLayoutId || `active-tab-indicator-${uniqueId}`;
 
   const handleTabClick = (tabId: string) => {
@@ -56,6 +57,10 @@ export function AnimatedTabs({
       <div
         role="group"
         aria-label={ariaLabel}
+        onPointerDownCapture={() => setKeyboardModality(false)}
+        onKeyDownCapture={(event) => {
+          if (event.key === "Enter" || event.key === " ") setKeyboardModality(true);
+        }}
         className={cx(
           "inline-flex min-h-11 select-none items-center gap-0.5 self-start rounded-control border border-line bg-line p-0.5",
           tabsContainerClassName,
@@ -83,7 +88,7 @@ export function AnimatedTabs({
                   layoutId={indicatorLayoutId}
                   aria-hidden
                   className="absolute inset-0 rounded-xs border border-edge/40 bg-surface-raised shadow-rest"
-                  transition={reduce ? { duration: 0 } : spring.snappy}
+                  transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
                 />
               )}
               <span className="relative z-10 flex items-center gap-1.5">

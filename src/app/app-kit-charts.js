@@ -214,7 +214,7 @@
       t = document.createElement("div");
       t.className = "chart-tip";
       t.style.cssText =
-        "position:absolute;pointer-events:none;padding:6px 8px;font:inherit;font-size:13px;line-height:1.5;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity 120ms ease;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--grid,#e5e7eb)";
+        "position:absolute;pointer-events:none;padding:6px 8px;font:inherit;font-size:13px;line-height:1.5;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity var(--duration-micro,120ms) var(--ease-ui,cubic-bezier(0.16,1,0.3,1));background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--grid,#e5e7eb)";
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
       el.appendChild(t);
     }

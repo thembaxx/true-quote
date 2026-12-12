@@ -208,9 +208,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={unit}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              initial={{ opacity: 0, y: 4, filter: reduce ? "blur(0px)" : "blur(2px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -4, filter: reduce ? "blur(0px)" : "blur(2px)" }}
               transition={{ duration: duration.micro, ease: ease.out }}
               className="text-caption text-ink-subtle"
             >

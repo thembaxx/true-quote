@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowUpRight, SlidersHorizontal, TrendDown, TrendUp } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import type { TurnChange, TurnSummary } from "@/lib/turn-summary";
 import { Tooltip } from "@/components/ui/Tooltip";
 
@@ -34,6 +34,8 @@ export function PinnedVerdict({
   onWhatIf?: () => void;
   onJump: () => void;
 }) {
+  const reduceMotion = useReducedMotion();
+  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <div
       data-material="surface"
@@ -76,7 +78,7 @@ export function PinnedVerdict({
               aria-label="Adjust details"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               <span className="hidden min-[480px]:inline">Adjust details</span>
@@ -91,23 +93,47 @@ export function PinnedVerdict({
           button's accessible name above, and in the desk's live
           announcement. The dock height is measured by the desk, so the
           second line's height is absorbed by the bottom padding. */}
-      <p className="line-clamp-2 pb-2 text-caption text-ink-subtle">{summary.basis}</p>
-      {change && (
-        <p className="flex items-center gap-1.5 pb-2 text-caption">
-          {change.tone === "gain" ? (
-            <TrendDown aria-hidden className="size-3.5 shrink-0 text-verify" weight="bold" />
-          ) : (
-            <TrendUp aria-hidden className="size-3.5 shrink-0 text-warn" weight="bold" />
-          )}
-          <Figure
-            value={formatZar(change.zar)}
-            size="row"
-            tone={change.tone === "gain" ? "verify" : "warn"}
-            className="shrink-0"
-          />
-          <span className="text-ink-muted">{change.label}</span>
-        </p>
-      )}
+      <p className="line-clamp-2 pb-2 text-caption text-ink-subtle">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={summary.basis}
+            initial={{ opacity: 0, y: 3, filter: blurMask }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -3, filter: blurMask }}
+            transition={{ duration: duration.micro, ease: ease.out }}
+            className="block"
+          >
+            {summary.basis}
+          </motion.span>
+        </AnimatePresence>
+      </p>
+      <AnimatePresence initial={false}>
+        {change && (
+          <motion.div
+            key="change"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={spring.gentle}
+            className="overflow-hidden"
+          >
+            <p className="flex items-center gap-1.5 pb-2 text-caption">
+              {change.tone === "gain" ? (
+                <TrendDown aria-hidden className="size-3.5 shrink-0 text-verify" weight="bold" />
+              ) : (
+                <TrendUp aria-hidden className="size-3.5 shrink-0 text-warn" weight="bold" />
+              )}
+              <Figure
+                value={formatZar(change.zar)}
+                size="row"
+                tone={change.tone === "gain" ? "verify" : "warn"}
+                className="shrink-0"
+              />
+              <span className="text-ink-muted">{change.label}</span>
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

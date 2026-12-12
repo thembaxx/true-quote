@@ -165,11 +165,18 @@ export function SectionGrid({
   // scroll-linked transform — no CSS-variable writes on the scroll path,
   // since an inherited custom property change recalcs every card subtree.
   const activeRef = useRef(0);
+  // Snap offsets measured at layout-change time (measureGridShape), so the
+  // scroll path never reads item rects per frame. offsetLeft differences are
+  // transform-independent layout positions — the depth scale is visual only.
+  const snapCacheRef = useRef<{ offsets: number[]; step: number } | null>(null);
   const scrollFrame = useRef<number | null>(null);
   const glideFrame = useRef<number | null>(null);
   const glidingRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
+  // Whether the last paging input was the keyboard: pager dot and counter
+  // land instantly for keys, glide/roll for buttons and native scroll.
+  const [pagerInstant, setPagerInstant] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
   // Wide-grid form, measured from the section itself (the container the CSS
   // breakpoint reads), so layout transitions follow the grid/deck switch
@@ -352,6 +359,20 @@ export function SectionGrid({
         node instanceof HTMLElement && !node.classList.contains("section-grid"),
     );
 
+  const measureSnapOffsets = useCallback((el: HTMLElement, items: HTMLElement[]) => {
+    if (items.length === 0) {
+      snapCacheRef.current = null;
+      return;
+    }
+    const origin = items[0].offsetLeft;
+    const offsets = items.map((item) => Math.max(0, item.offsetLeft - origin));
+    const step = offsets.length > 1 ? offsets[1] - offsets[0] : 0;
+    snapCacheRef.current = {
+      offsets,
+      step: step > 16 ? step : Math.max(1, el.clientWidth * 0.86 + 16),
+    };
+  }, []);
+
   const measureDeckStep = (el: HTMLElement, items: HTMLElement[]) => {
     const measured =
       items.length > 1
@@ -377,7 +398,8 @@ export function SectionGrid({
     setRecordGrid(sectionWidth >= RECORD_GRID_MIN_WIDTH_PX);
     const renderedColumns = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean);
     setGridColumnCount(renderedColumns.length);
-  }, [setDesktopGrid, setGridColumnCount, setRecordGrid]);
+    measureSnapOffsets(el, deckItems(el));
+  }, [setDesktopGrid, setGridColumnCount, setRecordGrid, measureSnapOffsets]);
 
   const syncDeckMetrics = useCallback(() => {
     const el = scroller.current;
@@ -385,17 +407,28 @@ export function SectionGrid({
     const items = deckItems(el);
     if (items.length === 0) return;
 
-    const { hasGeometry, step } = measureDeckStep(el, items);
+    // Scroll path reads only scrollLeft (plus the scroller's own scrollWidth
+    // for the clamp): snap offsets come from the cache measureGridShape
+    // maintains, so paging never forces layout per frame.
+    let cache = snapCacheRef.current;
+    if (!cache || cache.offsets.length !== items.length) {
+      measureSnapOffsets(el, items);
+      cache = snapCacheRef.current;
+    }
     const scrollLeft = el.scrollLeft;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
 
     let nearest = 0;
-    if (hasGeometry) {
-      const originLeft = items[0].getBoundingClientRect().left;
-      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    // A degenerate cache (zero-layout environments measure every offset as
+    // 0) must not drive nearest-index: fall back to the step estimate.
+    const cacheUsable =
+      cache !== null &&
+      cache.offsets.length === items.length &&
+      (cache.offsets[cache.offsets.length - 1] ?? 0) > 0;
+    if (cacheUsable && cache) {
       let bestDistance = Infinity;
-      items.forEach((item, index) => {
-        const rawSnap = Math.max(0, item.getBoundingClientRect().left - originLeft);
-        const snapLeft = maxScroll > 0 ? Math.min(maxScroll, rawSnap) : rawSnap;
+      cache.offsets.forEach((offset, index) => {
+        const snapLeft = maxScroll > 0 ? Math.min(maxScroll, offset) : offset;
         const distance = Math.abs(snapLeft - scrollLeft);
         if (distance < bestDistance) {
           bestDistance = distance;
@@ -403,7 +436,7 @@ export function SectionGrid({
         }
       });
     } else {
-      nearest = Math.round(scrollLeft / step);
+      nearest = Math.round(scrollLeft / Math.max(1, el.clientWidth * 0.86 + 16));
     }
 
     if (!glidingRef.current) {
@@ -413,7 +446,7 @@ export function SectionGrid({
         setActive(clamped);
       }
     }
-  }, [cardCount]);
+  }, [cardCount, measureSnapOffsets]);
 
   const cancelGlide = useCallback(() => {
     if (glideFrame.current !== null) {
@@ -476,19 +509,28 @@ export function SectionGrid({
     const list = deckItems(el);
     const { hasGeometry, step } = measureDeckStep(el, list);
     const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const cached = snapCacheRef.current;
+    const cacheUsable =
+      cached !== null &&
+      cached.offsets.length === list.length &&
+      (cached.offsets[cached.offsets.length - 1] ?? 0) > 0;
     const targetLeft =
-      hasGeometry && list[targetIndex]
-        ? Math.min(
-            maxScroll || Infinity,
-            Math.max(
-              0,
-              list[targetIndex].getBoundingClientRect().left - list[0].getBoundingClientRect().left,
-            ),
-          )
-        : targetIndex * step;
+      cacheUsable && cached.offsets[targetIndex] !== undefined
+        ? Math.min(maxScroll || Infinity, cached.offsets[targetIndex])
+        : hasGeometry && list[targetIndex]
+          ? Math.min(
+              maxScroll || Infinity,
+              Math.max(
+                0,
+                list[targetIndex].getBoundingClientRect().left -
+                  list[0].getBoundingClientRect().left,
+              ),
+            )
+          : targetIndex * step;
 
     activeRef.current = targetIndex;
     setActive(targetIndex);
+    setPagerInstant(instant);
     cancelGlide();
 
     if (reducedMotion || instant || typeof el.scrollLeft !== "number") {
@@ -892,9 +934,18 @@ export function SectionGrid({
               tabIndex={cardCount > 1 ? 0 : undefined}
               role={cardCount > 1 ? "group" : undefined}
               aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
-              onPointerDown={cancelGlide}
-              onTouchStart={cancelGlide}
-              onWheel={cancelGlide}
+              onPointerDown={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
+              onTouchStart={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
+              onWheel={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
               onKeyDown={(event) => {
                 if (cardCount <= 1) return;
                 if (event.key === "ArrowRight") {
@@ -976,7 +1027,9 @@ export function SectionGrid({
                               {current && (
                                 <motion.span
                                   layoutId={`deck-pager-${pagerId}`}
-                                  transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                                  transition={
+                                    reducedMotion || pagerInstant ? { duration: 0 } : spring.snappy
+                                  }
                                   className="absolute inset-x-0 h-1.5 rounded-full bg-accent-fill"
                                 />
                               )}
@@ -991,7 +1044,8 @@ export function SectionGrid({
                         (cardCount <= 8 ? " border-l border-line pl-2.5" : "")
                       }
                     >
-                      <RollCount value={Math.min(active + 1, cardCount)} /> / {cardCount}
+                      <RollCount value={Math.min(active + 1, cardCount)} instant={pagerInstant} /> /{" "}
+                      {cardCount}
                     </span>
                   </div>
                   <Tooltip label="Next option">

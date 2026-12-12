@@ -1,13 +1,14 @@
 "use client";
 
 import { Check, WarningCircle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { AuditStep } from "@/lib/audit-steps";
 import { duration, ease, spring, staggerDelay } from "@/lib/motion";
 
 export type AuditRowState = "done" | "active" | "pending" | "failed";
 
 function Marker({ state }: { state: AuditRowState }) {
+  const reduceMotion = useReducedMotion();
   if (state === "done") {
     return (
       <motion.span
@@ -35,11 +36,15 @@ function Marker({ state }: { state: AuditRowState }) {
       className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-line-strong"
     >
       {state === "active" ? (
-        <motion.span
-          animate={{ scale: [1, 1.45, 1], opacity: [0.7, 1, 0.7] }}
-          transition={{ repeat: Infinity, duration: 1.4, ease: ease.inOut }}
-          className="size-1.5 rounded-full bg-verify"
-        />
+        reduceMotion ? (
+          <span className="size-1.5 rounded-full bg-verify opacity-70" />
+        ) : (
+          <motion.span
+            animate={{ scale: [1, 1.45, 1], opacity: [0.7, 1, 0.7] }}
+            transition={{ repeat: Infinity, duration: 1.4, ease: ease.inOut }}
+            className="size-1.5 rounded-full bg-verify"
+          />
+        )
       ) : (
         <span className="size-1 rounded-full bg-line-strong" />
       )}

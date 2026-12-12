@@ -321,6 +321,8 @@ export function OnboardingFlow({
   const completedRef = useRef(false);
   const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  // Keyboard step changes (arrows) land instantly; pointer ones slide.
+  const [keyboardSteps, setKeyboardSteps] = useState(false);
   const [step, setStep] = useState<Step>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [customField, setCustomField] = useState<string | null>(null);
@@ -789,15 +791,18 @@ export function OnboardingFlow({
             event.preventDefault();
             headingRefs.current[step]?.focus({ preventScroll: true });
           }}
+          onPointerDownCapture={() => setKeyboardSteps(false)}
           onKeyDown={(event) => {
             const target = event.target as HTMLElement;
             if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
             if (target.closest('[role="radio"]')) return;
             if (event.key === "ArrowRight") {
               event.preventDefault();
+              setKeyboardSteps(true);
               goNext();
             } else if (event.key === "ArrowLeft") {
               event.preventDefault();
+              setKeyboardSteps(true);
               goPrev();
             }
           }}
@@ -913,6 +918,7 @@ export function OnboardingFlow({
                       <StepTransition
                         step={step}
                         direction={direction}
+                        instant={keyboardSteps}
                         onEntered={focusStepHeading}
                         className="mx-auto my-auto w-full max-w-xl py-6"
                       >

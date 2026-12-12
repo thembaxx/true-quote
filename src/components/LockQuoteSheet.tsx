@@ -13,7 +13,7 @@ import {
   ShareNetwork,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { RateCardNote } from "@/components/RateCardNote";
@@ -34,7 +34,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { press, spring, staggerDelay } from "@/lib/motion";
+import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 import { buildShareText } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
@@ -64,6 +64,8 @@ export function LockQuoteSheet({
   /** Reused details the person already set, so the sheet never asks twice. */
   profile: Profile;
 }) {
+  const reduceMotion = useReducedMotion();
+  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   const [callback, setCallback] = useState(false);
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [callbackRecorded, setCallbackRecorded] = useState(false);
@@ -329,15 +331,24 @@ export function LockQuoteSheet({
               }
               title={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
               onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
-              icon={
-                <BookmarkSimple
-                  aria-hidden
-                  className="size-4"
-                  weight={isSaved ? "fill" : "regular"}
-                />
-              }
             >
-              {isSaved ? "Quote kept" : "Keep quote"}
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={isSaved ? "kept" : "keep"}
+                  initial={{ opacity: 0, filter: blurMask }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, filter: blurMask }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <BookmarkSimple
+                    aria-hidden
+                    className="size-4"
+                    weight={isSaved ? "fill" : "regular"}
+                  />
+                  {isSaved ? "Quote kept" : "Keep quote"}
+                </motion.span>
+              </AnimatePresence>
             </Button>
             <Button
               variant="secondary"
@@ -345,7 +356,17 @@ export function LockQuoteSheet({
               onClick={() => void share()}
               icon={<ShareNetwork aria-hidden className="size-4" />}
             >
-              {copied ? "Copied" : "Share"}
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={copied ? "copied" : "share"}
+                  initial={{ opacity: 0, filter: blurMask }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, filter: blurMask }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                >
+                  {copied ? "Copied" : "Share"}
+                </motion.span>
+              </AnimatePresence>
             </Button>
             <Button
               variant="secondary"
@@ -354,7 +375,17 @@ export function LockQuoteSheet({
               loading={downloading}
               icon={<DownloadSimple aria-hidden className="size-4" />}
             >
-              {downloaded ? "Download again" : "Download schedule"}
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={downloaded ? "again" : "schedule"}
+                  initial={{ opacity: 0, filter: blurMask }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, filter: blurMask }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                >
+                  {downloaded ? "Download again" : "Download schedule"}
+                </motion.span>
+              </AnimatePresence>
             </Button>
           </div>
           <p role="status" aria-live="polite" className="sr-only">
@@ -384,7 +415,7 @@ export function LockQuoteSheet({
                 aria-controls="lock-details-fields"
                 whileTap={press}
                 transition={spring.snappy}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown

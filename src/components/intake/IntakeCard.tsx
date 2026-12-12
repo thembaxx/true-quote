@@ -16,7 +16,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -286,10 +286,21 @@ export function IntakeCard({
     setDeclined(true);
   };
 
+  // Keyboard-driven advances (Enter in a field, Space/Enter on the step
+  // buttons) land instantly; pointer advances keep the spring slide. The
+  // capture handlers on the section root set this before the change renders.
+  const [keyboardAdvance, setKeyboardAdvance] = useState(false);
+  const stepTransition = reduce
+    ? { duration: duration.micro, ease: ease.out }
+    : keyboardAdvance
+      ? { duration: 0 }
+      : spring.gentle;
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Enter" || event.shiftKey) return;
     if ((event.target as HTMLElement).tagName !== "INPUT") return;
     event.preventDefault();
+    setKeyboardAdvance(true);
     advance();
   };
 
@@ -334,6 +345,10 @@ export function IntakeCard({
   return (
     <motion.section
       ref={sectionRef}
+      onPointerDownCapture={() => setKeyboardAdvance(false)}
+      onKeyDownCapture={(event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === "Enter" || event.key === " ") setKeyboardAdvance(true);
+      }}
       aria-labelledby={titleId}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
@@ -365,7 +380,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.gentle}
+            transition={stepTransition}
             className="flex flex-col gap-4"
             onKeyDown={onKeyDown}
           >
@@ -471,7 +486,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.gentle}
+            transition={stepTransition}
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col">
@@ -502,7 +517,7 @@ export function IntakeCard({
             initial={reduce ? { opacity: 0 } : "enter"}
             animate={reduce ? { opacity: 1 } : "center"}
             exit={reduce ? { opacity: 0 } : "exit"}
-            transition={reduce ? { duration: 0.1 } : spring.gentle}
+            transition={stepTransition}
             className="flex flex-col gap-4"
           >
             <div className="flex items-center justify-between gap-3">
@@ -529,8 +544,15 @@ export function IntakeCard({
 
             <ul className="flex flex-col rounded-row border border-line/60 bg-inset px-3.5">
               {steps.map((id, index) => (
-                <li
+                <motion.li
                   key={id}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: duration.short,
+                    ease: ease.out,
+                    delay: staggerDelay(index),
+                  }}
                   className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
                 >
                   <div className="min-w-0">
@@ -546,12 +568,12 @@ export function IntakeCard({
                     whileTap={declined || submitted ? undefined : press}
                     transition={spring.snappy}
                     aria-label={`Edit ${FIELDS[id].label}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <PencilSimple aria-hidden className="size-3.5" />
                     Edit
                   </motion.button>
-                </li>
+                </motion.li>
               ))}
             </ul>
 
@@ -559,9 +581,16 @@ export function IntakeCard({
               <div>
                 <p className="text-caption text-ink-subtle">Already given</p>
                 <ul className="mt-1.5 flex flex-col rounded-row border border-line/60 bg-inset px-3.5">
-                  {contextEntries.map((id) => (
-                    <li
+                  {contextEntries.map((id, index) => (
+                    <motion.li
                       key={id}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: duration.short,
+                        ease: ease.out,
+                        delay: staggerDelay(index),
+                      }}
                       className="flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-0"
                     >
                       <div className="min-w-0">
@@ -570,7 +599,7 @@ export function IntakeCard({
                           {formatAnswer(id, answers[id])}
                         </p>
                       </div>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>
@@ -591,22 +620,33 @@ export function IntakeCard({
                 disabled={submitted || declined || !allValid}
                 className="flex-1"
               >
-                <motion.span
-                  key={submitted ? "sent" : "submit"}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                  animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
-                  className="inline-flex items-center gap-1.5"
-                >
-                  {submitted ? (
-                    <>
-                      <Check aria-hidden className="size-4" weight="bold" />
-                      Details sent
-                    </>
-                  ) : (
-                    submitLabel
-                  )}
-                </motion.span>
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.span
+                    key={submitted ? "sent" : "submit"}
+                    initial={
+                      reduce
+                        ? { opacity: 0, filter: "blur(0px)" }
+                        : { opacity: 0, y: 4, filter: "blur(2px)" }
+                    }
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={
+                      reduce
+                        ? { opacity: 0, filter: "blur(0px)" }
+                        : { opacity: 0, y: -4, filter: "blur(2px)" }
+                    }
+                    transition={{ duration: duration.micro, ease: ease.out }}
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    {submitted ? (
+                      <>
+                        <Check aria-hidden className="size-4" weight="bold" />
+                        Details sent
+                      </>
+                    ) : (
+                      submitLabel
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </Button>
             </div>
 
@@ -631,7 +671,7 @@ export function IntakeCard({
             onClick={decline}
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             I can&apos;t share these
           </motion.button>

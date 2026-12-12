@@ -134,7 +134,7 @@ export default function DataUsagePage() {
           </p>
           <a
             href="#how-a-comparison-is-made"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Read how a comparison is made
             <span
@@ -155,7 +155,7 @@ export default function DataUsagePage() {
           </p>
           <Link
             href="/help"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             See where the prices come from
             <span
@@ -177,7 +177,7 @@ export default function DataUsagePage() {
           </p>
           <a
             href="#what-is-stored-and-for-how-long"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Read what is stored, and for how long
             <span

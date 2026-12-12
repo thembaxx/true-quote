@@ -11,6 +11,7 @@ import {
   cardEntranceTransition,
   cardExit,
   duration,
+  ease,
   spring,
   staggerDelay,
 } from "@/lib/motion";
@@ -181,7 +182,7 @@ export function ChartCard({
                     transition={{
                       ...spring.gentle,
                       delay: arriveDelay + staggerDelay(index),
-                      opacity: { duration: duration.short },
+                      opacity: { duration: duration.short, ease: ease.out },
                     }}
                   />
                   {other && (
@@ -196,7 +197,7 @@ export function ChartCard({
                       transition={{
                         ...spring.gentle,
                         delay: arriveDelay + staggerDelay(index),
-                        opacity: { duration: duration.short },
+                        opacity: { duration: duration.short, ease: ease.out },
                       }}
                     />
                   )}
@@ -219,10 +220,10 @@ export function ChartCard({
         )}
         <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
-            {first.label} · <CountUp value={first.valueZar} format={formatZar} duration={560} />
+            {first.label} · <CountUp value={first.valueZar} format={formatZar} duration={280} />
           </span>
           <span>
-            {last.label} · <CountUp value={last.valueZar} format={formatZar} duration={560} />
+            {last.label} · <CountUp value={last.valueZar} format={formatZar} duration={280} />
           </span>
         </div>
         {caption && (

@@ -507,7 +507,9 @@ export function IntakeDate({
               transition={{ duration: duration.micro, ease: ease.out }}
               style={{ maxHeight: popMaxH }}
               className={`squircle absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
-                dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
+                dropUp
+                  ? "bottom-full mb-1.5 origin-bottom-right"
+                  : "top-full mt-1.5 origin-top-right"
               }`}
             >
               <div className="sticky top-0 z-10 flex items-center justify-between gap-1 bg-surface-raised">

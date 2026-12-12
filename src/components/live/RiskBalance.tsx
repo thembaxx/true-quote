@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
-import { spring } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 
 export interface RiskSide {
   label: string;
@@ -29,7 +29,7 @@ function CompareRow({
         <motion.span
           initial={{ scaleX: 0 }}
           animate={{ scaleX: widthPct / 100 }}
-          transition={spring.gentle}
+          transition={{ duration: duration.micro, ease: ease.out }}
           style={{ transformOrigin: "left" }}
           className={`${BAR} w-full ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
         />
@@ -98,7 +98,7 @@ export function RiskBalance({
             <motion.span
               initial={{ x: "100%" }}
               animate={{ x: `${leftPct}%` }}
-              transition={spring.gentle}
+              transition={{ duration: duration.micro, ease: ease.out }}
               className={`${BAR} absolute inset-0 bg-warn/80`}
             />
           </div>
