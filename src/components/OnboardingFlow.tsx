@@ -57,25 +57,25 @@ const CATEGORY_CARDS: readonly {
   {
     id: "medical",
     label: "Medical aid",
-    detail: "Hospital plans and day-to-day cover",
+    detail: "Plans & day-to-day cover",
     Icon: Heartbeat,
   },
   {
     id: "car",
     label: "Car and asset cover",
-    detail: "Cover priced by car value, excess led",
+    detail: "By car value, excess led",
     Icon: Car,
   },
   {
     id: "loan",
     label: "Personal loans",
-    detail: "Rates with initiation fees led",
+    detail: "Rates, initiation fees led",
     Icon: Bank,
   },
   {
     id: "card",
     label: "Credit cards",
-    detail: "Monthly fees and interest led",
+    detail: "Monthly fees, interest led",
     Icon: CreditCard,
   },
 ];
@@ -133,7 +133,7 @@ function ChoiceRow({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`flex w-full items-center gap-3.5 rounded-3xl border px-4 py-3.5 text-left transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
+      className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-accent bg-accent-soft/50 shadow-rest"
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
@@ -153,7 +153,7 @@ function IconTile({ selected, children }: { selected: boolean; children: ReactNo
   return (
     <span
       aria-hidden
-      className={`grid size-12 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out ${
+      className={`grid size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out ${
         selected ? "bg-accent-fill text-on-accent" : "bg-accent-soft/70 text-accent"
       }`}
     >
@@ -448,8 +448,54 @@ export function OnboardingFlow({
         ? "Dial in the baseline"
         : "Which catch matters most to you?";
 
+  // The pinned one-line summary above the footer CTA: the persistent anchor
+  // across steps (Anything's fixed composer, translated). It only ever
+  // restates choices already made on screen, so it can never promise a
+  // figure the rate tables do not carry.
+  const baselineSummary = ((): string => {
+    switch (category) {
+      case "car":
+        return `Car cover · ${formatZar(draft.valueZar)}`;
+      case "loan":
+        return `Personal loan · ${formatZar(draft.amountZar)} · ${draft.termMonths} months`;
+      case "card":
+        return draft.cardIntent === "limit"
+          ? `Credit card · ${formatZar(draft.limitZar)} limit`
+          : `Pay off ${formatZar(draft.balanceZar)} · ${formatZar(draft.paymentZar)}/mo`;
+      default: {
+        const adults = draft.adults === 1 ? "1 adult" : `${draft.adults} adults`;
+        const children =
+          draft.children === 0
+            ? "no children"
+            : draft.children === 1
+              ? "1 child"
+              : `${draft.children} children`;
+        return `Medical aid · ${adults} · ${children}`;
+      }
+    }
+  })();
+
+  // Step 1's catch example, inside the subtext (always above the fold:
+  // an under-the-rows preview would sit below it on phone heights).
+  const categoryLeadCatch = category ? CATCHES_FOR_CATEGORY[category][0] : null;
+
+  // The completion beat as a short causal cascade (checked → catch led →
+  // figures) inside the existing celebration window, instead of an idle
+  // check: the wait reads as verification, not decoration. The wording
+  // states intent, never a check that has not run yet.
+  const leadingCatch = draft.catches[0];
+  const celebrationTicks: readonly string[] = category
+    ? [
+        `${{ medical: "Medical aid", car: "Car cover", loan: "Personal loan", card: "Credit card" }[category]} baseline set`,
+        leadingCatch
+          ? `Leading with ${CATCH_LABELS[leadingCatch].charAt(0).toLowerCase()}${CATCH_LABELS[leadingCatch].slice(1)}`
+          : "Every card leads with its catch",
+        "Figures from the rate tables",
+      ]
+    : [];
+
   const renderSlide1 = () => (
-    <StaggerDeck role="group" aria-label="Comparison" className="mt-7 flex flex-col gap-3">
+    <StaggerDeck role="group" aria-label="Comparison" className="mt-5 flex flex-col gap-2.5">
       {CATEGORY_CARDS.map((card) => {
         const selected = category === card.id;
         return (
@@ -816,7 +862,7 @@ export function OnboardingFlow({
             data-material="surface"
             className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-md backdrop-saturate-150"
           >
-            <header className="shrink-0 px-6 pt-6 sm:px-8">
+            <header className="shrink-0 px-6 pt-4 sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
                 <span className="text-callout font-medium text-ink-muted">Onboarding</span>
                 <span className="flex items-center gap-2">
@@ -841,7 +887,7 @@ export function OnboardingFlow({
                 aria-valuemin={1}
                 aria-valuemax={3}
                 aria-valuenow={step}
-                className="mx-auto mt-3 flex w-full max-w-xl gap-1.5"
+                className="mx-auto mt-2 flex w-full max-w-xl gap-1.5"
               >
                 {STEPS.map((segment) => (
                   <button
@@ -895,6 +941,29 @@ export function OnboardingFlow({
                 <p className="mt-3 max-w-[38ch] text-body text-ink-muted">
                   Running your side-by-side comparison. Catch first, figures from the rate tables.
                 </p>
+                <ul className="mt-7 flex w-fit max-w-full flex-col items-start gap-2.5 text-left">
+                  {celebrationTicks.map((tick, index) => (
+                    <motion.li
+                      key={tick}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={
+                        reduce
+                          ? { duration: duration.micro, ease: EASE_EDITORIAL }
+                          : { ...SPRING_TACTILE, delay: 0.12 + index * 0.28 }
+                      }
+                      className="flex items-center gap-2.5 text-callout text-ink-muted"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent"
+                      >
+                        <Check aria-hidden className="size-3" weight="bold" />
+                      </span>
+                      {tick}
+                    </motion.li>
+                  ))}
+                </ul>
                 <motion.button
                   type="button"
                   onClick={completeNow}
@@ -920,7 +989,7 @@ export function OnboardingFlow({
                         direction={direction}
                         instant={keyboardSteps}
                         onEntered={focusStepHeading}
-                        className="mx-auto my-auto w-full max-w-xl py-6"
+                        className="mx-auto my-auto w-full max-w-xl py-4"
                       >
                         <h2
                           ref={(el) => {
@@ -931,8 +1000,30 @@ export function OnboardingFlow({
                         >
                           {slideTitle(step)}
                         </h2>
-                        <p className="mt-3 max-w-[44ch] text-body text-ink-muted">
+                        <p className="mt-2 max-w-[44ch] text-body text-ink-muted">
                           {stepSubtext(step)}
+                          {step === 1 && categoryLeadCatch && (
+                            <>
+                              {" "}
+                              <AnimatePresence mode="popLayout" initial={false}>
+                                <motion.span
+                                  key={categoryLeadCatch}
+                                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                  transition={{
+                                    duration: reduce ? duration.micro : duration.short,
+                                    ease: EASE_EDITORIAL,
+                                  }}
+                                  className="inline-block"
+                                >
+                                  Catch first, e.g.{" "}
+                                  {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
+                                  {CATCH_LABELS[categoryLeadCatch].slice(1)}.
+                                </motion.span>
+                              </AnimatePresence>
+                            </>
+                          )}
                         </p>
                         {renderSlide(step)}
                       </StepTransition>
@@ -940,8 +1031,28 @@ export function OnboardingFlow({
                   </div>
                 </div>
 
-                <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-8">
+                <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
                   <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
+                    <div
+                      aria-hidden
+                      className="flex h-5 items-center justify-center overflow-hidden px-2"
+                    >
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={baselineSummary}
+                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          transition={{
+                            duration: reduce ? duration.micro : duration.short,
+                            ease: EASE_EDITORIAL,
+                          }}
+                          className="block max-w-full truncate text-center text-footnote text-ink-muted"
+                        >
+                          {baselineSummary}
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
                     {step < 3 ? (
                       <motion.button
                         type="button"

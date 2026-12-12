@@ -119,6 +119,25 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
 });
 
+test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /Skip to free-text prompt/ }).click();
+  await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Fill the composer with: Compare medical aid/ }).click();
+
+  // The typewriter is visual-only (an aria-hidden overlay): the field's
+  // value is the complete prompt within a frame of the tap, never the
+  // intermediate prefixes a screen reader would otherwise be fed. The old
+  // per-tick value needed ~840ms to reach "Gauteng."; 400ms separates them.
+  await expect
+    .poll(async () => page.getByLabel("Describe what you need to compare").inputValue(), {
+      timeout: 400,
+    })
+    .toContain("Gauteng.");
+});
+
 test("onboarding calibrates medical aid and runs the comparison", async ({ page }) => {
   await page.goto("/");
 

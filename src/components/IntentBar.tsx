@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { ArrowUp, PencilSimpleLine, SlidersHorizontal, Stop } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -65,6 +65,27 @@ export function IntentBar({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const draftLoaded = useRef(false);
   const statusId = useId();
+  const reduceMotion = useReducedMotion();
+  const fillTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Visual-only typewriter prefix while a fill types in. The textarea
+  // itself always holds the full value from the first tick, so a screen
+  // reader focused into the field hears the complete prompt once instead
+  // of every intermediate prefix; only this overlay (aria-hidden) animates.
+  const [typedFill, setTypedFill] = useState<string | null>(null);
+  const stopFill = () => {
+    if (fillTimerRef.current) {
+      clearInterval(fillTimerRef.current);
+      fillTimerRef.current = null;
+    }
+    setTypedFill(null);
+  };
+
+  useEffect(
+    () => () => {
+      if (fillTimerRef.current) clearInterval(fillTimerRef.current);
+    },
+    [],
+  );
 
   // Restore the unsent draft from this tab, then keep it there as it changes.
   // Session-scoped like the transcript: closing the tab discards it.
@@ -95,18 +116,40 @@ export function IntentBar({
   }, [value]);
 
   // An example chip fills the composer (for editing) instead of sending.
+  // The fill types itself in (Anything's onboarding composer, translated):
+  // seeing the prompt arrive teaches that the box is editable text, in
+  // context. User-initiated only, never ambient: any keystroke, tap into
+  // the field, or submit cancels it and the full text simply appears, and
+  // reduced-motion fills land instantly (the pre-existing behaviour). The
+  // textarea value is the full text from the first tick; only the overlay
+  // prefix animates, so assistive tech never sees intermediate values.
   useEffect(() => {
     const onFill = (event: Event) => {
       const text = (event as CustomEvent<FillIntentDetail>).detail?.promptText;
       if (!text) return;
-      setValue(text);
+      stopFill();
       setCollapsed(false);
       setCompactOpen(true);
+      setValue(text);
       fieldRef.current?.focus();
+      if (reduceMotion || text.length <= 1) return;
+      const chunk = Math.max(1, Math.ceil(text.length / 70));
+      let index = chunk;
+      setTypedFill(text.slice(0, index));
+      fillTimerRef.current = setInterval(() => {
+        index += chunk;
+        if (index >= text.length) {
+          stopFill();
+          return;
+        }
+        setTypedFill(text.slice(0, index));
+      }, 12);
     };
     window.addEventListener(FILL_INTENT_EVENT, onFill);
     return () => window.removeEventListener(FILL_INTENT_EVENT, onFill);
-  }, []);
+    // stopFill only touches a ref, so reduceMotion alone re-registers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion]);
 
   useEffect(() => {
     const field = fieldRef.current;
@@ -147,6 +190,7 @@ export function IntentBar({
   }, [dock, busy]);
 
   const submit = (text: string) => {
+    stopFill();
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     try {
@@ -171,6 +215,9 @@ export function IntentBar({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Any key is the user taking over mid-fill: stop the overlay so caret
+    // navigation is visible again (arrow/Home keys never fire onChange).
+    stopFill();
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit(value);
@@ -280,22 +327,44 @@ export function IntentBar({
               </Tooltip>
             )}
 
-            <textarea
-              ref={fieldRef}
-              id="intent"
-              rows={1}
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              onKeyDown={handleKeyDown}
-              onFocus={handleFocus}
-              onBlur={() => setFocused(false)}
-              readOnly={busy}
-              aria-describedby={dock === "docked" && status ? statusId : undefined}
-              placeholder={placeholder}
-              autoComplete="off"
-              enterKeyHint="send"
-              className={fieldClassName}
-            />
+            <div className="relative min-w-0 flex-1">
+              <textarea
+                ref={fieldRef}
+                id="intent"
+                rows={1}
+                value={value}
+                onChange={(event) => {
+                  // A call here is the user taking over mid-fill (the
+                  // overlay ticks never touch this field's value), so the
+                  // fill stops and their edit stands.
+                  stopFill();
+                  setValue(event.target.value);
+                }}
+                onPointerDown={() => stopFill()}
+                onKeyDown={handleKeyDown}
+                onFocus={handleFocus}
+                onBlur={() => setFocused(false)}
+                readOnly={busy}
+                aria-describedby={dock === "docked" && status ? statusId : undefined}
+                placeholder={placeholder}
+                autoComplete="off"
+                enterKeyHint="send"
+                style={
+                  typedFill !== null && !showCollapsed
+                    ? { color: "transparent", caretColor: "transparent" }
+                    : undefined
+                }
+                className={`${fieldClassName} w-full`}
+              />
+              {typedFill !== null && !showCollapsed && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-3 py-2 text-field text-ink"
+                >
+                  {typedFill}
+                </div>
+              )}
+            </div>
 
             {showCollapsed ? (
               // A pencil, not the send arrow: tapping the pill only opens
