@@ -443,6 +443,16 @@ const CASES = [
     },
   ],
   [
+    "the decision window is ten minutes, pinned",
+    () => {
+      // The expiry case below ages its fixture by the imported constant, so
+      // it adapts to any window value. Pinning the product policy itself
+      // (ten minutes, per the README loop description) is what stops the
+      // window silently growing.
+      assert.equal(DECISION_WINDOW_MS, 600_000);
+    },
+  ],
+  [
     "a proposal older than the window expires",
     async () => {
       const id = "expired-decision";

@@ -34,3 +34,5 @@ jobs:
         id: seed
         run: echo "seed=$(( $(date +%s) % 900000000 + 100000000 ))" >> "$GITHUB_OUTPUT"
       - run: pnpm exec tear test --runs 2000 --seed ${{ steps.seed.outputs.seed }}
+      # Planted faults in the hardened paths must be caught by their suites.
+      - run: pnpm test:mutations
