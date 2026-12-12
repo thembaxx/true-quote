@@ -347,7 +347,9 @@ describe("POST /api/generate-ui guards", () => {
     expect(response.status).toBe(200);
     const body = await response.text();
     expect(body).toContain("UnavailableCard");
-    expect(body).toContain("at most 6 adults");
+    // The deterministic gate card words the limit ("six adults") so the
+    // refusal turn itself carries no untraced figure.
+    expect(body).toContain("at most six adults");
     expect(body).not.toContain("tool-input-available");
   });
 

@@ -18,7 +18,9 @@ import {
   formatStatedDetails,
   householdBeyondPricingRange,
   mergeStatedDetails,
+  networkQuestion,
 } from "@/lib/intake";
+import { createGateCardModel, gateCardFor } from "@/lib/gate-card";
 import {
   canPriceDespiteDecline,
   isConceptualOnly,
@@ -188,7 +190,6 @@ export function createGenerateHandler(
     // the selector retires a dead stage in favour of the next one (see model-fallback.ts):
     // Gemini primary, Gemini fallback, then Flovia when configured.
     const stage = models.current();
-    const model = makeModel(stage);
 
     // A turn that has not supplied a required detail must not be priced with an
     // invented one. Read the person's own words, then close the tools for the
@@ -261,6 +262,19 @@ export function createGenerateHandler(
                 : statedText
                   ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
                   : "";
+
+    // Turns the gate has already decided (missing details, unpriceable asks)
+    // emit their card deterministically server-side instead of spending a
+    // model call on a fixed form whose emission varied by run. Priced,
+    // conceptual, declined and mixed turns still go to the selected model.
+    const gateCard = gateCardFor({
+      missing,
+      unpriceable,
+      beyondRange,
+      network: networkQuestion(latestUserText),
+      tools: toolsForText(latestUserText),
+    });
+    const model = gateCard ? createGateCardModel(gateCard) : makeModel(stage);
 
     let modelMessages;
     try {

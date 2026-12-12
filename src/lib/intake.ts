@@ -1120,7 +1120,7 @@ function countMentions(text: string, noun: RegExp, options: MentionOptions = {})
         // ordinary household as beyond the pricing range.
         if (
           /^\s*(?:are|is)\b/i.test(after) &&
-          /\d+(?:\s*,\s*\d+|\s+and\s+\d+)+$/.test(before.slice(0, last.index) + last[0])
+          /\d+(?:\s*,\s*\d+|\s+and\s+\d+)+$/i.test(before.slice(0, last.index) + last[0])
         ) {
           continue;
         }
@@ -1698,7 +1698,7 @@ export function declinedDetails(text: string): boolean {
   return DECLINE.test(text);
 }
 
-const UNPRICEABLE = [
+const NETWORK_PATTERNS = [
   // A network *question*, not the word alone: a submitted province line
   // ("network note only") must never read as a hospital-list ask.
   /\b(?:which hospitals?|hospital list|network hospitals?|hospital network|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
@@ -1706,6 +1706,15 @@ const UNPRICEABLE = [
   // in my network?"), still a network question, never a priced ask.
   /\bis\s+(?:[a-z][a-z'-]*\s+){0,2}?in\s+(?:my|the|your)\s+network\b/i,
   /\b(?:hospitals?|doctors?|specialists?|facilities|facility|providers?)\b[^.\n]{0,30}\bin\s+(?:my|the|your)\s+network\b/i,
+];
+
+/** Whether the turn asks which hospitals/providers a plan covers. */
+export function networkQuestion(text: string): boolean {
+  return NETWORK_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+const UNPRICEABLE = [
+  ...NETWORK_PATTERNS,
   /\b(?:live|current) rate card\b|\brate card today\b|\beffective rate\b/i,
   /\brank\b[^.\n]{0,60}\b(?:medical|car|insurance|loan)\b[^.\n]{0,40}\b(?:against|vs|versus)\b/i,
 ];

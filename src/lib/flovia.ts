@@ -153,17 +153,16 @@ function responseText(body: unknown): string {
 function httpError(status: number, body: unknown): FloviaError {
   const error = isRecord(body) && isRecord(body.error) ? body.error : {};
   const code = typeof error.code === "string" ? error.code : `http_${status}`;
-  const message =
-    typeof error.message === "string" && error.message
-      ? error.message
-      : `Flovia generation failed with HTTP ${status}.`;
+  // The provider's message text never reaches ours: an upstream error can
+  // echo request data back, and this error surfaces in streams and logs.
+  const message = `Flovia generation refused (${code}).`;
   const executed =
     code === "generation_unknown" || code === "upstream_unknown" || code === "operation_retired"
       ? "unknown"
       : code.startsWith("answer_")
         ? "yes"
         : "no";
-  return new FloviaError(`Flovia generation refused (${code}): ${message}`, {
+  return new FloviaError(message, {
     status,
     code,
     executed,
@@ -265,11 +264,8 @@ export async function generateFloviaText(args: FloviaGenerateArgs): Promise<Flov
   if (status === "failed") {
     const error = isRecord(parsed) && isRecord(parsed.error) ? parsed.error : {};
     const code = typeof error.code === "string" ? error.code : "generation_failed";
-    const message =
-      typeof error.message === "string" && error.message
-        ? error.message
-        : "Flovia generation failed.";
-    throw new FloviaError(`Flovia generation failed (${code}): ${message}`, {
+    // Provider message text is dropped for the same reason as in httpError.
+    throw new FloviaError(`Flovia generation failed (${code}).`, {
       status: response.status,
       code,
       executed: "yes",
