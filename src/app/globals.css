@@ -512,15 +512,26 @@
  * shape a notch softer. The explicit .squircle class keeps older call
  * sites honest; the attribute rule makes the shape hold everywhere a
  * rounded-* utility lands, including surfaces built later.
- * True circles are the one exception, because they have no corners to
- * squircle: rounded-full (status dots, round icon buttons, progress
- * pills) and rounded-tile (the provider monogram circles) stay circular. */
+ * Stadium pills squircle too (rounded-full on a wide, short surface: the
+ * filter and header pills), so a pill bends the same way whether its
+ * author reached for rounded-full or the rounded-pill/rounded-control
+ * tokens. True circles are the one exception, because they have no
+ * corners to squircle: the provider monograms (rounded-tile) and every
+ * square size-* surface (status dots, round icon buttons, the send
+ * button, toggle knobs) stay circular. */
 .squircle {
   corner-shape: squircle;
 }
 
-[class*="rounded-"]:not([class*="rounded-full"]):not([class*="rounded-tile"]) {
+[class*="rounded-"]:not([class*="rounded-tile"]) {
   corner-shape: squircle;
+}
+
+/* Square size-* surfaces are circles, not stadiums: keep the round arc.
+ * Same specificity as the rule above and later in the file, so it wins
+ * for elements carrying both. */
+[class*="rounded-full"][class*="size-"] {
+  corner-shape: round;
 }
 
 /* ---- Provider tiles --------------------------------------------------------
