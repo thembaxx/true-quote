@@ -4,7 +4,9 @@
 //
 // Only text-policy checks run here — the ones that scan source text rather
 // than execute behaviour (field coverage by substring, the freeze list,
-// contrast token math, type-ramp line rules, agent-text rules). Behaviour
+// contrast token math, type-ramp line rules, agent-text rules, the secret
+// scan). Expanding tear failures instead of committing replay tokens is
+// enforced there. Behaviour
 // checks live in tests/unit/*.test.js under Vitest, where isolation,
 // filtering and coverage come from the runner instead of this harness.
 
@@ -17,6 +19,7 @@ const checks = [
   ["type", await import("./type-check.mjs")],
   ["agents", await import("./agent-text-check.mjs")],
   ["emdash", await import("./em-dash-check.mjs")],
+  ["secrets", await import("./secret-check.mjs")],
 ];
 
 let failed = 0;

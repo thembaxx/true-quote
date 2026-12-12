@@ -1,0 +1,7 @@
+# Tear regressions (tests/tear-regressions/*.dst.test.ts, expanded static
+# replays with no replay tokens committed) run under Bun's DST preload; see
+# `pnpm test:pins`.
+# The preload only engages for `bun test` on DST/importing files and leaves
+# plain Bun runs (including tear's own workers) untouched.
+[test]
+preload = ["@anomaly/tear/bun/preload"]

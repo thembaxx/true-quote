@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "skills": ["https://raw.githubusercontent.com/anomalyco/tear/dev/skills/"],
   "mcp": {
     "servers": {
       "e2e": {

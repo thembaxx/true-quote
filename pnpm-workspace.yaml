@@ -42,10 +42,15 @@ minimumReleaseAgeExclude:
   - oxfmt@0.82.0
   - oxlint@1.97.0
 permissions:
+  "@anomaly/tear":
+    build: true
+    skills: true
   ai:
     skills: true
   e2e:
     skills: true
+  skills:
+    build: true
 skills:
   dirs:
     - .agent/skills

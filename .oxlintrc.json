@@ -15,6 +15,7 @@
     ".agents/**",
     ".claude/**",
     ".data/**",
+    "tests/tear-regressions/**",
     ".taste/**",
     ".taste-skill/**",
     "design/**"

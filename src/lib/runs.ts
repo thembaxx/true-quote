@@ -297,6 +297,14 @@ export interface RunJournalOptions {
    * browser can replay.
    */
   redact?: readonly string[];
+  /**
+   * Clock for the recorded turn's timestamp. Defaults to the wall clock; the
+   * tear models (tests/tear) inject a fixed/stepped clock so retention and
+   * erasure interleavings replay exactly.
+   */
+  now?: () => number;
+  /** Set false to skip the process-wide retention kickoff (throwaway stores). */
+  startRetention?: boolean;
 }
 
 /**
@@ -370,7 +378,7 @@ export async function openRunJournal(
   let handle: Awaited<ReturnType<typeof open>>;
   let journalIno = 0;
   try {
-    kickOffRetention();
+    if (options.startRetention !== false) kickOffRetention();
     await mkdir(streamsDir(), { recursive: true, mode: 0o700 });
     await writeFile(file, "", "utf8");
     await rm(doneFile(chatId), { force: true });
@@ -433,7 +441,7 @@ export async function openRunJournal(
       if (erased) return null;
       await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
 
-      const turn = turnFrom(chatId, evidence, Date.now());
+      const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now());
       if (!turn) return null;
 
       // The turn and the event that counts it are one commitment: a log that counts a

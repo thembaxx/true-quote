@@ -33,6 +33,32 @@ jobs:
       # pnpm check = text-policy script checks + the full Vitest run.
       - run: pnpm check
 
+  tear:
+    name: tear
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Tear model tests run under Bun even in this Node project; the models
+      # themselves drive the real decisions/journal code in-process.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: pnpm install --frozen-lockfile
+      # Expanded static regressions (no replay tokens committed; see
+      # tests/tear-regressions), then the exploration models run. The Bun
+      # DST preload registers the single regression file with .only
+      # semantics and refuses to run under CI=true; the file is the whole
+      # pins suite, so the guard's concern does not apply here.
+      - run: pnpm test:pins
+        env:
+          CI: "false"
+      - run: pnpm test:tear
+
   e2e:
     name: e2e
     runs-on: ubuntu-latest

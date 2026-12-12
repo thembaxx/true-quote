@@ -14,6 +14,11 @@
 /coverage
 /.e2e/
 /test-results/
+# tear property-test failure database (model-test replays are tokens, not files)
+/.tear-failures/
+# tear replay-token manifest: tokens are never committed (pnpm check:secrets
+# enforces it); shrunk failures are expanded under tests/tear-regressions.
+/tear.pins.json
 
 # next.js
 /.next/

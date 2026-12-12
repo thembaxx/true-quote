@@ -161,6 +161,8 @@ pnpm test               # Vitest: HTTP handler guards and component behaviour
 pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile (CI matrix)
 pnpm test:e2e:fast      # e2e local tier: only the tests a change since HEAD can reach
 pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
+pnpm test:tear          # tear models: generated interleavings (needs Bun on PATH)
+pnpm test:pins          # pinned tear regressions (static DST replays)
 pnpm verify:local       # typecheck + lint + format + pnpm check + the fast e2e tier
 ```
 
@@ -174,6 +176,30 @@ last run's failures. `pnpm verify:local` chains the CI checks job and the fast t
 the one local command. CI still gates on the full Playwright matrix against the production
 build; the e2e tier never runs there, so an area the filter misjudges locally still meets
 every browser in CI.
+
+**Tear models.** The named cases above pin each rule once, in order. The tear
+models in `tests/tear` explore the orderings they cannot enumerate — propose,
+confirm, re-confirm and prune racing over the decision store; journal
+open/push/end/abort/erase/prune sequences; fake-LLM chunk sequences (clean,
+drifted, built-only, cut, unpriced) through the journal and grounding check
+into a lock attempt; and the rate-limit/model-selector guards under clock
+ticks and competing error kinds. Tear drives the real code in-process against
+a throwaway store per trial with injected clocks and ids, shrinks any failure
+to a minimal sequence, and prints a replay token that reproduces it exactly
+(`pnpm exec tear test tests/tear/decisions.tear.ts --replay <token>`, in the
+failure log only, never committed). Each model was proven against a planted
+bug (expiry check removed, erasure guard removed, abort ignored, any-error
+retires, journal never ended) before the
+plant was reverted. `tests/tear/route.tear.ts` goes one layer further: real
+Request objects through the generate/resume/decision handlers with the model
+answered at the AI SDK boundary. A shrunk failure is expanded into a static
+regression under `tests/tear-regressions`, with its steps inlined and no
+replay token committed (`pnpm check:secrets` enforces that), run by
+`pnpm test:pins` in CI. Tear runs in its own CI job, not inside `pnpm check`:
+model tests need Bun on PATH even in this Node project. Property-based testing stays on
+fast-check (`pnpm check:properties`); tear is used only for sequences and
+interleavings. A nightly job explores 2000 trials per model with a rotating
+seed.
 
 No model, no network, no build. The scripts import the app's own TypeScript from Node,
 resolving `@/...` through a small loader hook (`scripts/lib/alias-hooks.mjs`).

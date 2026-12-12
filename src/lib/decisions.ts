@@ -24,6 +24,20 @@ import type { RateRow } from "@/lib/verify/grounding";
 /** A proposed quote must be confirmed inside this window, or the figures are stale. */
 export const DECISION_WINDOW_MS = 10 * 60_000;
 
+/**
+ * Clock and id source for a decision write. Production uses the wall clock and
+ * `crypto.randomUUID()`; the tear models (tests/tear) inject a deterministic
+ * pair so expiry and double-confirm interleavings replay exactly. Defaults
+ * keep every existing caller byte-identical in behaviour.
+ */
+export interface DecisionDeps {
+  now?: () => number;
+  idgen?: () => string;
+}
+
+const depsNow = (deps: DecisionDeps): number => deps.now?.() ?? Date.now();
+const depsId = (deps: DecisionDeps): string => deps.idgen?.() ?? crypto.randomUUID();
+
 export const quoteSchema = z.object({
   productId: z.string().min(1).max(80),
   category: z.enum(["medical", "insurance", "credit"]),
@@ -270,17 +284,18 @@ function liveRows(live: LiveInput): RateRow[] {
   }));
 }
 
-function referenceFor(): string {
+function referenceFor(at: number, deps: DecisionDeps): string {
   // 48 bits of randomness (12 hex chars): collision odds stay negligible across a whole
   // store's binds, and insertBoundDecision's retry-on-conflict covers the tail regardless.
-  const random = crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
-  return `CC-${new Date().getFullYear()}-${random}`;
+  const random = depsId(deps).replace(/-/g, "").slice(0, 12).toUpperCase();
+  return `CC-${new Date(at).getFullYear()}-${random}`;
 }
 
 async function blocked(
   code: BlockCode,
   message: string,
   context: {
+    deps?: DecisionDeps;
     at: number;
     turnId?: string | null;
     turnOk?: boolean | null;
@@ -294,7 +309,7 @@ async function blocked(
 ): Promise<Blocked> {
   if (context.record !== false) {
     await recordEvent({
-      id: `blocked:${crypto.randomUUID()}`,
+      id: `blocked:${depsId(context.deps ?? {})}`,
       name: "lock_blocked",
       at: context.at,
       code,
@@ -315,13 +330,16 @@ async function blocked(
  * Checks a quote against the evidence for the turn that showed it, then records the
  * decision. The browser cannot lock a figure the server did not see.
  */
-export async function proposeDecision(request: {
-  chatId: string;
-  turnId?: string;
-  quote: Quote;
-  live?: LiveInput;
-}): Promise<ProposeResult> {
-  const at = Date.now();
+export async function proposeDecision(
+  request: {
+    chatId: string;
+    turnId?: string;
+    quote: Quote;
+    live?: LiveInput;
+  },
+  deps: DecisionDeps = {},
+): Promise<ProposeResult> {
+  const at = depsNow(deps);
   const { quote } = request;
   const turn: TurnRecord | null = request.turnId ? await waitForTurn(request.turnId) : null;
 
@@ -332,7 +350,7 @@ export async function proposeDecision(request: {
     return blocked(
       "unknown_turn",
       "That answer is not on the server record, so its figures cannot be shortlisted. Ask for the comparison again.",
-      { at, turnId: request.turnId, quote, chatId: request.chatId, record: false },
+      { at, deps, turnId: request.turnId, quote, chatId: request.chatId, record: false },
     );
   }
   if (turn && !turn.ok) {
@@ -342,7 +360,15 @@ export async function proposeDecision(request: {
     return blocked(
       "unverified_turn",
       `${reason}, so nothing in it can be shortlisted. Ask again and check what follows.`,
-      { at, turnId: turn.turnId, turnOk: turn.ok, turnAt: turn.at, quote, chatId: request.chatId },
+      {
+        at,
+        deps,
+        turnId: turn.turnId,
+        turnOk: turn.ok,
+        turnAt: turn.at,
+        quote,
+        chatId: request.chatId,
+      },
     );
   }
 
@@ -354,6 +380,7 @@ export async function proposeDecision(request: {
       "That product was never priced in this comparison, so there is no rate-table row to shortlist against.",
       {
         at,
+        deps,
         turnId: turn?.turnId,
         turnOk: turn?.ok,
         turnAt: turn?.at,
@@ -369,6 +396,7 @@ export async function proposeDecision(request: {
       `The rate table prices ${row.provider} ${row.name} at ${rand(row.monthlyZar)} a month, not ${rand(quote.monthlyZar)}. Shortlisting this card would post a figure that does not exist.`,
       {
         at,
+        deps,
         turnId: turn?.turnId,
         turnOk: turn?.ok,
         turnAt: turn?.at,
@@ -383,6 +411,7 @@ export async function proposeDecision(request: {
       `The rate table lists this product under ${row.provider}, not ${quote.provider}.`,
       {
         at,
+        deps,
         turnId: turn?.turnId,
         turnOk: turn?.ok,
         turnAt: turn?.at,
@@ -397,6 +426,7 @@ export async function proposeDecision(request: {
       `The rate table calls this product ${row.name}, not ${quote.name}.`,
       {
         at,
+        deps,
         turnId: turn?.turnId,
         turnOk: turn?.ok,
         turnAt: turn?.at,
@@ -411,6 +441,7 @@ export async function proposeDecision(request: {
       `That product is priced from the ${row.category} table, not ${quote.category}.`,
       {
         at,
+        deps,
         turnId: turn?.turnId,
         turnOk: turn?.ok,
         turnAt: turn?.at,
@@ -429,7 +460,7 @@ export async function proposeDecision(request: {
   };
   const pending: PendingRecord = {
     type: "pending",
-    id: crypto.randomUUID(),
+    id: depsId(deps),
     chatId: request.chatId,
     at,
     turnId: turn?.turnId ?? null,
@@ -533,6 +564,7 @@ function decideConfirm(
   callbackRequested: boolean,
   details: Record<string, string | number | boolean> | undefined,
   at: number,
+  deps: DecisionDeps = {},
 ): ConfirmOutcome {
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -597,7 +629,7 @@ function decideConfirm(
           // reference instead of replacing (deleting) the other customer's bound row.
           let reference: string | null = null;
           for (let attempt = 0; attempt < 8 && reference === null; attempt++) {
-            const candidate = referenceFor();
+            const candidate = referenceFor(at, deps);
             const inserted = insertBoundDecision(db, {
               type: "bound",
               id: pending.id,
@@ -648,13 +680,16 @@ function decideConfirm(
 }
 
 /** Records the human decision. The reference is issued here, never by the browser. */
-export async function confirmDecision(input: {
-  decisionId: string;
-  consent: boolean;
-  callbackRequested?: boolean;
-  details?: Record<string, string | number | boolean>;
-}): Promise<ConfirmResult> {
-  const at = Date.now();
+export async function confirmDecision(
+  input: {
+    decisionId: string;
+    consent: boolean;
+    callbackRequested?: boolean;
+    details?: Record<string, string | number | boolean>;
+  },
+  deps: DecisionDeps = {},
+): Promise<ConfirmResult> {
+  const at = depsNow(deps);
   const outcome = decideConfirm(
     store(),
     input.decisionId,
@@ -662,11 +697,13 @@ export async function confirmDecision(input: {
     input.callbackRequested === true,
     input.details,
     at,
+    deps,
   );
 
   if (outcome.status === "blocked") {
     return blocked(outcome.code, outcome.message, {
       at,
+      deps,
       turnId: outcome.pending?.turnId,
       turnOk: outcome.pending?.turnOk,
       turnAt: outcome.pending?.turnAt,
