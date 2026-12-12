@@ -35,6 +35,7 @@ import {
   CATCHES_FOR_CATEGORY,
   CATCH_LABELS,
   DEFAULT_ONBOARDING_CALIBRATION,
+  ONBOARDING_DRAFT_KEY,
   resolveCalibration,
   type CatchId,
   type MedicalPriority,
@@ -42,9 +43,56 @@ import {
   type OnboardingCategory,
   type OnboardingMetricEvent,
 } from "@/lib/onboarding";
+import { readLiveDraft } from "@/components/live/useLiveDraft";
 
 type Draft = Omit<OnboardingCalibration, "category"> & { category: OnboardingCategory | null };
 type Step = 1 | 2 | 3;
+
+/**
+ * Seeds the working draft from an interrupted-setup draft without normalizing
+ * it: a deliberately cleared amount is stored as 0 and must stay blank (and
+ * invalid) on reopen, where `resolveCalibration` would clamp it up to a
+ * passing minimum. Committed-calibration normalization still happens in
+ * `completeNow`. Only shape is validated here (finite numbers pass through,
+ * enum fields are checked against their lists).
+ */
+function draftFromStored(stored: Record<string, unknown>, base: OnboardingCalibration): Draft {
+  const merged: Draft = { ...base };
+  const categories: readonly string[] = ["medical", "car", "loan", "card"];
+  if (typeof stored.category === "string" && categories.includes(stored.category)) {
+    merged.category = stored.category as OnboardingCategory;
+  }
+  const numeric = [
+    "adults",
+    "children",
+    "valueZar",
+    "amountZar",
+    "termMonths",
+    "limitZar",
+    "balanceZar",
+    "paymentZar",
+  ] as const;
+  for (const key of numeric) {
+    const value = stored[key];
+    if (typeof value === "number" && Number.isFinite(value)) merged[key] = value;
+  }
+  if (stored.cardIntent === "payoff" || stored.cardIntent === "limit") {
+    merged.cardIntent = stored.cardIntent;
+  }
+  if (
+    stored.priority === "lowest-premium" ||
+    stored.priority === "zero-copayment" ||
+    stored.priority === "day-to-day"
+  ) {
+    merged.priority = stored.priority;
+  }
+  if (Array.isArray(stored.catches)) {
+    merged.catches = stored.catches.filter(
+      (catchId): catchId is CatchId => typeof catchId === "string",
+    );
+  }
+  return merged;
+}
 
 const STEPS: readonly Step[] = [1, 2, 3];
 
@@ -299,8 +347,10 @@ function SectionLabel({ children }: { children: ReactNode }) {
  * move with buttons, the progress segments, or arrow keys, drifting
  * directionally (`StepTransition`); a step cannot be left forwards until
  * its choices are valid.
- * Purely local — the draft lives here until the person finishes, so closing
- * mid-replay discards the edits and keeps the calibration they already had.
+ * Purely local — the draft is kept in this tab's session draft while the
+ * setup is open, so closing mid-replay resumes the edits next open (the
+ * stored calibration is untouched until the setup finishes, which clears
+ * the draft and dispatches the comparison immediately).
  */
 export function OnboardingFlow({
   initial,
@@ -317,19 +367,72 @@ export function OnboardingFlow({
 }) {
   const reduce = useReducedMotion();
   const headingRefs = useRef<Partial<Record<Step, HTMLHeadingElement | null>>>({});
-  const celebrationHeadingRef = useRef<HTMLHeadingElement>(null);
   const completedRef = useRef(false);
-  const finishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [celebrating, setCelebrating] = useState(false);
+  // An interrupted earlier open in this tab: its dials seed over the saved
+  // calibration (a link's calibration clears the draft before mount, in the
+  // desk, so shared links still win).
+  const [storedDraft] = useState(() => readLiveDraft(ONBOARDING_DRAFT_KEY));
   // Keyboard step changes (arrows) land instantly; pointer ones slide.
   const [keyboardSteps, setKeyboardSteps] = useState(false);
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<Step>(() =>
+    storedDraft?.step === 2 || storedDraft?.step === 3 ? storedDraft.step : 1,
+  );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [customField, setCustomField] = useState<string | null>(null);
   // Smart default: the entry-chip baseline category is preselected, so the
   // first slide can be passed with one tap and Continue already advances.
   const [draft, setDraft] = useState<Draft>(() =>
-    initial ? { ...initial } : { ...DEFAULT_ONBOARDING_CALIBRATION },
+    storedDraft
+      ? draftFromStored(storedDraft, initial ?? DEFAULT_ONBOARDING_CALIBRATION)
+      : initial
+        ? { ...initial }
+        : { ...DEFAULT_ONBOARDING_CALIBRATION },
+  );
+  // Draft persistence, trailed like the live drafts so a scrub never pays a
+  // storage write per tick; flushed on unmount unless the flow ended
+  // (complete/dismiss clears the key and disarms the flush).
+  const draftClearedRef = useRef(false);
+  const draftRef = useRef(draft);
+  const stepMirrorRef = useRef(step);
+  useEffect(() => {
+    draftRef.current = draft;
+    stepMirrorRef.current = step;
+  });
+  const clearDraft = () => {
+    draftClearedRef.current = true;
+    try {
+      window.sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
+    } catch {
+      // A refused store only costs the interrupted-setup resume.
+    }
+  };
+  useEffect(() => {
+    if (draftClearedRef.current) return;
+    const timer = setTimeout(() => {
+      try {
+        window.sessionStorage.setItem(
+          ONBOARDING_DRAFT_KEY,
+          JSON.stringify({ ...draftRef.current, step }),
+        );
+      } catch {
+        // A refused store only costs the interrupted-setup resume.
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [draft, step]);
+  useEffect(
+    () => () => {
+      if (draftClearedRef.current) return;
+      try {
+        window.sessionStorage.setItem(
+          ONBOARDING_DRAFT_KEY,
+          JSON.stringify({ ...draftRef.current, step: stepMirrorRef.current }),
+        );
+      } catch {
+        // A refused store only costs the interrupted-setup resume.
+      }
+    },
+    [],
   );
 
   const update = (patch: Partial<Draft>) => setDraft((previous) => ({ ...previous, ...patch }));
@@ -400,31 +503,23 @@ export function OnboardingFlow({
   const completeNow = () => {
     if (completedRef.current || !category) return;
     completedRef.current = true;
-    if (finishTimer.current) clearTimeout(finishTimer.current);
+    clearDraft();
     onComplete(resolveCalibration({ ...draft, category }));
   };
 
-  // Completion gets a beat of celebration before the comparison lands; the
-  // panel itself is one tap to skip ahead. It never gates the payoff long:
-  // just over a second, and a quarter of that under reduced motion.
+  // Finishing dispatches the comparison on the tap: no celebratory pause
+  // gates the first-value moment. The streaming skeleton and audit feed that
+  // follow are the arrival animation.
   const finish = () => {
     if (!category || !amountValid || completedRef.current) return;
-    setCelebrating(true);
-    finishTimer.current = setTimeout(completeNow, reduce ? 250 : 1100);
+    completeNow();
   };
 
-  useEffect(() => {
-    if (celebrating) celebrationHeadingRef.current?.focus({ preventScroll: true });
-  }, [celebrating]);
-
-  useEffect(
-    () => () => {
-      if (finishTimer.current) clearTimeout(finishTimer.current);
-    },
-    [],
-  );
-
-  const dismiss = () => onDismiss(step);
+  // Dismissing keeps the session draft: closing mid-setup (✕, Escape, skip)
+  // resumes the edits on the next open in this tab. Only finishing clears it.
+  const dismiss = () => {
+    onDismiss(step);
+  };
 
   const stepSubtext = (slide: Step): string =>
     slide === 1
@@ -478,21 +573,6 @@ export function OnboardingFlow({
   // Step 1's catch example, inside the subtext (always above the fold:
   // an under-the-rows preview would sit below it on phone heights).
   const categoryLeadCatch = category ? CATCHES_FOR_CATEGORY[category][0] : null;
-
-  // The completion beat as a short causal cascade (checked → catch led →
-  // figures) inside the existing celebration window, instead of an idle
-  // check: the wait reads as verification, not decoration. The wording
-  // states intent, never a check that has not run yet.
-  const leadingCatch = draft.catches[0];
-  const celebrationTicks: readonly string[] = category
-    ? [
-        `${{ medical: "Medical aid", car: "Car cover", loan: "Personal loan", card: "Credit card" }[category]} baseline set`,
-        leadingCatch
-          ? `Leading with ${CATCH_LABELS[leadingCatch].charAt(0).toLowerCase()}${CATCH_LABELS[leadingCatch].slice(1)}`
-          : "Every card leads with its catch",
-        "Figures from the rate tables",
-      ]
-    : [];
 
   const renderSlide1 = () => (
     <StaggerDeck role="group" aria-label="Comparison" className="mt-5 flex flex-col gap-2.5">
@@ -921,194 +1001,136 @@ export function OnboardingFlow({
               </div>
             </header>
 
-            {celebrating ? (
+            <>
               <div
-                className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center"
-                onClick={completeNow}
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Getting started steps"
+                className="flex min-h-0 flex-1 flex-col"
               >
-                <motion.span
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={spring.gentle}
-                  className="grid size-20 place-items-center rounded-full bg-accent-fill text-on-accent shadow-lift"
-                >
-                  <Check aria-hidden className="size-10" weight="bold" />
-                </motion.span>
-                <h2
-                  ref={celebrationHeadingRef}
-                  tabIndex={-1}
-                  className="mt-7 text-balance text-title-1 font-normal text-ink outline-none"
-                >
-                  You&rsquo;re set
-                </h2>
-                <p className="mt-3 max-w-[38ch] text-body text-ink-muted">
-                  Running your side-by-side comparison. Catch first, figures from the rate tables.
-                </p>
-                <ul className="mt-7 flex w-fit max-w-full flex-col items-start gap-2.5 text-left">
-                  {celebrationTicks.map((tick, index) => (
-                    <motion.li
-                      key={tick}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={
-                        reduce
-                          ? { duration: duration.micro, ease: EASE_EDITORIAL }
-                          : { ...SPRING_TACTILE, delay: 0.12 + index * 0.28 }
-                      }
-                      className="flex items-center gap-2.5 text-callout text-ink-muted"
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                  <div className="flex min-h-full flex-col px-6 sm:px-8">
+                    <StepTransition
+                      step={step}
+                      direction={direction}
+                      instant={keyboardSteps}
+                      onEntered={focusStepHeading}
+                      className="mx-auto my-auto w-full max-w-xl py-4"
                     >
-                      <span
-                        aria-hidden
-                        className="grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent"
+                      <h2
+                        ref={(el) => {
+                          headingRefs.current[step] = el;
+                        }}
+                        tabIndex={-1}
+                        className="text-balance text-title-1 font-normal text-ink outline-none"
                       >
-                        <Check aria-hidden className="size-3" weight="bold" />
-                      </span>
-                      {tick}
-                    </motion.li>
-                  ))}
-                </ul>
-                <motion.button
-                  type="button"
-                  onClick={completeNow}
-                  whileTap={{ scale: TAP_SCALE }}
-                  transition={SPRING_TACTILE}
-                  className={`${PRIMARY_BUTTON} mt-8 max-w-72 ${FOCUS_RING}`}
-                >
-                  See the comparison
-                </motion.button>
-              </div>
-            ) : (
-              <>
-                <div
-                  role="region"
-                  aria-roledescription="carousel"
-                  aria-label="Getting started steps"
-                  className="flex min-h-0 flex-1 flex-col"
-                >
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                    <div className="flex min-h-full flex-col px-6 sm:px-8">
-                      <StepTransition
-                        step={step}
-                        direction={direction}
-                        instant={keyboardSteps}
-                        onEntered={focusStepHeading}
-                        className="mx-auto my-auto w-full max-w-xl py-4"
-                      >
-                        <h2
-                          ref={(el) => {
-                            headingRefs.current[step] = el;
-                          }}
-                          tabIndex={-1}
-                          className="text-balance text-title-1 font-normal text-ink outline-none"
-                        >
-                          {slideTitle(step)}
-                        </h2>
-                        <p className="mt-2 max-w-[44ch] text-body text-ink-muted">
-                          {stepSubtext(step)}
-                          {step === 1 && categoryLeadCatch && (
-                            <>
-                              {" "}
-                              <AnimatePresence mode="popLayout" initial={false}>
-                                <motion.span
-                                  key={categoryLeadCatch}
-                                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                                  transition={{
-                                    duration: reduce ? duration.micro : duration.short,
-                                    ease: EASE_EDITORIAL,
-                                  }}
-                                  className="inline-block"
-                                >
-                                  Catch first, e.g.{" "}
-                                  {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
-                                  {CATCH_LABELS[categoryLeadCatch].slice(1)}.
-                                </motion.span>
-                              </AnimatePresence>
-                            </>
-                          )}
-                        </p>
-                        {renderSlide(step)}
-                      </StepTransition>
-                    </div>
+                        {slideTitle(step)}
+                      </h2>
+                      <p className="mt-2 max-w-[44ch] text-body text-ink-muted">
+                        {stepSubtext(step)}
+                        {step === 1 && categoryLeadCatch && (
+                          <>
+                            {" "}
+                            <AnimatePresence mode="popLayout" initial={false}>
+                              <motion.span
+                                key={categoryLeadCatch}
+                                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                                transition={{
+                                  duration: reduce ? duration.micro : duration.short,
+                                  ease: EASE_EDITORIAL,
+                                }}
+                                className="inline-block"
+                              >
+                                Catch first, e.g.{" "}
+                                {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
+                                {CATCH_LABELS[categoryLeadCatch].slice(1)}.
+                              </motion.span>
+                            </AnimatePresence>
+                          </>
+                        )}
+                      </p>
+                      {renderSlide(step)}
+                    </StepTransition>
                   </div>
                 </div>
+              </div>
 
-                <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
-                  <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
-                    <div
-                      aria-hidden
-                      className="flex h-5 items-center justify-center overflow-hidden px-2"
-                    >
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span
-                          key={baselineSummary}
-                          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                          transition={{
-                            duration: reduce ? duration.micro : duration.short,
-                            ease: EASE_EDITORIAL,
-                          }}
-                          className="block max-w-full truncate text-center text-footnote text-ink-muted"
-                        >
-                          {baselineSummary}
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
-                    {step < 3 ? (
-                      <motion.button
-                        type="button"
-                        disabled={!canAdvance}
-                        onClick={goNext}
-                        whileTap={{ scale: TAP_SCALE }}
-                        transition={SPRING_TACTILE}
-                        className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
+              <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
+                <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
+                  <div
+                    aria-hidden
+                    className="flex h-5 items-center justify-center overflow-hidden px-2"
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.span
+                        key={baselineSummary}
+                        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{
+                          duration: reduce ? duration.micro : duration.short,
+                          ease: EASE_EDITORIAL,
+                        }}
+                        className="block max-w-full truncate text-center text-footnote text-ink-muted"
                       >
-                        Continue
-                        <ArrowRight aria-hidden className="size-5" weight="bold" />
-                      </motion.button>
-                    ) : (
-                      <motion.button
-                        type="button"
-                        disabled={!category || !amountValid}
-                        onClick={finish}
-                        whileTap={{ scale: TAP_SCALE }}
-                        transition={SPRING_TACTILE}
-                        className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
-                      >
-                        Show side-by-side quotes
-                      </motion.button>
-                    )}
-                    <div className="flex items-center gap-2">
-                      {step > 1 ? (
-                        <motion.button
-                          type="button"
-                          onClick={goPrev}
-                          whileTap={{ scale: TAP_SCALE }}
-                          transition={SPRING_TACTILE}
-                          className={`${GHOST_BUTTON} ${FOCUS_RING}`}
-                        >
-                          <ArrowLeft aria-hidden className="size-4" weight="bold" />
-                          Back
-                        </motion.button>
-                      ) : null}
-                      <span className="flex-1" />
-                      <motion.button
-                        type="button"
-                        onClick={dismiss}
-                        whileTap={{ scale: TAP_SCALE }}
-                        transition={SPRING_TACTILE}
-                        className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
-                      >
-                        Skip to free-text prompt
-                        <ArrowRight aria-hidden className="ml-1 size-3.5" weight="bold" />
-                      </motion.button>
-                    </div>
+                        {baselineSummary}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
-                </footer>
-              </>
-            )}
+                  {step < 3 ? (
+                    <motion.button
+                      type="button"
+                      disabled={!canAdvance}
+                      onClick={goNext}
+                      whileTap={{ scale: TAP_SCALE }}
+                      transition={SPRING_TACTILE}
+                      className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
+                    >
+                      Continue
+                      <ArrowRight aria-hidden className="size-5" weight="bold" />
+                    </motion.button>
+                  ) : (
+                    <motion.button
+                      type="button"
+                      disabled={!category || !amountValid}
+                      onClick={finish}
+                      whileTap={{ scale: TAP_SCALE }}
+                      transition={SPRING_TACTILE}
+                      className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
+                    >
+                      Show side-by-side quotes
+                    </motion.button>
+                  )}
+                  <div className="flex items-center gap-2">
+                    {step > 1 ? (
+                      <motion.button
+                        type="button"
+                        onClick={goPrev}
+                        whileTap={{ scale: TAP_SCALE }}
+                        transition={SPRING_TACTILE}
+                        className={`${GHOST_BUTTON} ${FOCUS_RING}`}
+                      >
+                        <ArrowLeft aria-hidden className="size-4" weight="bold" />
+                        Back
+                      </motion.button>
+                    ) : null}
+                    <span className="flex-1" />
+                    <motion.button
+                      type="button"
+                      onClick={dismiss}
+                      whileTap={{ scale: TAP_SCALE }}
+                      transition={SPRING_TACTILE}
+                      className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
+                    >
+                      Skip to free-text prompt
+                      <ArrowRight aria-hidden className="ml-1 size-3.5" weight="bold" />
+                    </motion.button>
+                  </div>
+                </div>
+              </footer>
+            </>
           </motion.div>
         </Dialog.Content>
       </Dialog.Portal>

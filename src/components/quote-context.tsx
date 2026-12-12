@@ -41,7 +41,22 @@ export type LockEvidence =
     };
 
 interface QuoteContextValue {
-  openQuote: (quote: LockedQuote, evidence?: LockEvidence) => void;
+  /**
+   * Proposes the quote to the server and opens the lock sheet on approval.
+   * Resolves true only when the sheet opened, so callers can keep their own
+   * surface (detail sheet, shelf) up — with its pending state visible — until
+   * the round trip settles instead of closing on a hopeful tap.
+   */
+  openQuote: (quote: LockedQuote, evidence?: LockEvidence) => Promise<boolean> | boolean | void;
+  /** productId of the quote currently being proposed, or null when idle. */
+  openingProductId: string | null;
+  /**
+   * Why the last propose was refused, so the sheet that launched it can show
+   * the failure beside its retry control instead of behind its own scrim
+   * (the dock copy stays for sheet-less surfaces).
+   */
+  lockError: string | null;
+  clearLockError: () => void;
   /** Quotes kept on the compare shelf for this chat. */
   saved: readonly SavedQuote[];
   /** Keep this server-approved quote for side-by-side comparison. */
@@ -50,7 +65,10 @@ interface QuoteContextValue {
 }
 
 const QuoteContext = createContext<QuoteContextValue>({
-  openQuote: () => {},
+  openQuote: () => false,
+  openingProductId: null,
+  lockError: null,
+  clearLockError: () => {},
   saved: [],
   saveQuote: () => {},
   unsaveQuote: () => {},
@@ -58,12 +76,20 @@ const QuoteContext = createContext<QuoteContextValue>({
 
 export function QuoteProvider({
   onOpen,
+  openingProductId = null,
+  lockError = null,
+  onClearLockError,
   saved = [],
   onSave,
   onUnsave,
   children,
 }: {
-  onOpen: (quote: LockedQuote, evidence?: LockEvidence) => void;
+  onOpen: (quote: LockedQuote, evidence?: LockEvidence) => Promise<boolean> | boolean | void;
+  /** productId mid-propose, so the tapped button can show its pending state. */
+  openingProductId?: string | null;
+  /** Refusal message from the last propose, shown inside the launching sheet. */
+  lockError?: string | null;
+  onClearLockError?: () => void;
   saved?: readonly SavedQuote[];
   onSave?: (quote: LockedQuote) => void;
   onUnsave?: (key: string) => void;
@@ -74,11 +100,14 @@ export function QuoteProvider({
   const value = useMemo<QuoteContextValue>(
     () => ({
       openQuote: onOpen,
+      openingProductId,
+      lockError,
+      clearLockError: onClearLockError ?? (() => {}),
       saved,
       saveQuote: onSave ?? (() => {}),
       unsaveQuote: onUnsave ?? (() => {}),
     }),
-    [onOpen, saved, onSave, onUnsave],
+    [onOpen, openingProductId, lockError, onClearLockError, saved, onSave, onUnsave],
   );
   return <QuoteContext value={value}>{children}</QuoteContext>;
 }
@@ -106,6 +135,12 @@ export interface IntakeContextValue {
   /** Details already set in this tab, used to prefill a new intake card. */
   profile?: Profile;
   /**
+   * A run is in flight somewhere on the desk, so a submit from this card will
+   * be refused. The card reads it to explain the refusal instead of letting a
+   * tap land silently.
+   */
+  busy?: boolean;
+  /**
    * Values extracted from the person's own prompt for this turn ("2 adults and
    * 2 children in Gauteng"). They seed the card's controls, above all the
    * dependant counts a follow-up step needs, so a stated value is never
@@ -131,6 +166,7 @@ export function IntakeProvider({
   onSubmit,
   onDecline,
   profile,
+  busy,
   stated,
   refillText,
   children,
@@ -140,13 +176,14 @@ export function IntakeProvider({
   onSubmit: (answers: IntakeAnswers) => boolean | void;
   onDecline?: () => boolean | void;
   profile?: Profile;
+  busy?: boolean;
   stated?: IntakeAnswers;
   refillText?: string;
   children: ReactNode;
 }) {
   const value = useMemo<IntakeContextValue>(
-    () => ({ chatId, messageId, onSubmit, onDecline, profile, stated, refillText }),
-    [chatId, messageId, onSubmit, onDecline, profile, stated, refillText],
+    () => ({ chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText }),
+    [chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText],
   );
   return <IntakeContext value={value}>{children}</IntakeContext>;
 }

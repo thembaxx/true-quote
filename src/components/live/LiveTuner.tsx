@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
+import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
@@ -276,22 +277,48 @@ function Panel({
   );
 }
 
+/** Desktop "Adjust details" actions (pinned verdict, Change details) expand the inline panel via this event. */
+export const OPEN_WHATIF_EVENT = "truequote:open-whatif";
+
+export function dispatchOpenWhatIf(turnId: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<{ turnId: string }>(OPEN_WHATIF_EVENT, { detail: { turnId } }),
+  );
+}
+
 /**
- * What-if controls. Inline on a desktop, where there is room to keep the
- * answer and the sliders in view; a tall sheet on a phone, opened from the
- * pinned verdict or the composer.
+ * What-if controls. Inline on a desktop behind an "Adjust details"
+ * disclosure (the sliders are an advanced tool, not part of the answer, and
+ * only the latest turn keeps one on the desk); a tall sheet on a phone,
+ * opened from the pinned verdict or the composer.
  */
 export function LiveTuner({
   message,
   profile,
   verified = true,
   variant = "inline",
+  latest = true,
 }: {
   message: UIMessage;
   profile: Profile;
   verified?: boolean;
   variant?: "inline" | "sheet";
+  /** Only the newest turn carries an inline panel; older turns' what-ifs are done. */
+  latest?: boolean;
 }) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // The pinned-verdict / Change-details actions land here on desktop: expand
+  // the disclosure for this turn so the tap opens the controls, not just
+  // scrolls to a collapsed heading.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const turnId = (event as CustomEvent<{ turnId?: string }>).detail?.turnId;
+      if (turnId === message.id) setDetailsOpen(true);
+    };
+    window.addEventListener(OPEN_WHATIF_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_WHATIF_EVENT, onOpen);
+  }, [message.id]);
   const input = useMemo(() => readInput(message), [message]);
   // The inline panel is CSS-hidden below md, but mounting it still fired
   // the dynamic imports on phones — the audience least able to pay for
@@ -315,13 +342,16 @@ export function LiveTuner({
       </WhatIfStickySummaryContext.Provider>
     );
   }
-  if (!isDesktop) return null;
+  if (!isDesktop || !latest) return null;
+
+  const panelId = `what-if-${message.id}-panel`;
+  const controlsId = `${panelId}-controls`;
 
   return (
     <section
-      id={`what-if-${message.id}-panel`}
+      id={panelId}
       aria-label="Adjust details"
-      className="hidden w-full max-w-[44rem] scroll-mt-4 flex-col gap-5 md:flex"
+      className="hidden w-full max-w-[44rem] scroll-mt-4 flex-col gap-3 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -331,8 +361,28 @@ export function LiveTuner({
             datasets, indicative where the dataset is indicative.
           </p>
         </div>
+        <motion.button
+          type="button"
+          onClick={() => setDetailsOpen((value) => !value)}
+          aria-expanded={detailsOpen}
+          aria-controls={controlsId}
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <SlidersHorizontal aria-hidden className="size-4" />
+          {detailsOpen ? "Hide adjust details" : "Adjust details"}
+          <CaretDown
+            aria-hidden
+            className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
+          />
+        </motion.button>
       </div>
-      <Panel input={input} message={message} profile={profile} verified={verified} />
+      {detailsOpen && (
+        <div id={controlsId} className="scroll-mt-4">
+          <Panel input={input} message={message} profile={profile} verified={verified} />
+        </div>
+      )}
     </section>
   );
 }

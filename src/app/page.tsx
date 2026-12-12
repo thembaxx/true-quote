@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
+import { DeskBusyScope } from "@/components/streaming-context";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
@@ -44,7 +45,7 @@ import {
   type IntakeAnswers,
 } from "@/lib/intake";
 import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
-import { WhatIfSheet, hasTunableInput } from "@/components/live/LiveTuner";
+import { WhatIfSheet, dispatchOpenWhatIf, hasTunableInput } from "@/components/live/LiveTuner";
 import {
   DEFAULT_PROFILE,
   PROFILE_SESSION_KEY,
@@ -55,6 +56,7 @@ import {
 } from "@/lib/profile";
 import {
   calibrationToSearchParams,
+  ONBOARDING_DRAFT_KEY,
   onboardingPrompt,
   parseOnboardingParams,
   readStoredOnboarding,
@@ -225,6 +227,9 @@ export default function QuoteDesk() {
     resume: true,
   });
   const [quote, setQuote] = useState<LockedQuote | null>(null);
+  // The product whose propose round trip is in flight, so the tapped Shortlist
+  // button can show its pending state instead of the sheet simply vanishing.
+  const [openingProductId, setOpeningProductId] = useState<string | null>(null);
   const [lockOpen, setLockOpen] = useState(false);
   const [lockSession, setLockSession] = useState(0);
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
@@ -344,6 +349,12 @@ export default function QuoteDesk() {
       const stored = readStoredOnboarding(window.localStorage);
       /* oxlint-disable react/set-state-in-effect -- reading URL and device storage, not deriving state */
       if (fromParams) {
+        // A link's calibration wins over any interrupted-setup draft.
+        try {
+          window.sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
+        } catch {
+          // A refused store only costs the stale draft this visit.
+        }
         setOnboardingInitial(fromParams);
         setOnboardingMode("replay");
         setOnboardingOpen(true);
@@ -573,8 +584,9 @@ export default function QuoteDesk() {
   // overwrite the quote the person most recently chose.
   const openQuoteSeq = useRef(0);
   const openQuote = useCallback(
-    async (candidate: LockedQuote, evidence?: LockEvidence) => {
+    async (candidate: LockedQuote, evidence?: LockEvidence): Promise<boolean> => {
       const seq = ++openQuoteSeq.current;
+      setOpeningProductId(candidate.productId);
       const turnId =
         evidence?.kind === "turn"
           ? evidence.turnId
@@ -613,14 +625,14 @@ export default function QuoteDesk() {
           error?: unknown;
         } | null;
 
-        if (seq !== openQuoteSeq.current) return;
+        if (seq !== openQuoteSeq.current) return false;
         if (!response.ok || typeof payload?.decisionId !== "string") {
           setLockError(
             typeof payload?.error === "string"
               ? payload.error
               : "The server did not approve this lock, so nothing was recorded.",
           );
-          return;
+          return false;
         }
 
         const canonical = (payload.quote ?? {}) as Partial<LockedQuote>;
@@ -642,14 +654,21 @@ export default function QuoteDesk() {
           riskZar: candidate.riskZar,
         });
         setLockOpen(true);
+        return true;
       } catch {
-        if (seq !== openQuoteSeq.current) return;
+        if (seq !== openQuoteSeq.current) return false;
         setLockError("The server could not be reached, so nothing was locked.");
+        return false;
+      } finally {
+        // Only the latest tap owns the pending marker: a superseded request
+        // settling late must not clear the newer tap's spinner.
+        if (seq === openQuoteSeq.current) setOpeningProductId(null);
       }
     },
     [chatId],
   );
   const closeQuote = useCallback(() => setLockOpen(false), []);
+  const clearLockError = useCallback(() => setLockError(null), []);
 
   // Saving keeps the snapshot the server approved, plus where it came from, so the
   // shelf can show it beside another quote and propose it again with fresh evidence.
@@ -695,10 +714,11 @@ export default function QuoteDesk() {
   const clearSaved = useCallback(() => commitSaved([]), [commitSaved]);
 
   const reopenSaved = useCallback(
-    (candidate: SavedQuote) => {
+    async (candidate: SavedQuote): Promise<boolean> => {
       const evidence = candidate.evidence;
-      setCompareOpen(false);
-      void openQuote(
+      // The shelf stays up while the propose is in flight (its Reopen button
+      // carries the spinner) and closes only when the lock sheet opens.
+      const opened = await openQuote(
         candidate,
         evidence?.kind === "turn"
           ? { kind: "turn", turnId: evidence.turnId }
@@ -711,6 +731,8 @@ export default function QuoteDesk() {
               }
             : undefined,
       );
+      if (opened) setCompareOpen(false);
+      return opened;
     },
     [openQuote],
   );
@@ -750,7 +772,10 @@ export default function QuoteDesk() {
         if (
           key?.startsWith("truequote.whatif.") ||
           key?.startsWith("truequote.messages.") ||
-          key?.startsWith("truequote.intake.")
+          key?.startsWith("truequote.intake.") ||
+          key?.startsWith("truequote.lock.") ||
+          key === ONBOARDING_DRAFT_KEY ||
+          key === "truequote.desk-details"
         ) {
           staleDrafts.push(key);
         }
@@ -840,9 +865,16 @@ export default function QuoteDesk() {
   // exactly like a typed intent: same profile line, same intake guard.
   useEffect(() => {
     const onRefine = (event: Event) => {
-      if (status === "streaming" || status === "submitted") return;
       const text = (event as CustomEvent<RefineQueryDetail>).detail?.promptText?.trim();
-      if (text) submitIntent(text);
+      if (!text) return;
+      if (status === "streaming" || status === "submitted") {
+        // Busy: never drop the tap silently. Queue it in the composer (the
+        // same fill-not-send contract as examples and links) so the person
+        // sees it waiting and can send the moment the run settles.
+        dispatchFillIntent(text);
+        return;
+      }
+      submitIntent(text);
     };
     window.addEventListener(REFINE_QUERY_EVENT, onRefine);
     return () => window.removeEventListener(REFINE_QUERY_EVENT, onRefine);
@@ -932,6 +964,9 @@ export default function QuoteDesk() {
       document
         .getElementById("what-if-" + whatIfMessage.id)
         ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      // The inline panel sits behind a disclosure now: expand it too, so the
+      // action opens the controls instead of landing on a collapsed heading.
+      dispatchOpenWhatIf(whatIfMessage.id);
       return;
     }
     setWhatIfOpen(true);
@@ -987,396 +1022,408 @@ export default function QuoteDesk() {
         onSubmit={submitDetails}
         onDecline={declineDetails}
         profile={profile}
+        busy={busy}
       >
-        <QuoteProvider onOpen={openQuote} saved={saved} onSave={saveQuote} onUnsave={unsaveQuote}>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
-          >
-            Skip to the comparison
-          </a>
+        <QuoteProvider
+          onOpen={openQuote}
+          openingProductId={openingProductId}
+          lockError={lockError}
+          onClearLockError={clearLockError}
+          saved={saved}
+          onSave={saveQuote}
+          onUnsave={unsaveQuote}
+        >
+          <DeskBusyScope busy={busy}>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
+            >
+              Skip to the comparison
+            </a>
 
-          <div className="flex min-h-dvh flex-col bg-page text-ink">
-            <div className="flex min-h-dvh min-w-0 flex-col">
-              <DeskHeader
-                onNewComparison={newComparison}
-                hasMessages={hasMessages}
-                savedCount={saved.length}
-                onCompare={() => setCompareOpen(true)}
-                profile={profile}
-                onProfileChange={setProfile}
-                onReplayOnboarding={replayOnboarding}
-              />
+            <div className="flex min-h-dvh flex-col bg-page text-ink">
+              <div className="flex min-h-dvh min-w-0 flex-col">
+                <DeskHeader
+                  onNewComparison={newComparison}
+                  hasMessages={hasMessages}
+                  savedCount={saved.length}
+                  onCompare={() => setCompareOpen(true)}
+                  profile={profile}
+                  onProfileChange={setProfile}
+                  onReplayOnboarding={replayOnboarding}
+                />
 
-              <main
-                id="main"
-                tabIndex={-1}
-                className={mainClass}
-                style={hasMessages ? { paddingBottom: bottomPadding } : undefined}
-              >
-                {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
-                {!hasMessages && (
-                  <>
-                    <div className="flex flex-1 flex-col bg-page text-ink">
-                      <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
-                        <EmptyState
-                          composer={
+                <main
+                  id="main"
+                  tabIndex={-1}
+                  className={mainClass}
+                  style={hasMessages ? { paddingBottom: bottomPadding } : undefined}
+                >
+                  {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
+                  {!hasMessages && (
+                    <>
+                      <div className="flex flex-1 flex-col bg-page text-ink">
+                        <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
+                          <EmptyState
+                            composer={
+                              <IntentBar
+                                busy={busy}
+                                streaming={status === "streaming"}
+                                onSubmit={submitIntent}
+                                onStop={halt}
+                                dock="inline"
+                              />
+                            }
+                          />
+                        </div>
+                      </div>
+                      <section
+                        aria-label="How QuoteDesk works"
+                        className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
+                      >
+                        <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
+                          <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                            <h2 className="text-balance text-title-2 font-normal text-ink">
+                              Every figure traces to a dated rate table.
+                            </h2>
+                            <p className="mt-3 text-body text-ink-muted">
+                              Co-payments, excesses, and initiation fees lead on every card before
+                              the monthly price. No account needed.
+                            </p>
+                          </div>
+                          <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                            <h2 className="text-balance text-title-2 font-normal text-ink">
+                              Contact is never the price of admission.
+                            </h2>
+                            <p className="mt-3 text-body text-ink-muted">
+                              Compare medical aid, car and asset cover, personal loans, and credit
+                              cards, with optional callbacks turned off by default.
+                            </p>
+                            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                              <Link
+                                href="/help"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              >
+                                How it works
+                                <ArrowRight aria-hidden className="size-3.5" weight="bold" />
+                              </Link>
+                              <Link
+                                href="/data-usage"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              >
+                                What stays private
+                                <ArrowRight aria-hidden className="size-3.5" weight="bold" />
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+                      <footer className="border-t border-line px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
+                        <nav
+                          aria-label="Legal"
+                          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
+                        >
+                          {ENTRY_LEGAL_LINKS.map((link, index) => (
+                            <span key={link.href} className="inline-flex items-center gap-2">
+                              {index > 0 ? (
+                                <span aria-hidden className="text-line-strong">
+                                  ·
+                                </span>
+                              ) : null}
+                              <Link
+                                href={link.href}
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              >
+                                {link.label}
+                              </Link>
+                            </span>
+                          ))}
+                        </nav>
+                        <CreditLine tone="page" className="mt-2" />
+                      </footer>
+                    </>
+                  )}
+
+                  <div className={hasMessages ? "mt-2" : ""}>
+                    <div className="flex min-w-0 flex-col gap-6">
+                      <section
+                        id="comparison"
+                        aria-label="Comparison results"
+                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
+                      >
+                        {messages.map((message, index) => {
+                          const isLatest = index === messages.length - 1;
+                          if (message.role === "user") {
+                            const text = message.parts
+                              .map((part) => (part.type === "text" ? part.text : ""))
+                              .join("");
+                            return (
+                              <motion.div
+                                key={message.id}
+                                data-user-turn
+                                initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                transition={spring.gentle}
+                                className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                              >
+                                <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/20 bg-accent-soft/75 px-4 py-2.5 text-pretty text-footnote text-ink shadow-rest sm:max-w-[min(78%,40rem)]">
+                                  {keepMoneyTogether(userFacingText(text))}
+                                </p>
+                              </motion.div>
+                            );
+                          }
+                          const precedingUser = messages[index - 1];
+                          const refillText =
+                            precedingUser?.role === "user"
+                              ? userFacingText(
+                                  precedingUser.parts
+                                    .map((part) => (part.type === "text" ? part.text : ""))
+                                    .join(""),
+                                )
+                              : undefined;
+                          return (
+                            // Opacity only: the cards inside carry the movement.
+                            // A rising wrapper plus rising cards is two entrances
+                            // for one arrival.
+                            <motion.div
+                              key={message.id}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={spring.gentle}
+                              className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
+                            >
+                              <AssistantReply
+                                message={message}
+                                isLatest={isLatest}
+                                streaming={status === "streaming" && isLatest}
+                                working={isLatest && status !== "ready"}
+                                profile={profile}
+                                stated={statedByAssistantId.get(message.id)}
+                                refillText={refillText}
+                                halted={haltedIds.has(message.id)}
+                                onRetry={isLatest ? retry : undefined}
+                                retrying={isLatest ? retrying : false}
+                                onChangeDetails={
+                                  isLatest
+                                    ? () => {
+                                        if (liveAvailable) openWhatIf();
+                                        else document.getElementById("intent")?.focus();
+                                      }
+                                    : undefined
+                                }
+                              />
+                            </motion.div>
+                          );
+                        })}
+
+                        {showWorking && <UnderwritingAuditFeed message={null} />}
+                        {status === "ready" &&
+                          latestHalted &&
+                          !latestAwaitingDetails &&
+                          !stoppedEmpty && (
+                            <p
+                              role="status"
+                              className="squircle rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
+                            >
+                              Stopped before the check finished. Nothing from this turn can be
+                              shortlisted.
+                            </p>
+                          )}
+                        {stoppedEmpty && (
+                          <ErrorState
+                            message="Stopped before the check finished. Nothing from this turn can be shortlisted."
+                            onRetry={retry}
+                            retrying={retrying}
+                            onStartOver={newComparison}
+                          />
+                        )}
+                        {error && !latestAwaitingDetails && (
+                          <ErrorState
+                            message={friendlyError(error)}
+                            onRetry={retry}
+                            retrying={retrying}
+                            onStartOver={newComparison}
+                            offline={connectionLost}
+                          />
+                        )}
+                      </section>
+                    </div>
+                  </div>
+                </main>
+
+                {hasMessages && (
+                  <div
+                    ref={dockRef}
+                    data-material="chrome"
+                    className="sticky bottom-0 z-20 border-t border-line bg-page/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
+                  >
+                    <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                      <p className="sr-only" role="status" aria-live="polite">
+                        {annualSummary
+                          ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
+                          : ""}
+                      </p>
+                      <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
+                        <div className="min-w-0">
+                          <AnimatePresence initial={false}>
+                            {annualSummary && (
+                              <motion.div
+                                key="pinned-verdict"
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 6 }}
+                                transition={spring.gentle}
+                              >
+                                <PinnedVerdict
+                                  summary={annualSummary}
+                                  change={summaryChange}
+                                  onWhatIf={liveAvailable ? openWhatIf : undefined}
+                                  onJump={jumpToLatest}
+                                />
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          <div className="flex flex-col pt-2">
+                            <AnimatePresence initial={false}>
+                              {saveToast && !lockOpen && (
+                                <motion.div
+                                  key="save-toast"
+                                  role="status"
+                                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  exit={{ opacity: 0, y: 6 }}
+                                  transition={spring.gentle}
+                                  className="mb-2 flex items-center gap-2.5 rounded-row border border-line-strong bg-shell py-1.5 pl-1.5 pr-1 shadow-lift"
+                                >
+                                  <motion.span
+                                    aria-hidden
+                                    initial={{ scale: 0.85, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ ...spring.snappy, delay: 0.05 }}
+                                    className="grid size-5 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
+                                  >
+                                    <Check aria-hidden className="size-3" weight="bold" />
+                                  </motion.span>
+                                  <ProviderTile name={saveToast.provider} size="md" />
+                                  <p className="min-w-0 flex-1 text-footnote text-ink-muted">
+                                    <span className="block truncate font-semibold text-ink">
+                                      Kept {saveToast.provider}
+                                    </span>
+                                    <span className="block truncate">
+                                      {saveToast.name}. Find it under Compare.
+                                    </span>
+                                  </p>
+                                  <motion.button
+                                    type="button"
+                                    onClick={undoSaveToast}
+                                    whileTap={press}
+                                    transition={spring.snappy}
+                                    className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  >
+                                    Undo
+                                  </motion.button>
+                                  <motion.button
+                                    type="button"
+                                    onClick={() => setSaveToast(null)}
+                                    aria-label="Dismiss saved message"
+                                    whileTap={press}
+                                    transition={spring.snappy}
+                                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  >
+                                    <X aria-hidden className="size-3.5" />
+                                  </motion.button>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <AnimatePresence initial={false}>
+                              {lockError && (
+                                <motion.div
+                                  key="lock-error"
+                                  role="alert"
+                                  initial={{ opacity: 0, y: 6 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: 4 }}
+                                  transition={spring.gentle}
+                                  className="mb-2 flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/70 px-4 py-3 text-footnote text-ink"
+                                >
+                                  <WarningCircle
+                                    className="mt-px size-4 shrink-0 text-warn"
+                                    aria-hidden
+                                    weight="fill"
+                                  />
+                                  <span className="flex-1 text-pretty">{lockError}</span>
+                                  <motion.button
+                                    type="button"
+                                    onClick={() => setLockError(null)}
+                                    aria-label="Dismiss lock message"
+                                    whileTap={press}
+                                    transition={spring.snappy}
+                                    className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  >
+                                    <X className="size-3.5" aria-hidden />
+                                  </motion.button>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+
                             <IntentBar
                               busy={busy}
                               streaming={status === "streaming"}
                               onSubmit={submitIntent}
                               onStop={halt}
-                              dock="inline"
+                              dock="docked"
+                              whatIfAvailable={liveAvailable && !annualSummary}
+                              onWhatIf={openWhatIf}
                             />
-                          }
-                        />
-                      </div>
-                    </div>
-                    <section
-                      aria-label="How QuoteDesk works"
-                      className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
-                    >
-                      <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
-                        <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                          <h2 className="text-balance text-title-2 font-normal text-ink">
-                            Every figure traces to a dated rate table.
-                          </h2>
-                          <p className="mt-3 text-body text-ink-muted">
-                            Co-payments, excesses, and initiation fees lead on every card before the
-                            monthly price. No account needed.
-                          </p>
-                        </div>
-                        <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                          <h2 className="text-balance text-title-2 font-normal text-ink">
-                            Contact is never the price of admission.
-                          </h2>
-                          <p className="mt-3 text-body text-ink-muted">
-                            Compare medical aid, car and asset cover, personal loans, and credit
-                            cards, with optional callbacks turned off by default.
-                          </p>
-                          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                            <Link
-                              href="/help"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            >
-                              How it works
-                              <ArrowRight aria-hidden className="size-3.5" weight="bold" />
-                            </Link>
-                            <Link
-                              href="/data-usage"
-                              className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            >
-                              What stays private
-                              <ArrowRight aria-hidden className="size-3.5" weight="bold" />
-                            </Link>
                           </div>
                         </div>
                       </div>
-                    </section>
-                    <footer className="border-t border-line px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
-                      <nav
-                        aria-label="Legal"
-                        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
-                      >
-                        {ENTRY_LEGAL_LINKS.map((link, index) => (
-                          <span key={link.href} className="inline-flex items-center gap-2">
-                            {index > 0 ? (
-                              <span aria-hidden className="text-line-strong">
-                                ·
-                              </span>
-                            ) : null}
-                            <Link
-                              href={link.href}
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            >
-                              {link.label}
-                            </Link>
-                          </span>
-                        ))}
-                      </nav>
-                      <CreditLine tone="page" className="mt-2" />
-                    </footer>
-                  </>
-                )}
-
-                <div className={hasMessages ? "mt-2" : ""}>
-                  <div className="flex min-w-0 flex-col gap-6">
-                    <section
-                      id="comparison"
-                      aria-label="Comparison results"
-                      className="flex min-w-0 flex-col gap-6 scroll-mt-4"
-                    >
-                      {messages.map((message, index) => {
-                        const isLatest = index === messages.length - 1;
-                        if (message.role === "user") {
-                          const text = message.parts
-                            .map((part) => (part.type === "text" ? part.text : ""))
-                            .join("");
-                          return (
-                            <motion.div
-                              key={message.id}
-                              data-user-turn
-                              initial={{ opacity: 0, y: 8, scale: 0.985 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              transition={spring.gentle}
-                              className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
-                            >
-                              <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/20 bg-accent-soft/75 px-4 py-2.5 text-pretty text-footnote text-ink shadow-rest sm:max-w-[min(78%,40rem)]">
-                                {keepMoneyTogether(userFacingText(text))}
-                              </p>
-                            </motion.div>
-                          );
-                        }
-                        const precedingUser = messages[index - 1];
-                        const refillText =
-                          precedingUser?.role === "user"
-                            ? userFacingText(
-                                precedingUser.parts
-                                  .map((part) => (part.type === "text" ? part.text : ""))
-                                  .join(""),
-                              )
-                            : undefined;
-                        return (
-                          // Opacity only: the cards inside carry the movement.
-                          // A rising wrapper plus rising cards is two entrances
-                          // for one arrival.
-                          <motion.div
-                            key={message.id}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={spring.gentle}
-                            className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
-                          >
-                            <AssistantReply
-                              message={message}
-                              streaming={status === "streaming" && isLatest}
-                              working={isLatest && status !== "ready"}
-                              profile={profile}
-                              stated={statedByAssistantId.get(message.id)}
-                              refillText={refillText}
-                              halted={haltedIds.has(message.id)}
-                              onRetry={isLatest ? retry : undefined}
-                              retrying={isLatest ? retrying : false}
-                              onChangeDetails={
-                                isLatest
-                                  ? () => {
-                                      if (liveAvailable) openWhatIf();
-                                      else document.getElementById("intent")?.focus();
-                                    }
-                                  : undefined
-                              }
-                            />
-                          </motion.div>
-                        );
-                      })}
-
-                      {showWorking && <UnderwritingAuditFeed message={null} />}
-                      {status === "ready" &&
-                        latestHalted &&
-                        !latestAwaitingDetails &&
-                        !stoppedEmpty && (
-                          <p
-                            role="status"
-                            className="squircle rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
-                          >
-                            Stopped before the check finished. Nothing from this turn can be
-                            shortlisted.
-                          </p>
-                        )}
-                      {stoppedEmpty && (
-                        <ErrorState
-                          message="Stopped before the check finished. Nothing from this turn can be shortlisted."
-                          onRetry={retry}
-                          retrying={retrying}
-                          onStartOver={newComparison}
-                        />
-                      )}
-                      {error && !latestAwaitingDetails && (
-                        <ErrorState
-                          message={friendlyError(error)}
-                          onRetry={retry}
-                          retrying={retrying}
-                          onStartOver={newComparison}
-                          offline={connectionLost}
-                        />
-                      )}
-                    </section>
-                  </div>
-                </div>
-              </main>
-
-              {hasMessages && (
-                <div
-                  ref={dockRef}
-                  data-material="chrome"
-                  className="sticky bottom-0 z-20 border-t border-line bg-page/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
-                >
-                  <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
-                    <p className="sr-only" role="status" aria-live="polite">
-                      {annualSummary
-                        ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
-                        : ""}
-                    </p>
-                    <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
-                      <div className="min-w-0">
-                        <AnimatePresence initial={false}>
-                          {annualSummary && (
-                            <motion.div
-                              key="pinned-verdict"
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: 6 }}
-                              transition={spring.gentle}
-                            >
-                              <PinnedVerdict
-                                summary={annualSummary}
-                                change={summaryChange}
-                                onWhatIf={liveAvailable ? openWhatIf : undefined}
-                                onJump={jumpToLatest}
-                              />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-
-                        <div className="flex flex-col pt-2">
-                          <AnimatePresence initial={false}>
-                            {saveToast && !lockOpen && (
-                              <motion.div
-                                key="save-toast"
-                                role="status"
-                                initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 6 }}
-                                transition={spring.gentle}
-                                className="mb-2 flex items-center gap-2.5 rounded-row border border-line-strong bg-shell py-1.5 pl-1.5 pr-1 shadow-lift"
-                              >
-                                <motion.span
-                                  aria-hidden
-                                  initial={{ scale: 0.85, opacity: 0 }}
-                                  animate={{ scale: 1, opacity: 1 }}
-                                  transition={{ ...spring.snappy, delay: 0.05 }}
-                                  className="grid size-5 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
-                                >
-                                  <Check aria-hidden className="size-3" weight="bold" />
-                                </motion.span>
-                                <ProviderTile name={saveToast.provider} size="md" />
-                                <p className="min-w-0 flex-1 text-footnote text-ink-muted">
-                                  <span className="block truncate font-semibold text-ink">
-                                    Kept {saveToast.provider}
-                                  </span>
-                                  <span className="block truncate">
-                                    {saveToast.name}. Find it under Compare.
-                                  </span>
-                                </p>
-                                <motion.button
-                                  type="button"
-                                  onClick={undoSaveToast}
-                                  whileTap={press}
-                                  transition={spring.snappy}
-                                  className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                >
-                                  Undo
-                                </motion.button>
-                                <motion.button
-                                  type="button"
-                                  onClick={() => setSaveToast(null)}
-                                  aria-label="Dismiss saved message"
-                                  whileTap={press}
-                                  transition={spring.snappy}
-                                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                >
-                                  <X aria-hidden className="size-3.5" />
-                                </motion.button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                          <AnimatePresence initial={false}>
-                            {lockError && (
-                              <motion.div
-                                key="lock-error"
-                                role="alert"
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 4 }}
-                                transition={spring.gentle}
-                                className="mb-2 flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/70 px-4 py-3 text-footnote text-ink"
-                              >
-                                <WarningCircle
-                                  className="mt-px size-4 shrink-0 text-warn"
-                                  aria-hidden
-                                  weight="fill"
-                                />
-                                <span className="flex-1 text-pretty">{lockError}</span>
-                                <motion.button
-                                  type="button"
-                                  onClick={() => setLockError(null)}
-                                  aria-label="Dismiss lock message"
-                                  whileTap={press}
-                                  transition={spring.snappy}
-                                  className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                >
-                                  <X className="size-3.5" aria-hidden />
-                                </motion.button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-
-                          <IntentBar
-                            busy={busy}
-                            streaming={status === "streaming"}
-                            onSubmit={submitIntent}
-                            onStop={halt}
-                            dock="docked"
-                            whatIfAvailable={liveAvailable && !annualSummary}
-                            onWhatIf={openWhatIf}
-                          />
-                        </div>
-                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          <WhatIfSheet
-            message={whatIfMessage}
-            profile={profile}
-            verified={whatIfVerified}
-            open={whatIfOpen}
-            onClose={() => setWhatIfOpen(false)}
-          />
-
-          <CompareSavedSheet
-            open={compareOpen}
-            onClose={() => setCompareOpen(false)}
-            total={saved.length}
-            groups={savedGroups}
-            onRemove={unsaveQuote}
-            onRestore={restoreSavedQuote}
-            onClear={clearSaved}
-            onReopen={reopenSaved}
-          />
-
-          {quote && (
-            <LockQuoteSheet
-              key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
-              quote={quote}
-              open={lockOpen}
-              onClose={closeQuote}
+            <WhatIfSheet
+              message={whatIfMessage}
               profile={profile}
+              verified={whatIfVerified}
+              open={whatIfOpen}
+              onClose={() => setWhatIfOpen(false)}
             />
-          )}
 
-          {onboardingOpen && (
-            <OnboardingFlow
-              key={`onboarding-${onboardingNonce}`}
-              initial={onboardingInitial}
-              onComplete={completeOnboarding}
-              onDismiss={dismissOnboarding}
-              onMetric={recordMetric}
+            <CompareSavedSheet
+              open={compareOpen}
+              onClose={() => setCompareOpen(false)}
+              total={saved.length}
+              groups={savedGroups}
+              onRemove={unsaveQuote}
+              onRestore={restoreSavedQuote}
+              onClear={clearSaved}
+              onReopen={reopenSaved}
             />
-          )}
+
+            {quote && (
+              <LockQuoteSheet
+                key={`${quote.decisionId ?? quote.productId}-${lockSession}`}
+                quote={quote}
+                open={lockOpen}
+                onClose={closeQuote}
+                profile={profile}
+              />
+            )}
+
+            {onboardingOpen && (
+              <OnboardingFlow
+                key={`onboarding-${onboardingNonce}`}
+                initial={onboardingInitial}
+                onComplete={completeOnboarding}
+                onDismiss={dismissOnboarding}
+                onMetric={recordMetric}
+              />
+            )}
+          </DeskBusyScope>
         </QuoteProvider>
       </IntakeProvider>
     </MotionConfig>

@@ -114,10 +114,8 @@ describe("desk", () => {
       await screen.getByRole("button", "Network hospital restrictions").click();
       await screen.getByRole("button", "Show side-by-side quotes").click();
 
-      // Completion gets its beat, then the comparison lands.
-      await expect(screen.getByRole("heading", "You’re set")).toBeVisible();
-
-      // Finishing runs the comparison straight away: the built prompt is the
+      // Finishing runs the comparison straight away (no celebratory pause):
+      // the built prompt is the
       // sent turn, and the calibration rides in the URL.
       await expect(browser).toHaveURL(/category=medical&adults=3&children=2/);
       await expect(

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock, WarningCircle } from "@phosphor-icons/react";
+import { Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -28,9 +28,10 @@ import { priceScopeNote } from "@/lib/price-scope";
  */
 export function OfferDetailSheet() {
   const { offer, closeOffer } = useOfferDetail();
-  const { openQuote } = useQuote();
+  const { openQuote, openingProductId, lockError, clearLockError } = useQuote();
   const blocked = useBlockedLock(offer?.productId ?? "");
   const turnId = useTurnId();
+  const opening = Boolean(offer && openingProductId === offer.productId);
 
   // Monthly is the hero on every offer surface; annual figures ride in the
   // breakdown rows below, matching the cards the sheet opened from.
@@ -47,8 +48,8 @@ export function OfferDetailSheet() {
       ]
     : [];
 
-  const lock = () => {
-    if (!offer || blocked) return;
+  const lock = async () => {
+    if (!offer || blocked || opening) return;
     const quote = {
       productId: offer.productId,
       category: offer.category,
@@ -63,8 +64,11 @@ export function OfferDetailSheet() {
           }
         : {}),
     };
-    openQuote(quote, turnId ? { kind: "turn", turnId } : undefined);
-    closeOffer();
+    // Stay open (with the button's pending state) until the server approves:
+    // closing on the tap read as "done" while nothing had been recorded yet.
+    // A refusal leaves this sheet up so the person can retry in place.
+    const opened = await openQuote(quote, turnId ? { kind: "turn", turnId } : undefined);
+    if (opened !== false) closeOffer();
   };
 
   const footer = offer ? (
@@ -74,15 +78,38 @@ export function OfferDetailSheet() {
         <span>Its source dataset does not back this figure, so it cannot be shortlisted.</span>
       </p>
     ) : (
-      <Button
-        fullWidth
-        className="h-14"
-        onClick={lock}
-        icon={<Lock aria-hidden className="size-4" />}
-        aria-label={`Shortlist quote for ${offer.provider} ${offer.name}`}
-      >
-        Shortlist quote
-      </Button>
+      <div className="flex flex-col gap-2">
+        {/* The refusal lands here, beside the retry it belongs to: the dock
+            copy behind this sheet's scrim would be invisible. */}
+        {lockError && (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3 text-footnote text-ink"
+          >
+            <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+            <span className="flex-1">{lockError}</span>
+            <button
+              type="button"
+              onClick={clearLockError}
+              aria-label="Dismiss proposal error"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <X aria-hidden className="size-4" />
+            </button>
+          </p>
+        )}
+        <Button
+          fullWidth
+          className="h-14"
+          onClick={() => void lock()}
+          loading={opening}
+          disabled={opening}
+          icon={<Lock aria-hidden className="size-4" />}
+          aria-label={`Shortlist quote for ${offer.provider} ${offer.name}`}
+        >
+          {opening ? "Checking against the rate table…" : "Shortlist quote"}
+        </Button>
+      </div>
     )
   ) : undefined;
 

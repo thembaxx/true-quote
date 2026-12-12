@@ -30,7 +30,8 @@ const getCompact = () => window.matchMedia(COMPACT_QUERY).matches;
 /**
  * One composer, two positions. Inline under the empty-state question, docked
  * to the bottom of the viewport once a comparison exists. While a run is in
- * flight the send button morphs cleanly into a stop control.
+ * flight a stop control takes the leading edge (never Send's slot, so a
+ * repeat tap on Send cannot halt the run it started).
  *
  * The docked bar collapses to an "Ask a follow-up" pill while the results are
  * scrolled, but the textarea itself never unmounts: collapsing only changes
@@ -327,6 +328,29 @@ export function IntentBar({
               </Tooltip>
             )}
 
+            {/* Stop sits at the leading edge while a run is in flight, never
+                in the Send button's trailing slot: an impatient second tap
+                where Send just was must not halt the run it started. */}
+            <AnimatePresence initial={false}>
+              {busy && onStop && !showCollapsed && (
+                <Tooltip key="stop-btn" label="Stop. A partial answer can't be shortlisted">
+                  <motion.button
+                    type="button"
+                    onClick={onStop}
+                    aria-label="Stop this comparison"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    whileTap={press}
+                    transition={spring.snappy}
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-fill text-on-accent transition-opacity duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <Stop aria-hidden className="size-3.5" weight="fill" />
+                  </motion.button>
+                </Tooltip>
+              )}
+            </AnimatePresence>
+
             <div className="relative min-w-0 flex-1">
               <textarea
                 ref={fieldRef}
@@ -379,45 +403,22 @@ export function IntentBar({
                 <PencilSimpleLine className="size-4" weight="bold" />
               </span>
             ) : (
-              <AnimatePresence mode="popLayout" initial={false}>
-                {busy ? (
-                  <Tooltip key="stop-btn" label="Stop. A partial answer can't be shortlisted">
-                    <motion.button
-                      type="button"
-                      onClick={onStop}
-                      aria-label="Stop this comparison"
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      whileTap={onStop ? press : undefined}
-                      transition={spring.snappy}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-fill text-on-accent transition-opacity duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <Stop aria-hidden className="size-3.5" weight="fill" />
-                    </motion.button>
-                  </Tooltip>
-                ) : (
-                  <Tooltip key="send-btn" label="Send request">
-                    <motion.button
-                      type="submit"
-                      disabled={!value.trim()}
-                      aria-label="Send request"
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      whileTap={value.trim() ? press : undefined}
-                      transition={spring.snappy}
-                      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        value.trim()
-                          ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                          : "bg-muted text-ink-subtle"
-                      }`}
-                    >
-                      <ArrowUp aria-hidden className="size-4" weight="bold" />
-                    </motion.button>
-                  </Tooltip>
-                )}
-              </AnimatePresence>
+              <Tooltip key="send-btn" label="Send request">
+                <motion.button
+                  type="submit"
+                  disabled={busy || !value.trim()}
+                  aria-label="Send request"
+                  whileTap={busy || !value.trim() ? undefined : press}
+                  transition={spring.snappy}
+                  className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    !busy && value.trim()
+                      ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                      : "bg-muted text-ink-subtle"
+                  }`}
+                >
+                  <ArrowUp aria-hidden className="size-4" weight="bold" />
+                </motion.button>
+              </Tooltip>
             )}
           </form>
         </motion.div>

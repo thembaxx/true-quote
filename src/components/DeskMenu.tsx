@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowCounterClockwise,
+  ArrowRight,
   CaretDown,
   Check,
   Monitor,
@@ -10,6 +11,7 @@ import {
   Sun,
   UserCircle,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
@@ -24,6 +26,18 @@ import {
 import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 import { useTheme, type ThemeMode } from "@/lib/theme";
+import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
+
+/** Unsaved details-form edits, kept in this tab so closing Settings mid-edit loses nothing. */
+const DETAILS_DRAFT_KEY = "truequote.desk-details";
+
+/** Trust pages reachable from inside a conversation, kept beside Settings. */
+const HELP_LINKS: readonly { label: string; detail: string; href: string }[] = [
+  { label: "How it works", detail: "What QuoteDesk does, step by step", href: "/help" },
+  { label: "Data & privacy", detail: "What stays on this device", href: "/data-usage" },
+  { label: "Privacy Policy", detail: "How comparisons are handled", href: "/privacy" },
+  { label: "Accessibility", detail: "How QuoteDesk works for everyone", href: "/accessibility" },
+];
 
 /** Profile details that can be set here and reused across comparisons. */
 const DETAIL_FIELDS: readonly FieldId[] = [
@@ -92,13 +106,34 @@ function DetailsForm({
   profile: Profile;
   onSave: (profile: Profile) => void;
 }) {
-  const [answers, setAnswers] = useState<IntakeAnswers>(() => fromProfile(profile));
+  const [answers, setAnswers] = useState<IntakeAnswers>(() => {
+    // An unsaved draft from an earlier open is the person's latest edit, so it
+    // seeds whole (only the fields this form owns): merging it over the
+    // profile would resurrect values they deliberately cleared.
+    const draft = readLiveDraft(DETAILS_DRAFT_KEY);
+    if (draft) {
+      const seeded: IntakeAnswers = {};
+      for (const id of DETAIL_FIELDS) {
+        if (id in draft) (seeded as Record<string, unknown>)[id] = draft[id];
+      }
+      return seeded;
+    }
+    return fromProfile(profile);
+  });
+  // Persist only after the first edit: a mount-time write would snapshot the
+  // profile as a "draft" and later resurrect it over newer profile values.
+  const [edited, setEdited] = useState(false);
+  const clearDetailsDraft = usePersistLiveDraft(
+    edited ? DETAILS_DRAFT_KEY : null,
+    answers as unknown as Record<string, unknown>,
+  );
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [saved, setSaved] = useState(false);
   const reduce = useReducedMotion();
   const fieldsRef = useRef<HTMLDivElement>(null);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
+    setEdited(true);
     setSaved(false);
     setAnswers((previous) => {
       const next: IntakeAnswers = { ...previous };
@@ -131,6 +166,16 @@ function DetailsForm({
       return;
     }
     onSave(toProfile(answers));
+    // The draft is committed now: invalidate it (cancelling the pending write
+    // so the unmount flush cannot recreate it), or a later profile change
+    // would be silently overwritten by this snapshot on the next open.
+    // Closing without saving keeps the draft untouched.
+    clearDetailsDraft();
+    try {
+      window.sessionStorage.removeItem(DETAILS_DRAFT_KEY);
+    } catch {
+      // A refused store only costs the stale draft this visit.
+    }
     setSaved(true);
   };
 
@@ -242,8 +287,8 @@ export function DeskMenu({
               Your details
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
-              Reused in comparisons in this tab. Closing the tab clears it. Nothing here is
-              required.
+              Reused in comparisons in this tab. Closing the tab clears these details and the
+              conversation; quotes you kept stay on this device. Nothing here is required.
             </p>
           </div>
 
@@ -307,6 +352,37 @@ export function DeskMenu({
             </motion.button>
           </section>
         )}
+
+        <section aria-labelledby="menu-help" className="flex flex-col gap-3">
+          <div>
+            <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
+              Help &amp; privacy
+            </h3>
+            <p className="mt-1 text-footnote text-ink-muted">
+              How QuoteDesk works and what happens to your details, without leaving this comparison.
+            </p>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {HELP_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset px-4 text-left transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-callout font-medium text-ink">{link.label}</span>
+                    <span className="mt-0.5 block text-footnote text-ink-muted">{link.detail}</span>
+                  </span>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
+                    weight="bold"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>

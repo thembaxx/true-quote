@@ -1,0 +1,3 @@
+# Canonical LF everywhere: oxfmt --check expects LF on disk, and a CRLF
+# Windows checkout (core.autocrlf) otherwise flags the whole tree.
+* text=auto eol=lf

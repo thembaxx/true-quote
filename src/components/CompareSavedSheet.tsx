@@ -24,6 +24,7 @@ import { CATEGORY_LABEL } from "@/lib/categories";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
+import { useQuote } from "@/components/quote-context";
 
 /**
  * The aligned figures for one group, side by side: monthly, and the risk
@@ -191,6 +192,7 @@ export function CompareSavedSheet({
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
 }) {
+  const { openingProductId, lockError, clearLockError } = useQuote();
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -204,6 +206,19 @@ export function CompareSavedSheet({
   const finePointer = useFinePointer();
   const reduce = useReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
+  const lockErrorRef = useRef<HTMLParagraphElement | null>(null);
+
+  // A refused Reopen can land while the reader is scrolled to the bottom of a
+  // long shelf: bring the alert to them instead of leaving them at the row
+  // with a silently restored button.
+  useEffect(() => {
+    if (lockError) {
+      lockErrorRef.current?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+  }, [lockError, reduce]);
 
   useEffect(
     () => () => {
@@ -271,6 +286,28 @@ export function CompareSavedSheet({
             </Button>
           )}
         </div>
+
+        {/* A refused Reopen keeps this sheet up (its button shows the retry),
+            so the refusal is stated here too: the dock copy sits behind the
+            sheet's scrim where it cannot be seen. */}
+        {lockError && (
+          <p
+            ref={lockErrorRef}
+            role="alert"
+            className="flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/40 px-4 py-3 text-footnote text-ink"
+          >
+            <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
+            <span className="flex-1">{lockError}</span>
+            <button
+              type="button"
+              onClick={clearLockError}
+              aria-label="Dismiss proposal error"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <X aria-hidden className="size-4" />
+            </button>
+          </p>
+        )}
 
         {confirmClear && (
           <div
@@ -476,10 +513,12 @@ export function CompareSavedSheet({
                                 <Button
                                   variant="ghost"
                                   size="sm"
+                                  loading={openingProductId === quote.productId}
+                                  disabled={openingProductId === quote.productId}
                                   onClick={() => onReopen(quote)}
                                   icon={<ArrowRight aria-hidden className="size-4" />}
                                 >
-                                  Reopen
+                                  {openingProductId === quote.productId ? "Checking…" : "Reopen"}
                                 </Button>
                               )}
                               <Button

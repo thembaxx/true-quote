@@ -40,6 +40,7 @@ import { buildShareText } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
+import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
 
 interface BoundCover {
   reference: string;
@@ -66,7 +67,13 @@ export function LockQuoteSheet({
 }) {
   const reduceMotion = useReducedMotion();
   const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
-  const [callback, setCallback] = useState(false);
+  // Session draft keyed by product (a reopen proposes a fresh decisionId, so
+  // the decision cannot key it): closing the sheet mid-fill keeps the details
+  // and the callback choice for the next open in this tab, instead of losing
+  // the final step's work. A successful save clears it below.
+  const lockDraftKey = quote ? `truequote.lock.${quote.productId}` : null;
+  const [lockDraft] = useState(() => readLiveDraft(lockDraftKey));
+  const [callback, setCallback] = useState(lockDraft?.callback === true);
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [callbackRecorded, setCallbackRecorded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -77,6 +84,7 @@ export function LockQuoteSheet({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   /** Optional provider details stay collapsed unless the profile already filled some. */
   const [detailsOpen, setDetailsOpen] = useState(() => {
+    if (typeof lockDraft?.detailsOpen === "boolean") return lockDraft.detailsOpen;
     if (!quote) return false;
     const preset: Partial<Record<FieldId, boolean>> = {
       dateOfBirth: Boolean(profile.dateOfBirth),
@@ -97,9 +105,24 @@ export function LockQuoteSheet({
     adults: profile.adults,
     chronicSpend: profile.chronicMonthlyZar || undefined,
     selfEmployed: profile.selfEmployed,
+    // A draft from an interrupted earlier open wins over the profile seed:
+    // it is the person's most recent edit in this tab.
+    ...(lockDraft?.details &&
+    typeof lockDraft.details === "object" &&
+    !Array.isArray(lockDraft.details)
+      ? (lockDraft.details as IntakeAnswers)
+      : {}),
   }));
   const [detailErrors, setDetailErrors] = useState<Partial<Record<FieldId, string>>>({});
   const { saved, saveQuote, unsaveQuote } = useQuote();
+  // Persist only after the first edit, so a mount-time snapshot of the
+  // profile-seeded values can never resurrect over a newer profile later.
+  const [lockTouched, setLockTouched] = useState(false);
+  const clearLockDraft = usePersistLiveDraft(lockTouched ? lockDraftKey : null, {
+    callback,
+    detailsOpen,
+    details,
+  });
 
   if (!quote) return null;
 
@@ -108,6 +131,7 @@ export function LockQuoteSheet({
   const isSaved = saved.some((item) => savedQuoteKey(item) === saveKey);
 
   const setDetail = (id: FieldId, value: IntakeValue) => {
+    setLockTouched(true);
     setDetails((previous) => {
       const next: IntakeAnswers = { ...previous };
       if (value === undefined || value === null || value === "") delete next[id];
@@ -235,6 +259,23 @@ export function LockQuoteSheet({
             : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
+      // The choice is recorded now: clear the draft inputs so a later reopen
+      // starts from the profile again, never replaying a spent consent. The
+      // bound receipt above keeps its own recorded copy. The stored draft is
+      // removed explicitly too, cancelling any pending write: with an
+      // untouched restored draft the persist key is null, so local resets
+      // alone would leave the spent consent on disk to replay next open.
+      clearLockDraft();
+      if (lockDraftKey) {
+        try {
+          window.sessionStorage.removeItem(lockDraftKey);
+        } catch {
+          // A refused store only costs the stale draft this visit.
+        }
+      }
+      setCallback(false);
+      setDetails({});
+      setDetailsOpen(false);
       // The Save button unmounts with the footer on success, which would
       // drop focus on the sheet container while the receipt renders below
       // the fold. Move focus to the save section heading (scrolling it into
@@ -346,7 +387,7 @@ export function LockQuoteSheet({
                     className="size-4"
                     weight={isSaved ? "fill" : "regular"}
                   />
-                  {isSaved ? "Quote kept" : "Keep quote"}
+                  {isSaved ? "Kept for compare" : "Keep for compare"}
                 </motion.span>
               </AnimatePresence>
             </Button>
@@ -410,7 +451,10 @@ export function LockQuoteSheet({
               </p>
               <motion.button
                 type="button"
-                onClick={() => setDetailsOpen((value) => !value)}
+                onClick={() => {
+                  setLockTouched(true);
+                  setDetailsOpen((value) => !value);
+                }}
                 aria-expanded={detailsOpen}
                 aria-controls="lock-details-fields"
                 whileTap={press}
@@ -510,7 +554,10 @@ export function LockQuoteSheet({
           ) : (
             <Toggle
               checked={callback}
-              onChange={setCallback}
+              onChange={(value) => {
+                setLockTouched(true);
+                setCallback(value);
+              }}
               label="I want one callback"
               description="Off by default. Saving the summary records this choice."
               trailing={callback ? "On" : "Off"}
@@ -535,7 +582,7 @@ export function LockQuoteSheet({
                     handled is described in the{" "}
                     <Link
                       href="/privacy"
-                      className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       Privacy Policy
                     </Link>
@@ -634,14 +681,14 @@ export function LockQuoteSheet({
                   handled as described in the{" "}
                   <Link
                     href="/privacy"
-                    className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Privacy Policy
                   </Link>{" "}
                   and{" "}
                   <Link
                     href="/data-usage"
-                    className="underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Data Usage
                   </Link>
