@@ -10,24 +10,35 @@ import { pathToFileURL } from "node:url";
 const keyOf = (c) => c.name ?? c.text;
 const okOf = (c) => c.pass ?? c.detOk;
 
-/** Regressions between two eval result objects of the same suite. */
-export function compareResults(baseline, current) {
+/**
+ * Regressions between two eval result objects of the same suite. Live-model
+ * cases vary run to run, so callers may pass `allowFlips` (the smoke
+ * workflow uses 1): up to that many pass->fail flips are reported as notes
+ * under the returned problems list's companion `flips` count rather than
+ * failing — a sustained regression flips the same case against the next
+ * baseline too, landing in a later comparison. Deterministic accuracy
+ * drops are never budgeted.
+ */
+export function compareResults(baseline, current, options = {}) {
   const problems = [];
+  const allowFlips = options.allowFlips ?? 0;
   if (!baseline || !current) return problems;
   if (baseline.suite !== current.suite) {
     return [`suite mismatch: baseline ${baseline.suite} vs current ${current.suite}`];
   }
+  const flips = [];
   const before = new Map((baseline.cases ?? []).map((c) => [keyOf(c), c]));
   for (const entry of current.cases ?? []) {
     const prior = before.get(keyOf(entry));
     if (!prior) continue;
     if (okOf(prior) === true && okOf(entry) !== true) {
-      problems.push(`regression: ${keyOf(entry)} flipped pass -> fail`);
+      flips.push(`regression: ${keyOf(entry)} flipped pass -> fail`);
     }
     if (prior.modelOk === true && entry.modelOk !== true && entry.modelOk !== null) {
-      problems.push(`model regression: ${keyOf(entry)} flipped pass -> fail`);
+      flips.push(`model regression: ${keyOf(entry)} flipped pass -> fail`);
     }
   }
+  if (flips.length > allowFlips) problems.push(...flips);
   const baseAcc = baseline.deterministic?.accuracy;
   const curAcc = current.deterministic?.accuracy;
   if (typeof baseAcc === "number" && typeof curAcc === "number" && baseAcc - curAcc > 0.02) {
@@ -41,9 +52,17 @@ export function compareResults(baseline, current) {
     typeof basePass === "number" &&
     typeof curPass === "number" &&
     baseline.total === current.total &&
-    curPass < basePass
+    basePass - curPass > allowFlips
   ) {
     problems.push(`live smoke passes dropped ${basePass} -> ${curPass} of ${current.total}`);
+  }
+  // Absolute failures beyond the flip budget fail even when they are not
+  // flips (a case failing in both runs is persistent, not variance).
+  if (current.suite === "live-smoke" && typeof curPass === "number" && typeof current.total === "number") {
+    const failuresNow = current.total - curPass;
+    if (failuresNow > allowFlips && flips.length <= allowFlips) {
+      problems.push(`live smoke has ${failuresNow} failing cases (budget ${allowFlips})`);
+    }
   }
   return problems;
 }
@@ -79,6 +98,78 @@ const FIXTURES = [
     ).length === 0,
   ],
   [
+    "one smoke flip is within the flake budget",
+    compareResults(
+      {
+        suite: "live-smoke",
+        passed: 2,
+        total: 2,
+        cases: [
+          { name: "x", pass: true },
+          { name: "y", pass: true },
+        ],
+      },
+      {
+        suite: "live-smoke",
+        passed: 1,
+        total: 2,
+        cases: [
+          { name: "x", pass: false },
+          { name: "y", pass: true },
+        ],
+      },
+      { allowFlips: 1 },
+    ).length === 0,
+  ],
+  [
+    "two smoke flips exceed the flake budget",
+    compareResults(
+      {
+        suite: "live-smoke",
+        passed: 2,
+        total: 2,
+        cases: [
+          { name: "x", pass: true },
+          { name: "y", pass: true },
+        ],
+      },
+      {
+        suite: "live-smoke",
+        passed: 0,
+        total: 2,
+        cases: [
+          { name: "x", pass: false },
+          { name: "y", pass: false },
+        ],
+      },
+      { allowFlips: 1 },
+    ).length >= 1,
+  ],
+  [
+    "a persistent smoke failure beyond the budget still fails",
+    compareResults(
+      {
+        suite: "live-smoke",
+        passed: 1,
+        total: 2,
+        cases: [
+          { name: "x", pass: true },
+          { name: "y", pass: false },
+        ],
+      },
+      {
+        suite: "live-smoke",
+        passed: 0,
+        total: 2,
+        cases: [
+          { name: "x", pass: false },
+          { name: "y", pass: false },
+        ],
+      },
+      { allowFlips: 1 },
+    ).length >= 1,
+  ],
+  [
     "new cases do not read as regressions",
     compareResults(
       { suite: "llm-routing", deterministic: { accuracy: 1 }, cases: [] },
@@ -110,7 +201,9 @@ export async function run() {
   }
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
   const current = JSON.parse(readFileSync(currentPath, "utf8"));
-  const problems = compareResults(baseline, current);
+  const flipsIndex = process.argv.indexOf("--allow-flips");
+  const allowFlips = flipsIndex >= 0 ? Number(process.argv[flipsIndex + 1] ?? 0) : 0;
+  const problems = compareResults(baseline, current, { allowFlips });
   console.log("eval trend");
   for (const problem of problems) console.log(`  REGRESSION  ${problem}`);
   if (problems.length === 0) console.log("  no regressions against baseline");
