@@ -164,6 +164,7 @@ pnpm test:e2e:fast      # e2e local tier: only the tests a change since HEAD can
 pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
 pnpm test:tear          # tear models: generated interleavings (needs Bun on PATH)
 pnpm test:pins          # pinned tear regressions (static DST replays)
+pnpm test:mutations     # planted faults the eval suites must catch (nightly)
 pnpm verify:local       # typecheck + lint + format + pnpm check + the fast e2e tier
 ```
 
