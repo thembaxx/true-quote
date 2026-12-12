@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, Bank, Car, Heartbeat } from "@phosphor-icons/react";
+import { ArrowRight, Bank, Car, CreditCard, Heartbeat } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { SPRING_TACTILE, TAP_SCALE } from "@/lib/motion";
 import { EditorialReveal, StaggerCard, StaggerDeck } from "@/components/motion/primitives";
@@ -14,6 +14,7 @@ const SUGGESTION_ICONS = {
   "medical-aid": Heartbeat,
   "car-cover": Car,
   "personal-loan": Bank,
+  "credit-card": CreditCard,
 } as const;
 
 /**
@@ -42,7 +43,8 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         </EditorialReveal>
         <EditorialReveal delay={0.06} className="mt-4 max-w-narrow">
           <p className="text-body text-ink-muted">
-            Medical aid, car cover and personal loans, side by side. See the catch first.
+            Medical aid, car cover, personal loans and credit cards, side by side. See the catch
+            first.
           </p>
         </EditorialReveal>
       </div>

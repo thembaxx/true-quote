@@ -153,7 +153,7 @@ export function IntakeCard({
   fields: FieldId[];
   submitLabel: string;
 }) {
-  const { chatId, messageId, onSubmit, onDecline, profile, stated } = useIntake();
+  const { chatId, messageId, onSubmit, onDecline, profile, busy, stated } = useIntake();
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
   const {
@@ -181,6 +181,9 @@ export function IntakeCard({
   const currentValue = currentId ? answers[currentId] : undefined;
   const error = currentId ? validateStep(currentId, currentValue, answers) : null;
   const [attempted, setAttempted] = useState(false);
+  // Shown when the desk refused a send because a run is in flight: the card
+  // stays open either way, but the tap must say why nothing left.
+  const [busyNotice, setBusyNotice] = useState(false);
   const [direction, setDirection] = useState(1);
   const showError = attempted && error;
 
@@ -198,6 +201,13 @@ export function IntakeCard({
 
   const sectionRef = useRef<HTMLElement>(null);
 
+  // The refusal that raised the notice has cleared once the desk is idle:
+  // retire the message so a later send is not explained by a stale busy run.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- clearing a stale refusal notice when the desk idles
+    if (!busy) setBusyNotice(false);
+  }, [busy]);
+
   useEffect(() => {
     if (lastFocusKey.current === focusKey) return;
     lastFocusKey.current = focusKey;
@@ -209,6 +219,7 @@ export function IntakeCard({
   }, [focusKey]);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
+    setBusyNotice(false);
     setAnswers((previous) => {
       const next: IntakeAnswers = { ...previous };
       if (value === undefined || value === null || value === "") delete next[id];
@@ -272,15 +283,23 @@ export function IntakeCard({
   const submit = () => {
     if (submitted || declined || !allValid) return;
     // The desk refuses while another turn streams (returns false): the card then stays
-    // open and unsent rather than collapsing onto answers that never left. On acceptance
+    // open and unsent rather than collapsing onto answers that never left, and the
+    // notice says so instead of letting the tap look dead. On acceptance
     // the draft is kept, marked sent, so a reload cannot send them a second time.
-    if (onSubmit(answers) === false) return;
+    if (onSubmit(answers) === false) {
+      setBusyNotice(true);
+      return;
+    }
+    setBusyNotice(false);
     setSubmitted(true);
   };
 
   const decline = () => {
     if (declined || submitted) return;
-    if (onDecline?.() === false) return;
+    if (onDecline?.() === false) {
+      setBusyNotice(true);
+      return;
+    }
     clear();
     setAnswers({});
     setDeclined(true);
@@ -399,7 +418,7 @@ export function IntakeCard({
                   {hasDraft && (
                     <span className="inline-flex shrink-0 items-center gap-1">
                       <Check aria-hidden className="size-3" weight="bold" />
-                      Saved on this device
+                      Saved in this tab
                     </span>
                   )}
                 </div>
@@ -658,6 +677,16 @@ export function IntakeCard({
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      {busyNotice && !submitted && !declined && (
+        <p role="status" className="flex items-start gap-1.5 text-footnote text-ink-muted">
+          <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-catch" weight="fill" />
+          <span>
+            Nothing was sent: a comparison is still running. Wait for it to finish, then send these
+            details. Your answers are kept here.
+          </span>
+        </p>
+      )}
 
       {!submitted &&
         phase !== null &&

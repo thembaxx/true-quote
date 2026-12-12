@@ -140,9 +140,10 @@ export function DeskHeader({
               aria-haspopup="dialog"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <List aria-hidden className="size-5" weight="bold" />
+              <span className="hidden whitespace-nowrap min-[430px]:inline">Settings</span>
             </motion.button>
           </Tooltip>
         </div>

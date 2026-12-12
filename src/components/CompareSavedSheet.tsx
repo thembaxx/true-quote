@@ -24,6 +24,7 @@ import { CATEGORY_LABEL } from "@/lib/categories";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
+import { useQuote } from "@/components/quote-context";
 
 /**
  * The aligned figures for one group, side by side: monthly, and the risk
@@ -191,6 +192,7 @@ export function CompareSavedSheet({
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
 }) {
+  const { openingProductId } = useQuote();
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -476,10 +478,12 @@ export function CompareSavedSheet({
                                 <Button
                                   variant="ghost"
                                   size="sm"
+                                  loading={openingProductId === quote.productId}
+                                  disabled={openingProductId === quote.productId}
                                   onClick={() => onReopen(quote)}
                                   icon={<ArrowRight aria-hidden className="size-4" />}
                                 >
-                                  Reopen
+                                  {openingProductId === quote.productId ? "Checking…" : "Reopen"}
                                 </Button>
                               )}
                               <Button

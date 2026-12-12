@@ -46,6 +46,14 @@ export interface StoredOnboarding {
 
 export const ONBOARDING_STORAGE_KEY = "truequote.onboarding";
 
+/**
+ * In-progress setup draft, session-scoped like the intake and what-if drafts:
+ * closing the setup mid-flow (Escape, scrim, ✕) keeps the dials for the next
+ * open in this tab instead of silently discarding them. Cleared on complete;
+ * a calibration arriving by link clears it too, so the link wins.
+ */
+export const ONBOARDING_DRAFT_KEY = "truequote.onboarding-draft";
+
 export const ONBOARDING_METRICS_STORAGE_KEY = "truequote.onboardingMetrics";
 
 /**

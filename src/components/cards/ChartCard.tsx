@@ -16,7 +16,6 @@ import {
   staggerDelay,
 } from "@/lib/motion";
 
-
 export interface ChartPoint {
   label: string;
   valueZar: number;

@@ -28,9 +28,10 @@ import { priceScopeNote } from "@/lib/price-scope";
  */
 export function OfferDetailSheet() {
   const { offer, closeOffer } = useOfferDetail();
-  const { openQuote } = useQuote();
+  const { openQuote, openingProductId } = useQuote();
   const blocked = useBlockedLock(offer?.productId ?? "");
   const turnId = useTurnId();
+  const opening = Boolean(offer && openingProductId === offer.productId);
 
   // Monthly is the hero on every offer surface; annual figures ride in the
   // breakdown rows below, matching the cards the sheet opened from.
@@ -47,8 +48,8 @@ export function OfferDetailSheet() {
       ]
     : [];
 
-  const lock = () => {
-    if (!offer || blocked) return;
+  const lock = async () => {
+    if (!offer || blocked || opening) return;
     const quote = {
       productId: offer.productId,
       category: offer.category,
@@ -63,8 +64,11 @@ export function OfferDetailSheet() {
           }
         : {}),
     };
-    openQuote(quote, turnId ? { kind: "turn", turnId } : undefined);
-    closeOffer();
+    // Stay open (with the button's pending state) until the server approves:
+    // closing on the tap read as "done" while nothing had been recorded yet.
+    // A refusal leaves this sheet up so the person can retry in place.
+    const opened = await openQuote(quote, turnId ? { kind: "turn", turnId } : undefined);
+    if (opened !== false) closeOffer();
   };
 
   const footer = offer ? (
@@ -77,11 +81,13 @@ export function OfferDetailSheet() {
       <Button
         fullWidth
         className="h-14"
-        onClick={lock}
+        onClick={() => void lock()}
+        loading={opening}
+        disabled={opening}
         icon={<Lock aria-hidden className="size-4" />}
         aria-label={`Shortlist quote for ${offer.provider} ${offer.name}`}
       >
-        Shortlist quote
+        {opening ? "Checking against the rate table…" : "Shortlist quote"}
       </Button>
     )
   ) : undefined;

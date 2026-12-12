@@ -11,7 +11,6 @@ import {
   press,
   spring,
 } from "@/lib/motion";
-import { useFinePointer } from "@/lib/use-fine-pointer";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
@@ -181,9 +180,9 @@ export function OfferCardShell({
   // reduced motion keeps only the exit fade (cardExit drops the movement).
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
-  // Desktop-only tactile lift: no hover transform on touch, where the swipe
-  // deck owns the gesture (plans/016 item 6).
-  const finePointer = useFinePointer();
+  // No hover lift on the card itself: the card is not the control (its footer
+  // button is, so the text stays selectable), and a lift would signpost a
+  // click target that does nothing.
   // Like-for-like annual figure for the deck toggle (plans/017 item 12):
   // medical carries annualZar, insurance its annual premium. Credit cards
   // publish neither, so their sections never offer the toggle.
@@ -283,9 +282,6 @@ export function OfferCardShell({
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      whileHover={
-        finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
-      }
       transition={cardEntranceTransition(arriveDelay, reduce, true)}
       data-surface="card"
       data-deck-card=""

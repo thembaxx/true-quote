@@ -155,10 +155,8 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   await page.getByRole("button", { name: "Network hospital restrictions" }).click();
   await page.getByRole("button", { name: "Show side-by-side quotes" }).click();
 
-  // Completion gets its beat, then the comparison lands.
-  await expect(page.getByRole("heading", { name: "You’re set" })).toBeVisible();
-
-  // Finishing runs the comparison straight away: the built prompt is the
+  // Finishing runs the comparison straight away (no celebratory pause):
+  // the built prompt is the
   // sent turn, and the calibration rides in the URL for a shared setup.
   await expect(page).toHaveURL(/category=medical&adults=3&children=2/);
   await expect(page.getByText(/Compare medical aid for 3 adults and 2 children/)).toBeVisible();
@@ -214,7 +212,8 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
     "true",
   );
 
-  // Closing mid-replay discards the draft; the stored calibration is untouched.
+  // Closing mid-replay leaves the stored calibration untouched (the session
+  // draft keeps the edits for the next open in this tab).
   await page.getByRole("button", { name: "Close setup" }).click();
   await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toHaveCount(0);
   const stored = await page.evaluate(() =>

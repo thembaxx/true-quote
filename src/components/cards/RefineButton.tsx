@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowClockwise } from "@phosphor-icons/react";
-import { useStreaming } from "@/components/streaming-context";
+import { useDeskBusy, useStreaming } from "@/components/streaming-context";
 import { Button } from "@/components/ui/Button";
 import { dispatchRefineQuery } from "@/lib/refine-event";
 
@@ -24,11 +24,16 @@ export function RefineButton({
   onPress?: () => void;
 }) {
   const streaming = useStreaming();
+  // Desk-busy covers runs started after this turn rendered: an older turn's
+  // follow-up must look as unavailable as the desk's refusal would make it,
+  // never enabled-but-silent. (Bound catalog actions still queue into the
+  // composer at the desk instead of dropping.)
+  const deskBusy = useDeskBusy();
   return (
     <Button
       variant={variant}
       icon={<ArrowClockwise aria-hidden className="size-4" />}
-      disabled={streaming}
+      disabled={streaming || deskBusy}
       onClick={() => {
         if (onPress) onPress();
         else dispatchRefineQuery(promptText);

@@ -960,10 +960,13 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         transition={spring.snappy}
         className={iconBtn}
         aria-label={copied ? "Response copied" : "Copy response"}
-        title="Copy"
+        title={copied ? "Copied" : "Copy"}
       >
         {copied ? (
-          <Check aria-hidden weight="bold" className="h-[15px] w-[15px] text-verify" />
+          <span className="flex items-center gap-1 text-caption font-medium text-ink">
+            <Check aria-hidden weight="bold" className="h-[15px] w-[15px] text-verify" />
+            Copied
+          </span>
         ) : (
           <Copy aria-hidden className="h-[15px] w-[15px]" />
         )}

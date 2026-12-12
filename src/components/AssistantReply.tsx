@@ -47,6 +47,7 @@ export function specHasIntake(
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
   message,
+  isLatest = false,
   streaming,
   working = false,
   profile,
@@ -58,6 +59,8 @@ export function AssistantReply({
   refillText,
 }: {
   message: UIMessage;
+  /** The newest turn: the only one whose what-if panel stays on the desk. */
+  isLatest?: boolean;
   streaming: boolean;
   /** A turn still being submitted or run: it must not read as checked. */
   working?: boolean;
@@ -303,6 +306,7 @@ export function AssistantReply({
                     onSubmit={intake.onSubmit}
                     onDecline={intake.onDecline}
                     profile={intake.profile}
+                    busy={intake.busy}
                     stated={stated}
                     refillText={refillText}
                   >
@@ -335,6 +339,7 @@ export function AssistantReply({
           <LiveTuner
             message={message}
             profile={profile}
+            latest={isLatest}
             verified={!halted && !streaming && (report ? report.ok : true)}
           />
         </div>
