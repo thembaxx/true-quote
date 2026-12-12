@@ -76,3 +76,23 @@ Recommended execution order: 023 → 027 (same file, avoid conflict), then 024, 
 Vetted but **not planned** (runners-up, plan on request): Segmented keyboard thumb glide (MEDIUM; iOS precedent animates it, fix needs input-modality tracking), graph-motion token fork + FAQ 60ms stagger (MEDIUM, cheap), CountUp third easing voice (MEDIUM), card hover springs vs ease (MEDIUM), DeckSlot/AuditFeed/CardExtras height animations (deliberate tradeoffs, architectural fixes), SectionGrid popLayout on busy page (MEDIUM), deck CSS-var scroll effect (MEDIUM), receipt cluster — seal/check scales, bouncy on copy check, sheen under reduce, `mode="wait"` swaps in Receipt/LockQuoteSheet (LOW–MEDIUM), CompareSavedSheet swipe velocity handoff (MEDIUM), Sheet dragElastic top stop (LOW), field-error-shake retrigger (LOW), token cleanup cluster — app-kit dead fork, shimmer keyword easing, hardcoded durations in Sheet/AuditFeed/ErrorState/IntentBar/IntakeCard, built-in `ease-out` in DeckSlot/AuditFeed (LOW), onboarding gated-swipe bounce-back velocity (MEDIUM, fix complexity high).
 
 Missed opportunities (additive, unplanned): onboarding credit-card intent swap teleport, custom-ZAR reveal teleport, InlineResult yearly-hint height teleport, BudgetControl layout swap teleport in live panels.
+
+## Animation audit III (improve-animations, 2026-12-12, commit ee720dc)
+
+Fresh survey after plans 024–027 and the Emil pass landed. Runners-up from audit II were implemented in `a62c54c` (teleports, token forks, receipt cluster, velocity handoffs); the shimmer/DeckSlot/AuditFeed easing items were already fixed there too. New findings below are what remains.
+
+| #   | Title                                                                           | Severity | Status | Depends on        |
+| --- | ------------------------------------------------------------------------------- | -------- | ------ | ----------------- |
+| 028 | Make keyboard-initiated changes instant                                         | MEDIUM   | TODO   | —                 |
+| 029 | Stop reading layout every scroll frame on the deck                              | HIGH     | TODO   | —                 |
+| 030 | Bring ordinary-UI durations under 300ms                                         | MEDIUM   | TODO   | —                 |
+| 031 | Retarget the error shake from its current position and tokenize it              | MEDIUM   | TODO   | 030 (shake var)   |
+| 032 | Blur-mask the remaining state swaps                                             | MEDIUM   | TODO   | —                 |
+| 033 | Reduced-motion and hover-gate leftovers                                         | MEDIUM   | TODO   | —                 |
+| 034 | Explicit ease on duration-only transitions, tokenize the last literals          | LOW      | TODO   | 028 (IntakeCard)  |
+| 035 | Add the house ease to duration-only Tailwind transitions                        | LOW      | TODO   | —                 |
+| 036 | Presence polish: pinned change line, review stagger, calendar origin, save beat | LOW      | TODO   | 032 (blur values) |
+
+Recommended execution order: 028 → 029 → 030 → 031 → 032 → 033 → 034 → 035 → 036. 031 after 030 (shared shake lines); 034 after 028 (IntakeCard :368 condition); 036 after 032 (shared blur derivation).
+
+Vetted and rejected at audit (documented decisions, not findings): IntakeSelect trigger / listbox rows / calendar day cells / chart bars / progress segments / text links press scales (platform conventions; plan 026 boundary for the trigger); celebration check scale 0.7 (rare stamp delight); `stepperPress` 0.92 (documented token rationale); range thumb grows to 1.14 (system slider convention); CountUp restart-from-completed (documented StrictMode rationale); DetailCard instant content swap (documented in-code); StaggerDeck uncapped stagger (≤4 items at every call site, inert in SectionGrid); onboarding custom-ZAR height reveals (settled anti-jump family); ai-response orb/caret/shimmer loop voices (generation state indication, reduced-motion gated); deck `popLayout` glides themselves (only their per-frame layout reads are planned, in 029).
