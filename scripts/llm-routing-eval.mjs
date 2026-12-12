@@ -22,7 +22,8 @@
 // the model keeps routing; the deterministic gate keeps guarding.
 
 import "./lib/alias-hooks.mjs";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Load .env.local the way Next does, for the key only.
@@ -146,6 +147,7 @@ export async function run() {
   let modelMsMax = 0;
   let modelTokens = 0;
 
+  const results = [];
   console.log(
     `routing eval${key ? ` (model ${modelId})` : " (no API key: deterministic half only)"}`,
   );
@@ -178,6 +180,14 @@ export async function run() {
     console.log(
       `${mark(detOk)}det ${mark(modelOk)}model  ${test.text.slice(0, 64).padEnd(66)} det=[${det.join(",")}] model=[${model ? model.tools.join(",") : "-"}]${model ? ` ${model.ms}ms` : ""} accept=[${test.accept.join(",")}]`,
     );
+    results.push({
+      text: test.text,
+      accept: test.accept,
+      detTools: det,
+      detOk,
+      modelTools: model ? model.tools : null,
+      modelOk,
+    });
   }
   console.log("");
   console.log(
@@ -187,6 +197,33 @@ export async function run() {
     console.log(
       `model cost: ${modelRun} calls, avg ${Math.round(modelMsTotal / modelRun)}ms, max ${modelMsMax}ms, ${modelTokens} tokens`,
     );
+  }
+  const outIndex = process.argv.indexOf("--out");
+  const outPath = outIndex >= 0 ? process.argv[outIndex + 1] : undefined;
+  if (outPath) {
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(
+      outPath,
+      JSON.stringify(
+        {
+          suite: "llm-routing",
+          generatedAt: new Date().toISOString(),
+          deterministic: {
+            hits: detHits,
+            total: CASES.length,
+            accuracy: detHits / CASES.length,
+          },
+          model:
+            modelRun > 0
+              ? { hits: modelHits, total: modelRun, accuracy: modelHits / modelRun }
+              : null,
+          cases: results,
+        },
+        null,
+        2,
+      ),
+    );
+    console.log(`wrote ${outPath}`);
   }
   return { failed: 0, total: CASES.length };
 }

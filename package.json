@@ -52,6 +52,7 @@
     "check:agents": "node scripts/agent-text-check.mjs",
     "check:emdash": "node scripts/em-dash-check.mjs",
     "check:secrets": "node scripts/secret-check.mjs",
+    "check:trends": "node scripts/eval-trend.mjs",
     "visual:audit": "node scripts/visual-audit.mjs",
     "accessibility:audit": "node scripts/accessibility-audit.mjs",
     "audit:agents": "node scripts/agent-text-audit.mjs"

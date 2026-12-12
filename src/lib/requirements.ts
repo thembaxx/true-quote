@@ -189,7 +189,7 @@ export function toolsForText(text: string): ToolName[] {
 function isPricingRequest(text: string): boolean {
   const lower = text.toLowerCase();
   return (
-    /\b(compare|quote|quotes|cheapest|price|pricing|cost|premium|options?|how much|afford|looking for|need|vergelyk|goedkoopste)\b/.test(
+    /\b(compare|quote|quotes|cheapest|price|pricing|cost|premium|options?|how much|afford|looking for|need|vergelyk|goedkoopste|qhathanisa)\b/.test(
       lower,
     ) ||
     /\b(my|me|i|we|our|family)\b/.test(lower) ||
@@ -363,9 +363,9 @@ export function missingFields(
  * anywhere in the turn still makes it one ("Explain the cost of…").
  */
 const CONCEPTUAL_QUESTION =
-  /\b(?:explain|describe|how does|how do|how is|how are|what is|what are|what's|tell me about)\b/i;
+  /\b(?:explain|describe|how does|how do|how is|how are|what is|what are|what does|what do|what's|tell me about)\b/i;
 const STRONG_PRICING =
-  /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need|vergelyk|goedkoopste)\b/i;
+  /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need|vergelyk|goedkoopste|qhathanisa)\b/i;
 
 export function isConceptualOnly(text: string): boolean {
   return CONCEPTUAL_QUESTION.test(text) && !STRONG_PRICING.test(text);

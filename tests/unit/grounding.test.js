@@ -348,7 +348,9 @@ const CASES = [
   {
     name: "badge on the wrong card",
     spec: build([{ rank: 2 }, { rank: 1, badge: "Best match" }, { rank: 3 }]),
-    expect: { ok: false, codes: ["rank_mismatch"] },
+    // Both swapped cards carry a wrong rank now that every rank is checked
+    // against its price position, so the mismatch is reported for each.
+    expect: { ok: false, codes: ["rank_mismatch", "rank_mismatch"] },
   },
   {
     name: "annual cost card passes",

@@ -19,6 +19,9 @@
 # tear replay-token manifest: tokens are never committed (pnpm check:secrets
 # enforces it); shrunk failures are expanded under tests/tear-regressions.
 /tear.pins.json
+# nightly eval trend results/baselines (CI cache carries them between runs)
+/eval-trends/
+/eval-baseline/
 
 # next.js
 /.next/
