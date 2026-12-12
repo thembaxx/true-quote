@@ -897,7 +897,10 @@ export function OnboardingFlow({
                     aria-current={segment === step ? "step" : undefined}
                     disabled={segmentDisabled(segment)}
                     onClick={() => goTo(segment)}
-                    className={`h-6 flex-1 rounded-full bg-transparent outline-none disabled:cursor-default ${FOCUS_RING}`}
+                    // 24px visual bar, 44px hit area: the after pseudo
+                    // extends the touch target 10px top and bottom
+                    // without growing the header (hit-slop, iOS-style).
+                    className={`relative h-6 flex-1 rounded-full bg-transparent outline-none after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] disabled:cursor-default ${FOCUS_RING}`}
                   >
                     <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line">
                       <motion.span

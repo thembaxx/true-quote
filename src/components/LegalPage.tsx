@@ -77,7 +77,7 @@ export function LegalPage({
 
         {terms && terms.length > 0 && (
           <section aria-labelledby="defined-terms" className="mt-10">
-            <h2 id="defined-terms" className="scroll-mt-24 text-title-3 text-ink">
+            <h2 id="defined-terms" className="scroll-mt-4 text-title-3 text-ink">
               Defined terms
             </h2>
             <dl className="mt-4 flex flex-col gap-4">
@@ -91,7 +91,7 @@ export function LegalPage({
           </section>
         )}
 
-        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-6 [&_h2]:scroll-mt-24 [&_h2]:text-title-3 [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-6 [&_h2]:scroll-mt-4 [&_h2]:text-title-3 [&_h2]:text-ink [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
           {children}
         </div>
 

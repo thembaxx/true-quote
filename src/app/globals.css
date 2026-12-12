@@ -14,7 +14,12 @@
    * (#FFFFFF) sit on it with 1px hairlines (#E5E5E0) and warm stone inset
    * wells (#F2F2EE). Precision indigo (#3424D4) leads interactive actions and
    * active rank indicators. Every semantic pairing is verified by
-   * `check:contrast` across light, dark, and increased-contrast modes.
+   * `check:contrast` across light, dark, and increased-contrast modes
+   * at WCAG enhanced (AAA) thresholds: 7:1 for text, 4.5:1 for large
+   * text, 3:1 for meaningful UI boundaries. Secondary ink and the
+   * semantic steps were deepened (light) / lifted (dark) to clear 7:1
+   * on their washes, not merely 4.5:1, because fine print read in
+   * daylight on a phone is decision text here, not decoration.
    * -------------------------------------------------------------------- */
   --color-ls-purple: #3424d4;
   --color-hero: #3424d4;
@@ -27,9 +32,9 @@
   --color-pink-soft: #fdecef;
   --color-plum: #8b82ff;
   --color-tangerine: #ff571f;
-  --color-link-blue: #0e5a8a;
-  --color-trust-green: #146c43;
-  --color-alert-red: #c9184a;
+  --color-link-blue: #0b4f7a;
+  --color-trust-green: #0d5834;
+  --color-alert-red: #9c0f36;
   --color-brand-mark: #ffffff; /* white receipt glyph inside the indigo brand tile */
   --color-mark-bg: #3424d4; /* precision indigo brand-mark square */
   --color-mark-ink: #3424d4; /* precision check inside the white receipt */
@@ -50,11 +55,11 @@
   --color-hairline-mute: #cfcfc7;
   --color-divider-soft: #e5e5e0;
   --color-surface-app: #f2f2ee;
-  --color-link: #0e5a8a;
+  --color-link: #0b4f7a;
   --color-edge: #6b6b76; /* >= 3:1 meaningful boundaries */
   --color-ink: #141418; /* crisp deep obsidian */
-  --color-ink-muted: #555560;
-  --color-ink-subtle: #5c5c68; /* >= 4.5:1 on page, shell, and inset */
+  --color-ink-muted: #4b4b54;
+  --color-ink-subtle: #4f4f5b; /* >= 7:1 on page, shell, and inset (WCAG 1.4.6 enhanced) */
   --color-ink-soft: #33333a;
   --color-ls-gray: #6b6b76;
   --color-ink-faint: #b8b8c0;
@@ -65,12 +70,12 @@
   --color-accent-deep: #2518a8; /* hover/pressed indigo */
   --color-accent-soft: #eef0fd; /* soft indigo tint */
   --color-on-accent: #ffffff;
-  --color-warn: #c9184a; /* semantic crimson for errors only */
+  --color-warn: #9c0f36; /* semantic crimson for errors only */
   --color-warn-soft: #fdecef;
   --color-on-warn: #ffffff;
-  --color-catch: #9a3412; /* burnt amber for material terms: the catch, excess, co-payments */
+  --color-catch: #822c0e; /* burnt amber for material terms: the catch, excess, co-payments */
   --color-catch-soft: #fdf3e3;
-  --color-verify: #146c43; /* forest green for verified matches */
+  --color-verify: #0d5834; /* forest green for verified matches */
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #ffffff;
   --color-sun: #ffc233;
@@ -232,14 +237,14 @@
   --color-link: #60b8f0;
   --color-ink: #f5f5f7;
   --color-ink-muted: #c4c4d0;
-  --color-ink-subtle: #a4a4b4;
+  --color-ink-subtle: #b3b3c3;
   --color-ink-faint: #636372;
-  --color-accent: #9890ff;
-  --color-accent-fill: #5848f5;
-  --color-accent-deep: #4335d8;
+  --color-accent: #ababff;
+  --color-accent-fill: #4736cf;
+  --color-accent-deep: #3d2fc2;
   --color-accent-soft: #1e1b3a;
   --color-on-accent: #ffffff;
-  --color-warn: #ff7a9c;
+  --color-warn: #ff8dab;
   --color-warn-soft: #381422;
   --color-on-warn: #0e0e12;
   --color-catch: #fbbf24;
@@ -377,7 +382,25 @@
  * of specificity — which silently killed heading tracking/weight classes. */
 @layer base {
   html {
-    scroll-behavior: smooth;
+    /* No global smooth scrolling: it makes every keyboard Tab focus
+     * animate its scroll, so focus trails the keypress instead of
+     * landing with it. Deliberate tap-initiated jumps (submit-to-turn,
+     * back-to-verdict, adjust-details) ask for smooth explicitly in
+     * page.tsx, gated on reduced motion there. Anchors and focus land
+     * instantly, which is also what a skip link should do. */
+    /* Focus-not-obscured, enhanced (WCAG 2.4.12): the sticky header (61px)
+     * and the docked composer occupy the viewport edges while the column
+     * scrolls beneath them, so a tabbed-to or scrolled-to element could
+     * land fully legible except for the part under the chrome. Scroll
+     * padding reserves both edges for every programmatic scroll (focus,
+     * scrollIntoView, anchors) without per-element margins; anchored
+     * sections keep only a small scroll-mt on top of this (4 = 16px past
+     * the header reserve, the old 96px total). The 10rem bottom reserve
+     * covers the dock at its tallest (verdict + composer + safe-area);
+     * on the entry screen, where no dock sits, it only leaves breathing
+     * room above a focused footer link. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 10rem;
     scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
     background: var(--color-canvas);
     -webkit-text-size-adjust: 100%;
@@ -411,7 +434,9 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-accent-fill) 50%, transparent);
+    /* Solid fill, not a 50% mix: selected text keeps the 7:1+ pairing
+     * of on-accent on accent-fill instead of white on a pale wash. */
+    background: var(--color-accent-fill);
     color: var(--color-on-accent);
   }
 

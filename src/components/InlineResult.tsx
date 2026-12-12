@@ -2,7 +2,7 @@
 
 import { Check, SealCheck } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AnimatedTabs } from "@/components/easyui/animated-tabs";
+import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchBlock } from "@/components/cards/CardExtras";
@@ -157,9 +157,12 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           <div className="flex w-full items-center gap-3.5">
             <ProviderTile name={best.provider} size="lg" />
             <div className="min-w-0">
-              <h3 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
+              {/* h2, not h3: this is the turn's first heading under the
+                  page h1, and the deck's own h2 follows as its sibling.
+                  The classes keep the card-title look either way. */}
+              <h2 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
                 {best.provider}
-              </h3>
+              </h2>
               <p className="break-words text-footnote text-ink-muted">{best.name}</p>
               {summary.count > 1 && (
                 <p className="text-caption text-ink-muted">
@@ -184,19 +187,27 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 @min-[44rem]:col-start-2 @min-[44rem]:row-start-2 @min-[44rem]:self-stretch @min-[44rem]:border-l @min-[44rem]:border-line/70 @min-[44rem]:pl-8">
+      {/* justify-center only bites when this column is shorter than the
+          catch column beside it (a summary with no metric rows): the
+          figure then sits opposite the middle of the catch instead of
+          pinning to the top over a dead lower half. When metrics fill
+          the column the centering has nothing to distribute. */}
+      <div className="flex flex-col gap-2 @min-[44rem]:col-start-2 @min-[44rem]:row-start-2 @min-[44rem]:self-stretch @min-[44rem]:justify-center @min-[44rem]:border-l @min-[44rem]:border-line/70 @min-[44rem]:pl-8">
         {hasAnnual && (
-          <Tooltip label="Yearly is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+          <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
             <div className="mt-2 shrink-0">
-              <AnimatedTabs
-                tabs={[
-                  { id: "month", label: "Monthly" },
-                  { id: "year", label: "Yearly" },
+              {/* The same Segmented radio control (and the same words:
+                  Monthly/Annual, label "Price period") the deck cadence
+                  toggle uses, so the short answer and the cards it
+                  summarises speak one vocabulary for one preference. */}
+              <Segmented
+                label="Price period"
+                value={cadence}
+                onValueChange={setCadence}
+                options={[
+                  { value: "monthly", label: "Monthly" },
+                  { value: "annual", label: "Annual" },
                 ]}
-                activeTab={view}
-                onChange={(next) => setCadence(next === "year" ? "annual" : "monthly")}
-                renderContent={false}
-                ariaLabel="Show monthly or yearly figure"
               />
             </div>
           </Tooltip>

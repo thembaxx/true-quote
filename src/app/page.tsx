@@ -193,7 +193,7 @@ const transport = new DefaultChatTransport({
 
 const NO_SUBSCRIBE = () => () => {};
 
-/** Layout-effect measurement without the SSR warning (same pattern as CountUp). */
+/** Layout-effect measurement without the SSR warning. */
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** The profile fields an intake answer (or a stated value) is stored under. */
@@ -928,7 +928,10 @@ export default function QuoteDesk() {
   const openWhatIf = useCallback(() => {
     if (!whatIfMessage) return;
     if (window.matchMedia("(min-width: 768px)").matches) {
-      document.getElementById("what-if-" + whatIfMessage.id)?.scrollIntoView({ block: "start" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document
+        .getElementById("what-if-" + whatIfMessage.id)
+        ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       return;
     }
     setWhatIfOpen(true);
@@ -936,7 +939,11 @@ export default function QuoteDesk() {
 
   const jumpToLatest = useCallback(() => {
     const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
-    turns[turns.length - 1]?.scrollIntoView({ block: "start" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    turns[turns.length - 1]?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "start",
+    });
   }, []);
 
   const hasMessages = messages.length > 0;
@@ -1097,7 +1104,7 @@ export default function QuoteDesk() {
                     <section
                       id="comparison"
                       aria-label="Comparison results"
-                      className="flex min-w-0 flex-col gap-6 scroll-mt-24"
+                      className="flex min-w-0 flex-col gap-6 scroll-mt-4"
                     >
                       {messages.map((message, index) => {
                         const isLatest = index === messages.length - 1;
@@ -1112,7 +1119,7 @@ export default function QuoteDesk() {
                               initial={{ opacity: 0, y: 8, scale: 0.985 }}
                               animate={{ opacity: 1, y: 0, scale: 1 }}
                               transition={spring.gentle}
-                              className={`flex w-full scroll-mt-24 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                              className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                             >
                               <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/20 bg-accent-soft/75 px-4 py-2.5 text-pretty text-footnote text-ink shadow-rest sm:max-w-[min(78%,40rem)]">
                                 {keepMoneyTogether(userFacingText(text))}

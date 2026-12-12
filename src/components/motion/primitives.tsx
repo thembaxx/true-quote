@@ -220,7 +220,13 @@ export function StepTransition({
   }, [step]);
 
   return (
-    <AnimatePresence mode="wait" initial={false} custom={resolvedDirection}>
+    // popLayout, not wait: the outgoing step pops out of flow and slides
+    // away while the incoming one enters over the same 200ms, so a step
+    // change reads as one directional move instead of fade-out, an empty
+    // beat, then fade-in (400ms of which the middle 200ms showed nothing).
+    // The entering step owns the layout height from the first frame; the
+    // scroll region above the pinned footer absorbs the change.
+    <AnimatePresence mode="popLayout" initial={false} custom={resolvedDirection}>
       <motion.div
         key={String(step)}
         data-motion="step-transition"

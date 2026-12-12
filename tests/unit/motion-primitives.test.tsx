@@ -121,7 +121,11 @@ describe("StepTransition", () => {
     await waitFor(() => {
       expect(screen.getByText("Step two")).toBeTruthy();
     });
-    expect(screen.queryByText("Step one")).toBeNull();
+    // popLayout: the outgoing step leaves over the same beat the new one
+    // enters on, so it unmounts a moment after the new step appears.
+    await waitFor(() => {
+      expect(screen.queryByText("Step one")).toBeNull();
+    });
   });
 
   it("derives direction from the step change when none is given", async () => {

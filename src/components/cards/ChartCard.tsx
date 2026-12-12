@@ -15,7 +15,7 @@ import {
   spring,
   staggerDelay,
 } from "@/lib/motion";
-import { CountUp } from "@/components/ui/CountUp";
+
 
 export interface ChartPoint {
   label: string;
@@ -218,12 +218,15 @@ export function ChartCard({
             </span>
           </p>
         )}
+        {/* Endpoint figures render at their verified values: the bars
+            carry the motion, and counting the axis labels in would
+            paint intermediate rand values the series never priced. */}
         <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
-            {first.label} · <CountUp value={first.valueZar} format={formatZar} duration={280} />
+            {first.label} · {formatZar(first.valueZar)}
           </span>
           <span>
-            {last.label} · <CountUp value={last.valueZar} format={formatZar} duration={280} />
+            {last.label} · {formatZar(last.valueZar)}
           </span>
         </div>
         {caption && (

@@ -27,7 +27,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={"font-display font-medium tracking-[-0.03em] text-ink " + className}>
+    <span className={"font-display font-semibold tracking-[-0.03em] text-ink " + className}>
       QuoteDesk
     </span>
   );
@@ -44,7 +44,13 @@ export function Brand({
   return (
     <span className={"inline-flex items-center gap-2 text-ink " + className}>
       <BrandMark className="size-7" />
-      <Wordmark className={"text-body " + (crowded ? "hidden min-[560px]:inline" : "inline")} />
+      {/* Semibold callout, noticeably stronger than the footnote-medium
+          header controls beside it. Crowded headers hide the wordmark
+          only below 360px: at 360px the lockup (~128px) still fits
+          beside the icon-only New/Compare pills and the menu button,
+          and the common 390px phone keeps its wordmark on the results
+          desk, where screenshots get shared. */}
+      <Wordmark className={"text-callout " + (crowded ? "hidden min-[360px]:inline" : "inline")} />
     </span>
   );
 }

@@ -2,9 +2,13 @@
 // thresholds, in both themes and in increased contrast. Run with
 // `pnpm check:contrast`. No build, no network.
 //
-// Pairs are declared with expected roles:
-//   text  — body or fine-print text on its surface, must clear 4.5:1
-//   large — text at or above 24px regular / 18.66px bold, must clear 3:1
+// Pairs are declared with expected roles, at WCAG enhanced (AAA)
+// thresholds (1.4.6: 7:1 normal text, 4.5:1 large text; 1.4.11: 3:1
+// non-text). Fine print is decision text on this desk, so secondary
+// ink and the semantic colours are held to the enhanced bar rather
+// than the 4.5:1 minimum:
+//   text  — body or fine-print text on its surface, must clear 7:1
+//   large — text at or above 24px regular / 18.66px bold, must clear 4.5:1
 //   ui    — a border, icon or indicator that carries meaning, must clear 3:1
 
 import { readFileSync } from "node:fs";
@@ -211,7 +215,7 @@ const PAIRS = [
 // check below asserts the block exists and covers them.
 // ---- Run -----------------------------------------------------------------
 
-const THRESHOLD = { text: 4.5, large: 3, ui: 3 };
+const THRESHOLD = { text: 7, large: 4.5, ui: 3 };
 
 function checkTheme(name, vars) {
   const failures = [];

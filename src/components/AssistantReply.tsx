@@ -296,7 +296,7 @@ export function AssistantReply({
               }
             >
               {showDeck && renderedSpec && (
-                <div id={deckId} className="scroll-mt-24">
+                <div id={deckId} className="scroll-mt-4">
                   <IntakeProvider
                     chatId={intake.chatId}
                     messageId={message.id}
@@ -331,7 +331,7 @@ export function AssistantReply({
         ) : pending ? (
           <div aria-hidden className="min-h-11" />
         ) : null}
-        <div id={"what-if-" + message.id} className="scroll-mt-20">
+        <div id={"what-if-" + message.id} className="scroll-mt-4">
           <LiveTuner
             message={message}
             profile={profile}

@@ -646,8 +646,8 @@ export function SectionGrid({
         aria-label={heading || undefined}
         className={
           wrapsGrid
-            ? "section-grid relative flex w-full scroll-mt-24 flex-col gap-3"
-            : "section-grid relative flex w-full scroll-mt-24 flex-col gap-6"
+            ? "section-grid relative flex w-full scroll-mt-4 flex-col gap-3"
+            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-6"
         }
       >
         {wrapsGrid ? (
@@ -659,7 +659,7 @@ export function SectionGrid({
             // it shows at every width; the subtitle waits for room.
             <header className="flex flex-col gap-1.5 px-1">
               {heading && (
-                <h2 className="font-sans text-caption font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                <h2 className="font-sans text-caption font-semibold text-ink-subtle">
                   {displayHeading}
                 </h2>
               )}

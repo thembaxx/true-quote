@@ -56,7 +56,7 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className="sticky top-0 z-40 border-b border-line bg-page/90 text-ink backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-line bg-page/90 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md"
     >
       <div className="mx-auto flex w-full max-w-[52rem] items-center justify-between gap-3 px-5 py-2 sm:px-8 lg:px-12 xl:max-w-[68rem]">
         <Link
@@ -72,13 +72,13 @@ export function DeskHeader({
             <nav aria-label="Primary" className="mr-1 hidden items-center gap-1 md:flex">
               <Link
                 href="/help"
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 How it works
               </Link>
               <Link
                 href="/data-usage"
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Data &amp; privacy
               </Link>

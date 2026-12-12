@@ -5,7 +5,7 @@ import { CircleNotch } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 export type ButtonSize = "sm" | "md";
 
 /**
@@ -26,6 +26,10 @@ const VARIANT: Record<ButtonVariant, string> = {
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
     "bg-warn text-canvas [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
+  /** Accent-outlined commit (shortlist from a live row): the action reads
+   * as the accent without filling the row the way primary would. */
+  outline:
+    "border border-accent/40 bg-transparent text-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
 };
 
 /**

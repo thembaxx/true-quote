@@ -321,7 +321,7 @@ export function LiveTuner({
     <section
       id={`what-if-${message.id}-panel`}
       aria-label="Adjust details"
-      className="hidden w-full max-w-[44rem] scroll-mt-20 flex-col gap-5 md:flex"
+      className="hidden w-full max-w-[44rem] scroll-mt-4 flex-col gap-5 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

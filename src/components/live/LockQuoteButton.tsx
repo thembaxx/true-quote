@@ -1,7 +1,7 @@
 "use client";
 
 import { Lock, WarningCircle } from "@phosphor-icons/react";
-import { PressButton } from "@/components/ui/PressButton";
+import { Button } from "@/components/ui/Button";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 
 /** Opens the Lock Quote sheet for a product the user picked in the live list. */
@@ -38,9 +38,17 @@ export function LockQuoteButton({
   const { openQuote } = useQuote();
 
   return (
-    <PressButton
+    <Button
       variant="outline"
+      size="sm"
       disabled={disabled}
+      icon={
+        disabled ? (
+          <WarningCircle className="size-4" weight="fill" aria-hidden />
+        ) : (
+          <Lock className="size-4" aria-hidden />
+        )
+      }
       onClick={() =>
         openQuote(
           {
@@ -58,12 +66,7 @@ export function LockQuoteButton({
         )
       }
     >
-      {disabled ? (
-        <WarningCircle className="size-4" weight="fill" aria-hidden />
-      ) : (
-        <Lock className="size-4" aria-hidden />
-      )}
       {disabled ? "Unverified, cannot shortlist" : "Shortlist this quote"}
-    </PressButton>
+    </Button>
   );
 }
