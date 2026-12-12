@@ -98,6 +98,8 @@ interface State {
   boundRef: Record<string, string>;
 }
 
+let processIpSeq = 0;
+
 const USAGE = {
   inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
   outputTokens: { total: 10, text: 10, reasoning: 0 },
@@ -154,7 +156,6 @@ class RouteApp {
   script: Script = "priced";
   calls = 0;
   chatSeq = 0;
-  ipSeq = 0;
   readonly pending: Promise<void>[] = [];
   readonly chats: string[] = [];
   genChain: Promise<unknown> = Promise.resolve();
@@ -183,8 +184,12 @@ class RouteApp {
   }
 
   nextIp(): string {
-    this.ipSeq += 1;
-    return `192.0.2.${(this.ipSeq % 250) + 1}`;
+    // Process-wide, not per-trial: the route limiters are process singletons
+    // on a real-time clock, and resetting IPs per trial concentrates the
+    // first actions of thousands of trials onto a few addresses, tripping
+    // the resume limiter's per-connection cap inside one minute window.
+    processIpSeq += 1;
+    return `192.0.2.${(processIpSeq % 250) + 1}`;
   }
 
   decideGenerate() {

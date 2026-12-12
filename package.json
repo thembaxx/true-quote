@@ -19,7 +19,7 @@
     "test:e2e:failed": "e2e run --last-failed --pass-with-no-tests",
     "test:tear": "tear test --runs 200",
     "test:pins": "bun test tests/tear-regressions/",
-    "verify:local": "npm run typecheck && npm run lint && npm run format:check && npm run check && npm run test:e2e:fast",
+    "verify:local": "npm run typecheck && npm run lint && npm run format:check && npm run check && npm run test:e2e:fast && npm run test:tear && npm run test:pins",
     "check:grounding": "vitest run tests/unit/grounding.test.js",
     "check:engines": "vitest run tests/unit/engines.test.js",
     "check:freshness": "vitest run tests/unit/freshness.test.js",
