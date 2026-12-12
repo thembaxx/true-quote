@@ -58,7 +58,11 @@ export function compareResults(baseline, current, options = {}) {
   }
   // Absolute failures beyond the flip budget fail even when they are not
   // flips (a case failing in both runs is persistent, not variance).
-  if (current.suite === "live-smoke" && typeof curPass === "number" && typeof current.total === "number") {
+  if (
+    current.suite === "live-smoke" &&
+    typeof curPass === "number" &&
+    typeof current.total === "number"
+  ) {
     const failuresNow = current.total - curPass;
     if (failuresNow > allowFlips && flips.length <= allowFlips) {
       problems.push(`live smoke has ${failuresNow} failing cases (budget ${allowFlips})`);
