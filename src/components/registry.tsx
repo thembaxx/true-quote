@@ -12,7 +12,6 @@ import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { ActionButton } from "@/components/cards/ActionButton";
 import { CompareTableCard } from "@/components/cards/CompareTableCard";
-import { CaveatsCard } from "@/components/cards/CaveatsCard";
 import { RefineButton } from "@/components/cards/RefineButton";
 import { ChartCard } from "@/components/cards/ChartCard";
 import { IntakeCard } from "@/components/intake/IntakeCard";
@@ -34,7 +33,10 @@ export const { registry } = defineRegistry(uiCatalog, {
     ScenarioSimulatorCard: ({ props }) => <ScenarioSimulatorCard {...props} />,
     ActionButton: ({ props }) => <ActionButton {...props} />,
     CompareTableCard: ({ props }) => <CompareTableCard {...props} />,
-    CaveatsCard: ({ props }) => <CaveatsCard {...props} />,
+    // Rendered by AssistantReply below the verification pill, not in the
+    // deck. The element stays in the spec so the verifier still checks its
+    // items against the tool results; only the in-deck slot is empty.
+    CaveatsCard: () => null,
     ChartCard: ({ props }) => <ChartCard {...props} />,
     RefineButton: ({ props, emit, on }) => {
       const bound = on?.("press")?.bound ?? false;

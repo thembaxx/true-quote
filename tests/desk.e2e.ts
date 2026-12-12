@@ -326,6 +326,113 @@ describe("desk", () => {
   );
 
   test(
+    "the pinned verdict sits in the phone dock and the what-if sheet fits the screen",
+    { tags: ["desk", "cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+
+      // The annual verdict is dock chrome on the finished turn, gated on
+      // the same resolved-spec check the cards passed. (The raw model spec
+      // for this fixture fails that check, so a dock wired to the raw spec
+      // silently lost the verdict — and every lock in the sheet below.)
+      await expect(
+        screen.getByRole("button", /Back to the turn: Cheapest annual cost of care/),
+      ).toBeVisible();
+
+      await screen.getByRole("button", "Adjust details").first().click();
+      await expect(screen.getByRole("dialog")).toBeVisible();
+
+      // Every control in the sheet sits inside the sheet's own box: the
+      // implicit grid column used to size to the widest slider and push
+      // the stepper + buttons past the right edge at phone width.
+      const overflow = await browser.evaluate(() => {
+        const el = document.querySelector("[role=dialog]");
+        if (!el) return -1;
+        const box = el.getBoundingClientRect();
+        let worst = 0;
+        for (const node of el.querySelectorAll("button, input")) {
+          const r = node.getBoundingClientRect();
+          if (r.width > 0) worst = Math.max(worst, r.right - box.right);
+        }
+        const scroller = el.querySelector("[data-sheet-scroll]");
+        if (scroller) worst = Math.max(worst, scroller.scrollWidth - scroller.clientWidth);
+        return Math.round(worst);
+      });
+      expect(overflow).toBeLessThanOrEqual(1);
+      await expect(screen.getByRole("button", "Increase adults")).toBeVisible();
+    },
+  );
+
+  test(
+    "sections stack at phone width and worth knowing sits below the matched pill",
+    { tags: ["desk", "cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+
+      // The comparison root wraps whole sections: on a phone those panels
+      // stack full-width and scroll with the page, not side-by-side swipe
+      // items, and "Worth knowing" reads below the matched-figures pill.
+      await expect(screen.getByRole("button", /Matched \d+ figures/)).toBeVisible();
+      const layout = await browser.evaluate(() => {
+        const root = document.querySelector(".result-grid");
+        const pill = [...document.querySelectorAll("button")].find((b) =>
+          /Matched \d+ figures/.test(b.textContent),
+        );
+        const caveats = [...document.querySelectorAll('article[data-surface="card"]')].find((a) =>
+          a.textContent.includes("Worth knowing"),
+        );
+        if (!root || !pill || !caveats) return null;
+        return {
+          rootDisplay: getComputedStyle(root).display,
+          rootWidth: Math.round(root.getBoundingClientRect().width),
+          pillBottom: Math.round(pill.getBoundingClientRect().bottom + window.scrollY),
+          caveatsTop: Math.round(caveats.getBoundingClientRect().top + window.scrollY),
+          caveatsWidth: Math.round(caveats.getBoundingClientRect().width),
+        };
+      });
+      expect(layout).not.toBeNull();
+      expect(layout!.rootDisplay).toBe("grid");
+      expect(layout!.rootWidth).toBeGreaterThan(300);
+      expect(layout!.caveatsTop).toBeGreaterThanOrEqual(layout!.pillBottom);
+      expect(layout!.caveatsWidth).toBeGreaterThan(300);
+    },
+  );
+
+  test(
+    "provider filters form one scrollable row at phone width",
+    { tags: ["desk", "cards"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+
+      // One row, not wrapped pill lines: every pill shares a baseline and
+      // the row overflows its box, so later providers are reached by
+      // swiping — and the pill swiped to stays tappable.
+      const row = screen.getByRole("group", "Filter by provider");
+      await expect(row).toBeVisible();
+      const geometry = await browser.evaluate(() => {
+        const el = document.querySelector('[aria-label="Filter by provider"]');
+        if (!el) return null;
+        const pills = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect().y);
+        return {
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          sameRow: Math.max(...pills) - Math.min(...pills) <= 2,
+        };
+      });
+      expect(geometry).not.toBeNull();
+      expect(geometry!.sameRow).toBe(true);
+      expect(geometry!.scrollWidth).toBeGreaterThan(geometry!.clientWidth);
+
+      const last = row.getByRole("button", /Discovery Health/);
+      await last.click();
+      await expect(last).toHaveAttribute("aria-pressed", "true");
+    },
+  );
+
+  test(
     "mobile result cards keep the catch and charges on the card, full details one tap away",
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {

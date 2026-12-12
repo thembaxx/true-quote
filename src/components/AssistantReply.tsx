@@ -8,6 +8,7 @@ import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/reac
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
+import { CaveatsCard } from "@/components/cards/CaveatsCard";
 import { InlineResult } from "@/components/InlineResult";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
@@ -146,6 +147,30 @@ export function AssistantReply({
   // The server refuses a turn that fails the check, so the UI must not leave a
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
+  // "Worth knowing" renders below the verification pill, not in the deck:
+  // inside the deck it was a swipe item beside the whole sections (a
+  // squashed sliver at the phone edge), and as the receipt's footnote it
+  // reads after the matched-figures claim it qualifies. The element stays
+  // in the spec for the verifier; the registry renders it nowhere.
+  const caveats = useMemo(
+    () =>
+      (renderedSpec
+        ? Object.values(renderedSpec.elements).filter((element) => element.type === "CaveatsCard")
+        : []
+      ).flatMap((element) => {
+        const props = element.props as { title?: string; items?: unknown } | undefined;
+        return Array.isArray(props?.items) && props.items.length > 0
+          ? [
+              {
+                title: typeof props.title === "string" ? props.title : undefined,
+                items: props.items.filter((item): item is string => typeof item === "string"),
+              },
+            ]
+          : [];
+      }),
+    [renderedSpec],
+  );
+
   const pending = working || streaming;
   // "Matched" claims every figure traced; an untraced figure in the prose is only a warning
   // (it may be the person's own budget echoed back), so it must not carry the matched claim.
@@ -335,6 +360,9 @@ export function AssistantReply({
         ) : pending ? (
           <div aria-hidden className="min-h-11" />
         ) : null}
+        {caveats.map((props, index) => (
+          <CaveatsCard key={index} title={props.title} items={props.items} />
+        ))}
         <div id={"what-if-" + message.id} className="scroll-mt-4">
           <LiveTuner
             message={message}

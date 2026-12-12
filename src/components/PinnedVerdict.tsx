@@ -17,6 +17,16 @@ function shortHeadlineLabel(label: string) {
     .replace("Lowest cost of credit", "Lowest credit cost");
 }
 
+/** Below 360px the figure, cadence and adjust button leave the label under
+ * 90px: even the short label ellipsised ("Cheapest annual…"), so the
+ * narrowest phones get the one word the basis line then expands. */
+function tinyHeadlineLabel(label: string) {
+  return shortHeadlineLabel(label)
+    .replace("Cheapest annual care", "Cheapest")
+    .replace("Annual care gap", "Care gap")
+    .replace("Lowest credit cost", "Lowest cost");
+}
+
 /**
  * The verdict that stays in reach: one crisp 44px pill above the composer
  * (Link pill treatment, matching the floating desk header). Clicking the
@@ -51,8 +61,14 @@ export function PinnedVerdict({
             transition={spring.snappy}
             className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="truncate text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:text-ink">
-              <span className="min-[480px]:hidden">
+            {/* Wraps to two lines on narrow phones instead of truncating:
+                "Cheapest …" hid the very label the figure belongs to at
+                320px, where figure + cadence + adjust button leave the
+                label barely 110px. The dock height is measured, so the
+                second line is absorbed by the bottom padding. */}
+            <span className="line-clamp-2 min-w-0 text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:text-ink">
+              <span className="min-[360px]:hidden">{tinyHeadlineLabel(summary.headlineLabel)}</span>
+              <span className="hidden min-[360px]:inline min-[480px]:hidden">
                 {shortHeadlineLabel(summary.headlineLabel)}
               </span>
               <span className="hidden min-[480px]:inline">{summary.headlineLabel}</span>
@@ -78,7 +94,7 @@ export function PinnedVerdict({
               aria-label="Adjust details"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               <span className="hidden min-[480px]:inline">Adjust details</span>

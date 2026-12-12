@@ -791,12 +791,20 @@
 }
 
 /* On phones, a comparison grid becomes a swipeable row of wide cards,
-   so one option stays visible and the next peeks in. */
+   so one option stays visible and the next peeks in. A grid that wraps
+   whole sections (the comparison root: sections plus chart/table extras)
+   is exempt: its children are panels, not cards, so they stack full-width
+   and scroll with the page — side-by-side at 86% they read as a squashed
+   sliver peeking in at the edge, with the next section undiscoverable. */
 @container (max-width: 40rem) {
-  .result-grid[data-columns="2"],
-  .result-grid[data-columns="3"],
-  .result-grid[data-columns="1"]:has(> [data-deck-card]),
-  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]) {
+  .result-grid[data-columns="2"]:not(:has(> [data-mobile-deck-card] > .section-grid)),
+  .result-grid[data-columns="3"]:not(:has(> [data-mobile-deck-card] > .section-grid)),
+  .result-grid[data-columns="1"]:has(> [data-deck-card]):not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    ),
+  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]):not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    ) {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -808,15 +816,23 @@
     overscroll-behavior-x: contain;
   }
 
-  .result-grid[data-columns="2"]::-webkit-scrollbar,
-  .result-grid[data-columns="3"]::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-deck-card])::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card])::-webkit-scrollbar {
+  .result-grid[data-columns="2"]:not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )::-webkit-scrollbar,
+  .result-grid[data-columns="3"]:not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )::-webkit-scrollbar,
+  .result-grid[data-columns="1"]:has(> [data-deck-card]):not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )::-webkit-scrollbar,
+  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]):not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )::-webkit-scrollbar {
     display: none;
   }
 
-  .result-grid[data-columns="2"] > *,
-  .result-grid[data-columns="3"] > *,
+  .result-grid[data-columns="2"]:not(:has(> [data-mobile-deck-card] > .section-grid)) > *,
+  .result-grid[data-columns="3"]:not(:has(> [data-mobile-deck-card] > .section-grid)) > *,
   .result-grid[data-columns="1"] > [data-deck-card],
   .result-grid[data-columns="1"] > [data-mobile-deck-card] {
     flex: 0 0 86%;
@@ -838,6 +854,52 @@
   .result-grid[data-columns="2"] > .section-grid,
   .result-grid[data-columns="3"] > .section-grid {
     flex-basis: 100%;
+  }
+}
+
+/* The provider filter is one swipeable row on phones instead of wrapped
+   pill rows eating three lines of the deck's first screen. The next pill
+   peeking in at the edge is the affordance; the scrollbar stays hidden,
+   as on the deck itself. Proximity (not mandatory) snap so a short
+   flick-off-centre still lands a pill at the leading edge without
+   fighting a half-finished swipe. Padding-block keeps focus outlines
+   unclipped inside overflow-x, compensated by the negative margin.
+   Scoped narrower than the deck breakpoint: at desktop column widths the
+   pills wrap (every filter reachable by mouse), while a phone portrait
+   column is always under 30rem and swipes natively. */
+@container (max-width: 30rem) {
+  .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-block: 4px;
+    margin-block: -4px;
+    /* Bleed to the screen edge (the main column's 20px gutter, repaid as
+       leading padding so the first pill keeps its alignment): the next
+       pill always peeks in at the edge, which is the affordance that the
+       row scrolls — with the row inset by the gutter, the following pill
+       could end exactly at the edge and nothing would hint at it. */
+    margin-inline: -20px;
+    padding-inline: 24px;
+    scroll-padding-inline: 24px;
+    /* A short fade at the trailing edge guarantees the affordance the peek
+       cannot: cumulative pill widths can land the next pill flush with the
+       screen edge, leaving nothing visible to hint at the rest. At scroll
+       end the fade falls in the 24px padding past the last pill, so no
+       pill itself is ever faded there. */
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+  }
+
+  .filter-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-row > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
   }
 }
 

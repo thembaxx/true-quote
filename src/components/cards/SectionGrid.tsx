@@ -143,7 +143,15 @@ export function SectionGrid({
   const slotText = childList.filter(
     (child): child is string => typeof child === "string" && child.trim().length > 0,
   );
-  const items = childList.filter((child) => isValidElement(child));
+  // The caveats card does not render in the deck: AssistantReply renders it
+  // below the verification pill, so the fine print reads as the receipt's
+  // footnote rather than a swipe item beside the sections. The element
+  // stays in the spec (the verifier still checks it); only its slot here
+  // is dropped, wrapper included, so no empty gap row remains.
+  const items = childList.filter(
+    (child): child is ReactElement =>
+      isValidElement(child) && elementTypeOf(child) !== "CaveatsCard",
+  );
   const malformed = slotText.length > 0 && items.length === 0;
   const streaming = useStreaming();
   const heading = title.trim();
@@ -774,7 +782,7 @@ export function SectionGrid({
           <div
             role="group"
             aria-label="Filter by provider"
-            className="flex flex-wrap items-center gap-2 px-1"
+            className="filter-row flex flex-wrap items-center gap-2 px-1"
           >
             <motion.button
               type="button"
@@ -1040,7 +1048,7 @@ export function SectionGrid({
                     )}
                     <span
                       className={
-                        "inline-flex min-w-8 items-center justify-center gap-0.5 text-center text-caption font-medium tabular-nums text-ink-muted" +
+                        "inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted" +
                         (cardCount <= 8 ? " border-l border-line pl-2.5" : "")
                       }
                     >

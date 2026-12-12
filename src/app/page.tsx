@@ -86,6 +86,7 @@ import {
   REFINE_QUERY_EVENT,
   type RefineQueryDetail,
 } from "@/lib/refine-event";
+import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -497,12 +498,20 @@ export default function QuoteDesk() {
   );
 
   // One verification of the latest turn, shared by the annual view and the
-  // what-if gate below instead of re-derived per consumer.
+  // what-if gate below instead of re-derived per consumer. It runs on the
+  // resolved spec the cards actually rendered (AssistantReply's finished-turn
+  // path), not the model's raw spec: the raw stream can fail the check on
+  // figures the deterministic resolution replaces (the seeded medical turn's
+  // raw compare table versus its resolved deck), which silently dropped the
+  // pinned verdict from the dock and disabled every lock in the phone
+  // what-if sheet while the cards themselves read Matched.
   const latestReport = useMemo(() => {
     if (status !== "ready" || !latestAssistant) return null;
     const spec = buildSpecFromParts(latestAssistant.parts);
     if (!spec || !specIsCheckable(spec)) return null;
-    return verifySpec(spec, latestAssistant.parts);
+    const rendered = resolveRenderedSpec(spec, latestAssistant.parts);
+    if (!rendered || !specIsCheckable(rendered)) return null;
+    return verifySpec(rendered, latestAssistant.parts);
   }, [latestAssistant, status]);
 
   // The annual view is chrome, not model output, so it is derived from the latest turn's

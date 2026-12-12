@@ -60,7 +60,10 @@ export function WhatIfControls({
           )}
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">{children}</div>
+      {/* Explicit single column below sm: a bare `grid` sizes its implicit
+          column to the widest child's max-content (a slider's numeric
+          entry), pushing stepper + buttons past the card edge on phones. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">{children}</div>
     </div>
   );
 }

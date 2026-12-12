@@ -142,7 +142,7 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-body font-semibold text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-body font-semibold text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
@@ -181,7 +181,7 @@ function ChoiceRow({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
+      className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
         selected
           ? "border-accent bg-accent-soft/50 shadow-rest"
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
@@ -189,8 +189,14 @@ function ChoiceRow({
     >
       {leading}
       <span className="min-w-0">
-        <span className="block text-body font-medium text-ink">{title}</span>
-        {detail && <span className="mt-0.5 block text-footnote text-ink-muted">{detail}</span>}
+        <span className="block text-body font-medium text-ink [@media(max-height:700px)]:text-callout">
+          {title}
+        </span>
+        {detail && (
+          <span className="mt-0.5 block text-footnote text-ink-muted [@media(max-height:700px)]:text-caption">
+            {detail}
+          </span>
+        )}
       </span>
       <SelectionMark selected={selected} />
     </motion.button>
@@ -201,7 +207,7 @@ function IconTile({ selected, children }: { selected: boolean; children: ReactNo
   return (
     <span
       aria-hidden
-      className={`grid size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out ${
+      className={`grid size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:size-9 ${
         selected ? "bg-accent-fill text-on-accent" : "bg-accent-soft/70 text-accent"
       }`}
     >
@@ -575,7 +581,11 @@ export function OnboardingFlow({
   const categoryLeadCatch = category ? CATCHES_FOR_CATEGORY[category][0] : null;
 
   const renderSlide1 = () => (
-    <StaggerDeck role="group" aria-label="Comparison" className="mt-5 flex flex-col gap-2.5">
+    <StaggerDeck
+      role="group"
+      aria-label="Comparison"
+      className="mt-5 flex flex-col gap-2.5 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:gap-2"
+    >
       {CATEGORY_CARDS.map((card) => {
         const selected = category === card.id;
         return (
@@ -1015,18 +1025,18 @@ export function OnboardingFlow({
                       direction={direction}
                       instant={keyboardSteps}
                       onEntered={focusStepHeading}
-                      className="mx-auto my-auto w-full max-w-xl py-4"
+                      className="mx-auto my-auto w-full max-w-xl py-4 [@media(max-height:700px)]:py-2"
                     >
                       <h2
                         ref={(el) => {
                           headingRefs.current[step] = el;
                         }}
                         tabIndex={-1}
-                        className="text-balance text-title-1 font-normal text-ink outline-none"
+                        className="text-balance text-title-1 font-normal text-ink outline-none [@media(max-height:700px)]:text-title-2"
                       >
                         {slideTitle(step)}
                       </h2>
-                      <p className="mt-2 max-w-[44ch] text-body text-ink-muted">
+                      <p className="mt-2 max-w-[44ch] text-body text-ink-muted [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:text-footnote">
                         {stepSubtext(step)}
                         {step === 1 && categoryLeadCatch && (
                           <>
@@ -1057,11 +1067,13 @@ export function OnboardingFlow({
                 </div>
               </div>
 
-              <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8">
+              <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8 [@media(max-height:700px)]:pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:700px)]:pt-2">
                 <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
+                  {/* Decorative restatement of the choices above: dropped on
+                      short phones, where step 1's four rows need the height. */}
                   <div
                     aria-hidden
-                    className="flex h-5 items-center justify-center overflow-hidden px-2"
+                    className="flex h-5 items-center justify-center overflow-hidden px-2 [@media(max-height:700px)]:hidden"
                   >
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.span

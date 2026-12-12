@@ -205,8 +205,8 @@ export function Sheet({
                   >
                     <div
                       data-material="surface"
-                      className={`sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
-                        hideHeaderTitle ? "" : "border-b border-line"
+                      className={`sticky top-0 z-10 -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                        hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
                       }`}
                     >
                       <Dialog.Title
