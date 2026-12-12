@@ -1,7 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import type { QuoteCategory } from "@/components/quote-context";
+import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Button } from "@/components/ui/Button";
 
@@ -27,12 +28,25 @@ export function ActionButton({
   variant?: "primary" | "secondary";
 }) {
   const { openOffer } = useOfferDetail();
+  // The turn this action belongs to, so the offer it publishes carries the
+  // same messageId a card in the turn would. This button is not a card
+  // surface, so it also marks the offer sharedMorph false: the detail sheet
+  // must not borrow a same-product card's rect from elsewhere in the turn.
+  const { messageId } = useIntake();
+  // Input modality for this tap (plans/028): keyboard opens land instant.
+  const keyboardModality = useRef(false);
 
   return (
     <Button
       variant={variant}
       fullWidth
       icon={<ArrowUpRight aria-hidden className="size-4" />}
+      onPointerDownCapture={() => {
+        keyboardModality.current = false;
+      }}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Enter" || event.key === " ") keyboardModality.current = true;
+      }}
       onClick={() =>
         openOffer({
           productId,
@@ -41,6 +55,9 @@ export function ActionButton({
           name: productName,
           monthlyZar,
           finePrintCatch,
+          messageId,
+          sharedMorph: false,
+          ...(keyboardModality.current ? { instant: true } : {}),
         })
       }
     >

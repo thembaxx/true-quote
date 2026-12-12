@@ -24,6 +24,18 @@ export interface OfferDetail {
   rows?: { label: string; value: string }[];
   /** Turn the opening card belongs to; scopes the shared-layout morph to that turn. */
   messageId?: string | null;
+  /**
+   * Keyboard-activated open (plans/028 modality): the sheet still springs in,
+   * but the shared-element morph is suppressed so a keyboard open lands
+   * without spatial travel. Pointer and touch opens keep the morph.
+   */
+  instant?: boolean;
+  /**
+   * False when the opener is not a card surface (the inline ActionButton):
+   * there is no card rect to morph from, so the sheet must not borrow one
+   * from a same-product card elsewhere in the turn. Cards leave it unset.
+   */
+  sharedMorph?: boolean;
 }
 
 interface OfferDetailContextValue {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
@@ -171,6 +172,11 @@ export function OfferCardShell({
   // Shared-layout transitions stay inside the turn that mounted the card: the same plan in
   // two turns must not duplicate one layoutId and snap from the earlier turn's card.
   const { messageId } = useIntake();
+  // Input modality for this tap (plans/028, the Segmented exemplar): a
+  // keyboard-activated open is marked instant so the detail sheet suppresses
+  // its shared-element morph. A ref, not state — the click that follows the
+  // capture-phase keydown reads it synchronously, with no re-render.
+  const keyboardModality = useRef(false);
   const reduce = useReducedMotion();
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
@@ -272,6 +278,7 @@ export function OfferCardShell({
       basis,
       source,
       messageId,
+      ...(keyboardModality.current ? { instant: true } : {}),
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
@@ -294,7 +301,11 @@ export function OfferCardShell({
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5"
       >
-        <ProviderTile name={provider} size="md" layoutId={`offer-tile-${productId}`} />
+        <ProviderTile
+          name={provider}
+          size="md"
+          layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
+        />
         <h3 className="min-w-0 font-sans text-callout font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
@@ -482,6 +493,12 @@ export function OfferCardShell({
         <motion.button
           type="button"
           onClick={open}
+          onPointerDownCapture={() => {
+            keyboardModality.current = false;
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key === "Enter" || event.key === " ") keyboardModality.current = true;
+          }}
           whileTap={press}
           transition={spring.snappy}
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}

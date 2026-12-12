@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -28,6 +28,7 @@ import { priceScopeNote } from "@/lib/price-scope";
  */
 export function OfferDetailSheet() {
   const { offer, closeOffer } = useOfferDetail();
+  const reduce = useReducedMotion();
   const { openQuote, openingProductId, lockError, clearLockError } = useQuote();
   const blocked = useBlockedLock(offer?.productId ?? "");
   const turnId = useTurnId();
@@ -47,6 +48,28 @@ export function OfferDetailSheet() {
         ...(offer.rows ?? []),
       ]
     : [];
+
+  // Whole-card shared-element morph, restored from plans/017 item 6: the
+  // content root carries the opening card's turn-scoped layoutId, so the
+  // card's rect is the sheet content's entrance (Motion crossfades the two
+  // surfaces; the Sheet wrapper's own spring and the drag physics are
+  // untouched). Suppressed under reduced motion, on keyboard-activated
+  // opens (instant), and for openers that are not card surfaces
+  // (sharedMorph false) — in those cases the content keeps its plain fade.
+  // The destination's transition drives the open and the card's drives the
+  // reverse on close; both already ride spring.gentle.
+  const morph = Boolean(offer) && !reduce && !offer?.instant && offer?.sharedMorph !== false;
+  const cardLayoutId = offer
+    ? offer.messageId
+      ? `offer-card-${offer.messageId}-${offer.productId}`
+      : `offer-card-${offer.productId}`
+    : undefined;
+  const tileLayoutId = offer
+    ? offer.messageId
+      ? `offer-tile-${offer.messageId}-${offer.productId}`
+      : `offer-tile-${offer.productId}`
+    : undefined;
+  const instant = Boolean(offer?.instant) || reduce;
 
   const lock = async () => {
     if (!offer || blocked || opening) return;
@@ -124,9 +147,10 @@ export function OfferDetailSheet() {
       {offer && (
         <motion.div
           key={offer.productId}
-          initial={{ opacity: 0, y: 8 }}
+          layoutId={morph ? cardLayoutId : undefined}
+          initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={spring.gentle}
+          transition={instant ? { duration: 0 } : spring.gentle}
           className="flex flex-col gap-3.5 pb-1 pt-2"
         >
           <header className="flex flex-col items-center gap-2 px-4 text-center">
@@ -138,7 +162,7 @@ export function OfferDetailSheet() {
               <ProviderTile
                 name={offer.provider}
                 size="hero"
-                layoutId={`offer-tile-${offer.productId}`}
+                layoutId={morph ? tileLayoutId : undefined}
               />
             </motion.div>
             <motion.h2

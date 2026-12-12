@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { CaretRight, Check, Eye } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
@@ -96,6 +97,9 @@ export function AnnualCostCard({
   const { openOffer } = useOfferDetail();
   // Turn-scoped layoutId, as in OfferCardShell: no cross-turn shared-element snaps.
   const { messageId } = useIntake();
+  // Input modality for this tap (plans/028): keyboard opens are instant in
+  // the detail sheet (no shared-element morph). Ref-read at click time.
+  const keyboardModality = useRef(false);
   const reduce = useReducedMotion();
   const finePointer = useFinePointer();
   // Cards inside a SectionGrid stagger by their visible slot (including while
@@ -150,6 +154,7 @@ export function AnnualCostCard({
       basis: "Twelve months of premiums plus the expected out-of-pocket care gap.",
       source: CATEGORY_SOURCE[category],
       messageId,
+      ...(keyboardModality.current ? { instant: true } : {}),
       ...(coverRows.length > 0 ? { rows: coverRows } : {}),
     });
 
@@ -175,7 +180,11 @@ export function AnnualCostCard({
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5"
       >
-        <ProviderTile name={provider} size="md" layoutId={`offer-tile-${productId}`} />
+        <ProviderTile
+          name={provider}
+          size="md"
+          layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
+        />
         <h3 className="min-w-0 font-sans text-callout font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
@@ -276,6 +285,12 @@ export function AnnualCostCard({
         <motion.button
           type="button"
           onClick={open}
+          onPointerDownCapture={() => {
+            keyboardModality.current = false;
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key === "Enter" || event.key === " ") keyboardModality.current = true;
+          }}
           whileTap={press}
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
