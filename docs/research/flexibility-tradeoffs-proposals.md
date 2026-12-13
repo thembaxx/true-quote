@@ -50,8 +50,9 @@ or be rejected.
   harm (cost misweighting, information friction), not option count [E: §4.1].
 - **Freeze gate** is Cost-Benefit/Tesler operationalised: complexity is
   conserved, so additions must displace or justify [O].
-- **Profile + saved quotes + persisted cadence/differences preferences**
-  are the real "tailor frequent actions" — see P4.
+- **Session profile + device-wide saved quotes + persisted cadence/
+  differences preferences** are the real "tailor frequent actions" — see
+  P4 for what does and does not persist across tabs.
 
 ## Proposals (priority order)
 
@@ -113,9 +114,12 @@ or be rejected.
 ### P4. The mobile accelerator is remembered state, not shortcuts [E+I]
 
 - **Change:** Returning-user fast path on the entry surface: "Re-run
-  last comparison" / last category with profile pre-filled (profile,
-  saved quotes and chat already persist in localStorage). Visible,
-  one tap, no recall required. Explicitly **reject** a keyboard-shortcut
+  last comparison" with the last ask filled into the composer. Only the
+  ask itself persists device-wide (with saved quotes); the profile and
+  chat are session-scoped (`sessionStorage`) and do not survive a new
+  tab, so the return path replays the ask text only and unstated details
+  are re-collected by intake. Visible, one tap to fill — never auto-sent,
+  so carried details stay editable. Explicitly **reject** a keyboard-shortcut
   programme: mobile-first population + adoption bottleneck evidence
   [E: §3.6]; there are currently no shortcuts to speak of (only an
   IntakeSelect typing guard).
