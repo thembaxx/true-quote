@@ -12,7 +12,6 @@ import {
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { buildSpecFromParts } from "@json-render/react";
 import { ArrowRight, Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -117,6 +116,28 @@ let cachedChatId: string | null = null;
 
 /** Stands in for the id for the one render before the browser has one. */
 const CHAT_PLACEHOLDER = "pending";
+
+type BuildSpecFn = typeof import("@json-render/react").buildSpecFromParts;
+let buildSpecPromise: Promise<BuildSpecFn> | null = null;
+
+/**
+ * The spec builder (@json-render/react) is only needed once a turn has
+ * finished — for the shared verification below and the intake gate — so it
+ * loads on demand instead of sitting in the entry bundle (~280KB decoded).
+ * AssistantReply preloads the same chunk on send, so by the time a turn
+ * finishes this is already warm.
+ */
+function loadBuildSpec(): Promise<BuildSpecFn> {
+  if (!buildSpecPromise) {
+    buildSpecPromise = import("@json-render/react")
+      .then((m) => m.buildSpecFromParts)
+      .catch((error) => {
+        buildSpecPromise = null;
+        throw error;
+      });
+  }
+  return buildSpecPromise;
+}
 
 /**
  * One tab holds one chat, so a reload can reconnect to the run it was watching. The id
@@ -508,21 +529,58 @@ export default function QuoteDesk() {
   );
 
   // One verification of the latest turn, shared by the annual view and the
-  // what-if gate below instead of re-derived per consumer. It runs on the
-  // resolved spec the cards actually rendered (AssistantReply's finished-turn
-  // path), not the model's raw spec: the raw stream can fail the check on
-  // figures the deterministic resolution replaces (the seeded medical turn's
-  // raw compare table versus its resolved deck), which silently dropped the
-  // pinned verdict from the dock and disabled every lock in the phone
-  // what-if sheet while the cards themselves read Matched.
-  const latestReport = useMemo(() => {
-    if (status !== "ready" || !latestAssistant) return null;
-    const spec = buildSpecFromParts(latestAssistant.parts);
-    if (!spec || !specIsCheckable(spec)) return null;
-    const rendered = resolveRenderedSpec(spec, latestAssistant.parts);
-    if (!rendered || !specIsCheckable(rendered)) return null;
-    return verifySpec(rendered, latestAssistant.parts);
+  // what-if gate below instead of re-derived per consumer. The finished
+  // turn's spec + verification are built async once the turn is ready (see
+  // loadBuildSpec), on the resolved spec the cards actually
+  // rendered (AssistantReply's finished-turn path), not the model's raw
+  // spec: the raw stream can fail the check on figures the deterministic
+  // resolution replaces (the seeded medical turn's raw compare table
+  // versus its resolved deck), which silently dropped the pinned verdict
+  // from the dock and disabled every lock in the phone what-if sheet while
+  // the cards themselves read Matched.
+  const [builtTurn, setBuiltTurn] = useState<{
+    assistantId: string;
+    spec: ReturnType<BuildSpecFn>;
+    report: ReturnType<typeof verifySpec> | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (status !== "ready" || !latestAssistant) return;
+    let cancelled = false;
+    const assistant = latestAssistant;
+    void loadBuildSpec()
+      .then((buildSpec) => {
+        if (cancelled) return;
+        const spec = buildSpec(assistant.parts);
+        let report: ReturnType<typeof verifySpec> | null = null;
+        if (spec && specIsCheckable(spec)) {
+          const rendered = resolveRenderedSpec(spec, assistant.parts);
+          if (rendered && specIsCheckable(rendered)) {
+            report = verifySpec(rendered, assistant.parts);
+          }
+        }
+        setBuiltTurn({ assistantId: assistant.id, spec, report });
+      })
+      .catch(() => {
+        // Chunk failed to load: leave the turn unverified (no pinned
+        // verdict, locks stay gated) rather than crashing the desk.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [latestAssistant, status]);
+
+  const latestReport =
+    status === "ready" &&
+    builtTurn &&
+    latestAssistant &&
+    builtTurn.assistantId === latestAssistant.id
+      ? builtTurn.report
+      : null;
+  const latestSpec =
+    builtTurn && latestAssistant && builtTurn.assistantId === latestAssistant.id
+      ? builtTurn.spec
+      : null;
 
   // The annual view is chrome, not model output, so it is derived from the latest turn's
   // tool results and only shown once that turn's cards pass the same check as the cards.
@@ -543,11 +601,6 @@ export default function QuoteDesk() {
       annualSummary,
     );
   }, [annualSummary, messages]);
-
-  const latestSpec = useMemo(
-    () => (latestAssistant ? buildSpecFromParts(latestAssistant.parts) : null),
-    [latestAssistant],
-  );
 
   // A latest turn waiting on its intake card is already telling the person
   // what to do next, so the run-level error card and the halted note stay
@@ -832,6 +885,7 @@ export default function QuoteDesk() {
   const submitIntent = useCallback(
     (text: string) => {
       void import("@/components/AssistantReply");
+      void loadBuildSpec();
       shouldScroll.current = true;
       setStoppedTurn(false);
       setWhatIfOpen(false);
@@ -852,6 +906,7 @@ export default function QuoteDesk() {
   const submitDetails = useCallback(
     (cardAnswers: IntakeAnswers): boolean => {
       void import("@/components/AssistantReply");
+      void loadBuildSpec();
       if (status === "streaming" || status === "submitted") return false;
       const userTexts = messages
         .filter((message) => message.role === "user")

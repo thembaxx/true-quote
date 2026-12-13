@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Static legal content: the App Shell must never render at request time
+// (Cache Components guard — fails the build if dynamic content sneaks in).
+export const ensureStatic = "shell";
+
 export default function PrivacyPage() {
   return (
     <LegalPage

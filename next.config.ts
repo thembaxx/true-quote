@@ -28,6 +28,24 @@ const CSP = [
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  // React Compiler (Rust port in Turbopack): automatic memoization for the
+  // heavily re-rendered desk surfaces (streaming turns re-render per token).
+  reactCompiler: true,
+  experimental: {
+    turbopackRustReactCompiler: true,
+    // Inline the (single, Tailwind) stylesheet into the HTML head: removes
+    // the render-blocking CSS request from first paint. HTML here is
+    // per-request (nonce CSP) and never cached, so the usual inline-CSS
+    // trade-off (repeat visits re-download styles) barely applies — SPA
+    // navigations don't reload the document either way.
+    inlineCss: true,
+    // Dev-only: compile client dynamic-import targets (reply surface, live
+    // panels, jspdf) on first request instead of up front.
+    turbopackLazyDynamicImports: true,
+    // Dev-only request timelines (slow /api/generate-ui runs) in DevTools.
+    requestInsights: true,
+    agentUpgrade: "latest",
+  },
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   cacheComponents: true,
   partialPrefetching: true,

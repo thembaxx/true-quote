@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
@@ -137,14 +137,32 @@ const STRUCTURED_DATA = JSON.stringify({
   ],
 }).replace(/</g, "\\u003c");
 
-// The nonce read below is per-request data: this layout (and every page under it) renders
-// dynamically rather than prerendering, which Cache Components requires to be stated.
-export const instant = false;
-
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  // Per-request nonce from the proxy (src/proxy.ts); absent on prefetches and static
-  // fallbacks, where the next.config CSP's 'unsafe-inline' is the governing policy.
+/**
+ * The only per-request part of the root layout: the CSP nonce (minted by
+ * src/proxy.ts per request) on the two head scripts. Keeping it in its own
+ * Suspense hole lets everything else — fonts, metadata, and every static
+ * page under this layout — prerender as a static shell (Cache Components /
+ * Partial Prefetching) instead of forcing the whole tree dynamic. The hole
+ * resolves during the same request (headers() is immediate), so the theme
+ * script still lands in the first flush ahead of body paint; the fallback
+ * is empty only for the prerendered shell, where the next.config CSP's
+ * 'unsafe-inline' governs instead.
+ */
+async function NonceScripts() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  return (
+    <>
+      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
+      />
+    </>
+  );
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en-ZA"
@@ -152,12 +170,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script
-          type="application/ld+json"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
-        />
+        <Suspense fallback={null}>
+          <NonceScripts />
+        </Suspense>
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}
