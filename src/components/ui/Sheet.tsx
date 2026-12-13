@@ -215,9 +215,7 @@ export function Sheet({
                       }`}
                     >
                       <Dialog.Title
-                        className={
-                          hideHeaderTitle ? "sr-only" : "text-title-3 font-semibold text-ink"
-                        }
+                        className={hideHeaderTitle ? "sr-only" : "text-title-3 font-bold text-ink"}
                       >
                         {title}
                       </Dialog.Title>

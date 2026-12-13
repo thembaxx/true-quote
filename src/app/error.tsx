@@ -33,9 +33,7 @@ export default function DeskError({
             Run interrupted
           </span>
           <div className="flex flex-col gap-1.5">
-            <h1 className="font-sans text-title-2 font-semibold text-ink">
-              The quote desk hit a snag
-            </h1>
+            <h1 className="font-sans text-title-2 font-bold text-ink">The quote desk hit a snag</h1>
             <p className="max-w-narrow text-body text-ink-muted">
               Something on this page failed to render. Your saved comparison in this tab is kept.
               Reload to pick it up again. Nothing unfinished was checked or saved.

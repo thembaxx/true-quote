@@ -161,7 +161,7 @@ export function OfferDetailSheet() {
               size="hero"
               layoutId={morph ? tileLayoutId : undefined}
             />
-            <h2 className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink">
+            <h2 className="mt-1 text-balance font-sans text-title-2 font-bold text-ink">
               {offer.provider}
             </h2>
             <p className="text-callout text-ink-muted">{offer.name}</p>

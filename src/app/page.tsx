@@ -1214,7 +1214,7 @@ export default function QuoteDesk() {
                       >
                         <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
                           <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                            <h2 className="text-balance text-title-2 font-semibold text-ink">
+                            <h2 className="text-balance text-title-2 font-bold text-ink">
                               Every figure traces to a dated rate table.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
@@ -1223,7 +1223,7 @@ export default function QuoteDesk() {
                             </p>
                           </div>
                           <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                            <h2 className="text-balance text-title-2 font-semibold text-ink">
+                            <h2 className="text-balance text-title-2 font-bold text-ink">
                               Contact is never the price of admission.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
@@ -1252,16 +1252,16 @@ export default function QuoteDesk() {
                           <button
                             type="button"
                             onClick={() => document.getElementById("intent")?.focus()}
-                            className="inline-flex min-h-16 items-center rounded-full bg-accent-fill px-10 text-body font-medium text-on-accent shadow-lift transition-colors duration-micro ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className="inline-flex min-h-16 items-center rounded-full bg-accent-fill px-10 text-body font-medium text-on-accent shadow-link-widget transition-colors duration-micro ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             Start a comparison
                           </button>
                         </div>
                       </section>
-                      <footer className="border-t border-line px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
+                      <footer className="border-t border-line bg-hero px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-on-hero sm:px-8">
                         <nav
                           aria-label="Legal"
-                          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-ink-subtle"
+                          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-on-hero-soft"
                         >
                           {ENTRY_LEGAL_LINKS.map((link, index) => (
                             <span key={link.href} className="inline-flex items-center gap-2">
@@ -1272,14 +1272,14 @@ export default function QuoteDesk() {
                               ) : null}
                               <Link
                                 href={link.href}
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-hero [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-hero"
                               >
                                 {link.label}
                               </Link>
                             </span>
                           ))}
                         </nav>
-                        <CreditLine tone="page" className="mt-2" />
+                        <CreditLine tone="hero" className="mt-2" />
                       </footer>
                     </>
                   )}

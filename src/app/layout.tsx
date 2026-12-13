@@ -9,9 +9,10 @@ import "./globals.css";
 const Analytics = () => null;
 
 // Geist only (see the font tokens in globals.css): the spec's
-// RebelSansDisplay/RebelSansText are proprietary, so Geist stands in per
-// the spec's substitute note (600 for display, 400-700 for text, normal
-// tracking throughout). Geist Sans carries display, prose, labels and
+// UberMove/UberMoveText are proprietary, so Geist stands in per the
+// spec's substitute note (Geist 700, the second choice for display
+// after Inter 700, and Geist 400/500 for text; normal tracking
+// throughout). Geist Sans carries display, prose, labels and
 // figures; Geist Mono only where a fixed advance matters: the quote
 // reference, code, the audit timestamps and the graph frames. Both are
 // variable fonts self-hosted by next/font (via the geist package), so no
@@ -79,8 +80,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f0ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#150b13" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   colorScheme: "light dark",
   width: "device-width",

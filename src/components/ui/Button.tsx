@@ -9,12 +9,13 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outl
 export type ButtonSize = "sm" | "md";
 
 /**
- * Variants, per the Lyft button spec (design/lyft.design.md). `primary`
- * is the magenta capsule: accent-fill #820076 with white text at 9.50:1,
- * hover/pressed deepening to primary-active #9e006d. `secondary` is the
- * white capsule with the 1px ink border that separates it from a plain
+ * Variants, per the Uber button spec (design/uber.design.md). `primary`
+ * is the black pill: accent-fill #000000 with white text at 21:1,
+ * hover/pressed lifting to black-elevated #282828. `secondary` is the
+ * white pill with the 1px ink border that separates it from a plain
  * sign-in chip (ink flips with the theme, so the outline stays the
- * foreground step in dark too). `ghost` is text-only; `danger` is
+ * foreground step in dark too; in dark the primary pill itself
+ * inverts to white). `ghost` is text-only; `danger` is
  * reserved for destructive confirmation and does not exist on quote
  * surfaces.
  */
@@ -36,9 +37,10 @@ const VARIANT: Record<ButtonVariant, string> = {
 /**
  * Sizes. The visual heights differ but the hit target never drops below 44px:
  * `sm` is a full 44px control, not a smaller visual box with negative margins.
- * `md` is the spec's canonical capsule: 48px tall (min-h-12) with 24px
- * horizontal padding; `sm` takes the sign-in chip's 16px horizontal padding
- * at the 44px floor the desk holds everywhere.
+ * `md` is the desk's tall pill: 48px (min-h-12) with 24px horizontal
+ * padding, held over the spec's captured ~44px pills on their 12px
+ * padding; `sm` takes the subtle pill's 16px horizontal padding at the
+ * 44px floor the desk holds everywhere.
  */
 const SIZE: Record<ButtonSize, string> = {
   sm: "min-h-11 px-4 gap-1.5 text-footnote",

@@ -1090,7 +1090,7 @@ export function OnboardingFlow({
                           headingRefs.current[step] = el;
                         }}
                         tabIndex={-1}
-                        className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                        className="text-balance text-title-1 font-bold text-ink outline-none [@media(max-height:700px)]:text-title-2"
                       >
                         {slideTitle(step)}
                       </h2>

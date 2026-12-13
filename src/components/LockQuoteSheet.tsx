@@ -335,7 +335,7 @@ export function LockQuoteSheet({
           <ProviderTile name={quote.provider} size="lg" />
           <div className="min-w-0">
             <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-            <h2 className="mt-1 font-sans text-title-3 font-semibold text-ink">{quote.name}</h2>
+            <h2 className="mt-1 font-sans text-title-3 font-bold text-ink">{quote.name}</h2>
             <p className="mt-1 min-w-0 break-words text-callout text-ink-muted">{quote.provider}</p>
           </div>
         </header>
@@ -462,7 +462,7 @@ export function LockQuoteSheet({
             className="flex flex-col gap-4 border-t border-line pt-4"
           >
             <div>
-              <h3 id="lock-details" className="font-sans text-title-3 font-semibold text-ink">
+              <h3 id="lock-details" className="font-sans text-title-3 font-bold text-ink">
                 A few details {quote.provider} uses
               </h3>
               <p className="mt-1 text-footnote text-ink-muted">
@@ -545,7 +545,7 @@ export function LockQuoteSheet({
               weight="duotone"
             />
             <div>
-              <h3 id="callback" className="font-sans text-title-3 font-semibold text-ink">
+              <h3 id="callback" className="font-sans text-title-3 font-bold text-ink">
                 One callback, only if you ask
               </h3>
               <p className="mt-1 text-footnote text-ink-muted">
@@ -630,7 +630,7 @@ export function LockQuoteSheet({
             <h3
               id="save-record"
               tabIndex={-1}
-              className="font-sans text-title-3 font-semibold text-ink outline-none"
+              className="font-sans text-title-3 font-bold text-ink outline-none"
             >
               Save a dated summary
             </h3>

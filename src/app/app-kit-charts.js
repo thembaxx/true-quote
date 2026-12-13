@@ -576,7 +576,7 @@
     return n;
   }
   const legendCss =
-    ":where(.chart-legend){list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:18px;color:var(--muted,#473a40)}:where(.chart-legend li){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}:where(.chart-legend svg){flex:none;overflow:visible}@media (max-width:480px){:where(.chart-legend){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}";
+    ":where(.chart-legend){list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;line-height:18px;color:var(--muted,#4b4b4b)}:where(.chart-legend li){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}:where(.chart-legend svg){flex:none;overflow:visible}@media (max-width:480px){:where(.chart-legend){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}";
   function legendEl(items, target) {
     if (!document.getElementById("charts-legend-css")) {
       const st = document.createElement("style");
@@ -636,7 +636,7 @@
     const colourOf = (sr, k) =>
       sr.colour ||
       (k === 0
-        ? css(el, "--chart-1", "#1d0c17")
+        ? css(el, "--chart-1", "#000000")
         : css(el, `--chart-${k + 1}`, css(el, "--chart-muted", "#a3a3a3")));
     const draw = () => {
       const { s, w, h } = frame(el, heightOf(height));
@@ -989,7 +989,7 @@
       notesUnder(g, el, N, { padT, h, padB });
       for (const it of N.items)
         if (it.at != null && values[it.at] != null) it.end = y(values[it.at]) - 4;
-      const main = colour || css(el, "--chart-1", "#1d0c17"),
+      const main = colour || css(el, "--chart-1", "#000000"),
         muted = mutedColour || css(el, "--chart-muted", "#c9c9c9");
       values.forEach((v, i) => {
         const r = svg(
@@ -1055,7 +1055,7 @@
     up = up || labels.map(() => 0);
     down = down || labels.map(() => 0);
     const st = {
-      above: { fill: css(el, "--chart-1", "#1d0c17") },
+      above: { fill: css(el, "--chart-1", "#000000") },
       below: { fill: css(el, "--chart-muted", "#c9c9c9") },
       mark: { fill: css(el, "--chart-mark", css(el, "--ink", "#111")) },
     };
@@ -1205,7 +1205,7 @@
         cy: size / 2,
         r,
         fill: "none",
-        stroke: colour || css(el, "--chart-1", "#1d0c17"),
+        stroke: colour || css(el, "--chart-1", "#000000"),
         "stroke-width": stroke,
         "stroke-dasharray": `${c * v} ${c}`,
         transform: `rotate(-90 ${size / 2} ${size / 2})`,
@@ -1249,7 +1249,7 @@
         track.style.cssText =
           "position:relative;padding:10px 12px;border-radius:6px;isolation:isolate;min-width:0";
         const bar = document.createElement("span");
-        bar.style.cssText = `position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:${colour || "var(--bar-fill, color-mix(in srgb, var(--chart-1, #1d0c17) 12%, transparent))"};border-radius:inherit;z-index:-1`;
+        bar.style.cssText = `position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:${colour || "var(--bar-fill, color-mix(in srgb, var(--chart-1, #000000) 12%, transparent))"};border-radius:inherit;z-index:-1`;
         track.append(bar, a);
         li.append(track, b);
       }
@@ -1282,23 +1282,23 @@
       const li = document.createElement("li");
       const top = document.createElement("div");
       top.style.cssText = "display:flex;justify-content:space-between;gap:12px;margin-bottom:6px";
-      top.innerHTML = `<span>${esc(r.label)}</span><span><b style="font-weight:500">${esc(format(r.spent))}</b> <span style="color:var(--muted,#473a40)">of ${esc(format(r.planned))} · </span><span style="color:${over ? "var(--negative,#9c0f36)" : "var(--muted,#473a40)"}">${esc(note(r))}</span></span>`;
+      top.innerHTML = `<span>${esc(r.label)}</span><span><b style="font-weight:500">${esc(format(r.spent))}</b> <span style="color:var(--muted,#4b4b4b)">of ${esc(format(r.planned))} · </span><span style="color:${over ? "var(--negative,#9c0f36)" : "var(--muted,#4b4b4b)"}">${esc(note(r))}</span></span>`;
       // scale 'row': each track is full width and shows the share used (rows in a grid compare); 'plan': as long as its plan
       const room = over ? 100 / (1 + Math.max(0.06, (r.spent - r.planned) / r.planned)) : 100;
       const track = document.createElement("div");
       track.style.cssText =
-        "position:relative;height:8px;border-radius:999px;background:var(--rule,#e7e5e5);overflow:visible;width:" +
+        "position:relative;height:8px;border-radius:999px;background:var(--rule,#e2e2e2);overflow:visible;width:" +
         (scale === "plan" ? (r.planned / max) * room : room) +
         "%";
       const pct = (v) => (v / r.planned) * 100;
       const spent = Math.min(r.spent, r.planned);
       track.innerHTML =
-        `<span style="position:absolute;inset:0 auto 0 0;width:${pct(spent)}%;border-radius:999px;background:var(--chart-1,#1d0c17)"></span>` +
+        `<span style="position:absolute;inset:0 auto 0 0;width:${pct(spent)}%;border-radius:999px;background:var(--chart-1,#000000)"></span>` +
         (r.committed
-          ? `<span style="position:absolute;top:0;bottom:0;left:${pct(spent)}%;width:${Math.min(pct(r.committed), 100 - pct(spent))}%;background:var(--chart-1,#1d0c17);opacity:.35"></span>`
+          ? `<span style="position:absolute;top:0;bottom:0;left:${pct(spent)}%;width:${Math.min(pct(r.committed), 100 - pct(spent))}%;background:var(--chart-1,#000000);opacity:.35"></span>`
           : "") +
         (over
-          ? `<span style="position:absolute;top:-3px;bottom:-3px;left:100%;width:1px;background:var(--text,#1d0c17)"></span><span style="position:absolute;top:0;bottom:0;left:calc(100% + 2px);width:max(12px, ${pct(r.spent - r.planned)}%);border-radius:0 999px 999px 0;background:var(--negative,#9c0f36)"></span>`
+          ? `<span style="position:absolute;top:-3px;bottom:-3px;left:100%;width:1px;background:var(--text,#000000)"></span><span style="position:absolute;top:0;bottom:0;left:calc(100% + 2px);width:max(12px, ${pct(r.spent - r.planned)}%);border-radius:0 999px 999px 0;background:var(--negative,#9c0f36)"></span>`
           : "");
       track.setAttribute("role", "img");
       track.setAttribute(
@@ -1329,7 +1329,7 @@
       const li = document.createElement("li");
       li.style.cssText =
         "display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;align-items:center;gap:12px";
-      li.innerHTML = `<span>${esc(r.label)}</span><span style="position:relative;height:10px;background:var(--rule,#e7e5e5);border-radius:2px"><span style="position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:var(--chart-1,#1d0c17);border-radius:2px"></span><span style="position:absolute;top:-4px;bottom:-4px;left:${(r.target / max) * 100}%;width:2px;margin-left:-1px;background:var(--text,#1d0c17)"></span></span><span><b style="font-weight:500">${esc(format(r.value))}</b> <span style="color:${Math.abs(drift) >= (r.tolerance ?? 0.02) ? "var(--negative,#9c0f36)" : "var(--muted,#473a40)"}">${drift >= 0 ? "+" : "−"}${esc(format(Math.abs(drift)))} vs ${esc(format(r.target))}</span></span>`;
+      li.innerHTML = `<span>${esc(r.label)}</span><span style="position:relative;height:10px;background:var(--rule,#e2e2e2);border-radius:2px"><span style="position:absolute;inset:0 auto 0 0;width:${(r.value / max) * 100}%;background:var(--chart-1,#000000);border-radius:2px"></span><span style="position:absolute;top:-4px;bottom:-4px;left:${(r.target / max) * 100}%;width:2px;margin-left:-1px;background:var(--text,#000000)"></span></span><span><b style="font-weight:500">${esc(format(r.value))}</b> <span style="color:${Math.abs(drift) >= (r.tolerance ?? 0.02) ? "var(--negative,#9c0f36)" : "var(--muted,#4b4b4b)"}">${drift >= 0 ? "+" : "−"}${esc(format(Math.abs(drift)))} vs ${esc(format(r.target))}</span></span>`;
       li.setAttribute("aria-label", `${r.label}: ${format(r.value)}, target ${format(r.target)}`);
       list.appendChild(li);
     }
@@ -1392,7 +1392,7 @@
     const ink = css(el, "--ink", "#111"),
       surface = css(el, "--surface", "#fff"),
       neg = css(el, "--negative", "#9c0f36"),
-      hue = k.colour || css(el, "--chart-1", "#1d0c17");
+      hue = k.colour || css(el, "--chart-1", "#000000");
     const tone = k.tone === "negative" ? { stroke: neg, width: 1.5 } : {};
     const dash = k.dash ? { dash: "3 2" } : {};
     if (k.mark === "hatch")
@@ -1446,7 +1446,7 @@
         muted = css(el, "--axis-ink", "#6b6b6b"),
         rule = css(el, "--rule", "#f0f0f0"),
         raised = css(el, "--raised", "#f4f5f6"),
-        hue = css(el, "--chart-1", "#1d0c17");
+        hue = css(el, "--chart-1", "#000000");
       const g = svg("g", {}, s);
       // weekends one tone step darker, faint day lines, the day header (today in ink)
       for (const i of weekends)
@@ -1594,7 +1594,7 @@
               x2: 4,
               y1: 0,
               y2: 12,
-              stroke: css(el, "--chart-1", "#1d0c17"),
+              stroke: css(el, "--chart-1", "#000000"),
               "stroke-width": 1.5,
             },
             sw,

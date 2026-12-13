@@ -290,7 +290,7 @@ export function DeskMenu({
       <div className="flex flex-col gap-7 pb-2">
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-details" className="font-sans text-title-3 font-semibold text-ink">
+            <h3 id="menu-details" className="font-sans text-title-3 font-bold text-ink">
               Your details
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
@@ -345,7 +345,7 @@ export function DeskMenu({
         {onReplayOnboarding && (
           <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
             <div>
-              <h3 id="menu-onboarding" className="font-sans text-title-3 font-semibold text-ink">
+              <h3 id="menu-onboarding" className="font-sans text-title-3 font-bold text-ink">
                 Getting started
               </h3>
               <p className="mt-1 text-footnote text-ink-muted">
@@ -372,7 +372,7 @@ export function DeskMenu({
 
         <section aria-labelledby="menu-help" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
+            <h3 id="menu-help" className="font-sans text-title-3 font-bold text-ink">
               Help &amp; privacy
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
@@ -403,7 +403,7 @@ export function DeskMenu({
 
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
+            <h3 id="menu-theme" className="font-sans text-title-3 font-bold text-ink">
               Appearance
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">

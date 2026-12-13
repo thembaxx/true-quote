@@ -380,7 +380,7 @@ export function IntakeCard({
       className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
-        <h2 id={titleId} className="text-title-3 font-semibold text-ink">
+        <h2 id={titleId} className="text-title-3 font-bold text-ink">
           {title}
         </h2>
         {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
@@ -438,7 +438,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="text-title-3 font-semibold text-ink outline-none"
+                className="text-title-3 font-bold text-ink outline-none"
               >
                 {FIELDS[currentId].question}
               </h3>
@@ -509,7 +509,7 @@ export function IntakeCard({
             className="flex flex-col gap-4"
           >
             <div className="flex flex-col">
-              <h3 className="text-title-3 font-semibold text-ink">No extra details needed</h3>
+              <h3 className="text-title-3 font-bold text-ink">No extra details needed</h3>
               <p className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
                 The details already given cover this question.
               </p>
@@ -549,7 +549,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="text-title-3 font-semibold text-ink outline-none"
+                className="text-title-3 font-bold text-ink outline-none"
               >
                 Check your details
               </h3>

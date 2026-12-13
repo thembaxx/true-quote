@@ -34,7 +34,7 @@ export function ErrorState({
         </span>
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-sans text-title-2 font-semibold text-ink">
+          <p className="font-sans text-title-2 font-bold text-ink">
             {offline ? "The connection was lost" : "That comparison stopped midway"}
           </p>
           <p className="max-w-narrow text-body text-ink-muted">

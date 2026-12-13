@@ -45,7 +45,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         <EditorialReveal delay={0.06} duration={revealDuration} className="w-full">
           <h1
             id="start-heading"
-            className="max-w-[18ch] text-balance text-large-title font-semibold text-ink"
+            className="max-w-[18ch] text-balance text-large-title font-bold text-ink"
           >
             {played ? "A smarter way to compare." : <WordReveal text="A smarter way to compare." />}
           </h1>

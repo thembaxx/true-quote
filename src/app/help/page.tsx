@@ -52,8 +52,8 @@ export default function HelpPage() {
           you can see wins.
         </p>
 
-        {/* Agents-card graphic language (research doc 08 §8): halftone dot
-          fade with two tilted tiles — CSS only, no image requests. */}
+        {/* Agents-card graphic language (research doc 08 §8): two tilted
+          tiles on the flat inset well — CSS only, no image requests. */}
         <HelpGraphic />
 
         <div className="mt-8">

@@ -146,34 +146,26 @@ const PAIRS = [
   ["text", "color-ink-muted", "color-surface"],
   ["text", "color-ink-subtle", "color-canvas"],
   ["text", "color-ink-subtle", "color-surface"],
-  // Accent: Lyft primary text at sentence size on the light surfaces and wash.
-  ["text", "color-accent", "color-canvas"],
-  ["text", "color-accent", "color-surface"],
-  ["text", "color-on-accent", "color-accent-fill"],
-  ["text", "color-accent", "color-accent-soft"],
-  // Magenta-led canvas pairings, constant across themes (plans/020):
-  // white on-hero text on the magenta band (hero + nav) and on the
-  // deep brand-700 shade (announcement bar, below-hero panel),
-  // brand-700 text on the white badge pill, and ink on the pastel wash
-  // panel. The sunshine / soft-pink pairings stay as guards for the raw
-  // spec tokens, which now paint illustration only. The magenta pill
-  // on light surfaces pairs here through on-accent above. The hotter
-  // spec pinks are fenced below at their honest roles only: highlight
-  // is a stroke/icon role at the 3:1 non-text bar in both themes
-  // (white text on it separately clears large at 5.18:1), and
-  // lyft-pink is a graphic/wordmark voltage at the same bar, never
-  // sentence text.
+  // Accent: Uber primary text at sentence size on the light surfaces and wash.
+  // Black-band pairings, constant across themes: white on-hero text on
+  // the black hero/footer band and on the deep brand-700 step (the
+  // primary itself), brand-700 text on the white badge pill, and ink
+  // on the canvas-soft wash panel. The fenced spec roles pair here at
+  // their honest bars: link-blue is the only chromatic value and
+  // clears AAA text on light surfaces (in dark it lifts to white, so
+  // the pair holds in both themes); body ink-mute is a large-text step
+  // (6.48:1 on white in light, a lifted grey in dark); on-hero-soft is
+  // the soft-on-dark secondary step on the black band (9.57:1).
   ["text", "color-on-hero", "color-hero"],
+  ["text", "color-ink", "color-accent-soft"],
+  ["text", "color-on-hero-soft", "color-hero"],
+  ["text", "color-link-blue", "color-canvas"],
+  ["text", "color-link-blue", "color-surface"],
+  ["large", "color-ink-mute", "color-canvas"],
+  ["large", "color-ink-mute", "color-surface"],
   ["text", "color-on-hero", "color-brand-700"],
   ["text", "color-brand-700", "color-on-hero"],
-  ["text", "color-ink", "color-accent-soft"],
   ["text", "color-on-announcement", "color-announcement"],
-  ["text", "color-on-announcement", "color-pink-soft"],
-  ["large", "color-on-hero", "color-highlight"],
-  ["ui", "color-highlight", "color-canvas"],
-  ["ui", "color-highlight", "color-surface"],
-  ["ui", "color-lyft-pink", "color-canvas"],
-  ["ui", "color-lyft-pink", "color-ink"],
   ["text", "color-ink", "color-surface-2"],
   ["text", "color-link", "color-canvas"],
   ["text", "color-canvas", "color-ink"],
@@ -198,7 +190,7 @@ const PAIRS = [
   ["text", "color-accent", "color-surface-raised"],
   ["text", "color-ink", "color-canvas-deep"],
   ["text", "color-ink-muted", "color-canvas-deep"],
-  // Shell system: warm page, white shell, hairline-soft inset rows.
+  // Shell system: white page and shell, canvas-soft inset rows.
   ["text", "color-ink", "color-page"],
   ["text", "color-ink", "color-shell"],
   ["text", "color-ink", "color-inset"],

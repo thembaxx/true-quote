@@ -72,7 +72,7 @@ export function ScenarioSimulatorCard({
         <ProviderTile name={plan} size="lg" />
         <div className="mt-2.5 min-w-0">
           <p className="text-caption text-ink-subtle">{scenario}</p>
-          <h3 className="mt-1 font-sans text-title-3 font-semibold text-ink">{plan}</h3>
+          <h3 className="mt-1 font-sans text-title-3 font-bold text-ink">{plan}</h3>
         </div>
       </header>
 

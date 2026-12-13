@@ -638,7 +638,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             // h1 and section h2s, deepening from there.
             const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
             return wrap(
-              <Heading className={`${size} pt-2 font-sans font-semibold leading-snug text-ink`}>
+              <Heading className={`${size} pt-2 font-sans font-bold text-ink`}>
                 {renderInline(b.text)}
                 {caret}
               </Heading>,

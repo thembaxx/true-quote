@@ -17,6 +17,8 @@ export interface SegmentOption<V extends string> {
 /**
  * A row of two or three mutually exclusive choices with a spring-gliding
  * indicator thumb. Works like a radio group: one tab stop, arrow keys to move.
+ * The track takes the spec's 36px tab-toggle radius; the thumb inside
+ * it is a full pill, the spec's nested-pill hierarchy.
  */
 export function Segmented<V extends string>({
   value,
@@ -60,7 +62,7 @@ export function Segmented<V extends string>({
         }
       }}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-control border border-line bg-inset p-1",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab border border-line bg-inset p-1",
         className,
       )}
     >

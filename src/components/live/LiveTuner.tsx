@@ -360,7 +360,7 @@ export function LiveTuner({
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-sans text-title-2 font-semibold text-ink">Adjust details</h2>
+          <h2 className="font-sans text-title-2 font-bold text-ink">Adjust details</h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
             Move one number. The premium and the catch rebalance on this device, from the same
             datasets, indicative where the dataset is indicative.

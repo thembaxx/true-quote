@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /**
- * The shared social card, drawn in the desk's Lyft magenta with no fetched
+ * The shared social card, drawn in the desk's Uber black with no fetched
  * assets: the tagline, the three compared categories, and the honest limits
  * (indicative rates, no sign-up) a shared link should carry.
  */
@@ -20,7 +20,7 @@ export default function Image() {
         flexDirection: "column",
         justifyContent: "center",
         padding: "80px",
-        background: "#820076",
+        background: "#000000",
         color: "#ffffff",
         fontFamily: "sans-serif",
       }}
