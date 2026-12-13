@@ -8,9 +8,9 @@
 /* ---------- tokens (replace with the dealt style) ---------- */
 :root {
   /* names match the app sheet printed by draw.mjs --app; values follow the
-   * Uber tokens in globals.css (this file's --primary is the black
+   * Uber tokens in globals.css (this file's --primary is the blue
    * pill fill, white text). */
-  --ground: #ffffff; /* page ground: spec canvas white */
+  --ground: #fcfcfc; /* page ground: spec background */
   --surface: #efefef; /* surface-1 panels: spec canvas-soft */
   --raised: #ffffff; /* a filled inner well, hover rows */
   --active: #efefef; /* the active nav pill (spec canvas-soft) */
@@ -20,9 +20,9 @@
   --text: #000000;
   --muted: #4b4b4b; /* secondary text, labels: spec hairline-mid */
   --faint: #4d4d4d; /* meta and placeholders: holds 7:1 on white and soft steps */
-  --accent: #000000; /* Uber primary: data, focus, the selected thing */
-  --primary: #000000; /* primary pill fill: black, white text */
-  --primary-ink: #000000;
+  --accent: #0000ee; /* electric blue primary: data, focus, the selected thing */
+  --primary: #0000ee; /* primary pill fill: blue, white text */
+  --primary-ink: #ffffff;
   --positive: #0d5834; /* trust green deepened for text */
   --negative: #9c0f36; /* alert crimson */
   --warning: #822c0e; /* functional catch step */
@@ -36,7 +36,7 @@
   --pill-neutral-ink: #262626;
   --chart-1: #000000;
   --chart-2: #4b4b4b;
-  --chart-3: #afafaf; /* spec mute series fill: the duet's third step */
+  --chart-3: #0000ee; /* primary series fill: electric blue */
   --chart-muted: #e2e2e2;
   --chart-mark: var(--text); /* a marked period in Charts.diverging: the second tone */
   --chart-span: 0.06; /* opacity of a shaded span (a selling window, an outage) */
@@ -55,8 +55,8 @@
   --pad: 24px; /* canvas padding */
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
-  --radius-card: 16px; /* Uber card radius, matches globals.css --radius-card */
-  --radius-control: 999px; /* pill: every control is a pill */
+  --radius-card: 20px; /* spec lg card radius, matches globals.css --radius-card */
+  --radius-control: 9999px; /* pill: every control is a pill */
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */
@@ -73,8 +73,8 @@
   --text: #ffffff;
   --muted: #d6d6d6;
   --faint: #c4c4c4;
-  --accent: #ffffff; /* polarity-flipped accent text on dark (matches --color-accent) */
-  --primary: #ffffff; /* the primary pill inverts to white in dark */
+  --accent: #b3b3ff; /* derived light blue accent text on dark (matches --color-accent) */
+  --primary: #0000ee; /* the blue pill stays blue in dark */
   --primary-ink: #000000;
   --positive: #3dd68c;
   --negative: #ff8dab;

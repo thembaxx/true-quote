@@ -9,9 +9,10 @@ import "./globals.css";
 const Analytics = () => null;
 
 // Geist only (see the font tokens in globals.css): the spec's
-// UberMove/UberMoveText are proprietary, so Geist stands in per the
-// spec's substitute note (Geist 700, the second choice for display
-// after Inter 700, and Geist 400/500 for text; normal tracking
+// UberMove/UberMoveText are proprietary, so Geist stands in (the v2
+// spec's fallback stack names system fonts only; Geist is the
+// self-hosted cut already bundled here, at the spec's 700 display
+// weight and 400/500 text weights; normal tracking
 // throughout). Geist Sans carries display, prose, labels and
 // figures; Geist Mono only where a fixed advance matters: the quote
 // reference, code, the audit timestamps and the graph frames. Both are
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   colorScheme: "light dark",

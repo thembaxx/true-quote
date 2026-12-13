@@ -7,11 +7,11 @@ import type {
 } from "react";
 
 /**
- * The one card surface: a white shell card at the 16px card radius on
- * the white canvas (a black-elevated step on the black page in dark),
- * defined by its 1px hairline alone — flat, no box-shadow; depth is
- * the hairline and the polarity-flipped black bands, as in the Uber
- * spec. Sections inside a shell separate
+ * The one card surface: a white shell card at the 20px card radius on
+ * the near-white canvas (a black-elevated step on the black page in
+ * dark), defined by its 1px hairline alone — flat, no box-shadow;
+ * depth is the hairline and the polarity-flipped black bands, as in
+ * the Uber spec. Sections inside a shell separate
  * by spacing, type and hairlines — no nested wells; padding stays with
  * the caller so a row card and a full card can share it. Overlay
  * shadows belong to sheets and menus, not cards.

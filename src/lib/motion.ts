@@ -41,12 +41,15 @@ export const spring = {
   bouncy: { type: "spring", stiffness: 380, damping: 20, mass: 0.7 },
 } as const;
 
-/** Mirror of --duration-* in globals.css (seconds here, ms there). */
+/** Mirror of --duration-* in globals.css (seconds here, ms there). The
+ * values are the v2 spec tiers mapped by speed: micro and short share
+ * duration-fast (200ms), medium is duration-base (500ms) and long is
+ * duration-slow (1500ms), kept for orchestrated sequences. */
 export const duration = {
-  micro: 0.12,
+  micro: 0.2,
   short: 0.2,
-  medium: 0.32,
-  long: 0.48,
+  medium: 0.5,
+  long: 1.5,
 } as const;
 
 /** Mirror of the three canonical curves in globals.css. The old house,

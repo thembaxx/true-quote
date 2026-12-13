@@ -9,13 +9,13 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outl
 export type ButtonSize = "sm" | "md";
 
 /**
- * Variants, per the Uber button spec (design/uber.design.md). `primary`
- * is the black pill: accent-fill #000000 with white text at 21:1,
- * hover/pressed lifting to black-elevated #282828. `secondary` is the
- * white pill with the 1px ink border that separates it from a plain
+ * Variants, per the Uber v2 button spec (design/uber-v2.design.md).
+ * `primary` is the electric blue pill: accent-fill #0000EE with white
+ * text at 9.40:1, hover/pressed deepening to pressed blue #0000CC
+ * (11.22:1). The fill stays blue in dark. `secondary` is the white
+ * pill with the 1px ink border that separates it from a plain
  * sign-in chip (ink flips with the theme, so the outline stays the
- * foreground step in dark too; in dark the primary pill itself
- * inverts to white). `ghost` is text-only; `danger` is
+ * foreground step in dark too). `ghost` is text-only; `danger` is
  * reserved for destructive confirmation and does not exist on quote
  * surfaces.
  */

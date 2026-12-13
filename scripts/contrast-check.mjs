@@ -146,14 +146,14 @@ const PAIRS = [
   ["text", "color-ink-muted", "color-surface"],
   ["text", "color-ink-subtle", "color-canvas"],
   ["text", "color-ink-subtle", "color-surface"],
-  // Accent: Uber primary text at sentence size on the light surfaces and wash.
+  // Accent: electric blue primary text at sentence size on the light surfaces and wash.
   // Black-band pairings, constant across themes: white on-hero text on
-  // the black hero/footer band and on the deep brand-700 step (the
-  // primary itself), brand-700 text on the white badge pill, and ink
+  // the black hero/footer band and on the deep brand-700 shade,
+  // brand-700 text on the white badge pill, and ink
   // on the canvas-soft wash panel. The fenced spec roles pair here at
   // their honest bars: link-blue is the only chromatic value and
-  // clears AAA text on light surfaces (in dark it lifts to white, so
-  // the pair holds in both themes); body ink-mute is a large-text step
+  // clears AAA text on light surfaces (in dark it lifts to a derived
+  // light blue, so the pair holds in both themes); body ink-mute is a large-text step
   // (6.48:1 on white in light, a lifted grey in dark); on-hero-soft is
   // the soft-on-dark secondary step on the black band (9.57:1).
   ["text", "color-on-hero", "color-hero"],

@@ -9,62 +9,56 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Uber black-and-white duet (design/uber.design.md) -------
+  /* ---- Colour: Uber electric blue on near-white (design/uber-v2.design.md)
    * The spec's primitives land on this file's semantic tokens, so every
-   * component keeps reading purpose names while the values are Uber's:
-   * pure ink #000000 is the only conversion colour (every primary pill,
-   * dark promo band and the footer fill; white on it is 21:1); the page
-   * ground is spec canvas #FFFFFF with white shell cards on it, so depth
-   * is the hairline plus the polarity-flipped black bands, exactly as
-   * the spec uses black bands against white. Soft steps are the spec's
-   * canvas-soft #EFEFEF (wells, subtle pills, input rows) and
-   * canvas-softer #F3F3F3 (nested inputs); decorative lines sit on the
-   * spec's surface-pressed #E2E2E2 divider step and the mute #AFAFAF
-   * hairline step. Neither is a meaningful boundary: --color-edge stays
-   * at hairline-mid #4B4B4B so controls still clear 3:1.
+   * component keeps reading purpose names while the values are the
+   * spec's: electric blue #0000EE is the action colour (every primary
+   * pill, accent text and the inline link; white on it is 9.40:1, the
+   * measured figure behind the spec's rounded claim); the page ground
+   * is the frontmatter background #FCFCFC with white shell cards on
+   * it, separated by hairlines, while pure black stays the band and
+   * dark-theme container (the spec's two-container system: black and
+   * white surfaces, blue for action). The border step is the spec's
+   * #4B4B4B: it is the meaningful edge here, and the strong hairline
+   * converges on it; the soft decorative hairline keeps the derived
+   * surface-pressed step from the previous theme.
    *
-   * Three spec roles are fenced by the AAA contract below, not promoted
-   * into sentence text: body #5E5E5E (6.48:1 on white) carries large and
-   * meta text only, as --color-ink-mute; secondary sentence text sits
-   * one step deeper at hairline-mid #4B4B4B (8.72:1 on white, 7.59:1 on
-   * canvas-soft) so fine print keeps the enhanced bar; mute #AFAFAF
-   * (2.19:1 on white, 9.57:1 on black) is decorative and disabled steps
-   * on light surfaces and the soft-on-dark link step on black bands,
-   * never sentence text on white. The browser-blue link #0000EE is the
-   * system's only chromatic value and clears AAA on light surfaces
-   * (9.40:1 on white), so it carries the inline link role here. Sentence
-   * text is held to WCAG enhanced (AAA) by `check:contrast` in light,
-   * dark and increased-contrast modes: 7:1 for text, 4.5:1 for large
-   * text, 3:1 for meaningful UI boundaries. Fine print is decision text
-   * here, so that bar does not bend for the greys.
+   * Measured fences, held by `check:contrast` at WCAG enhanced (AAA):
+   * 7:1 text, 4.5:1 large, 3:1 meaningful UI. Body grey #5E5E5E
+   * (6.48:1 on white) still carries large and meta text only as
+   * --color-ink-mute; secondary sentence text sits at #4B4B4B. Blue on
+   * black measures 2.23:1, so blue never carries text or focus on a
+   * black ground: in dark the accent and link roles lift to a derived
+   * light blue that holds AAA on the dark surfaces. Fine print is
+   * decision text here, so that bar does not bend.
    * -------------------------------------------------------------------- */
-  --color-ls-purple: #000000; /* legacy raw-token name; now the Uber primary */
-  --color-hero: #000000; /* black band fill; constant across themes */
+  --color-ls-purple: #0000ee; /* legacy raw-token name; now the electric blue primary */
+  --color-hero: #000000; /* black container band; constant across themes (not the blue action colour) */
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #afafaf; /* spec link-mute-soft: secondary text on black bands (9.57:1 on hero) */
-  --color-sunshine: #000000; /* legacy alias; the duet has no yellow, sun dots take ink */
-  --color-announcement: #000000;
+  --color-on-hero-soft: #ffffff; /* spec text-muted: white secondary text on black bands (21:1 on hero) */
+  --color-sunshine: #0000ee; /* legacy alias; converges on the primary */
+  --color-announcement: #0000ee;
   --color-on-announcement: #ffffff;
-  --color-tangerine: #282828; /* legacy raw-token name; now accent-deep (black-elevated) */
+  --color-tangerine: #0000cc; /* legacy raw-token name; now accent-deep (pressed blue) */
   --color-link-blue: #0000ee; /* spec link colour: the only chromatic value (9.40:1 on white) */
   --color-trust-green: #0d5834; /* keeps the verify green (functional, not brand) */
   --color-alert-red: #9c0f36; /* keeps the warn crimson (functional, not brand) */
   --color-brand-mark: #ffffff; /* white receipt glyph inside the brand tile */
-  --color-mark-bg: #000000; /* primary brand-mark square */
-  --color-mark-ink: #000000; /* primary check inside the white receipt */
-  --color-canvas: #ffffff; /* spec canvas: the white page ground */
-  --color-canvas-light: #ffffff;
+  --color-mark-bg: #0000ee; /* primary brand-mark square */
+  --color-mark-ink: #0000ee; /* primary check inside the white receipt */
+  --color-canvas: #fcfcfc; /* spec background: the near-white page ground */
+  --color-canvas-light: #fcfcfc;
   --color-canvas-deep: #efefef; /* spec canvas-soft as the deep well step */
   --color-surface: #ffffff; /* spec canvas: white card surface */
   --color-surface-1: #efefef;
   --color-surface-2: #f3f3f3; /* spec canvas-softer: nested-input wash */
   --color-surface-raised: #ffffff;
-  --color-page: #ffffff;
+  --color-page: #fcfcfc;
   --color-shell: #ffffff;
   --color-inset: #efefef; /* canvas-soft wells under white shell cards */
   --color-muted: #efefef;
   --color-line: #e2e2e2; /* spec surface-pressed dividers: decorative lines only */
-  --color-line-strong: #afafaf; /* spec mute as the strong hairline step: decorative only */
+  --color-line-strong: #4b4b4b; /* spec border: the strong hairline step (meaningful borders sit on --color-edge, same hex) */
   --color-hairline: #e2e2e2;
   --color-hairline-mute: #afafaf;
   --color-divider-soft: #e2e2e2;
@@ -79,9 +73,9 @@
   --color-ink-faint: #afafaf; /* decorative/disabled steps only, as before */
   --color-ink-mute: #5e5e5e; /* spec body: meta and large text only (fenced in check:contrast) */
   --color-ink-disabled: #afafaf;
-  --color-accent: #000000; /* primary text & focus (21:1 on white) */
-  --color-accent-fill: #000000; /* primary pill fill */
-  --color-accent-deep: #282828; /* spec black-elevated: hover/pressed on the black pill */
+  --color-accent: #0000ee; /* primary text & focus (9.40:1 on white) */
+  --color-accent-fill: #0000ee; /* primary pill fill */
+  --color-accent-deep: #0000cc; /* derived pressed blue: hover/pressed on the blue pill (white on it: 11.22:1) */
   --color-accent-soft: #efefef; /* spec canvas-soft wash under primary text */
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36; /* semantic crimson for errors only */
@@ -92,24 +86,23 @@
   --color-verify: #0d5834; /* forest green for verified matches */
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #e9f9ef; /* mint-tinted white on forest green */
-  --color-sun: #000000; /* decorative sun dot takes ink in the duet */
+  --color-sun: #0000ee; /* decorative sun dot takes the primary */
   --color-scrim: rgb(0 0 0 / 0.42); /* ink scrim, from the primary */
 
-  /* Brand scale derived from the primary: the spec's grey ladder from
-   * canvas-softer down to pure black. Steps stay constant across
-   * themes, like a logo. The ladder collapses at the bottom: 500 is
-   * already pure black, so 600-900 are the primary itself. */
-  --color-brand-25: #f3f3f3;
-  --color-brand-50: #efefef;
-  --color-brand-100: #e2e2e2;
-  --color-brand-200: #afafaf;
-  --color-brand-300: #5e5e5e;
-  --color-brand-400: #4b4b4b;
-  --color-brand-500: #000000;
-  --color-brand-600: #000000;
-  --color-brand-700: #000000;
-  --color-brand-800: #000000;
-  --color-brand-850: #000000;
+  /* Brand scale derived from the primary: tints of #0000EE toward
+   * white (25-400), the primary at 500, shades toward black (600-900
+   * is the ink). Steps stay constant across themes, like a logo. */
+  --color-brand-25: #f0f0fe;
+  --color-brand-50: #e0e0fd;
+  --color-brand-100: #ccccfc;
+  --color-brand-200: #a6a6f9;
+  --color-brand-300: #7373f6;
+  --color-brand-400: #4040f2;
+  --color-brand-500: #0000ee;
+  --color-brand-600: #0000cc;
+  --color-brand-700: #000099;
+  --color-brand-800: #000066;
+  --color-brand-850: #00004d;
   --color-brand-900: #000000;
 
   /* UberMove / UberMoveText are proprietary, so the spec's own
@@ -130,36 +123,31 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* ---- Type ramp: the Uber sizes, held on the desk's clamps -----------
-   * Display sizes are the spec's tiers (52 hero / 36 section / 32 promo /
-   * 24 card) with the responsive clamps kept between them so phones
-   * never take the desktop size: large-title caps at the spec's 52px
-   * display-xxl, title-1 at its 36px display-xl, title-2 at its 32px
-   * display-lg, and title-3 takes its 24px display-md. Line-heights are
-   * the spec's pixel values as unitless ratios (64/52, 44/36, 40/32,
-   * 32/24, 24/18, 24/16), which land on the same pixels at the spec
-   * sizes. Letter-spacing is normal everywhere in the spec, so the
-   * display tracking is gone. Body roles hold the 16px floor: the
-   * spec's 14px body-sm is the caption and micro floor here (its 12px
-   * caption role is not adopted), while callout, footnote and fields
-   * stay 16px so phones never zoom and fine print stays readable. The
+  /* ---- Type ramp: the v2 Uber sizes, held on the desk's clamps ----------
+   * The spec declares three roles, and the desk ramp converges on
+   * them: display 36px/700/1.22 (large-title and title-1 cap there),
+   * heading 20px/700/1.4 (title-2 and title-3), body 16px/1.5 (body,
+   * callout, footnote and fields). Clamps only interpolate toward
+   * those caps so phones never take the desktop size. Letter-spacing
+   * is normal on every display tier. The caption/micro floor stays
+   * 14px (the spec names no small tier; the desk floor stands). The
    * figure tiers below are QuoteDesk's data type (tabular rand
    * amounts), outside the marketing ramp, and keep their sizes and
    * tracking. */
-  --text-large-title: clamp(2.375rem, 1.35rem + 4.2vw, 3.25rem);
-  --text-large-title--line-height: 1.23;
+  --text-large-title: clamp(1.875rem, 1.5rem + 1.2vw, 2.25rem);
+  --text-large-title--line-height: 1.22;
   --text-large-title--letter-spacing: 0;
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.25rem);
   --text-title-1--line-height: 1.22;
   --text-title-1--letter-spacing: 0;
-  --text-title-2: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
-  --text-title-2--line-height: 1.25;
+  --text-title-2: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --text-title-2--line-height: 1.4;
   --text-title-2--letter-spacing: 0;
-  --text-title-3: 1.5rem;
-  --text-title-3--line-height: 1.33;
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.4;
   --text-title-3--letter-spacing: 0;
-  --text-body: 1.125rem;
-  --text-body--line-height: 1.33;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
   --text-body--letter-spacing: 0;
   --text-callout: 1rem;
   --text-callout--line-height: 1.5;
@@ -196,38 +184,39 @@
   --text-field--line-height: 1.5;
   --text-field--letter-spacing: 0;
 
-  /* ---- Uber radii: pill, card, input -----------------------------------
-   * The spec's geometry: the 999px pill is the signature shape on every
-   * interactive surface, cards take the canonical 16px xl radius, and
-   * form inputs take the 8px md tier. Every tier below collapses onto
-   * those values, with the 36px pill-tab for tab toggles, so no
-   * intermediate can creep back in. Tile (50%) and mini (999px) are
-   * the spec's full tier: true circles and pills, not corners. */
-  --radius-pill: 999px;
-  --radius-card-mid: 1rem;
-  --radius-control: 999px;
+  /* ---- Radii: the spec scale by role -------------------------------------
+   * The frontmatter scale is sm 4px / md 8px / lg 20px / pill 9999px.
+   * Desk roles take it directly: pill controls at 9999px, card tiers
+   * at the lg 20px step, inputs and small chips at md 8px, micro
+   * tiles at sm 4px. The 36px pill-tab stays as the desk's tab-toggle
+   * derivative (at the Segmented track's 44px height it rounds the
+   * same ends the pill token would). Tile (50%) is the spec's full
+   * tier for circles: provider monograms, dots, round icon buttons. */
+  --radius-pill: 9999px;
+  --radius-card-mid: 1.25rem;
+  --radius-control: 9999px;
   --radius-input: 0.5rem; /* spec md tier: form fields */
-  --radius-sm: 1rem;
-  --radius-md: 1rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1rem;
-  --radius-card: 1rem; /* 16px card radius */
-  --radius-sheet: 1rem;
-  --radius-card-sm: 1rem;
-  --radius-row: 1rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.25rem;
+  --radius-card: 1.25rem; /* 20px: the spec lg step */
+  --radius-sheet: 1.25rem;
+  --radius-card-sm: 1.25rem;
+  --radius-row: 1.25rem;
   --radius-tile: 50%;
-  --radius-xs: 1rem;
-  --radius-mini: 999px;
+  --radius-xs: 0.25rem;
+  --radius-mini: 9999px;
   --radius-pill-tab: 36px; /* spec tab-toggle pill */
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-card: 1.25rem;
   --spacing-card-md: 1.5rem;
-  --spacing-band-y: 2rem; /* spec section band padding: 32px */
-  --spacing-band-x: 2rem; /* spec desktop container gutter: 32px */
-  --spacing-cta-x: 0.75rem; /* spec button horizontal padding: 12px */
+  --spacing-band-y: 3rem; /* spec scale macro step: 48px section bands */
+  --spacing-band-x: 3rem; /* spec scale macro step: 48px container gutter */
+  --spacing-cta-x: 1rem; /* spec button horizontal padding step: 16px */
 
   /* ---- Uber elevation: flat, then the spec's three drops ----------------
    * Level 0 flat is the default: cards lean on hairlines and the
@@ -250,10 +239,10 @@
   --ease-inout: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-inout-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
-  --duration-micro: 120ms;
+  --duration-micro: 200ms; /* spec duration-fast */
   --duration-short: 200ms;
-  --duration-medium: 320ms;
-  --duration-long: 480ms;
+  --duration-medium: 500ms; /* spec duration-base */
+  --duration-long: 1500ms; /* spec duration-slow: orchestrated sequences */
   --spacing-field: 3.375rem;
 }
 
@@ -274,14 +263,14 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dark is derived, not in the spec (Uber's web has no dark mode; its
-   * black bands are the dark surface): the page flips to spec primary
-   * black, cards step up to black-elevated #282828, and the accent
-   * roles polarity-flip with them: the primary pill inverts to white
-   * with black text (the spec's white CTA on a black band), accent
-   * text and links lift to white (spec link-on-dark), and the hover
-   * step is surface-pressed #E2E2E2. Grey text steps are derived to
-   * hold AAA on the elevated step. */
+  /* Dark is derived by polarity, per the spec's two-container read:
+   * the page is the black container, cards step up through the grey
+   * ladder, and the blue action colour stays blue as a fill (white on
+   * it holds 9.40:1 in both themes). Blue cannot carry text or focus
+   * on black (2.23:1 measured), so the dark accent and link text roles
+   * lift to a derived light blue (#B3B3FF: 10.81:1 on the black page,
+   * 7.59:1 on the elevated card) -- the spec's claimed blue-on-black
+   * ratios do not measure out, and the AAA contract here does. */
   --color-canvas: #000000;
   --color-canvas-deep: #1c1c1c; /* sunken well step under elevated cards */
   --color-surface: #282828; /* spec black-elevated card surface */
@@ -295,7 +284,8 @@
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
   --color-edge: #a8a8a8; /* derived grey clearing 3:1 on every dark surface */
-  --color-link: #ffffff; /* spec link-on-dark carries link text in dark */
+  --color-link: #b3b3ff; /* derived light blue carries link text on black in dark */
+  --color-link-blue: #b3b3ff; /* shares the lifted dark link step */
   --color-link-blue: #ffffff; /* derived: browser blue fails on black, lifts to link-on-dark */
   --color-ink: #ffffff;
   --color-ink-muted: #d6d6d6;
@@ -303,13 +293,13 @@
   --color-ink-soft: #e8e8e8;
   --color-ink-mute: #a8a8a8; /* spec body fenced role, lifted for dark (large text) */
   --color-ink-faint: #8f8f8f;
-  --color-accent: #ffffff; /* polarity-flipped accent text step */
-  --color-accent-fill: #ffffff; /* primary pill inverts to white on black */
-  --color-accent-deep: #e2e2e2; /* spec surface-pressed: hover/pressed on the white pill */
+  --color-accent: #b3b3ff; /* derived light blue: accent text step on black */
+  --color-accent-fill: #0000ee; /* the blue pill stays blue in both themes */
+  --color-accent-deep: #0000cc; /* pressed blue, constant across themes */
   --color-accent-soft: #282828;
-  --color-mark-bg: #000000; /* constant across themes */
-  --color-mark-ink: #000000;
-  --color-on-accent: #000000;
+  --color-mark-bg: #0000ee; /* constant across themes */
+  --color-mark-ink: #0000ee;
+  --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
   --color-on-warn: #33101f; /* deep rose tint on pink, not black */
@@ -571,8 +561,8 @@
 }
 
 /* ---- Surfaces ---- */
-/* Plain circular arcs, per the Uber geometry: the 999px pill ends are
- * true semicircles and the 16px card corners are plain border-radius
+/* Plain circular arcs, per the Uber geometry: the 9999px pill ends are
+ * true semicircles and the 20px card corners are plain border-radius
  * arcs, with no superellipse bend. (The squircle treatment that used to
  * sit here is gone: it flattened exactly the pill silhouette the spec
  * is built on.) True circles were never corners: provider
@@ -1011,7 +1001,7 @@
   height: 22px;
   width: 22px;
   margin-top: -8px;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
   transition: transform var(--duration-micro) var(--ease-ui);
@@ -1026,7 +1016,7 @@
 .range-control::-moz-range-thumb {
   height: 20px;
   width: 20px;
-  border-radius: 999px;
+  border-radius: 9999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
   transition: transform var(--duration-micro) var(--ease-ui);
@@ -1037,7 +1027,7 @@
 .range-control:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
-  border-radius: 999px;
+  border-radius: 9999px;
 }
 
 .barcode {
