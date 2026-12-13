@@ -3,6 +3,12 @@ import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Stream C bet prototypes (plans/037): camera and microphone stay denied
+// unless the matching NEXT_PUBLIC_BET_* flag is "1" when this config loads.
+const cameraPolicy = process.env.NEXT_PUBLIC_BET_PHOTO === "1" ? "camera=(self)" : "camera=()";
+const microphonePolicy =
+  process.env.NEXT_PUBLIC_BET_VOICE === "1" ? "microphone=(self)" : "microphone=()";
+
 /**
  * Baseline security headers. Page routes get the stricter nonce CSP from src/proxy.ts
  * ('strict-dynamic', no inline scripts); this config CSP remains the policy for API
@@ -79,7 +85,10 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          {
+            key: "Permissions-Policy",
+            value: `${cameraPolicy}, ${microphonePolicy}, geolocation=()`,
+          },
         ],
       },
     ];

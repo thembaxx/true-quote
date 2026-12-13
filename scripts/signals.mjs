@@ -5,7 +5,8 @@ import "./lib/alias-hooks.mjs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const { summarise } = await import("../src/lib/events.ts");
+const { BUILDER_PRIMACY_CUTOFF_MS, rollingRevertRate, summarise, summariseSince } =
+  await import("../src/lib/events.ts");
 const { clearEvents, readEvents } = await import("../src/lib/event-store.ts");
 const { dataDir } = await import("../src/lib/data-dir.ts");
 
@@ -46,6 +47,28 @@ export async function run() {
   console.log(
     `  locks ${signals.locks}  binds ${signals.binds}  unverified turns ${signals.unverifiedTurns}`,
   );
+
+  // Post-builder-primacy segment (plan 037 Stream B.2): the blended rate
+  // above mixes pre- and post-fix turns, so manage to this one.
+  const since = summariseSince(events, BUILDER_PRIMACY_CUTOFF_MS);
+  if (since.turns > 0) {
+    console.log(
+      `  since 2026-12-09    revert rate ${pct(since.revertRate)}  (${since.unverifiedTurns} of ${since.turns} turns)`,
+    );
+  } else {
+    console.log("  since 2026-12-09    no turns recorded yet");
+  }
+
+  const rolling = rollingRevertRate(events);
+  if (rolling.rate === null) {
+    console.log(
+      `  rolling ${rolling.windowTurns}/100 turns  window not full yet (${rolling.unverifiedTurns} unverified)`,
+    );
+  } else {
+    console.log(
+      `  rolling last 100    revert rate ${pct(rolling.rate)}  (${rolling.unverifiedTurns} of ${rolling.windowTurns} turns)`,
+    );
+  }
 
   return { failed: 0, total: 0 };
 }

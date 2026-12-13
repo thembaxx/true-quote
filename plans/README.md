@@ -61,9 +61,9 @@ they are executed.
 
 ## Next-quarter roadmap (operator-set ÷30 premise, 2026-12-12)
 
-| #   | Title                                                       | Status                                                                                                                                                                                       | Depends on |
-| --- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 037 | Roadmap Q1 2027: launch gate first, bets killed on evidence | PROPOSED (2026-12-12) — build ÷30, review/attention/decision unchanged; Stream A launch gate (comprehension + legal/POPIA + screen reader) precedes everything; see `037-roadmap-q1-2027.md` | —          |
+| #   | Title                                                       | Status                                                                                                                                                                                                           | Depends on |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 037 | Roadmap Q1 2027: launch gate first, bets killed on evidence | DOING on `feat/roadmap-q1-2027-unlock` (2026-12-13) — Streams B/C/shipping-safety implemented behind flags; Stream A still BLOCKED on humans; see `037-roadmap-q1-2027.md` and `docs/roadmap-q1-2027-tracker.md` | —          |
 
 ## Animation audit II (improve-animations, 2026-12-11, commit `460d6ff`)
 

@@ -16,7 +16,15 @@
  * warnings an operator should see, not failures a scheduler should page on.
  * Run with `pnpm ops:audit`. See plans/022-ops-audit-scheduled-watcher.md.
  */
-import { dedupe, summarise, type AppEvent, type Signals } from "./events";
+import {
+  dedupe,
+  rollingRevertRate,
+  summarise,
+  type AppEvent,
+  type RollingRevertRate,
+  type Signals,
+} from "./events";
+import { DEFAULT_REVERT_PAUSE_RATE, DEFAULT_REVERT_PAUSE_WINDOW } from "./kill-switch";
 import type { RateCardFreshnessStatus } from "./data/rate-card";
 
 /** One rate dataset row, as `collectRows` reports it. Structural on purpose. */
@@ -57,6 +65,7 @@ export type OpsFindingCode =
   | "turn_event_mismatch"
   | "unverified_turns_present"
   | "aborted_turns_present"
+  | "rolling_revert_breach"
   | "empty_journal";
 
 export interface OpsFinding {
@@ -110,6 +119,8 @@ export interface OpsReport {
   journal: {
     turns: number;
     signals: Signals;
+    /** Revert rate over the last full pause window; null until it fills. */
+    rolling: RollingRevertRate;
     unverifiedTurns: number;
     unverifiedTurnIds: string[];
     unverifiedTurnIdsTruncated: boolean;
@@ -319,6 +330,17 @@ export function buildOpsReport(input: {
       `${aborted.length} turn(s) were cut short mid-stream (${abortedListed.shown.join(", ")}${abortedListed.truncated ? ", ..." : ""}). Truncation in the journals is the signal that reopens the output budget question.`,
     );
   }
+  // Rolling window verdict (plan 037 "Shipping safely" item 2): the same
+  // numbers the route auto-pause uses, surfaced weekly so the operator sees
+  // the breach coming before builder-only mode engages on its own.
+  const rolling = rollingRevertRate(input.events, { window: DEFAULT_REVERT_PAUSE_WINDOW });
+  if (rolling.rate !== null && rolling.rate > DEFAULT_REVERT_PAUSE_RATE) {
+    add(
+      "warning",
+      "rolling_revert_breach",
+      `Rolling revert rate ${(rolling.rate * 100).toFixed(1)}% over the last ${rolling.windowTurns} turns exceeds the ${(DEFAULT_REVERT_PAUSE_RATE * 100).toFixed(0)}% pause threshold (${rolling.unverifiedTurns} unverified). The model path pauses to builder-only per category above this line; convert the unverified turn ids into grounding fixtures.`,
+    );
+  }
   if (sortedTurns.length === 0) {
     add(
       "info",
@@ -343,6 +365,7 @@ export function buildOpsReport(input: {
     journal: {
       turns: sortedTurns.length,
       signals,
+      rolling,
       unverifiedTurns: unverified.length,
       unverifiedTurnIds: unverifiedListed.shown,
       unverifiedTurnIdsTruncated: unverifiedListed.truncated,

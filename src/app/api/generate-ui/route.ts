@@ -28,7 +28,19 @@ import {
   requirementsForTools,
   toolsForText,
 } from "@/lib/requirements";
-import { isUnregisteredKindAsk } from "@/lib/products";
+import { isUnregisteredKindAsk, PRODUCTS } from "@/lib/products";
+import { CATEGORY_LABEL, type DeskCategory } from "@/lib/categories";
+import { parseIntent } from "@/lib/intent";
+import { createDeterministicToolModel } from "@/lib/deterministic-model";
+import {
+  modelSurfaceFor,
+  parseBuilderOnlyCategories,
+  parsePausedCategories,
+  parseRevertPauseRate,
+  parseRevertPauseWindow,
+} from "@/lib/kill-switch";
+import { rollingRevertRate } from "@/lib/events";
+import { readEvents } from "@/lib/event-store";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -120,20 +132,11 @@ export function createGenerateHandler(
   },
 ) {
   return async function POST(req: Request): Promise<Response> {
-    // Either model key can answer: Google normally, Flovia when it is the only
-    // key configured or after both Google model IDs have been retired. The
-    // Flovia config is read per request like the Google key check; the
-    // selector and model instance above are process-lifetime, like the model
-    // IDs, so keys are a deploy-time setting.
-    if (!googleApiKey() && !floviaConfigFromEnv().enabled) {
-      return Response.json(
-        {
-          error:
-            "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
-        },
-        { status: 503 },
-      );
-    }
+    // Request start, for the journalled answer duration. The missing-key
+    // 503 is decided below, after the gate and the deterministic fast path
+    // have had their turn: neither spends a provider call, so neither may
+    // be blocked by a missing model key (plan 037 Stream B).
+    const requestStartedAt = Date.now();
 
     // Before any body parsing or model spend: the per-connection window first, then the
     // instance-wide cap. Order matters for abuse: a single connection spamming past its
@@ -201,8 +204,9 @@ export function createGenerateHandler(
       );
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
     const evidenceText = userTexts.join("\n");
+    const selectedTools = toolsForText(latestUserText);
     const missing = missingRequiredDetails(latestUserText, userTexts);
-    const uncollectable = requirementsForTools(toolsForText(latestUserText))
+    const uncollectable = requirementsForTools(selectedTools)
       .filter((requirement) => requirement.field === null)
       .map((requirement) => requirement.input);
     const unpriceable = cannotBePricedWithTools(latestUserText);
@@ -224,9 +228,7 @@ export function createGenerateHandler(
     // price: the supported part still prices, the other part is refused
     // with its own card instead of a neighbouring engine.
     const mixedKindRefusal =
-      !unpriceable &&
-      isUnregisteredKindAsk(latestUserText) &&
-      toolsForText(latestUserText).length > 0;
+      !unpriceable && isUnregisteredKindAsk(latestUserText) && selectedTools.length > 0;
     const given = statedText
       ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
       : "";
@@ -263,18 +265,98 @@ export function createGenerateHandler(
                   ? `\n\nTHIS TURN: already given in the person's words: ${statedText}. Use these exact values in any tool call. Never ask for them again, and never invent a value for a detail that is not given: omit optional inputs instead of guessing.`
                   : "";
 
+    // Kill switches and the fast path (plan 037 "Shipping safely" + Stream
+    // B), decided before any model spend. A manual pause answers with the
+    // gate UnavailableCard and prices nothing; a rolling-journal breach or
+    // a manual builder-only flag demotes the model to builder-only; a
+    // complete deterministic intent is executed by the local engines with
+    // no model in the path at all. Everything else is unchanged.
+    const categoryForTool = (tool: string): DeskCategory | null =>
+      tool === "planMedicalYear" || tool === "simulateOutOfPocket"
+        ? "medical"
+        : (PRODUCTS.find((def) => def.tool === tool)?.category ?? null);
+    const selectedCategories = [
+      ...new Set(
+        selectedTools
+          .map((tool) => categoryForTool(tool))
+          .filter((category): category is DeskCategory => category !== null),
+      ),
+    ];
+    const pausedCategories = parsePausedCategories();
+    const pausedCategory =
+      selectedCategories.find((category) => pausedCategories.has(category)) ?? null;
+
     // Turns the gate has already decided (missing details, unpriceable asks)
     // emit their card deterministically server-side instead of spending a
-    // model call on a fixed form whose emission varied by run. Priced,
-    // conceptual, declined and mixed turns still go to the selected model.
+    // model call on a fixed form whose emission varied by run. A paused
+    // category takes the same path, before intake asks.
     const gateCard = gateCardFor({
       missing,
       unpriceable,
       beyondRange,
       network: networkQuestion(latestUserText),
-      tools: toolsForText(latestUserText),
+      tools: selectedTools,
+      pausedLabel: pausedCategory ? CATEGORY_LABEL[pausedCategory] : undefined,
     });
-    const model = gateCard ? createGateCardModel(gateCard) : makeModel(stage);
+
+    let journalBreached = false;
+    if (!pausedCategory && selectedCategories.length === 1) {
+      try {
+        const rolling = rollingRevertRate(await readEvents(), {
+          window: parseRevertPauseWindow(),
+          category: selectedCategories[0],
+        });
+        journalBreached = rolling.rate !== null && rolling.rate > parseRevertPauseRate();
+      } catch {
+        journalBreached = false;
+      }
+    }
+    const surface =
+      selectedCategories.length === 1
+        ? modelSurfaceFor(selectedCategories[0], {
+            paused: pausedCategories,
+            builderOnly: parseBuilderOnlyCategories(),
+            journalBreached,
+          })
+        : "model";
+    const builderOnly = surface === "builder-only";
+
+    const intent =
+      !gateCard &&
+      surface !== "paused" &&
+      !conceptual &&
+      !(declined && !declinedButPriceable) &&
+      !mixedKindRefusal
+        ? parseIntent(userTexts)
+        : null;
+
+    // Either model key can answer a model turn: Google normally, Flovia
+    // when it is the only key configured or after retirement. Gate and
+    // deterministic turns need no key and are never blocked by its absence.
+    if (!gateCard && !intent && !googleApiKey() && !floviaConfigFromEnv().enabled) {
+      return Response.json(
+        {
+          error:
+            "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
+        },
+        { status: 503 },
+      );
+    }
+    const model = gateCard
+      ? createGateCardModel(gateCard)
+      : intent
+        ? createDeterministicToolModel([{ tool: intent.tool, args: intent.args }])
+        : makeModel(stage);
+    const turnPath = gateCard ? "gate" : intent ? "deterministic" : "model";
+    if (intent || builderOnly || pausedCategory) {
+      console.info(
+        `[fast-path] path=${turnPath} tool=${intent?.tool ?? "-"} surface=${surface} breached=${journalBreached}`,
+      );
+    }
+    const gateText =
+      builderOnly && !intent && !gateCard
+        ? `${gate}\n\nTHIS TURN: builder-only mode. Call the tools with the values already given; priced cards are built from tool results deterministically and no model-composed spec is used.`
+        : gate;
 
     let modelMessages;
     try {
@@ -293,14 +375,15 @@ export function createGenerateHandler(
 
     const result = streamText({
       model,
-      system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gate}`,
+      system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
       onError: ({ error }) => noteRetired(error),
       stopWhen: stepCountIs(8),
       prepareStep:
-        missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable)
+        !intent &&
+        (missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable))
           ? ({ stepNumber }) => (stepNumber === 0 ? { toolChoice: "none" as const } : {})
           : undefined,
     });
@@ -357,6 +440,12 @@ export function createGenerateHandler(
     // refused rather than checked against nothing.
     const journal = await openRunJournal(body.id, {
       redact: [...incomeRedactions(evidenceText), ...dobRedactions(evidenceText)],
+      category:
+        selectedCategories.length === 1 ? selectedCategories[0] : (intent?.category ?? undefined),
+      path: turnPath,
+      builderOnly,
+      startedAtMs: requestStartedAt,
+      network: networkQuestion(latestUserText),
     }).catch((error: unknown) => {
       console.error("run journal unavailable", error);
       return null;

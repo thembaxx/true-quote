@@ -95,6 +95,7 @@ import {
   REFINE_QUERY_EVENT,
   type RefineQueryDetail,
 } from "@/lib/refine-event";
+import { BET_WHATSAPP } from "@/lib/bets";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
@@ -1000,6 +1001,28 @@ export default function QuoteDesk() {
       // Nothing else to clear.
     }
     dispatchFillIntent(prompt);
+  }, [chatId]);
+
+  // A WhatsApp recipient arrives with ?plan= naming the source row. Like a
+  // ?q= link it only fills the composer (slug hyphens become words) for the
+  // person to edit and send: never an auto-send, and never a phone gate.
+  const planFilled = useRef(false);
+  useEffect(() => {
+    if (!BET_WHATSAPP || !chatId || planFilled.current) return;
+    let words = "";
+    try {
+      const url = new URL(window.location.href);
+      const plan = url.searchParams.get("plan")?.trim();
+      if (!plan) return;
+      words = plan.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      url.searchParams.delete("plan");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      return;
+    }
+    if (!words) return;
+    planFilled.current = true;
+    dispatchFillIntent(`Compare ${words} with alternatives for my household.`);
   }, [chatId]);
 
   useEffect(() => {

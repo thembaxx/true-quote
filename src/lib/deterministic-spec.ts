@@ -614,10 +614,17 @@ type AnyElement = {
 export function resolveRenderedSpec(
   modelSpec: Spec | null,
   parts: readonly CheckPart[],
+  options: { builderOnly?: boolean } = {},
 ): Spec | null {
   const built = buildSpecFromToolParts(parts);
   if (!built) return modelSpec;
   if (!verifySpec(built, parts).ok) return modelSpec;
+
+  // Builder-only (plan 037 kill switches): the model path is paused for
+  // grounding failures, so no grafting and no model-spec fallback. The
+  // built spec already verified above; when nothing built verifies the
+  // model spec stands only so the failure still surfaces as a failure.
+  if (options.builderOnly) return built;
 
   if (!modelSpec) return built;
 

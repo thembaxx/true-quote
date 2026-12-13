@@ -514,7 +514,15 @@ export default test<Act, State, { route: typeof routeHost }>({
         assert(!summary.aborted, "clean-stream-not-aborted", summary.chatId);
       } else if (summary.kind === "cut") {
         assert(summary.streamError, "cut-stream-surfaces-error", summary.chatId);
-        assert(summary.turnId === null, "cut-stream-records-no-turn", summary.chatId);
+        // Journal ratchet (plan 037): a cut stream records a failed, aborted
+        // turn instead of vanishing, so revert rates count it and it can
+        // become a grounding fixture. It never verifies and never locks
+        // (check() asserts cut-stream-never-verifies below).
+        assert(
+          summary.turnId !== null && summary.aborted && !summary.ok,
+          "cut-stream-records-aborted-turn",
+          summary.chatId,
+        );
       } else if (summary.kind === "intake") {
         assert(
           summary.status === 200 && summary.figures === 0,

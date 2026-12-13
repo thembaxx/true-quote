@@ -12,6 +12,7 @@ import {
   SealCheck,
   ShareNetwork,
   WarningCircle,
+  WhatsappLogo,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
@@ -36,7 +37,8 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
-import { buildShareText } from "@/lib/quote-text";
+import { BET_WHATSAPP } from "@/lib/bets";
+import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
@@ -412,6 +414,21 @@ export function LockQuoteSheet({
                 </motion.span>
               </AnimatePresence>
             </Button>
+            {BET_WHATSAPP && (
+              <a
+                href={buildWhatsAppShareUrl(
+                  { quote, bound },
+                  typeof window === "undefined" ? "" : window.location.origin,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on WhatsApp"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-ink bg-surface px-4 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <WhatsappLogo aria-hidden className="size-4" />
+                <span>WhatsApp</span>
+              </a>
+            )}
             <Button
               variant="secondary"
               size="sm"

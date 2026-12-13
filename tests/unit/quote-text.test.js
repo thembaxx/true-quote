@@ -7,7 +7,7 @@ import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 
 import { formatZar } from "@/lib/engine/money";
-import { buildShareText } from "@/lib/quote-text";
+import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
 
 /** Frame borders off, line wraps rejoined: for phrase assertions. */
 function plain(text) {
@@ -128,6 +128,46 @@ const CASES = [
         assert.match(lines[0], /^\+-+ \[ QUOTE SUMMARY \] -+\+$/);
         assert.match(lines.at(-1), /^\+-+\+$/);
       }
+    },
+  ],
+  [
+    "the WhatsApp URL carries the share text verbatim plus the landing slug",
+    () => {
+      const url = buildWhatsAppShareUrl(MEDICAL, "https://example.test");
+      assert.ok(url.startsWith("https://wa.me/?text="), "wa.me prefix");
+      const decoded = decodeURIComponent(url.slice("https://wa.me/?text=".length));
+      assert.ok(
+        decoded.startsWith(`${buildShareText(MEDICAL)}\n\nCompare yours: `),
+        "share text verbatim before the landing line",
+      );
+      assert.ok(decoded.endsWith("Compare yours: https://example.test/?plan=medihelp-medmove"));
+      assert.ok(
+        decoded.indexOf("No day-to-day benefit") < decoded.indexOf(formatZar(2730)),
+        "catch still precedes the figure",
+      );
+    },
+  ],
+  [
+    "the WhatsApp URL encodes newlines, ampersands and hashes, and drops the decision id",
+    () => {
+      const tricky = {
+        quote: {
+          ...MEDICAL.quote,
+          productId: "odd&slug#one",
+          name: "Med & Move #1",
+        },
+      };
+      const url = buildWhatsAppShareUrl(tricky, "https://example.test/");
+      const encoded = url.slice("https://wa.me/?text=".length);
+      assert.ok(!encoded.includes("\n"), "no raw newline");
+      assert.ok(!encoded.includes("&"), "no raw ampersand");
+      assert.ok(!encoded.includes("#"), "no raw hash");
+      assert.ok(!encoded.includes(" "), "no raw space");
+      const decoded = decodeURIComponent(encoded);
+      assert.ok(decoded.startsWith(buildShareText(tricky)), "round-trips to the share text");
+      assert.ok(decoded.includes("?plan=odd&slug#one"), "slug lands after decoding");
+      assert.doesNotMatch(decoded, /0b07c648e6c04dec9152879edacb1d55/);
+      assert.doesNotMatch(url, /0b07c648e6c04dec9152879edacb1d55/);
     },
   ],
 ];

@@ -9,10 +9,19 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { ArrowUp, PencilSimpleLine, SlidersHorizontal, Stop } from "@phosphor-icons/react";
+import {
+  ArrowUp,
+  Camera,
+  Microphone,
+  PencilSimpleLine,
+  SlidersHorizontal,
+  Stop,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
-import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { dispatchFillIntent, FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 /** The unsent follow-up in this tab, kept in session storage like the transcript it becomes. */
@@ -26,6 +35,52 @@ const subscribeCompact = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 const getCompact = () => window.matchMedia(COMPACT_QUERY).matches;
+
+/** Minimal shapes for the vendor-prefixed SpeechRecognition API (no lib types, no new deps). */
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+type SpeechRecognitionResultLike = ArrayLike<SpeechRecognitionAlternativeLike>;
+
+interface SpeechRecognitionEventLike {
+  resultIndex?: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error?: string;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort?: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function speechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const scope = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
+}
+
+const subscribeVoiceSupport = () => () => {};
+const getVoiceSupported = () => speechRecognitionCtor() !== null;
+const getVoiceUnsupportedOnServer = () => false;
+
+/** Sentinel for the photo panel choice that names no plan in the rate tables. */
+const PHOTO_NOT_IN_TABLES = "not-in-tables";
 
 /**
  * One composer, two positions. Inline under the empty-state question, docked
@@ -73,6 +128,20 @@ export function IntentBar({
   // reader focused into the field hears the complete prompt once instead
   // of every intermediate prefix; only this overlay (aria-hidden) animates.
   const [typedFill, setTypedFill] = useState<string | null>(null);
+  // Stream C bet prototypes, both off unless their build-time flag is set:
+  // voice appends a transcript to the draft (never sends it), and the photo
+  // panel only ever fills the draft from a rate-table row (never uploads).
+  const [voiceLang, setVoiceLang] = useState("en-ZA");
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [photoChoice, setPhotoChoice] = useState(PHOTO_NOT_IN_TABLES);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const voiceSupported = useSyncExternalStore(
+    subscribeVoiceSupport,
+    getVoiceSupported,
+    getVoiceUnsupportedOnServer,
+  );
   const stopFill = () => {
     if (fillTimerRef.current) {
       clearInterval(fillTimerRef.current);
@@ -87,6 +156,110 @@ export function IntentBar({
     },
     [],
   );
+
+  // Stop voice capture on unmount: a prototype must not keep a microphone live
+  // after the composer is gone.
+  useEffect(
+    () => () => {
+      const recognition = recognitionRef.current;
+      if (!recognition) return;
+      recognitionRef.current = null;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try {
+        recognition.stop();
+      } catch {
+        // Already stopped; nothing to release.
+      }
+    },
+    [],
+  );
+
+  const appendTranscript = (raw: string) => {
+    const transcript = raw.trim();
+    if (!transcript) return;
+    stopFill();
+    setCollapsed(false);
+    setCompactOpen(true);
+    setValue((previous) => {
+      const base = previous.trimEnd();
+      return base ? `${base} ${transcript}` : transcript;
+    });
+    fieldRef.current?.focus();
+  };
+
+  const toggleVoice = () => {
+    if (listening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        setListening(false);
+      }
+      return;
+    }
+    const Ctor = speechRecognitionCtor();
+    if (!Ctor) return;
+    setVoiceError("");
+    const recognition = new Ctor();
+    recognition.lang = voiceLang;
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const start = event.resultIndex ?? 0;
+      for (let index = start; index < event.results.length; index += 1) {
+        appendTranscript(event.results[index]?.[0]?.transcript ?? "");
+      }
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setVoiceError("Microphone access was denied. Allow microphone access, then try again.");
+      } else if (event.error === "no-speech") {
+        setVoiceError("No speech was heard. Try voice input again.");
+      } else if (event.error === "audio-capture") {
+        setVoiceError("No microphone was found on this device. Type instead.");
+      } else if (event.error === "network") {
+        setVoiceError("Voice input needs a network connection in this browser. Type instead.");
+      } else {
+        setVoiceError("Voice input did not work on this device. Type instead.");
+      }
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setVoiceError("Voice input did not work on this device. Type instead.");
+    }
+  };
+
+  // Wizard-of-Oz photo intake: the image itself is never uploaded, fetched or
+  // sent anywhere. Selecting one only opens the panel below, where the person
+  // picks the matching rate-table row (or says it is not in the tables) and a
+  // confirm fills the composer for them to edit and send themselves.
+  const handlePhotoSelect = (file: File | null) => {
+    if (!file) return;
+    setPhotoChoice(PHOTO_NOT_IN_TABLES);
+    setPhotoOpen(true);
+  };
+
+  const confirmPhotoChoice = () => {
+    if (photoChoice === PHOTO_NOT_IN_TABLES) {
+      dispatchFillIntent(
+        "My current cover is not in your tables. Compare medical aid for my household.",
+      );
+    } else {
+      const plan = MEDICAL_PLANS.find((row) => row.id === photoChoice);
+      if (!plan) return;
+      dispatchFillIntent(
+        `My current cover is ${plan.scheme} ${plan.plan}. Compare medical aid for my household.`,
+      );
+    }
+    setPhotoOpen(false);
+  };
 
   // Restore the unsent draft from this tab, then keep it there as it changes.
   // Session-scoped like the transcript: closing the tab discards it.
@@ -251,6 +424,15 @@ export function IntentBar({
       ? "Enter to send · Shift + Enter for a new line"
       : "";
 
+  // Voice feedback rides the same status line: an error or the listening state
+  // shows in either dock position, everything else keeps its old conditions.
+  const displayStatus = voiceError
+    ? voiceError
+    : listening
+      ? "Listening. Tap the microphone again to stop."
+      : status;
+  const showStatus = (dock === "docked" && (status || busy)) || voiceError !== "" || listening;
+
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
@@ -286,7 +468,7 @@ export function IntentBar({
           className="flex flex-col gap-1.5"
         >
           <AnimatePresence initial={false}>
-            {dock === "docked" && (status || busy) && (
+            {showStatus && (
               <motion.p
                 key="composer-status"
                 id={statusId}
@@ -298,7 +480,7 @@ export function IntentBar({
                 transition={{ duration: duration.micro, ease: ease.out }}
                 className="min-h-6 px-1 text-footnote text-ink-subtle"
               >
-                {status}
+                {displayStatus}
               </motion.p>
             )}
           </AnimatePresence>
@@ -325,6 +507,54 @@ export function IntentBar({
               <label htmlFor="intent" className="sr-only">
                 Ask a follow-up
               </label>
+            )}
+
+            {BET_PHOTO && !showCollapsed && (
+              <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                <span className="sr-only">Add a photo of your current cover</span>
+                <Camera aria-hidden className="size-5" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  aria-label="Add a photo of your current cover"
+                  className="sr-only"
+                  onChange={(event) => {
+                    handlePhotoSelect(event.target.files?.[0] ?? null);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+
+            {BET_VOICE && voiceSupported && !showCollapsed && (
+              <>
+                <motion.button
+                  type="button"
+                  onClick={toggleVoice}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  aria-pressed={listening}
+                  whileTap={press}
+                  transition={spring.snappy}
+                  className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    listening
+                      ? "bg-accent-fill text-on-accent"
+                      : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+                  }`}
+                >
+                  <Microphone aria-hidden className="size-5" />
+                </motion.button>
+                <select
+                  aria-label="Voice input language"
+                  value={voiceLang}
+                  onChange={(event) => setVoiceLang(event.target.value)}
+                  className="min-h-11 w-[4.75rem] shrink-0 rounded-xs bg-transparent px-1 text-field text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <option value="en-ZA">en-ZA</option>
+                  <option value="af-ZA">af-ZA</option>
+                  <option value="zu-ZA">zu-ZA</option>
+                </select>
+              </>
             )}
 
             {whatIfAvailable && onWhatIf && !showCollapsed && (
@@ -383,7 +613,7 @@ export function IntentBar({
                 onFocus={handleFocus}
                 onBlur={() => setFocused(false)}
                 readOnly={busy}
-                aria-describedby={dock === "docked" && status ? statusId : undefined}
+                aria-describedby={showStatus ? statusId : undefined}
                 placeholder={placeholder}
                 autoComplete="off"
                 enterKeyHint="send"
@@ -457,6 +687,47 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
+
+          {BET_PHOTO && photoOpen && (
+            <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">
+              <p className="text-field text-ink">
+                The photo stays on this device. Nothing was uploaded. Choose the cover shown in your
+                photo.
+              </p>
+              <label htmlFor="photo-current-cover" className="text-field font-medium text-ink">
+                Current cover in the photo
+              </label>
+              <select
+                id="photo-current-cover"
+                value={photoChoice}
+                onChange={(event) => setPhotoChoice(event.target.value)}
+                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-field text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {MEDICAL_PLANS.map((plan) => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.scheme} {plan.plan}
+                  </option>
+                ))}
+                <option value={PHOTO_NOT_IN_TABLES}>Not in these tables</option>
+              </select>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={confirmPhotoChoice}
+                  className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent-fill px-4 text-field font-medium text-on-accent transition-[background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Fill the composer with this cover
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoOpen(false)}
+                  className="inline-flex min-h-11 items-center justify-center rounded-control px-3 text-field text-ink transition-[background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </motion.div>
       </div>
     </div>

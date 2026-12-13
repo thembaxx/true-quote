@@ -73,6 +73,22 @@ components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCa
 
 ## Decision log
 
+- 2026-12-13 — Operator-directed roadmap unlock on branch
+  `feat/roadmap-q1-2027-unlock` (plan 037): implementation of every
+  buildable Stream B/C item and the shipping-safety machinery was directed
+  ahead of the Stream A gate. **Stream A has not passed**: no comprehension
+  test has been run, no legal/POPIA review exists, and no screen-reader
+  pass is logged, so nothing here lifts the freeze for public traffic and
+  no bet ships beyond a build-time flag (default off). The frozen
+  tool/component lists below are unchanged in this change: the fast path
+  calls the same nine tools, kill switches reuse `UnavailableCard`, and
+  every prototype (photo front door, WhatsApp deep link, voice intake,
+  shortlist duel, cross-category mock) is app chrome behind
+  `NEXT_PUBLIC_BET_*` flags, not catalog surface. Figure/data rules are
+  unchanged: no invented provider, hospital, network or rate; extraction
+  proposes and a person disposes. The launch gate therefore still stands
+  exactly as written; `docs/roadmap-q1-2027-tracker.md` records what is
+  built, what remains blocked on humans, and each bet's kill date.
 - 2026-12-11 — Origin-informed refinements (`docs/research/origin-ai-budget-planner/`,
   `plans/origin-implementation-plan.md`): the shared offer shell gains an optional
   quantified-impact widget, a category chip and a per-card action label (all copied from

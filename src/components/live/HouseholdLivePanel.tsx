@@ -8,6 +8,7 @@ import { formatZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
 import { Stepper } from "@/components/ui/Stepper";
 import { clamp } from "@/lib/numbers";
+import { CrossCategoryMock } from "@/components/CrossCategoryMock";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
 import { LockQuoteButton } from "./LockQuoteButton";
 import { WhatIfControls } from "./WhatIfControls";
@@ -180,6 +181,7 @@ export function HouseholdLivePanel({
   );
   const { snapshot: deferredInput, pending } = useDeferredSnapshot(input);
   const result = useMemo(() => householdTotal(deferredInput), [deferredInput]);
+  const crossCategoryMockEnabled = process.env.NEXT_PUBLIC_BET_CROSS_CATEGORY?.trim() === "1";
 
   const lockInputsFor = (category: "medical" | "insurance" | "credit"): Record<string, unknown> => {
     if (category === "medical") {
@@ -338,6 +340,8 @@ export function HouseholdLivePanel({
           </p>
         )}
       </SelectedDetailShell>
+
+      {crossCategoryMockEnabled && <CrossCategoryMock parts={result.parts} />}
 
       <div className="flex flex-col gap-2">
         {result.parts.map((part) => (
