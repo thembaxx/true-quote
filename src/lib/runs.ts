@@ -7,6 +7,7 @@ import { redactText } from "@/lib/redact";
 import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
+import { PRODUCTS } from "@/lib/products";
 
 /** Journals. Streams stay JSONL frames on disk; turns and events live in the store. */
 const streamsDir = (): string => join(dataDir(), "streams");
@@ -31,6 +32,9 @@ export function doneFile(chatId: string): string {
   return join(streamsDir(), `${chatId}.done`);
 }
 
+/** Which path produced the turn: gate card, deterministic fast path, or model. */
+export type TurnPath = "gate" | "deterministic" | "model";
+
 /** One finished assistant turn, as the server saw it. */
 export interface TurnRecord {
   turnId: string;
@@ -45,6 +49,19 @@ export interface TurnRecord {
   rows: RateRow[];
   /** True when the reply was cut short, so its figures are not evidence of anything. */
   aborted?: boolean;
+  /** Desk category the turn priced, when it priced exactly one (plan 037 signals). */
+  category?: string;
+  /** How the turn was produced; absent on rows journalled before this field existed. */
+  path?: TurnPath;
+  /** Wall-clock answer time in ms, request start to journal end. */
+  durationMs?: number;
+  /**
+   * The turn asked about hospital/provider networks (plan 037 concierge
+   * demand signal). A boolean classification only: the question text itself
+   * is never journalled, so network demand stays measurable without
+   * retaining what the person asked.
+   */
+  network?: boolean;
 }
 
 /** The chunk shape the journal reads, kept structural so it does not track the SDK types. */
@@ -114,14 +131,43 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
   }
 }
 
-function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | null {
+interface TurnMeta {
+  category?: string;
+  path?: TurnPath;
+  builderOnly?: boolean;
+  startedAtMs?: number;
+  network?: boolean;
+}
+
+/** Category derived from the tools the turn actually called, when they agree. */
+function categoryFromEvidence(evidence: Evidence): string | undefined {
+  const categories = new Set<string>();
+  for (const toolName of evidence.toolNames.values()) {
+    if (toolName === "simulateOutOfPocket" || toolName === "planMedicalYear") {
+      categories.add("medical");
+      continue;
+    }
+    const product = PRODUCTS.find((def) => def.tool === toolName);
+    if (product) categories.add(product.category);
+  }
+  return categories.size === 1 ? [...categories][0] : undefined;
+}
+
+function turnFrom(
+  chatId: string,
+  evidence: Evidence,
+  at: number,
+  meta: TurnMeta = {},
+): TurnRecord | null {
   if (evidence.turnId === null) return null;
   let report = verifySpec(evidence.spec, evidence.parts);
   // The spec of record is resolved by the shared builder (built primacy,
   // valid model extras grafted) — the same resolution the browser renders —
   // so the recorded turn and the shown cards stay the same evidence.
   if (!evidence.aborted) {
-    const effective = resolveRenderedSpec(evidence.spec, evidence.parts);
+    const effective = resolveRenderedSpec(evidence.spec, evidence.parts, {
+      builderOnly: meta.builderOnly,
+    });
     if (effective && effective !== evidence.spec) {
       const effectiveReport = verifySpec(effective, evidence.parts);
       if (effectiveReport.ok && effectiveReport.figures > 0) {
@@ -132,6 +178,20 @@ function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | 
         }
         report = effectiveReport;
       }
+    }
+    // Builder-only enforcement at the journal (the lock evidence): a priced
+    // turn counts as verified only when the built spec itself verifies.
+    // Gate turns carry no tool parts and no figures, so they are exempt:
+    // their cards are already deterministic server output.
+    if (meta.builderOnly && (evidence.parts.length > 0 || report.figures > 0)) {
+      const effective = resolveRenderedSpec(evidence.spec, evidence.parts, {
+        builderOnly: true,
+      });
+      const effectiveReport = effective ? verifySpec(effective, evidence.parts) : null;
+      report =
+        effectiveReport?.ok && effectiveReport.figures > 0
+          ? effectiveReport
+          : { ...report, ok: false };
     }
   }
   const grounding = readGrounding(evidence.parts);
@@ -146,6 +206,11 @@ function turnFrom(chatId: string, evidence: Evidence, at: number): TurnRecord | 
     errorCount: report.errors.length + (evidence.aborted ? 1 : 0),
     rows: [...grounding.rows.values()],
     aborted: evidence.aborted,
+    category: meta.category ?? categoryFromEvidence(evidence),
+    path: meta.path,
+    durationMs:
+      meta.startedAtMs !== undefined && at >= meta.startedAtMs ? at - meta.startedAtMs : undefined,
+    network: meta.network,
   };
 }
 
@@ -161,6 +226,35 @@ export function insertTurn(db: DatabaseSync, turn: TurnRecord): void {
 /** Records a finished turn on its own, for a caller that has no event to commit with it. */
 export async function recordTurn(turn: TurnRecord): Promise<void> {
   insertTurn(store(), turn);
+}
+
+/**
+ * The turn and the event that counts it are one commitment: a log that counts a
+ * turn the journal never stored would overstate the loop, so both rows or neither.
+ */
+function commitTurn(turn: TurnRecord): void {
+  const db = store();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    insertTurn(db, turn);
+    insertEvent(db, {
+      id: `turn:${turn.turnId}`,
+      name: "turn_end",
+      at: turn.at,
+      turnId: turn.turnId,
+      chatId: turn.chatId,
+      turnOk: turn.ok,
+      figures: turn.figures,
+      traced: turn.traced,
+      calls: turn.calls,
+      errorCount: turn.errorCount,
+      category: turn.category,
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 const DEFAULT_RETENTION_DAYS = 30;
@@ -305,6 +399,16 @@ export interface RunJournalOptions {
   now?: () => number;
   /** Set false to skip the process-wide retention kickoff (throwaway stores). */
   startRetention?: boolean;
+  /** Category the route selected for this turn, when it selected exactly one. */
+  category?: string;
+  /** How this turn is being produced (gate, deterministic fast path, or model). */
+  path?: TurnPath;
+  /** Builder-only kill switch state: no grafting, no model-spec fallback. */
+  builderOnly?: boolean;
+  /** Request start (ms epoch) so the turn records its answer duration. */
+  startedAtMs?: number;
+  /** Whether the turn asked about networks, as a boolean classification only. */
+  network?: boolean;
 }
 
 /**
@@ -441,45 +545,53 @@ export async function openRunJournal(
       if (erased) return null;
       await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
 
-      const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now());
+      const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
       if (!turn) return null;
 
-      // The turn and the event that counts it are one commitment: a log that counts a
-      // turn the journal never stored would overstate the loop, so both rows or neither.
-      const db = store();
-      db.exec("BEGIN IMMEDIATE");
-      try {
-        insertTurn(db, turn);
-        insertEvent(db, {
-          id: `turn:${turn.turnId}`,
-          name: "turn_end",
-          at: turn.at,
-          turnId: turn.turnId,
-          chatId: turn.chatId,
-          turnOk: turn.ok,
-          figures: turn.figures,
-          traced: turn.traced,
-          calls: turn.calls,
-          errorCount: turn.errorCount,
-        });
-        db.exec("COMMIT");
-      } catch (error) {
-        db.exec("ROLLBACK");
-        throw error;
-      }
+      commitTurn(turn);
       return turn;
     },
     async abort() {
       // Nothing buffered is worth keeping, and the handle must not outlive the run.
+      const wasClosed = closed;
       buffer = "";
       await writing.catch(() => {});
       if (!closed) {
         closed = true;
         await handle.close().catch(() => {});
       }
-      activeJournals.delete(chatId);
+      // Ownership of the chat slot is released only after cleanup below:
+      // releasing it before the stat/commit wait would let a reopened
+      // journal truncate this same stream file (same inode) and then have
+      // its file removed by this abort.
+      // Journal ratchet (plan 037): a cut-short turn must not vanish from the
+      // record, or failed turns understate the revert rate and never become
+      // grounding fixtures. Record it as a failed, aborted turn, unless the
+      // chat was erased mid-run (the inode check end() uses): an erased chat
+      // stays erased, turn row included.
+      if (!wasClosed && evidence.turnId !== null) {
+        let erased = false;
+        try {
+          const now = await stat(file);
+          erased = journalIno !== 0 && now.ino !== 0 && now.ino !== journalIno;
+        } catch {
+          erased = true;
+        }
+        if (!erased) {
+          evidence.aborted = true;
+          const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
+          if (turn) {
+            try {
+              commitTurn(turn);
+            } catch (error) {
+              console.error("run journal abort record failed", error);
+            }
+          }
+        }
+      }
       await rm(file, { force: true }).catch(() => {});
       await rm(doneFile(chatId), { force: true }).catch(() => {});
+      activeJournals.delete(chatId);
     },
   };
 }

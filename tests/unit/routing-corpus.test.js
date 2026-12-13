@@ -17,6 +17,10 @@ import {
   toolsForText,
 } from "@/lib/requirements";
 import { cannotBePricedWithTools } from "@/lib/intake";
+import { parseIntent } from "@/lib/intent";
+import { tools } from "@/lib/tools";
+import { buildSpecFromToolParts } from "@/lib/deterministic-spec";
+import { verifySpec } from "@/lib/verify/grounding";
 
 // Each entry: conversation user texts + expectations computed from the same
 // pure functions the route gate uses. `tools` reads the latest text (or the
@@ -325,5 +329,72 @@ describe("offline routing corpus", () => {
     for (const [cls, bucket] of byClass) {
       assert.equal(bucket.passed, bucket.total, `${cls} accuracy dropped`);
     }
+  });
+});
+
+// Deterministic completeness (plan 037 Stream B bet): a priced-complete
+// corpus entry is one that routes to exactly its labelled tool(s) with no
+// required detail missing and no gate classification (conceptual,
+// unpriceable, beyond-range, declined). It counts as deterministic-complete
+// only when the intent parser produces the labelled tool, the real tool
+// executes, and the built spec verifies against the rate rows: correct
+// intent + validated args + verified figures, with no model anywhere.
+describe("routing corpus deterministic completeness", () => {
+  it("at least 95% of priced-complete entries complete without the model", async () => {
+    const pricedComplete = CORPUS.filter((entry) => {
+      const latest = entry.texts[entry.texts.length - 1] ?? "";
+      return (
+        (entry.toolsAll?.length ?? 0) >= 1 &&
+        evaluate(entry).length === 0 &&
+        missingRequiredDetails(latest, entry.texts).length === 0 &&
+        !entry.conceptual &&
+        !entry.unpriceable &&
+        !entry.beyond &&
+        !entry.declined
+      );
+    });
+
+    const misses = [];
+    let complete = 0;
+    for (const entry of pricedComplete) {
+      const label = `[${entry.cls}] ${entry.texts[entry.texts.length - 1].slice(0, 70)}`;
+      const intent = parseIntent(entry.texts);
+      if (!intent) {
+        misses.push(`${label}: intent parser returned null`);
+        continue;
+      }
+      const toolOk =
+        entry.toolsAll.includes(intent.tool) ||
+        (intent.tool === "planMedicalYear" && entry.toolsAll.includes("searchMedicalPlans"));
+      if (!toolOk) {
+        misses.push(`${label}: parsed ${intent.tool}, labelled ${entry.toolsAll.join(",")}`);
+        continue;
+      }
+      const output = await tools[intent.tool].execute(intent.args, {
+        toolCallId: "corpus-fast-path",
+        messages: [],
+      });
+      const parts = [{ type: `tool-${intent.tool}`, output }];
+      const spec = buildSpecFromToolParts(parts);
+      if (!spec) {
+        misses.push(`${label}: builder produced no spec`);
+        continue;
+      }
+      if (!verifySpec(spec, parts).ok) {
+        misses.push(`${label}: built spec failed grounding`);
+        continue;
+      }
+      complete += 1;
+    }
+
+    const share = pricedComplete.length > 0 ? complete / pricedComplete.length : 0;
+    assert.ok(
+      pricedComplete.length >= 10,
+      `priced-complete denominator too small: ${pricedComplete.length}`,
+    );
+    assert.ok(
+      share >= 0.95,
+      `deterministic-complete share ${(share * 100).toFixed(1)}% (${complete}/${pricedComplete.length}); misses:\n${misses.join("\n")}`,
+    );
   });
 });

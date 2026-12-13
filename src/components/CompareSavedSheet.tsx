@@ -159,6 +159,135 @@ function SwipeToRemoveRow({ onRemove, children }: { onRemove: () => void; childr
 }
 
 /**
+ * Flag-gated shortlist duel (NEXT_PUBLIC_BET_DUEL=1): step through one
+ * same-category group quote by quote with plain Keep and Pass buttons, so
+ * the decision is keyboard reachable and never drag-only. The closing panel
+ * repeats only fields copied from the kept snapshots, in the reader's own
+ * keeping, and the shelf and matrix below stay exactly as they were.
+ */
+function ShortlistDuel({ group }: { group: SavedGroup }) {
+  const [started, setStarted] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [keptKeys, setKeptKeys] = useState<string[]>([]);
+  const duelEnabled = process.env.NEXT_PUBLIC_BET_DUEL?.trim() === "1";
+  if (!duelEnabled || group.quotes.length < 2) return null;
+
+  const restart = () => {
+    setKeptKeys([]);
+    setIndex(0);
+    setStarted(true);
+  };
+  const answer = (keep: boolean) => {
+    const quote = group.quotes[index];
+    if (!quote) return;
+    if (keep) {
+      const key = savedQuoteKey(quote);
+      setKeptKeys((previous) => (previous.includes(key) ? previous : [...previous, key]));
+    }
+    setIndex((previous) => previous + 1);
+  };
+  const catchLine = (quote: SavedQuote) =>
+    quote.finePrintCatch ? (
+      <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          The catch
+        </p>
+        <p className="mt-1.5 text-pretty text-callout text-ink">{quote.finePrintCatch}</p>
+      </div>
+    ) : null;
+  const riskLine = (quote: SavedQuote) =>
+    typeof quote.riskZar === "number" ? (
+      <p className="flex items-baseline justify-between gap-3 text-caption text-ink-subtle">
+        <span>{quote.riskLabel ?? "Risk amount"}</span>
+        <span className="figure text-ink-muted">{formatZar(quote.riskZar)}</span>
+      </p>
+    ) : null;
+
+  if (!started) {
+    return (
+      <div>
+        <Button variant="secondary" size="sm" onClick={() => setStarted(true)}>
+          Decide one by one
+        </Button>
+      </div>
+    );
+  }
+
+  const current = group.quotes[index];
+  if (!current) {
+    const kept = group.quotes.filter((quote) => keptKeys.includes(savedQuoteKey(quote)));
+    return (
+      <section
+        aria-label="Decide one by one result"
+        className="flex flex-col gap-3 rounded-row border border-line bg-page/55 px-4 py-4"
+      >
+        {kept.length === 0 ? (
+          <p className="text-callout text-ink">You passed every quote. Nothing was shortlisted.</p>
+        ) : (
+          <>
+            <div className="flex flex-col gap-3">
+              {kept.map((quote) => (
+                <div key={savedQuoteKey(quote)} className="flex flex-col gap-2">
+                  <p className="text-callout font-semibold text-ink">You kept {quote.name}.</p>
+                  <p className="text-footnote text-ink-subtle">{quote.provider}</p>
+                  <p className="flex items-baseline gap-1.5">
+                    <Figure value={formatZar(quote.monthlyZar)} size="figure" />
+                    <span className="text-caption text-ink-subtle">/ month</span>
+                  </p>
+                  {catchLine(quote)}
+                  {riskLine(quote)}
+                </div>
+              ))}
+            </div>
+            <p className="text-footnote text-ink-muted">
+              Shortlisting records your choice. It is not an application and final terms sit with
+              the provider.
+            </p>
+          </>
+        )}
+        <div>
+          <Button variant="secondary" size="sm" onClick={restart}>
+            Restart
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Decide one by one"
+      className="flex flex-col gap-3 rounded-row border border-line bg-page/55 px-4 py-4"
+    >
+      <p className="text-caption tabular-nums text-ink-muted">
+        Quote {index + 1} of {group.quotes.length}
+      </p>
+      <div className="flex flex-col gap-1">
+        <p className="text-footnote text-ink-subtle">{current.provider}</p>
+        <h4 className="text-pretty text-callout font-semibold leading-snug text-ink">
+          {current.name}
+        </h4>
+      </div>
+      {catchLine(current)}
+      <p className="flex items-baseline gap-1.5">
+        <Figure value={formatZar(current.monthlyZar)} size="figure" />
+        <span className="text-caption text-ink-subtle">/ month</span>
+      </p>
+      {riskLine(current)}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" size="sm" onClick={() => answer(true)}>
+          Keep
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => answer(false)}>
+          Pass
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/**
  * The compare shelf, side by side. Each row is a quote the server already
  * approved for this turn, so the sheet never introduces a figure the rate
  * table did not return: it sorts, names the spread, and gets out of the way.
@@ -364,6 +493,11 @@ export function CompareSavedSheet({
               </div>
 
               <CompareMatrix group={group} diffOnly={diffOnly} />
+
+              <ShortlistDuel
+                key={`duel-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
+                group={group}
+              />
 
               <ul className="flex flex-col gap-2.5">
                 <AnimatePresence mode="popLayout" initial={false}>

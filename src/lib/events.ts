@@ -54,6 +54,51 @@ export function dedupe(events: readonly AppEvent[]): AppEvent[] {
   return [...byId.values()].sort((a, b) => a.at - b.at);
 }
 
+/**
+ * Builder primacy landed 2026-12-09 local (PRODUCT_GOAL decision log;
+ * commit 3550fd0 at 2026-12-09 00:20 +0200). Signals quoted across that
+ * instant blend two architectures, so the post-cutoff segment is the
+ * number to manage to (plan 037 Stream B.2).
+ */
+export const BUILDER_PRIMACY_CUTOFF_MS = Date.parse("2026-12-08T22:20:00.000Z");
+
+/** Signals over events at or after `sinceMs` only. */
+export function summariseSince(events: readonly AppEvent[], sinceMs: number): Signals {
+  return summarise(events.filter((event) => event.at >= sinceMs));
+}
+
+export interface RollingRevertRate {
+  /** Revert share over the last full window, or null until the window fills. */
+  rate: number | null;
+  windowTurns: number;
+  unverifiedTurns: number;
+}
+
+/**
+ * Revert rate over the most recent `window` finished turns, optionally
+ * restricted to one category (uncategorised turns are excluded when a
+ * category is given, since old rows carry none). Partial windows report
+ * null: the rate is noise until the window is full.
+ */
+export function rollingRevertRate(
+  events: readonly AppEvent[],
+  options: { window?: number; category?: string } = {},
+): RollingRevertRate {
+  const window = options.window ?? 100;
+  let turns = dedupe(events).filter((event) => event.name === "turn_end");
+  if (options.category) turns = turns.filter((event) => event.category === options.category);
+  if (turns.length < window) {
+    return {
+      rate: null,
+      windowTurns: turns.length,
+      unverifiedTurns: turns.filter((event) => event.turnOk === false).length,
+    };
+  }
+  const recent = turns.slice(-window);
+  const unverified = recent.filter((event) => event.turnOk === false).length;
+  return { rate: unverified / window, windowTurns: window, unverifiedTurns: unverified };
+}
+
 export function summarise(events: readonly AppEvent[]): Signals {
   const unique = dedupe(events);
   const turns = unique.filter((event) => event.name === "turn_end");

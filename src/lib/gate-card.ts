@@ -26,7 +26,22 @@ export function gateCardFor(input: {
   beyondRange: boolean;
   network: boolean;
   tools: readonly ToolName[];
+  /** Category label when the plan 037 kill switch has paused this surface. */
+  pausedLabel?: string;
 }): GateCard | null {
+  // A paused category answers before anything else, including intake asks:
+  // collecting details for a surface that cannot price wastes the person's
+  // effort. Copy carries no digits, like every gate card.
+  if (input.pausedLabel) {
+    return {
+      kind: "unavailable",
+      title: "Temporarily unavailable",
+      reason: `${input.pausedLabel} comparisons are paused while figures for them are checked, so nothing is being priced here right now.`,
+      canStill:
+        "Other comparisons here still work, and any quote you already shortlisted stays in your saved records.",
+      nextStep: "Try another comparison, or come back later.",
+    };
+  }
   if (input.unpriceable) {
     if (input.beyondRange) {
       return {

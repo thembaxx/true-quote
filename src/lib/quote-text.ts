@@ -137,3 +137,14 @@ export function buildShareText({ quote, bound }: QuoteScheduleData): string {
 
   return frame("QUOTE SUMMARY", lines);
 }
+
+/**
+ * The WhatsApp deep link for the same summary: the share text verbatim, then a
+ * landing URL carrying only the source-row slug (?plan=), so a recipient opens
+ * the comparison with that plan filled in. The whole message is encoded as one
+ * text parameter, and no decision id travels in it, exactly as in buildShareText.
+ */
+export function buildWhatsAppShareUrl(data: QuoteScheduleData, origin: string): string {
+  const landing = `${origin.replace(/\/+$/, "")}/?plan=${data.quote.productId}`;
+  return `https://wa.me/?text=${encodeURIComponent(`${buildShareText(data)}\n\nCompare yours: ${landing}`)}`;
+}

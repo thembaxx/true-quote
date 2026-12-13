@@ -1,0 +1,142 @@
+// Deterministic intent parsing (plan 037 Stream B): words -> one validated
+// tool call with no model, or null (the model keeps the turn). Fail-closed
+// cases matter as much as the priced ones: an ambiguous amount must never
+// be guessed into a role.
+
+import { describe, expect, it } from "vitest";
+import { parseIntent, randAmountsIn, submittedDetailsFromTexts, termMonthsIn } from "@/lib/intent";
+
+describe("rand amount and term reading", () => {
+  it("reads South African amount formats and rejects bare numbers", () => {
+    expect(randAmountsIn("car worth R350 000, 2 cars")).toEqual([350000]);
+    expect(randAmountsIn("loan of R35,000")).toEqual([35000]);
+    expect(randAmountsIn("cover of R1 million")).toEqual([1000000]);
+    expect(randAmountsIn("2 adults and 2 children")).toEqual([]);
+  });
+
+  it("reads terms in months and years", () => {
+    expect(termMonthsIn("over 36 months")).toBe(36);
+    expect(termMonthsIn("over 20 years")).toBe(240);
+    expect(termMonthsIn("no term stated")).toBeUndefined();
+  });
+
+  it("parses submitted detail lines back into tool-input values", () => {
+    const parsed = submittedDetailsFromTexts([
+      "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- principalZar: R150 000\n- monthlyIncomeZar: R40 000 -> maxMonthlyBudgetZar: R6 000 (budget ceiling only)",
+    ]);
+    expect(parsed.children).toBe(2);
+    expect(parsed.childAges).toEqual([7, 9]);
+    expect(parsed.principalZar).toBe(150000);
+    expect(parsed.maxMonthlyBudgetZar).toBe(6000);
+  });
+});
+
+describe("parseIntent priced cases", () => {
+  it("medical from stated counts, including the Afrikaans corpus phrasing", () => {
+    const en = parseIntent(["Compare medical aid for 2 adults and 2 children aged 7 and 9."]);
+    expect(en?.tool).toBe("searchMedicalPlans");
+    expect(en?.args).toMatchObject({ children: 2, adults: 2, childAges: [7, 9] });
+
+    // Afrikaans corpus phrasing, ages stated without an explicit child count:
+    // the count comes from the two stated ages.
+    const af = parseIntent([
+      "Mediese skema kwotasies asseblief, 2 volwassenes en kinders van 7 en 9",
+    ]);
+    expect(af?.tool).toBe("searchMedicalPlans");
+    expect(af?.args).toMatchObject({ children: 2, adults: 2, childAges: [7, 9] });
+  });
+
+  it("medical from submitted detail lines", () => {
+    const parsed = parseIntent([
+      "Compare medical aid for my household.",
+      "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2",
+    ]);
+    expect(parsed?.tool).toBe("searchMedicalPlans");
+    expect(parsed?.args).toMatchObject({ children: 2, adults: 2, childAges: [7, 9] });
+  });
+
+  it("insurance anchored to its role, car and life", () => {
+    const car = parseIntent(["Car insurance for my Toyota Corolla worth R350 000, I am 41"]);
+    expect(car?.tool).toBe("searchInsuranceQuotes");
+    expect(car?.args).toMatchObject({ product: "car", sumInsuredZar: 350000, ageYears: 41 });
+
+    const life = parseIntent(["Life insurance for R1 million cover, age 35"]);
+    expect(life?.tool).toBe("searchInsuranceQuotes");
+    expect(life?.args).toMatchObject({ product: "life", sumInsuredZar: 1000000, ageYears: 35 });
+  });
+
+  it("personal loan and home loan principal plus term", () => {
+    const loan = parseIntent(["I want a personal loan of R150 000 over 36 months"]);
+    expect(loan?.tool).toBe("calculateCreditOptions");
+    expect(loan?.args).toMatchObject({ principalZar: 150000, termMonths: 36 });
+
+    const home = parseIntent(["Compare home loan options for R2 500 000 over 20 years"]);
+    expect(home?.tool).toBe("calculateHomeLoanOptions");
+    expect(home?.args).toMatchObject({ principalZar: 2500000, termMonths: 240 });
+  });
+
+  it("credit card limit wanted, and payoff with both figures", () => {
+    const limit = parseIntent(["I want a credit card with a credit limit of R30 000"]);
+    expect(limit?.tool).toBe("searchCreditCards");
+    expect(limit?.args).toMatchObject({ desiredLimitZar: 30000 });
+
+    const payoff = parseIntent(["I owe R45 000 on my credit card and pay R3 000 a month"]);
+    expect(payoff?.tool).toBe("calculateCreditCardOptions");
+    expect(payoff?.args).toMatchObject({ balanceZar: 45000, monthlyPaymentZar: 3000 });
+  });
+});
+
+describe("parseIntent fail-closed cases (null keeps the model turn)", () => {
+  it("two unroled amounts never become a loan", () => {
+    expect(parseIntent(["personal loan R100 000 or R200 000 over 36 months"])).toBeNull();
+  });
+
+  it("a payoff missing either figure stays with the model", () => {
+    expect(parseIntent(["I owe R45 000 on my credit card, what should I pay?"])).toBeNull();
+  });
+
+  it("multi-tool household asks stay with the model for now", () => {
+    expect(
+      parseIntent([
+        "Total medical aid, car insurance and a personal loan for our household on a budget of R8 000 a month",
+      ]),
+    ).toBeNull();
+  });
+
+  it("counterfactuals stay with the model", () => {
+    expect(
+      parseIntent(["What if I needed a personal loan of R100 000 over 36 months?"]),
+    ).toBeNull();
+  });
+
+  it("a later correction outranks an older submitted card (loan)", () => {
+    const parsed = parseIntent([
+      "Compare personal loans.\nDetails from the intake card:\n- principalZar: R150 000\n- termMonths: 36",
+      "Compare personal loans: borrow R200 000 over 60 months",
+    ]);
+    expect(parsed?.tool).toBe("calculateCreditOptions");
+    expect(parsed?.args).toMatchObject({ principalZar: 200000, termMonths: 60 });
+  });
+
+  it("a tier restriction survives an intake-card continuation", () => {
+    const parsed = parseIntent([
+      "Compare hospital-only medical aid for 2 adults and 2 children aged 7 and 9",
+      "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2",
+    ]);
+    expect(parsed?.tool).toBe("searchMedicalPlans");
+    expect(parsed?.args).toMatchObject({ children: 2, tiers: ["hospital-only"] });
+  });
+
+  it("a bare correction continues the earlier ask with the corrected count", () => {
+    const parsed = parseIntent([
+      "Compare medical aid for 2 adults and 2 children aged 7 and 9",
+      "make that 3 adults",
+    ]);
+    expect(parsed?.tool).toBe("searchMedicalPlans");
+    expect(parsed?.args).toMatchObject({ children: 2, adults: 3, childAges: [7, 9] });
+  });
+
+  it("incomplete insurance (no age where age is required) stays with the model", () => {
+    expect(parseIntent(["Car insurance for my car worth R350 000"])).toBeNull();
+  });
+});

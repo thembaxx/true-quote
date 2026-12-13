@@ -95,6 +95,7 @@ import {
   REFINE_QUERY_EVENT,
   type RefineQueryDetail,
 } from "@/lib/refine-event";
+import { BET_WHATSAPP } from "@/lib/bets";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
@@ -986,7 +987,13 @@ export default function QuoteDesk() {
     try {
       const query = new URLSearchParams(window.location.search).get("q")?.trim();
       prompt = window.sessionStorage.getItem(PENDING_PROMPT_KEY) ?? query ?? prompt;
-      if (query) window.history.replaceState(null, "", "/");
+      if (query) {
+        // Remove only q: a combined link may also carry ?plan=, which the
+        // WhatsApp landing effect below still needs to see (and strip).
+        const url = new URL(window.location.href);
+        url.searchParams.delete("q");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      }
     } catch {
       // The module variable is enough.
     }
@@ -1000,6 +1007,36 @@ export default function QuoteDesk() {
       // Nothing else to clear.
     }
     dispatchFillIntent(prompt);
+  }, [chatId]);
+
+  // A WhatsApp recipient arrives with ?plan= naming the source row. Like a
+  // ?q= link it only fills the composer (slug hyphens become words) for the
+  // person to edit and send: never an auto-send, and never a phone gate.
+  const planFilled = useRef(false);
+  useEffect(() => {
+    if (!BET_WHATSAPP || !chatId || planFilled.current) return;
+    let words = "";
+    try {
+      const url = new URL(window.location.href);
+      const plan = url.searchParams.get("plan")?.trim();
+      if (!plan) return;
+      if (url.searchParams.has("q")) {
+        // An explicit ?q= question already filled the composer above; it
+        // wins. Strip the plan param so the URL ends clean, without a
+        // second fill overwriting the person's question.
+        url.searchParams.delete("plan");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        return;
+      }
+      words = plan.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      url.searchParams.delete("plan");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      return;
+    }
+    if (!words) return;
+    planFilled.current = true;
+    dispatchFillIntent(`Compare ${words} with alternatives for my household.`);
   }, [chatId]);
 
   useEffect(() => {

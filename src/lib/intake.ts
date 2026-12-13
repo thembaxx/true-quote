@@ -1225,6 +1225,11 @@ function statedChildAgesList(text: string, children: number | null): number[] | 
   if (CHILD_NOUN_INT.test(text)) {
     patterns.push(
       { pattern: new RegExp(String.raw`\baged\s+${digitListMany}`, "i"), words: false },
+      // Afrikaans: "kinders van 7 en 9" states the ages right after the noun.
+      {
+        pattern: new RegExp(String.raw`\bkinders?\s+van\s+${digitListMany}`, "i"),
+        words: false,
+      },
       {
         pattern: new RegExp(
           String.raw`\b(?:ages?|ouderdomme|ouderdom)\s*[:=]?\s*${digitListMany}`,

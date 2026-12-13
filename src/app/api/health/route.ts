@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { store } from "@/lib/db";
 import { dockerDataVolumeMounted, storeMode } from "@/lib/data-dir";
 import { floviaConfigFromEnv } from "@/lib/flovia";
+import { hasContactChannel } from "@/lib/contact";
 
 /**
  * Deploy truth, probed rather than inferred from env shape alone. A
@@ -72,6 +73,9 @@ export async function GET(): Promise<Response> {
         Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY) ||
         flovia.enabled,
       floviaFallbackConfigured: flovia.enabled,
+      // Launch-gate boolean (plan 037): a shape can be healthy and still not
+      // launchable until a POPIA rights channel is published at build time.
+      contactConfigured: hasContactChannel,
     },
     { status: ok ? 200 : 503 },
   );
