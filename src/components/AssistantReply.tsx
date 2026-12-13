@@ -26,24 +26,12 @@ import { VerifiedScope } from "@/components/verify-context";
 import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
-import { readableText } from "@/lib/reply-text";
+import { readableText, specHasIntake } from "@/lib/reply-text";
+
+export { specHasIntake };
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
-
-/**
- * Whether a built spec asks for details instead of showing priced cards.
- * Shared with the desk page: a turn waiting on this card keeps the run-level
- * error card (and the halted note) off screen, because the form is already
- * the next step and a retry would resend without its answers.
- */
-export function specHasIntake(
-  spec: { elements: Record<string, { type: string }> } | null | undefined,
-): boolean {
-  return Boolean(
-    spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
-  );
-}
 
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
@@ -256,21 +244,7 @@ export function AssistantReply({
                 }
               >
                 {checked ? (
-                  // The Phosphor check stamps in on the seal spring (plans/016
-                  // item 8). Reduced motion: static.
-                  reduceMotion ? (
-                    <Check aria-hidden className="size-3.5" weight="bold" />
-                  ) : (
-                    <motion.span
-                      aria-hidden
-                      className="inline-flex"
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={spring.bouncy}
-                    >
-                      <Check aria-hidden className="size-3.5" weight="bold" />
-                    </motion.span>
-                  )
+                  <Check aria-hidden className="size-3.5" weight="bold" />
                 ) : failedCheck ? (
                   <WarningCircle aria-hidden className="size-3.5" weight="fill" />
                 ) : pending ? (

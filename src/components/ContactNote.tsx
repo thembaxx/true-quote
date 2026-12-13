@@ -26,7 +26,7 @@ export function ContactNote({ variant }: { variant: "rights" | "help" }) {
       Email{" "}
       <a
         href={`mailto:${CONTACT_EMAIL}`}
-        className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui active:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {CONTACT_EMAIL}
       </a>
@@ -36,7 +36,7 @@ export function ContactNote({ variant }: { variant: "rights" | "help" }) {
           or call{" "}
           <a
             href={`tel:${CONTACT_PHONE.replace(/[\s()-]/g, "")}`}
-            className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui active:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {CONTACT_PHONE}
           </a>

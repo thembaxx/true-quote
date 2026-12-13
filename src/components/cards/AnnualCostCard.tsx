@@ -14,7 +14,6 @@ import {
   spring,
   staggerDelay,
 } from "@/lib/motion";
-import { useFinePointer } from "@/lib/use-fine-pointer";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import {
@@ -101,7 +100,6 @@ export function AnnualCostCard({
   // the detail sheet (no shared-element morph). Ref-read at click time.
   const keyboardModality = useRef(false);
   const reduce = useReducedMotion();
-  const finePointer = useFinePointer();
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
@@ -165,14 +163,11 @@ export function AnnualCostCard({
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      whileHover={
-        finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
-      }
       transition={cardEntranceTransition(arriveDelay, reduce, true)}
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className={`card-specular squircle relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-4 py-4 ${
+      className={`card-specular squircle relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 ${
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
       }`}
     >
@@ -294,7 +289,7 @@ export function AnnualCostCard({
           whileTap={press}
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
               : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"

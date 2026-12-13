@@ -19,7 +19,7 @@ const STATE_LABEL: Record<AuditCall["state"], string> = {
  * The rate-table work for one turn: one persistent surface from first call
  * to settled ledger. While it runs, the real tool calls and the figures they
  * were given show; once it settles, the row list collapses under the same
- * header by spring height animation, so the prose and deck below glide up
+ * header by a grid-rows reveal, so the prose and deck below glide up
  * instead of jumping, and the toggle button never unmounts — keyboard focus
  * stays on it across expand and collapse with no focus choreography.
  */
@@ -117,84 +117,87 @@ export function UnderwritingAuditFeed({
         )}
       </header>
 
-      <motion.div
+      {/* Grid-rows reveal (.reveal): collapsing animates over 200ms, but
+          while expanded the rows sit at 1fr, so calls appending mid-stream
+          grow the feed instantly instead of a height spring chasing them. */}
+      <div
         id={bodyId}
-        initial={false}
-        animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
-        transition={spring.gentle}
         inert={!expanded}
         aria-hidden={!expanded}
-        className="overflow-hidden"
+        className="reveal"
+        data-open={expanded}
       >
-        <ol className="flex flex-col divide-y divide-line border-t border-line">
-          {calls.length === 0 ? (
-            <li className="flex items-start gap-3 py-3.5">
-              <Dots tone="accent" className="mt-1 shrink-0" />
-              <div>
-                <p className="text-callout text-ink">Reading your question</p>
-                <p className="mt-0.5 text-footnote text-ink-muted">
-                  Matching it to the medical, insurance and credit source datasets.
-                </p>
-              </div>
-            </li>
-          ) : (
-            calls.map((call) => (
-              <motion.li
-                key={call.id}
-                initial={{ opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: duration.short, ease: ease.out }}
-                className="flex items-start gap-3 py-3"
-              >
-                <span className="mt-0.5 shrink-0">
-                  {call.state === "failed" ? (
-                    <WarningCircle aria-hidden className="size-4 text-warn" weight="fill" />
-                  ) : call.state === "done" ? (
-                    <Check aria-hidden className="size-4 text-verify" weight="bold" />
-                  ) : (
-                    <Dots tone="accent" className="mt-1" />
-                  )}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-callout font-medium text-ink">{call.title}</p>
-                    <span className="shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 text-caption font-medium text-ink-subtle">
-                      {STATE_LABEL[call.state]}
-                    </span>
-                  </div>
-                  {call.summary && (
-                    <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">
-                      {call.summary}
-                    </p>
-                  )}
+        <div>
+          <ol className="flex flex-col divide-y divide-line border-t border-line">
+            {calls.length === 0 ? (
+              <li className="flex items-start gap-3 py-3.5">
+                <Dots tone="accent" className="mt-1 shrink-0" />
+                <div>
+                  <p className="text-callout text-ink">Reading your question</p>
+                  <p className="mt-0.5 text-footnote text-ink-muted">
+                    Matching it to the medical, insurance and credit source datasets.
+                  </p>
                 </div>
-              </motion.li>
-            ))
+              </li>
+            ) : (
+              calls.map((call) => (
+                <motion.li
+                  key={call.id}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: duration.short, ease: ease.out }}
+                  className="flex items-start gap-3 py-3"
+                >
+                  <span className="mt-0.5 shrink-0">
+                    {call.state === "failed" ? (
+                      <WarningCircle aria-hidden className="size-4 text-warn" weight="fill" />
+                    ) : call.state === "done" ? (
+                      <Check aria-hidden className="size-4 text-verify" weight="bold" />
+                    ) : (
+                      <Dots tone="accent" className="mt-1" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-callout font-medium text-ink">{call.title}</p>
+                      <span className="shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 text-caption font-medium text-ink-subtle">
+                        {STATE_LABEL[call.state]}
+                      </span>
+                    </div>
+                    {call.summary && (
+                      <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">
+                        {call.summary}
+                      </p>
+                    )}
+                  </div>
+                </motion.li>
+              ))
+            )}
+          </ol>
+
+          {finished && !failed && (
+            <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
+              <ShieldCheck
+                aria-hidden
+                className="mt-px size-3.5 shrink-0 text-verify"
+                weight="fill"
+              />
+              <span>Indicative 2025 rates. No provider is contacted.</span>
+            </footer>
           )}
-        </ol>
 
-        {finished && !failed && (
-          <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
-            <ShieldCheck
-              aria-hidden
-              className="mt-px size-3.5 shrink-0 text-verify"
-              weight="fill"
-            />
-            <span>Indicative 2025 rates. No provider is contacted.</span>
-          </footer>
-        )}
-
-        {failed && (
-          <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
-            <WarningCircle
-              aria-hidden
-              className="mt-px size-3.5 shrink-0 text-warn"
-              weight="fill"
-            />
-            <span>This check did not finish. Nothing from it is shown as a quote.</span>
-          </footer>
-        )}
-      </motion.div>
+          {failed && (
+            <footer className="flex items-start gap-1.5 pb-1 pt-2.5 text-footnote text-ink-subtle">
+              <WarningCircle
+                aria-hidden
+                className="mt-px size-3.5 shrink-0 text-warn"
+                weight="fill"
+              />
+              <span>This check did not finish. Nothing from it is shown as a quote.</span>
+            </footer>
+          )}
+        </div>
+      </div>
     </motion.section>
   );
 }

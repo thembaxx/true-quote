@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
 import { Segmented } from "@/components/ui/Segmented";
 import { IntakeDate } from "./IntakeDate";
 import { IntakeSelect } from "./IntakeSelect";
 import { FIELD_INPUT } from "./field-styles";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 
 /** Starting points for the one field where a guessed range helps. */
 const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
@@ -75,41 +75,11 @@ export function IntakeField({
   const ageInputRefs = useRef<Array<HTMLInputElement | null>>([]);
   // Link CodePuncher shake on becoming invalid (globals .field-error-shake).
   // Class-only: the node never remounts, so focus/caret survive; the error
-  // text rendered by the caller always accompanies the shake.
+  // text rendered by the caller always accompanies the shake. It fires once
+  // on becoming invalid — never per keystroke while staying invalid, which
+  // would translate the field under the caret mid-typing.
   const shake = invalid ? "field-error-shake" : "";
-  const reduceMotion = useReducedMotion();
   const shakeRef = useRef<HTMLDivElement | null>(null);
-  const prevInvalidRef = useRef(invalid);
-  const prevValueRef = useRef(value);
-  // Changing the value while staying invalid replays the same keyframes via
-  // WAAPI on the shake-bearing root (the CSS class alone cannot restart its
-  // animation while it stays applied). Becoming invalid is left to the class.
-  useEffect(() => {
-    const changedWhileInvalid =
-      invalid && prevInvalidRef.current && !Object.is(prevValueRef.current, value);
-    prevInvalidRef.current = invalid;
-    prevValueRef.current = value;
-    if (!changedWhileInvalid || reduceMotion) return;
-    const el = shakeRef.current;
-    if (!el) return;
-    // Retarget from the current position: cancel any in-flight shake, then
-    // prepend the computed offset so rapid typing never snaps back to zero.
-    el.getAnimations().forEach((a) => a.cancel());
-    const matrix = getComputedStyle(el).transform;
-    const currentX = matrix.startsWith("matrix(")
-      ? Number(matrix.slice(7, -1).split(",")[4]) || 0
-      : 0;
-    el.animate(
-      [
-        { transform: `translateX(${currentX}px)` },
-        { transform: "translateX(8px)", offset: 0.2 },
-        { transform: "translateX(-6px)", offset: 0.45 },
-        { transform: "translateX(4px)", offset: 0.7 },
-        { transform: "translateX(0)" },
-      ],
-      { duration: duration.short * 1000, easing: `cubic-bezier(${ease.out.join(", ")})` },
-    );
-  }, [invalid, value, reduceMotion]);
 
   if (field.control === "date") {
     return (

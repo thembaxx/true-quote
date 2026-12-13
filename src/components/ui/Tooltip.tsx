@@ -66,6 +66,7 @@ function finePointer(): boolean {
 export function Tooltip({ label, children }: { label: string; children: ReactElement }) {
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [instant, setInstant] = useState(false);
   const [anchor, setAnchor] = useState<{ left: number; top: number; below: boolean } | null>(null);
   const tooltipId = useId();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,7 +78,8 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
     }
   }, []);
 
-  const show = useCallback((trigger: HTMLElement) => {
+  const show = useCallback((trigger: HTMLElement, instantSuccession = false) => {
+    setInstant(instantSuccession);
     const rect = trigger.getBoundingClientRect();
     const viewportWidth = window.innerWidth || rect.left * 2 + rect.width;
     const centre = rect.left + rect.width / 2;
@@ -143,7 +145,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
         tooltipOpen ||
         (tooltipClosedAt > 0 && Date.now() - tooltipClosedAt < INSTANT_WINDOW_MS)
       ) {
-        show(target);
+        show(target, true);
         return;
       }
       hoverTimer.current = setTimeout(() => show(target), HOVER_DELAY_MS);
@@ -192,7 +194,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
                     y: anchor.below ? "0%" : "-100%",
                   }
             }
-            transition={{ duration: duration.micro, ease: ease.out }}
+            transition={{ duration: instant ? 0 : duration.micro, ease: ease.out }}
             className="pointer-events-none fixed z-[70] max-w-[16rem] rounded-control bg-ink px-2.5 py-1.5 text-caption font-medium text-canvas shadow-link-widget"
             style={{
               left: anchor.left,

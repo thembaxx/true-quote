@@ -175,9 +175,7 @@ export function VerificationPill({
           <div className="flex items-center gap-2.5 rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5">
             <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
             <div>
-              <p className="text-callout font-semibold text-ink">
-                Every figure matches the dataset behind it.
-              </p>
+              <p className="text-callout text-ink">Every figure matches the dataset behind it.</p>
               <p className="text-caption tabular-nums text-ink-muted">
                 {plural(traced, "figure")} re-derived from {plural(calls, "tool result")}.
               </p>

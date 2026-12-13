@@ -11,10 +11,7 @@ import {
   cardEntranceInitial,
   cardEntranceTransition,
   cardExit,
-  spring,
 } from "@/lib/motion";
-import { useFinePointer } from "@/lib/use-fine-pointer";
-
 /** What a single health event would cost the household, with the benchmark stated. */
 export function ScenarioSimulatorCard({
   plan,
@@ -53,7 +50,6 @@ export function ScenarioSimulatorCard({
   ];
 
   const reduce = useReducedMotion();
-  const finePointer = useFinePointer();
   const arriveDelay = useDeckEntranceDelay();
   // Wide-grid filtering/reordering glides this card; see OfferCardShell.
   const wideGrid = useDeckLayoutTransitions();
@@ -68,11 +64,8 @@ export function ScenarioSimulatorCard({
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
-      whileHover={
-        finePointer && !reduce ? { y: -2, transition: { ...spring.gentle, delay: 0 } } : undefined
-      }
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="squircle flex h-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       {/* Logo first (plans/022), as on the offer cards. */}
       <header>

@@ -1,9 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
-import { duration, ease } from "@/lib/motion";
 
 export interface RiskSide {
   label: string;
@@ -26,11 +24,8 @@ function CompareRow({
     <div className="flex items-center gap-2.5">
       <span className="w-[8.25rem] shrink-0 text-caption text-ink-muted">{side.label}</span>
       <span aria-hidden className="relative h-2 flex-1 overflow-hidden rounded-full bg-line/60">
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: widthPct / 100 }}
-          transition={{ duration: duration.micro, ease: ease.out }}
-          style={{ transformOrigin: "left" }}
+        <span
+          style={{ transform: `scaleX(${widthPct / 100})`, transformOrigin: "left" }}
           className={`${BAR} w-full ${tone === "accent" ? "bg-accent-fill" : "bg-warn/80"}`}
         />
       </span>
@@ -95,10 +90,8 @@ export function RiskBalance({
             className="relative mt-3 flex h-2.5 overflow-hidden rounded-full bg-line/60"
           >
             <span className={`${BAR} w-full bg-accent-fill`} />
-            <motion.span
-              initial={{ x: "100%" }}
-              animate={{ x: `${leftPct}%` }}
-              transition={{ duration: duration.micro, ease: ease.out }}
+            <span
+              style={{ transform: `translateX(${leftPct}%)` }}
               className={`${BAR} absolute inset-0 bg-warn/80`}
             />
           </div>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { z } from "zod";
@@ -227,17 +227,21 @@ function Panel({
   message,
   profile,
   verified,
+  instant = false,
 }: {
   input: LiveInput;
   message: UIMessage;
   profile: Profile;
   verified: boolean;
+  /** Keyboard-opened disclosures land without the rise. */
+  instant?: boolean;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={instant ? { opacity: 0 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={spring.gentle}
+      exit={{ opacity: 0, y: -4, transition: spring.snappy }}
+      transition={instant ? { duration: 0 } : spring.gentle}
       className="flex flex-col"
     >
       {(input.kind === "medical" || input.kind === "medicalYear") && (
@@ -308,6 +312,7 @@ export function LiveTuner({
   latest?: boolean;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [panelInstant, setPanelInstant] = useState(false);
   // The pinned-verdict / Change-details actions land here on desktop: expand
   // the disclosure for this turn so the tap opens the controls, not just
   // scrolls to a collapsed heading.
@@ -363,12 +368,15 @@ export function LiveTuner({
         </div>
         <motion.button
           type="button"
-          onClick={() => setDetailsOpen((value) => !value)}
+          onClick={(event) => {
+            setPanelInstant(event.detail === 0);
+            setDetailsOpen((value) => !value);
+          }}
           aria-expanded={detailsOpen}
           aria-controls={controlsId}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <SlidersHorizontal aria-hidden className="size-4" />
           {detailsOpen ? "Hide adjust details" : "Adjust details"}
@@ -378,11 +386,19 @@ export function LiveTuner({
           />
         </motion.button>
       </div>
-      {detailsOpen && (
-        <div id={controlsId} className="scroll-mt-4">
-          <Panel input={input} message={message} profile={profile} verified={verified} />
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {detailsOpen && (
+          <div id={controlsId} className="scroll-mt-4">
+            <Panel
+              input={input}
+              message={message}
+              profile={profile}
+              verified={verified}
+              instant={panelInstant}
+            />
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

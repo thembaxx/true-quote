@@ -185,6 +185,8 @@ export function SectionGrid({
   // Whether the last paging input was the keyboard: pager dot and counter
   // land instantly for keys, glide/roll for buttons and native scroll.
   const [pagerInstant, setPagerInstant] = useState(false);
+  // Provider-filter thumb: keyboard activation lands instantly (Segmented pattern).
+  const [filterKeyboard, setFilterKeyboard] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
   // Wide-grid form, measured from the section itself (the container the CSS
   // breakpoint reads), so layout transitions follow the grid/deck switch
@@ -620,7 +622,7 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
       >
         <div className="flex w-full flex-col gap-3">
           <p className="text-callout font-semibold text-ink">
@@ -636,7 +638,7 @@ export function SectionGrid({
           onClick={adjustAndAskAgain}
           whileTap={press}
           transition={spring.snappy}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </motion.button>
@@ -748,10 +750,9 @@ export function SectionGrid({
             <div className="flex flex-col gap-1.5">
               <motion.div
                 aria-hidden
-                initial={reducedMotion ? { opacity: 0 } : { scaleX: 0, opacity: 0.4 }}
-                animate={{ scaleX: 1, opacity: 1 }}
-                transition={spring.gentle}
-                style={{ transformOrigin: "left" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: duration.short, ease: ease.out }}
                 className="relative mx-1 h-2 rounded-full border border-line bg-inset"
               >
                 {priceSummary.ticks.map((tick) => (
@@ -783,6 +784,10 @@ export function SectionGrid({
             role="group"
             aria-label="Filter by provider"
             className="filter-row flex flex-wrap items-center gap-2 px-1"
+            onPointerDownCapture={() => setFilterKeyboard(false)}
+            onKeyDownCapture={(event) => {
+              if (event.key === "Enter" || event.key === " ") setFilterKeyboard(true);
+            }}
           >
             <motion.button
               type="button"
@@ -801,7 +806,7 @@ export function SectionGrid({
                 <motion.span
                   layoutId={`provider-filter-${filterId}`}
                   aria-hidden
-                  transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                  transition={reducedMotion || filterKeyboard ? { duration: 0 } : spring.snappy}
                   className="absolute inset-0 rounded-full bg-ink"
                 />
               )}
@@ -910,7 +915,7 @@ export function SectionGrid({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring.gentle}
-            className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+            className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
@@ -926,7 +931,7 @@ export function SectionGrid({
               onClick={adjustAndAskAgain}
               whileTap={press}
               transition={spring.snappy}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
             </motion.button>
@@ -1008,7 +1013,7 @@ export function SectionGrid({
                   <Tooltip label="Previous option">
                     <motion.button
                       type="button"
-                      onClick={() => scrollDeck(-1)}
+                      onClick={(event) => scrollDeck(-1, event.detail === 0)}
                       disabled={active <= 0}
                       aria-label="Previous option"
                       whileTap={active <= 0 || reducedMotion ? undefined : press}
@@ -1059,7 +1064,7 @@ export function SectionGrid({
                   <Tooltip label="Next option">
                     <motion.button
                       type="button"
-                      onClick={() => scrollDeck(1)}
+                      onClick={(event) => scrollDeck(1, event.detail === 0)}
                       disabled={active >= cardCount - 1}
                       aria-label="Next option"
                       whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}

@@ -96,7 +96,8 @@ export function DeskHeader({
                   aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
                   initial={{ opacity: 0, scale: 0.9, x: 6 }}
                   animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                  exit={{ opacity: 0, scale: 0.9, x: 6, transition: spring.snappy }}
+                  style={{ transformOrigin: "right center" }}
                   whileTap={press}
                   transition={spring.snappy}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-footnote font-medium text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -121,7 +122,8 @@ export function DeskHeader({
                   aria-label="New comparison"
                   initial={{ opacity: 0, scale: 0.9, x: 6 }}
                   animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                  exit={{ opacity: 0, scale: 0.9, x: 6, transition: spring.snappy }}
+                  style={{ transformOrigin: "right center" }}
                   whileTap={press}
                   transition={spring.snappy}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-footnote font-medium text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -154,7 +156,7 @@ export function DeskHeader({
             key="confirm-new"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
+            exit={{ opacity: 0, y: -4, transition: spring.snappy }}
             transition={spring.gentle}
             className="mx-auto w-full max-w-[52rem] px-5 pb-3 pt-1 sm:px-8 lg:px-12 xl:max-w-[68rem]"
           >
@@ -169,7 +171,7 @@ export function DeskHeader({
                 Start a new comparison? This clears the conversation in this tab. Quotes you kept
                 stay on this device.
               </p>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex flex-1 items-center gap-1.5 sm:flex-none">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -182,6 +184,7 @@ export function DeskHeader({
                 </Button>
                 <Button
                   size="sm"
+                  className="ml-auto sm:ml-0"
                   onClick={() => {
                     setConfirmNew(false);
                     onNewComparison();

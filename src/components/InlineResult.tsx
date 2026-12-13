@@ -68,7 +68,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+        className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell px-5 py-4 shadow-link-widget"
       >
         {summary.metrics.length > 0 ? (
           <dl className="flex flex-col divide-y divide-line/70">
@@ -126,7 +126,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell p-4 shadow-link-widget @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:p-5"
+      className="squircle my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell px-5 py-4 shadow-link-widget @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 @min-[44rem]:col-span-2 @min-[44rem]:row-start-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">

@@ -37,7 +37,7 @@ export function WordReveal({ text }: { text: string }) {
                 visible: {
                   opacity: 1,
                   y: 0,
-                  transition: { duration: duration.long, ease: ease.out },
+                  transition: { duration: duration.short, ease: ease.out },
                 },
               }}
               className="inline-block"

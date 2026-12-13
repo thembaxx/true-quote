@@ -99,7 +99,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             className="grid place-items-center"
           >
             {loading ? (
-              <CircleNotch aria-hidden className="size-4 animate-spin" weight="bold" />
+              <CircleNotch
+                aria-hidden
+                className="size-4 animate-spin [animation-duration:700ms]"
+                weight="bold"
+              />
             ) : (
               icon
             )}

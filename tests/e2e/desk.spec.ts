@@ -13,9 +13,9 @@ test("the desk renders its empty state", async ({ page }) => {
   await page.getByRole("button", { name: "Close setup" }).click();
 
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
-  await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
+  await expect(page.getByLabel("What are you comparing?")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send request" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeDisabled();
 });
 
 // Seeds a finished turn so the desk renders its docked follow-up composer.
@@ -111,11 +111,11 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
   await page.getByRole("button", { name: /Skip to free-text prompt/ }).click();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Fill the composer with: Compare medical aid/ }).click();
+  await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
 
   // The full worked prompt lands in the composer for editing; nothing is sent.
-  await expect(page.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
-  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  await expect(page.getByLabel("What are you comparing?")).toHaveValue(/Gauteng/);
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
 });
 
@@ -125,14 +125,14 @@ test("example fill holds the full prompt in the composer while it types in", asy
   await page.getByRole("button", { name: /Skip to free-text prompt/ }).click();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Fill the composer with: Compare medical aid/ }).click();
+  await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
 
   // The typewriter is visual-only (an aria-hidden overlay): the field's
   // value is the complete prompt within a frame of the tap, never the
   // intermediate prefixes a screen reader would otherwise be fed. The old
   // per-tick value needed ~840ms to reach "Gauteng."; 400ms separates them.
   await expect
-    .poll(async () => page.getByLabel("Describe what you need to compare").inputValue(), {
+    .poll(async () => page.getByLabel("What are you comparing?").inputValue(), {
       timeout: 400,
     })
     .toContain("Gauteng.");
@@ -232,10 +232,10 @@ test("typing an intent enables sending", async ({ page }) => {
   // React's controlled textarea accepts in WebKit (verified live), while
   // typing works in every engine.
   await page
-    .getByLabel("Describe what you need to compare")
+    .getByLabel("What are you comparing?")
     .pressSequentially("Compare medical aid for my family.");
 
-  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
 });
 
 test("help answers are readable in place", async ({ page }) => {
@@ -266,7 +266,7 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.getByRole("button", { name: "Close setup" }).click();
 
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
-  await expect(page.getByLabel("Describe what you need to compare")).toBeVisible();
+  await expect(page.getByLabel("What are you comparing?")).toBeVisible();
 });
 
 test("the docked follow-up pill is the field itself and keeps focus on a phone", async ({
@@ -284,10 +284,14 @@ test("the docked follow-up pill is the field itself and keeps focus on a phone",
   // collapse threshold.
   const field = page.getByLabel("Ask a follow-up", { exact: true });
   await expect(field).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  // The deck chunk loads lazily now: wait until the results have their
+  // full height before the jump, or 600px lands short of the collapse
+  // threshold on a still-growing page.
+  await expect(page.getByRole("heading", { name: "Bonitas BonStart Plus" })).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
-  await expect(page.getByRole("button", { name: "Send request" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send and compare" })).toHaveCount(0);
 
   // The dev server's overlay badge parks over the bottom corner at phone
   // widths and intercepts the tap point; production has no overlay.
@@ -300,17 +304,17 @@ test("the docked follow-up pill is the field itself and keeps focus on a phone",
   // the entry placeholder) and offers the send button.
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
-  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
 
   // Focus and the keyboard opening scroll the page on a phone. That scroll
   // must not collapse the bar back to the pill and drop the field.
   await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
   await page.waitForTimeout(400);
   await expect(field).toBeFocused();
-  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
 
   await field.pressSequentially("What if the excess is lower?");
-  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
 });
 
 test("the pinned verdict sits in the phone dock and the what-if sheet fits the screen", async ({
@@ -432,7 +436,7 @@ test("the follow-up starts collapsed at compact phone width", async ({ page }) =
 
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
-  await expect(page.getByRole("button", { name: "Send request" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
 });
 
 test("mobile result cards keep the catch and charges on the card, full details one tap away", async ({

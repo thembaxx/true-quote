@@ -1,5 +1,5 @@
 import type { Transition, Variants } from "motion/react";
-import { STAGGER_MS, duration, ease, staggerDelay } from "@/lib/motion";
+import { duration, ease, staggerDelay } from "@/lib/motion";
 
 /**
  * Graph reveals ride the house motion tokens (`src/lib/motion.ts` is the
@@ -41,20 +41,22 @@ export function fadeUp(reduce: boolean | null): Variants {
 
   return {
     hidden: { opacity: 0, transform: "translateY(8px)" },
-    show: {
+    // Per-item delay via `custom` (the item index), capped by staggerDelay
+    // at six steps — staggerChildren propagation is uncapped, so a long
+    // list's last items would wait unboundedly to even begin.
+    show: (index: number = 0) => ({
       opacity: 1,
       transform: "translateY(0px)",
-      transition: graphTransition(false),
-    },
+      transition: { ...graphTransition(false), delay: fillDelay(false, index) },
+    }),
   };
 }
 
-export function staggerList(reduce: boolean | null, stagger = STAGGER_MS / 1000): Variants {
+export function staggerList(reduce: boolean | null): Variants {
+  void reduce;
   return {
     hidden: {},
-    show: {
-      transition: reduce ? { duration: 0 } : { staggerChildren: stagger },
-    },
+    show: {},
   };
 }
 

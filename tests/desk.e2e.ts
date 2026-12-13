@@ -72,9 +72,9 @@ describe("desk", () => {
     await screen.getByRole("button", "Close setup").click();
 
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
-    await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
+    await expect(screen.getByLabel("What are you comparing?")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
-    await expect(screen.getByRole("button", "Send request")).toBeDisabled();
+    await expect(screen.getByRole("button", "Send and compare")).toBeDisabled();
   });
 
   test(
@@ -87,11 +87,11 @@ describe("desk", () => {
       await screen.getByRole("button", /Skip to free-text prompt/).click();
       await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
 
-      await screen.getByRole("button", /Fill the composer with: Compare medical aid/).click();
+      await screen.getByRole("button", /Medical aid 2 adults/).click();
 
       // The full worked prompt lands in the composer for editing; nothing is sent.
-      await expect(screen.getByLabel("Describe what you need to compare")).toHaveValue(/Gauteng/);
-      await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+      await expect(screen.getByLabel("What are you comparing?")).toHaveValue(/Gauteng/);
+      await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
       await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     },
   );
@@ -201,10 +201,10 @@ describe("desk", () => {
     // Real keystrokes, not fill(): fill() sets the value directly and fires no
     // key events, so it would not prove the composer reacts to typing.
     await screen
-      .getByLabel("Describe what you need to compare")
+      .getByLabel("What are you comparing?")
       .pressSequentially("Compare medical aid for my family.");
 
-    await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+    await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
   });
 
   test("help answers are readable in place", { tags: ["help"] }, async ({ app, screen }) => {
@@ -241,7 +241,7 @@ describe("desk", () => {
     await screen.getByRole("button", "Close setup").click();
 
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
-    await expect(screen.getByLabel("Describe what you need to compare")).toBeVisible();
+    await expect(screen.getByLabel("What are you comparing?")).toBeVisible();
   });
 
   test(
@@ -260,13 +260,17 @@ describe("desk", () => {
       // collapse threshold.
       const field = screen.getByLabel("Ask a follow-up");
       await expect(field).toBeVisible();
-      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+      await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
+      // The deck chunk loads lazily now: wait until the results have their
+      // full height before the jump, or 600px lands short of the collapse
+      // threshold on a still-growing page.
+      await expect(screen.getByRole("heading", "Bonitas BonStart Plus")).toBeVisible();
       await browser.evaluate(() => {
         window.scrollTo({ top: 600, behavior: "instant" });
         return null;
       });
       await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
-      await expect(screen.getByRole("button", "Send request")).toHaveCount(0);
+      await expect(screen.getByRole("button", "Send and compare")).toHaveCount(0);
 
       // The dev server's overlay badge parks over the bottom corner at phone
       // widths and intercepts the tap point; production has no overlay.
@@ -280,7 +284,7 @@ describe("desk", () => {
       // the entry placeholder) and offers the send button.
       await expect(field).toBeFocused();
       await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
-      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+      await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
 
       // Focus and the keyboard opening scroll the page on a phone. That scroll
       // must not collapse the bar back to the pill and drop the field. Give the
@@ -293,11 +297,11 @@ describe("desk", () => {
         () => new Promise<null>((resolve) => setTimeout(() => resolve(null), 400)),
       );
       await expect(field).toBeFocused();
-      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+      await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
 
       await field.pressSequentially("What if the excess is lower?");
 
-      await expect(screen.getByRole("button", "Send request")).toBeEnabled();
+      await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
     },
   );
 
@@ -321,7 +325,7 @@ describe("desk", () => {
 
       await expect(field).toBeFocused();
       await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
-      await expect(screen.getByRole("button", "Send request")).toBeVisible();
+      await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
     },
   );
 

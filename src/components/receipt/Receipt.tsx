@@ -38,6 +38,7 @@ export function Receipt({
   // many pointermove events fire between frames.
   const sheenFrame = useRef<number | null>(null);
   const sheenPoint = useRef<{ x: number; y: number } | null>(null);
+  const sheenRef = useRef<HTMLSpanElement | null>(null);
   const trackSheen = (event: PointerEvent<HTMLDivElement>) => {
     if (!finePointer || reduceMotion) return;
     sheenPoint.current = { x: event.clientX, y: event.clientY };
@@ -46,10 +47,12 @@ export function Receipt({
     sheenFrame.current = window.requestAnimationFrame(() => {
       sheenFrame.current = null;
       const pt = sheenPoint.current;
-      if (!pt) return;
+      const sheen = sheenRef.current;
+      if (!pt || !sheen) return;
       const rect = el.getBoundingClientRect();
-      el.style.setProperty("--sx", `${(((pt.x - rect.left) / rect.width) * 100).toFixed(1)}%`);
-      el.style.setProperty("--sy", `${(((pt.y - rect.top) / rect.height) * 100).toFixed(1)}%`);
+      // Transform on the sheen itself: an inherited CSS variable write on
+      // the container would recalc every child per pointer frame.
+      sheen.style.transform = `translate3d(${(pt.x - rect.left).toFixed(1)}px, ${(pt.y - rect.top).toFixed(1)}px, 0)`;
     });
   };
 
@@ -97,7 +100,7 @@ export function Receipt({
       <div className="relative flex items-center gap-3">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
           <motion.span
-            initial={stamped ? { scale: 0.55, rotate: -14, opacity: 0 } : false}
+            initial={stamped ? { scale: 0.9, rotate: -6, opacity: 0 } : false}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ ...spring.bouncy, delay: 0.06 }}
           >
@@ -186,13 +189,17 @@ export function Receipt({
             style={{ width: `${bar.width}px`, transformOrigin: "bottom" }}
             initial={stamped ? { scaleY: 0 } : false}
             animate={{ scaleY: 1 }}
-            transition={{ duration: duration.medium, ease: ease.out, delay: staggerDelay(bar.key) }}
+            transition={{
+              duration: duration.short,
+              ease: ease.out,
+              delay: Math.min(staggerDelay(bar.key), 0.12),
+            }}
           />
         ))}
       </div>
       {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}
       {finePointer && !reduceMotion && (
-        <span aria-hidden className="receipt-sheen pointer-events-none absolute inset-0" />
+        <span aria-hidden ref={sheenRef} className="receipt-sheen" />
       )}
     </div>
   );

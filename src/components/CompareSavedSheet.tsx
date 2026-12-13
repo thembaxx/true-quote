@@ -19,7 +19,6 @@ import {
   projectMomentum,
   spring,
 } from "@/lib/motion";
-import { useFinePointer } from "@/lib/use-fine-pointer";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
@@ -67,9 +66,9 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
                 scope="col"
                 className="min-w-[6rem] px-1 pb-2.5 align-top"
               >
-                <span className="flex flex-col items-center gap-1.5">
+                <span className="flex flex-col items-end gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
-                  <span className="text-center text-caption font-medium text-ink">
+                  <span className="text-right text-caption font-medium text-ink">
                     {quote.provider}
                   </span>
                 </span>
@@ -92,7 +91,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
               {row.values.map((value, index) => {
                 const isCheapest = row.monthly && savedQuoteKey(quotes[index]) === cheapestKey;
                 return (
-                  <td key={index} className="px-1 py-2.5 text-center">
+                  <td key={index} className="px-1 py-2.5 text-right tabular-nums">
                     <span
                       className={
                         isCheapest
@@ -131,21 +130,13 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
  * settle spring instead of dead-stopping at the constraint. Dismissal starts
  * the row's exit at once; this layer keeps travelling right underneath it.
  */
-function SwipeToRemoveRow({
-  finePointer,
-  onRemove,
-  children,
-}: {
-  finePointer: boolean;
-  onRemove: () => void;
-  children: ReactNode;
-}) {
+function SwipeToRemoveRow({ onRemove, children }: { onRemove: () => void; children: ReactNode }) {
   const x = useMotionValue(0);
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
       style={{ x }}
-      drag={finePointer ? "x" : false}
+      drag="x"
       dragDirectionLock
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.6}
@@ -201,9 +192,8 @@ export function CompareSavedSheet({
   // opens the way the reader last left it.
   const [diffOnly, setDiffOnly] = useDifferencesOnlyPreference(false);
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
-  // Swipe-to-remove is a fine-pointer gesture only (plans/017 item 8):
-  // touch keeps the X buttons and trouble-free sheet scrolling.
-  const finePointer = useFinePointer();
+  // Swipe-to-remove works for touch and pointer alike (direction-locked,
+  // so sheet scrolling is unaffected); the X button stays as the fallback.
   const reduce = useReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
   const lockErrorRef = useRef<HTMLParagraphElement | null>(null);
@@ -268,24 +258,11 @@ export function CompareSavedSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Saved quotes" snap="tall">
       <div className="flex flex-col gap-5 pb-1">
-        <div className="flex items-start justify-between gap-3">
-          <p className="max-w-narrow text-footnote text-ink-muted">
-            {total === 0
-              ? "Quotes you keep wait here, so you can weigh them side by side."
-              : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
-          </p>
-          {total > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirmClear(true)}
-              aria-label="Clear every saved quote"
-              icon={<Trash aria-hidden className="size-4" />}
-            >
-              Clear
-            </Button>
-          )}
-        </div>
+        <p className="max-w-narrow text-footnote text-ink-muted">
+          {total === 0
+            ? "Quotes you keep wait here, so you can weigh them side by side."
+            : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
+        </p>
 
         {/* A refused Reopen keeps this sheet up (its button shows the retry),
             so the refusal is stated here too: the dock copy sits behind the
@@ -298,51 +275,21 @@ export function CompareSavedSheet({
           >
             <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
             <span className="flex-1">{lockError}</span>
-            <button
+            <motion.button
               type="button"
               onClick={clearLockError}
               aria-label="Dismiss proposal error"
+              whileTap={press}
+              transition={spring.snappy}
               className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <X aria-hidden className="size-4" />
-            </button>
+            </motion.button>
           </p>
         )}
 
-        {confirmClear && (
-          <div
-            role="alert"
-            className="flex flex-col gap-3 rounded-row border border-warn/35 bg-warn-soft/40 p-4"
-          >
-            <div className="flex flex-col gap-1">
-              <p className="text-callout font-semibold text-ink">
-                Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
-              </p>
-              <p className="text-footnote text-ink-muted">
-                This cannot be undone. The quotes stay in your comparison until you clear them.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  onClear();
-                  setConfirmClear(false);
-                }}
-                icon={<Trash aria-hidden className="size-4" />}
-              >
-                Clear all
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
-
         {groups.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-center">
+          <div className="flex flex-col items-start gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-left">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
             <p className="max-w-[34ch] text-footnote text-ink-muted">
@@ -431,10 +378,7 @@ export function CompareSavedSheet({
                         exit={{ opacity: 0, scale: 0.98, x: 90 }}
                         transition={spring.gentle}
                       >
-                        <SwipeToRemoveRow
-                          finePointer={finePointer}
-                          onRemove={() => handleRemove(quote)}
-                        >
+                        <SwipeToRemoveRow onRemove={() => handleRemove(quote)}>
                           <article className="rounded-card border border-line bg-page/55 p-4">
                             <header className="flex items-start justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-3">
@@ -541,6 +485,55 @@ export function CompareSavedSheet({
             </motion.section>
           ))}
         </AnimatePresence>
+
+        {/* The destructive clear lives at the foot of the shelf, past every
+            row's Reopen/Download actions — never beside a save-shaped button.
+            The confirm panel spreads Cancel and Clear all to opposite edges. */}
+        {total > 0 && !confirmClear && (
+          <div className="flex">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setConfirmClear(true)}
+              aria-label="Clear every saved quote"
+              icon={<Trash aria-hidden className="size-4" />}
+            >
+              Clear
+            </Button>
+          </div>
+        )}
+
+        {confirmClear && (
+          <div
+            role="alert"
+            className="flex flex-col gap-3 rounded-row border border-warn/35 bg-warn-soft/40 p-4"
+          >
+            <div className="flex flex-col gap-1">
+              <p className="text-callout font-medium text-ink">
+                Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
+              </p>
+              <p className="text-footnote text-ink-muted">
+                This cannot be undone. The quotes stay in your comparison until you clear them.
+              </p>
+            </div>
+            <div className="flex w-full items-center justify-between gap-3">
+              <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  onClear();
+                  setConfirmClear(false);
+                }}
+                icon={<Trash aria-hidden className="size-4" />}
+              >
+                Clear all
+              </Button>
+            </div>
+          </div>
+        )}
 
         {downloadError && (
           <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">

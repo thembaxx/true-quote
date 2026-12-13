@@ -1,9 +1,7 @@
 "use client";
 
 import { Coins, WarningCircle } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { spring, staggerDelay } from "@/lib/motion";
 import type { CoverShares } from "@/components/cards/CardExtras";
 import { Figure } from "@/components/ui/Figure";
 
@@ -12,9 +10,10 @@ import { Figure } from "@/components/ui/Figure";
  * `cardWidgetKinds` from the fields its row carries. Widgets are pure views
  * of props the builder copied from a tool row: widths, shares and marker
  * positions are computed from those numbers, never invented, and a widget
- * with nothing to show renders nothing. Bars move by transform only, on the
- * shared gentle spring with 40ms staggers, and stay still for reduced
- * motion. Charges keep hairline separation from the figure above; no widget
+ * with nothing to show renders nothing. Bars render at their final width
+ * immediately — growing functional data through wrong intermediate values
+ * (with labels already printing the final %) reads as incorrect data.
+ * Charges keep hairline separation from the figure above; no widget
  * buries its label or truncates a decision-critical name.
  */
 
@@ -27,14 +26,7 @@ function WidgetLabel({ children, className = "" }: { children: string; className
 }
 
 /** Medical aid: what the scheme pays for each kind of care, as shares. */
-export function CoverBars({
-  cover,
-  entranceDelay = 0,
-}: {
-  cover: CoverShares;
-  entranceDelay?: number;
-}) {
-  const reduce = useReducedMotion();
+export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: number }) {
   const rows: { label: string; pct: number }[] = [];
   if (cover.gpCoverPct !== undefined) rows.push({ label: "GP", pct: cover.gpCoverPct });
   if (cover.specialistCoverPct !== undefined)
@@ -52,7 +44,7 @@ export function CoverBars({
     <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>Scheme pays</WidgetLabel>
       <ul className="mt-2.5 grid gap-2.5">
-        {rows.map((row, index) => (
+        {rows.map((row) => (
           <li
             key={row.label}
             className="grid grid-cols-[7.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-2.5"
@@ -64,15 +56,11 @@ export function CoverBars({
               aria-hidden
               className="h-1.5 min-w-12 overflow-hidden rounded-full border border-line/50 bg-inset"
             >
-              <motion.span
+              <span
                 className={`block h-full rounded-full ${row.pct >= 100 ? "bg-verify" : "bg-accent-fill"}`}
                 style={{
                   width: `${Math.min(Math.max(row.pct, 0), 100)}%`,
-                  transformOrigin: "left",
                 }}
-                initial={reduce ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ ...spring.gentle, delay: entranceDelay + staggerDelay(index) }}
               />
             </span>
             <span className="text-right figure text-footnote font-semibold tabular-nums text-ink">
@@ -118,14 +106,12 @@ export function InstalmentBreakdown({
   instalmentZar,
   serviceFeeZar,
   creditLifeZar,
-  entranceDelay = 0,
 }: {
   instalmentZar?: number;
   serviceFeeZar?: number;
   creditLifeZar?: number;
   entranceDelay?: number;
 }) {
-  const reduce = useReducedMotion();
   const segments: { label: string; value: number; barClass: string }[] = [];
   if (instalmentZar !== undefined && instalmentZar > 0)
     segments.push({ label: "Instalment", value: instalmentZar, barClass: "bg-accent-fill" });
@@ -141,17 +127,13 @@ export function InstalmentBreakdown({
     <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
       <div aria-hidden className="mt-2.5 flex h-2 gap-0.5">
-        {segments.map((segment, index) => (
-          <motion.span
+        {segments.map((segment) => (
+          <span
             key={segment.label}
             className={`h-full rounded-full ${segment.barClass}`}
             style={{
               width: `${(segment.value / total) * 100}%`,
-              transformOrigin: "left",
             }}
-            initial={reduce ? false : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ ...spring.gentle, delay: entranceDelay + staggerDelay(index) }}
           />
         ))}
       </div>
@@ -187,14 +169,12 @@ export function LimitRangeBar({
   minLimitZar,
   maxLimitZar,
   desiredLimitZar,
-  entranceDelay = 0,
 }: {
   minLimitZar?: number;
   maxLimitZar?: number;
   desiredLimitZar?: number;
   entranceDelay?: number;
 }) {
-  const reduce = useReducedMotion();
   if (minLimitZar === undefined || maxLimitZar === undefined || maxLimitZar <= minLimitZar)
     return null;
   const position = (value: number): number => {
@@ -217,13 +197,10 @@ export function LimitRangeBar({
       <div className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset">
         {markerPct !== null && (
           <>
-            <motion.span
+            <span
               aria-hidden
               className="absolute inset-y-0 left-0 rounded-full bg-accent-fill"
-              style={{ width: `${markerPct}%`, transformOrigin: "left" }}
-              initial={reduce ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ ...spring.gentle, delay: entranceDelay }}
+              style={{ width: `${markerPct}%` }}
             />
             {showMarkerLabel && (
               <span

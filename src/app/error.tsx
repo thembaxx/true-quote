@@ -25,7 +25,7 @@ export default function DeskError({
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10">
       <div
         role="alert"
-        className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell p-4 shadow-link-widget"
+        className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell px-5 py-4 shadow-link-widget"
       >
         <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
           <span className="flex items-center gap-2 text-caption font-semibold text-warn">

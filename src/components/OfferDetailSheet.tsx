@@ -14,7 +14,7 @@ import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { chromeDelay, duration, ease, spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /**
@@ -111,14 +111,16 @@ export function OfferDetailSheet() {
           >
             <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
             <span className="flex-1">{lockError}</span>
-            <button
+            <motion.button
               type="button"
               onClick={clearLockError}
               aria-label="Dismiss proposal error"
+              whileTap={press}
+              transition={spring.snappy}
               className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <X aria-hidden className="size-4" />
-            </button>
+            </motion.button>
           </p>
         )}
         <Button
@@ -154,46 +156,23 @@ export function OfferDetailSheet() {
           className="flex flex-col gap-3.5 pb-1 pt-2"
         >
           <header className="flex flex-col items-center gap-2 px-4 text-center">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(0) }}
-            >
-              <ProviderTile
-                name={offer.provider}
-                size="hero"
-                layoutId={morph ? tileLayoutId : undefined}
-              />
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(1) }}
-              className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink"
-            >
+            <ProviderTile
+              name={offer.provider}
+              size="hero"
+              layoutId={morph ? tileLayoutId : undefined}
+            />
+            <h2 className="mt-1 text-balance font-sans text-title-2 font-semibold text-ink">
               {offer.provider}
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(2) }}
-              className="text-callout text-ink-muted"
-            >
-              {offer.name}
-            </motion.p>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.short, ease: ease.out, delay: chromeDelay(3) }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-inset/80 px-3 py-1 text-caption font-medium text-ink-subtle"
-            >
+            </h2>
+            <p className="text-callout text-ink-muted">{offer.name}</p>
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-line bg-inset/80 px-3 py-1 text-caption font-medium text-ink-subtle">
               <span>{CATEGORY_LABEL[offer.category]}</span>
               {offer.rank ? (
                 <span className="tabular-nums text-accent">
                   · #{String(offer.rank).padStart(2, "0")}
                 </span>
               ) : null}
-            </motion.p>
+            </p>
           </header>
 
           <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-4 py-3.5">

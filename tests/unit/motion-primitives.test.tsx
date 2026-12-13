@@ -148,7 +148,7 @@ describe("StepTransition", () => {
 });
 
 describe("MobileDeckCard", () => {
-  it("scales the centred card to 1 and neighbours to 0.95 / 0.72", async () => {
+  it("scales the centred card to 1 and neighbours to 0.98 / 0.9", async () => {
     const scrollX = motionValue(0);
     const { container } = render(
       <MobileDeckCard scrollX={scrollX} cardCenter={200} step={200} viewportWidth={400}>
@@ -171,9 +171,9 @@ describe("MobileDeckCard", () => {
     });
 
     await waitFor(() => {
-      expect(card.style.opacity).toBe("0.72");
+      expect(card.style.opacity).toBe("0.9");
     });
-    expect(card.style.transform).toContain("scale(0.95)");
+    expect(card.style.transform).toContain("scale(0.98)");
   });
 
   it("stays settled at full scale when disabled", async () => {

@@ -393,7 +393,7 @@ describe("IntentBar composer draft", () => {
     window.sessionStorage.setItem(COMPOSER_DRAFT_KEY, "Compare car cover for R300 000");
     const onSubmit = vi.fn();
     render(<IntentBar busy={false} streaming={false} onSubmit={onSubmit} onStop={() => {}} />);
-    const field = screen.getByLabelText("Describe what you need to compare") as HTMLTextAreaElement;
+    const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
     expect(field.value).toBe("Compare car cover for R300 000");
 
     fireEvent.change(field, { target: { value: "Compare car cover for R350 000" } });
@@ -401,7 +401,7 @@ describe("IntentBar composer draft", () => {
       "Compare car cover for R350 000",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send and compare" }));
     expect(onSubmit).toHaveBeenCalledWith("Compare car cover for R350 000");
     expect(window.sessionStorage.getItem(COMPOSER_DRAFT_KEY)).toBeNull();
   });

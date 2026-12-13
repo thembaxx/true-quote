@@ -383,11 +383,9 @@ function renderInline(text: string): React.ReactNode[] {
 function Caret() {
   const reduce = useReducedMotion();
   return (
-    <motion.span
+    <span
       aria-hidden
-      className="ml-[3px] inline-block h-[1.05em] w-[2px] translate-y-[0.2em] rounded-full bg-current"
-      animate={reduce ? { opacity: 0.7 } : { opacity: [1, 0.15, 1] }}
-      transition={reduce ? undefined : { repeat: Infinity, duration: 1.1, ease: ease.inOut }}
+      className={`ml-[3px] inline-block h-[1.05em] w-[2px] translate-y-[0.2em] rounded-full bg-current ${reduce ? "opacity-70" : "caret-blink"}`}
     />
   );
 }
@@ -474,19 +472,13 @@ function Orb({ active, accent }: { active: boolean; accent?: string }) {
     ? `conic-gradient(from 200deg, ${accent}, color-mix(in srgb, ${accent} 30%, white), ${accent})`
     : "conic-gradient(from 200deg, var(--color-line), var(--color-surface-raised), var(--color-ink-subtle), var(--color-ink-muted), var(--color-line))";
   return (
-    <motion.span
+    <span
       aria-hidden
-      className="relative block h-[18px] w-[18px] shrink-0 rounded-full"
+      className={`relative block h-[18px] w-[18px] shrink-0 rounded-full ${active && !reduce ? "orb-spin" : ""}`}
       style={{
         background: bg,
         boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(0,0,0,0.25)",
       }}
-      animate={active && !reduce ? { rotate: 360 } : { rotate: 0 }}
-      transition={
-        active && !reduce
-          ? { repeat: Infinity, duration: 7, ease: "linear" }
-          : { duration: duration.short, ease: ease.out }
-      }
     />
   );
 }
@@ -497,14 +489,12 @@ const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <span className="relative inline-block">
       <span className="text-ink-subtle">{children}</span>
       {!reduce && (
-        <motion.span
+        <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 text-ink"
-          animate={{ opacity: [0, 0.85, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: ease.inOut }}
+          className="text-shimmer-pulse pointer-events-none absolute inset-0 text-ink"
         >
           {children}
-        </motion.span>
+        </span>
       )}
     </span>
   );
@@ -537,13 +527,9 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
       >
         {status === "streaming" && (
           <span className="flex items-center gap-1.5">
-            <motion.span
+            <span
               aria-hidden
-              className="h-1.5 w-1.5 rounded-full bg-verify"
-              animate={reduce ? { opacity: 1 } : { opacity: [1, 0.4, 1] }}
-              transition={
-                reduce ? undefined : { repeat: Infinity, duration: 1.4, ease: ease.inOut }
-              }
+              className={`h-1.5 w-1.5 rounded-full bg-verify ${reduce ? "" : "dots-breathe"}`}
             />
             Streaming
           </span>
@@ -574,15 +560,10 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     return (
       <div className="space-y-2.5 py-5" role="status" aria-label="Generating response">
         {["w-3/4", "w-11/12", "w-1/2"].map((w, i) => (
-          <motion.div
+          <div
             key={i}
-            className={`h-2.5 rounded-full bg-muted ${w}`}
-            animate={reduce ? undefined : { opacity: [0.5, 1, 0.5] }}
-            transition={
-              reduce
-                ? undefined
-                : { repeat: Infinity, duration: 1.6, delay: i * 0.15, ease: ease.inOut }
-            }
+            className={`h-2.5 rounded-full bg-muted ${w} ${reduce ? "opacity-75" : "loading-bar-pulse"}`}
+            style={reduce ? undefined : { animationDelay: `${i * 150}ms` }}
           />
         ))}
       </div>

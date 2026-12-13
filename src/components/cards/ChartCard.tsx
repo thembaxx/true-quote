@@ -12,8 +12,6 @@ import {
   cardExit,
   duration,
   ease,
-  spring,
-  staggerDelay,
 } from "@/lib/motion";
 
 export interface ChartPoint {
@@ -123,7 +121,7 @@ export function ChartCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
@@ -170,33 +168,29 @@ export function ChartCard({
                   }
                   onClick={() => setSelected(index)}
                   onFocus={() => setSelected(index)}
-                  className="flex min-w-0 flex-1 cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex min-w-0 flex-1 origin-bottom cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs transition-transform duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <motion.span
                     aria-hidden
                     className="min-w-0 flex-1 rounded-t-xs bg-accent-fill"
-                    style={{ height: `${barHeight(point.valueZar)}%`, transformOrigin: "bottom" }}
-                    initial={reduce ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
-                    animate={reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }}
+                    style={{ height: `${barHeight(point.valueZar)}%` }}
+                    initial={false}
+                    animate={{ opacity: barOpacity }}
                     transition={{
-                      ...spring.gentle,
-                      delay: arriveDelay + staggerDelay(index),
-                      opacity: { duration: duration.short, ease: ease.out },
+                      duration: reduce ? 0 : duration.micro,
+                      ease: ease.out,
                     }}
                   />
                   {other && (
                     <motion.span
                       aria-hidden
                       className="min-w-0 flex-1 rounded-t-xs bg-warn/70"
-                      style={{ height: `${barHeight(other.valueZar)}%`, transformOrigin: "bottom" }}
-                      initial={reduce ? { opacity: 0 } : { scaleY: 0, opacity: 0.4 }}
-                      animate={
-                        reduce ? { opacity: barOpacity } : { scaleY: 1, opacity: barOpacity }
-                      }
+                      style={{ height: `${barHeight(other.valueZar)}%` }}
+                      initial={false}
+                      animate={{ opacity: barOpacity }}
                       transition={{
-                        ...spring.gentle,
-                        delay: arriveDelay + staggerDelay(index),
-                        opacity: { duration: duration.short, ease: ease.out },
+                        duration: reduce ? 0 : duration.micro,
+                        ease: ease.out,
                       }}
                     />
                   )}

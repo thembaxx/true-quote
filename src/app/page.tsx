@@ -15,7 +15,17 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
 import { ArrowRight, Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { AssistantReply, specHasIntake } from "@/components/AssistantReply";
+import dynamic from "next/dynamic";
+import { specHasIntake } from "@/lib/reply-text";
+
+// The reply surface (card registry, live panels, receipt) is only needed
+// once a first answer streams in, seconds after load. Loading it lazily
+// keeps ~a third of the entry chunk out of first paint on low-end phones;
+// submitIntent/submitDetails preload it while the run is in flight.
+const AssistantReply = dynamic(
+  () => import("@/components/AssistantReply").then((m) => m.AssistantReply),
+  { ssr: false },
+);
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { CreditLine } from "@/components/CreditLine";
 import { DeskHeader } from "@/components/DeskHeader";
@@ -821,6 +831,7 @@ export default function QuoteDesk() {
   // user to discover that the conversation continued below the fold.
   const submitIntent = useCallback(
     (text: string) => {
+      void import("@/components/AssistantReply");
       shouldScroll.current = true;
       setStoppedTurn(false);
       setWhatIfOpen(false);
@@ -840,6 +851,7 @@ export default function QuoteDesk() {
   // open and unsent, exactly like the refine guard below. The card collapses only on true.
   const submitDetails = useCallback(
     (cardAnswers: IntakeAnswers): boolean => {
+      void import("@/components/AssistantReply");
       if (status === "streaming" || status === "submitted") return false;
       const userTexts = messages
         .filter((message) => message.role === "user")
@@ -1111,20 +1123,29 @@ export default function QuoteDesk() {
                             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                               <Link
                                 href="/help"
-                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out active:text-ink active:decoration-accent [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                               >
                                 How it works
                                 <ArrowRight aria-hidden className="size-3.5" weight="bold" />
                               </Link>
                               <Link
                                 href="/data-usage"
-                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out active:text-ink active:decoration-accent [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                               >
                                 What stays private
                                 <ArrowRight aria-hidden className="size-3.5" weight="bold" />
                               </Link>
                             </div>
                           </div>
+                        </div>
+                        <div className="mx-auto mt-10 w-full max-w-[52rem] xl:max-w-[68rem]">
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById("intent")?.focus()}
+                            className="inline-flex min-h-16 items-center rounded-full bg-accent-fill px-10 text-body font-medium text-on-accent shadow-lift transition-colors duration-micro ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            Start a comparison
+                          </button>
                         </div>
                       </section>
                       <footer className="border-t border-line px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:px-8">
@@ -1280,7 +1301,7 @@ export default function QuoteDesk() {
                                 key="pinned-verdict"
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 6 }}
+                                exit={{ opacity: 0, y: 6, transition: spring.snappy }}
                                 transition={spring.gentle}
                               >
                                 <PinnedVerdict
@@ -1301,19 +1322,16 @@ export default function QuoteDesk() {
                                   role="status"
                                   initial={{ opacity: 0, y: 8, scale: 0.98 }}
                                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: 6 }}
+                                  exit={{ opacity: 0, y: 6, transition: spring.snappy }}
                                   transition={spring.gentle}
                                   className="mb-2 flex items-center gap-2.5 rounded-row border border-line-strong bg-shell py-1.5 pl-1.5 pr-1 shadow-lift"
                                 >
-                                  <motion.span
+                                  <span
                                     aria-hidden
-                                    initial={{ scale: 0.85, opacity: 0 }}
-                                    animate={{ scale: 1, opacity: 1 }}
-                                    transition={{ ...spring.snappy, delay: 0.05 }}
                                     className="grid size-5 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
                                   >
                                     <Check aria-hidden className="size-3" weight="bold" />
-                                  </motion.span>
+                                  </span>
                                   <ProviderTile name={saveToast.provider} size="md" />
                                   <p className="min-w-0 flex-1 text-footnote text-ink-muted">
                                     <span className="block truncate font-semibold text-ink">
@@ -1352,7 +1370,7 @@ export default function QuoteDesk() {
                                   role="alert"
                                   initial={{ opacity: 0, y: 6 }}
                                   animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: 4 }}
+                                  exit={{ opacity: 0, y: 4, transition: spring.snappy }}
                                   transition={spring.gentle}
                                   className="mb-2 flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/70 px-4 py-3 text-footnote text-ink"
                                 >
@@ -1423,15 +1441,17 @@ export default function QuoteDesk() {
               />
             )}
 
-            {onboardingOpen && (
-              <OnboardingFlow
-                key={`onboarding-${onboardingNonce}`}
-                initial={onboardingInitial}
-                onComplete={completeOnboarding}
-                onDismiss={dismissOnboarding}
-                onMetric={recordMetric}
-              />
-            )}
+            <AnimatePresence>
+              {onboardingOpen && (
+                <OnboardingFlow
+                  key={`onboarding-${onboardingNonce}`}
+                  initial={onboardingInitial}
+                  onComplete={completeOnboarding}
+                  onDismiss={dismissOnboarding}
+                  onMetric={recordMetric}
+                />
+              )}
+            </AnimatePresence>
           </DeskBusyScope>
         </QuoteProvider>
       </IntakeProvider>

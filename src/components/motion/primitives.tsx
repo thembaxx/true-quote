@@ -39,8 +39,9 @@ export {
   stepperPress,
 } from "@/lib/motion";
 
-/** The one editorial tween length for hero and catch arrivals. */
-export const EDITORIAL_DURATION = duration.long;
+/** The one editorial tween length for hero and catch arrivals — the same
+ * 200ms the house springs settle in, not a bespoke 480ms voice. */
+export const EDITORIAL_DURATION = duration.short;
 
 /* ------------------------------------------------------------------ *
  * EditorialReveal: fade + 10px drift for hero type and trust lines.
@@ -72,7 +73,7 @@ export const EditorialReveal = forwardRef<HTMLDivElement, EditorialRevealProps>(
         transition={{
           duration: reduce ? duration.micro : tween,
           ease: EASE_EDITORIAL,
-          delay: reduce ? 0 : delay,
+          delay: reduce || tween === 0 ? 0 : delay,
         }}
         {...props}
       >
@@ -391,8 +392,8 @@ export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
       return Math.min(1, distance / slot);
     });
 
-    const scale = useTransform(depth, (value) => 1 - 0.05 * value);
-    const opacity = useTransform(depth, (value) => 1 - 0.28 * value);
+    const scale = useTransform(depth, (value) => 1 - 0.02 * value);
+    const opacity = useTransform(depth, (value) => 1 - 0.1 * value);
     const settled = reduce || !enabled;
 
     return (

@@ -1,13 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { ease } from "@/lib/motion";
+import { useReducedMotion } from "motion/react";
 
 /**
  * The "working" signal: three dots breathing in sequence. Static content
  * never gets dots — they appear only while a run is in flight. When the person
  * asks for reduced motion they settle into a still row, still visible, so the
- * state is readable without any movement.
+ * state is readable without any movement. The breathing is a CSS loop
+ * (.dots-breathe in globals.css): it runs off the main thread, which is busy
+ * streaming tokens exactly while these dots are on screen.
  */
 export function Dots({
   tone = "accent",
@@ -21,22 +22,10 @@ export function Dots({
   return (
     <span role="presentation" aria-hidden className={`inline-flex items-center gap-1 ${className}`}>
       {[0, 1, 2].map((i) => (
-        <motion.span
+        <span
           key={i}
-          className={`size-1.5 rounded-full ${color}`}
-          animate={
-            reduced ? { opacity: 0.7 } : { opacity: [0.35, 1, 0.35], scale: [0.85, 1, 0.85] }
-          }
-          transition={
-            reduced
-              ? { duration: 0 }
-              : {
-                  duration: 1.4,
-                  ease: ease.inOut,
-                  repeat: Infinity,
-                  delay: i * 0.22,
-                }
-          }
+          className={`${color} size-1.5 rounded-full ${reduced ? "opacity-70" : "dots-breathe"}`}
+          style={reduced ? undefined : { animationDelay: `${i * 220}ms` }}
         />
       ))}
     </span>

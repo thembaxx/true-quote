@@ -40,11 +40,10 @@ export function BudgetControl({
   const swapInitial = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 };
   const swapExit = reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 };
 
-  // Off <-> on crossfades under popLayout while the layout wrapper springs
-  // the height between the toggle row and the slider block, so enabling or
-  // removing a budget no longer teleports the panel content below it.
+  // Off <-> on crossfades under popLayout; the height step is instant —
+  // a layout spring on the wrapper compounded with the child springs.
   return (
-    <motion.div layout transition={{ layout: { ...spring.gentle } }}>
+    <div>
       <AnimatePresence initial={false} mode="popLayout">
         {budget === null ? (
           <motion.div
@@ -96,6 +95,6 @@ export function BudgetControl({
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

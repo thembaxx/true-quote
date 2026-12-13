@@ -108,8 +108,11 @@ export function staggerFastDelay(index: number): number {
   return Math.min(Math.max(index || 0, 0), STAGGER_MAX_ITEMS) * STAGGER_FAST;
 }
 
-/** The comparison deck's arrival delay: 0ms, 55ms, 110ms across the first three cards. */
-export const deckDelay = staggerFastDelay;
+/** The comparison deck's arrival delay: 0ms, 55ms, 110ms across the first three cards,
+ * then together — a fourth card never waits 165ms+ invisible (but still tappable). */
+export function deckDelay(index: number): number {
+  return Math.min(Math.max(index || 0, 0), 3) * STAGGER_FAST;
+}
 
 /** Shared entrance state for comparison cards arriving on the desk. */
 export function cardEntranceInitial(reduce: boolean | null) {

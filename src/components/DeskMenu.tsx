@@ -263,10 +263,17 @@ export function DeskMenu({
 }) {
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The seven-field form mounts on first expand only: mounting it with the
+  // sheet made first-open hitch on low-end phones. Draft edits persist to
+  // session storage, so a remount next visit re-seeds them.
+  const [detailsMounted, setDetailsMounted] = useState(false);
   // The details form starts collapsed on every visit to the menu, not left open from the last.
   /* oxlint-disable react/set-state-in-effect -- resetting local UI state when the menu closes */
   useEffect(() => {
-    if (!open) setDetailsOpen(false);
+    if (!open) {
+      setDetailsOpen(false);
+      setDetailsMounted(false);
+    }
   }, [open]);
   /* oxlint-enable react/set-state-in-effect */
   const hasDetails = Boolean(
@@ -294,7 +301,10 @@ export function DeskMenu({
 
           <motion.button
             type="button"
-            onClick={() => setDetailsOpen((value) => !value)}
+            onClick={() => {
+              setDetailsMounted(true);
+              setDetailsOpen((value) => !value);
+            }}
             aria-expanded={detailsOpen}
             aria-controls="menu-details-fields"
             whileTap={press}
@@ -316,11 +326,18 @@ export function DeskMenu({
             />
           </motion.button>
 
-          <div id="menu-details-fields" className="reveal" data-open={detailsOpen}>
+          <div
+            id="menu-details-fields"
+            className="reveal"
+            data-open={detailsOpen}
+            inert={!detailsOpen}
+          >
             <div>
-              <div className="pt-2">
-                <DetailsForm profile={profile} onSave={onProfileChange} />
-              </div>
+              {detailsMounted && (
+                <div className="pt-2">
+                  <DetailsForm profile={profile} onSave={onProfileChange} />
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -367,7 +384,7 @@ export function DeskMenu({
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset px-4 text-left transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset px-4 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="min-w-0">
                     <span className="block text-callout font-medium text-ink">{link.label}</span>

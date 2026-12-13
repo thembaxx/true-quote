@@ -59,7 +59,7 @@ export function PinnedVerdict({
             aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}${change ? ` ${formatZar(change.zar)} ${change.label}.` : ""}`}
             whileTap={press}
             transition={spring.snappy}
-            className="group flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-11 min-w-0 flex-1 items-baseline gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {/* Wraps to two lines on narrow phones instead of truncating:
                 "Cheapest …" hid the very label the figure belongs to at
@@ -81,7 +81,7 @@ export function PinnedVerdict({
             <span className="shrink-0 text-caption text-ink-muted">{summary.cadence}</span>
             <ArrowUpRight
               aria-hidden
-              className="ml-auto hidden size-3.5 shrink-0 text-ink-subtle transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
+              className="ml-auto hidden size-3.5 shrink-0 self-center text-ink-subtle transition-transform duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink sm:inline"
             />
           </motion.button>
         </Tooltip>
@@ -127,11 +127,10 @@ export function PinnedVerdict({
         {change && (
           <motion.div
             key="change"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: spring.snappy }}
             transition={spring.gentle}
-            className="overflow-hidden"
           >
             <p className="flex items-center gap-1.5 pb-2 text-caption">
               {change.tone === "gain" ? (

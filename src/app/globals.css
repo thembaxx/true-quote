@@ -10,9 +10,11 @@
 
 @theme {
   /* ---- Colour: Quiet Swiss alabaster + precision indigo ------------------
-   * Alabaster (#F8F8F6) grounds the reading canvas; elevated paper cards
-   * (#FFFFFF) sit on it with 1px hairlines (#E5E5E0) and warm stone inset
-   * wells (#F2F2EE). Precision indigo (#3424D4) leads interactive actions and
+   * Blue-tinted alabaster (#F7F8FB) grounds the reading canvas; elevated
+   * paper cards (#FFFFFF) sit on it with 1px hairlines (#E2E6EF) and cool
+   * stone inset wells (#EEF1F6) — every neutral shares the same blue hue
+   * as the ink (#141418) and the indigo, so no shade drifts warm.
+   * Precision indigo (#3424D4) leads interactive actions and
    * active rank indicators. Every semantic pairing is verified by
    * `check:contrast` across light, dark, and increased-contrast modes
    * at WCAG enhanced (AAA) thresholds: 7:1 for text, 4.5:1 for large
@@ -24,10 +26,10 @@
   --color-ls-purple: #3424d4;
   --color-hero: #3424d4;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #ffffff;
+  --color-on-hero-soft: #dfe4ff; /* tinted soft-white, never a second pure white */
   --color-sunshine: #ffc233;
   --color-announcement: #ffc233;
-  --color-on-announcement: #141418;
+  --color-on-announcement: #3d2408; /* deep amber-brown tint on yellow, not black */
   --color-hot-pink: #c9184a;
   --color-pink-soft: #fdecef;
   --color-plum: #8b82ff;
@@ -38,23 +40,23 @@
   --color-brand-mark: #ffffff; /* white receipt glyph inside the indigo brand tile */
   --color-mark-bg: #3424d4; /* precision indigo brand-mark square */
   --color-mark-ink: #3424d4; /* precision check inside the white receipt */
-  --color-canvas: #f8f8f6; /* warm alabaster page ground */
-  --color-canvas-light: #f8f8f6;
-  --color-canvas-deep: #f2f2ee; /* warm stone well */
+  --color-canvas: #f7f8fb; /* blue-tinted alabaster page ground */
+  --color-canvas-light: #f7f8fb;
+  --color-canvas-deep: #eef1f6; /* blue-tinted stone well */
   --color-surface: #ffffff; /* crisp elevated paper surface */
-  --color-surface-1: #f2f2ee;
+  --color-surface-1: #eef1f6;
   --color-surface-2: #eef0fd; /* restrained indigo wash */
   --color-surface-raised: #ffffff;
-  --color-page: #f8f8f6;
+  --color-page: #f7f8fb;
   --color-shell: #ffffff;
-  --color-inset: #f2f2ee;
-  --color-muted: #ecece7;
-  --color-line: #e5e5e0; /* crisp 1px architectural hairline */
-  --color-line-strong: #cfcfc7;
-  --color-hairline: #e5e5e0;
-  --color-hairline-mute: #cfcfc7;
-  --color-divider-soft: #e5e5e0;
-  --color-surface-app: #f2f2ee;
+  --color-inset: #eef1f6;
+  --color-muted: #e9edf4;
+  --color-line: #e2e6ef; /* crisp 1px architectural hairline */
+  --color-line-strong: #c9d0df;
+  --color-hairline: #e2e6ef;
+  --color-hairline-mute: #c9d0df;
+  --color-divider-soft: #e2e6ef;
+  --color-surface-app: #eef1f6;
   --color-link: #0b4f7a;
   --color-edge: #6b6b76; /* >= 3:1 meaningful boundaries */
   --color-ink: #141418; /* crisp deep obsidian */
@@ -72,12 +74,12 @@
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36; /* semantic crimson for errors only */
   --color-warn-soft: #fdecef;
-  --color-on-warn: #ffffff;
+  --color-on-warn: #ffeef2; /* rose-tinted white on crimson */
   --color-catch: #822c0e; /* burnt amber for material terms: the catch, excess, co-payments */
   --color-catch-soft: #fdf3e3;
   --color-verify: #0d5834; /* forest green for verified matches */
   --color-verify-soft: #e8f5ee;
-  --color-on-verify: #ffffff;
+  --color-on-verify: #e9f9ef; /* mint-tinted white on forest green */
   --color-sun: #ffc233;
   --color-scrim: rgb(18 18 24 / 0.42);
 
@@ -111,13 +113,13 @@
   --text-large-title--line-height: 1.04;
   --text-large-title--letter-spacing: -0.035em;
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 3rem);
-  --text-title-1--line-height: 1.12;
+  --text-title-1--line-height: 1.08;
   --text-title-1--letter-spacing: -0.03em;
   --text-title-2: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
-  --text-title-2--line-height: 1.18;
+  --text-title-2--line-height: 1.14;
   --text-title-2--letter-spacing: -0.025em;
   --text-title-3: 1.3125rem;
-  --text-title-3--line-height: 1.24;
+  --text-title-3--line-height: 1.18;
   --text-title-3--letter-spacing: -0.02em;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.65;
@@ -182,12 +184,20 @@
   --spacing-band-x: 2.5rem;
   --spacing-cta-x: 1.5rem;
 
-  /* ---- Restrained Swiss elevation --------------------------------------- */
-  --shadow-rest: 0 1px 2px rgb(20 20 24 / 0.04), 0 0 0 1px rgb(20 20 24 / 0.015);
-  --shadow-lift: 0 8px 24px rgb(20 20 24 / 0.06), 0 2px 6px rgb(20 20 24 / 0.03);
-  --shadow-overlay: 0 16px 40px rgb(20 20 24 / 0.12);
-  --shadow-link-card: 0 1px 2px rgb(20 20 24 / 0.04);
-  --shadow-link-widget: 0 1px 2px rgb(20 20 24 / 0.03);
+  /* ---- Restrained Swiss elevation ---------------------------------------
+   * Layered, never one big soft shadow: a tight contact shadow, a small
+   * mid shadow and a wider ambient one, all tinted blue (23 26 48) like
+   * the ink. Each step up adds a layer rather than one larger blur. */
+  --shadow-rest:
+    0 1px 1px rgb(23 26 48 / 0.05), 0 2px 6px rgb(23 26 48 / 0.03), 0 0 0 1px rgb(23 26 48 / 0.015);
+  --shadow-lift:
+    0 1px 2px rgb(23 26 48 / 0.05), 0 4px 10px rgb(23 26 48 / 0.05),
+    0 12px 28px rgb(23 26 48 / 0.04);
+  --shadow-overlay:
+    0 2px 4px rgb(23 26 48 / 0.06), 0 8px 18px rgb(23 26 48 / 0.07),
+    0 24px 48px rgb(23 26 48 / 0.05);
+  --shadow-link-card: 0 1px 1px rgb(23 26 48 / 0.04), 0 2px 5px rgb(23 26 48 / 0.03);
+  --shadow-link-widget: 0 1px 1px rgb(23 26 48 / 0.03), 0 2px 5px rgb(23 26 48 / 0.02);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -239,24 +249,30 @@
   --color-ink-muted: #c4c4d0;
   --color-ink-subtle: #b3b3c3;
   --color-ink-faint: #636372;
-  --color-accent: #ababff;
-  --color-accent-fill: #4736cf;
-  --color-accent-deep: #3d2fc2;
+  /* Brand indigo toned down in dark: deeper and a touch desaturated than
+   * the light-theme fill, so large fills rest instead of glowing. */
+  --color-accent: #a8a3fa;
+  --color-accent-fill: #3a2ec0;
+  --color-accent-deep: #3328a8;
   --color-accent-soft: #1e1b3a;
+  --color-mark-bg: #3a2ec0;
+  --color-mark-ink: #3a2ec0;
   --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
-  --color-on-warn: #0e0e12;
+  --color-on-warn: #33101f; /* deep rose tint on pink, not black */
   --color-catch: #fbbf24;
   --color-catch-soft: #2e2113;
   --color-verify: #3dd68c;
   --color-verify-soft: #0f2d1e;
-  --color-on-verify: #0e0e12;
+  --color-on-verify: #0d2f1c; /* deep green tint on green, not black */
   --color-sun: #ffc233;
   --color-scrim: rgb(8 8 12 / 0.68);
   --shadow-rest: none;
-  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.35);
-  --shadow-overlay: 0 18px 48px rgb(0 0 0 / 0.55);
+  --shadow-lift:
+    0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3), 0 14px 32px rgb(0 0 0 / 0.22);
+  --shadow-overlay:
+    0 2px 6px rgb(0 0 0 / 0.5), 0 10px 24px rgb(0 0 0 / 0.45), 0 24px 56px rgb(0 0 0 / 0.4);
   --shadow-link-card: none;
   --shadow-link-widget: none;
 }
@@ -480,11 +496,11 @@
    * and gated off entirely under reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
     body,
-    [class*="bg-shell"],
-    [class*="bg-page"],
-    [class*="bg-surface"],
-    [class*="bg-inset"],
-    [class*="bg-canvas"] {
+    .bg-shell,
+    .bg-page,
+    .bg-surface,
+    .bg-inset,
+    .bg-canvas {
       transition:
         background-color var(--duration-short) var(--ease-ui),
         border-color var(--duration-short) var(--ease-ui),
@@ -854,7 +870,8 @@
   /* Scroll-linked depth on the phone deck is owned by MobileDeckCard
    * (useScroll/useTransform in components/motion/primitives.tsx): the
    * centred card sits at scale 1 / opacity 1 and neighbours settle to
-   * 0.95 / 0.72. SectionGrid writes no custom property on the scroll
+   * 0.98 / 0.9 — shallow enough that a neighbour's catch stays readable.
+   * SectionGrid writes no custom property on the scroll
    * path — an inherited variable change would recalc every card subtree
    * per frame for a value no rule consumed. Unwrapped deck cards keep
    * no depth transform. */
@@ -970,7 +987,7 @@
   border-radius: 999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
-  transition: transform var(--duration-short) var(--ease-ui);
+  transition: transform var(--duration-micro) var(--ease-ui);
 }
 .range-control:active::-webkit-slider-thumb {
   transform: scale(1.14);
@@ -985,6 +1002,10 @@
   border-radius: 999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
+  transition: transform var(--duration-micro) var(--ease-ui);
+}
+.range-control:active::-moz-range-thumb {
+  transform: scale(1.14);
 }
 .range-control:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -1097,7 +1118,7 @@
 .reveal {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--duration-medium) var(--ease-ui);
+  transition: grid-template-rows var(--duration-short) var(--ease-ui);
 }
 
 .reveal > div {
@@ -1136,17 +1157,9 @@
     var(--shadow-rest);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card-specular:hover {
-    box-shadow: var(--shadow-lift);
-  }
-
-  [data-theme="dark"] .card-specular:hover {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      var(--shadow-lift);
-  }
-}
+/* No hover lift on .card-specular: cards are not controls (their footer
+   buttons are), so a hover shadow would signpost a click target that does
+   nothing — and it snapped on with no transition while siblings sprang. */
 
 /* Subtle horizontal sweep used only while a live rate-table query is running. */
 @keyframes audit-sweep {
@@ -1189,21 +1202,88 @@
   opacity: 0.35;
 }
 
+/* The sheen element itself is translated to the pointer (Receipt.tsx writes
+   its transform directly): a radial gradient riding a movable 320px disc.
+   Writing inherited CSS variables on the container instead would recalc
+   every child of the receipt on each pointer frame. */
 .receipt-sheen {
-  background: radial-gradient(
-    60% 50% at var(--sx, 50%) var(--sy, 50%),
-    rgb(255 255 255 / 0.16),
-    transparent 70%
-  );
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 70%);
   mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
-/* Discrete counters roll vertically (plans/016): the strip holds repeated
- * copies of the value and the track translates one slot per change. */
-.roll-track {
-  display: inline-flex;
-  flex-direction: column;
-  will-change: transform;
+/* ---- Looping indicators (CSS, off the main thread) -------------------------
+ * Working dots, the streaming caret, the thinking shimmer and the orb are
+ * predetermined loops: CSS animations stay smooth while JS (token streaming)
+ * owns the main thread, where Motion rAF loops drop frames. The global
+ * reduced-motion block collapses each to its settled state. */
+@keyframes dot-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.dots-breathe {
+  animation: dot-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.caret-blink {
+  animation: caret-blink 1.1s ease-in-out infinite;
+}
+
+@keyframes text-shimmer-pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.text-shimmer-pulse {
+  animation: text-shimmer-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orb-spin {
+  animation: orb-spin 7s linear infinite;
+}
+
+@keyframes loading-bar-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.loading-bar-pulse {
+  animation: loading-bar-pulse 1.6s ease-in-out infinite;
 }
 
 @utility graph-frame {

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { cardExit, spring } from "@/lib/motion";
+import { cardExit, press, spring } from "@/lib/motion";
 import { useDeckLayoutTransitions } from "@/components/deck-context";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
 
@@ -33,7 +33,7 @@ export function UnavailableCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle flex w-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div className="flex items-start gap-3.5">
         <EmptyCollage />
@@ -53,6 +53,16 @@ export function UnavailableCard({
       {nextStep && (
         <p className="break-words px-2 pb-1 text-footnote text-ink-subtle">{nextStep}</p>
       )}
+
+      <motion.button
+        type="button"
+        onClick={() => document.getElementById("intent")?.focus()}
+        whileTap={press}
+        transition={spring.snappy}
+        className="mx-1 mb-1 inline-flex min-h-11 items-center self-start rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Ask something else
+      </motion.button>
     </motion.article>
   );
 }

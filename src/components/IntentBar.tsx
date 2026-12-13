@@ -272,7 +272,7 @@ export function IntentBar({
     ? "Ask a follow-up"
     : dock === "docked"
       ? "Ask a follow-up…"
-      : "What are you comparing?";
+      : "e.g. medical aid for a family of four";
 
   return (
     <div className={shell}>
@@ -303,15 +303,29 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
+          {/* The landing composer carries its label above the field, where
+              it stays while typing; the docked follow-up keeps the sr-only
+              label because the dock has no room for a visible one. */}
+          {dock === "inline" && (
+            <label
+              htmlFor="intent"
+              className="mb-1 block px-1 text-footnote font-medium text-ink-muted"
+            >
+              What are you comparing?
+            </label>
+          )}
+
           <form
             onSubmit={handleForm}
             onClick={showCollapsed ? focusField : undefined}
             aria-busy={busy}
             className={formClassName}
           >
-            <label htmlFor="intent" className="sr-only">
-              {dock === "docked" ? "Ask a follow-up" : "Describe what you need to compare"}
-            </label>
+            {dock === "docked" && (
+              <label htmlFor="intent" className="sr-only">
+                Ask a follow-up
+              </label>
+            )}
 
             {whatIfAvailable && onWhatIf && !showCollapsed && (
               <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
@@ -390,36 +404,58 @@ export function IntentBar({
               )}
             </div>
 
-            {showCollapsed ? (
-              // A pencil, not the send arrow: tapping the pill only opens
-              // the field for writing (the form focus above), so the glyph
-              // must not copy the enabled Send button beside it when the
-              // bar expands. Same tap-to-compose meaning as the example
-              // rows on the entry screen.
-              <span
-                aria-hidden
-                className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
-              >
-                <PencilSimpleLine className="size-4" weight="bold" />
-              </span>
-            ) : (
-              <Tooltip key="send-btn" label="Send request">
-                <motion.button
-                  type="submit"
-                  disabled={busy || !value.trim()}
-                  aria-label="Send request"
-                  whileTap={busy || !value.trim() ? undefined : press}
-                  transition={spring.snappy}
-                  className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    !busy && value.trim()
-                      ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                      : "bg-muted text-ink-subtle"
-                  }`}
+            <AnimatePresence initial={false} mode="popLayout">
+              {showCollapsed ? (
+                // A pencil, not the send arrow: tapping the pill only opens
+                // the field for writing (the form focus above), so the glyph
+                // must not copy the enabled Send button beside it when the
+                // bar expands. Same tap-to-compose meaning as the example
+                // rows on the entry screen.
+                <motion.span
+                  key="pencil"
+                  aria-hidden
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
                 >
-                  <ArrowUp aria-hidden className="size-4" weight="bold" />
-                </motion.button>
-              </Tooltip>
-            )}
+                  <PencilSimpleLine className="size-4" weight="bold" />
+                </motion.span>
+              ) : (
+                // The motion wrapper is the AnimatePresence child: exits do
+                // not reliably track through Tooltip's cloned trigger.
+                <motion.span
+                  key="send"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="inline-flex shrink-0"
+                >
+                  <Tooltip label="Send and compare">
+                    <motion.button
+                      type="submit"
+                      disabled={busy || !value.trim()}
+                      aria-label="Send and compare"
+                      whileTap={busy || !value.trim() ? undefined : press}
+                      transition={spring.snappy}
+                      className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-14" : "size-11"} ${
+                        !busy && value.trim()
+                          ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                          : "bg-muted text-ink-subtle"
+                      }`}
+                    >
+                      <ArrowUp
+                        aria-hidden
+                        className={dock === "inline" ? "size-6" : "size-4"}
+                        weight="bold"
+                      />
+                    </motion.button>
+                  </Tooltip>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </form>
         </motion.div>
       </div>

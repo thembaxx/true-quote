@@ -142,7 +142,7 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-body font-semibold text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-callout font-medium text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
@@ -236,7 +236,7 @@ function OptionTile({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-body font-semibold transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
+      className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-callout font-medium transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-transparent bg-accent-fill text-on-accent shadow-rest"
           : "border-line bg-shell/70 text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
@@ -267,7 +267,7 @@ function ZarInput({
         inputMode="numeric"
         autoComplete="off"
         value={value === 0 ? "" : String(value)}
-        placeholder="Custom amount in rand"
+        placeholder="e.g. 450000"
         onChange={(event) => {
           const digits = event.target.value.replace(/[^\d]/g, "");
           onChange(digits === "" ? 0 : Number(digits));
@@ -344,7 +344,7 @@ function StepperRow({
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="text-body font-semibold text-ink">{children}</p>;
+  return <p className="text-body font-medium text-ink">{children}</p>;
 }
 
 /**
@@ -637,24 +637,19 @@ export function OnboardingFlow({
           >
             Custom ZAR
           </OptionTile>
-          <AnimatePresence initial={false}>
-            {(customField === "value" || !CAR_VALUES.includes(draft.valueZar)) && (
-              <motion.div
-                key="custom-car-value"
-                initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                transition={spring.gentle}
-                className="overflow-hidden"
-              >
-                <ZarInput
-                  label="Car value in rand"
-                  value={draft.valueZar}
-                  onChange={(valueZar) => update({ valueZar })}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div
+            className="reveal"
+            data-open={customField === "value" || !CAR_VALUES.includes(draft.valueZar)}
+            inert={!(customField === "value" || !CAR_VALUES.includes(draft.valueZar))}
+          >
+            <div>
+              <ZarInput
+                label="Car value in rand"
+                value={draft.valueZar}
+                onChange={(valueZar) => update({ valueZar })}
+              />
+            </div>
+          </div>
         </div>
       );
     }
@@ -684,24 +679,19 @@ export function OnboardingFlow({
             >
               Custom ZAR
             </OptionTile>
-            <AnimatePresence initial={false}>
-              {(customField === "amount" || !LOAN_AMOUNTS.includes(draft.amountZar)) && (
-                <motion.div
-                  key="custom-loan-amount"
-                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                  exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={spring.gentle}
-                  className="overflow-hidden"
-                >
-                  <ZarInput
-                    label="Loan amount in rand"
-                    value={draft.amountZar}
-                    onChange={(amountZar) => update({ amountZar })}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div
+              className="reveal"
+              data-open={customField === "amount" || !LOAN_AMOUNTS.includes(draft.amountZar)}
+              inert={!(customField === "amount" || !LOAN_AMOUNTS.includes(draft.amountZar))}
+            >
+              <div>
+                <ZarInput
+                  label="Loan amount in rand"
+                  value={draft.amountZar}
+                  onChange={(amountZar) => update({ amountZar })}
+                />
+              </div>
+            </div>
           </div>
           <div className="flex flex-col gap-3">
             <SectionLabel>Term</SectionLabel>
@@ -723,11 +713,7 @@ export function OnboardingFlow({
     }
     if (category === "card") {
       return (
-        <motion.div
-          layout
-          transition={{ layout: { ...spring.gentle } }}
-          className="mt-7 flex flex-col gap-6"
-        >
+        <div className="mt-7 flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <SectionLabel>What are you doing with the card?</SectionLabel>
             <div role="group" aria-label="Credit card intent" className="flex flex-col gap-2.5">
@@ -795,24 +781,19 @@ export function OnboardingFlow({
                 >
                   Custom ZAR
                 </OptionTile>
-                <AnimatePresence initial={false}>
-                  {(customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)) && (
-                    <motion.div
-                      key="custom-card-limit"
-                      initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                      exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                      transition={spring.gentle}
-                      className="overflow-hidden"
-                    >
-                      <ZarInput
-                        label="Card limit in rand"
-                        value={draft.limitZar}
-                        onChange={(limitZar) => update({ limitZar })}
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  className="reveal"
+                  data-open={customField === "limit" || !CARD_LIMITS.includes(draft.limitZar)}
+                  inert={!(customField === "limit" || !CARD_LIMITS.includes(draft.limitZar))}
+                >
+                  <div>
+                    <ZarInput
+                      label="Card limit in rand"
+                      value={draft.limitZar}
+                      onChange={(limitZar) => update({ limitZar })}
+                    />
+                  </div>
+                </div>
               </motion.div>
             ) : (
               <motion.div
@@ -836,7 +817,7 @@ export function OnboardingFlow({
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
       );
     }
     // Medical aid is the default slide-2 surface; with no category picked the
@@ -948,9 +929,14 @@ export function OnboardingFlow({
           <motion.div
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              reduce
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.98, transition: spring.snappy }
+            }
             transition={spring.gentle}
             data-material="surface"
-            className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell/85 shadow-overlay backdrop-blur-md backdrop-saturate-150"
+            className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell shadow-overlay"
           >
             <header className="shrink-0 px-6 pt-4 sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
@@ -986,11 +972,14 @@ export function OnboardingFlow({
                     aria-label={`Go to step ${segment}: ${slideTitle(segment)}`}
                     aria-current={segment === step ? "step" : undefined}
                     disabled={segmentDisabled(segment)}
-                    onClick={() => goTo(segment)}
+                    onClick={(event) => {
+                      if (event.detail === 0) setKeyboardSteps(true);
+                      goTo(segment);
+                    }}
                     // 24px visual bar, 44px hit area: the after pseudo
                     // extends the touch target 10px top and bottom
                     // without growing the header (hit-slop, iOS-style).
-                    className={`relative h-6 flex-1 rounded-full bg-transparent outline-none after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] disabled:cursor-default ${FOCUS_RING}`}
+                    className={`relative h-6 flex-1 rounded-full bg-transparent outline-none transition-transform duration-micro ease-ui active:scale-[0.98] after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] disabled:cursor-default ${FOCUS_RING}`}
                   >
                     <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line">
                       <motion.span
@@ -998,9 +987,9 @@ export function OnboardingFlow({
                         initial={false}
                         animate={{ scaleX: segment <= step ? 1 : 0 }}
                         transition={
-                          reduce
+                          reduce || keyboardSteps
                             ? { duration: 0 }
-                            : { duration: duration.medium, ease: EASE_EDITORIAL }
+                            : { duration: duration.short, ease: EASE_EDITORIAL }
                         }
                         style={{ transformOrigin: "left" }}
                         className="block h-full w-full rounded-full bg-accent-fill"
@@ -1041,23 +1030,11 @@ export function OnboardingFlow({
                         {step === 1 && categoryLeadCatch && (
                           <>
                             {" "}
-                            <AnimatePresence mode="popLayout" initial={false}>
-                              <motion.span
-                                key={categoryLeadCatch}
-                                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                                transition={{
-                                  duration: reduce ? duration.micro : duration.short,
-                                  ease: EASE_EDITORIAL,
-                                }}
-                                className="inline-block"
-                              >
-                                Catch first, e.g.{" "}
-                                {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
-                                {CATCH_LABELS[categoryLeadCatch].slice(1)}.
-                              </motion.span>
-                            </AnimatePresence>
+                            <span className="inline-block">
+                              Catch first, e.g.{" "}
+                              {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
+                              {CATCH_LABELS[categoryLeadCatch].slice(1)}.
+                            </span>
                           </>
                         )}
                       </p>
@@ -1075,27 +1052,18 @@ export function OnboardingFlow({
                     aria-hidden
                     className="flex h-5 items-center justify-center overflow-hidden px-2 [@media(max-height:700px)]:hidden"
                   >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={baselineSummary}
-                        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                        transition={{
-                          duration: reduce ? duration.micro : duration.short,
-                          ease: EASE_EDITORIAL,
-                        }}
-                        className="block max-w-full truncate text-center text-footnote text-ink-muted"
-                      >
-                        {baselineSummary}
-                      </motion.span>
-                    </AnimatePresence>
+                    <span className="block max-w-full truncate text-center text-footnote text-ink-muted">
+                      {baselineSummary}
+                    </span>
                   </div>
                   {step < 3 ? (
                     <motion.button
                       type="button"
                       disabled={!canAdvance}
-                      onClick={goNext}
+                      onClick={(event) => {
+                        if (event.detail === 0) setKeyboardSteps(true);
+                        goNext();
+                      }}
                       whileTap={{ scale: TAP_SCALE }}
                       transition={SPRING_TACTILE}
                       className={`${PRIMARY_BUTTON} ${FOCUS_RING}`}
@@ -1119,7 +1087,10 @@ export function OnboardingFlow({
                     {step > 1 ? (
                       <motion.button
                         type="button"
-                        onClick={goPrev}
+                        onClick={(event) => {
+                          if (event.detail === 0) setKeyboardSteps(true);
+                          goPrev();
+                        }}
                         whileTap={{ scale: TAP_SCALE }}
                         transition={SPRING_TACTILE}
                         className={`${GHOST_BUTTON} ${FOCUS_RING}`}

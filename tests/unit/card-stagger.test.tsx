@@ -8,7 +8,7 @@ import { MetricCard } from "@/components/cards/MetricCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { SectionGrid } from "@/components/cards/SectionGrid";
 import { StreamingScope } from "@/components/streaming-context";
-import { STAGGER_FAST, STAGGER_MAX_ITEMS } from "@/lib/motion";
+import { STAGGER_FAST } from "@/lib/motion";
 
 function stubMatchMedia() {
   (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn((query: string) => ({
@@ -75,7 +75,7 @@ describe("Comparison card staggered entrance during streaming", () => {
     ]);
   });
 
-  it("re-indexes stagger delays cleanly when filtering by provider and caps at STAGGER_MAX_ITEMS", async () => {
+  it("re-indexes stagger delays cleanly when filtering by provider and caps the deck at three steps", async () => {
     const items = Array.from({ length: 8 }, (_, index) => ({
       id: `opt-${index + 1}`,
       provider: index < 2 ? "Discovery Health" : "Bonitas",
@@ -107,15 +107,17 @@ describe("Comparison card staggered entrance during streaming", () => {
     const initialDelays = [...container.querySelectorAll("article[data-entrance-delay]")].map(
       (card) => Number(card.getAttribute("data-entrance-delay")),
     );
+    // The deck caps at three steps (165ms): later cards arrive together
+    // rather than waiting invisible-but-tappable through a longer stagger.
     expect(initialDelays).toEqual([
       0,
       STAGGER_FAST,
       2 * STAGGER_FAST,
       3 * STAGGER_FAST,
-      4 * STAGGER_FAST,
-      5 * STAGGER_FAST,
-      STAGGER_MAX_ITEMS * STAGGER_FAST,
-      STAGGER_MAX_ITEMS * STAGGER_FAST,
+      3 * STAGGER_FAST,
+      3 * STAGGER_FAST,
+      3 * STAGGER_FAST,
+      3 * STAGGER_FAST,
     ]);
 
     const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
@@ -131,8 +133,8 @@ describe("Comparison card staggered entrance during streaming", () => {
         STAGGER_FAST,
         2 * STAGGER_FAST,
         3 * STAGGER_FAST,
-        4 * STAGGER_FAST,
-        5 * STAGGER_FAST,
+        3 * STAGGER_FAST,
+        3 * STAGGER_FAST,
       ]);
     });
   });

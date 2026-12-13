@@ -68,7 +68,7 @@ export function CompareTableCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="squircle flex flex-col gap-3.5 rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle flex flex-col gap-3.5 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -115,9 +115,9 @@ export function CompareTableCard({
                 />
                 {views.map((view) => (
                   <th key={view.id} scope="col" className="min-w-[7.5rem] px-1.5 pb-3 align-top">
-                    <span className="flex flex-col items-center gap-1.5">
+                    <span className="flex flex-col items-end gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-center text-caption font-semibold text-ink">
+                      <span className="text-right text-caption font-semibold text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>
@@ -141,7 +141,7 @@ export function CompareTableCard({
                   {views.map((view) => {
                     const value = row.values[view.id] ?? null;
                     return (
-                      <td key={view.id} className="px-1.5 py-2.5 text-center">
+                      <td key={view.id} className="px-1.5 py-2.5 text-right tabular-nums">
                         <span
                           className={
                             value === null

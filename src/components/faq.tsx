@@ -116,6 +116,7 @@ function Faq({
               <motion.li
                 className="flex flex-col gap-4"
                 key={`${entry.question}-${index}`}
+                custom={index}
                 variants={item}
               >
                 {index > 0 ? <GraphRule /> : null}

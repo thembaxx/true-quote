@@ -95,7 +95,10 @@ export function Segmented<V extends string>({
                     initial={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
                     animate={{ opacity: 1, filter: "blur(0px)" }}
                     exit={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
-                    transition={{ duration: duration.micro, ease: ease.out }}
+                    transition={{
+                      duration: reduce || keyboardModality ? 0 : duration.micro,
+                      ease: ease.out,
+                    }}
                     className="inline-flex"
                   >
                     {checked && option.activeIcon ? option.activeIcon : option.icon}

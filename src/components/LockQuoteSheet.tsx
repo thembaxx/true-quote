@@ -97,6 +97,9 @@ export function LockQuoteSheet({
     };
     return providerLockFields(quote.provider).some((id) => preset[id]);
   });
+  // Fields mount on first expand only (see DeskMenu): opening this sheet
+  // should not pay for every provider field before the person asks.
+  const [detailsMounted, setDetailsMounted] = useState(detailsOpen);
   const [details, setDetails] = useState<IntakeAnswers>(() => ({
     dateOfBirth: profile.dateOfBirth || undefined,
     monthlyIncome: profile.monthlyIncomeZar || undefined,
@@ -205,6 +208,7 @@ export function LockQuoteSheet({
     if (Object.keys(errors).length > 0) {
       setDetailErrors(errors);
       setError("Check the highlighted details before saving.");
+      setDetailsMounted(true);
       setDetailsOpen(true);
       const first = lockFields.find((id) => errors[id]);
       window.requestAnimationFrame(() => {
@@ -275,6 +279,7 @@ export function LockQuoteSheet({
       }
       setCallback(false);
       setDetails({});
+      setDetailsMounted(false);
       setDetailsOpen(false);
       // The Save button unmounts with the footer on success, which would
       // drop focus on the sheet container while the receipt renders below
@@ -328,10 +333,8 @@ export function LockQuoteSheet({
           <ProviderTile name={quote.provider} size="lg" />
           <div className="min-w-0">
             <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
-            <h2 className="mt-0.5 font-sans text-title-3 font-semibold text-ink">{quote.name}</h2>
-            <p className="mt-0.5 min-w-0 break-words text-callout text-ink-muted">
-              {quote.provider}
-            </p>
+            <h2 className="mt-1 font-sans text-title-3 font-semibold text-ink">{quote.name}</h2>
+            <p className="mt-1 min-w-0 break-words text-callout text-ink-muted">{quote.provider}</p>
           </div>
         </header>
 
@@ -453,6 +456,7 @@ export function LockQuoteSheet({
                 type="button"
                 onClick={() => {
                   setLockTouched(true);
+                  setDetailsMounted(true);
                   setDetailsOpen((value) => !value);
                 }}
                 aria-expanded={detailsOpen}
@@ -469,38 +473,45 @@ export function LockQuoteSheet({
                 />
               </motion.button>
             </div>
-            <div id="lock-details-fields" className="reveal" data-open={detailsOpen}>
+            <div
+              id="lock-details-fields"
+              className="reveal"
+              data-open={detailsOpen}
+              inert={!detailsOpen}
+            >
               <div>
-                <div className="flex flex-col gap-4 pt-1">
-                  {lockFields.map((id) => {
-                    const helperId = `lock-${id}-helper`;
-                    const errorId = `lock-${id}-error`;
-                    const message = detailErrors[id];
-                    return (
-                      <div key={id} data-field={id} className="flex flex-col gap-1">
-                        <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-                        <p id={helperId} className="text-footnote text-ink-muted">
-                          {FIELDS[id].helper}
-                        </p>
-                        <div className="mt-1.5">
-                          <IntakeField
-                            id={id}
-                            value={details[id]}
-                            answers={details}
-                            onChange={(value) => setDetail(id, value)}
-                            describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
-                            invalid={Boolean(message)}
-                          />
-                        </div>
-                        {message && (
-                          <p id={errorId} className="mt-1 text-footnote text-warn">
-                            {message}
+                {detailsMounted && (
+                  <div className="flex flex-col gap-4 pt-1">
+                    {lockFields.map((id) => {
+                      const helperId = `lock-${id}-helper`;
+                      const errorId = `lock-${id}-error`;
+                      const message = detailErrors[id];
+                      return (
+                        <div key={id} data-field={id} className="flex flex-col gap-1">
+                          <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
+                          <p id={helperId} className="text-footnote text-ink-muted">
+                            {FIELDS[id].helper}
                           </p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                          <div className="mt-1.5">
+                            <IntakeField
+                              id={id}
+                              value={details[id]}
+                              answers={details}
+                              onChange={(value) => setDetail(id, value)}
+                              describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
+                              invalid={Boolean(message)}
+                            />
+                          </div>
+                          {message && (
+                            <p id={errorId} className="mt-1 text-footnote text-warn">
+                              {message}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </section>
@@ -615,12 +626,13 @@ export function LockQuoteSheet({
             </p>
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {bound ? (
               <motion.div
                 key="receipt"
                 initial={{ opacity: 0, y: 8, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, transition: spring.snappy }}
                 transition={spring.gentle}
               >
                 <ol

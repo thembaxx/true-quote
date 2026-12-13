@@ -21,3 +21,19 @@ export function readableText(text: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+
+/**
+ * Whether a built spec asks for details instead of showing priced cards.
+ * Shared with the desk page: a turn waiting on this card keeps the run-level
+ * error card (and the halted note) off screen, because the form is already
+ * the next step and a retry would resend without its answers. Lives here,
+ * not in AssistantReply, so the desk page can ask without statically
+ * importing the whole reply/card registry into the entry bundle.
+ */
+export function specHasIntake(
+  spec: { elements: Record<string, { type: string }> } | null | undefined,
+): boolean {
+  return Boolean(
+    spec && Object.values(spec.elements).some((element) => element.type === "IntakeCard"),
+  );
+}

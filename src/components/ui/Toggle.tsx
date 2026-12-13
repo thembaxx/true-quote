@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
@@ -31,10 +31,17 @@ export function Toggle({
   const labelId = useId();
   const descriptionId = useId();
   const reduceMotion = useReducedMotion();
+  // Keyboard toggles (Space on the switch) land instantly: no thumb glide,
+  // no trailing-word crossfade — the Segmented pattern.
+  const [keyboardModality, setKeyboardModality] = useState(false);
 
   return (
     <motion.div
       data-toggle=""
+      onPointerDownCapture={() => setKeyboardModality(false)}
+      onKeyDownCapture={(event) => {
+        if (event.key === " " || event.key === "Enter") setKeyboardModality(true);
+      }}
       onClick={() => {
         if (!disabled) onChange(!checked);
       }}
@@ -63,7 +70,10 @@ export function Toggle({
               initial={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
               exit={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
-              transition={{ duration: duration.micro, ease: ease.out }}
+              transition={{
+                duration: reduceMotion || keyboardModality ? 0 : duration.micro,
+                ease: ease.out,
+              }}
               className="shrink-0 text-caption text-ink-muted"
             >
               {trailing}
@@ -91,7 +101,7 @@ export function Toggle({
         <Switch.Thumb asChild>
           <motion.span
             layout
-            transition={spring.snappy}
+            transition={keyboardModality ? { duration: 0 } : spring.snappy}
             className={cn(
               "block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
               !disabled && "group-active/toggle:scale-x-[1.16]",

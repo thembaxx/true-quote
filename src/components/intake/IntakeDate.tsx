@@ -111,7 +111,7 @@ const iconButton =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const cellBase =
-  "flex h-11 items-center justify-center rounded-control text-callout transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
+  "flex h-11 items-center justify-center rounded-control text-callout transition-[color,background-color,scale] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
 
 /**
  * Date of birth as a typed field with a real calendar inside it. The calendar
