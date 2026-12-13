@@ -147,9 +147,7 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   // Wait for the dialog itself before clicking its tile: racing hydration
   // resolves /Medical aid/ to the entry example chip behind the dialog,
   // whose subtree then intercepts every click retry until timeout.
-  await expect(
-    page.getByRole("heading", { name: "What are you comparing today?" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
   await page.getByRole("button", { name: /Medical aid/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toBeVisible();
