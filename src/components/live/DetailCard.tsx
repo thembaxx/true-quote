@@ -21,7 +21,7 @@ export function SelectedDetailShell({ children }: { children: ReactNode }) {
     <motion.div
       layout={!reduce}
       transition={spring.gentle}
-      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       {children}
     </motion.div>

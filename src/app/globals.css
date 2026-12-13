@@ -96,9 +96,13 @@
   --color-brand-850: #130c59;
   --color-brand-900: #141418;
 
-  /* Geist only: Sans for prose, labels, figures and display; Mono (the
-   * same family) only where a fixed advance matters. The generic
-   * fallbacks name no loaded family, they only catch a font-load failure. */
+  /* Cohere's proprietary CohereText / Unica77 / CohereMono are not bundled
+   * (the source system's Known Gap), so the Geist cuts already self-hosted
+   * here stand in for the same roles: Sans carries display (tight, weight
+   * 400), prose, labels and figures; Mono only where a fixed advance
+   * matters. Keeping the one bundled grotesque pair holds the bandwidth
+   * budget a second display family would spend. The generic fallbacks
+   * name no loaded family, they only catch a font-load failure. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -110,8 +114,8 @@
 
   /* ---- Refined Swiss type ramp ----------------------------------------- */
   --text-large-title: clamp(2.375rem, 1.35rem + 4.2vw, 4.25rem);
-  --text-large-title--line-height: 1.04;
-  --text-large-title--letter-spacing: -0.035em;
+  --text-large-title--line-height: 1;
+  --text-large-title--letter-spacing: -0.02em; /* Cohere display: lh 1.0, -1.92px at 96px */
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 3rem);
   --text-title-1--line-height: 1.08;
   --text-title-1--letter-spacing: -0.03em;
@@ -159,22 +163,26 @@
   --text-field--line-height: 1.55;
   --text-field--letter-spacing: 0;
 
-  /* ---- Crisp architectural radii --------------------------------------- */
-  --radius-pill: 999px;
-  --radius-card-mid: 1.5rem;
-  --radius-control: 999px;
-  --radius-input: 1.25rem; /* every text-entry surface: 20px corners */
-  --radius-md: 0.625rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.5rem;
-  --radius-card: 1.25rem;
-  --radius-sheet: 1.25rem;
+  /* ---- Cohere radii ------------------------------------------------------
+   * xs 4 / sm 8 / md 16 / lg 22 (signature media-card) / xl 30 / pill 32.
+   * Desk cards and sheets sit on lg 22px; inputs are rectangular at sm 8px
+   * against the 32px pill submit, per the Cohere contact-form pattern. */
+  --radius-pill: 32px;
+  --radius-card-mid: 1.375rem;
+  --radius-control: 32px;
+  --radius-input: 0.5rem; /* every text-entry surface: 8px corners */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.875rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.375rem;
+  --radius-card: 1.375rem; /* 22px signature media-card radius */
+  --radius-sheet: 1.375rem;
   --radius-card-sm: 1rem;
   --radius-row: 0.75rem;
   --radius-tile: 50%;
-  --radius-xs: 0.5rem;
+  --radius-xs: 0.25rem;
   --radius-mini: 999px;
 
   /* ---- Space ------------------------------------------------------------ */

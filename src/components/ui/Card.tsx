@@ -7,12 +7,12 @@ import type {
 } from "react";
 
 /**
- * The one card surface: an app-grey shell card on the canvas-light page
- * (a lightness step in dark), defined by its hairline border alone — the
- * system ships no box-shadow; depth is the surface transition. Sections
+ * The one card surface: a white shell card on the alabaster canvas (a
+ * lightness step in dark), defined by its 1px hairline
+ * alone — flat, no box-shadow; depth is the surface transition. Sections
  * inside a shell separate by spacing, type and hairlines — no nested
  * wells; padding stays with the caller so a row card and a full card can
- * share it.
+ * share it. Overlay shadows belong to sheets and menus, not cards.
  */
 export function Card({
   children,
@@ -47,7 +47,7 @@ export function Card({
       role={role}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
-      className={`squircle rounded-card border border-line bg-shell shadow-rest ${className}`}
+      className={`squircle rounded-card border border-line bg-shell ${className}`}
     >
       {children}
     </Tag>

@@ -379,7 +379,7 @@ export function CompareSavedSheet({
                         transition={spring.gentle}
                       >
                         <SwipeToRemoveRow onRemove={() => handleRemove(quote)}>
-                          <article className="rounded-card border border-line bg-page/55 p-4">
+                          <article className="rounded-card border border-line bg-page/55 px-5 py-4">
                             <header className="flex items-start justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-3">
                                 <ProviderTile name={quote.provider} size="md" />

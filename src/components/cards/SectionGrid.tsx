@@ -883,8 +883,8 @@ export function SectionGrid({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...spring.gentle, delay: staggerFastDelay(index) }}
                 >
-                  <Card className="grid min-h-[260px] grid-rows-[auto_auto_1fr_auto] px-4 py-4">
-                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5">
+                  <Card className="grid min-h-[260px] grid-rows-[auto_auto_1fr_auto] px-5 py-4">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4">
                       <Skeleton className="size-12 shrink-0 rounded-tile" />
                       <div className="flex min-w-0 flex-col gap-2">
                         <Skeleton className="h-3.5 w-3/5" />

@@ -8,9 +8,10 @@ import "./globals.css";
 
 const Analytics = () => null;
 
-// Geist only (see the font tokens in globals.css): Geist Sans carries every
-// prose, label, figure and display role (display stays at weight 400,
-// tracked tight by the ramp tokens; 500/600/700 serve emphasis). Geist Mono
+// Geist only (see the font tokens in globals.css): Geist Sans carries the
+// CohereText/Unica77 roles and every prose, label and figure (display stays
+// at weight 400, tracked tight by the ramp tokens; 500/600/700 serve
+// emphasis). Geist Mono carries the CohereMono role. Geist Mono
 // is the same family in its mono cut, loaded once here for the roles that
 // need a fixed advance: the quote reference, code, the audit timestamps
 // and the graph frames. Both are variable fonts self-hosted by next/font

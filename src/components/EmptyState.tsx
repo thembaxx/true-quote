@@ -93,7 +93,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                   onClick={() => dispatchFillIntent(suggestion.prompt)}
                   whileTap={{ scale: TAP_SCALE }}
                   transition={SPRING_TACTILE}
-                  className="group inline-flex min-h-13 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                  className="group inline-flex min-h-13 w-full items-center gap-3 px-5 py-2 text-left transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                 >
                   <span
                     aria-hidden

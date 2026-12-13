@@ -63,7 +63,7 @@ export function UnderwritingAuditFeed({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle relative w-full overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="squircle relative w-full overflow-hidden rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {summary}

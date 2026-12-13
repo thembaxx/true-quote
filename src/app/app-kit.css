@@ -55,8 +55,8 @@
   --pad: 24px; /* canvas padding */
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
-  --radius-card: 40px; /* dense shell cards: the 40px tier in globals.css */
-  --radius-control: 999px; /* pill: every control is a pill */
+  --radius-card: 22px; /* dense shell cards: Cohere lg tier, matches globals.css --radius-card */
+  --radius-control: 32px; /* pill: every control is a pill */
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */

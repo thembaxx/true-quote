@@ -33,7 +33,7 @@ export function WhatIfControls({
 }) {
   const stickySummary = useContext(WhatIfStickySummaryContext);
   return (
-    <div className="squircle flex flex-col gap-4 rounded-card border border-line bg-shell p-4 shadow-rest sm:p-5">
+    <div className="squircle flex flex-col gap-4 rounded-card border border-line bg-shell px-5 py-4 shadow-rest sm:py-5">
       {(summary || onReset) && (
         <div
           className={

@@ -574,7 +574,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
     return (
       <div
         role="alert"
-        className={`my-5 flex items-start gap-3 rounded-card bg-warn/5 p-4 ring-1 ring-warn/20`}
+        className={`my-5 flex items-start gap-3 rounded-card bg-warn/5 px-5 py-4 ring-1 ring-warn/20`}
       >
         <WarningCircle aria-hidden weight="fill" className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <div className="min-w-0 flex-1 text-footnote">

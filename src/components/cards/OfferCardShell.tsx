@@ -299,7 +299,7 @@ export function OfferCardShell({
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4"
       >
         <ProviderTile
           name={provider}
@@ -331,7 +331,7 @@ export function OfferCardShell({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-3.5">
+      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-4">
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}
@@ -341,7 +341,7 @@ export function OfferCardShell({
             widgets and cost rows, so the phone glance is catch, figure,
             verdict, charges, CTA in that order. */}
         {withinBudget !== undefined && (
-          <div className="mt-2.5">
+          <div className="mt-3">
             <WithinBudgetPill withinBudget={withinBudget} />
           </div>
         )}
@@ -464,7 +464,7 @@ export function OfferCardShell({
       {/* Provenance and the highlight are their own child, so the featured
           card can set them in its left column under the catch (globals.css),
           while the ordinary card keeps them directly under its cost rows. */}
-      <div data-card-more className="mt-3.5 border-t border-line/70 pt-3">
+      <div data-card-more className="mt-4 border-t border-line/70 pt-3">
         <div className="flex flex-col gap-1">
           <CoverLine
             cover={
@@ -482,14 +482,14 @@ export function OfferCardShell({
           <ProvenanceLine productId={productId} />
         </div>
         {highlight && (
-          <p className="mt-3 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
+          <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote text-ink-muted">
             <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
             <span>{keepMoneyTogether(highlight)}</span>
           </p>
         )}
       </div>
 
-      <div data-card-action="" className="mt-4 border-t border-line/80 pt-3.5">
+      <div data-card-action="" className="mt-4 border-t border-line/80 pt-4">
         <motion.button
           type="button"
           onClick={open}

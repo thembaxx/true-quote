@@ -13,7 +13,7 @@ export function ResultSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="squircle grid grid-rows-[auto_auto_1fr_auto] rounded-card border border-line bg-shell px-4 py-4 shadow-rest"
+          className="squircle grid grid-rows-[auto_auto_1fr_auto] rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
         >
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5">
             <Skeleton className="size-12 shrink-0 rounded-tile" />
