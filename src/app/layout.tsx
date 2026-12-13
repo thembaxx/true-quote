@@ -150,16 +150,7 @@ const STRUCTURED_DATA = JSON.stringify({
  */
 async function NonceScripts() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return (
-    <>
-      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      <script
-        type="application/ld+json"
-        nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
-      />
-    </>
-  );
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -173,6 +164,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <NonceScripts />
         </Suspense>
+        {/* Structured data stays in the static shell (no nonce, no hole):
+            it is a data block crawlers must parse from the first bytes, and
+            streaming it through the Suspense hole fragments its JSON with
+            segment separators that break parsers. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}

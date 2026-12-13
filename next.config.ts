@@ -33,12 +33,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     turbopackRustReactCompiler: true,
-    // Inline the (single, Tailwind) stylesheet into the HTML head: removes
-    // the render-blocking CSS request from first paint. HTML here is
-    // per-request (nonce CSP) and never cached, so the usual inline-CSS
-    // trade-off (repeat visits re-download styles) barely applies — SPA
-    // navigations don't reload the document either way.
-    inlineCss: true,
+    // Deliberately no inlineCss: the single shared stylesheet is cached
+    // immutably across pages and repeat visits, and inlining duplicates it
+    // into every HTML payload (the agent-readiness eval budgets legal-page
+    // HTML at 250KB — inlining blew through it via RSC duplication).
     // Dev-only: compile client dynamic-import targets (reply surface, live
     // panels, jspdf) on first request instead of up front.
     turbopackLazyDynamicImports: true,
