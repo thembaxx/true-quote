@@ -22,6 +22,17 @@ import {
 
 export type HouseholdLiveInput = HouseholdInput;
 
+/**
+ * A full-width group heading inside the controls grid, so the household
+ * panel sequences its controls by part (household, care, insurance, loan)
+ * instead of presenting every control as one flat decision (P3).
+ */
+function GroupHeading({ children }: { children: string }) {
+  return (
+    <h3 className="col-span-full font-sans text-footnote font-semibold text-ink">{children}</h3>
+  );
+}
+
 const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; step: number }> = {
   car: { min: 50000, max: 1500000, step: 5000 },
   building: { min: 100000, max: 5000000, step: 25000 },
@@ -224,6 +235,7 @@ export function HouseholdLivePanel({
         }
         onReset={reset}
       >
+        <GroupHeading>Household</GroupHeading>
         <Stepper
           label="Adults"
           value={adults}
@@ -250,6 +262,7 @@ export function HouseholdLivePanel({
           format={formatZar}
           numeric
         />
+        <GroupHeading>Care in a year</GroupHeading>
         <Stepper
           label="GP visits a year"
           value={gpVisits}
@@ -277,19 +290,23 @@ export function HouseholdLivePanel({
           numeric
         />
         {initial.insurance && insuranceRange && (
-          <Slider
-            label="Cover amount"
-            value={sumInsured}
-            min={insuranceRange.min}
-            max={insuranceRange.max}
-            step={insuranceRange.step}
-            onChange={setSumInsured}
-            format={formatZar}
-            numeric
-          />
+          <>
+            <GroupHeading>Insurance</GroupHeading>
+            <Slider
+              label="Cover amount"
+              value={sumInsured}
+              min={insuranceRange.min}
+              max={insuranceRange.max}
+              step={insuranceRange.step}
+              onChange={setSumInsured}
+              format={formatZar}
+              numeric
+            />
+          </>
         )}
         {initial.loan && (
           <>
+            <GroupHeading>Loan</GroupHeading>
             <Slider
               label="Loan amount"
               value={principal}

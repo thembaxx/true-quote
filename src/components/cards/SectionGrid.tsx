@@ -702,6 +702,11 @@ export function SectionGrid({
               {subtitle && (
                 <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
               )}
+              {cardCount >= 2 && (
+                <p className="mt-1.5 text-caption text-ink-muted">
+                  Catch first on every card · order stays when you re-run the same details
+                </p>
+              )}
             </div>
           </header>
         )}

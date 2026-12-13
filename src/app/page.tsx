@@ -63,6 +63,7 @@ import {
   writeStoredProfile,
   type Profile,
 } from "@/lib/profile";
+import { readLastAsk, writeLastAsk } from "@/lib/last-ask";
 import {
   calibrationToSearchParams,
   ONBOARDING_DRAFT_KEY,
@@ -284,6 +285,9 @@ export default function QuoteDesk() {
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const [saved, setSaved] = useState<SavedQuote[]>([]);
+  // The last submitted ask, remembered on this device for the entry fast
+  // path (see lib/last-ask): filled into the composer, never auto-sent.
+  const [lastAsk, setLastAsk] = useState<string | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   // Transient confirmation for a keep, with Undo (plans/016 item 3). Chrome
   // only: it restates the provider the reader just kept, never a figure.
@@ -344,6 +348,17 @@ export default function QuoteDesk() {
     savedRef.current = loaded;
     // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
     setSaved(loaded);
+  }, []);
+
+  // The last-ask fast path reads the same device-wide store once after
+  // mount, for the same server-render reason as the shelf above.
+  useEffect(() => {
+    try {
+      // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
+      setLastAsk(readLastAsk(window.localStorage));
+    } catch {
+      setLastAsk(null);
+    }
   }, []);
 
   // The profile lives in this tab's session storage alongside the transcript
@@ -908,6 +923,13 @@ export default function QuoteDesk() {
       shouldScroll.current = true;
       setStoppedTurn(false);
       setWhatIfOpen(false);
+      // Remember the ask itself (not the profile-composed text) so the
+      // entry surface can offer it back verbatim on a later visit.
+      try {
+        if (writeLastAsk(window.localStorage, text)) setLastAsk(text.trim());
+      } catch {
+        // A refused store only costs the fast path, not this comparison.
+      }
       absorbStatedProfile(text);
       void sendMessage({ text: composeIntent(text, profile) });
     },
@@ -1196,6 +1218,7 @@ export default function QuoteDesk() {
                       <div className="flex flex-1 flex-col bg-page text-ink">
                         <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                           <EmptyState
+                            lastAsk={lastAsk}
                             composer={
                               <IntentBar
                                 busy={busy}

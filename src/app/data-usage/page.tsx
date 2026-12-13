@@ -223,8 +223,8 @@ export default function DataUsagePage() {
           until you close the tab or start a new comparison.
         </li>
         <li>
-          <strong>This device</strong> keeps your saved quotes and theme choice in local storage
-          until you clear them.
+          <strong>This device</strong> keeps your saved quotes, your last comparison ask, and theme
+          choice in local storage until you clear them.
         </li>
         <li>
           <strong>The server</strong> keeps the finished turn, the rate-table rows it used and the

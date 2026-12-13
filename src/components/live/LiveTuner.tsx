@@ -222,6 +222,28 @@ export function hasTunableInput(message: UIMessage): boolean {
   return readInput(message) !== null;
 }
 
+/**
+ * How many controls the panel for these inputs actually exposes, so the
+ * entry copy can state the effort honestly instead of implying one slider
+ * (flexibility P3). Counts mirror the panels' Slider/Stepper/Segmented
+ * controls; household adds one for insurance cover and two for a loan
+ * only when those parts are priced.
+ */
+export function tuningControlCount(input: LiveInput): number {
+  switch (input.kind) {
+    case "medical":
+    case "medicalYear":
+      return 5;
+    case "household":
+      return 6 + (input.value.insurance ? 1 : 0) + (input.value.loan ? 2 : 0);
+    case "creditCardLimit":
+    case "simulate":
+      return 1;
+    default:
+      return 2;
+  }
+}
+
 function Panel({
   input,
   message,
@@ -362,6 +384,7 @@ export function LiveTuner({
         <div>
           <h2 className="font-sans text-title-2 font-bold text-ink">Adjust details</h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
+            {tuningControlCount(input)} {tuningControlCount(input) === 1 ? "control" : "controls"}.
             Move one number. The premium and the catch rebalance on this device, from the same
             datasets, indicative where the dataset is indicative.
           </p>
@@ -417,10 +440,15 @@ export function WhatIfSheet({
   open: boolean;
   onClose: () => void;
 }) {
+  const input = message ? readInput(message) : null;
+  const controlCount = input ? tuningControlCount(input) : null;
   return (
     <Sheet open={open} onClose={onClose} title="Adjust details" snap="tall">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-body text-ink-muted">
+          {controlCount !== null
+            ? `${controlCount} ${controlCount === 1 ? "control" : "controls"}. `
+            : ""}
           Move one number. The figures recompute on this device from the same datasets, indicative
           where the dataset is indicative, never a live quote. Nothing is sent back to the model.
         </p>

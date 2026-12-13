@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Bank, Car, CreditCard, Heartbeat } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwise,
+  ArrowRight,
+  Bank,
+  Car,
+  CreditCard,
+  Heartbeat,
+} from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { SPRING_TACTILE, TAP_SCALE } from "@/lib/motion";
 import { EditorialReveal, StaggerCard, StaggerDeck } from "@/components/motion/primitives";
@@ -30,7 +37,14 @@ const SUGGESTION_ICONS = {
  * "New comparison" lands on the settled hero instead of replaying it. */
 let heroPlayed = false;
 
-export function EmptyState({ composer }: { composer: ReactNode }) {
+export function EmptyState({
+  composer,
+  lastAsk,
+}: {
+  composer: ReactNode;
+  /** The last ask submitted on this device, offered back for editing — never auto-sent. */
+  lastAsk?: string | null;
+}) {
   const [played] = useState(() => heroPlayed);
   useEffect(() => {
     heroPlayed = true;
@@ -61,6 +75,34 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
       <EditorialReveal delay={0.12} duration={revealDuration} className="relative mt-6 sm:mt-7">
         {composer}
       </EditorialReveal>
+
+      {lastAsk ? (
+        <EditorialReveal delay={0.16} duration={revealDuration} className="relative mt-4">
+          <motion.button
+            type="button"
+            aria-describedby="entry-last-ask-action"
+            onClick={() => dispatchFillIntent(lastAsk)}
+            whileTap={{ scale: TAP_SCALE }}
+            transition={SPRING_TACTILE}
+            className="inline-flex min-h-11 w-full items-center gap-3 rounded-card border border-line bg-shell px-5 py-3 text-left shadow-rest transition-colors duration-micro ease-strong-out active:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span
+              aria-hidden
+              className="grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted"
+            >
+              <ArrowCounterClockwise aria-hidden className="size-4.5" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+              <span className="text-callout font-medium text-ink">Your last comparison</span>
+              <span className="max-w-full truncate text-footnote text-ink-muted">{lastAsk}</span>
+            </span>
+            <span id="entry-last-ask-action" className="sr-only">
+              Fills the box above with your last comparison. Check the details, then send when
+              ready.
+            </span>
+          </motion.button>
+        </EditorialReveal>
+      ) : null}
 
       <div role="group" aria-label="Example comparisons" className="relative mt-5">
         <EditorialReveal

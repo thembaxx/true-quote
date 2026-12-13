@@ -318,8 +318,9 @@ export function CompareSavedSheet({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   // The same remembered view choice as the comparison table, so the shelf
-  // opens the way the reader last left it.
-  const [diffOnly, setDiffOnly] = useDifferencesOnlyPreference(false);
+  // opens the way the reader last left it. First visit matches the
+  // generative compare card's differences-only default on both surfaces.
+  const [diffOnly, setDiffOnly] = useDifferencesOnlyPreference(true);
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
   // Swipe-to-remove works for touch and pointer alike (direction-locked,
   // so sheet scrolling is unaffected); the X button stays as the fallback.

@@ -704,7 +704,7 @@ test("settings switches appearance and it persists", async ({ page }) => {
   await expect(themeAfterReload).toBe("dark");
 });
 
-test("saved quotes compare side by side, differences only on request", async ({ page }) => {
+test("saved quotes compare side by side, differences only by default", async ({ page }) => {
   await page.goto("/");
   const now = Date.now();
   await page.evaluate(
@@ -761,15 +761,18 @@ test("saved quotes compare side by side, differences only on request", async ({ 
   await expect(matrixText).toContain("R4 119");
 
   const toggle = page.getByRole("button", { name: "Differences only" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await toggle.click();
+  // Differences-only is the shared first-visit default on both compare
+  // surfaces, so the identical risk row starts filtered out.
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(matrixText).not.toContain("Expected out-of-pocket");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
   const filteredText = await page.evaluate(
     () => document.querySelector("table")?.textContent?.replace(/\s+/g, " ") ?? "",
   );
-  // The identical risk row (R900 everywhere) is filtered out of the matrix.
-  await expect(filteredText).not.toContain("Expected out-of-pocket");
+  // Turning it off shows the identical risk row (R900 everywhere) again.
+  await expect(filteredText).toContain("Expected out-of-pocket");
   await expect(filteredText).toContain("Monthly");
 });
 

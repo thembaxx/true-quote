@@ -718,7 +718,7 @@ describe("desk", () => {
   );
 
   test(
-    "saved quotes compare side by side, differences only on request",
+    "saved quotes compare side by side, differences only by default",
     { tags: ["saved"] },
     async ({ app, screen, browser }) => {
       await app.open("/");
@@ -778,12 +778,15 @@ describe("desk", () => {
       await expect.poll(tableText).toContain("R4 119");
 
       const toggle = screen.getByRole("button", "Differences only");
-      await expect.poll(async () => toggle.getAttribute("aria-pressed")).toBe("false");
+      // Differences-only is the shared first-visit default on both compare
+      // surfaces, so the identical risk row starts filtered out.
+      await expect.poll(async () => toggle.getAttribute("aria-pressed")).toBe("true");
+      await expect.poll(tableText).not.toContain("Expected out-of-pocket");
       await toggle.click();
 
-      await expect(toggle).toHaveAttribute("aria-pressed", "true");
-      // The identical risk row (R900 everywhere) is filtered out of the matrix.
-      await expect.poll(tableText).not.toContain("Expected out-of-pocket");
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      // Turning it off shows the identical risk row (R900 everywhere) again.
+      await expect.poll(tableText).toContain("Expected out-of-pocket");
       await expect.poll(tableText).toContain("Monthly");
     },
   );

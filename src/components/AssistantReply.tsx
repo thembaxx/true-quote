@@ -214,7 +214,7 @@ export function AssistantReply({
     <OfferDetailProvider>
       <article className="relative flex flex-col gap-5">
         {/* Status and assumptions share one row so the answer starts sooner;
-            the audit feed sits below it, and the prose and deck that follow
+            the streaming audit feed sits below it, and the prose and deck that follow
             get the full section gap. While the turn is pending the row holds
             a 44px minimum — the height the assumptions group (with its
             Adjust button) takes the moment tool outputs land chips — so
@@ -260,8 +260,10 @@ export function AssistantReply({
             <AssumptionBar chips={chips} onChange={onChangeDetails} />
           </div>
 
-          {/* Real tool calls while the turn is priced; one measured line once it settles. */}
-          <UnderwritingAuditFeed message={message} streaming={streaming} />
+          {/* Real tool calls while the turn is priced. Once settled the same
+              feed renders below the caveats instead: workings on demand after
+              the decision aids, not before the answer (flexibility P5). */}
+          {streaming ? <UnderwritingAuditFeed message={message} streaming={streaming} /> : null}
         </div>
 
         <VerifiedScope blocked={blocked} turnId={message.id}>
@@ -337,6 +339,7 @@ export function AssistantReply({
         {caveats.map((props, index) => (
           <CaveatsCard key={index} title={props.title} items={props.items} />
         ))}
+        {!streaming ? <UnderwritingAuditFeed message={message} streaming={streaming} /> : null}
         <div id={"what-if-" + message.id} className="scroll-mt-4">
           <LiveTuner
             message={message}
