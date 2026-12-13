@@ -8,7 +8,9 @@ test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
 
   // First visit: the fullscreen opening setup covers the desk.
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
@@ -147,19 +149,22 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   // Wait for the dialog itself before clicking its tile: racing hydration
   // resolves /Medical aid/ to the entry example chip behind the dialog,
   // whose subtree then intercepts every click retry until timeout.
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Medical aid/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Increase adults" }).click();
-  await page.getByRole("button", { name: "Zero hospital co-payment" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByRole("heading", { name: "Which catch matters most to you?" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Network hospital restrictions" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toBeVisible();
+  await expect(page.getByText(/Optional, kept on this device/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Increase adults" }).click();
+  await page.getByRole("button", { name: "Zero hospital co-payment" }).click();
   await page.getByRole("button", { name: "Show side-by-side quotes" }).click();
 
   // Finishing runs the comparison straight away (no celebratory pause):
@@ -169,11 +174,15 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   await expect(page.getByText(/Compare medical aid for 3 adults and 2 children/)).toBeVisible();
   await expect(page.getByText(/zero hospital co-payment/)).toBeVisible();
   await expect(page.getByText(/network hospital restrictions/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toHaveCount(0);
 
   // Done on this device: a reload without the URL snapshot keeps it closed.
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toHaveCount(0);
 });
 
 test("settings replays onboarding and an abort keeps the saved calibration", async ({ page }) => {
@@ -212,7 +221,13 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
   await page.getByRole("button", { name: /Replay getting started/ }).click();
 
   // Pre-filled from the saved calibration: car is already chosen.
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Which catch matters most to you?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("button", { name: /R400\s000/ })).toHaveAttribute(
     "aria-pressed",
@@ -265,7 +280,9 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.goto("/");
 
   // The fullscreen setup is the first thing a phone visitor meets.
-  await expect(page.getByRole("heading", { name: "What are you comparing today?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+  ).toBeVisible();
   // The dev overlay badge parks over the header corner at phone widths.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),

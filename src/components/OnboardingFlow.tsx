@@ -10,6 +10,7 @@ import {
   Check,
   CreditCard,
   Heartbeat,
+  Lock,
   Minus,
   Plus,
   X,
@@ -348,11 +349,57 @@ function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 /**
- * The opening setup as a popup card over a blurred scrim: pick a
- * comparison, dial in its baseline, then choose which catch leads. Steps
- * move with buttons, the progress segments, or arrow keys, drifting
- * directionally (`StepTransition`); a step cannot be left forwards until
- * its choices are valid.
+ * Step 1 illustration, after Squint's illustrated onboarding screens
+ * (d_l7vya80c9hdu): a plain question becomes stacked quote cards, the front
+ * card carrying its catch banner and a verified seal. Built from divs and
+ * house tokens like `EmptyCollage`, so it costs no image request on metered
+ * data, shows bars instead of invented figures, and hides on short phones
+ * where the category rows need the height. Decorative: the headline and
+ * subtext already say what it shows.
+ */
+function ExplainCollage({ reduce }: { reduce: boolean | null }) {
+  return (
+    <motion.div
+      aria-hidden
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={spring.gentle}
+      className="relative mx-auto mb-5 h-28 w-full max-w-[300px] [@media(max-height:700px)]:hidden"
+    >
+      <span className="absolute bottom-5 left-0 size-10 rounded-full bg-sun/70" />
+      <span className="absolute left-1 top-1 flex items-center gap-1 rounded-full border border-line bg-shell px-3 py-2 shadow-rest">
+        <span className="size-1.5 rounded-full bg-accent/70" />
+        <span className="size-1.5 rounded-full bg-accent/50" />
+        <span className="size-1.5 rounded-full bg-accent/30" />
+      </span>
+      <span className="absolute right-2 top-3 flex h-24 w-44 rotate-[-5deg] flex-col gap-2 rounded-card border border-line bg-surface-2 p-3 shadow-rest">
+        <span className="h-2 w-1/2 rounded-full bg-accent/40" />
+        <span className="h-1.5 w-3/4 rounded-full bg-line-strong/60" />
+        <span className="h-1.5 w-2/3 rounded-full bg-line-strong/50" />
+        <span className="h-1.5 w-1/2 rounded-full bg-line-strong/60" />
+      </span>
+      <span className="absolute bottom-0 left-14 flex h-24 w-48 rotate-[3deg] flex-col gap-2 rounded-card border border-line bg-shell p-3 shadow-overlay">
+        <span className="inline-flex w-fit rounded-full bg-catch-soft px-2 py-0.5 text-caption font-semibold text-catch">
+          The catch leads
+        </span>
+        <span className="h-1.5 w-3/4 rounded-full bg-line-strong/60" />
+        <span className="h-1.5 w-1/2 rounded-full bg-line-strong/50" />
+      </span>
+      <span className="absolute right-6 top-16 grid size-9 place-items-center rounded-full bg-verify-soft text-verify shadow-rest">
+        <Check className="size-4.5" weight="bold" />
+      </span>
+    </motion.div>
+  );
+}
+
+/**
+ * The opening setup as a popup card over a blurred scrim: step 1 explains
+ * the desk with an illustration and picks a comparison, step 2 chooses
+ * which catch leads (optional), and step 3 optionally dials in the figures
+ * those quotes are priced on. Steps move with buttons, the progress
+ * segments, or arrow keys, drifting directionally (`StepTransition`); the
+ * category step cannot be left forwards until one is picked, catch picks
+ * are optional, and figures are validated when the setup finishes.
  * Purely local — the draft is kept in this tab's session draft while the
  * setup is open, so closing mid-replay resumes the edits next open (the
  * stored calibration is untouched until the setup finishes, which clears
@@ -455,11 +502,13 @@ export function OnboardingFlow({
             : draft.balanceZar >= 100 && draft.paymentZar >= 100
           : true;
 
-  const canAdvance = step === 1 ? category !== null : amountValid;
+  // Catch picks (step 2) are optional emphasis, so that step always
+  // advances. Figures (step 3) are validated when the setup finishes.
+  const canAdvance = step === 1 ? category !== null : true;
 
-  // Forwards progress is gated here: a step cannot be left forwards until
-  // its choices are valid. Buttons, segments and arrow keys all transition
-  // through `goTo`, which records the direction the slide should drift.
+  // Forwards progress is gated here: the category step needs a pick first.
+  // Buttons, segments and arrow keys all transition through `goTo`, which
+  // records the direction the slide should drift.
   const stepRef = useRef(step);
   useEffect(() => {
     stepRef.current = step;
@@ -467,12 +516,7 @@ export function OnboardingFlow({
 
   const goTo = (target: Step) => {
     if (target === step) return;
-    if (target > step) {
-      // Forwards only through valid slides: category first, amounts second.
-      if (step === 1 && !category) return;
-      if (target === 3 && !amountValid) return;
-      if (step === 2 && !amountValid) return;
-    }
+    if (target > step && step === 1 && !category) return;
     setDirection(target > step ? 1 : -1);
     setStep(target);
   };
@@ -529,9 +573,10 @@ export function OnboardingFlow({
 
   const stepSubtext = (slide: Step): string =>
     slide === 1
-      ? "Pick one to calibrate the rate tables. You can switch or combine anytime."
+      ? "Medical aid, car cover, personal loans and credit cards. Ask in plain words: figures are priced from the rate tables, and the catch leads every card."
       : slide === 2
-        ? category === "car"
+        ? "Optional: we lead every card with the fine print you want to avoid. Pick any that matter most."
+        : category === "car"
           ? "The value the cover is priced against."
           : category === "loan"
             ? "The amount and term priced side by side."
@@ -539,15 +584,14 @@ export function OnboardingFlow({
               ? draft.cardIntent === "limit"
                 ? "The limit the monthly-fee comparison is priced at."
                 : "What you owe, and what you can pay each month."
-              : "The household the premiums are priced for."
-        : "Optional: we lead every card with the fine print you want to avoid. Pick any that matter most.";
+              : "The household the premiums are priced for.";
 
   const slideTitle = (slide: Step): string =>
     slide === 1
-      ? "What are you comparing today?"
+      ? "Side-by-side quotes, catch first."
       : slide === 2
-        ? "Dial in the baseline"
-        : "Which catch matters most to you?";
+        ? "Which catch matters most to you?"
+        : "Dial in the baseline";
 
   // The pinned one-line summary above the footer CTA: the persistent anchor
   // across steps (Anything's fixed composer, translated). It only ever
@@ -581,37 +625,43 @@ export function OnboardingFlow({
   const categoryLeadCatch = category ? CATCHES_FOR_CATEGORY[category][0] : null;
 
   const renderSlide1 = () => (
-    <StaggerDeck
-      role="group"
-      aria-label="Comparison"
-      className="mt-5 flex flex-col gap-2.5 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:gap-2"
-    >
-      {CATEGORY_CARDS.map((card) => {
-        const selected = category === card.id;
-        return (
-          <StaggerCard key={card.id}>
-            <ChoiceRow
-              selected={selected}
-              onClick={() => update({ category: card.id })}
-              title={card.label}
-              detail={card.detail}
-              leading={
-                <IconTile selected={selected}>
-                  <card.Icon
-                    aria-hidden
-                    className="size-6"
-                    weight={selected ? "fill" : "regular"}
-                  />
-                </IconTile>
-              }
-            />
-          </StaggerCard>
-        );
-      })}
-    </StaggerDeck>
+    <>
+      <ExplainCollage reduce={reduce} />
+      <div className="mt-1">
+        <SectionLabel>Start with one</SectionLabel>
+      </div>
+      <StaggerDeck
+        role="group"
+        aria-label="Comparison"
+        className="mt-3 flex flex-col gap-2.5 [@media(max-height:700px)]:gap-2"
+      >
+        {CATEGORY_CARDS.map((card) => {
+          const selected = category === card.id;
+          return (
+            <StaggerCard key={card.id}>
+              <ChoiceRow
+                selected={selected}
+                onClick={() => update({ category: card.id })}
+                title={card.label}
+                detail={card.detail}
+                leading={
+                  <IconTile selected={selected}>
+                    <card.Icon
+                      aria-hidden
+                      className="size-6"
+                      weight={selected ? "fill" : "regular"}
+                    />
+                  </IconTile>
+                }
+              />
+            </StaggerCard>
+          );
+        })}
+      </StaggerDeck>
+    </>
   );
 
-  const renderSlide2 = () => {
+  const renderBaseline = () => {
     if (category === "car") {
       return (
         <div className="mt-7 flex flex-col gap-4">
@@ -859,7 +909,7 @@ export function OnboardingFlow({
     );
   };
 
-  const renderSlide3 = () => {
+  const renderCatches = () => {
     if (!category) return null;
     return (
       <div className="mt-7">
@@ -890,13 +940,32 @@ export function OnboardingFlow({
   };
 
   const renderSlide = (slide: Step): ReactNode =>
-    slide === 1 ? renderSlide1() : slide === 2 ? renderSlide2() : renderSlide3();
+    slide === 1 ? (
+      renderSlide1()
+    ) : slide === 2 ? (
+      renderCatches()
+    ) : (
+      <>
+        <div className="mt-5 flex items-start gap-3 rounded-card-sm border border-line bg-inset/60 p-3">
+          <IconTile selected={false}>
+            <Lock aria-hidden className="size-5" weight="bold" />
+          </IconTile>
+          <p className="text-footnote text-ink">
+            <span className="font-medium">Optional, kept on this device.</span> These figures stay
+            in this browser until you run a comparison. Tapping Show side-by-side quotes sends them
+            in that question so the rate tables can price it, and a shared link carries them too. No
+            account or phone number is asked, and leaving the defaults runs the example figures.
+          </p>
+        </div>
+        {renderBaseline()}
+      </>
+    );
 
   const segmentDisabled = (target: Step): boolean => {
     if (target <= step) return false;
-    if (step === 1 && !category) return true;
-    if (target === 3 && !amountValid) return true;
-    return step === 2 ? !amountValid : false;
+    // Only the category pick gates forwards travel. Catch picks are
+    // optional, and figures are validated when the setup finishes.
+    return step === 1 && !category;
   };
 
   return (

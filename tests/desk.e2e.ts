@@ -67,7 +67,7 @@ describe("desk", () => {
     await app.open("/");
 
     // First visit: the fullscreen opening setup covers the desk.
-    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
 
     await screen.getByRole("button", "Close setup").click();
 
@@ -105,17 +105,18 @@ describe("desk", () => {
       // Wait for the dialog itself before clicking its tile: racing hydration
       // resolves /Medical aid/ to the entry example chip behind the dialog,
       // whose subtree then intercepts every click retry until timeout.
-      await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
       await screen.getByRole("button", /Medical aid/).click();
-      await screen.getByRole("button", "Continue").click();
-      await expect(screen.getByRole("heading", "Dial in the baseline")).toBeVisible();
-
-      await screen.getByRole("button", "Increase adults").click();
-      await screen.getByRole("button", "Zero hospital co-payment").click();
       await screen.getByRole("button", "Continue").click();
       await expect(screen.getByRole("heading", "Which catch matters most to you?")).toBeVisible();
 
       await screen.getByRole("button", "Network hospital restrictions").click();
+      await screen.getByRole("button", "Continue").click();
+      await expect(screen.getByRole("heading", "Dial in the baseline")).toBeVisible();
+      await expect(screen.getByText(/Optional, kept on this device/)).toBeVisible();
+
+      await screen.getByRole("button", "Increase adults").click();
+      await screen.getByRole("button", "Zero hospital co-payment").click();
       await screen.getByRole("button", "Show side-by-side quotes").click();
 
       // Finishing runs the comparison straight away (no celebratory pause):
@@ -127,11 +128,11 @@ describe("desk", () => {
       ).toBeVisible();
       await expect(screen.getByText(/zero hospital co-payment/)).toBeVisible();
       await expect(screen.getByText(/network hospital restrictions/)).toBeVisible();
-      await expect(screen.getByRole("heading", "What are you comparing today?")).toHaveCount(0);
+      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
 
       // Done on this device: a reload without the URL snapshot keeps it closed.
       await app.open("/");
-      await expect(screen.getByRole("heading", "What are you comparing today?")).toHaveCount(0);
+      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
     },
   );
 
@@ -176,7 +177,9 @@ describe("desk", () => {
       await screen.getByRole("button", /Replay getting started/).click();
 
       // Pre-filled from the saved calibration: car is already chosen.
-      await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+      await screen.getByRole("button", "Continue").click();
+      await expect(screen.getByRole("heading", "Which catch matters most to you?")).toBeVisible();
       await screen.getByRole("button", "Continue").click();
       await expect(screen.getByRole("button", /R400\s000/)).toHaveAttribute("aria-pressed", "true");
 
@@ -236,7 +239,7 @@ describe("desk", () => {
     await app.open("/");
 
     // The fullscreen setup is the first thing a phone visitor meets.
-    await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
+    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
     // The dev overlay badge parks over the header corner at phone widths.
     await browser.evaluate(() => {
       document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
