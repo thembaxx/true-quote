@@ -109,6 +109,33 @@ describe("parseIntent fail-closed cases (null keeps the model turn)", () => {
     ).toBeNull();
   });
 
+  it("a later correction outranks an older submitted card (loan)", () => {
+    const parsed = parseIntent([
+      "Compare personal loans.\nDetails from the intake card:\n- principalZar: R150 000\n- termMonths: 36",
+      "Compare personal loans: borrow R200 000 over 60 months",
+    ]);
+    expect(parsed?.tool).toBe("calculateCreditOptions");
+    expect(parsed?.args).toMatchObject({ principalZar: 200000, termMonths: 60 });
+  });
+
+  it("a tier restriction survives an intake-card continuation", () => {
+    const parsed = parseIntent([
+      "Compare hospital-only medical aid for 2 adults and 2 children aged 7 and 9",
+      "Details from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2",
+    ]);
+    expect(parsed?.tool).toBe("searchMedicalPlans");
+    expect(parsed?.args).toMatchObject({ children: 2, tiers: ["hospital-only"] });
+  });
+
+  it("a bare correction continues the earlier ask with the corrected count", () => {
+    const parsed = parseIntent([
+      "Compare medical aid for 2 adults and 2 children aged 7 and 9",
+      "make that 3 adults",
+    ]);
+    expect(parsed?.tool).toBe("searchMedicalPlans");
+    expect(parsed?.args).toMatchObject({ children: 2, adults: 3, childAges: [7, 9] });
+  });
+
   it("incomplete insurance (no age where age is required) stays with the model", () => {
     expect(parseIntent(["Car insurance for my car worth R350 000"])).toBeNull();
   });

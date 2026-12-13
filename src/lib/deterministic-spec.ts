@@ -617,14 +617,18 @@ export function resolveRenderedSpec(
   options: { builderOnly?: boolean } = {},
 ): Spec | null {
   const built = buildSpecFromToolParts(parts);
-  if (!built) return modelSpec;
-  if (!verifySpec(built, parts).ok) return modelSpec;
 
   // Builder-only (plan 037 kill switches): the model path is paused for
-  // grounding failures, so no grafting and no model-spec fallback. The
-  // built spec already verified above; when nothing built verifies the
-  // model spec stands only so the failure still surfaces as a failure.
-  if (options.builderOnly) return built;
+  // grounding failures, so the built spec is the only spec of record and
+  // there is no model-spec fallback at all. Null means nothing built
+  // verified; callers that enforce builder-only must fail the turn then,
+  // never fall back to the model's spec.
+  if (options.builderOnly) {
+    return built && verifySpec(built, parts).ok ? built : null;
+  }
+
+  if (!built) return modelSpec;
+  if (!verifySpec(built, parts).ok) return modelSpec;
 
   if (!modelSpec) return built;
 

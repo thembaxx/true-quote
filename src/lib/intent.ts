@@ -157,6 +157,19 @@ function tiersIn(text: string): string[] | undefined {
   return tiers.length > 0 ? tiers : undefined;
 }
 
+/**
+ * Tiers from the most recent text that mentions any tier. An intake-card
+ * continuation carries no tier words, so the restriction from the ask it
+ * answers must survive; a later tier mention replaces it whole.
+ */
+function tiersInTexts(texts: readonly string[]): string[] | undefined {
+  for (let index = texts.length - 1; index >= 0; index -= 1) {
+    const tiers = tiersIn(texts[index]);
+    if (tiers) return tiers;
+  }
+  return undefined;
+}
+
 /** The single Rand amount, only when the text carries exactly one. */
 function soleAmount(text: string): number | undefined {
   const amounts = randAmountsIn(text);
@@ -186,11 +199,10 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
   if (!latest || declinedDetails(latest) || COUNTERFACTUAL.test(latest)) return null;
 
   let selected = toolsForText(latest);
-  // A submitted intake card arrives as its own message with no product
-  // words in it; the ask it answers is the most recent earlier text that
-  // routes somewhere. That continuation is unambiguous: detail lines only
-  // ever answer the pending card.
-  if (selected.length === 0 && latest.includes("Details from the intake card:")) {
+  // A submitted intake card (or a bare correction like "make that 3
+  // adults") arrives with no product words in its own text; the ask it
+  // continues is the most recent earlier text that routes somewhere.
+  if (selected.length === 0) {
     for (let index = texts.length - 2; index >= 0; index -= 1) {
       const earlier = toolsForText(texts[index]);
       if (earlier.length > 0) {
@@ -209,17 +221,34 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
   const evidence = texts.join("\n");
   const submitted = submittedDetailsFromTexts(texts);
   const stated = mergeStatedDetails(texts);
+  // Values stated in the latest text itself (prose or its own detail
+  // lines) outrank older submitted values: "make that 3 adults" after a
+  // card that said 2 is a correction, not a contradiction to ignore.
+  const latestSubmitted = submittedDetailsFromTexts([latest]);
+  const latestStated = mergeStatedDetails([latest]);
   const num = (key: string): number | undefined => {
     const value = submitted[key];
     return typeof value === "number" ? value : undefined;
   };
 
   if (tool === "searchMedicalPlans" || tool === "planMedicalYear") {
-    const children = num("children") ?? stated.children;
+    const children =
+      (typeof latestSubmitted.children === "number" ? latestSubmitted.children : undefined) ??
+      latestStated.children ??
+      num("children") ??
+      stated.children;
     if (children === undefined) return null;
-    const childAgesRaw = submitted.childAges ?? stated.childAges;
+    const childAgesRaw =
+      (Array.isArray(latestSubmitted.childAges) ? latestSubmitted.childAges : undefined) ??
+      latestStated.childAges ??
+      submitted.childAges ??
+      stated.childAges;
     const args: Record<string, unknown> = { children };
-    const adults = num("adults") ?? stated.adults;
+    const adults =
+      (typeof latestSubmitted.adults === "number" ? latestSubmitted.adults : undefined) ??
+      latestStated.adults ??
+      num("adults") ??
+      stated.adults;
     if (adults !== undefined) args.adults = adults;
     // A partial age list must never be trusted: omit it whole (the schema
     // refinement would reject a mismatched list anyway).
@@ -238,7 +267,7 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
     }
     const providers = providersFor(tool, evidence);
     if (providers) args.providers = providers;
-    const tiers = tiersIn(latest);
+    const tiers = tiersInTexts(texts);
     if (tiers) args.tiers = tiers;
     return validate(tool, args);
   }
@@ -246,13 +275,15 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
   if (tool === "searchInsuranceQuotes") {
     const product = productsForText(latest).find((def) => def.insuranceProduct)?.insuranceProduct;
     if (!product) return null;
+    // Latest prose anchors outrank an older card value (a correction);
+    // detail lines in the latest text parse to the submitted value itself.
     const sumInsured =
-      num("sumInsuredZar") ??
       anchoredAmount(latest, [
         /(?:sum insured|insured for|cover(?:ed)? (?:of|for)|value of|worth)\s*(?:for\s*)?(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?/i,
         /(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?[^.]{0,30}\b(?:sum insured|insured|cover)\b/i,
       ]) ??
-      soleAmount(latest);
+      soleAmount(latest) ??
+      num("sumInsuredZar");
     if (sumInsured === undefined) return null;
     const args: Record<string, unknown> = { product, sumInsuredZar: sumInsured };
     const ageYears = num("ageYears") ?? stated.ageYears;
@@ -266,13 +297,13 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
 
   if (tool === "calculateCreditOptions" || tool === "calculateHomeLoanOptions") {
     const principal =
-      num("principalZar") ??
       anchoredAmount(latest, [
         /(?:borrow|loan of|loan for|bond of|mortgage of|financ\w+)\s*(?:a\s*)?(?:(?<![A-Za-z])R\s?)?([\d][\d\s,]*)(?:\s*(million|miljoen))?/i,
         /(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?[^.]{0,25}\b(?:loan|bond|mortgage)\b/i,
       ]) ??
-      soleAmount(latest);
-    const termMonths = num("termMonths") ?? termMonthsIn(latest);
+      soleAmount(latest) ??
+      num("principalZar");
+    const termMonths = termMonthsIn(latest) ?? num("termMonths");
     if (principal === undefined || termMonths === undefined) return null;
     const args: Record<string, unknown> = { principalZar: principal, termMonths };
     const budget = num("maxMonthlyBudgetZar");
@@ -284,12 +315,12 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
 
   if (tool === "searchCreditCards") {
     const desired =
-      num("desiredLimitZar") ??
       anchoredAmount(latest, [
         /(?:credit limit|limit) of\s*(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?/i,
         /(?:want|need|looking for)[^.]{0,30}(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?[^.]{0,20}\blimit\b/i,
       ]) ??
-      soleAmount(latest);
+      soleAmount(latest) ??
+      num("desiredLimitZar");
     if (desired === undefined) return null;
     const args: Record<string, unknown> = { desiredLimitZar: desired };
     const providers = providersFor(tool, evidence);
@@ -299,17 +330,15 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
 
   if (tool === "calculateCreditCardOptions") {
     const balance =
-      num("balanceZar") ??
       anchoredAmount(latest, [
         /(?:balance|owe|owes|owed|outstanding)[^.]{0,30}?(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?/i,
         /(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?[^.]{0,25}\b(?:balance|owed|outstanding)\b/i,
-      ]);
+      ]) ?? num("balanceZar");
     const payment =
-      num("monthlyPaymentZar") ??
       anchoredAmount(latest, [
         /(?:pay|paying|payment of|pay)\b[^.]{0,30}?(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?/i,
         /(?<![A-Za-z])R\s?([\d][\d\s,]*)(?:\s*(million|miljoen))?[^.]{0,25}\b(?:a month|per month|monthly)\b/i,
-      ]);
+      ]) ?? num("monthlyPaymentZar");
     if (balance === undefined || payment === undefined || balance === payment) return null;
     const args: Record<string, unknown> = { balanceZar: balance, monthlyPaymentZar: payment };
     const budget = num("maxMonthlyBudgetZar");

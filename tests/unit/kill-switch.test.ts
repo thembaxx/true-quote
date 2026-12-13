@@ -17,6 +17,9 @@ import {
   summariseSince,
   type AppEvent,
 } from "@/lib/events";
+import { resolveRenderedSpec } from "@/lib/deterministic-spec";
+import { verifySpec } from "@/lib/verify/grounding";
+import { tools } from "@/lib/tools";
 
 const turn = (turnOk: boolean) => ({ turnOk });
 const turnEvent = (at: number, turnOk: boolean, category?: string): AppEvent => ({
@@ -95,6 +98,42 @@ describe("model surface selection", () => {
     expect(modelSurfaceFor("credit", { paused, builderOnly })).toBe("builder-only");
     expect(modelSurfaceFor("insurance", { journalBreached: true })).toBe("builder-only");
     expect(modelSurfaceFor("insurance", {})).toBe("model");
+  });
+});
+
+describe("builder-only spec resolution (CodeRabbit findings)", () => {
+  const modelSpec = {
+    root: "main",
+    elements: { main: { type: "MedicalAidCard", props: { title: "Model composed" } } },
+  } as unknown as Parameters<typeof resolveRenderedSpec>[0];
+
+  it("never falls back to the model spec when nothing built", () => {
+    expect(resolveRenderedSpec(modelSpec, [], { builderOnly: true })).toBeNull();
+    // Without the switch the model spec still stands (existing behaviour).
+    expect(resolveRenderedSpec(modelSpec, [])).toBe(modelSpec);
+  });
+
+  it("returns the built spec ungrafted under builder-only", async () => {
+    const output = await tools.searchMedicalPlans.execute(
+      { children: 2, adults: 2, childAges: [7, 9] },
+      { toolCallId: "ks-1", messages: [], context: {} as never },
+    );
+    const parts = [{ type: "tool-searchMedicalPlans", output }];
+    const built = resolveRenderedSpec(null, parts);
+    expect(built).not.toBeNull();
+
+    const withExtra = structuredClone(built!) as unknown as NonNullable<typeof modelSpec>;
+    (withExtra.elements as Record<string, unknown>).extra = {
+      type: "CompareTableCard",
+      props: {},
+    };
+    const resolved = resolveRenderedSpec(withExtra, parts, { builderOnly: true });
+    expect(resolved).not.toBeNull();
+    expect(verifySpec(resolved!, parts).ok).toBe(true);
+    const types = Object.values(resolved!.elements as Record<string, { type?: unknown }>).map(
+      (el) => el.type,
+    );
+    expect(types).not.toContain("CompareTableCard");
   });
 });
 

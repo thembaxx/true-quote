@@ -115,6 +115,23 @@ describe("deterministic fast path", () => {
     }
   });
 
+  it("a follow-up correction cannot bypass a paused category", async () => {
+    process.env.PAUSED_CATEGORIES = "medical";
+    try {
+      const r = await post([
+        "Compare medical aid for 2 adults and 2 children aged 7 and 9.",
+        "make that 3 adults",
+      ]);
+      assert.equal(r.status, 200, r.body.slice(0, 300));
+      assert.ok(r.body.includes("Temporarily unavailable"), "pause applies to the continued ask");
+      assert.equal(r.factoryUsed, false);
+      assert.equal(r.turn?.figures, 0);
+      assert.equal(r.turn?.rows.length, 0);
+    } finally {
+      delete process.env.PAUSED_CATEGORIES;
+    }
+  });
+
   it("an ambiguous amount falls through to the model path (503 without a key)", async () => {
     const r = await post(["personal loan R100 000 or R200 000 over 36 months"]);
     assert.equal(r.status, 503, "no guessed price and no silent model spend");

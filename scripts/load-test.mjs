@@ -13,8 +13,9 @@
 // Two-instance warning: two URLs sharing one DATA_DIR tests WAL locking on
 // one host, not multi-instance serving. Both processes open the same
 // SQLite file on the same filesystem, so a pass here does not prove two
-// hosts can share the store. Cross-process lock behaviour still needs the
-// seeded recorded turn described by --check-config.
+// hosts can share the store. The --lock-test mode below seeds a recorded
+// turn in a throwaway shared DATA_DIR and races two confirm processes on
+// one decision: the invariant is one bound reference and one bind event.
 //
 // Model, stated honestly: closed-loop. --concurrency workers each issue
 // the next request only after the previous one finishes, so the exercised
@@ -33,9 +34,16 @@
 // Exit codes: 0 pass (or valid --check-config), 1 fail versus the p95 bar
 // or any request error, 2 usage / no verdict.
 
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 const USAGE = [
   "usage: node scripts/load-test.mjs [--base-url <url> ...] [--concurrency N] [--requests N] [--timeout-ms N] --p95-ms <required> --forecast-rps <required>",
   "       node scripts/load-test.mjs --check-config --base-url <url> --base-url <url>",
+  "       node scripts/load-test.mjs --lock-test",
   "required bars must be pre-registered by the operator; this script invents none.",
 ].join("\n");
 
@@ -53,6 +61,7 @@ function parseArgs(argv) {
     p95Ms: null,
     forecastRps: null,
     checkConfig: false,
+    lockTest: false,
     errors: [],
   };
   const needValue = (flag, index) => {
@@ -83,6 +92,8 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--check-config") {
       args.checkConfig = true;
+    } else if (arg === "--lock-test") {
+      args.lockTest = true;
     } else if (arg === "--base-url") {
       const value = needValue(arg, i);
       if (value !== null) {
@@ -265,6 +276,119 @@ async function runLoad(args) {
   return pass ? 0 : 1;
 }
 
+function runWorker(mode, env) {
+  return new Promise((resolve) => {
+    const workerPath = fileURLToPath(new URL("./lib/lock-worker.mjs", import.meta.url));
+    const child = spawn(process.execPath, [workerPath, mode], {
+      env: { ...process.env, ...env },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => (stdout += chunk));
+    child.stderr.on("data", (chunk) => (stderr += chunk));
+    child.on("error", (error) => resolve({ code: 2, stdout, stderr: String(error) }));
+    child.on("close", (code) => resolve({ code: code ?? 2, stdout, stderr }));
+  });
+}
+
+function lastJsonLine(stdout) {
+  const lines = stdout.split("\n").filter((line) => line.trim().startsWith("{"));
+  if (lines.length === 0) return null;
+  try {
+    return JSON.parse(lines[lines.length - 1]);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cross-process confirm race on one shared SQLite store (one host, WAL).
+ * Seeds a recorded ok turn + proposed decision in a throwaway DATA_DIR,
+ * then releases two worker processes on the same confirm at once. Pass
+ * means both return the one bound reference and exactly one bind event
+ * exists. This does not prove multi-host serving (plan 014).
+ */
+async function runLockTest() {
+  const dir = mkdtempSync(join(tmpdir(), "truequote-locktest-"));
+  const baseEnv = { DATA_DIR: dir };
+  try {
+    console.log("lock-test: seeding a recorded turn in a throwaway shared DATA_DIR");
+    const turnId = `lock-turn-${Date.now()}`;
+    const chatId = `lock-chat-${Date.now()}`;
+    const seeded = await runWorker("seed", {
+      ...baseEnv,
+      LOCK_TURN_ID: turnId,
+      LOCK_CHAT_ID: chatId,
+    });
+    const seedJson = lastJsonLine(seeded.stdout);
+    const proposed = seedJson?.proposed;
+    const decisionId = proposed?.decisionId ?? proposed?.id;
+    if (seeded.code !== 0 || !decisionId) {
+      console.log("FAIL: seed worker did not propose a decision");
+      console.log(`seed exit=${seeded.code} stdout=${seeded.stdout.slice(-400)}`);
+      console.log(`seed stderr=${seeded.stderr.slice(-400)}`);
+      return 1;
+    }
+    console.log(
+      `seeded decision ${decisionId} for ${seedJson.quote?.productId ?? "unknown product"}`,
+    );
+
+    const consumerEnv = { ...baseEnv, LOCK_DECISION_ID: decisionId };
+    const racers = [0, 1].map((index) => {
+      const readyFile = join(dir, `ready-${index}.txt`);
+      const result = runWorker("race", {
+        ...consumerEnv,
+        LOCK_READY_FILE: readyFile,
+        LOCK_GO_FILE: join(dir, "go.txt"),
+      });
+      return { readyFile, result };
+    });
+    const deadline = Date.now() + 60000;
+    while (!racers.every((racer) => existsSync(racer.readyFile))) {
+      if (Date.now() > deadline) {
+        console.log("FAIL: a race worker never became ready");
+        return 1;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    writeFileSync(join(dir, "go.txt"), "go");
+    const results = await Promise.all(racers.map((racer) => racer.result));
+    const confirms = results.map((r) => lastJsonLine(r.stdout)?.confirmed);
+    for (const [index, result] of results.entries()) {
+      if (result.code !== 0) {
+        console.log(`racer ${index} exit=${result.code} stderr=${result.stderr.slice(-400)}`);
+      }
+    }
+    const references = confirms.map((c) => c?.reference).filter(Boolean);
+    const allBound = confirms.every(
+      (c) => c?.status === "bound" && typeof c.reference === "string",
+    );
+
+    const inspected = await runWorker("inspect", consumerEnv);
+    const inspection = lastJsonLine(inspected.stdout);
+    const oneBind = inspection?.bindEvents === 1;
+    const oneReference =
+      references.length === 2 &&
+      references[0] === references[1] &&
+      inspection?.boundForDecision === 1;
+
+    console.log(
+      `race: statuses=${confirms.map((c) => c?.status ?? "none").join(",")} same-reference=${references.length === 2 && references[0] === references[1]}`,
+    );
+    console.log(
+      `store: boundForDecision=${inspection?.boundForDecision ?? "?"} bindEvents=${inspection?.bindEvents ?? "?"} (one host, shared SQLite file; not multi-host serving)`,
+    );
+    const pass = allBound && oneReference && oneBind;
+    console.log(
+      `verdict: ${pass ? "PASS" : "FAIL"} (exactly one bound reference across two processes)`,
+    );
+    return pass ? 0 : 1;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const args = parseArgs(process.argv.slice(2));
 
 if (args.errors.length > 0) {
@@ -275,6 +399,10 @@ if (args.errors.length > 0) {
 
 if (args.checkConfig) {
   process.exit(printCheckConfig(args));
+}
+
+if (args.lockTest) {
+  process.exit(await runLockTest());
 }
 
 if (args.p95Ms === null || args.forecastRps === null) {

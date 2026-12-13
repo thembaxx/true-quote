@@ -204,7 +204,20 @@ export function createGenerateHandler(
       );
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
     const evidenceText = userTexts.join("\n");
-    const selectedTools = toolsForText(latestUserText);
+    // Effective selection: a bare continuation ("make that 3 adults") names
+    // no product in its own text, so the most recent earlier ask supplies
+    // the tools. Pause and surface decisions must use this effective
+    // selection, or a follow-up could bypass a paused category that the
+    // deterministic parser (which reads the whole transcript) still prices.
+    const selectedTools = ((): ReturnType<typeof toolsForText> => {
+      const latestTools = toolsForText(latestUserText);
+      if (latestTools.length > 0) return latestTools;
+      for (let index = userTexts.length - 2; index >= 0; index -= 1) {
+        const earlier = toolsForText(userTexts[index]);
+        if (earlier.length > 0) return earlier;
+      }
+      return latestTools;
+    })();
     const missing = missingRequiredDetails(latestUserText, userTexts);
     const uncollectable = requirementsForTools(selectedTools)
       .filter((requirement) => requirement.field === null)

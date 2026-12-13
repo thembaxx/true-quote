@@ -987,7 +987,13 @@ export default function QuoteDesk() {
     try {
       const query = new URLSearchParams(window.location.search).get("q")?.trim();
       prompt = window.sessionStorage.getItem(PENDING_PROMPT_KEY) ?? query ?? prompt;
-      if (query) window.history.replaceState(null, "", "/");
+      if (query) {
+        // Remove only q: a combined link may also carry ?plan=, which the
+        // WhatsApp landing effect below still needs to see (and strip).
+        const url = new URL(window.location.href);
+        url.searchParams.delete("q");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      }
     } catch {
       // The module variable is enough.
     }
@@ -1014,6 +1020,14 @@ export default function QuoteDesk() {
       const url = new URL(window.location.href);
       const plan = url.searchParams.get("plan")?.trim();
       if (!plan) return;
+      if (url.searchParams.has("q")) {
+        // An explicit ?q= question already filled the composer above; it
+        // wins. Strip the plan param so the URL ends clean, without a
+        // second fill overwriting the person's question.
+        url.searchParams.delete("plan");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+        return;
+      }
       words = plan.replace(/-/g, " ").replace(/\s+/g, " ").trim();
       url.searchParams.delete("plan");
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);

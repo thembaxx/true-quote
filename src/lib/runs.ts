@@ -179,6 +179,20 @@ function turnFrom(
         report = effectiveReport;
       }
     }
+    // Builder-only enforcement at the journal (the lock evidence): a priced
+    // turn counts as verified only when the built spec itself verifies.
+    // Gate turns carry no tool parts and no figures, so they are exempt:
+    // their cards are already deterministic server output.
+    if (meta.builderOnly && (evidence.parts.length > 0 || report.figures > 0)) {
+      const effective = resolveRenderedSpec(evidence.spec, evidence.parts, {
+        builderOnly: true,
+      });
+      const effectiveReport = effective ? verifySpec(effective, evidence.parts) : null;
+      report =
+        effectiveReport?.ok && effectiveReport.figures > 0
+          ? effectiveReport
+          : { ...report, ok: false };
+    }
   }
   const grounding = readGrounding(evidence.parts);
   return {
@@ -546,7 +560,10 @@ export async function openRunJournal(
         closed = true;
         await handle.close().catch(() => {});
       }
-      activeJournals.delete(chatId);
+      // Ownership of the chat slot is released only after cleanup below:
+      // releasing it before the stat/commit wait would let a reopened
+      // journal truncate this same stream file (same inode) and then have
+      // its file removed by this abort.
       // Journal ratchet (plan 037): a cut-short turn must not vanish from the
       // record, or failed turns understate the revert rate and never become
       // grounding fixtures. Record it as a failed, aborted turn, unless the
@@ -574,6 +591,7 @@ export async function openRunJournal(
       }
       await rm(file, { force: true }).catch(() => {});
       await rm(doneFile(chatId), { force: true }).catch(() => {});
+      activeJournals.delete(chatId);
     },
   };
 }
