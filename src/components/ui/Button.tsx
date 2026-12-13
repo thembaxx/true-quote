@@ -9,7 +9,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outl
 export type ButtonSize = "sm" | "md";
 
 /**
- * Variants, per the Uber v2 button spec (design/uber-v2.design.md).
+ * Variants, per the Uber button spec (design/uber.design.md).
  * `primary` is the electric blue pill: accent-fill #0000EE with white
  * text at 9.40:1, hover/pressed deepening to pressed blue #0000CC
  * (11.22:1). The fill stays blue in dark. `secondary` is the white

@@ -42,7 +42,7 @@ export const spring = {
 } as const;
 
 /** Mirror of --duration-* in globals.css (seconds here, ms there). The
- * values are the v2 spec tiers mapped by speed: micro and short share
+ * values are the spec tiers mapped by speed: micro and short share
  * duration-fast (200ms), medium is duration-base (500ms) and long is
  * duration-slow (1500ms), kept for orchestrated sequences. */
 export const duration = {

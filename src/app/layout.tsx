@@ -9,7 +9,7 @@ import "./globals.css";
 const Analytics = () => null;
 
 // Geist only (see the font tokens in globals.css): the spec's
-// UberMove/UberMoveText are proprietary, so Geist stands in (the v2
+// UberMove/UberMoveText are proprietary, so Geist stands in (the
 // spec's fallback stack names system fonts only; Geist is the
 // self-hosted cut already bundled here, at the spec's 700 display
 // weight and 400/500 text weights; normal tracking
