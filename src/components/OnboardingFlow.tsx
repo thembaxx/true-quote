@@ -1005,7 +1005,7 @@ export function OnboardingFlow({
             }
             transition={spring.gentle}
             data-material="surface"
-            className="squircle flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell shadow-overlay"
+            className="flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell shadow-overlay"
           >
             <header className="shrink-0 px-6 pt-4 sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
@@ -1090,7 +1090,7 @@ export function OnboardingFlow({
                           headingRefs.current[step] = el;
                         }}
                         tabIndex={-1}
-                        className="text-balance text-title-1 font-normal text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                        className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
                       >
                         {slideTitle(step)}
                       </h2>

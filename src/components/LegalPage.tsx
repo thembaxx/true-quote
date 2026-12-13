@@ -54,7 +54,7 @@ export function LegalPage({
         {toc && toc.length > 0 && (
           <nav
             aria-label="Contents"
-            className="squircle mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+            className="mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
           >
             <h2 className="text-caption font-semibold text-ink-subtle">Contents</h2>
             <ol className="mt-2 flex flex-col">

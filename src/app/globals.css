@@ -9,68 +9,80 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Quiet Swiss alabaster + precision indigo ------------------
-   * Blue-tinted alabaster (#F7F8FB) grounds the reading canvas; elevated
-   * paper cards (#FFFFFF) sit on it with 1px hairlines (#E2E6EF) and cool
-   * stone inset wells (#EEF1F6) — every neutral shares the same blue hue
-   * as the ink (#141418) and the indigo, so no shade drifts warm.
-   * Precision indigo (#3424D4) leads interactive actions and
-   * active rank indicators. Every semantic pairing is verified by
-   * `check:contrast` across light, dark, and increased-contrast modes
-   * at WCAG enhanced (AAA) thresholds: 7:1 for text, 4.5:1 for large
-   * text, 3:1 for meaningful UI boundaries. Secondary ink and the
-   * semantic steps were deepened (light) / lifted (dark) to clear 7:1
-   * on their washes, not merely 4.5:1, because fine print read in
-   * daylight on a phone is decision text here, not decoration.
+  /* ---- Colour: Lyft magenta over cordovan (design/lyft.design.md) -------
+   * The spec's primitives land on this file's semantic tokens, so every
+   * component keeps reading purpose names while the values are Lyft's:
+   * purple-magenta primary #820076 carries every primary CTA and the
+   * accent text role (white on it is 9.50:1); cordovan ink #1d0c17 is
+   * the text layer (18.80:1 on white); the page ground is the warm
+   * canvas #F1F0EC with white shell cards on it, so the polarity flip
+   * between warm ground and white surface is the depth cue, exactly as
+   * the spec uses warm bands against white. Hairlines are the spec's
+   * #E7E5E5 (soft) and #B9B2B4 (pill border) steps; both are decorative
+   * lines only, never the meaningful-boundary step: --color-edge stays
+   * at ink-secondary #473A40 so controls still clear 3:1.
+   *
+   * Three spec roles are fenced by the AAA contract below, not promoted:
+   * highlight #CF0090 is a stroke/icon role at the 3:1 non-text bar
+   * (white on it clears large text), never sentence text or a fill;
+   * lyft-pink #FF00BF
+   * (3.07:1 on the warm canvas) is a graphic/wordmark voltage at the
+   * 3:1 non-text bar, never text; the data-intensity hexes stay out of
+   * the marketing surface per the spec. Sentence text is held to WCAG
+   * enhanced (AAA) by `check:contrast` in light, dark and increased-
+   * contrast modes: 7:1 for text, 4.5:1 for large text, 3:1 for
+   * meaningful UI boundaries. Fine print is decision text here, so
+   * that bar does not bend for the hotter pinks.
    * -------------------------------------------------------------------- */
-  --color-ls-purple: #3424d4;
-  --color-hero: #3424d4;
+  --color-ls-purple: #820076; /* legacy raw-token name; now the Lyft primary */
+  --color-hero: #820076;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #dfe4ff; /* tinted soft-white, never a second pure white */
+  --color-on-hero-soft: #f9d7fb; /* primary tinted soft-white on the magenta band */
   --color-sunshine: #ffc233;
   --color-announcement: #ffc233;
   --color-on-announcement: #3d2408; /* deep amber-brown tint on yellow, not black */
-  --color-hot-pink: #c9184a;
-  --color-pink-soft: #fdecef;
-  --color-plum: #8b82ff;
-  --color-tangerine: #ff571f;
-  --color-link-blue: #0b4f7a;
-  --color-trust-green: #0d5834;
-  --color-alert-red: #9c0f36;
-  --color-brand-mark: #ffffff; /* white receipt glyph inside the indigo brand tile */
-  --color-mark-bg: #3424d4; /* precision indigo brand-mark square */
-  --color-mark-ink: #3424d4; /* precision check inside the white receipt */
-  --color-canvas: #f7f8fb; /* blue-tinted alabaster page ground */
-  --color-canvas-light: #f7f8fb;
-  --color-canvas-deep: #eef1f6; /* blue-tinted stone well */
-  --color-surface: #ffffff; /* crisp elevated paper surface */
-  --color-surface-1: #eef1f6;
-  --color-surface-2: #eef0fd; /* restrained indigo wash */
+  --color-highlight: #cf0090; /* Lyft highlight pink: strokes, icons, large text only */
+  --color-pink-soft: #ecb1f7; /* spec primary-soft pastel wash */
+  --color-plum: #e7e2ff; /* spec surface-pastel, illustration role */
+  --color-tangerine: #9e006d; /* legacy raw-token name; now primary-active */
+  --color-link-blue: #820076; /* legacy raw-token name; links are the primary per spec */
+  --color-trust-green: #0d5834; /* keeps the verify green (functional, not brand) */
+  --color-alert-red: #9c0f36; /* keeps the warn crimson (functional, not brand) */
+  --color-brand-mark: #ffffff; /* white receipt glyph inside the brand tile */
+  --color-mark-bg: #820076; /* Lyft primary brand-mark square */
+  --color-mark-ink: #820076; /* primary check inside the white receipt */
+  --color-lyft-pink: #ff00bf; /* wordmark voltage only: graphic role, never sentence text */
+  --color-canvas: #f1f0ec; /* Lyft warm canvas page ground (spec canvas-warm) */
+  --color-canvas-light: #f1f0ec;
+  --color-canvas-deep: #e7e5e5; /* spec hairline-soft as the deep well step */
+  --color-surface: #ffffff; /* spec canvas: crisp elevated paper surface */
+  --color-surface-1: #e7e5e5;
+  --color-surface-2: #e7e2ff; /* spec surface-pastel wash */
   --color-surface-raised: #ffffff;
-  --color-page: #f7f8fb;
+  --color-page: #f1f0ec;
   --color-shell: #ffffff;
-  --color-inset: #eef1f6;
-  --color-muted: #e9edf4;
-  --color-line: #e2e6ef; /* crisp 1px architectural hairline */
-  --color-line-strong: #c9d0df;
-  --color-hairline: #e2e6ef;
-  --color-hairline-mute: #c9d0df;
-  --color-divider-soft: #e2e6ef;
-  --color-surface-app: #eef1f6;
-  --color-link: #0b4f7a;
-  --color-edge: #6b6b76; /* >= 3:1 meaningful boundaries */
-  --color-ink: #141418; /* crisp deep obsidian */
-  --color-ink-muted: #4b4b54;
-  --color-ink-subtle: #4f4f5b; /* >= 7:1 on page, shell, and inset (WCAG 1.4.6 enhanced) */
-  --color-ink-soft: #33333a;
-  --color-ls-gray: #6b6b76;
-  --color-ink-faint: #b8b8c0;
-  --color-ink-mute: #8e8e98;
-  --color-ink-disabled: #b8b8c0;
-  --color-accent: #3424d4; /* precision indigo text & focus */
-  --color-accent-fill: #3424d4; /* primary action fill */
-  --color-accent-deep: #2518a8; /* hover/pressed indigo */
-  --color-accent-soft: #eef0fd; /* soft indigo tint */
+  --color-inset: #e7e5e5; /* hairline-soft wells under white shell cards */
+  --color-muted: #e7e5e5;
+  --color-line: #e7e5e5; /* spec hairline-soft: decorative 1px lines only */
+  --color-line-strong: #b9b2b4; /* spec hairline: category-pill borders */
+  --color-hairline: #e7e5e5;
+  --color-hairline-mute: #b9b2b4;
+  --color-divider-soft: #e7e5e5;
+  --color-surface-app: #e7e5e5;
+  --color-link: #820076; /* spec link-inline: the primary carries text here */
+  --color-edge: #473a40; /* spec ink-secondary; >= 3:1 meaningful boundaries */
+  --color-ink: #1d0c17; /* Lyft cordovan ink: warm near-black, never pure black body text */
+  --color-ink-muted: #473a40; /* spec ink-secondary (10.78:1 on white) */
+  --color-ink-subtle: #55424c; /* one step lighter; still 7.37:1 on the inset well */
+  --color-ink-soft: #32232c; /* 50% mix of ink and ink-secondary, between the two */
+  --color-ls-gray: #b9b2b4; /* legacy raw-token name; now the spec hairline step */
+  --color-ink-faint: #b9b2b4; /* decorative/disabled steps only, as before */
+  --color-ink-mute: #877a80; /* 50% mix of ink-subtle and hairline; meta steps only */
+  --color-ink-disabled: #b9b2b4;
+  --color-accent: #820076; /* Lyft primary text & focus (9.50:1 on white) */
+  --color-accent-fill: #820076; /* primary capsule fill */
+  --color-accent-deep: #9e006d; /* spec primary-active: hover/pressed magenta */
+  --color-accent-soft: #e7e2ff; /* spec surface-pastel wash under primary text */
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36; /* semantic crimson for errors only */
   --color-warn-soft: #fdecef;
@@ -81,28 +93,32 @@
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #e9f9ef; /* mint-tinted white on forest green */
   --color-sun: #ffc233;
-  --color-scrim: rgb(18 18 24 / 0.42);
+  --color-scrim: rgb(29 12 23 / 0.42); /* cordovan scrim, from the ink */
 
-  --color-brand-25: #f6f7fe;
-  --color-brand-50: #eef0fd;
-  --color-brand-100: #dce0fb;
-  --color-brand-200: #a5a0ff;
-  --color-brand-300: #7c72f7;
-  --color-brand-400: #5848f5;
-  --color-brand-500: #3424d4;
-  --color-brand-600: #2518a8;
-  --color-brand-700: #2518a8;
-  --color-brand-800: #1a117a;
-  --color-brand-850: #130c59;
-  --color-brand-900: #141418;
+  /* Brand scale derived from the primary: tints of #820076 toward white
+   * (100 is the spec's own primary-soft), shades toward the cordovan ink.
+   * Steps stay constant across themes, like a logo. */
+  --color-brand-25: #f8f0f7;
+  --color-brand-50: #f0e0ef;
+  --color-brand-100: #ecb1f7;
+  --color-brand-200: #d3a6cf;
+  --color-brand-300: #ba73b4;
+  --color-brand-400: #a14098;
+  --color-brand-500: #820076;
+  --color-brand-600: #700265;
+  --color-brand-700: #5f0455;
+  --color-brand-800: #500646;
+  --color-brand-850: #45073d;
+  --color-brand-900: #1d0c17;
 
-  /* Cohere's proprietary CohereText / Unica77 / CohereMono are not bundled
-   * (the source system's Known Gap), so the Geist cuts already self-hosted
-   * here stand in for the same roles: Sans carries display (tight, weight
-   * 400), prose, labels and figures; Mono only where a fixed advance
-   * matters. Keeping the one bundled grotesque pair holds the bandwidth
-   * budget a second display family would spend. The generic fallbacks
-   * name no loaded family, they only catch a font-load failure. */
+  /* RebelSansDisplay / RebelSansText are proprietary, so the spec's own
+   * substitutes stand in: Geist 600 for the display role (the spec's
+   * second choice after Inter 600) and Geist 400-700 for text, which is
+   * the cut already self-hosted here. One bundled family holds the
+   * bandwidth budget a second display face would spend, and Geist Mono
+   * only where a fixed advance matters (receipts, codes, audit stamps).
+   * The generic fallbacks name no loaded family; they only catch a
+   * font-load failure. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -112,34 +128,46 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* ---- Refined Swiss type ramp ----------------------------------------- */
-  --text-large-title: clamp(2.375rem, 1.35rem + 4.2vw, 4.25rem);
-  --text-large-title--line-height: 1;
-  --text-large-title--letter-spacing: -0.02em; /* Cohere display: lh 1.0, -1.92px at 96px */
-  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 3rem);
-  --text-title-1--line-height: 1.08;
-  --text-title-1--letter-spacing: -0.03em;
-  --text-title-2: clamp(1.5rem, 1.25rem + 0.9vw, 2.125rem);
-  --text-title-2--line-height: 1.14;
-  --text-title-2--letter-spacing: -0.025em;
-  --text-title-3: 1.3125rem;
-  --text-title-3--line-height: 1.18;
-  --text-title-3--letter-spacing: -0.02em;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.65;
-  --text-body--letter-spacing: -0.005em;
+  /* ---- Type ramp: the Lyft sizes, held on the desk's clamps -----------
+   * Display sizes are the spec's tiers (60 hero / 36 section / 22 sub-card)
+   * with the responsive clamps kept between them so phones never take the
+   * desktop size: large-title caps at the spec's 60px, title-1/2 cap at
+   * its 36px section head. Line-heights are the spec's pixel values as
+   * unitless ratios (66/60, 45/36, 28/22, 25/18, 22/16, 20/14), which land
+   * on the same pixels at the spec sizes. Letter-spacing is normal
+   * everywhere in the spec, so the display tracking is gone. Body roles
+   * hold the 16px floor: the spec's 14px caption role is the caption and
+   * micro floor here, while callout, footnote and fields stay 16px so
+   * phones never zoom and fine print stays readable. The figure tiers
+   * below are QuoteDesk's data type (tabular rand amounts), outside the
+   * marketing ramp, and keep their sizes and tracking. */
+  --text-large-title: clamp(2.375rem, 1.35rem + 4.2vw, 3.75rem);
+  --text-large-title--line-height: 1.1;
+  --text-large-title--letter-spacing: 0;
+  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.25rem);
+  --text-title-1--line-height: 1.25;
+  --text-title-1--letter-spacing: 0;
+  --text-title-2: clamp(1.5rem, 1.25rem + 0.9vw, 2.25rem);
+  --text-title-2--line-height: 1.25;
+  --text-title-2--letter-spacing: 0;
+  --text-title-3: 1.375rem;
+  --text-title-3--line-height: 1.27;
+  --text-title-3--letter-spacing: 0;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.39;
+  --text-body--letter-spacing: 0;
   --text-callout: 1rem;
-  --text-callout--line-height: 1.55;
-  --text-callout--letter-spacing: -0.01em;
+  --text-callout--line-height: 1.375;
+  --text-callout--letter-spacing: 0;
   --text-footnote: 1rem;
-  --text-footnote--line-height: 1.45;
+  --text-footnote--line-height: 1.375;
   --text-footnote--letter-spacing: 0;
   --text-caption: 0.875rem;
-  --text-caption--line-height: 1.5;
+  --text-caption--line-height: 1.43;
   --text-caption--letter-spacing: 0;
-  --text-micro: 0.8125rem;
-  --text-micro--line-height: 1.4;
-  --text-micro--letter-spacing: 0.01em;
+  --text-micro: 0.875rem;
+  --text-micro--line-height: 1.43;
+  --text-micro--letter-spacing: 0;
   --text-figure-hero: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
   --text-figure-hero--line-height: 1.02;
   --text-figure-hero--letter-spacing: -0.03em;
@@ -160,52 +188,56 @@
 
   /* 16px floor prevents iOS Safari auto-zoom on focus. */
   --text-field: 1rem;
-  --text-field--line-height: 1.55;
+  --text-field--line-height: 1.375;
   --text-field--letter-spacing: 0;
 
-  /* ---- Cohere radii ------------------------------------------------------
-   * xs 4 / sm 8 / md 16 / lg 22 (signature media-card) / xl 30 / pill 32.
-   * Desk cards and sheets sit on lg 22px; inputs are rectangular at sm 8px
-   * against the 32px pill submit, per the Cohere contact-form pattern. */
-  --radius-pill: 32px;
-  --radius-card-mid: 1.375rem;
-  --radius-control: 32px;
-  --radius-input: 0.5rem; /* every text-entry surface: 8px corners */
-  --radius-sm: 0.5rem;
+  /* ---- Lyft radii: two shapes only ---------------------------------------
+   * The spec declares exactly two production radii: capsule 48px on every
+   * interactive surface and card 16px on every card. Every tier below
+   * collapses onto those two values, so no 8px or 12px intermediate can
+   * creep back in. Tile (50%) and mini (999px) are the spec's full tier:
+   * true circles and pills, not corners. */
+  --radius-pill: 48px;
+  --radius-card-mid: 1rem;
+  --radius-control: 48px;
+  --radius-input: 1rem; /* text-entry surfaces take the card radius */
+  --radius-sm: 1rem;
   --radius-md: 1rem;
-  --radius-lg: 1.375rem;
-  --radius-xl: 1.875rem;
-  --radius-2xl: 1.375rem;
-  --radius-3xl: 1.375rem;
-  --radius-card: 1.375rem; /* 22px signature media-card radius */
-  --radius-sheet: 1.375rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1rem;
+  --radius-card: 1rem; /* 16px card radius */
+  --radius-sheet: 1rem;
   --radius-card-sm: 1rem;
-  --radius-row: 0.75rem;
+  --radius-row: 1rem;
   --radius-tile: 50%;
-  --radius-xs: 0.25rem;
+  --radius-xs: 1rem;
   --radius-mini: 999px;
 
   /* ---- Space ------------------------------------------------------------ */
   --spacing-card: 1.25rem;
   --spacing-card-md: 1.5rem;
-  --spacing-band-y: 5.5rem;
+  --spacing-band-y: 5rem; /* spec section band padding: 80px */
   --spacing-band-x: 2.5rem;
-  --spacing-cta-x: 1.5rem;
+  --spacing-cta-x: 1.5rem; /* spec button horizontal padding: 24px */
 
-  /* ---- Restrained Swiss elevation ---------------------------------------
-   * Layered, never one big soft shadow: a tight contact shadow, a small
-   * mid shadow and a wider ambient one, all tinted blue (23 26 48) like
-   * the ink. Each step up adds a layer rather than one larger blur. */
+  /* ---- Flat elevation, cordovan tint -------------------------------------
+   * The spec carries depth by polarity (warm ground against white cards)
+   * and hairlines, not shadow tiers. These layered shadows, tinted with
+   * the cordovan ink (29 12 23), survive only where chrome floats over
+   * the desk (menus, sheets, the docked verdict): cards themselves stay
+   * flat. Each step up adds a layer rather than one larger blur. */
   --shadow-rest:
-    0 1px 1px rgb(23 26 48 / 0.05), 0 2px 6px rgb(23 26 48 / 0.03), 0 0 0 1px rgb(23 26 48 / 0.015);
+    0 1px 1px rgb(29 12 23 / 0.05), 0 2px 6px rgb(29 12 23 / 0.03), 0 0 0 1px rgb(29 12 23 / 0.015);
   --shadow-lift:
-    0 1px 2px rgb(23 26 48 / 0.05), 0 4px 10px rgb(23 26 48 / 0.05),
-    0 12px 28px rgb(23 26 48 / 0.04);
+    0 1px 2px rgb(29 12 23 / 0.05), 0 4px 10px rgb(29 12 23 / 0.05),
+    0 12px 28px rgb(29 12 23 / 0.04);
   --shadow-overlay:
-    0 2px 4px rgb(23 26 48 / 0.06), 0 8px 18px rgb(23 26 48 / 0.07),
-    0 24px 48px rgb(23 26 48 / 0.05);
-  --shadow-link-card: 0 1px 1px rgb(23 26 48 / 0.04), 0 2px 5px rgb(23 26 48 / 0.03);
-  --shadow-link-widget: 0 1px 1px rgb(23 26 48 / 0.03), 0 2px 5px rgb(23 26 48 / 0.02);
+    0 2px 4px rgb(29 12 23 / 0.06), 0 8px 18px rgb(29 12 23 / 0.07),
+    0 24px 48px rgb(29 12 23 / 0.05);
+  --shadow-link-card: 0 1px 1px rgb(29 12 23 / 0.04), 0 2px 5px rgb(29 12 23 / 0.03);
+  --shadow-link-widget: 0 1px 1px rgb(29 12 23 / 0.03), 0 2px 5px rgb(29 12 23 / 0.02);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -239,32 +271,38 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #0e0e12;
-  --color-canvas-deep: #16161c;
-  --color-surface: #16161c;
-  --color-surface-1: #1f1f27;
-  --color-surface-2: #1e1b3a;
-  --color-surface-raised: #1f1f27;
-  --color-page: #0e0e12;
-  --color-shell: #16161c;
-  --color-inset: #1f1f27;
-  --color-muted: #1f1f27;
-  --color-line: rgb(245 245 247 / 0.08);
-  --color-line-strong: rgb(245 245 247 / 0.15);
-  --color-edge: #8e8ea0;
-  --color-link: #60b8f0;
-  --color-ink: #f5f5f7;
-  --color-ink-muted: #c4c4d0;
-  --color-ink-subtle: #b3b3c3;
-  --color-ink-faint: #636372;
-  /* Brand indigo toned down in dark: deeper and a touch desaturated than
-   * the light-theme fill, so large fills rest instead of glowing. */
-  --color-accent: #a8a3fa;
-  --color-accent-fill: #3a2ec0;
-  --color-accent-deep: #3328a8;
-  --color-accent-soft: #1e1b3a;
-  --color-mark-bg: #3a2ec0;
-  --color-mark-ink: #3a2ec0;
+  /* Dark is derived, not in the spec (the Lyft surface captured is light):
+   * grounds step up from a cordovan-black page through the ink's own hue,
+   * and the accent text role lifts to the spec's primary-soft pastel,
+   * which holds AAA on these grounds where the light-theme primary fill
+   * would vanish (1.96:1). The primary fill itself stays #820076 in both
+   * themes: white on it is 9.50:1 either way. */
+  --color-canvas: #150b13;
+  --color-canvas-deep: #1d1019;
+  --color-surface: #1e111a;
+  --color-surface-1: #281824;
+  --color-surface-2: #33122b;
+  --color-surface-raised: #281824;
+  --color-page: #150b13;
+  --color-shell: #1e111a;
+  --color-inset: #281824;
+  --color-muted: #281824;
+  --color-line: rgb(247 238 244 / 0.08);
+  --color-line-strong: rgb(247 238 244 / 0.15);
+  --color-edge: #a58a97;
+  --color-link: #ecb1f7; /* spec primary-soft carries link text in dark */
+  --color-ink: #f7eef4;
+  --color-ink-muted: #d8c3d2;
+  --color-ink-subtle: #c9b4c0;
+  --color-ink-soft: #e9d3e2;
+  --color-ink-mute: #a58a97;
+  --color-ink-faint: #8a7180;
+  --color-accent: #ecb1f7; /* primary-soft as the dark accent text step */
+  --color-accent-fill: #820076;
+  --color-accent-deep: #9e006d;
+  --color-accent-soft: #33122b;
+  --color-mark-bg: #820076;
+  --color-mark-ink: #820076;
   --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
@@ -275,7 +313,7 @@
   --color-verify-soft: #0f2d1e;
   --color-on-verify: #0d2f1c; /* deep green tint on green, not black */
   --color-sun: #ffc233;
-  --color-scrim: rgb(8 8 12 / 0.68);
+  --color-scrim: rgb(10 4 8 / 0.68);
   --shadow-rest: none;
   --shadow-lift:
     0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.3), 0 14px 32px rgb(0 0 0 / 0.22);
@@ -445,9 +483,10 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    /* Display stays at weight 400: headings get larger, never heavier. */
-    font-weight: 400;
-    letter-spacing: -0.03em;
+    /* Display at the spec's weight 600 with normal tracking: headings
+     * carry emphasis by size and weight together, never by tightening. */
+    font-weight: 600;
+    letter-spacing: normal;
     text-wrap: balance;
   }
 
@@ -528,41 +567,17 @@
 }
 
 /* ---- Surfaces ---- */
-/* Crisp Swiss architectural radii live directly on the --radius-* tokens.
- * Every rounded rectangle wears a squircle corner: corner-shape turns the
- * circular arc into a superellipse, so cards, sheets, fields, buttons and
- * tiles all bend the same way. Browsers without corner-shape (still most
- * of the supported matrix) keep the plain border-radius, which is the same
- * shape a notch softer. The explicit .squircle class keeps older call
- * sites honest; the attribute rule makes the shape hold everywhere a
- * rounded-* utility lands, including surfaces built later.
- * Stadium pills squircle too (rounded-full on a wide, short surface: the
- * filter and header pills), so a pill bends the same way whether its
- * author reached for rounded-full or the rounded-pill/rounded-control
- * tokens. True circles are the one exception, because they have no
- * corners to squircle: the provider monograms (rounded-tile) and every
- * square size-* surface (status dots, round icon buttons, the send
- * button, toggle knobs) stay circular. */
-.squircle {
-  corner-shape: squircle;
-}
-
-[class*="rounded-"]:not([class*="rounded-tile"]) {
-  corner-shape: squircle;
-}
-
-/* Square size-* surfaces are circles, not stadiums: keep the round arc.
- * Same specificity as the rule above and later in the file, so it wins
- * for elements carrying both. */
-[class*="rounded-full"][class*="size-"] {
-  corner-shape: round;
-}
+/* Plain circular arcs, per the Lyft geometry: the 48px capsule ends are
+ * true semicircles and the 16px card corners are plain border-radius
+ * arcs, with no superellipse bend. (The squircle treatment that used to
+ * sit here is gone: it flattened exactly the capsule silhouette the
+ * spec is built on.) True circles were never corners: provider
+ * monograms, status dots and round icon buttons keep the round arc. */
 
 /* ---- Provider tiles --------------------------------------------------------
- * A provider's initials in a solid circle (rounded-tile is deliberately
- * outside the squircle list above, so 50% stays a true circle), coloured
- * from the small brand
- * table below. The tile is drawn, never fetched: there are no provider logo
+ * A provider's initials in a solid circle (rounded-tile at 50% stays a
+ * true circle), coloured from the small brand table below. The tile is
+ * drawn, never fetched: there are no provider logo
  * files to load (a hotlinked logo would cost privacy and bandwidth, and a
  * broken one reads as a missing icon), and the provider's name always sits
  * beside the tile as text. Colours are the provider's dominant brand colour
@@ -1112,7 +1127,6 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  corner-shape: squircle;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
   opacity: 0;
   pointer-events: none;

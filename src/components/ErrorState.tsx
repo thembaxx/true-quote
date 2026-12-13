@@ -25,7 +25,7 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: duration.short, ease: ease.out }}
-      className="squircle flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell px-5 py-4 shadow-link-widget"
+      className="flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell px-5 py-4 shadow-link-widget"
     >
       <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
         <span className="flex items-center gap-2 text-caption font-semibold text-warn">

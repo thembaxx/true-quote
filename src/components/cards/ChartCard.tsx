@@ -121,7 +121,7 @@ export function ChartCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>

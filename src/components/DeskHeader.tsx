@@ -13,7 +13,7 @@ import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 /**
- * Quiet single-row sticky navigation on frosted alabaster. Provenance lives
+ * Quiet single-row sticky navigation on frosted warm chrome. Provenance lives
  * inside the entry hero so the top bar keeps a compact 56px footprint on phones.
  */
 export function DeskHeader({

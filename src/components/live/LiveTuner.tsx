@@ -31,7 +31,7 @@ function LivePanelLoading() {
     <div
       role="status"
       aria-label="Loading adjustment controls"
-      className="squircle flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
+      className="flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
     >
       <span className="sr-only">Loading adjustment controls</span>
       <div className="flex items-center justify-between gap-3 border-b border-line pb-3">

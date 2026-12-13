@@ -622,7 +622,7 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="squircle mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
       >
         <div className="flex w-full flex-col gap-3">
           <p className="text-callout font-semibold text-ink">
@@ -915,7 +915,7 @@ export function SectionGrid({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring.gentle}
-            className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+            className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />

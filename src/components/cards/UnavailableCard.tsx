@@ -33,7 +33,7 @@ export function UnavailableCard({
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
       transition={spring.gentle}
-      className="squircle flex w-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex w-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div className="flex items-start gap-3.5">
         <EmptyCollage />

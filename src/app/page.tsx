@@ -1176,8 +1176,8 @@ export default function QuoteDesk() {
                         className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
                       >
                         <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
-                          <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                            <h2 className="text-balance text-title-2 font-normal text-ink">
+                          <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                            <h2 className="text-balance text-title-2 font-semibold text-ink">
                               Every figure traces to a dated rate table.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
@@ -1185,8 +1185,8 @@ export default function QuoteDesk() {
                               the monthly price. No account needed.
                             </p>
                           </div>
-                          <div className="squircle rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
-                            <h2 className="text-balance text-title-2 font-normal text-ink">
+                          <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                            <h2 className="text-balance text-title-2 font-semibold text-ink">
                               Contact is never the price of admission.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
@@ -1326,7 +1326,7 @@ export default function QuoteDesk() {
                           !stoppedEmpty && (
                             <p
                               role="status"
-                              className="squircle rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
+                              className="rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
                             >
                               Stopped before the check finished. Nothing from this turn can be
                               shortlisted.

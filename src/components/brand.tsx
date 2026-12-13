@@ -3,7 +3,7 @@
 /**
  * The QuoteDesk mark: an open-ground sculptural Q formed by a soft superellipse
  * intersecting a 45-degree comparator lens via evenodd geometry, rendered pure in
- * ink on warm alabaster (or deep obsidian in dark mode) with no container box.
+ * ink on the warm canvas (or warm white in dark mode) with no container box.
  * This is the brand logo, not a UI icon: every icon in the interface is
  * Phosphor (@phosphor-icons/react), and this mark stays bespoke.
  */
@@ -26,11 +26,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={"font-display font-semibold tracking-[-0.03em] text-ink " + className}>
-      QuoteDesk
-    </span>
-  );
+  return <span className={"font-display font-semibold text-ink " + className}>QuoteDesk</span>;
 }
 
 export function Brand({

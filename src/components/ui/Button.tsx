@@ -9,11 +9,12 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outl
 export type ButtonSize = "sm" | "md";
 
 /**
- * Variants. `primary` is the violet pill on light surfaces (the design's
- * button-primary-on-light): LS Purple carries the action once the canvas
- * is no longer purple, white text on violet at 7.58:1. On the purple hero
- * itself the primary is the white pill, drawn inline where it appears.
- * `secondary` is a quiet outlined pill; `ghost` is text-only; `danger` is
+ * Variants, per the Lyft button spec (design/lyft.design.md). `primary`
+ * is the magenta capsule: accent-fill #820076 with white text at 9.50:1,
+ * hover/pressed deepening to primary-active #9e006d. `secondary` is the
+ * white capsule with the 1px ink border that separates it from a plain
+ * sign-in chip (ink flips with the theme, so the outline stays the
+ * foreground step in dark too). `ghost` is text-only; `danger` is
  * reserved for destructive confirmation and does not exist on quote
  * surfaces.
  */
@@ -21,7 +22,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
-    "border border-edge bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
+    "border border-ink bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
@@ -35,10 +36,13 @@ const VARIANT: Record<ButtonVariant, string> = {
 /**
  * Sizes. The visual heights differ but the hit target never drops below 44px:
  * `sm` is a full 44px control, not a smaller visual box with negative margins.
+ * `md` is the spec's canonical capsule: 48px tall (min-h-12) with 24px
+ * horizontal padding; `sm` takes the sign-in chip's 16px horizontal padding
+ * at the 44px floor the desk holds everywhere.
  */
 const SIZE: Record<ButtonSize, string> = {
-  sm: "min-h-11 px-3.5 gap-1.5 text-footnote",
-  md: "min-h-12 px-5 gap-2 text-callout",
+  sm: "min-h-11 px-4 gap-1.5 text-footnote",
+  md: "min-h-12 px-6 gap-2 text-callout",
 };
 
 export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {

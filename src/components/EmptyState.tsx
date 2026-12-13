@@ -18,7 +18,7 @@ const SUGGESTION_ICONS = {
 } as const;
 
 /**
- * Quiet Swiss entry hero on warm alabaster: provenance trace, editorial
+ * Quiet entry hero on the warm canvas: provenance trace, editorial
  * headline, elevated paper composer, and crisp hairline prompt ledger rows.
  *
  * Entrance choreography (motion/primitives): the headline settles at 60ms,
@@ -45,7 +45,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         <EditorialReveal delay={0.06} duration={revealDuration} className="w-full">
           <h1
             id="start-heading"
-            className="max-w-[18ch] text-balance text-large-title font-normal text-ink"
+            className="max-w-[18ch] text-balance text-large-title font-semibold text-ink"
           >
             {played ? "A smarter way to compare." : <WordReveal text="A smarter way to compare." />}
           </h1>
@@ -81,7 +81,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
         <StaggerDeck
           delayChildren={played ? 0 : 0.18}
           aria-label="Example comparison rows"
-          className="squircle mt-5 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest"
+          className="mt-5 flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-shell shadow-rest"
         >
           {ENTRY_SUGGESTIONS.map((suggestion) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
@@ -97,7 +97,7 @@ export function EmptyState({ composer }: { composer: ReactNode }) {
                 >
                   <span
                     aria-hidden
-                    className="squircle grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
+                    className="grid size-8 shrink-0 place-items-center rounded-xs bg-inset text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
                   >
                     {SuggestionIcon ? <SuggestionIcon aria-hidden className="size-4.5" /> : null}
                   </span>

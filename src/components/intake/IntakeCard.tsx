@@ -346,7 +346,7 @@ export function IntakeCard({
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="squircle flex w-full max-w-[36rem] flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget"
+        className="flex w-full max-w-[36rem] flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-link-widget"
       >
         <h2 id={titleId} className="flex items-center gap-2 text-callout font-semibold text-ink">
           <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
@@ -377,7 +377,7 @@ export function IntakeCard({
       // level must carry them above it (measured: the user bubble otherwise
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
-      className="squircle relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
+      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-sheet border border-line/60 bg-shell p-card shadow-link-widget sm:p-card-md"
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-semibold text-ink">

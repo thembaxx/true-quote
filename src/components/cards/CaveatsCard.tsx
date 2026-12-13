@@ -38,7 +38,7 @@ export function CaveatsCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="squircle flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
     >
       <div>
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-warn">

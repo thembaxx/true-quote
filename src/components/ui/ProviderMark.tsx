@@ -96,7 +96,7 @@ export function ProviderTile({
         data-brand={brand ?? undefined}
         layoutId={layoutId}
         style={aspect ? { aspectRatio: aspect } : undefined}
-        className={`provider-logo-tile squircle grid shrink-0 place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
+        className={`provider-logo-tile grid shrink-0 place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
       >
         {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
         <img

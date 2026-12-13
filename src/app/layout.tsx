@@ -8,15 +8,15 @@ import "./globals.css";
 
 const Analytics = () => null;
 
-// Geist only (see the font tokens in globals.css): Geist Sans carries the
-// CohereText/Unica77 roles and every prose, label and figure (display stays
-// at weight 400, tracked tight by the ramp tokens; 500/600/700 serve
-// emphasis). Geist Mono carries the CohereMono role. Geist Mono
-// is the same family in its mono cut, loaded once here for the roles that
-// need a fixed advance: the quote reference, code, the audit timestamps
-// and the graph frames. Both are variable fonts self-hosted by next/font
-// (via the geist package), so no request leaves for Google Fonts at
-// runtime and the low-bandwidth cost is one file per cut.
+// Geist only (see the font tokens in globals.css): the spec's
+// RebelSansDisplay/RebelSansText are proprietary, so Geist stands in per
+// the spec's substitute note (600 for display, 400-700 for text, normal
+// tracking throughout). Geist Sans carries display, prose, labels and
+// figures; Geist Mono only where a fixed advance matters: the quote
+// reference, code, the audit timestamps and the graph frames. Both are
+// variable fonts self-hosted by next/font (via the geist package), so no
+// request leaves for Google Fonts at runtime and the low-bandwidth cost
+// is one file per cut.
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -79,8 +79,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0e12" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f0ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#150b13" },
   ],
   colorScheme: "light dark",
   width: "device-width",

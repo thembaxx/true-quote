@@ -210,7 +210,7 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   doc.text(CATEGORY[quote.category].toUpperCase(), M, y, { charSpace: 0.3 });
   y += 7;
 
-  // Provider tile beside the plan name: the same solid squircle the desk
+  // Provider tile beside the plan name: the same solid tile the desk
   // draws (brand colour and initials from lib/provider-brand), so the
   // schedule carries the provider's mark without any logo file.
   const tile = providerTileColors(quote.provider);

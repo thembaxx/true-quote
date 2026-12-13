@@ -8,7 +8,7 @@ const TONE: Record<
   CalloutTone,
   { surface: string; text: string; icon?: ReactNode; label: string }
 > = {
-  // The catch is an amber-tinted Swiss inset inside a paper card so its
+  // The catch is an amber-tinted inset inside a paper card so its
   // condition stays visually unmistakable without heavy frames.
   catch: {
     surface: "rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3",

@@ -146,25 +146,34 @@ const PAIRS = [
   ["text", "color-ink-muted", "color-surface"],
   ["text", "color-ink-subtle", "color-canvas"],
   ["text", "color-ink-subtle", "color-surface"],
-  // Accent: violet text at sentence size on the light surfaces and wash.
+  // Accent: Lyft primary text at sentence size on the light surfaces and wash.
   ["text", "color-accent", "color-canvas"],
   ["text", "color-accent", "color-surface"],
   ["text", "color-on-accent", "color-accent-fill"],
   ["text", "color-accent", "color-accent-soft"],
-  // Purple-led canvas pairings, constant across themes (plans/020):
-  // white on-hero text on the purple band (hero + nav) and on the
-  // deep-purple brand-700 step (announcement bar, below-hero panel),
-  // brand-700 text on the white badge pill, and ink on the violet wash
-  // panel. The sunshine / soft-pink / hot-pink pairings stay as guards
-  // for the raw spec tokens, which now paint illustration only. The
-  // violet pill on light surfaces pairs here through on-accent above.
+  // Magenta-led canvas pairings, constant across themes (plans/020):
+  // white on-hero text on the magenta band (hero + nav) and on the
+  // deep brand-700 shade (announcement bar, below-hero panel),
+  // brand-700 text on the white badge pill, and ink on the pastel wash
+  // panel. The sunshine / soft-pink pairings stay as guards for the raw
+  // spec tokens, which now paint illustration only. The magenta pill
+  // on light surfaces pairs here through on-accent above. The hotter
+  // spec pinks are fenced below at their honest roles only: highlight
+  // is a stroke/icon role at the 3:1 non-text bar in both themes
+  // (white text on it separately clears large at 5.18:1), and
+  // lyft-pink is a graphic/wordmark voltage at the same bar, never
+  // sentence text.
   ["text", "color-on-hero", "color-hero"],
   ["text", "color-on-hero", "color-brand-700"],
   ["text", "color-brand-700", "color-on-hero"],
   ["text", "color-ink", "color-accent-soft"],
   ["text", "color-on-announcement", "color-announcement"],
   ["text", "color-on-announcement", "color-pink-soft"],
-  ["large", "color-on-hero", "color-hot-pink"],
+  ["large", "color-on-hero", "color-highlight"],
+  ["ui", "color-highlight", "color-canvas"],
+  ["ui", "color-highlight", "color-surface"],
+  ["ui", "color-lyft-pink", "color-canvas"],
+  ["ui", "color-lyft-pink", "color-ink"],
   ["text", "color-ink", "color-surface-2"],
   ["text", "color-link", "color-canvas"],
   ["text", "color-canvas", "color-ink"],
@@ -189,7 +198,7 @@ const PAIRS = [
   ["text", "color-accent", "color-surface-raised"],
   ["text", "color-ink", "color-canvas-deep"],
   ["text", "color-ink-muted", "color-canvas-deep"],
-  // Link-by-Spotify shell system: grey page, white shell, inset-grey rows.
+  // Shell system: warm page, white shell, hairline-soft inset rows.
   ["text", "color-ink", "color-page"],
   ["text", "color-ink", "color-shell"],
   ["text", "color-ink", "color-inset"],

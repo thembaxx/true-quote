@@ -506,7 +506,7 @@ export function IntakeDate({
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
               transition={{ duration: duration.micro, ease: ease.out }}
               style={{ maxHeight: popMaxH }}
-              className={`squircle absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
+              className={`absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
                 dropUp
                   ? "bottom-full mb-1.5 origin-bottom-right"
                   : "top-full mt-1.5 origin-top-right"
