@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, SlidersHorizontal, TrendDown, TrendUp } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CatchText } from "@/components/ui/CatchText";
 import { Figure } from "@/components/ui/Figure";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease, press, spring } from "@/lib/motion";
@@ -103,13 +104,15 @@ export function PinnedVerdict({
         )}
       </div>
       {/* The basis travels with the figure on every width: a pinned number
-          never floats free of what it includes. It wraps to at most two
+          never floats free of what it includes. Set in the catch colour and
+          weight (material terms), so what the figure leaves out cannot be
+          skimmed past under it. It wraps to at most two
           lines rather than truncating — what the figure leaves out is a
           material term, and the full basis also sits in the turn, in the
           button's accessible name above, and in the desk's live
           announcement. The dock height is measured by the desk, so the
           second line's height is absorbed by the bottom padding. */}
-      <p className="line-clamp-2 pb-2 text-caption text-ink-subtle">
+      <p className="line-clamp-2 pb-2 text-caption font-medium text-catch">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             key={summary.basis}
@@ -119,7 +122,7 @@ export function PinnedVerdict({
             transition={{ duration: duration.micro, ease: ease.out }}
             className="block"
           >
-            {summary.basis}
+            <CatchText text={summary.basis} />
           </motion.span>
         </AnimatePresence>
       </p>
