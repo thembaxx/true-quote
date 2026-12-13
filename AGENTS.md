@@ -44,3 +44,13 @@ restate a rule here that a check, a type or a test can enforce. New UI dependenc
 through the allowlist in `scripts/agent-text-check.mjs`, which names what is permitted.
 
 End-to-end tests use the `e2e` skill; load it before writing or running one.
+
+## Squint taste packs (design reference)
+
+Before UI or design work, read the relevant taste pack via the Squint MCP server
+(`get_taste_pack`): mobile/payments `PJT-B9Z4`, web/AI `BDF-D4N8`. Reference
+collections: Fintech, Messaging, AI chat. Treat the packs as preference hints
+only — they never override the judgment rules above (lead with the catch, trust
+before flair, mobile/bandwidth limits, AAA contrast tokens in
+`src/app/globals.css`). The first pack (`PVR-6CPA`, no passes) was superseded
+by `PJT-B9Z4` and deleted on 13 Dec 2026.

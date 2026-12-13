@@ -2,18 +2,29 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * Per-request CSP nonce for page routes (Next 16 proxy convention; see the CSP guide in
- * next/dist/docs). A fresh nonce per request lets page scripts run under
- * 'strict-dynamic' without 'unsafe-inline', so anything injected without the nonce —
- * the only hole a script-src 'unsafe-inline' policy leaves open — does not execute.
+ * next/dist/docs). A fresh nonce per request lets the inline theme script run
+ * without 'unsafe-inline', so injections without the nonce do not execute.
  *
- * Trade-offs, accepted deliberately: reading the nonce in the root layout makes every
- * page dynamically rendered (no static shell, no PPR) — this app is a single-instance
- * interactive desk, so the cost is a server render per navigation, which the desk's
- * client-heavy pages already pay in hydration. Static legal/help pages give up CDN-style
- * caching for the same strict policy. Prefetches skip the proxy (matcher below) and fall
- * back to the next.config CSP, whose 'unsafe-inline' still permits them; browsers enforce
- * the intersection of both policies on the document, so the nonce policy remains binding
- * for the pages it stamps.
+ * No 'strict-dynamic': with Cache Components the static shell (including the
+ * framework script tags) is prerendered at build time and cannot carry a
+ * per-request nonce, and strict-dynamic disables the 'self' allowlist those
+ * shell scripts rely on — production pages rendered but never hydrated
+ * (measured: every framework chunk blocked). 'self' covers the same-origin
+ * framework bundles; this app serves no user-controlled same-origin scripts,
+ * so host allowlisting loses nothing strict-dynamic would have added here.
+ * The one inline script a prerendered shell still emits — React's streaming
+ * reveal helper for Suspense segments — is pinned by its sha256 hash below
+ * (Next's CSP guide notes PPR is otherwise incompatible with nonce CSP);
+ * re-verify the hash after React upgrades if it starts blocking again.
+ *
+ * Trade-offs, accepted deliberately: reading the nonce in the root layout
+ * used to make every page dynamically rendered; the layouts's nonce scripts
+ * now sit in a Suspense hole (src/app/layout.tsx) so shells prerender and
+ * only the nonce hole renders per request. Prefetches skip the proxy
+ * (matcher below) and fall back to the next.config CSP, whose
+ * 'unsafe-inline' still permits them; browsers enforce the intersection of
+ * both policies on the document, so the nonce policy remains binding for
+ * the pages it stamps.
  *
  * Styles keep 'unsafe-inline': motion/react set inline style attributes, which a nonce
  * does not cover, and a style attribute is not script execution.
@@ -23,7 +34,7 @@ export function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV === "development";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'sha256-7mu4H06fwDCjmnxxr/xNHyuQC6pLTHr4M2E4jXw5WZs='${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://www.google.com",
     "font-src 'self' data:",

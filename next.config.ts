@@ -40,6 +40,16 @@ const nextConfig: NextConfig = {
     // Dev-only: compile client dynamic-import targets (reply surface, live
     // panels, jspdf) on first request instead of up front.
     turbopackLazyDynamicImports: true,
+    // @phosphor-icons/react is imported by name in ~46 files; rewriting to
+    // per-icon modules keeps the barrel out of the dev compile graph.
+    optimizePackageImports: ["@phosphor-icons/react"],
+    // Dev only: after Turbopack snapshots its cache to disk, evict the
+    // in-memory copies instead of retaining them for the session. Evicted
+    // work reloads from the filesystem cache on demand.
+    turbopackMemoryEviction: "full",
+    // Dev only: defer SSR dynamic-import targets (live panels) until a
+    // server render actually reaches them.
+    turbopackLazyDynamicImportsSSR: true,
     // Dev-only request timelines (slow /api/generate-ui runs) in DevTools.
     requestInsights: true,
     agentUpgrade: "latest",
