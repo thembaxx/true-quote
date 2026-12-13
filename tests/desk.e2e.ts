@@ -102,6 +102,10 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await app.open("/");
 
+      // Wait for the dialog itself before clicking its tile: racing hydration
+      // resolves /Medical aid/ to the entry example chip behind the dialog,
+      // whose subtree then intercepts every click retry until timeout.
+      await expect(screen.getByRole("heading", "What are you comparing today?")).toBeVisible();
       await screen.getByRole("button", /Medical aid/).click();
       await screen.getByRole("button", "Continue").click();
       await expect(screen.getByRole("heading", "Dial in the baseline")).toBeVisible();

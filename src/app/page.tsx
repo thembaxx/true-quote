@@ -544,6 +544,24 @@ export default function QuoteDesk() {
     report: ReturnType<typeof verifySpec> | null;
   } | null>(null);
 
+  // Warm the lazy reply chunk on idle after mount: a session that never
+  // sends has wasted only idle bandwidth, and one that does send (nearly
+  // all of them) finds the cards ready instead of downloading them into
+  // the first result — on slow devices that wait was visible, and in CI
+  // it pushed the onboarding-completion flow past its test timeout.
+  useEffect(() => {
+    const preload = () => {
+      void import("@/components/AssistantReply");
+      void loadBuildSpec();
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(preload, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(preload, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (status !== "ready" || !latestAssistant) return;
     let cancelled = false;
