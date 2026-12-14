@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { UIMessage } from "ai";
+import { ArrowUpRight, Plus } from "@phosphor-icons/react";
+import { dispatchFillIntent } from "@/lib/refine-event";
+import { userFacingText } from "@/lib/intake";
+import type { SummaryCategory } from "@/lib/turn-summary";
+
+const questions: Record<SummaryCategory, string[]> = {
+  medical: ["Which co-payments should I plan for?", "Which plans restrict my choice of hospital?"],
+  insurance: ["How do the excesses differ?", "What’s excluded from this cover?"],
+  credit: ["How much goes towards fees?", "Show me how the monthly cost is calculated."],
+  household: ["How much of my budget is left?", "Which expenses make up the total?"],
+  scenario: ["What would I pay out of pocket?", "Which assumptions affect this estimate?"],
+};
+
+export function ConversationTools({
+  messages,
+  category,
+  rail = false,
+}: {
+  messages: UIMessage[];
+  category?: SummaryCategory;
+  rail?: boolean;
+}) {
+  const turns = messages.filter((m) => m.role === "user");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const action =
+    "flex min-h-11 w-full items-center gap-2 rounded-input px-2 py-2 text-left text-callout text-ink hover:bg-inset active:bg-accent-soft";
+  return (
+    <div
+      ref={ref}
+      className={
+        rail
+          ? "fixed top-28 left-5 z-10 hidden max-h-[calc(100dvh-19rem)] w-[min(15rem,calc(50vw-34rem))] overflow-y-auto min-[1440px]:block"
+          : "relative shrink-0 min-[1440px]:hidden"
+      }
+    >
+      {!rail && (
+        <button
+          type="button"
+          ref={trigger}
+          className="grid size-11 place-items-center rounded-full bg-shell text-ink shadow-rest active:bg-inset"
+          aria-label="Conversation tools"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          <Plus
+            aria-hidden
+            className={
+              "size-5 motion-safe:transition-transform duration-micro ease-strong-out " +
+              (open ? "rotate-45" : "")
+            }
+          />
+        </button>
+      )}
+      {(rail || open) && (
+        <nav
+          aria-label="Conversation tools"
+          id={id}
+          className={
+            rail
+              ? "py-1"
+              : "absolute bottom-full left-0 z-30 mb-2 max-h-[min(54dvh,28rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-shell p-3 shadow-overlay"
+          }
+        >
+          <p className="px-2 py-2 text-footnote font-medium text-ink-muted">In this conversation</p>
+          {turns.map((turn, i) => {
+            const title = userFacingText(
+              turn.parts.map((p) => (p.type === "text" ? p.text : "")).join(""),
+            );
+            return (
+              <button
+                key={turn.id}
+                type="button"
+                className={action}
+                onClick={(e) => {
+                  setOpen(false);
+                  const target = document.getElementById("question-" + turn.id);
+                  target?.focus({ preventScroll: true });
+                  target?.scrollIntoView({
+                    block: "start",
+                    behavior:
+                      e.detail && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        ? "smooth"
+                        : "instant",
+                  });
+                }}
+              >
+                <span className="self-start text-ink-muted tabular-nums">{i + 1}</span>
+                <span className="line-clamp-2 wrap-anywhere">{title || "Your details"}</span>
+              </button>
+            );
+          })}
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="px-2 py-2 text-footnote font-medium text-ink-muted">Add to your draft</p>
+            {(category
+              ? questions[category]
+              : ["Explain that in simpler terms.", "What details do you still need?"]
+            ).map((q) => (
+              <button
+                type="button"
+                key={q}
+                className={action}
+                onClick={() => {
+                  setOpen(false);
+                  dispatchFillIntent(q, true);
+                }}
+              >
+                <span className="flex-1">{q}</span>
+                <ArrowUpRight aria-hidden className="size-4 text-accent" />
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}

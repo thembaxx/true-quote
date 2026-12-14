@@ -27,6 +27,7 @@ const AssistantReply = dynamic(
 );
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { CreditLine } from "@/components/CreditLine";
+import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -1236,6 +1237,9 @@ export default function QuoteDesk() {
                   onReplayOnboarding={replayOnboarding}
                 />
 
+                {hasMessages && !busy && (
+                  <ConversationTools rail messages={messages} category={annualSummary?.category} />
+                )}
                 <main id="main" tabIndex={-1} className={mainClass}>
                   {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                   {!hasMessages && (
@@ -1249,6 +1253,7 @@ export default function QuoteDesk() {
                             onSetDefaults={replayOnboarding}
                             composer={(setup) => (
                               <IntentBar
+                                online={online}
                                 setup={setup}
                                 busy={busy}
                                 streaming={status === "streaming"}
@@ -1267,11 +1272,11 @@ export default function QuoteDesk() {
                         <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
                           <div className="p-2 sm:p-5">
                             <h2 className="text-balance text-title-2 font-bold text-ink">
-                              Check where the figures come from.
+                              Know what you’ll pay.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
-                              Co-payments, excesses, and initiation fees lead on every card before
-                              the monthly price. No account needed.
+                              Check co-payments, excesses and fees before you choose. Open the
+                              sources to see how the figures were checked.
                             </p>
                           </div>
                           <div className="p-2 sm:p-5">
@@ -1279,8 +1284,8 @@ export default function QuoteDesk() {
                               You decide who gets in touch.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
-                              Compare medical aid, car and asset cover, personal loans, and credit
-                              cards, with optional callbacks turned off by default.
+                              Explore your options without sharing contact details. You can request
+                              a callback when you’re ready.
                             </p>
                             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                               <Link
@@ -1353,13 +1358,15 @@ export default function QuoteDesk() {
                             return (
                               <motion.div
                                 key={message.id}
+                                id={"question-" + message.id}
+                                tabIndex={-1}
                                 data-user-turn
                                 initial={isLatest ? { opacity: 0, y: 6 } : false}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 transition={spring.snappy}
                                 className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                               >
-                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-accent-fill px-5 py-3 text-pretty text-body text-on-accent shadow-rest sm:max-w-[min(78%,40rem)]">
+                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-inset px-5 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
                                   {keepMoneyTogether(userFacingText(text))}
                                 </p>
                               </motion.div>
@@ -1555,16 +1562,26 @@ export default function QuoteDesk() {
                                 </motion.div>
                               )}
                             </AnimatePresence>
-
-                            <IntentBar
-                              busy={busy}
-                              streaming={status === "streaming"}
-                              onSubmit={submitIntent}
-                              onStop={halt}
-                              dock="docked"
-                              whatIfAvailable={liveAvailable && !annualSummary}
-                              onWhatIf={openWhatIf}
-                            />
+                            <div className="flex items-end gap-2">
+                              {!busy && (
+                                <ConversationTools
+                                  messages={messages}
+                                  category={annualSummary?.category}
+                                />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <IntentBar
+                                  online={online}
+                                  busy={busy}
+                                  streaming={status === "streaming"}
+                                  onSubmit={submitIntent}
+                                  onStop={halt}
+                                  dock="docked"
+                                  whatIfAvailable={liveAvailable && !annualSummary}
+                                  onWhatIf={openWhatIf}
+                                />
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>

@@ -14,7 +14,7 @@ import {
   draftNumber,
   draftString,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -37,7 +37,7 @@ export function CreditCardLimitLivePanel({
   verified?: boolean;
 }) {
   const draftKey = liveDraftKey(turnId, "creditCardLimit");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [limit, setLimit] = useState(() =>
     draftNumber(
       draft,
@@ -75,6 +75,7 @@ export function CreditCardLimitLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           selected ? (
             <>

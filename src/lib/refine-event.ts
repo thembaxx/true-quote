@@ -30,14 +30,15 @@ export function dispatchRefineQuery(promptText: string): void {
 export const FILL_INTENT_EVENT = "truequote:fill-intent";
 
 export interface FillIntentDetail {
+  append?: boolean;
   promptText: string;
 }
 
-export function dispatchFillIntent(promptText: string): void {
+export function dispatchFillIntent(promptText: string, append = false): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(
     new CustomEvent<FillIntentDetail>(FILL_INTENT_EVENT, {
-      detail: { promptText },
+      detail: { promptText, append },
     }),
   );
 }

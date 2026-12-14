@@ -62,8 +62,10 @@ const nextConfig: NextConfig = {
     agentUpgrade: "latest",
   },
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Each page needs the request nonce on the framework bootstrap scripts.
+  // A prerendered shell cannot supply it.
+  cacheComponents: false,
+  partialPrefetching: false,
   poweredByHeader: false,
   images: {
     remotePatterns: [{ protocol: "https", hostname: "www.google.com", pathname: "/s2/favicons" }],

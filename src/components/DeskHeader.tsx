@@ -100,7 +100,7 @@ export function DeskHeader({
                   style={{ transformOrigin: "right center" }}
                   whileTap={press}
                   transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-footnote font-medium text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <Scales aria-hidden className="size-4 text-accent" weight="bold" />
                   <span className="hidden whitespace-nowrap min-[430px]:inline">Compare</span>
@@ -126,7 +126,7 @@ export function DeskHeader({
                   style={{ transformOrigin: "right center" }}
                   whileTap={press}
                   transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-footnote font-medium text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <Plus aria-hidden className="size-4" weight="bold" />
                   <span className="hidden whitespace-nowrap min-[430px]:inline">New</span>
@@ -142,7 +142,7 @@ export function DeskHeader({
               aria-haspopup="dialog"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-3.5 text-ink shadow-rest transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <List aria-hidden className="size-5" weight="bold" />
               <span className="hidden whitespace-nowrap min-[430px]:inline">Settings</span>

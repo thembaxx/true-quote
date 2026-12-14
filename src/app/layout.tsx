@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Suspense, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
@@ -81,8 +81,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f9fe" },
-    { media: "(prefers-color-scheme: dark)", color: "#091224" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#111314" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -140,23 +140,9 @@ const STRUCTURED_DATA = JSON.stringify({
   ],
 }).replace(/</g, "\\u003c");
 
-/**
- * The only per-request part of the root layout: the CSP nonce (minted by
- * src/proxy.ts per request) on the two head scripts. Keeping it in its own
- * Suspense hole lets everything else — fonts, metadata, and every static
- * page under this layout — prerender as a static shell (Cache Components /
- * Partial Prefetching) instead of forcing the whole tree dynamic. The hole
- * resolves during the same request (headers() is immediate), so the theme
- * script still lands in the first flush ahead of body paint; the fallback
- * is empty only for the prerendered shell, where the next.config CSP's
- * 'unsafe-inline' governs instead.
- */
-async function NonceScripts() {
+// Read the nonce before rendering any shell, including the loading boundary.
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;
-}
-
-export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en-ZA"
@@ -164,14 +150,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <head>
-        <Suspense fallback={null}>
-          <NonceScripts />
-        </Suspense>
-        {/* Structured data stays in the static shell (no nonce, no hole):
-            it is a data block crawlers must parse from the first bytes, and
-            streaming it through the Suspense hole fragments its JSON with
-            segment separators that break parsers. */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script
+          nonce={nonce}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
+        />
       </head>
       <body className="flex min-h-full flex-col bg-canvas text-ink">
         {children}

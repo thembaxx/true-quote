@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   elementsOf,
@@ -86,12 +86,45 @@ function Faq({
   className,
 }: FaqProps) {
   const entries = entriesProp ?? entriesOf(children);
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const visible = query
+    ? entries.filter((entry) =>
+        [entry.question, textOf(entry.answer)].join(" ").toLowerCase().includes(query),
+      )
+    : entries;
 
   return (
     <Graph className={className} corner={corner} frame={frame} title={title}>
       <GraphBody>
+        <div className="mb-6 flex items-center gap-2">
+          <input
+            type="search"
+            aria-label="Search help"
+            placeholder="Search questions and answers"
+            className="min-h-12 min-w-0 flex-1 rounded-input border border-edge bg-shell px-4 text-body text-ink placeholder:text-ink-muted"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <button
+              type="button"
+              className="min-h-11 px-2 text-callout text-accent"
+              onClick={() => setSearch("")}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <p role="status" className={visible.length ? "sr-only" : "text-body"}>
+          {query
+            ? visible.length
+              ? visible.length + " results"
+              : "No matches. Try a shorter phrase or clear the search."
+            : ""}
+        </p>
         <ol role="list" className="divide-y divide-line">
-          {entries.map((entry) => {
+          {visible.map((entry) => {
             const tone = entry.accent ? toneClass(palette, "primary") : "text-foreground";
 
             return (

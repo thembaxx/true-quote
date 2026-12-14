@@ -25,7 +25,7 @@ import {
   draftNumber,
   draftString,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -72,7 +72,7 @@ export function MedicalLivePanel({
   annual?: boolean;
 }) {
   const draftKey = liveDraftKey(turnId, "medical");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [children, setChildren] = useState(() =>
     draftNumber(draft, "children", clamp(initial.children, 0, CHILD_MAX), 0, CHILD_MAX),
   );
@@ -236,6 +236,7 @@ export function MedicalLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           plan && selected ? (
             <>

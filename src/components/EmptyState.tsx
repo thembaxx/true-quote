@@ -57,8 +57,8 @@ export function EmptyState({
         <h1 id="start-heading" className="text-balance text-large-title font-semibold text-ink">
           A smarter way to <span className="text-accent">compare.</span>
         </h1>
-        <p className="mx-auto mt-3 max-w-prose text-pretty text-body text-ink-muted sm:text-title-3">
-          See the catch before the price. No account or phone number needed.
+        <p className="mx-auto mt-3 max-w-prose text-pretty text-body text-ink-muted sm:text-body">
+          See the costs and the catch. No sign-up or phone number needed.
         </p>
       </div>
       <div className="relative mt-6 sm:mt-9">
@@ -101,7 +101,9 @@ export function EmptyState({
       ) : null}
 
       <div role="group" aria-label="Example comparisons" className="relative mt-7">
-        <p className="mb-3 text-center text-caption text-ink-muted">Choose an example to edit</p>
+        <p className="mb-3 text-center text-caption text-ink-muted">
+          Try an example, then make it yours
+        </p>
         <div className="example-grid grid grid-cols-2 gap-3 min-[720px]:grid-cols-4">
           {ENTRY_SUGGESTIONS.map((suggestion) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
@@ -114,12 +116,12 @@ export function EmptyState({
                   onClick={() => dispatchFillIntent(suggestion.prompt)}
                   whileTap={{ scale: TAP_SCALE }}
                   transition={SPRING_TACTILE}
-                  className="example-tile group flex h-full w-full flex-col items-start rounded-card border border-line bg-shell p-3 sm:p-4 text-left shadow-rest transition-colors hover:border-accent/40 focus-visible:outline-accent"
+                  className="example-tile group flex h-full w-full flex-col items-start rounded-card border border-transparent bg-shell p-3 sm:p-4 text-left transition-colors hover:border-accent/40 focus-visible:outline-accent"
                 >
-                  <span className="mb-2 flex w-full sm:mb-4 items-start justify-between">
+                  <span className="mb-2 flex w-full sm:mb-3 items-start justify-between">
                     <span
                       aria-hidden
-                      className="example-symbol grid size-11 place-items-center rounded-control bg-accent-soft text-accent"
+                      className="example-symbol relative isolate grid size-11 place-items-center rounded-control bg-accent-soft text-accent"
                     >
                       {SuggestionIcon && <SuggestionIcon className="size-6" weight="duotone" />}
                     </span>

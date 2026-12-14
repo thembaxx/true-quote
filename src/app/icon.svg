@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <style>
-    .bg { fill: #f7f9fe; }
-    .fg { fill: #153fb7; }
+    .bg { fill: #f8f8f5; }
+    .fg { fill: #203dbb; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #091224; }
+      .bg { fill: #111314; }
       .fg { fill: #a4c5ff; }
     }
   </style>

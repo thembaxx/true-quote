@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { ScenarioContext } from "./useLiveDraft";
+import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
@@ -22,18 +23,24 @@ export const WhatIfStickySummaryContext = createContext(false);
 export function WhatIfControls({
   summary,
   onReset,
+  pending = false,
   resetLabel = "Reset",
   children,
 }: {
   summary?: ReactNode;
+  pending?: boolean;
   /** Restores the sliders to the values the turn was priced with. */
   onReset?: () => void;
   resetLabel?: string;
   children: ReactNode;
 }) {
+  const branch = useContext(ScenarioContext);
+  useLayoutEffect(() => {
+    branch?.remember(pending ? null : summary);
+  }, [branch, pending, summary]);
   const stickySummary = useContext(WhatIfStickySummaryContext);
   return (
-    <div className="flex flex-col gap-4 rounded-card border border-line bg-shell px-5 py-4 shadow-rest sm:py-5">
+    <div className="flex flex-col gap-4 rounded-card bg-shell px-4 py-4 sm:p-5">
       {(summary || onReset) && (
         <div
           className={
@@ -45,7 +52,7 @@ export function WhatIfControls({
               : "flex items-start justify-between gap-3 border-b border-line pb-3"
           }
         >
-          {summary && <div className="min-w-0 text-caption text-ink-muted">{summary}</div>}
+          {summary && <div className="min-w-0 text-callout text-ink-muted">{summary}</div>}
           {onReset && (
             <motion.button
               type="button"

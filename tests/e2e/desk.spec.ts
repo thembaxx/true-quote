@@ -179,7 +179,7 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
 
   await page.getByRole("button", { name: "Network hospital restrictions" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check your details" })).toBeVisible();
   await expect(page.getByText(/Optional, kept on this device/)).toBeVisible();
 
   await page.getByRole("button", { name: "Increase adults" }).click();
@@ -190,9 +190,19 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   // the built prompt is the
   // sent turn, and the calibration rides in the URL for a shared setup.
   await expect(page).toHaveURL(/category=medical&adults=3&children=2/);
-  await expect(page.getByText(/Compare medical aid for 3 adults and 2 children/)).toBeVisible();
-  await expect(page.getByText(/zero hospital co-payment/)).toBeVisible();
-  await expect(page.getByText(/network hospital restrictions/)).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Comparison results" })
+      .getByText(/Compare medical aid for 3 adults and 2 children/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Comparison results" }).getByText(/zero hospital co-payment/),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Comparison results" })
+      .getByText(/network hospital restrictions/),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
   ).toHaveCount(0);
@@ -256,7 +266,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
   // Closing mid-replay leaves the stored calibration untouched (the session
   // draft keeps the edits for the next open in this tab).
   await page.getByRole("button", { name: "Close setup" }).click();
-  await expect(page.getByRole("heading", { name: "Dial in the baseline" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Check your details" })).toHaveCount(0);
   const stored = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("truequote.onboarding") ?? "{}"),
   );
@@ -1021,3 +1031,92 @@ for (const finish of ["complete", "stop"] as const) {
     await expect(page.locator("[data-user-turn]")).toHaveCount(1);
   });
 }
+
+test.describe("Interactive comparisons", () => {
+  test("side by side keeps both catches and appends to the draft", async ({ page }) => {
+    await seedTranscript(page);
+    const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
+    await composer.fill("Keep this question");
+    await page.getByRole("button", { name: "Side by side", exact: true }).click();
+    const pair = page.getByRole("region", { name: "Compare two offers" });
+    await pair.getByLabel("Second offer").selectOption({ index: 2 });
+    await pair.getByRole("checkbox", { name: "Differences only" }).check();
+    await pair.getByRole("button", { name: "Read all conditions" }).click();
+    await pair.getByRole("button", { name: "Ask about these two" }).click();
+
+    await expect(pair).toContainText("What to watch for");
+    await expect(pair).toContainText("co-payment");
+    await expect(composer).toHaveValue(
+      /^Keep this question\nWhat are the main trade-offs between Bonitas.*Bestmed/,
+    );
+    await expect(composer).toBeFocused();
+  });
+
+  test("scenario B copies A and switching back restores independent edits", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedTranscript(page);
+    await page.getByRole("button", { name: "Adjust details" }).first().click();
+    const sheet = page.getByRole("dialog", { name: "Adjust details" });
+    const increment = sheet.getByRole("button", { name: "Increase adults" });
+    await increment.click();
+    await sheet.getByRole("radio", { name: "Scenario B" }).click();
+    await increment.click();
+    await sheet.getByRole("radio", { name: "Scenario A" }).click();
+    const adults = sheet.getByRole("textbox", { name: "Adults" });
+    await adults.waitFor();
+    const a = await adults.inputValue();
+    await sheet.getByRole("radio", { name: "Scenario B" }).click();
+
+    expect(a).toBe("3");
+    await expect(adults).toHaveValue("4");
+  });
+
+  test("offline keeps a draft until the connection returns", async ({ page, context }) => {
+    await seedTranscript(page);
+    const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
+    await composer.fill("Explain this plan");
+    await context.setOffline(true);
+    await page.getByText(/You’re offline. Keep writing/).waitFor();
+    await composer.press("Enter");
+    await context.setOffline(false);
+
+    await expect(composer).toHaveValue("Explain this plan");
+    await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
+  });
+
+  test("conversation tools can be dismissed and add a question without submitting", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedTranscript(page);
+    const trigger = page.getByRole("button", { name: "Conversation tools" });
+    await page.getByRole("button", { name: "Side by side", exact: true }).waitFor();
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await trigger.press("Enter");
+    await page.getByRole("button", { name: /Which co-payments/ }).click();
+    const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
+
+    await expect(composer).toHaveValue("Which co-payments should I plan for?");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(composer).toBeFocused();
+  });
+
+  test("scenario B never replaces the tab draft on dismissal", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedTranscript(page);
+    const adjust = page.getByRole("button", { name: "Adjust details" }).first();
+    const sheet = page.getByRole("dialog", { name: "Adjust details" });
+    await adjust.click();
+    const increment = sheet.getByRole("button", { name: "Increase adults" });
+    await increment.click();
+    await sheet.getByRole("radio", { name: "Scenario B" }).click();
+    await increment.click();
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await sheet.waitFor({ state: "hidden" });
+    await adjust.click();
+
+    await expect(sheet.getByRole("radio", { name: "Scenario A" })).toBeChecked();
+    await expect(sheet.getByRole("textbox", { name: "Adults" })).toHaveValue("3");
+  });
+});

@@ -9,6 +9,7 @@ import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
+import { OfferPair } from "./OfferPair";
 import { InlineResult } from "@/components/InlineResult";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
@@ -98,17 +99,13 @@ export function AssistantReply({
     () => message.parts.some((part) => isToolUIPart(part)),
     [message.parts],
   );
-  // A spec that resolves its own values in the browser cannot be traced, so it is reported
-  // and left unrendered rather than shown as though the rate table had backed it.
-  const checkable = useMemo(() => specIsCheckable(spec), [spec]);
   // Server-built primacy: on a finished turn the spec of record is resolved
   // by the shared builder — built from the tool results, with any valid
   // model extras grafted on — the same resolution the journal records, so
-  // what is shown is what can lock. While streaming, the model's live spec
-  // renders as it arrives.
+  // what is shown is what can lock. Keep partial cards out of the interactive tree.
   const pendingEarly = working || streaming;
   const renderedSpec = useMemo(
-    () => (pendingEarly ? spec : resolveRenderedSpec(spec, message.parts)),
+    () => (pendingEarly ? null : resolveRenderedSpec(spec, message.parts)),
     [spec, message.parts, pendingEarly],
   );
   const renderedCheckable = useMemo(
@@ -117,8 +114,8 @@ export function AssistantReply({
   );
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
   const report = useMemo(
-    () => (renderedSpec && !streaming ? verifySpec(renderedSpec, message.parts) : null),
-    [renderedSpec, streaming, message.parts],
+    () => (renderedSpec && !pendingEarly ? verifySpec(renderedSpec, message.parts) : null),
+    [renderedSpec, pendingEarly, message.parts],
   );
   const inline = useMemo(
     () => (renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null),
@@ -281,21 +278,30 @@ export function AssistantReply({
                 showInline && inline && <InlineResult summary={inline} />
               )}
               {showInline && showDeck && inline && !pending && !blocked.has("*") && (
-                <button
-                  type="button"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent active:bg-accent-soft"
-                  onClick={() => {
-                    const deck = document.getElementById(deckId);
-                    deck?.focus({ preventScroll: true });
-                    deck?.scrollIntoView({
-                      block: "start",
-                      behavior: reduceMotion ? "auto" : "smooth",
-                    });
-                  }}
-                >
-                  Compare all {inline.count} options{" "}
-                  <ArrowDown aria-hidden className="size-4" weight="bold" />
-                </button>
+                <div className="flex w-full flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent active:bg-accent-soft"
+                    onClick={() => {
+                      const deck = document.getElementById(deckId);
+                      deck?.focus({ preventScroll: true });
+                      deck?.scrollIntoView({
+                        block: "start",
+                        behavior: reduceMotion ? "auto" : "smooth",
+                      });
+                    }}
+                  >
+                    Compare all {inline.count} options{" "}
+                    <ArrowDown aria-hidden className="size-4" weight="bold" />
+                  </button>
+                  {checked && inline.best && (
+                    <OfferPair
+                      key={inline.offers.map((o) => o.productId).join("|")}
+                      offers={inline.offers}
+                      first={inline.best}
+                    />
+                  )}
+                </div>
               )}
             </div>
 
@@ -306,11 +312,7 @@ export function AssistantReply({
                 any spec streams, then a spec still resolving — and stays
                 away from prose-only turns and decks suppressed for an
                 inline summary (checkable specs render or summarise directly). */}
-            <DeckSlot
-              skeleton={
-                streaming && !checkable && (spec || hasToolActivity) ? <ResultSkeleton /> : null
-              }
-            >
+            <DeckSlot skeleton={streaming && (spec || hasToolActivity) ? <ResultSkeleton /> : null}>
               {showDeck && renderedSpec && (
                 <div id={deckId} tabIndex={-1} className="scroll-mt-4 focus-visible:outline-accent">
                   <IntakeProvider

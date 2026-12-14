@@ -1,5 +1,5 @@
 import type { Spec } from "@json-render/core";
-import { OFFER_CARD_TYPES } from "@/lib/verify/fields";
+import { OFFER_NUMERIC_ATTRIBUTES, OFFER_CARD_TYPES } from "@/lib/verify/fields";
 
 export type InlineCategory = "medical" | "insurance" | "credit";
 
@@ -15,6 +15,7 @@ export interface InlineOffer {
   finePrintCatch: string;
   highlight?: string;
   rank?: number;
+  attributes?: Partial<Record<string, number>>;
 }
 
 export interface InlineMetric {
@@ -81,6 +82,11 @@ function readOffer(props: Record<string, unknown>): InlineOffer | null {
   const annualPremiumZar = asNumber(props.annualPremiumZar);
   const annualShortfallZar = asNumber(props.annualShortfallZar);
   const rank = asNumber(props.rank);
+  const attributes: Partial<Record<string, number>> = {};
+  for (const { key } of OFFER_NUMERIC_ATTRIBUTES) {
+    const value = props[key];
+    if (typeof value === "number" && Number.isFinite(value)) attributes[key] = value;
+  }
 
   return {
     productId,
@@ -92,6 +98,7 @@ function readOffer(props: Record<string, unknown>): InlineOffer | null {
     ...(annualPremiumZar !== null ? { annualPremiumZar } : {}),
     ...(annualShortfallZar !== null ? { annualShortfallZar } : {}),
     finePrintCatch,
+    ...(Object.keys(attributes).length ? { attributes } : {}),
     ...(asString(props.highlight) ? { highlight: asString(props.highlight) } : {}),
     ...(rank !== null ? { rank } : {}),
   };

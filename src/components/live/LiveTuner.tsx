@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useRef, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,6 +8,8 @@ import { press, spring } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { z } from "zod";
 import type { Profile } from "@/lib/profile";
+import { ScenarioContext } from "./useLiveDraft";
+import { Segmented } from "@/components/ui/Segmented";
 import { Sheet } from "@/components/ui/Sheet";
 import { WhatIfStickySummaryContext } from "./WhatIfControls";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -244,7 +246,63 @@ export function tuningControlCount(input: LiveInput): number {
   }
 }
 
-function Panel({
+function Panel(props: React.ComponentProps<typeof ScenarioPanel>) {
+  const [active, setActive] = useState<"a" | "b">("a");
+  const [seed, setSeed] = useState<Record<string, unknown>>();
+  const drafts = useRef<Partial<Record<"a" | "b", Record<string, unknown>>>>({});
+  const [otherEstimate, setOtherEstimate] = useState<React.ReactNode>(null);
+  const estimate = useRef<React.ReactNode>(null);
+  const context = useMemo(
+    () => ({
+      seed,
+      temporary: active === "b",
+      remember(summary: React.ReactNode) {
+        estimate.current = summary;
+      },
+      capture(values: Record<string, unknown>) {
+        drafts.current[active] = values;
+      },
+    }),
+    [active, seed],
+  );
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <Segmented<"a" | "b">
+        label="Estimate scenario"
+        value={active}
+        options={[
+          { value: "a", label: "Scenario A" },
+          { value: "b", label: "Scenario B" },
+        ]}
+        onValueChange={(next) => {
+          if (next === active || !drafts.current[active]) return;
+          setOtherEstimate(estimate.current);
+          estimate.current = null;
+          setSeed(drafts.current[next] ?? drafts.current[active]);
+          setActive(next);
+        }}
+      />
+      <p className="text-footnote text-ink-muted" role="status">
+        {active === "a"
+          ? "Try a copy in B. Changes stay on this device."
+          : "B is a temporary copy. Closing the controls discards B."}
+      </p>
+      {otherEstimate && (
+        <div className="flex flex-wrap items-baseline gap-x-3 rounded-input bg-inset px-4 py-3 text-callout">
+          <span className="text-footnote font-medium text-ink-muted">
+            Scenario {active === "b" ? "A" : "B"}
+          </span>
+          <span>{otherEstimate}</span>
+        </div>
+      )}
+      <ScenarioContext.Provider value={context}>
+        <ScenarioPanel key={active} {...props} instant={props.instant || !!seed} />
+      </ScenarioContext.Provider>
+    </div>
+  );
+}
+
+function ScenarioPanel({
   input,
   message,
   profile,
@@ -449,8 +507,7 @@ export function WhatIfSheet({
           {controlCount !== null
             ? `${controlCount} ${controlCount === 1 ? "control" : "controls"}. `
             : ""}
-          Estimates use the rate tables stored on this device and may differ from your original
-          comparison. Your changes stay on this device.
+          Estimates use local rate tables and may differ from your original comparison.
         </p>
         {message ? (
           <LiveTuner message={message} profile={profile} verified={verified} variant="sheet" />

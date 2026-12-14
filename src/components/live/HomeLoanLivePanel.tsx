@@ -16,7 +16,7 @@ import {
   draftNumber,
   draftString,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -51,7 +51,7 @@ export function HomeLoanLivePanel({
   verified?: boolean;
 }) {
   const draftKey = liveDraftKey(turnId, "homeLoan");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [principal, setPrincipal] = useState(() =>
     draftNumber(
       draft,
@@ -116,6 +116,7 @@ export function HomeLoanLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           selected ? (
             <>

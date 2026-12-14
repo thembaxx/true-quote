@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   AnimatePresence,
   animate,
   motion,
-  useDragControls,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -54,7 +53,13 @@ export function Sheet({
    * one commit action (Shortlist quote) stays reachable at any scroll depth. */
   footer?: ReactNode;
 }) {
-  const dragControls = useDragControls();
+  const gesture = useRef<{
+    id: number;
+    start: number;
+    last: number;
+    time: number;
+    velocity: number;
+  } | null>(null);
   const dragY = useMotionValue(0);
   const reduced = useReducedMotion();
   // The sheet may travel all the way off-screen, so the drag itself has no
@@ -101,24 +106,62 @@ export function Sheet({
       });
       return () => window.cancelAnimationFrame(frame);
     }
-    if (!open) startedRef.current = false;
+    if (!open) {
+      gesture.current = null;
+      startedRef.current = false;
+    }
   }, [open, dragY]);
 
-  const handleDragEnd = (_: unknown, info: { offset: { y: number }; velocity: { y: number } }) => {
-    const projected = info.offset.y + projectMomentum(info.velocity.y);
-    const leaving = projected > DISMISS_OFFSET_PX || info.velocity.y > DISMISS_VELOCITY_PX_S;
-
+  // Pointer capture keeps the sheet attached even when a fast drag outruns
+  // the last painted frame. Measure release from the pointer, not the spring.
+  const beginDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      (event.target as Element).closest("button,a,input,select,textarea")
+    )
+      return;
+    dragY.stop();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = {
+      id: event.pointerId,
+      start: event.clientY - dragY.get(),
+      last: event.clientY,
+      time: event.timeStamp,
+      velocity: 0,
+    };
+  };
+  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const current = gesture.current;
+    if (!current || event.pointerId !== current.id) return;
+    const elapsed = event.timeStamp - current.time;
+    if (elapsed >= 8) {
+      current.velocity = ((event.clientY - current.last) * 1000) / elapsed;
+      current.last = event.clientY;
+      current.time = event.timeStamp;
+    }
+    const offset = event.clientY - current.start;
+    dragY.set(offset > 0 ? offset : Math.max(-24, offset * 0.2));
+  };
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const current = gesture.current;
+    if (!current || event.pointerId !== current.id) return;
+    gesture.current = null;
+    const offset = event.clientY - current.start;
+    const velocity =
+      event.timeStamp - current.time > 90 ? 0 : Math.max(-2000, Math.min(2000, current.velocity));
+    const leaving =
+      event.type === "pointerup" &&
+      offset > 8 &&
+      (offset + projectMomentum(velocity) > DISMISS_OFFSET_PX || velocity > DISMISS_VELOCITY_PX_S);
     if (reduced) {
       if (leaving) onClose();
       else dragY.set(0);
       return;
     }
-
-    // Hand the finger's velocity to the spring: the sheet continues from where
-    // it is and at the speed it was moving, so there is no seam at release.
     animate(dragY, leaving ? viewportHeight : 0, {
       ...spring.gentle,
-      velocity: info.velocity.y,
+      velocity,
       onComplete: leaving ? onClose : undefined,
     });
   };
@@ -166,22 +209,23 @@ export function Sheet({
                   arrived. */}
               <motion.div
                 layoutRoot
-                initial={{ opacity: 0, y: 24, scale: 0.975 }}
+                initial={reduced ? false : { opacity: 0, y: 10, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 18, scale: 0.98, transition: spring.snappy }}
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : { opacity: 0, y: 10, scale: 0.99, transition: spring.snappy }
+                }
                 transition={spring.gentle}
                 className="w-full"
               >
                 <motion.div
                   role="presentation"
                   style={{ y: dragY, scale: dragScale }}
-                  drag="y"
-                  dragControls={dragControls}
-                  dragListener={false}
-                  dragConstraints={{ top: 0, bottom: viewportHeight }}
-                  dragElastic={{ top: 0.3, bottom: 0.55 }}
-                  dragMomentum={false}
-                  onDragEnd={handleDragEnd}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
+                  onLostPointerCapture={endDrag}
                   className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line bg-shell text-ink shadow-overlay ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
@@ -189,7 +233,7 @@ export function Sheet({
                   {/* Drag handle. Pointer-only affordance; keyboard closes with Escape. */}
                   <div
                     aria-hidden
-                    onPointerDown={(event) => dragControls.start(event)}
+                    onPointerDown={beginDrag}
                     className="flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
                   >
                     <span className="h-1 w-10 rounded-full bg-line-strong" />
@@ -207,10 +251,10 @@ export function Sheet({
                       data-material="surface"
                       onPointerDown={(event) => {
                         if (window.matchMedia("(max-width: 639.98px)").matches) {
-                          dragControls.start(event);
+                          beginDrag(event);
                         }
                       }}
-                      className={`sticky top-0 z-10 -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                      className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
                         hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
                       }`}
                     >

@@ -16,7 +16,7 @@ import {
   draftNumber,
   draftString,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -49,7 +49,7 @@ export function CreditCardLivePanel({
   // large payoff payment is never silently clamped to the usual range.
   const paymentMax = Math.max(PAYMENT_MAX, initial.monthlyPaymentZar);
   const draftKey = liveDraftKey(turnId, "creditCard");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [balance, setBalance] = useState(() =>
     draftNumber(
       draft,
@@ -120,6 +120,7 @@ export function CreditCardLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           selected ? (
             <>

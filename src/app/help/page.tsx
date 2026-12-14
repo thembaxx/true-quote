@@ -28,10 +28,6 @@ export const metadata: Metadata = {
  * frame sits on the mono grid (Geist Mono, loaded by the root layout),
  * as in the Receipt.
  */
-// Static help content: the App Shell must never render at request time
-// (Cache Components guard — fails the build if dynamic content sneaks in).
-export const ensureStatic = "shell";
-
 export default function HelpPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">

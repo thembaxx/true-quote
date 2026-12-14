@@ -533,7 +533,7 @@ export function OnboardingFlow({
     slide === 1
       ? "What would you like to compare?"
       : slide === 2
-        ? "Pick any costs you want to check first. You can skip this step."
+        ? "Choose the costs you care about, or skip this step."
         : category === "car"
           ? "How much is the car worth?"
           : category === "loan"
@@ -541,7 +541,7 @@ export function OnboardingFlow({
             : category === "card"
               ? draft.cardIntent === "limit"
                 ? "What credit limit would you like?"
-                : "What you owe, and what you can pay each month."
+                : "How much do you owe and what can you pay each month?"
               : "Who needs cover?";
 
   const slideTitle = (slide: Step): string =>
@@ -549,7 +549,7 @@ export function OnboardingFlow({
       ? "Side-by-side quotes, catch first."
       : slide === 2
         ? "Which catch matters most to you?"
-        : "Dial in the baseline";
+        : "Check your details";
 
   // The pinned one-line summary above the footer CTA: the persistent anchor
   // across steps (Anything's fixed composer, translated). It only ever
@@ -558,7 +558,7 @@ export function OnboardingFlow({
   const baselineSummary = ((): string => {
     // Nothing picked yet: the summary must not claim a category the user
     // never chose (a fresh open preselects none).
-    if (!category) return "Pick one to continue";
+    if (!category) return "Choose an option to continue";
     switch (category) {
       case "car":
         return `Car cover · ${formatZar(draft.valueZar)}`;
@@ -607,7 +607,7 @@ export function OnboardingFlow({
                     <card.Icon
                       aria-hidden
                       className="size-6"
-                      weight={selected ? "fill" : "regular"}
+                      weight={selected ? "fill" : "duotone"}
                     />
                   </IconTile>
                 }

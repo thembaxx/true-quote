@@ -68,7 +68,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="my-1 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell px-5 py-4 shadow-link-widget"
+        className="my-1 flex w-full max-w-[34rem] flex-col gap-3 py-4"
       >
         {summary.metrics.length > 0 ? (
           <dl className="flex flex-col divide-y divide-line/70">
@@ -126,7 +126,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="my-1 flex w-full max-w-[34rem] flex-col gap-3 rounded-card bg-shell p-4 @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:p-6"
+      className="my-1 flex w-full max-w-[34rem] flex-col gap-3 py-3 @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:py-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 @min-[44rem]:col-span-2 @min-[44rem]:row-start-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
@@ -164,13 +164,6 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
                 {best.provider}
               </h2>
               <p className="break-words text-footnote text-ink-muted">{best.name}</p>
-              {summary.count > 1 && (
-                <p className="text-caption text-ink-muted">
-                  {summary.basis === "rank"
-                    ? `Best of ${summary.count}`
-                    : `Lowest of ${summary.count}`}
-                </p>
-              )}
             </div>
           </div>
 
@@ -179,7 +172,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           <div className="mt-1 w-full rounded-row bg-catch-soft p-3 sm:p-4">
             <CatchBlock
               variant="inline"
-              text={best.finePrintCatch || "No further catch was returned with this row."}
+              text={best.finePrintCatch || "Conditions unavailable. Check with the provider."}
               provider={best.provider}
               name={best.name}
             />
@@ -219,9 +212,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={unit}
-              initial={{ opacity: 0, y: 4, filter: reduce ? "blur(0px)" : "blur(2px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -4, filter: reduce ? "blur(0px)" : "blur(2px)" }}
+              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -4 }}
               transition={{ duration: duration.micro, ease: ease.out }}
               className="text-caption text-ink-subtle"
             >

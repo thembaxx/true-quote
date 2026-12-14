@@ -103,11 +103,13 @@ export function IntentBar({
   streaming,
   onSubmit,
   onStop,
+  online = true,
   dock = "inline",
   setup,
   whatIfAvailable = false,
   onWhatIf,
 }: {
+  online?: boolean;
   busy: boolean;
   streaming: boolean;
   onSubmit: (text: string) => void;
@@ -303,13 +305,17 @@ export function IntentBar({
   // prefix animates, so assistive tech never sees intermediate values.
   useLayoutEffect(() => {
     const onFill = (event: Event) => {
-      const text = (event as CustomEvent<FillIntentDetail>).detail?.promptText;
+      const detail = (event as CustomEvent<FillIntentDetail>).detail;
+      const text = detail?.promptText;
       if (!text) return;
       stopFill();
       setCollapsed(false);
       setCompactOpen(true);
-      setValue(text);
+      setValue((previous) =>
+        detail.append && previous.trim() ? previous.trimEnd() + "\n" + text : text,
+      );
       fieldRef.current?.focus();
+      if (detail.append) return;
       if (reduceMotion || text.length <= 1) return;
       const chunk = Math.max(1, Math.ceil(text.length / 16));
       let index = chunk;
@@ -370,7 +376,7 @@ export function IntentBar({
   const submit = (text: string) => {
     stopFill();
     const trimmed = text.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || !online) return;
     try {
       window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
     } catch {
@@ -456,10 +462,15 @@ export function IntentBar({
       ? busy
         ? "Draft a follow-up…"
         : "Ask a follow-up…"
-      : "e.g. medical aid for a family of four";
+      : "What would you like to compare?";
 
   return (
     <div className={shell}>
+      {!online && (
+        <p role="status" className="pb-2 text-callout text-catch">
+          You’re offline. Keep writing and send when you’re connected.
+        </p>
+      )}
       <div className={`${width} relative`}>
         <motion.div
           layoutId={reduceMotion ? undefined : "comparison-composer"}
@@ -669,12 +680,12 @@ export function IntentBar({
                   <Tooltip label="Send and compare">
                     <motion.button
                       type="submit"
-                      disabled={busy || !value.trim()}
+                      disabled={busy || !online || !value.trim()}
                       aria-label="Send and compare"
-                      whileTap={busy || !value.trim() ? undefined : press}
+                      whileTap={busy || !online || !value.trim() ? undefined : press}
                       transition={spring.snappy}
                       className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-12" : "size-11"} ${
-                        !busy && value.trim()
+                        online && !busy && value.trim()
                           ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                           : "bg-muted text-ink-subtle"
                       }`}

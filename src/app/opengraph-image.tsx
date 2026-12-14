@@ -20,7 +20,7 @@ export default function Image() {
         flexDirection: "column",
         justifyContent: "center",
         padding: "80px",
-        background: "#153fb7",
+        background: "#203dbb",
         color: "#ffffff",
         fontFamily: "sans-serif",
       }}

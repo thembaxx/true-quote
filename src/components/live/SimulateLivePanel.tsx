@@ -7,7 +7,7 @@ import { formatZar } from "@/lib/engine/money";
 import { Segmented } from "@/components/ui/Segmented";
 import { Callout } from "@/components/ui/Callout";
 import { DetailCard, SelectedDetailShell } from "./DetailCard";
-import { draftString, liveDraftKey, readLiveDraft, usePersistLiveDraft } from "./useLiveDraft";
+import { draftString, liveDraftKey, useScenarioDraft, usePersistLiveDraft } from "./useLiveDraft";
 
 export interface SimulateLiveInput {
   planId: string;
@@ -29,7 +29,7 @@ export function SimulateLivePanel({
   turnId?: string | null;
 }) {
   const draftKey = liveDraftKey(turnId, "simulate");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [scenario, setScenario] = useState<MedicalScenario>(() => {
     const stored = draftString(draft, "scenario", null);
     return stored && (SCENARIO_KEYS as readonly string[]).includes(stored)

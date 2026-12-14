@@ -137,7 +137,7 @@ describe("desk", () => {
 
       await screen.getByRole("button", "Network hospital restrictions").click();
       await screen.getByRole("button", "Continue").click();
-      await expect(screen.getByRole("heading", "Dial in the baseline")).toBeVisible();
+      await expect(screen.getByRole("heading", "Check your details")).toBeVisible();
       await expect(screen.getByText(/Optional, kept on this device/)).toBeVisible();
 
       await screen.getByRole("button", "Increase adults").click();
@@ -149,10 +149,16 @@ describe("desk", () => {
       // sent turn, and the calibration rides in the URL.
       await expect(browser).toHaveURL(/category=medical&adults=3&children=2/);
       await expect(
-        screen.getByText(/Compare medical aid for 3 adults and 2 children/),
+        screen
+          .getByRole("region", "Comparison results")
+          .getByText(/Compare medical aid for 3 adults and 2 children/),
       ).toBeVisible();
-      await expect(screen.getByText(/zero hospital co-payment/)).toBeVisible();
-      await expect(screen.getByText(/network hospital restrictions/)).toBeVisible();
+      await expect(
+        screen.getByRole("region", "Comparison results").getByText(/zero hospital co-payment/),
+      ).toBeVisible();
+      await expect(
+        screen.getByRole("region", "Comparison results").getByText(/network hospital restrictions/),
+      ).toBeVisible();
       await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
 
       // Done on this device: a reload without the URL snapshot keeps it closed.
@@ -210,7 +216,7 @@ describe("desk", () => {
 
       // Closing mid-replay discards the draft; the stored calibration stays.
       await screen.getByRole("button", "Close setup").click();
-      await expect(screen.getByRole("heading", "Dial in the baseline")).toHaveCount(0);
+      await expect(screen.getByRole("heading", "Check your details")).toHaveCount(0);
       await expect
         .poll(() =>
           browser.evaluate(() => {

@@ -10,34 +10,34 @@
   /* names match the app sheet printed by draw.mjs --app; values follow the
    * colour tokens in globals.css (this file's --primary is the blue
    * pill fill, white text). */
-  --ground: #f7f9fe; /* page ground: spec background */
-  --surface: #eaf0fa; /* surface-1 panels: spec canvas-soft */
+  --ground: #f8f8f5; /* page ground: spec background */
+  --surface: #efefeb; /* surface-1 panels: spec canvas-soft */
   --raised: #ffffff; /* a filled inner well, hover rows */
-  --active: #e5edff; /* the active nav pill (spec canvas-soft) */
-  --border: #dae2ef; /* panel edges: spec surface-pressed hairline */
-  --rule: #dae2ef; /* row rules inside tables */
-  --control: #67758c; /* meaningful control borders (the edge step: spec hairline-mid) */
-  --text: #101c36;
-  --muted: #394965; /* secondary text, labels: spec hairline-mid */
-  --faint: #40506b; /* meta and placeholders: holds 7:1 on white and soft steps */
-  --accent: #153fb7; /* electric blue primary: data, focus, the selected thing */
-  --primary: #153fb7; /* primary pill fill: blue, white text */
+  --active: #edf0ff; /* the active nav pill (spec canvas-soft) */
+  --border: #dfdfd9; /* panel edges: spec surface-pressed hairline */
+  --rule: #dfdfd9; /* row rules inside tables */
+  --control: #70756e; /* meaningful control borders (the edge step: spec hairline-mid) */
+  --text: #171918;
+  --muted: #42473f; /* secondary text, labels: spec hairline-mid */
+  --faint: #464b46; /* meta and placeholders: holds 7:1 on white and soft steps */
+  --accent: #203dbb; /* electric blue primary: data, focus, the selected thing */
+  --primary: #203dbb; /* primary pill fill: blue, white text */
   --primary-ink: #ffffff;
   --positive: #0d5834; /* trust green deepened for text */
   --negative: #9c0f36; /* alert crimson */
-  --warning: #822c0e; /* functional catch step */
+  --warning: #77370e; /* functional catch step */
   --pill-positive-bg: #e8f5ee;
   --pill-positive-ink: #0d5834;
   --pill-negative-bg: #fdecef;
   --pill-negative-ink: #9c0f36;
-  --pill-warning-bg: #fdf3e3;
-  --pill-warning-ink: #822c0e;
-  --pill-neutral-bg: #eaf0fa;
-  --pill-neutral-ink: #253655;
+  --pill-warning-bg: #fff3e2;
+  --pill-warning-ink: #77370e;
+  --pill-neutral-bg: #efefeb;
+  --pill-neutral-ink: #2d3432;
   --chart-1: #000000;
-  --chart-2: #76839b;
-  --chart-3: #153fb7; /* primary series fill: electric blue */
-  --chart-muted: #dae2ef;
+  --chart-2: #828680;
+  --chart-3: #203dbb; /* primary series fill: electric blue */
+  --chart-muted: #dfdfd9;
   --chart-mark: var(--text); /* a marked period in Charts.diverging: the second tone */
   --chart-span: 0.06; /* opacity of a shaded span (a selling window, an outage) */
   --grid: var(--rule); /* chart gridlines (charts.js) */
@@ -55,26 +55,26 @@
   --pad: 24px; /* canvas padding */
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
-  --radius-card: 20px; /* spec lg card radius, matches globals.css --radius-card */
-  --radius-control: 9999px; /* pill: every control is a pill */
+  --radius-card: 24px; /* spec lg card radius, matches globals.css --radius-card */
+  --radius-control: 16px;
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */
 }
 /* dark: one true-neutral ground, elevation by lightness; two greys that read apart (not #aaa beside #969696) */
 :root[data-theme="dark"] {
-  --ground: #091224;
-  --surface: #182744; /* spec black-elevated panels */
-  --raised: #111e36; /* sunken wells under elevated panels */
-  --active: #1b3361;
+  --ground: #111314;
+  --surface: #222526; /* spec black-elevated panels */
+  --raised: #191b1c; /* sunken wells under elevated panels */
+  --active: #222d4c;
   --border: #37322b;
   --rule: #37322b;
   --control: #b0a696;
   --text: #f4f8ff;
-  --muted: #d5e1f5;
-  --faint: #c3d1e8;
+  --muted: #dfe3df;
+  --faint: #cdd2cf;
   --accent: #a4c5ff; /* derived light blue accent text on dark (matches --color-accent) */
-  --primary: #153fb7; /* the blue pill stays blue in dark */
+  --primary: #203dbb; /* the blue pill stays blue in dark */
   --primary-ink: #ffffff;
   --positive: #3dd68c;
   --negative: #ff8dab;
@@ -85,7 +85,7 @@
   --pill-negative-ink: #ff8dab;
   --pill-warning-bg: #2e2113;
   --pill-warning-ink: #fbbf24;
-  --pill-neutral-bg: #182744;
+  --pill-neutral-bg: #222526;
   --pill-neutral-ink: #ffffff;
   --chart-muted: #3d3d3d;
   --grid: #2b2b2b;

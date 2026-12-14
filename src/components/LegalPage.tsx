@@ -38,7 +38,11 @@ export function LegalPage({
 }) {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <main
+        id="start"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10"
+      >
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -101,7 +105,18 @@ export function LegalPage({
           {children}
         </div>
 
-        <CreditLine className="mt-12" />
+        <nav
+          aria-label="Page actions"
+          className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5 text-callout font-medium text-accent"
+        >
+          <Link className="inline-flex min-h-11 items-center" href="/help">
+            Search help
+          </Link>
+          <a className="inline-flex min-h-11 items-center" href="#start">
+            Back to top
+          </a>
+        </nav>
+        <CreditLine className="mt-6" />
       </main>
     </div>
   );

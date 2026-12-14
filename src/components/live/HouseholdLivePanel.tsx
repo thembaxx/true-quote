@@ -15,7 +15,7 @@ import { WhatIfControls } from "./WhatIfControls";
 import {
   draftNumber,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -57,7 +57,7 @@ export function HouseholdLivePanel({
   verified?: boolean;
 }) {
   const draftKey = liveDraftKey(turnId, "household");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [children, setChildren] = useState(() =>
     draftNumber(draft, "children", clamp(initial.children, 0, 10), 0, 10),
   );
@@ -225,6 +225,7 @@ export function HouseholdLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           <>
             <span className="figure text-ink">{formatZar(result.monthlyTotalZar)}</span>

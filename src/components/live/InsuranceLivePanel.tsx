@@ -17,7 +17,7 @@ import {
   draftNumber,
   draftString,
   liveDraftKey,
-  readLiveDraft,
+  useScenarioDraft,
   useDeferredSnapshot,
   usePersistLiveDraft,
 } from "./useLiveDraft";
@@ -67,7 +67,7 @@ export function InsuranceLivePanel({
   // invent one: no age slider, and no ageYears in the search or the lock evidence.
   const isPhone = initial.product === "phone";
   const draftKey = liveDraftKey(turnId, "insurance");
-  const [draft] = useState(() => readLiveDraft(draftKey));
+  const draft = useScenarioDraft(draftKey);
   const [sumInsured, setSumInsured] = useState(() =>
     draftNumber(
       draft,
@@ -137,6 +137,7 @@ export function InsuranceLivePanel({
         </p>
       )}
       <WhatIfControls
+        pending={pending}
         summary={
           plan && selected ? (
             <>

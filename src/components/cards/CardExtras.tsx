@@ -266,8 +266,7 @@ export function CatchBlock({
     });
   };
 
-  // The short-answer panel is not a card, so its catch keeps the same label,
-  // colour and measure without the box, the phone clamp or the expand control.
+  // The inline result keeps the first complete condition visible on a phone.
   if (variant === "inline") {
     return (
       <div data-catch-block className="text-left">
@@ -276,8 +275,25 @@ export function CatchBlock({
           The catch
         </p>
         <p className="mt-1.5 max-w-wide text-pretty text-callout text-ink">
-          <CatchText text={text ?? ""} />
+          <CatchText text={lead} />
+          {catchClamps && (
+            <span id={catchId} className={catchExpanded ? "" : "hidden sm:inline"}>
+              {" "}
+              <CatchText text={rest} />
+            </span>
+          )}
         </p>
+        {catchClamps && (
+          <button
+            type="button"
+            aria-expanded={catchExpanded}
+            aria-controls={catchId}
+            className="mt-1 min-h-11 text-callout font-semibold text-accent sm:hidden"
+            onClick={() => setCatchExpanded(!catchExpanded)}
+          >
+            {catchExpanded ? "Show less" : "See all conditions"}
+          </button>
+        )}
       </div>
     );
   }

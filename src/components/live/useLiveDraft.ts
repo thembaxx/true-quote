@@ -1,6 +1,16 @@
 "use client";
 
-import { useCallback, useDeferredValue, useEffect, useRef } from "react";
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useState,
+  useLayoutEffect,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useRef,
+} from "react";
 import { clamp } from "@/lib/numbers";
 
 /**
@@ -12,6 +22,20 @@ import { clamp } from "@/lib/numbers";
  * current quote. Reset in a panel rewrites the draft with the turn's own
  * values, so reset sticks across a reopen.
  */
+
+type Draft = Record<string, unknown>;
+export const ScenarioContext = createContext<{
+  temporary: boolean;
+  remember: (summary: ReactNode) => void;
+  seed?: Draft;
+  capture: (values: Draft) => void;
+} | null>(null);
+
+export function useScenarioDraft(key: string | null) {
+  const branch = useContext(ScenarioContext);
+  const [draft] = useState(() => branch?.seed ?? readLiveDraft(key));
+  return draft;
+}
 
 export function liveDraftKey(turnId: string | null | undefined, kind: string): string | null {
   return turnId ? `truequote.whatif.${turnId}.${kind}` : null;
@@ -80,6 +104,11 @@ export function usePersistLiveDraft(
   key: string | null,
   values: Record<string, unknown>,
 ): () => void {
+  const branch = useContext(ScenarioContext);
+  useLayoutEffect(() => {
+    branch?.capture(values);
+  }, [branch, values]);
+  const storageKey = branch?.temporary ? null : key;
   const serialized = JSON.stringify(values);
   const pendingRef = useRef<{ key: string; serialized: string } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -108,11 +137,11 @@ export function usePersistLiveDraft(
   }, []);
 
   useEffect(() => {
-    if (!key) return;
-    pendingRef.current = { key, serialized };
+    if (!storageKey) return;
+    pendingRef.current = { key: storageKey, serialized };
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(flush, 250);
-  }, [key, serialized, flush]);
+  }, [storageKey, serialized, flush]);
 
   useEffect(() => {
     window.addEventListener("pagehide", flush);

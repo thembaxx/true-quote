@@ -4,74 +4,74 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Coastal blues. Functional text pairs are checked in both themes. */
-  --color-ls-purple: #153fb7;
+  /* Porcelain and ink. Functional text pairs are checked in both themes. */
+  --color-ls-purple: #203dbb;
   --color-hero: #081c46;
   --color-on-hero: #ffffff;
   --color-on-hero-soft: #ffffff;
-  --color-sunshine: #153fb7;
-  --color-announcement: #153fb7;
+  --color-sunshine: #203dbb;
+  --color-announcement: #203dbb;
   --color-on-announcement: #ffffff;
   --color-tangerine: #102f8c;
-  --color-link-blue: #153fb7;
+  --color-link-blue: #203dbb;
   --color-trust-green: #0d5834;
   --color-alert-red: #9c0f36;
   --color-brand-mark: #ffffff;
-  --color-mark-bg: #153fb7;
-  --color-mark-ink: #153fb7;
-  --color-canvas: #f7f9fe;
-  --color-canvas-light: #f7f9fe;
-  --color-canvas-deep: #eaf0fa;
+  --color-mark-bg: #203dbb;
+  --color-mark-ink: #203dbb;
+  --color-canvas: #f8f8f5;
+  --color-canvas-light: #f8f8f5;
+  --color-canvas-deep: #efefeb;
   --color-surface: #ffffff;
-  --color-surface-1: #eaf0fa;
-  --color-surface-2: #f1f5fc;
+  --color-surface-1: #efefeb;
+  --color-surface-2: #f4f4f1;
   --color-surface-raised: #ffffff;
-  --color-page: #f7f9fe;
+  --color-page: #f8f8f5;
   --color-shell: #ffffff;
-  --color-inset: #eaf0fa;
-  --color-muted: #eaf0fa;
-  --color-line: #dae2ef;
-  --color-line-strong: #76839b;
-  --color-hairline: #dae2ef;
+  --color-inset: #efefeb;
+  --color-muted: #efefeb;
+  --color-line: #dfdfd9;
+  --color-line-strong: #828680;
+  --color-hairline: #dfdfd9;
   --color-hairline-mute: #99a7bc;
-  --color-divider-soft: #dae2ef;
-  --color-surface-app: #eaf0fa;
-  --color-link: #153fb7;
-  --color-edge: #67758c;
-  --color-ink: #101c36;
-  --color-ink-muted: #394965;
-  --color-ink-subtle: #40506b;
-  --color-ink-soft: #253655;
+  --color-divider-soft: #dfdfd9;
+  --color-surface-app: #efefeb;
+  --color-link: #203dbb;
+  --color-edge: #70756e;
+  --color-ink: #171918;
+  --color-ink-muted: #42473f;
+  --color-ink-subtle: #464b46;
+  --color-ink-soft: #2d3432;
   --color-ls-gray: #99a7bc;
   --color-ink-faint: #99a7bc;
   --color-ink-mute: #56647b;
   --color-ink-disabled: #99a7bc;
-  --color-accent: #153fb7;
-  --color-accent-fill: #153fb7;
+  --color-accent: #203dbb;
+  --color-accent-fill: #203dbb;
   --color-accent-deep: #102f8c;
-  --color-accent-soft: #e5edff;
+  --color-accent-soft: #edf0ff;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
   --color-on-warn: #ffeef2;
-  --color-catch: #822c0e;
-  --color-catch-soft: #fdf3e3;
+  --color-catch: #77370e;
+  --color-catch-soft: #fff3e2;
   --color-verify: #0d5834;
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #e9f9ef;
-  --color-sun: #153fb7;
+  --color-sun: #203dbb;
   --color-scrim: rgb(0 0 0 / 0.42);
 
-  /* Brand scale derived from the primary: tints of #153fb7 toward
+  /* Brand scale derived from the primary: tints of #203dbb toward
    * white (25-400), the primary at 500, shades toward black (600-900
    * is the ink). Steps stay constant across themes, like a logo. */
   --color-brand-25: #f4f8ff;
-  --color-brand-50: #e5edff;
+  --color-brand-50: #edf0ff;
   --color-brand-100: #cadcff;
   --color-brand-200: #a4c5ff;
   --color-brand-300: #759ff9;
   --color-brand-400: #396ce4;
-  --color-brand-500: #153fb7;
+  --color-brand-500: #203dbb;
   --color-brand-600: #102f8c;
   --color-brand-700: #102773;
   --color-brand-800: #0b2059;
@@ -87,9 +87,9 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  --text-large-title: clamp(1.875rem, 1.5rem + 2.1vw, 3.5rem);
-  --text-large-title--line-height: 1.22;
-  --text-large-title--letter-spacing: -0.035em;
+  --text-large-title: clamp(2.125rem, 1.5rem + 2vw, 3.25rem);
+  --text-large-title--line-height: 1.1;
+  --text-large-title--letter-spacing: -0.05em;
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
   --text-title-1--line-height: 1.22;
   --text-title-1--letter-spacing: -0.035em;
@@ -99,7 +99,7 @@
   --text-title-3: 1.25rem;
   --text-title-3--line-height: 1.4;
   --text-title-3--letter-spacing: -0.035em;
-  --text-body: 1rem;
+  --text-body: 1.0625rem;
   --text-body--line-height: 1.5;
   --text-body--letter-spacing: 0;
   --text-callout: 1rem;
@@ -202,33 +202,33 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #091224;
-  --color-canvas-deep: #111e36;
-  --color-surface: #182744;
-  --color-surface-1: #182744;
-  --color-surface-2: #111e36;
-  --color-surface-raised: #182744;
-  --color-page: #091224;
-  --color-shell: #182744;
-  --color-inset: #111e36;
-  --color-muted: #111e36;
+  --color-canvas: #111314;
+  --color-canvas-deep: #191b1c;
+  --color-surface: #222526;
+  --color-surface-1: #222526;
+  --color-surface-2: #191b1c;
+  --color-surface-raised: #222526;
+  --color-page: #111314;
+  --color-shell: #222526;
+  --color-inset: #191b1c;
+  --color-muted: #191b1c;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
   --color-edge: #b0a696;
   --color-link: #a4c5ff;
   --color-link-blue: #a4c5ff;
   --color-ink: #f4f8ff;
-  --color-ink-muted: #d5e1f5;
-  --color-ink-subtle: #c3d1e8;
-  --color-ink-soft: #e5edff;
+  --color-ink-muted: #dfe3df;
+  --color-ink-subtle: #cdd2cf;
+  --color-ink-soft: #edf0ff;
   --color-ink-mute: #a9bad6;
   --color-ink-faint: #8295b4;
   --color-accent: #a4c5ff;
-  --color-accent-fill: #153fb7;
+  --color-accent-fill: #203dbb;
   --color-accent-deep: #102f8c;
-  --color-accent-soft: #1b3361;
-  --color-mark-bg: #153fb7;
-  --color-mark-ink: #153fb7;
+  --color-accent-soft: #222d4c;
+  --color-mark-bg: #203dbb;
+  --color-mark-ink: #203dbb;
   --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
@@ -1255,10 +1255,10 @@
   min-height: calc(100svh - 4.75rem);
 }
 :is(.welcome, .bay-banner) {
-  background: linear-gradient(var(--color-page) 30%, #e7f1ff 77%, #ffecd9);
+  background: linear-gradient(var(--color-page) 30%, #f6f5ef 77%, #fde4cc);
 }
 .welcome-body {
-  padding-block: clamp(2rem, 6vh, 6rem) clamp(11rem, 19vw, 20rem);
+  padding-block: clamp(1.75rem, 5vh, 5rem) clamp(9rem, 16vw, 18rem);
 }
 .coast {
   position: absolute;
@@ -1278,7 +1278,7 @@
   transform: translateX(-50%);
 }
 [data-theme="dark"] :is(.welcome, .bay-banner) {
-  background: linear-gradient(var(--color-page) 25%, #10264f 80%, #5e4775);
+  background: linear-gradient(var(--color-page) 25%, #1c222d 80%, #524451);
 }
 [data-theme="dark"] .coast {
   filter: brightness(0.67) saturate(0.85);
@@ -1290,7 +1290,7 @@
   align-items: center;
   box-shadow:
     0 2px 5px rgb(29 60 128 / 0.06),
-    0 14px 44px -10px rgb(30 70 145 / 0.17);
+    0 16px 48px -12px rgb(35 38 30 / 0.14);
 }
 .entry-field .intent-content {
   order: -1;
@@ -1304,6 +1304,24 @@
   margin-left: auto;
 }
 
+.example-symbol::before {
+  content: "";
+  position: absolute;
+  inset: 1px -4px 2px 4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  transform: rotate(12deg);
+}
+.example-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45);
+}
 .example-tile .example-symbol {
   transition: transform 235ms cubic-bezier(0.21, 1.6, 0.38, 1);
 }
@@ -1336,16 +1354,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .example-grid > div {
-    animation: example-enter 265ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation: example-enter 220ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
   }
   .example-grid > :nth-child(2) {
-    animation-delay: 45ms;
+    animation-delay: 30ms;
   }
   .example-grid > :nth-child(3) {
-    animation-delay: 90ms;
+    animation-delay: 60ms;
   }
   .example-grid > :nth-child(4) {
-    animation-delay: 135ms;
+    animation-delay: 90ms;
   }
   @keyframes example-enter {
     from {
@@ -1430,4 +1448,13 @@
 
 [data-card-more]:empty {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pair-view {
+    transition: opacity 190ms var(--ease-strong-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
 }
