@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
+import { ArrowLeft, CaretRight } from "@phosphor-icons/react/ssr";
 import { CreditLine } from "@/components/CreditLine";
 
 export interface LegalTocItem {
@@ -47,7 +47,8 @@ export function LegalPage({
           Back to the quote desk
         </Link>
 
-        <h1 className="mt-6 text-balance text-title-2 text-ink">{title}</h1>
+        <div aria-hidden className="mt-8 h-1 w-12 rounded-full bg-accent" />
+        <h1 className="mt-4 text-balance text-title-2 text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
         <p className="mt-6 max-w-wide text-body text-ink-muted">{intro}</p>
 
@@ -68,6 +69,11 @@ export function LegalPage({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {item.label}
+                    <CaretRight
+                      aria-hidden
+                      className="ml-auto size-4 shrink-0 text-ink-subtle"
+                      weight="bold"
+                    />
                   </a>
                 </li>
               ))}

@@ -28,12 +28,18 @@ export function WithinBudgetPill({ withinBudget }: { withinBudget?: boolean }) {
   );
 }
 
-export function ProvenanceLine({ productId }: { productId: string }) {
+export function ProvenanceLine({
+  productId,
+  className = "",
+}: {
+  productId: string;
+  className?: string;
+}) {
   const source = rateCardFor(productId);
   if (!source) return null;
   const { meta, published } = source;
   return (
-    <p className="text-callout text-ink-subtle">
+    <p data-card-provenance className={`text-callout text-ink-subtle ${className}`}>
       {published ? "Rate card" : "Indicative rates, not a live quote from this provider"} ·{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>

@@ -66,7 +66,9 @@ describe("desk", () => {
   test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
 
-    // First visit: the fullscreen opening setup covers the desk.
+    // First visit lands on the hero; the setup is opt-in, never auto-opened.
+    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
+    await screen.getByRole("button", /Set defaults first/).click();
     await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
 
     await screen.getByRole("button", "Close setup").click();
@@ -83,8 +85,6 @@ describe("desk", () => {
     async ({ app, screen }) => {
       await app.open("/");
 
-      // Skipping the first-visit setup brings the example rows back.
-      await screen.getByRole("button", /Skip to free-text prompt/).click();
       await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
 
       await screen.getByRole("button", /Medical aid 2 adults/).click();
@@ -108,7 +108,6 @@ describe("desk", () => {
         return null;
       });
       await app.open("/");
-      await screen.getByRole("button", "Close setup").click();
       await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
 
       await screen.getByRole("button", /Your last comparison/).click();
@@ -126,9 +125,11 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await app.open("/");
 
-      // Wait for the dialog itself before clicking its tile: racing hydration
-      // resolves /Medical aid/ to the entry example chip behind the dialog,
-      // whose subtree then intercepts every click retry until timeout.
+      // Open the opt-in setup, then wait for the dialog itself before clicking
+      // its tile: racing hydration resolves /Medical aid/ to the entry example
+      // card behind the dialog, whose subtree then intercepts every click
+      // retry until timeout.
+      await screen.getByRole("button", /Set defaults first/).click();
       await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
       await screen.getByRole("button", /Medical aid/).click();
       await screen.getByRole("button", "Continue").click();
@@ -227,8 +228,6 @@ describe("desk", () => {
   test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen }) => {
     await app.open("/");
 
-    await screen.getByRole("button", "Close setup").click();
-
     // Real keystrokes, not fill(): fill() sets the value directly and fires no
     // key events, so it would not prove the composer reacts to typing.
     await screen
@@ -262,13 +261,15 @@ describe("desk", () => {
     await browser.setViewport({ width: 390, height: 844 });
     await app.open("/");
 
-    // The fullscreen setup is the first thing a phone visitor meets.
-    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+    // A phone visitor lands on the hero; the setup opens only on tap.
+    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
     // The dev overlay badge parks over the header corner at phone widths.
     await browser.evaluate(() => {
       document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
       return null;
     });
+    await screen.getByRole("button", /Set defaults first/).click();
+    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
     await screen.getByRole("button", "Close setup").click();
 
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
@@ -717,8 +718,6 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await app.open("/");
 
-      await screen.getByRole("button", "Close setup").click();
-
       // Same dev-overlay badge as above: it covers the settings button here.
       await browser.evaluate(() => {
         document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
@@ -790,7 +789,6 @@ describe("desk", () => {
       );
       await app.open("/");
 
-      await screen.getByRole("button", "Close setup").click();
       await screen.getByRole("button", /Compare 3 saved/).click();
       await expect(screen.getByRole("heading", "Saved quotes")).toBeVisible();
 

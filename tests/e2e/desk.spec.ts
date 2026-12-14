@@ -7,10 +7,22 @@ import { expect, test } from "@playwright/test";
 test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
 
-  // First visit: the fullscreen opening setup covers the desk.
+  // First visit lands on the hero; the setup is opt-in, never auto-opened.
   await expect(
     page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  // The tap can land before hydration on slow engines and be swallowed;
+  // force-click (harmless once the dialog covers the button) and poll
+  // until the dialog actually opens instead of asserting on one click.
+  await expect
+    .poll(
+      async () => {
+        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
+        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
@@ -109,8 +121,6 @@ test("an ages-only intake card seeds its inputs from the counts the prompt state
 test("an example chip fills the composer instead of sending", async ({ page }) => {
   await page.goto("/");
 
-  // Skipping the first-visit setup brings the example rows back.
-  await page.getByRole("button", { name: /Skip to free-text prompt/ }).click();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
   await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
@@ -124,7 +134,6 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
 test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Skip to free-text prompt/ }).click();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
   await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
@@ -146,12 +155,22 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   test.setTimeout(120_000);
   await page.goto("/");
 
-  // Wait for the dialog itself before clicking its tile: racing hydration
-  // resolves /Medical aid/ to the entry example chip behind the dialog,
-  // whose subtree then intercepts every click retry until timeout.
-  await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toBeVisible();
+  // Open the opt-in setup, then wait for the dialog itself before clicking
+  // its tile: racing hydration resolves /Medical aid/ to the entry example
+  // card behind the dialog, whose subtree then intercepts every click
+  // retry until timeout.
+  // The tap can land before hydration on slow engines and be swallowed;
+  // force-click (harmless once the dialog covers the button) and poll
+  // until the dialog actually opens instead of asserting on one click.
+  await expect
+    .poll(
+      async () => {
+        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
+        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
   await page.getByRole("button", { name: /Medical aid/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
@@ -248,8 +267,6 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
 test("typing an intent enables sending", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Close setup" }).click();
-
   // Real keystrokes, not fill(): Playwright's fill() does not set a value
   // React's controlled textarea accepts in WebKit (verified live), while
   // typing works in every engine.
@@ -279,14 +296,24 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  // The fullscreen setup is the first thing a phone visitor meets.
-  await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toBeVisible();
+  // A phone visitor lands on the hero; the setup opens only on tap.
+  await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
   // The dev overlay badge parks over the header corner at phone widths.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
   );
+  // The tap can land before hydration on slow engines and be swallowed;
+  // force-click (harmless once the dialog covers the button) and poll
+  // until the dialog actually opens instead of asserting on one click.
+  await expect
+    .poll(
+      async () => {
+        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
+        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Close setup" }).click();
 
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
@@ -683,8 +710,6 @@ test("/quote redirects to the desk", async ({ page }) => {
 test("settings switches appearance and it persists", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Close setup" }).click();
-
   // The dev overlay badge parks over the header corner; production has none.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
@@ -750,7 +775,6 @@ test("saved quotes compare side by side, differences only by default", async ({ 
   );
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Close setup" }).click();
   await page.getByRole("button", { name: /Compare 3 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
 
@@ -800,7 +824,6 @@ test("settings sheet swipes down to dismiss", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Close setup" }).click();
   await page.getByRole("button", { name: "Open settings" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   const handle = page.locator('[role="dialog"] .touch-none').first();
@@ -856,7 +879,6 @@ test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
     ]),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Close setup" }).click();
   await page.getByRole("button", { name: /Compare 2 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
   const card = page.locator("article", { hasText: "BonStart Plus" }).first();

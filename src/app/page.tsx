@@ -406,13 +406,13 @@ export default function QuoteDesk() {
         setOnboardingInitial(fromParams);
         setOnboardingMode("replay");
         setOnboardingOpen(true);
-      } else if (!stored?.done && initialMessages.length === 0 && !entryPrompt) {
-        // A tab that already holds a conversation (or an arriving link
-        // prompt) is not a first visit: the setup never interrupts it.
-        // Replay stays available from Settings.
-        setOnboardingInitial(stored?.calibration ?? null);
-        setOnboardingOpen(true);
       } else if (stored?.calibration) {
+        // First visit lands on the hero, not in the setup dialog: the
+        // value (composer + examples) shows before any calibration is
+        // asked for. The setup stays one tap away ("Set defaults first"
+        // on the entry screen, or Replay in Settings) and completing it
+        // is still an explicit dispatch. A stored calibration only
+        // pre-fills that opt-in flow; it never opens it uninvited.
         setOnboardingInitial(stored.calibration);
       }
       /* oxlint-enable react/set-state-in-effect */
@@ -1219,6 +1219,7 @@ export default function QuoteDesk() {
                         <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
                           <EmptyState
                             lastAsk={lastAsk}
+                            onSetDefaults={replayOnboarding}
                             composer={
                               <IntentBar
                                 busy={busy}

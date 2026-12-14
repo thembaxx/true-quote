@@ -45,6 +45,19 @@ describe("EmptyState last ask", () => {
     }
   });
 
+  it("offers optional defaults as an explicit tap, never auto-opened", () => {
+    stubMatchMedia();
+    const onSetDefaults = vi.fn();
+    render(
+      <EmptyState
+        composer={<textarea aria-label="What are you comparing?" />}
+        onSetDefaults={onSetDefaults}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Set defaults first/ }));
+    expect(onSetDefaults).toHaveBeenCalledTimes(1);
+  });
+
   it("shows no fast-path row without a remembered ask", () => {
     stubMatchMedia();
     render(<EmptyState composer={<textarea aria-label="What are you comparing?" />} />);

@@ -285,6 +285,11 @@ describe("offer card phone compaction", () => {
     // sheet as a row. The catch and hero figure lead the card at all widths.
     const hiddenGroups = [...container.querySelectorAll("[data-card-more]")];
     expect(hiddenGroups.some((el) => el.textContent?.includes("Lowest cover"))).toBe(true);
+    // Provenance left the phone-hidden group: the source/date line is its
+    // own named part, so it stays on the phone card next to the figure.
+    const provenance = screen.getByText(/Rate card|Indicative rates/);
+    expect(provenance.closest("[data-card-more]")).toBeNull();
+    expect(provenance.closest("[data-card-provenance]")).toBeTruthy();
     expect(screen.getByText(/Network GP visits/)).toBeTruthy();
     expect(screen.getByText("R3 200")).toBeTruthy();
   });

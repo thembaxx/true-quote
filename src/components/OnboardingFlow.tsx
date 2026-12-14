@@ -432,14 +432,16 @@ export function OnboardingFlow({
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const [customField, setCustomField] = useState<string | null>(null);
-  // Smart default: the entry-chip baseline category is preselected, so the
-  // first slide can be passed with one tap and Continue already advances.
+  // No preselected category on a fresh open: the template's first screen
+  // asks one question and waits for an answer. Continue stays gated until
+  // a tile is tapped, so nobody is silently dialled into medical aid.
+  // A stored draft or an explicit calibration (link/replay) still pre-fills.
   const [draft, setDraft] = useState<Draft>(() =>
     storedDraft
       ? draftFromStored(storedDraft, initial ?? DEFAULT_ONBOARDING_CALIBRATION)
       : initial
         ? { ...initial }
-        : { ...DEFAULT_ONBOARDING_CALIBRATION },
+        : { ...DEFAULT_ONBOARDING_CALIBRATION, category: null },
   );
   // Draft persistence, trailed like the live drafts so a scrub never pays a
   // storage write per tick; flushed on unmount unless the flow ended
@@ -598,6 +600,9 @@ export function OnboardingFlow({
   // restates choices already made on screen, so it can never promise a
   // figure the rate tables do not carry.
   const baselineSummary = ((): string => {
+    // Nothing picked yet: the summary must not claim a category the user
+    // never chose (a fresh open preselects none).
+    if (!category) return "Pick one to continue";
     switch (category) {
       case "car":
         return `Car cover · ${formatZar(draft.valueZar)}`;
@@ -633,7 +638,7 @@ export function OnboardingFlow({
       <StaggerDeck
         role="group"
         aria-label="Comparison"
-        className="mt-3 flex flex-col gap-2.5 [@media(max-height:700px)]:gap-2"
+        className="mt-3 grid grid-cols-1 gap-2.5 min-[560px]:grid-cols-2 [@media(max-height:700px)]:gap-2"
       >
         {CATEGORY_CARDS.map((card) => {
           const selected = category === card.id;

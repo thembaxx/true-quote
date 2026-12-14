@@ -50,7 +50,7 @@ export function PinnedVerdict({
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex flex-col justify-center rounded-row border border-line-strong bg-shell px-3.5 shadow-rest"
+      className="relative z-30 flex flex-col justify-center rounded-row border border-line-strong border-l-4 border-l-accent bg-shell px-3.5 shadow-rest"
     >
       <div className="flex items-center gap-3">
         <Tooltip label="Back to this comparison">

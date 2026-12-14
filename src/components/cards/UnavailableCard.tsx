@@ -51,7 +51,9 @@ export function UnavailableCard({
       )}
 
       {nextStep && (
-        <p className="break-words px-2 pb-1 text-footnote text-ink-subtle">{nextStep}</p>
+        <p className="break-words border-l-2 border-line-strong pb-1 pl-3 text-footnote text-ink-muted">
+          {nextStep}
+        </p>
       )}
 
       <motion.button

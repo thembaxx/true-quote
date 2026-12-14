@@ -461,26 +461,26 @@ export function OfferCardShell({
         />
       </div>
 
-      {/* Provenance and the highlight are their own child, so the featured
+      {/* Cover shares and the highlight are their own child, so the featured
           card can set them in its left column under the catch (globals.css),
-          while the ordinary card keeps them directly under its cost rows. */}
+          while the ordinary card keeps them directly under its cost rows.
+          Provenance is a sibling named part, not part of that group: phone
+          decks hide [data-card-more], and the source/date line stays on the
+          card next to the figure it prices instead of waiting in the sheet. */}
       <div data-card-more className="mt-4 border-t border-line/70 pt-3">
-        <div className="flex flex-col gap-1">
-          <CoverLine
-            cover={
-              kinds.includes("cover-bars")
-                ? {}
-                : {
-                    gpCoverPct,
-                    specialistCoverPct,
-                    dayClinicCoverPct,
-                    admissionCoverPct,
-                    chronicMedsCoverPct,
-                  }
-            }
-          />
-          <ProvenanceLine productId={productId} />
-        </div>
+        <CoverLine
+          cover={
+            kinds.includes("cover-bars")
+              ? {}
+              : {
+                  gpCoverPct,
+                  specialistCoverPct,
+                  dayClinicCoverPct,
+                  admissionCoverPct,
+                  chronicMedsCoverPct,
+                }
+          }
+        />
         {highlight && (
           <p className="mt-3 flex gap-2 border-t border-line/70 pt-3 text-footnote text-ink-muted">
             <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
@@ -488,6 +488,7 @@ export function OfferCardShell({
           </p>
         )}
       </div>
+      <ProvenanceLine productId={productId} className="mt-4 border-t border-line/70 pt-3" />
 
       <div data-card-action="" className="mt-4 border-t border-line/80 pt-4">
         <motion.button

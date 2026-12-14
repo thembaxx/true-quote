@@ -773,7 +773,7 @@
 
   .result-grid > [data-featured]:has(> [data-deck-card] > [data-card-header]) > [data-deck-card] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto auto;
     column-gap: 2.5rem;
   }
 
@@ -790,24 +790,30 @@
 
   .result-grid > [data-featured] > [data-deck-card] > [data-card-body] {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
     border-top: 0;
     border-left: 1px solid var(--color-line);
     padding-top: 0;
     padding-left: 2rem;
   }
 
-  /* Provenance sits under the catch in the left column; the action closes the
-   * card across both. These are named parts, not positions, so a card that
-   * adds a child between them keeps the same layout. */
+  /* Cover shares sit under the catch in the left column, provenance under
+   * them, and the action closes the card across both. These are named
+   * parts, not positions, so a card that adds a child between them keeps
+   * the same layout. */
   .result-grid > [data-featured] > [data-deck-card] > [data-card-more] {
     grid-column: 1;
     grid-row: 3;
   }
 
+  .result-grid > [data-featured] > [data-deck-card] > [data-card-provenance] {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
   .result-grid > [data-featured] > [data-deck-card] > [data-card-action] {
     grid-column: 1 / -1;
-    grid-row: 4;
+    grid-row: 5;
   }
 }
 
@@ -950,9 +956,10 @@
 
 /* Compact deck cards on phones: the header, the catch (its lead sentences,
  * see the rest rule below), the figure, its structured costs (excess,
- * co-payments, fees) and the budget verdict stay visible. The catch and
- * the charges lead the flattering number, per the desk rules. Only cover
- * shares, provenance and the highlight (`[data-card-more]`) wait off-card,
+ * co-payments, fees), the budget verdict and the provenance line stay
+ * visible. The catch and the charges lead the flattering number, per the
+ * desk rules, and the source/date stays next to the figure it prices.
+ * Only cover shares and the highlight (`[data-card-more]`) wait off-card,
  * and the footer's View details button opens the detail sheet that
  * carries them (cover shares ride along in its rows) with the whole
  * catch and the shortlist path. The Read full catch toggle expands the

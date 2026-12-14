@@ -72,13 +72,13 @@ export function DeskHeader({
             <nav aria-label="Primary" className="mr-1 hidden items-center gap-1 md:flex">
               <Link
                 href="/help"
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-shell px-3.5 text-caption font-medium text-ink-muted shadow-rest transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 How it works
               </Link>
               <Link
                 href="/data-usage"
-                className="inline-flex min-h-11 items-center rounded-control px-3 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-shell px-3.5 text-caption font-medium text-ink-muted shadow-rest transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Data &amp; privacy
               </Link>

@@ -19,6 +19,8 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   "src/app/privacy/": ["privacy"],
   "src/components/cards/": ["cards"],
   "src/components/IntentBar": ["followup", "desk"],
+  "src/components/EmptyState": ["desk"],
+  "src/components/OnboardingFlow": ["desk"],
   "src/components/CompareSavedSheet": ["saved"],
   "src/lib/saved-quotes": ["saved"],
 };
@@ -48,6 +50,13 @@ const areas: TestFilter = {
   },
 };
 
+// Windows spawns .cmd shims only through cmd (Node refuses .cmd directly),
+// so pnpm goes via `cmd /c` there; every other platform spawns it directly.
+const pnpmCommand = (script: string) =>
+  process.platform === "win32"
+    ? { executable: "cmd", args: ["/c", "pnpm", "run", script] }
+    : { executable: "pnpm", args: ["run", script] };
+
 export default {
   targets: [
     {
@@ -57,10 +66,9 @@ export default {
         // Next.js: the dev server here, or one you already started on that port.
         // CI serves the production build: run `pnpm build` before `e2e run`.
         command: ci
-          ? { executable: "pnpm", args: ["run", "start"], log: ".e2e/logs/app.log" }
+          ? { ...pnpmCommand("start"), log: ".e2e/logs/app.log" }
           : {
-              executable: "pnpm",
-              args: ["run", "dev"],
+              ...pnpmCommand("dev"),
               reuseExisting: true,
               startupTimeout: 120_000,
               log: ".e2e/logs/app.log",
