@@ -1,26 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
 
 import {
   elementsOf,
   Graph,
   GraphBody,
   GraphProse,
-  GraphRule,
   hasHost,
   isHost,
   textOf,
   type GraphFrame,
 } from "@/components/ui/graph-frame";
-import {
-  fadeUp,
-  staggerList,
-  toneClass,
-  type GraphPalette,
-  graphViewport,
-} from "@/lib/graph-motion";
+import { toneClass, type GraphPalette } from "@/lib/graph-motion";
 import { cn } from "@/lib/utils";
 
 type FaqEntry = {
@@ -93,54 +85,29 @@ function Faq({
   frame,
   className,
 }: FaqProps) {
-  const reduce = useReducedMotion();
-  const item = fadeUp(reduce);
-  const list = staggerList(reduce);
   const entries = entriesProp ?? entriesOf(children);
 
   return (
     <Graph className={className} corner={corner} frame={frame} title={title}>
       <GraphBody>
-        <motion.ol
-          className="flex flex-col gap-4"
-          role="list"
-          initial={reduce ? false : "hidden"}
-          variants={list}
-          viewport={graphViewport}
-          whileInView="show"
-        >
-          {entries.map((entry, index) => {
+        <ol role="list" className="divide-y divide-line">
+          {entries.map((entry) => {
             const tone = entry.accent ? toneClass(palette, "primary") : "text-foreground";
 
             return (
-              <motion.li
-                className="flex flex-col gap-4"
-                key={`${entry.question}-${index}`}
-                custom={index}
-                variants={item}
-              >
-                {index > 0 ? <GraphRule /> : null}
-                <div className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-2">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "text-center select-none",
-                      entry.accent ? tone : "text-graph-muted",
-                    )}
-                  >
-                    ?
-                  </span>
-                  <h3 className={cn("text-pretty font-semibold", tone)}>{entry.question}</h3>
+              <li className="py-5 first:pt-0" key={entry.question}>
+                <div className="flex flex-col gap-2">
+                  <h3 className={cn("text-pretty text-title-3 font-semibold", tone)}>
+                    {entry.question}
+                  </h3>
                   {entry.answer ? (
-                    <GraphProse className="col-start-2 text-foreground/80">
-                      {entry.answer}
-                    </GraphProse>
+                    <GraphProse className="text-body text-ink-muted">{entry.answer}</GraphProse>
                   ) : null}
                 </div>
-              </motion.li>
+              </li>
             );
           })}
-        </motion.ol>
+        </ol>
       </GraphBody>
     </Graph>
   );

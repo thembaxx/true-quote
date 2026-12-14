@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
-import { ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
+import { ArrowDown, ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
@@ -66,7 +66,7 @@ export function AssistantReply({
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
-  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
+
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
@@ -197,9 +197,11 @@ export function AssistantReply({
             : "answer";
 
   const statusText = pending
-    ? streaming
-      ? "Pricing"
-      : "Working"
+    ? text
+      ? "Writing your reply"
+      : spec
+        ? "Preparing your comparison"
+        : "Reading your question"
     : halted
       ? "Stopped early"
       : report && !report.ok
@@ -212,65 +214,58 @@ export function AssistantReply({
 
   return (
     <OfferDetailProvider>
-      <article className="relative flex flex-col gap-5">
-        {/* Status and assumptions share one row so the answer starts sooner;
-            the streaming audit feed sits below it, and the prose and deck that follow
-            get the full section gap. While the turn is pending the row holds
-            a 44px minimum — the height the assumptions group (with its
-            Adjust button) takes the moment tool outputs land chips — so
-            their arrival fills reserved space instead of pushing the feed
-            down mid-stream. Below 480px the group wraps the button under
-            the chips, so the reservation grows to that two-line height.
-            The reservation releases at settle, in the same commit the
-            audit feed's collapse spring starts. */}
+      <article className="assistant-turn relative flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <div
-            className={
-              "flex flex-wrap items-center gap-x-3 gap-y-1" +
-              (pending ? " min-h-11 max-[479px]:min-h-[68px]" : "")
-            }
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={statusKey}
-                aria-live="polite"
-                initial={{ opacity: 0, y: 3, filter: blurMask }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -3, filter: blurMask }}
-                transition={spring.snappy}
-                className={
-                  "inline-flex items-center gap-1.5 text-caption font-medium " +
-                  (failedCheck ? "text-warn" : checked ? "text-verify" : "text-ink-muted")
-                }
-              >
-                {checked ? (
-                  <Check aria-hidden className="size-3.5" weight="bold" />
-                ) : failedCheck ? (
-                  <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-                ) : pending ? (
-                  <Dots tone="verify" />
-                ) : awaitingDetails ? (
-                  <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
-                ) : (
-                  <Info aria-hidden className="size-3.5" />
-                )}
-                {statusText}
-              </motion.span>
-            </AnimatePresence>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0 empty:hidden">
+            {(!streaming || !hasToolActivity) && (
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={statusKey}
+                  aria-live="polite"
+                  initial={{ opacity: 0, y: reduceMotion ? 0 : 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={spring.snappy}
+                  className={
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold " +
+                    (failedCheck
+                      ? "bg-warn-soft text-warn"
+                      : checked
+                        ? "bg-verify-soft text-verify"
+                        : "bg-inset text-ink-muted")
+                  }
+                >
+                  {checked ? (
+                    <Check aria-hidden className="size-3.5" weight="bold" />
+                  ) : failedCheck ? (
+                    <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+                  ) : pending ? (
+                    <Dots tone="accent" />
+                  ) : awaitingDetails ? (
+                    <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
+                  ) : (
+                    <Info aria-hidden className="size-3.5" />
+                  )}
+                  {statusText}
+                </motion.span>
+              </AnimatePresence>
+            )}
             <AssumptionBar chips={chips} onChange={onChangeDetails} />
           </div>
 
           {/* Real tool calls while the turn is priced. Once settled the same
               feed renders below the caveats instead: workings on demand after
               the decision aids, not before the answer (flexibility P5). */}
-          {streaming ? <UnderwritingAuditFeed message={message} streaming={streaming} /> : null}
+          {streaming && hasToolActivity ? (
+            <UnderwritingAuditFeed message={message} streaming={streaming} />
+          ) : null}
         </div>
 
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>
             {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-            <div className="reply-column">
+            <div className="reply-column empty:hidden">
               {text ? (
                 <AIResponse
                   content={keepMoneyTogether(text)}
@@ -280,10 +275,27 @@ export function AssistantReply({
                 >
                   <AIResponseContent />
                   {showInline && inline && <InlineResult summary={inline} />}
-                  <AIResponseActions />
+                  {!pending && <AIResponseActions />}
                 </AIResponse>
               ) : (
                 showInline && inline && <InlineResult summary={inline} />
+              )}
+              {showInline && showDeck && inline && !pending && !blocked.has("*") && (
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent active:bg-accent-soft"
+                  onClick={() => {
+                    const deck = document.getElementById(deckId);
+                    deck?.focus({ preventScroll: true });
+                    deck?.scrollIntoView({
+                      block: "start",
+                      behavior: reduceMotion ? "auto" : "smooth",
+                    });
+                  }}
+                >
+                  Compare all {inline.count} options{" "}
+                  <ArrowDown aria-hidden className="size-4" weight="bold" />
+                </button>
               )}
             </div>
 
@@ -300,7 +312,7 @@ export function AssistantReply({
               }
             >
               {showDeck && renderedSpec && (
-                <div id={deckId} className="scroll-mt-4">
+                <div id={deckId} tabIndex={-1} className="scroll-mt-4 focus-visible:outline-accent">
                   <IntakeProvider
                     chatId={intake.chatId}
                     messageId={message.id}
@@ -340,7 +352,7 @@ export function AssistantReply({
           <CaveatsCard key={index} title={props.title} items={props.items} />
         ))}
         {!streaming ? <UnderwritingAuditFeed message={message} streaming={streaming} /> : null}
-        <div id={"what-if-" + message.id} className="scroll-mt-4">
+        <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
           <LiveTuner
             message={message}
             profile={profile}

@@ -21,7 +21,7 @@ import {
   useDeckLayoutTransitions,
   useDeckRegistration,
 } from "@/components/deck-context";
-import { CATEGORY_SOURCE } from "@/lib/categories";
+import { productSource } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import {
@@ -193,11 +193,7 @@ export function OfferCardShell({
   // medical carries annualZar, insurance its annual premium. Credit cards
   // publish neither, so their sections never offer the toggle.
   const annualFigure = annualZar ?? annualPremiumZar;
-  const source = productId.endsWith("-credit-card")
-    ? "indicative credit card dataset"
-    : productId.endsWith("-home-loan")
-      ? "indicative home loan dataset"
-      : CATEGORY_SOURCE[category];
+  const source = productSource(category, productId);
   const cadenceMode = useDeckCadence();
   const showAnnual = cadenceMode === "annual" && annualFigure !== undefined;
   // Widgets the row earned: figures they already show are not repeated as
@@ -251,6 +247,10 @@ export function OfferCardShell({
     detailRows.push({ label: impactLabel ?? "Impact", value: formatZar(impactZar) });
   if (totalCostZar !== undefined)
     detailRows.push({ label: "Cost of credit", value: formatZar(totalCostZar) });
+  if (monthsToSettle !== undefined)
+    detailRows.push({ label: "Months to settle", value: String(monthsToSettle) });
+  if (totalRepayableZar !== undefined)
+    detailRows.push({ label: "Total repayable", value: formatZar(totalRepayableZar) });
   // The cover shares the phone card hides ride along to the sheet, so the
   // one details surface really does carry everything the card withheld.
   if (gpCoverPct !== undefined) detailRows.push({ label: "GP cover", value: `${gpCoverPct}%` });
@@ -293,7 +293,7 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 shadow-rest ${
+      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-4 sm:p-5 ${
         rank === 1
           ? "border-accent/50 bg-accent-soft/35 dark:border-accent/35 dark:bg-accent-soft/40"
           : "border-line"
@@ -308,7 +308,7 @@ export function OfferCardShell({
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-callout font-semibold leading-snug text-ink">
+        <h3 className="min-w-0 font-sans text-title-3 font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
             {name}
@@ -333,7 +333,7 @@ export function OfferCardShell({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-4">
+      <div data-card-body="" className="flex flex-col pt-1">
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}

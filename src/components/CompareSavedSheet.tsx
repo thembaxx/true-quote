@@ -19,7 +19,7 @@ import {
   projectMomentum,
   spring,
 } from "@/lib/motion";
-import { CATEGORY_LABEL } from "@/lib/categories";
+import { productLabel } from "@/lib/categories";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
@@ -54,7 +54,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
   const rows = diffOnly ? allRows.filter((row) => new Set(row.values).size > 1) : allRows;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overscroll-x-contain rounded-row border border-line p-3">
       <table className="w-full min-w-[26rem] border-collapse">
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
@@ -68,7 +68,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
               >
                 <span className="flex flex-col items-end gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
-                  <span className="text-right text-caption font-medium text-ink">
+                  <span className="text-right text-caption font-semibold text-ink">
                     {quote.provider}
                   </span>
                 </span>
@@ -446,7 +446,9 @@ export function CompareSavedSheet({
                   id={`saved-group-${group.category}`}
                   className="text-caption font-semibold text-ink-subtle"
                 >
-                  {CATEGORY_LABEL[group.category]}
+                  {Array.from(
+                    new Set(group.quotes.map((q) => productLabel(q.category, q.productId))),
+                  ).join(" · ")}
                 </h3>
                 {group.quotes.length > 1 && (
                   <span className="flex flex-wrap items-center gap-2">

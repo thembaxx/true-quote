@@ -32,7 +32,8 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Keep the development badge off the composer’s Stop control.
+  devIndicators: false,
   output: "standalone",
   // React Compiler (Rust port in Turbopack): automatic memoization for the
   // heavily re-rendered desk surfaces (streaming turns re-render per token).

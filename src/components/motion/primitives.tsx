@@ -373,6 +373,15 @@ export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
         cardRef.current?.clientWidth ??
         0;
       const slot = step ?? metricsRef.current?.slot ?? (viewport > 0 ? viewport * 0.86 + 16 : 0);
+      // The phone rail snaps at the leading edge. At the last card the
+      // browser clamps that position to the end of the scroll range.
+      // A centred mapping leaves the selected card fractionally scaled,
+      // which blurs small figures even after the scroll has settled.
+      if (index !== undefined && cardCenter === undefined && containerEl && slot > 0) {
+        const target = Math.min(index * slot, Math.max(0, containerEl.scrollWidth - viewport));
+        const offset = Math.abs(scrollLeft - target);
+        return offset < 1 ? 0 : Math.min(1, offset / slot);
+      }
       let centre = cardCenter;
       if (centre === undefined && index !== undefined && slot > 0) {
         centre = index * slot + slot / 2;

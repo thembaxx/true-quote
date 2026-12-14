@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <style>
-    .bg { fill: #fcfcfc; }
-    .fg { fill: #000000; }
+    .bg { fill: #f7f9fe; }
+    .fg { fill: #153fb7; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #000000; }
-      .fg { fill: #ffffff; }
+      .bg { fill: #091224; }
+      .fg { fill: #a4c5ff; }
     }
   </style>
-  <rect class="bg" width="100" height="100" rx="16" />
+  <rect class="bg" width="100" height="100" rx="24" />
   <path
     class="fg"
     fill-rule="evenodd"

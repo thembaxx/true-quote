@@ -8,22 +8,11 @@ import { duration, ease, press, spring } from "@/lib/motion";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 export type ButtonSize = "sm" | "md";
 
-/**
- * Variants, per the Uber button spec (design/uber.design.md).
- * `primary` is the signal-violet pill: accent-fill #3E21C6 with white
- * text at 9.38:1 and a lift shadow, hover/pressed deepening to the
- * pressed violet. The fill stays violet in dark. `secondary` is the white
- * pill with the 1px ink border that separates it from a plain
- * sign-in chip (ink flips with the theme, so the outline stays the
- * foreground step in dark too). `ghost` is text-only; `danger` is
- * reserved for destructive confirmation and does not exist on quote
- * surfaces.
- */
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent shadow-lift [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent shadow-rest [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
-    "border border-ink bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
+    "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:

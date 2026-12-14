@@ -46,12 +46,35 @@ export function PinnedVerdict({
   onJump: () => void;
 }) {
   const reduceMotion = useReducedMotion();
-  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
+
   return (
     <div
       data-material="surface"
-      className="relative z-30 flex flex-col justify-center rounded-row border border-line-strong border-l-4 border-l-accent bg-shell px-3.5 shadow-rest"
+      className="relative z-30 flex flex-col justify-center px-1 sm:px-3"
     >
+      {/* The basis travels with the figure on every width: a pinned number
+          never floats free of what it includes. Set in the catch colour and
+          weight (material terms), so what the figure leaves out cannot be
+          skimmed past under it. It wraps to at most two
+          lines rather than truncating — what the figure leaves out is a
+          material term, and the full basis also sits in the turn, in the
+          button's accessible name below, and in the desk's live
+          announcement. The dock height is measured by the desk, so the
+          second line's height is absorbed by the bottom padding. */}
+      <p className="line-clamp-2 text-caption font-medium text-catch">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={summary.basis}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -3 }}
+            transition={{ duration: duration.micro, ease: ease.out }}
+            className="block"
+          >
+            <CatchText text={summary.basis} />
+          </motion.span>
+        </AnimatePresence>
+      </p>
       <div className="flex items-center gap-3">
         <Tooltip label="Back to this comparison">
           <motion.button
@@ -60,7 +83,7 @@ export function PinnedVerdict({
             aria-label={`Back to the turn: ${summary.headlineLabel} ${formatZar(summary.headlineZar)} ${summary.cadence}. ${summary.basis}${change ? ` ${formatZar(change.zar)} ${change.label}.` : ""}`}
             whileTap={press}
             transition={spring.snappy}
-            className="group flex min-h-11 min-w-0 flex-1 items-baseline gap-2.5 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {/* Wraps to two lines on narrow phones instead of truncating:
                 "Cheapest …" hid the very label the figure belongs to at
@@ -95,7 +118,7 @@ export function PinnedVerdict({
               aria-label="Adjust details"
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 border-l border-line pl-3 text-caption font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-control bg-accent-soft px-3 text-caption font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               <span className="hidden min-[480px]:inline">Adjust details</span>
@@ -103,29 +126,6 @@ export function PinnedVerdict({
           </Tooltip>
         )}
       </div>
-      {/* The basis travels with the figure on every width: a pinned number
-          never floats free of what it includes. Set in the catch colour and
-          weight (material terms), so what the figure leaves out cannot be
-          skimmed past under it. It wraps to at most two
-          lines rather than truncating — what the figure leaves out is a
-          material term, and the full basis also sits in the turn, in the
-          button's accessible name above, and in the desk's live
-          announcement. The dock height is measured by the desk, so the
-          second line's height is absorbed by the bottom padding. */}
-      <p className="line-clamp-2 pb-2 text-caption font-medium text-catch">
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
-            key={summary.basis}
-            initial={{ opacity: 0, y: 3, filter: blurMask }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -3, filter: blurMask }}
-            transition={{ duration: duration.micro, ease: ease.out }}
-            className="block"
-          >
-            <CatchText text={summary.basis} />
-          </motion.span>
-        </AnimatePresence>
-      </p>
       <AnimatePresence initial={false}>
         {change && (
           <motion.div

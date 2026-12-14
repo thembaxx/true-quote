@@ -1,110 +1,83 @@
 @import "tailwindcss";
 @import "./app-kit.css";
 
-/* Entry grid (sheet shell): centred 832px desk column, one column, 12px gap.
-   At 1440px: (1440 - 832) / 2 = 304px free space each side; inner pad 24px
-   each side gives the 784px content edge shared by header, headline,
-   composer, chips and foot lines. Dark theme tokens stay in this file. */
-
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: signal violet on warm paper (2026-12-14 redesign) --------
-   * One chromatic action colour — signal violet #3E21C6 — on warm neutrals:
-   * paper #F7F4EE ground, white shell cards, sand wells (#EFEAE1) and warm
-   * ink #171410, separated by warm hairlines. White on the violet pill
-   * measures 9.38:1; violet text clears AAA (7:1) on paper and shell.
-   * Semantic colours stay functional and distinct from the primary: catch
-   * burnt amber, verify forest green, warn crimson (errors only). Dark
-   * derives by polarity on warm black #131110 (see the dark block): the
-   * violet fill stays constant while violet text lifts to #BCA9FF.
-   *
-   * Measured fences, held by `check:contrast` at WCAG enhanced (AAA):
-   * 7:1 text, 4.5:1 large, 3:1 meaningful UI. Fine print is decision text
-   * here, so that bar does not bend in either theme.
-   * -------------------------------------------------------------------- */
-  --color-ls-purple: #3e21c6; /* legacy raw-token name; now the signal violet primary */
-  --color-hero: #14110d; /* black container band; constant across themes (not the blue action colour) */
+  /* Coastal blues. Functional text pairs are checked in both themes. */
+  --color-ls-purple: #153fb7;
+  --color-hero: #081c46;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #ffffff; /* spec text-muted: white secondary text on black bands (21:1 on hero) */
-  --color-sunshine: #3e21c6; /* legacy alias; converges on the primary */
-  --color-announcement: #3e21c6;
+  --color-on-hero-soft: #ffffff;
+  --color-sunshine: #153fb7;
+  --color-announcement: #153fb7;
   --color-on-announcement: #ffffff;
-  --color-tangerine: #341ba6; /* legacy raw-token name; now accent-deep (pressed violet) */
-  --color-link-blue: #3e21c6; /* link colour: the signal violet (9.38:1 on white) */
-  --color-trust-green: #0d5834; /* keeps the verify green (functional, not brand) */
-  --color-alert-red: #9c0f36; /* keeps the warn crimson (functional, not brand) */
-  --color-brand-mark: #ffffff; /* white receipt glyph inside the brand tile */
-  --color-mark-bg: #3e21c6; /* primary brand-mark square */
-  --color-mark-ink: #3e21c6; /* primary check inside the white receipt */
-  --color-canvas: #f7f4ee; /* the warm paper page ground */
-  --color-canvas-light: #f7f4ee;
-  --color-canvas-deep: #efeae1; /* spec canvas-soft as the deep well step */
-  --color-surface: #ffffff; /* spec canvas: white card surface */
-  --color-surface-1: #efeae1;
-  --color-surface-2: #f3efe7; /* spec canvas-softer: nested-input wash */
+  --color-tangerine: #102f8c;
+  --color-link-blue: #153fb7;
+  --color-trust-green: #0d5834;
+  --color-alert-red: #9c0f36;
+  --color-brand-mark: #ffffff;
+  --color-mark-bg: #153fb7;
+  --color-mark-ink: #153fb7;
+  --color-canvas: #f7f9fe;
+  --color-canvas-light: #f7f9fe;
+  --color-canvas-deep: #eaf0fa;
+  --color-surface: #ffffff;
+  --color-surface-1: #eaf0fa;
+  --color-surface-2: #f1f5fc;
   --color-surface-raised: #ffffff;
-  --color-page: #f7f4ee;
+  --color-page: #f7f9fe;
   --color-shell: #ffffff;
-  --color-inset: #efeae1; /* canvas-soft wells under white shell cards */
-  --color-muted: #efeae1;
-  --color-line: #e1dacd; /* spec surface-pressed dividers: decorative lines only */
-  --color-line-strong: #55504a; /* spec border: the strong hairline step (meaningful borders sit on --color-edge, same hex) */
-  --color-hairline: #e1dacd;
-  --color-hairline-mute: #a89f91;
-  --color-divider-soft: #e1dacd;
-  --color-surface-app: #efeae1;
-  --color-link: #3e21c6; /* spec link-blue carries inline link text (9.40:1 on white) */
-  --color-edge: #57534b; /* spec hairline-mid; >= 3:1 meaningful boundaries */
-  --color-ink: #171410; /* spec ink: pure black text (21:1 on white) */
-  --color-ink-muted: #4e4a41; /* spec hairline-mid secondary text (8.72:1 on white); spec body is fenced at ink-mute */
-  --color-ink-subtle: #504a40; /* one step lighter; still 7.35:1 on the canvas-soft well */
-  --color-ink-soft: #2a2620; /* 50% mix of ink and hairline-mid, between the two */
-  --color-ls-gray: #a89f91; /* legacy raw-token name; now the spec mute hairline step */
-  --color-ink-faint: #a89f91; /* decorative/disabled steps only, as before */
-  --color-ink-mute: #6e675c; /* spec body: meta and large text only (fenced in check:contrast) */
-  --color-ink-disabled: #a89f91;
-  --color-accent: #3e21c6; /* primary text & focus (9.38:1 on white) */
-  --color-accent-fill: #3e21c6; /* primary pill fill */
-  --color-accent-deep: #341ba6; /* pressed violet: hover/pressed on the violet pill */
-  --color-accent-soft: #ece7fb; /* violet wash under primary text */
+  --color-inset: #eaf0fa;
+  --color-muted: #eaf0fa;
+  --color-line: #dae2ef;
+  --color-line-strong: #76839b;
+  --color-hairline: #dae2ef;
+  --color-hairline-mute: #99a7bc;
+  --color-divider-soft: #dae2ef;
+  --color-surface-app: #eaf0fa;
+  --color-link: #153fb7;
+  --color-edge: #67758c;
+  --color-ink: #101c36;
+  --color-ink-muted: #394965;
+  --color-ink-subtle: #40506b;
+  --color-ink-soft: #253655;
+  --color-ls-gray: #99a7bc;
+  --color-ink-faint: #99a7bc;
+  --color-ink-mute: #56647b;
+  --color-ink-disabled: #99a7bc;
+  --color-accent: #153fb7;
+  --color-accent-fill: #153fb7;
+  --color-accent-deep: #102f8c;
+  --color-accent-soft: #e5edff;
   --color-on-accent: #ffffff;
-  --color-warn: #9c0f36; /* semantic crimson for errors only */
+  --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
-  --color-on-warn: #ffeef2; /* rose-tinted white on crimson */
-  --color-catch: #822c0e; /* burnt amber for material terms: the catch, excess, co-payments */
+  --color-on-warn: #ffeef2;
+  --color-catch: #822c0e;
   --color-catch-soft: #fdf3e3;
-  --color-verify: #0d5834; /* forest green for verified matches */
+  --color-verify: #0d5834;
   --color-verify-soft: #e8f5ee;
-  --color-on-verify: #e9f9ef; /* mint-tinted white on forest green */
-  --color-sun: #3e21c6; /* decorative sun dot takes the primary */
-  --color-scrim: rgb(0 0 0 / 0.42); /* ink scrim, from the primary */
+  --color-on-verify: #e9f9ef;
+  --color-sun: #153fb7;
+  --color-scrim: rgb(0 0 0 / 0.42);
 
-  /* Brand scale derived from the primary: tints of #3E21C6 toward
+  /* Brand scale derived from the primary: tints of #153fb7 toward
    * white (25-400), the primary at 500, shades toward black (600-900
    * is the ink). Steps stay constant across themes, like a logo. */
-  --color-brand-25: #f5f2fe;
-  --color-brand-50: #e9e3fd;
-  --color-brand-100: #d3c8fb;
-  --color-brand-200: #b09ff6;
-  --color-brand-300: #8668ee;
-  --color-brand-400: #5f3bdd;
-  --color-brand-500: #3e21c6;
-  --color-brand-600: #341ba6;
-  --color-brand-700: #2a147f;
-  --color-brand-800: #1d0e5c;
-  --color-brand-850: #150844;
-  --color-brand-900: #0d0530;
+  --color-brand-25: #f4f8ff;
+  --color-brand-50: #e5edff;
+  --color-brand-100: #cadcff;
+  --color-brand-200: #a4c5ff;
+  --color-brand-300: #759ff9;
+  --color-brand-400: #396ce4;
+  --color-brand-500: #153fb7;
+  --color-brand-600: #102f8c;
+  --color-brand-700: #102773;
+  --color-brand-800: #0b2059;
+  --color-brand-850: #081c46;
+  --color-brand-900: #061333;
 
-  /* UberMove / UberMoveText are proprietary, so the spec's own
-   * substitutes stand in: Geist 700 for the display role (the spec's
-   * second choice after Inter 700) and Geist 400/500 for text (Inter
-   * 400/500 is the spec's text substitute), which is the cut already
-   * self-hosted here. One bundled family holds the bandwidth budget a
-   * second display face would spend, and Geist Mono only where a
-   * fixed advance matters (receipts, codes, audit stamps). The
-   * generic fallbacks name no loaded family; they only catch a
-   * font-load failure. */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -114,29 +87,18 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* ---- Type ramp: the Uber sizes, held on the desk's clamps ----------
-   * The spec declares three roles, and the desk ramp converges on
-   * them: display 36px/700/1.22 (large-title and title-1 cap there),
-   * heading 20px/700/1.4 (title-2 and title-3), body 16px/1.5 (body,
-   * callout, footnote and fields). Clamps only interpolate toward
-   * those caps so phones never take the desktop size. Letter-spacing
-   * is normal on every display tier. The caption/micro floor stays
-   * 14px (the spec names no small tier; the desk floor stands). The
-   * figure tiers below are QuoteDesk's data type (tabular rand
-   * amounts), outside the marketing ramp, and keep their sizes and
-   * tracking. */
-  --text-large-title: clamp(1.875rem, 1.5rem + 1.2vw, 2.25rem);
+  --text-large-title: clamp(1.875rem, 1.5rem + 2.1vw, 3.5rem);
   --text-large-title--line-height: 1.22;
-  --text-large-title--letter-spacing: 0;
-  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.25rem);
+  --text-large-title--letter-spacing: -0.035em;
+  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
   --text-title-1--line-height: 1.22;
-  --text-title-1--letter-spacing: 0;
+  --text-title-1--letter-spacing: -0.035em;
   --text-title-2: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
   --text-title-2--line-height: 1.4;
-  --text-title-2--letter-spacing: 0;
+  --text-title-2--letter-spacing: -0.035em;
   --text-title-3: 1.25rem;
   --text-title-3--line-height: 1.4;
-  --text-title-3--letter-spacing: 0;
+  --text-title-3--letter-spacing: -0.035em;
   --text-body: 1rem;
   --text-body--line-height: 1.5;
   --text-body--letter-spacing: 0;
@@ -175,30 +137,23 @@
   --text-field--line-height: 1.5;
   --text-field--letter-spacing: 0;
 
-  /* ---- Radii: the spec scale by role -------------------------------------
-   * The frontmatter scale is sm 4px / md 8px / lg 20px / pill 9999px.
-   * Desk roles take it directly: pill controls at 9999px, card tiers
-   * at the lg 20px step, inputs and small chips at md 8px, micro
-   * tiles at sm 4px. The 36px pill-tab stays as the desk's tab-toggle
-   * derivative (at the Segmented track's 44px height it rounds the
-   * same ends the pill token would). Tile (50%) is the spec's full
-   * tier for circles: provider monograms, dots, round icon buttons. */
+  /* Concentric corners for nested sheets, cards, and controls. */
   --radius-pill: 9999px;
   --radius-card-mid: 1.25rem;
-  --radius-control: 9999px;
-  --radius-input: 0.5rem; /* spec md tier: form fields */
+  --radius-control: 16px;
+  --radius-input: 16px;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 1.25rem;
-  --radius-xl: 1.25rem;
+  --radius-xl: 16px;
   --radius-2xl: 1.25rem;
-  --radius-3xl: 1.25rem;
-  --radius-card: 1.25rem; /* 20px: the spec lg step */
-  --radius-sheet: 1.25rem;
-  --radius-card-sm: 1.25rem;
-  --radius-row: 1.25rem;
+  --radius-3xl: 24px;
+  --radius-card: 24px;
+  --radius-sheet: 32px;
+  --radius-card-sm: 16px;
+  --radius-row: 18px;
   --radius-tile: 50%;
-  --radius-xs: 0.25rem;
+  --radius-xs: 10px;
   --radius-mini: 9999px;
   --radius-pill-tab: 36px; /* spec tab-toggle pill */
 
@@ -209,18 +164,11 @@
   --spacing-band-x: 3rem; /* spec scale macro step: 48px container gutter */
   --spacing-cta-x: 1rem; /* spec button horizontal padding step: 16px */
 
-  /* ---- Elevation: a warm rest drop, then the spec's three drops -------
-   * Resting surfaces carry one soft warm drop (shadow-rest) so white
-   * cards sit on the paper ground instead of melting into it; the spec's
-   * three shadow levels survive where chrome floats (menus, sheets, the
-   * docked widget): Level 1 subtle drop on elevated cards, Level 2 card
-   * drop on sheets and dialogs, Level 3 pill float on floating pills.
-   * Dark keeps rest flat: drops do not read on warm black. */
-  --shadow-rest: 0 1px 2px rgb(23 19 12 / 0.05), 0 10px 28px rgb(23 19 12 / 0.06);
-  --shadow-lift: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.16);
+  --shadow-rest: 0 2px 4px rgb(22 53 101 / 0.035), 0 8px 24px rgb(22 53 101 / 0.055);
+  --shadow-lift: 0 4px 16px rgb(22 53 101 / 0.09);
+  --shadow-overlay: 0 24px 80px rgb(7 28 72 / 0.19);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 2px 8px rgb(0 0 0 / 0.16);
+  --shadow-link-widget: 0 2px 4px rgb(22 53 101 / 0.04), 0 8px 24px rgb(22 53 101 / 0.07);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -254,47 +202,43 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dark derives by polarity on warm black: cards step up the warm
-   * ladder, the violet fill stays constant (white on it holds 9.38:1 in
-   * both themes), and violet text lifts to #BCA9FF, which clears AAA on
-   * the dark surfaces (fenced by check:contrast, not claimed). */
-  --color-canvas: #131110;
-  --color-canvas-deep: #1e1b18; /* sunken well step under elevated cards */
-  --color-surface: #272320; /* spec black-elevated card surface */
-  --color-surface-1: #272320;
-  --color-surface-2: #1e1b18;
-  --color-surface-raised: #272320;
-  --color-page: #131110;
-  --color-shell: #272320;
-  --color-inset: #1e1b18; /* wells sit below the elevated card step */
-  --color-muted: #1e1b18;
+  --color-canvas: #091224;
+  --color-canvas-deep: #111e36;
+  --color-surface: #182744;
+  --color-surface-1: #182744;
+  --color-surface-2: #111e36;
+  --color-surface-raised: #182744;
+  --color-page: #091224;
+  --color-shell: #182744;
+  --color-inset: #111e36;
+  --color-muted: #111e36;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
-  --color-edge: #b0a696; /* derived grey clearing 3:1 on every dark surface */
-  --color-link: #bca9ff; /* derived light violet carries link text on warm black in dark */
-  --color-link-blue: #bca9ff; /* shares the lifted dark link step */
-  --color-ink: #f6f1e7;
-  --color-ink-muted: #d8d2c4;
-  --color-ink-subtle: #c6bfaf;
-  --color-ink-soft: #ede7da;
-  --color-ink-mute: #a79e8e; /* spec body fenced role, lifted for dark (large text) */
-  --color-ink-faint: #8d8574;
-  --color-accent: #bca9ff; /* derived light violet: accent text step on warm black */
-  --color-accent-fill: #3e21c6; /* the violet pill stays violet in both themes */
-  --color-accent-deep: #341ba6; /* pressed violet, constant across themes */
-  --color-accent-soft: #2c2350;
-  --color-mark-bg: #3e21c6; /* constant across themes */
-  --color-mark-ink: #3e21c6;
+  --color-edge: #b0a696;
+  --color-link: #a4c5ff;
+  --color-link-blue: #a4c5ff;
+  --color-ink: #f4f8ff;
+  --color-ink-muted: #d5e1f5;
+  --color-ink-subtle: #c3d1e8;
+  --color-ink-soft: #e5edff;
+  --color-ink-mute: #a9bad6;
+  --color-ink-faint: #8295b4;
+  --color-accent: #a4c5ff;
+  --color-accent-fill: #153fb7;
+  --color-accent-deep: #102f8c;
+  --color-accent-soft: #1b3361;
+  --color-mark-bg: #153fb7;
+  --color-mark-ink: #153fb7;
   --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
-  --color-on-warn: #33101f; /* deep rose tint on pink, not black */
+  --color-on-warn: #33101f;
   --color-catch: #fbbf24;
   --color-catch-soft: #2e2113;
   --color-verify: #3dd68c;
   --color-verify-soft: #0f2d1e;
-  --color-on-verify: #0d2f1c; /* deep green tint on green, not black */
-  --color-sun: #ffffff; /* decorative dot inverts with the duet */
+  --color-on-verify: #0d2f1c;
+  --color-sun: #ffffff;
   --color-scrim: rgb(0 0 0 / 0.68);
   --shadow-rest: none;
   --shadow-lift: 0 4px 16px rgb(0 0 0 / 0.4);
@@ -442,7 +386,7 @@
      * on the entry screen, where no dock sits, it only leaves breathing
      * room above a focused footer link. */
     scroll-padding-top: 5rem;
-    scroll-padding-bottom: 10rem;
+    scroll-padding-bottom: var(--dock-clearance, 10rem);
     scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
     background: var(--color-canvas);
     -webkit-text-size-adjust: 100%;
@@ -547,13 +491,6 @@
 }
 
 /* ---- Surfaces ---- */
-/* Plain circular arcs, per the Uber geometry: the 9999px pill ends are
- * true semicircles and the 20px card corners are plain border-radius
- * arcs, with no superellipse bend. (The squircle treatment that used to
- * sit here is gone: it flattened exactly the pill silhouette the spec
- * is built on.) True circles were never corners: provider
- * monograms, status dots and round icon buttons keep the round arc. */
-
 /* ---- Provider tiles --------------------------------------------------------
  * A provider's initials in a solid circle (rounded-tile at 50% stays a
  * true circle), coloured from the small brand table below. The tile is
@@ -688,7 +625,7 @@
  * grid owns its width (and its own cap above), so the wrapper must span
  * the desk or the inner deck would be squeezed into the card measure. */
 .result-grid[data-columns="1"]:has(> .section-grid),
-.result-grid[data-columns="1"]:has(> *:has(> .section-grid)) {
+.result-grid[data-columns="1"]:has(> * > .section-grid) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -764,7 +701,7 @@
   }
 
   .result-grid > [data-featured] > [data-deck-card] > [data-card-header] {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 1;
   }
 
@@ -776,7 +713,7 @@
 
   .result-grid > [data-featured] > [data-deck-card] > [data-card-body] {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 2 / span 3;
     border-top: 0;
     border-left: 1px solid var(--color-line);
     padding-top: 0;
@@ -913,14 +850,14 @@
     scroll-snap-type: x proximity;
     padding-block: 4px;
     margin-block: -4px;
-    /* Bleed to the screen edge (the main column's 20px gutter, repaid as
+    /* Bleed to the screen edge (the main column's 16px gutter, repaid as
        leading padding so the first pill keeps its alignment): the next
        pill always peeks in at the edge, which is the affordance that the
        row scrolls — with the row inset by the gutter, the following pill
        could end exactly at the edge and nothing would hint at it. */
-    margin-inline: -20px;
-    padding-inline: 24px;
-    scroll-padding-inline: 24px;
+    margin-inline: -1rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
     /* A short fade at the trailing edge guarantees the affordance the peek
        cannot: cumulative pill widths can land the next pill flush with the
        screen edge, leaving nothing visible to hint at the rest. At scroll
@@ -991,9 +928,9 @@
 .range-control::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 22px;
-  width: 22px;
-  margin-top: -8px;
+  height: 26px;
+  width: 26px;
+  margin-top: -10px;
   border-radius: 9999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
@@ -1007,8 +944,8 @@
   background: transparent;
 }
 .range-control::-moz-range-thumb {
-  height: 20px;
-  width: 20px;
+  height: 22px;
+  width: 22px;
   border-radius: 9999px;
   background: var(--color-accent-fill);
   border: 2px solid var(--color-surface);
@@ -1313,4 +1250,184 @@
   font-size: var(--text-micro);
   line-height: var(--text-micro--line-height);
   letter-spacing: var(--text-micro--letter-spacing);
+}
+.welcome {
+  min-height: calc(100svh - 4.75rem);
+}
+:is(.welcome, .bay-banner) {
+  background: linear-gradient(var(--color-page) 30%, #e7f1ff 77%, #ffecd9);
+}
+.welcome-body {
+  padding-block: clamp(2rem, 6vh, 6rem) clamp(11rem, 19vw, 20rem);
+}
+.coast {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(12rem, 22vw, 24rem);
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.bay-banner .coast {
+  height: 100%;
+}
+.coast svg {
+  min-width: 570px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+[data-theme="dark"] :is(.welcome, .bay-banner) {
+  background: linear-gradient(var(--color-page) 25%, #10264f 80%, #5e4775);
+}
+[data-theme="dark"] .coast {
+  filter: brightness(0.67) saturate(0.85);
+}
+.entry-field {
+  padding: 0.75rem;
+  border-radius: 1.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  box-shadow:
+    0 2px 5px rgb(29 60 128 / 0.06),
+    0 14px 44px -10px rgb(30 70 145 / 0.17);
+}
+.entry-field .intent-content {
+  order: -1;
+  flex: 1 0 100%;
+  min-height: 3.5rem;
+}
+.entry-field .intent-content textarea {
+  white-space: pre-wrap;
+}
+.entry-field > :last-child {
+  margin-left: auto;
+}
+
+.example-tile .example-symbol {
+  transition: transform 235ms cubic-bezier(0.21, 1.6, 0.38, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .example-tile:hover .example-symbol {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .example-tile:active .example-symbol {
+    transform: scale(0.92);
+  }
+}
+:is(.example-grid, [data-choices]) > :first-child :is(.example-symbol, .choice-symbol) {
+  background: #ffebee;
+  color: #be214f;
+}
+:is(.example-grid, [data-choices]) > :nth-child(3) :is(.example-symbol, .choice-symbol) {
+  background: #e0f7ed;
+  color: #087555;
+}
+:is(.example-grid, [data-choices]) > :nth-child(4) :is(.example-symbol, .choice-symbol) {
+  background: #eee8ff;
+  color: #6535bb;
+}
+@media (min-width: 720px) {
+  .entry-field :is(textarea, .intent-content > div) {
+    font-size: 1.125rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .example-grid > div {
+    animation: example-enter 265ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+  }
+  .example-grid > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .example-grid > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .example-grid > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+  @keyframes example-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .skiff {
+    animation: drift 8s ease-in-out both;
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-26px);
+    }
+  }
+}
+@supports (corner-shape: squircle) {
+  :is(
+    .rounded-card,
+    .rounded-sheet,
+    .rounded-row,
+    .rounded-input,
+    .rounded-control,
+    .rounded-card-sm,
+    .entry-field
+  ) {
+    corner-shape: superellipse(1.38);
+  }
+}
+@media (max-width: 719px) {
+  .welcome-body {
+    padding-block: 1.25rem 8rem;
+  }
+  .coast {
+    height: 9rem;
+  }
+  .example-symbol {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .entry-field .intent-content {
+    min-height: 3rem;
+  }
+  .entry-field :is(.composer-field, .intent-content > div) {
+    padding-inline: 0.5rem;
+  }
+  .entry-field .setup-trigger {
+    padding-inline: 0.75rem;
+  }
+}
+@media (max-width: 359px) {
+  .welcome-body {
+    padding-inline: 0.75rem;
+  }
+  .example-tile {
+    padding: 0.625rem;
+  }
+}
+
+/* Give a follow-up room to land below the header while the first
+   chunks arrive. Later chunks grow down without chasing the reader. */
+#comparison[data-working] > [data-user-turn]:not(:first-child):nth-last-child(2) + div {
+  min-height: max(0px, calc(100svh - var(--dock-clearance, 8rem) - 12rem));
+}
+.assistant-turn {
+  overflow-wrap: anywhere;
+}
+.conversation-dock .composer-focus-ring {
+  border-radius: 1.625rem;
+}
+.conversation-dock .composer-field {
+  display: block;
+}
+.conversation-dock .intent-content {
+  align-self: center;
+}
+@media (pointer: coarse) {
+  .conversation-dock:has(.composer-field:focus) [data-material="surface"] {
+    display: none;
+  }
+}
+
+[data-card-more]:empty {
+  display: none;
 }

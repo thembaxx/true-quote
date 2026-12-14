@@ -75,7 +75,7 @@ export function Segmented<V extends string>({
             className={cn(
               "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               checked
-                ? "font-semibold text-ink"
+                ? "font-semibold text-accent"
                 : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
             )}
           >
@@ -84,7 +84,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-line-strong bg-shell shadow-rest"
+                className="absolute inset-0 rounded-pill border border-line bg-shell shadow-rest"
               />
             )}
             {/* Press feedback lives on the item itself (active:scale above):

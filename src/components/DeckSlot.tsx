@@ -23,9 +23,10 @@ export function DeckSlot({
   // kept the skeleton faded out and aria-hidden through the whole wait.
   const hasDeck = Boolean(children);
 
+  if (!skeleton && !hasDeck) return null;
   return (
     <div className="relative">
-      <div className="grid">
+      <div className="grid grid-cols-1">
         {skeleton && (
           <div
             aria-hidden={hasDeck}

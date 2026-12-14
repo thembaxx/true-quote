@@ -35,7 +35,7 @@ export const ensureStatic = "shell";
 export default function HelpPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[52rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -44,16 +44,13 @@ export default function HelpPage() {
           Back to the quote desk
         </Link>
 
-        <h1 className="mt-6 text-balance text-title-2 text-ink">
-          Help &amp; frequently asked questions
+        <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
+          How QuoteDesk works
         </h1>
-        <p className="mt-6 max-w-wide text-body text-ink-muted">
-          Short answers first. Anything here that does not match what the desk does, the behaviour
-          you can see wins.
+        <p className="mt-5 max-w-wide text-body text-ink-muted">
+          Find out how we compare costs, check figures and handle your details.
         </p>
 
-        {/* Agents-card graphic language (research doc 08 §8): two tilted
-          tiles on the flat inset well — CSS only, no image requests. */}
         <HelpGraphic />
 
         <div className="mt-8">

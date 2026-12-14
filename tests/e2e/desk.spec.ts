@@ -946,3 +946,78 @@ test("phone deck swipes to the next card", async ({ browser }, testInfo) => {
     await context.close();
   }
 });
+
+test("nested comparisons use the full desktop width", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await seedTranscript(page);
+  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  const deck = page
+    .locator(".result-grid")
+    .filter({ has: page.locator("[data-deck-card]") })
+    .last();
+  await expect(deck).toHaveCSS("display", "grid");
+  const metrics = await deck.evaluate((el) => ({
+    width: el.clientWidth,
+    available: document.querySelector("#comparison")!.clientWidth,
+    overflow: el.scrollWidth - el.clientWidth,
+  }));
+  expect(metrics.width).toBe(metrics.available);
+  expect(metrics.overflow).toBeLessThanOrEqual(1);
+});
+
+for (const finish of ["complete", "stop"] as const) {
+  test("a draft survives a streaming reply on " + finish, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Drive the actual transport parser with a held-open local text stream.
+    await page.addInitScript(() => {
+      const original = window.fetch;
+      window.fetch = (input, init) => {
+        if (!String(input).endsWith("/api/generate-ui") || init?.method !== "POST")
+          return original(input, init);
+        const stream = new ReadableStream({
+          start(controller) {
+            const send = (part: object) =>
+              controller.enqueue(
+                new TextEncoder().encode("data: " + JSON.stringify(part) + "\n\n"),
+              );
+            send({ type: "start", messageId: "slow-reply" });
+            send({ type: "text-start", id: "content" });
+            send({ type: "text-delta", id: "content", delta: "Which cover do you need?" });
+            init.signal?.addEventListener(
+              "abort",
+              () => controller.error(new DOMException("Cancelled", "AbortError")),
+              { once: true },
+            );
+            window.addEventListener(
+              "finish-test-stream",
+              () => {
+                send({ type: "text-end", id: "content" });
+                send({ type: "finish", finishReason: "stop" });
+                controller.close();
+              },
+              { once: true },
+            );
+          },
+        });
+        return Promise.resolve(
+          new Response(stream, {
+            headers: { "Content-Type": "text/event-stream", "x-vercel-ai-ui-message-stream": "v1" },
+          }),
+        );
+      };
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
+    await page.getByRole("button", { name: "Send and compare" }).click();
+    await expect(page.getByText("Which cover do you need?")).toBeVisible();
+    const draft = page.getByLabel("Ask a follow-up");
+    await draft.fill("Include day-to-day cover");
+    const send = page.getByRole("button", { name: "Send and compare" });
+    await expect(send).toHaveCount(0);
+    if (finish === "stop") await page.getByRole("button", { name: "Stop this comparison" }).click();
+    else await page.evaluate(() => window.dispatchEvent(new Event("finish-test-stream")));
+    await expect(send).toBeEnabled();
+    await expect(draft).toHaveValue("Include day-to-day cover");
+    await expect(page.locator("[data-user-turn]")).toHaveCount(1);
+  });
+}

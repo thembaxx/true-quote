@@ -15,6 +15,8 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { Toggle } from "@/components/ui/Toggle";
+import { playSaveSound, soundEnabled, setSoundEnabled } from "@/lib/save-sound";
 import { Sheet } from "@/components/ui/Sheet";
 import {
   FIELDS,
@@ -261,6 +263,7 @@ export function DeskMenu({
   /** Reopen the opening setup with the saved calibration pre-filled. */
   onReplayOnboarding?: () => void;
 }) {
+  const [sound, setSound] = useState(soundEnabled);
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The seven-field form mounts on first expand only: mounting it with the
@@ -309,7 +312,7 @@ export function DeskMenu({
             aria-controls="menu-details-fields"
             whileTap={press}
             transition={spring.snappy}
-            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           >
             <span className="inline-flex items-center gap-2.5">
               <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
@@ -349,8 +352,7 @@ export function DeskMenu({
                 Getting started
               </h3>
               <p className="mt-1 text-footnote text-ink-muted">
-                Re-run the opening setup with your saved choices filled in. Nothing changes until
-                you finish it. No signup, ever: it stays on this device.
+                Review your saved choices. They only change when you finish setup.
               </p>
             </div>
             <motion.button
@@ -379,12 +381,12 @@ export function DeskMenu({
               How QuoteDesk works and what happens to your details, without leaving this comparison.
             </p>
           </div>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset px-4 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="min-w-0">
                     <span className="block text-callout font-medium text-ink">{link.label}</span>
@@ -407,7 +409,7 @@ export function DeskMenu({
               Appearance
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
-              System follows your device. Light and dark stay until you change them.
+              Match your device or choose a theme.
             </p>
           </div>
           <Segmented<ThemeMode>
@@ -416,6 +418,16 @@ export function DeskMenu({
             label="Appearance"
             options={THEME_OPTIONS}
             className="self-start"
+          />
+          <Toggle
+            checked={sound}
+            onChange={(next) => {
+              setSoundEnabled(next);
+              setSound(next);
+              if (next) playSaveSound();
+            }}
+            label="Save sound"
+            description="Play a soft chime when you save a quote. Resets on reload."
           />
         </section>
       </div>

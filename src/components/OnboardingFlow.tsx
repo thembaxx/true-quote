@@ -112,19 +112,19 @@ const CATEGORY_CARDS: readonly {
   {
     id: "car",
     label: "Car and asset cover",
-    detail: "By car value, excess led",
+    detail: "Car value and excess",
     Icon: Car,
   },
   {
     id: "loan",
     label: "Personal loans",
-    detail: "Rates, initiation fees led",
+    detail: "Interest and upfront fees",
     Icon: Bank,
   },
   {
     id: "card",
     label: "Credit cards",
-    detail: "Monthly fees, interest led",
+    detail: "Monthly fees and interest",
     Icon: CreditCard,
   },
 ];
@@ -143,7 +143,7 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-callout font-medium text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-medium text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
@@ -208,7 +208,7 @@ function IconTile({ selected, children }: { selected: boolean; children: ReactNo
   return (
     <span
       aria-hidden
-      className={`grid size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:size-9 ${
+      className={`grid choice-symbol size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:size-9 ${
         selected ? "bg-accent-fill text-on-accent" : "bg-accent-soft/70 text-accent"
       }`}
     >
@@ -349,52 +349,8 @@ function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 /**
- * Step 1 illustration, after Squint's illustrated onboarding screens
- * (d_l7vya80c9hdu): a plain question becomes stacked quote cards, the front
- * card carrying its catch banner and a verified seal. Built from divs and
- * house tokens like `EmptyCollage`, so it costs no image request on metered
- * data, shows bars instead of invented figures, and hides on short phones
- * where the category rows need the height. Decorative: the headline and
- * subtext already say what it shows.
- */
-function ExplainCollage({ reduce }: { reduce: boolean | null }) {
-  return (
-    <motion.div
-      aria-hidden
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={spring.gentle}
-      className="relative mx-auto mb-5 h-28 w-full max-w-[300px] [@media(max-height:700px)]:hidden"
-    >
-      <span className="absolute bottom-5 left-0 size-10 rounded-full bg-sun/70" />
-      <span className="absolute left-1 top-1 flex items-center gap-1 rounded-full border border-line bg-shell px-3 py-2 shadow-rest">
-        <span className="size-1.5 rounded-full bg-accent/70" />
-        <span className="size-1.5 rounded-full bg-accent/50" />
-        <span className="size-1.5 rounded-full bg-accent/30" />
-      </span>
-      <span className="absolute right-2 top-3 flex h-24 w-44 rotate-[-5deg] flex-col gap-2 rounded-card border border-line bg-surface-2 p-3 shadow-rest">
-        <span className="h-2 w-1/2 rounded-full bg-accent/40" />
-        <span className="h-1.5 w-3/4 rounded-full bg-line-strong/60" />
-        <span className="h-1.5 w-2/3 rounded-full bg-line-strong/50" />
-        <span className="h-1.5 w-1/2 rounded-full bg-line-strong/60" />
-      </span>
-      <span className="absolute bottom-0 left-14 flex h-24 w-48 rotate-[3deg] flex-col gap-2 rounded-card border border-line bg-shell p-3 shadow-overlay">
-        <span className="inline-flex w-fit rounded-full bg-catch-soft px-2 py-0.5 text-caption font-semibold text-catch">
-          The catch leads
-        </span>
-        <span className="h-1.5 w-3/4 rounded-full bg-line-strong/60" />
-        <span className="h-1.5 w-1/2 rounded-full bg-line-strong/50" />
-      </span>
-      <span className="absolute right-6 top-16 grid size-9 place-items-center rounded-full bg-verify-soft text-verify shadow-rest">
-        <Check className="size-4.5" weight="bold" />
-      </span>
-    </motion.div>
-  );
-}
-
-/**
  * The opening setup as a popup card over a blurred scrim: step 1 explains
- * the desk with an illustration and picks a comparison, step 2 chooses
+ * the comparison and picks a category, step 2 chooses
  * which catch leads (optional), and step 3 optionally dials in the figures
  * those quotes are priced on. Steps move with buttons, the progress
  * segments, or arrow keys, drifting directionally (`StepTransition`); the
@@ -575,18 +531,18 @@ export function OnboardingFlow({
 
   const stepSubtext = (slide: Step): string =>
     slide === 1
-      ? "Medical aid, car cover, personal loans and credit cards. Ask in plain words: figures are priced from the rate tables, and the catch leads every card."
+      ? "What would you like to compare?"
       : slide === 2
-        ? "Optional: we lead every card with the fine print you want to avoid. Pick any that matter most."
+        ? "Pick any costs you want to check first. You can skip this step."
         : category === "car"
-          ? "The value the cover is priced against."
+          ? "How much is the car worth?"
           : category === "loan"
-            ? "The amount and term priced side by side."
+            ? "How much do you need and for how long?"
             : category === "card"
               ? draft.cardIntent === "limit"
-                ? "The limit the monthly-fee comparison is priced at."
+                ? "What credit limit would you like?"
                 : "What you owe, and what you can pay each month."
-              : "The household the premiums are priced for.";
+              : "Who needs cover?";
 
   const slideTitle = (slide: Step): string =>
     slide === 1
@@ -631,13 +587,10 @@ export function OnboardingFlow({
 
   const renderSlide1 = () => (
     <>
-      <ExplainCollage reduce={reduce} />
-      <div className="mt-1">
-        <SectionLabel>Start with one</SectionLabel>
-      </div>
       <StaggerDeck
         role="group"
         aria-label="Comparison"
+        data-choices=""
         className="mt-3 grid grid-cols-1 gap-2.5 min-[560px]:grid-cols-2 [@media(max-height:700px)]:gap-2"
       >
         {CATEGORY_CARDS.map((card) => {
@@ -997,7 +950,7 @@ export function OnboardingFlow({
               goPrev();
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/30 p-4 text-ink outline-none backdrop-blur-[6px] backdrop-saturate-150 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/60 p-0 text-ink outline-none backdrop-blur-[6px] backdrop-saturate-150 sm:p-6"
         >
           <Dialog.Title className="sr-only">Getting started setup</Dialog.Title>
           <motion.div
@@ -1010,15 +963,13 @@ export function OnboardingFlow({
             }
             transition={spring.gentle}
             data-material="surface"
-            className="flex h-full max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-shell shadow-overlay"
+            className="flex h-full max-h-[52rem] w-full max-w-2xl flex-col overflow-hidden sm:rounded-sheet border border-line bg-shell shadow-overlay"
           >
-            <header className="shrink-0 px-6 pt-4 sm:px-8">
+            <header className="shrink-0 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
-                <span className="text-callout font-medium text-ink-muted">Onboarding</span>
+                <span className="text-callout font-medium text-ink-muted">Quick setup</span>
                 <span className="flex items-center gap-2">
-                  <span className="hidden text-callout text-ink-subtle min-[480px]:inline">
-                    Step {step} of 3
-                  </span>
+                  <span className="text-caption text-ink-subtle">Step {step} of 3</span>
                   <motion.button
                     type="button"
                     aria-label="Close setup"
@@ -1088,14 +1039,14 @@ export function OnboardingFlow({
                       direction={direction}
                       instant={keyboardSteps}
                       onEntered={focusStepHeading}
-                      className="mx-auto my-auto w-full max-w-xl py-4 [@media(max-height:700px)]:py-2"
+                      className="mx-auto w-full max-w-xl py-3 [@media(max-height:700px)]:py-2"
                     >
                       <h2
                         ref={(el) => {
                           headingRefs.current[step] = el;
                         }}
                         tabIndex={-1}
-                        className="text-balance text-title-1 font-bold text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                        className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
                       >
                         {slideTitle(step)}
                       </h2>
@@ -1181,7 +1132,7 @@ export function OnboardingFlow({
                       transition={SPRING_TACTILE}
                       className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
                     >
-                      Skip to free-text prompt
+                      Ask in your own words
                       <ArrowRight aria-hidden className="ml-1 size-3.5" weight="bold" />
                     </motion.button>
                   </div>

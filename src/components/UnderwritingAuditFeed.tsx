@@ -42,6 +42,13 @@ export function UnderwritingAuditFeed({
 
   if (calls.length === 0 && !active) return null;
 
+  if (calls.length === 0)
+    return (
+      <div role="status" className="flex min-h-11 items-center gap-3 text-body text-ink-muted">
+        <Dots tone="accent" /> Reading your question
+      </div>
+    );
+
   const tableLabel = `${calls.length} source${calls.length === 1 ? "" : "s"}`;
   // The subtext counts only calls still in flight while active, and the
   // done/total split on failure — "N calls open" must not count calls that
@@ -60,19 +67,21 @@ export function UnderwritingAuditFeed({
   return (
     <motion.section
       aria-label="How this was checked"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={spring.gentle}
-      className="relative w-full overflow-hidden rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="relative w-full overflow-hidden border-t border-line py-1"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {summary}
       </p>
 
-      <header className="relative flex items-center justify-between gap-3 py-1.5">
+      <header className="relative flex items-center justify-between gap-3 py-1">
         <div className="flex min-w-0 items-center gap-2.5">
           {active ? (
-            <Dots tone="verify" className="mt-0.5 shrink-0" />
+            <Dots tone="accent" className="shrink-0" />
+          ) : failed ? (
+            <WarningCircle aria-hidden className="size-5 shrink-0 text-warn" weight="fill" />
           ) : (
             <ShieldCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
           )}
@@ -129,50 +138,38 @@ export function UnderwritingAuditFeed({
       >
         <div>
           <ol className="flex flex-col divide-y divide-line border-t border-line">
-            {calls.length === 0 ? (
-              <li className="flex items-start gap-3 py-3.5">
-                <Dots tone="accent" className="mt-1 shrink-0" />
-                <div>
-                  <p className="text-callout text-ink">Reading your question</p>
-                  <p className="mt-0.5 text-footnote text-ink-muted">
-                    Matching it to the medical, insurance and credit source datasets.
-                  </p>
-                </div>
-              </li>
-            ) : (
-              calls.map((call) => (
-                <motion.li
-                  key={call.id}
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: duration.short, ease: ease.out }}
-                  className="flex items-start gap-3 py-3"
-                >
-                  <span className="mt-0.5 shrink-0">
-                    {call.state === "failed" ? (
-                      <WarningCircle aria-hidden className="size-4 text-warn" weight="fill" />
-                    ) : call.state === "done" ? (
-                      <Check aria-hidden className="size-4 text-verify" weight="bold" />
-                    ) : (
-                      <Dots tone="accent" className="mt-1" />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-callout font-medium text-ink">{call.title}</p>
-                      <span className="shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 text-caption font-medium text-ink-subtle">
-                        {STATE_LABEL[call.state]}
-                      </span>
-                    </div>
-                    {call.summary && (
-                      <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">
-                        {call.summary}
-                      </p>
-                    )}
+            {calls.map((call) => (
+              <motion.li
+                key={call.id}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: duration.short, ease: ease.out }}
+                className="flex items-start gap-3 py-3"
+              >
+                <span className="mt-0.5 shrink-0">
+                  {call.state === "failed" ? (
+                    <WarningCircle aria-hidden className="size-4 text-warn" weight="fill" />
+                  ) : call.state === "done" ? (
+                    <Check aria-hidden className="size-4 text-verify" weight="bold" />
+                  ) : (
+                    <Dots tone="accent" className="mt-1" />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-callout font-medium text-ink">{call.title}</p>
+                    <span className="shrink-0 rounded-md border border-line bg-inset px-2 py-0.5 text-caption font-medium text-ink-subtle">
+                      {STATE_LABEL[call.state]}
+                    </span>
                   </div>
-                </motion.li>
-              ))
-            )}
+                  {call.summary && (
+                    <p className="mt-0.5 text-footnote tabular-nums text-ink-muted">
+                      {call.summary}
+                    </p>
+                  )}
+                </div>
+              </motion.li>
+            ))}
           </ol>
 
           {finished && !failed && (

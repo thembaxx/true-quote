@@ -23,10 +23,10 @@ export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
  * width, capped so a name beside it always keeps room.
  */
 const LOGO_CLASSES: Record<ProviderTileSize, string> = {
-  sm: "h-9 w-auto max-w-[8rem]",
-  md: "h-12 w-auto max-w-[10rem]",
-  lg: "h-14 w-auto max-w-[10rem]",
-  hero: "h-16 w-auto max-w-[13rem]",
+  sm: "h-9 w-auto max-w-[4rem]",
+  md: "h-12 w-auto max-w-[5rem]",
+  lg: "h-14 w-auto max-w-[6rem]",
+  hero: "h-16 w-auto max-w-[7rem]",
 };
 
 /**
@@ -96,7 +96,7 @@ export function ProviderTile({
         data-brand={brand ?? undefined}
         layoutId={layoutId}
         style={aspect ? { aspectRatio: aspect } : undefined}
-        className={`provider-logo-tile grid shrink-0 place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
+        className={`provider-logo-tile grid shrink-0 rounded-xs place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
       >
         {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
         <img
@@ -113,7 +113,7 @@ export function ProviderTile({
     );
   }
 
-  const mark = size === "lg" || size === "hero" ? providerMonogram(name) : providerInitials(name);
+  const mark = providerMonogram(name);
   return (
     <motion.span
       aria-hidden

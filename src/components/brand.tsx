@@ -17,7 +17,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
         viewBox="0 0 100 100"
         fill="none"
         aria-hidden
-        className={"shrink-0 text-ink " + className}
+        className={"shrink-0 text-accent " + className}
       >
         <path d={MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
       </svg>
@@ -38,15 +38,19 @@ export function Brand({
   crowded?: boolean;
 }) {
   return (
-    <span className={"inline-flex items-center gap-2 text-ink " + className}>
-      <BrandMark className="size-7" />
+    <span className={"inline-flex items-center gap-1 text-ink " + className}>
+      <BrandMark className="size-9" />
       {/* Semibold callout, noticeably stronger than the footnote-medium
           header controls beside it. Crowded headers hide the wordmark
           only below 360px: at 360px the lockup (~128px) still fits
           beside the icon-only New/Compare pills and the menu button,
           and the common 390px phone keeps its wordmark on the results
           desk, where screenshots get shared. */}
-      <Wordmark className={"text-callout " + (crowded ? "hidden min-[360px]:inline" : "inline")} />
+      <Wordmark
+        className={
+          "text-title-3 tracking-tight " + (crowded ? "hidden min-[360px]:inline" : "inline")
+        }
+      />
     </span>
   );
 }

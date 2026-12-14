@@ -186,7 +186,7 @@ function fromMedicalYear(output: unknown): TurnSummary | null {
           },
         }
       : {}),
-    basis: "Twelve premiums plus the expected out-of-pocket year.",
+    basis: "Includes a year of premiums and estimated out-of-pocket costs.",
     source: "medical rate table",
     ...(spread > 0
       ? {

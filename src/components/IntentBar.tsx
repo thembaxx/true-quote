@@ -3,10 +3,12 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
+  type ReactNode,
   type KeyboardEvent,
 } from "react";
 import {
@@ -102,6 +104,7 @@ export function IntentBar({
   onSubmit,
   onStop,
   dock = "inline",
+  setup,
   whatIfAvailable = false,
   onWhatIf,
 }: {
@@ -109,6 +112,7 @@ export function IntentBar({
   streaming: boolean;
   onSubmit: (text: string) => void;
   onStop?: () => void;
+  setup?: ReactNode;
   dock?: "inline" | "docked";
   whatIfAvailable?: boolean;
   onWhatIf?: () => void;
@@ -297,7 +301,7 @@ export function IntentBar({
   // reduced-motion fills land instantly (the pre-existing behaviour). The
   // textarea value is the full text from the first tick; only the overlay
   // prefix animates, so assistive tech never sees intermediate values.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onFill = (event: Event) => {
       const text = (event as CustomEvent<FillIntentDetail>).detail?.promptText;
       if (!text) return;
@@ -307,7 +311,7 @@ export function IntentBar({
       setValue(text);
       fieldRef.current?.focus();
       if (reduceMotion || text.length <= 1) return;
-      const chunk = Math.max(1, Math.ceil(text.length / 70));
+      const chunk = Math.max(1, Math.ceil(text.length / 16));
       let index = chunk;
       setTypedFill(text.slice(0, index));
       fillTimerRef.current = setInterval(() => {
@@ -317,7 +321,7 @@ export function IntentBar({
           return;
         }
         setTypedFill(text.slice(0, index));
-      }, 12);
+      }, 16);
     };
     window.addEventListener(FILL_INTENT_EVENT, onFill);
     return () => window.removeEventListener(FILL_INTENT_EVENT, onFill);
@@ -376,10 +380,8 @@ export function IntentBar({
     setValue("");
     setCollapsed(false);
     setCompactOpen(false);
-    // On a compact phone the bar returns to its pill once the run finishes,
-    // so the keyboard goes away with the send. Everywhere else the field
-    // keeps focus, ready for the next follow-up.
-    if (dock === "docked" && compact) fieldRef.current?.blur();
+    // Give touch users the full viewport to read the reply.
+    if (compact || window.matchMedia("(pointer: coarse)").matches) fieldRef.current?.blur();
     else fieldRef.current?.focus();
   };
 
@@ -392,7 +394,7 @@ export function IntentBar({
     // Any key is the user taking over mid-fill: stop the overlay so caret
     // navigation is visible again (arrow/Home keys never fire onChange).
     stopFill();
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (!busy && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit(value);
     }
@@ -418,7 +420,7 @@ export function IntentBar({
 
   const status = busy
     ? streaming
-      ? "Comparing live"
+      ? "Reply in progress. You can draft your next question."
       : "Matching figures"
     : value.trim()
       ? "Enter to send · Shift + Enter for a new line"
@@ -437,30 +439,31 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const composerSurface =
-    dock === "inline"
-      ? "border-line-strong bg-shell shadow-rest"
-      : "border-line-strong bg-shell shadow-rest";
+    dock === "inline" ? "entry-field border-line bg-shell" : "border-line bg-shell shadow-rest";
   // The focus ring is the .composer-focus-ring pseudo fading on opacity
   // (globals.css): no box-shadow or border-radius is ever transitioned.
   const formClassName = showCollapsed
     ? `composer-focus-ring group/composer relative flex min-h-11 w-full items-center gap-2.5 rounded-input border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge focus-within:border-accent`
-    : `composer-focus-ring group/composer relative flex items-end gap-1.5 rounded-input border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
+    : `composer-focus-ring group/composer relative flex items-center gap-1.5 rounded-input border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
 
   const fieldClassName = showCollapsed
     ? "composer-field min-h-11 flex-1 resize-none bg-transparent py-2 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
-    : "composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2 text-field text-ink outline-none placeholder:whitespace-nowrap placeholder:text-ink-subtle";
+    : "composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2 text-field text-ink outline-none placeholder:text-ink-subtle";
 
   const placeholder = showCollapsed
     ? "Ask a follow-up"
     : dock === "docked"
-      ? "Ask a follow-up…"
+      ? busy
+        ? "Draft a follow-up…"
+        : "Ask a follow-up…"
       : "e.g. medical aid for a family of four";
 
   return (
     <div className={shell}>
       <div className={`${width} relative`}>
         <motion.div
-          initial={dock === "docked" ? { opacity: 0, y: 16, scale: 0.98 } : false}
+          layoutId={reduceMotion ? undefined : "comparison-composer"}
+          initial={false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={
             dock === "docked" ? spring.gentle : { duration: duration.short, ease: ease.out }
@@ -478,21 +481,17 @@ export function IntentBar({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -2 }}
                 transition={{ duration: duration.micro, ease: ease.out }}
-                className="min-h-6 px-1 text-footnote text-ink-subtle"
+                className={
+                  voiceError || listening ? "px-1 text-footnote text-ink-subtle" : "sr-only"
+                }
               >
                 {displayStatus}
               </motion.p>
             )}
           </AnimatePresence>
 
-          {/* The landing composer carries its label above the field, where
-              it stays while typing; the docked follow-up keeps the sr-only
-              label because the dock has no room for a visible one. */}
           {dock === "inline" && (
-            <label
-              htmlFor="intent"
-              className="mb-1 block px-1 text-footnote font-medium text-ink-muted"
-            >
+            <label htmlFor="intent" className="sr-only">
               What are you comparing?
             </label>
           )}
@@ -500,7 +499,7 @@ export function IntentBar({
           <form
             onSubmit={handleForm}
             onClick={showCollapsed ? focusField : undefined}
-            aria-busy={busy}
+            data-comparing={busy || undefined}
             className={formClassName}
           >
             {dock === "docked" && (
@@ -557,11 +556,14 @@ export function IntentBar({
               </>
             )}
 
-            {whatIfAvailable && onWhatIf && !showCollapsed && (
+            {whatIfAvailable && onWhatIf && (
               <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
                 <motion.button
                   type="button"
-                  onClick={onWhatIf}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onWhatIf();
+                  }}
                   aria-label="Open adjust details controls"
                   whileTap={press}
                   transition={spring.snappy}
@@ -595,7 +597,7 @@ export function IntentBar({
               )}
             </AnimatePresence>
 
-            <div className="relative min-w-0 flex-1">
+            <div className="intent-content relative min-w-0 flex-1">
               <textarea
                 ref={fieldRef}
                 id="intent"
@@ -612,11 +614,11 @@ export function IntentBar({
                 onKeyDown={handleKeyDown}
                 onFocus={handleFocus}
                 onBlur={() => setFocused(false)}
-                readOnly={busy}
+                aria-keyshortcuts="Enter"
                 aria-describedby={showStatus ? statusId : undefined}
                 placeholder={placeholder}
                 autoComplete="off"
-                enterKeyHint="send"
+                enterKeyHint={busy ? "enter" : "send"}
                 style={
                   typedFill !== null && !showCollapsed
                     ? { color: "transparent", caretColor: "transparent" }
@@ -634,8 +636,9 @@ export function IntentBar({
               )}
             </div>
 
+            {setup}
             <AnimatePresence initial={false} mode="popLayout">
-              {showCollapsed ? (
+              {busy && onStop ? null : showCollapsed ? (
                 // A pencil, not the send arrow: tapping the pill only opens
                 // the field for writing (the form focus above), so the glyph
                 // must not copy the enabled Send button beside it when the
@@ -670,7 +673,7 @@ export function IntentBar({
                       aria-label="Send and compare"
                       whileTap={busy || !value.trim() ? undefined : press}
                       transition={spring.snappy}
-                      className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-14" : "size-11"} ${
+                      className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-12" : "size-11"} ${
                         !busy && value.trim()
                           ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                           : "bg-muted text-ink-subtle"

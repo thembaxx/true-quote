@@ -25,9 +25,8 @@ export function AssumptionBar({
     <div
       role="group"
       aria-label="Details used for this comparison"
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${className}`}
+      className={`flex flex-wrap items-center gap-x-1.5 ${className}`}
     >
-      <span className="text-caption font-medium text-ink-subtle">Used:</span>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-ink-muted">
         {chips.map((chip, index) => (
           <span key={chip.key} className="inline-flex items-center gap-2">
@@ -46,10 +45,10 @@ export function AssumptionBar({
           onClick={onChange}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-caption font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center gap-1 min-w-11 justify-center rounded-control px-1.5 text-caption font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <PencilSimple aria-hidden className="size-3.5" />
-          Adjust details
+          <span className="sr-only min-[480px]:not-sr-only">Adjust details</span>
         </motion.button>
       )}
     </div>

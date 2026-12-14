@@ -11,7 +11,7 @@ import { useOfferDetail } from "@/components/offer-detail-context";
 import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { CATEGORY_LABEL } from "@/lib/categories";
+import { productLabel } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
@@ -142,8 +142,8 @@ export function OfferDetailSheet() {
     <Sheet
       open={Boolean(offer)}
       onClose={closeOffer}
-      title={offer ? `${offer.provider} ${offer.name}` : "Offer details"}
-      hideHeaderTitle
+      title={offer ? productLabel(offer.category, offer.productId) : "Offer details"}
+
       footer={footer}
     >
       {offer && (
@@ -155,27 +155,28 @@ export function OfferDetailSheet() {
           transition={instant ? { duration: 0 } : spring.gentle}
           className="flex flex-col gap-3.5 pb-1 pt-2"
         >
-          <header className="flex flex-col items-center gap-2 px-4 text-center">
+          <header className="flex items-center gap-3 py-1">
             <ProviderTile
               name={offer.provider}
-              size="hero"
+              size="lg"
               layoutId={morph ? tileLayoutId : undefined}
             />
-            <h2 className="mt-1 text-balance font-sans text-title-2 font-bold text-ink">
-              {offer.provider}
-            </h2>
-            <p className="text-callout text-ink-muted">{offer.name}</p>
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-line bg-inset/80 px-3 py-1 text-caption font-medium text-ink-subtle">
-              <span>{CATEGORY_LABEL[offer.category]}</span>
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              <h2 className="text-balance font-sans text-title-2 font-bold text-ink">
+                {offer.provider}
+              </h2>
+              <p className="text-callout text-ink-muted">{offer.name}</p>
+            </div>
+            <p className="text-caption font-medium">
               {offer.rank ? (
                 <span className="tabular-nums text-accent">
-                  · #{String(offer.rank).padStart(2, "0")}
+                  Rank {String(offer.rank).padStart(2, "0")}
                 </span>
               ) : null}
             </p>
           </header>
 
-          <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-4 py-3.5">
+          <div className="rounded-row bg-catch-soft px-4 py-3.5">
             <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
@@ -189,15 +190,19 @@ export function OfferDetailSheet() {
             </p>
           </div>
 
-          <div className="flex flex-col items-center gap-1 py-2 text-center">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1">
             <Figure value={formatZar(hero)} size="hero" className="justify-center text-ink" />
             <span className="text-caption text-ink-subtle">/ month · indicative</span>
           </div>
 
+          {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
           {rows.length > 0 && (
-            <dl className="flex flex-col divide-y divide-line border-y border-line text-callout">
+            <dl className="flex flex-col divide-y divide-line rounded-row bg-inset px-4 text-callout">
               {rows.map((row) => (
-                <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                <div
+                  key={row.label}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
+                >
                   <dt className="text-ink-muted">{row.label}</dt>
                   <dd className="figure text-right text-ink">{row.value}</dd>
                 </div>
@@ -205,9 +210,11 @@ export function OfferDetailSheet() {
             </dl>
           )}
 
-          <p className="px-1 text-footnote text-ink-subtle">
-            {priceScopeNote(offer.category).detail}
-          </p>
+          {(!offer.basis || offer.category !== "credit") && (
+            <p className="px-1 text-footnote text-ink-subtle">
+              {priceScopeNote(offer.category).detail}
+            </p>
+          )}
 
           {offer.highlight && (
             <p className="flex items-start gap-2 px-1 text-footnote text-ink-muted">
@@ -216,13 +223,8 @@ export function OfferDetailSheet() {
             </p>
           )}
 
-          {(offer.source || offer.basis) && (
-            <div className="flex flex-col gap-1 px-1 text-caption text-ink-muted">
-              {offer.basis && <p>{offer.basis}</p>}
-              {offer.source && (
-                <p className="text-caption text-ink-subtle">Source: {offer.source}</p>
-              )}
-            </div>
+          {offer.source && (
+            <p className="px-1 text-caption text-ink-subtle">Source: {offer.source}</p>
           )}
 
           <RateCardNote productId={offer.productId} className="px-1" />

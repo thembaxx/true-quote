@@ -657,7 +657,7 @@ export function SectionGrid({
         className={
           wrapsGrid
             ? "section-grid relative flex w-full scroll-mt-4 flex-col gap-3"
-            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-6"
+            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-2.5 sm:gap-4"
         }
       >
         {wrapsGrid ? (
@@ -665,9 +665,15 @@ export function SectionGrid({
             // A group that only wraps other sections labels the set, it does
             // not title it: an eyebrow above the section headings, so the two
             // never read as one heading repeated at the same weight.
-            // The eyebrow is the only label that says what the group is, so
-            // it shows at every width; the subtitle waits for room.
-            <header className="flex flex-col gap-1.5 px-1">
+            // Keep meaningful group names visible. A generic wrapper already
+            // has an accessible name, so give its space to the first offer.
+            <header
+              className={
+                displayHeading === "Comparison"
+                  ? "hidden flex-col gap-1.5 px-1 sm:flex"
+                  : "flex flex-col gap-1.5 px-1"
+              }
+            >
               {heading && (
                 <h2 className="font-sans text-caption font-semibold text-ink-subtle">
                   {displayHeading}
@@ -701,11 +707,6 @@ export function SectionGrid({
               )}
               {subtitle && (
                 <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
-              )}
-              {cardCount >= 2 && (
-                <p className="mt-1.5 text-caption text-ink-muted">
-                  Catch first on every card · order stays when you re-run the same details
-                </p>
               )}
             </div>
           </header>
@@ -758,7 +759,7 @@ export function SectionGrid({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: duration.short, ease: ease.out }}
-                className="relative mx-1 h-2 rounded-full border border-line bg-inset"
+                className="relative mx-1 my-2 h-1.5 rounded-full bg-line"
               >
                 {priceSummary.ticks.map((tick) => (
                   <span
@@ -943,78 +944,9 @@ export function SectionGrid({
           </motion.div>
         ) : visibleItems.length > 0 ? (
           <>
-            <StaggerDeck
-              ref={scroller}
-              className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              data-columns={columns}
-              // A single card has nowhere to scroll, so it is not a tab stop.
-              // The deck keeps the focusable group for keyboard scrolling.
-              tabIndex={cardCount > 1 ? 0 : undefined}
-              role={cardCount > 1 ? "group" : undefined}
-              aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
-              onPointerDown={() => {
-                setPagerInstant(false);
-                cancelGlide();
-              }}
-              onTouchStart={() => {
-                setPagerInstant(false);
-                cancelGlide();
-              }}
-              onWheel={() => {
-                setPagerInstant(false);
-                cancelGlide();
-              }}
-              onKeyDown={(event) => {
-                if (cardCount <= 1) return;
-                if (event.key === "ArrowRight") {
-                  event.preventDefault();
-                  scrollDeck(1, true);
-                } else if (event.key === "ArrowLeft") {
-                  event.preventDefault();
-                  scrollDeck(-1, true);
-                } else if (event.key === "Home") {
-                  event.preventDefault();
-                  scrollToIndex(0, true);
-                } else if (event.key === "End") {
-                  event.preventDefault();
-                  scrollToIndex(cardCount - 1, true);
-                }
-              }}
-              onScroll={() => {
-                if (scrollFrame.current !== null) return;
-                scrollFrame.current = window.requestAnimationFrame(() => {
-                  scrollFrame.current = null;
-                  syncDeckMetrics();
-                });
-              }}
-            >
-              {/* popLayout on the wide grid: a filtered-out card leaves the
-                  layout at once (its exit fades over its old slot) while the
-                  survivors glide into the gap on their layout spring, and a
-                  reorder glides every card to its new slot. Below the grid
-                  breakpoint cards carry no layout or exit, so the phone deck
-                  keeps swapping instantly as before. */}
-              <AnimatePresence initial={false} mode="popLayout">
-                {keyedVisibleItems.map(({ child, key }, index) => (
-                  <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                    <MobileDeckCard
-                      containerRef={scroller}
-                      index={index}
-                      enabled={!desktopGrid && !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")}
-                      className="min-w-0"
-                      data-featured={index === featuredIndex ? "" : undefined}
-                      data-lone-last={index === loneLastIndex ? "" : undefined}
-                      data-lone-cols={index === loneLastIndex ? String(gridColumnCount) : undefined}
-                    >
-                      {child}
-                    </MobileDeckCard>
-                  </DeckSlotStaggerProvider>
-                ))}
-              </AnimatePresence>
-            </StaggerDeck>
             {cardCount > 1 && (
               <>
-                <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
+                <div className="hidden items-center justify-between gap-2.5 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
                     <motion.button
                       type="button"
@@ -1085,6 +1017,75 @@ export function SectionGrid({
                 </p>
               </>
             )}
+            <StaggerDeck
+              ref={scroller}
+              className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              data-columns={columns}
+              // A single card has nowhere to scroll, so it is not a tab stop.
+              // The deck keeps the focusable group for keyboard scrolling.
+              tabIndex={cardCount > 1 ? 0 : undefined}
+              role={cardCount > 1 ? "group" : undefined}
+              aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
+              onPointerDown={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
+              onTouchStart={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
+              onWheel={() => {
+                setPagerInstant(false);
+                cancelGlide();
+              }}
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget || cardCount <= 1) return;
+                if (event.key === "ArrowRight") {
+                  event.preventDefault();
+                  scrollDeck(1, true);
+                } else if (event.key === "ArrowLeft") {
+                  event.preventDefault();
+                  scrollDeck(-1, true);
+                } else if (event.key === "Home") {
+                  event.preventDefault();
+                  scrollToIndex(0, true);
+                } else if (event.key === "End") {
+                  event.preventDefault();
+                  scrollToIndex(cardCount - 1, true);
+                }
+              }}
+              onScroll={() => {
+                if (scrollFrame.current !== null) return;
+                scrollFrame.current = window.requestAnimationFrame(() => {
+                  scrollFrame.current = null;
+                  syncDeckMetrics();
+                });
+              }}
+            >
+              {/* popLayout on the wide grid: a filtered-out card leaves the
+                  layout at once (its exit fades over its old slot) while the
+                  survivors glide into the gap on their layout spring, and a
+                  reorder glides every card to its new slot. Below the grid
+                  breakpoint cards carry no layout or exit, so the phone deck
+                  keeps swapping instantly as before. */}
+              <AnimatePresence initial={false} mode="popLayout">
+                {keyedVisibleItems.map(({ child, key }, index) => (
+                  <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
+                    <MobileDeckCard
+                      containerRef={scroller}
+                      index={index}
+                      enabled={!desktopGrid && !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")}
+                      className="min-w-0"
+                      data-featured={index === featuredIndex ? "" : undefined}
+                      data-lone-last={index === loneLastIndex ? "" : undefined}
+                      data-lone-cols={index === loneLastIndex ? String(gridColumnCount) : undefined}
+                    >
+                      {child}
+                    </MobileDeckCard>
+                  </DeckSlotStaggerProvider>
+                ))}
+              </AnimatePresence>
+            </StaggerDeck>
           </>
         ) : null}
       </section>

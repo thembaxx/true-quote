@@ -26,7 +26,7 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { Toggle } from "@/components/ui/Toggle";
-import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
+import { productLabel, productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import {
   FIELDS,
@@ -334,7 +334,9 @@ export function LockQuoteSheet({
         <header className="flex items-center gap-3.5">
           <ProviderTile name={quote.provider} size="lg" />
           <div className="min-w-0">
-            <p className="text-caption text-ink-subtle">{CATEGORY_LABEL[quote.category]}</p>
+            <p className="text-caption text-ink-subtle">
+              {productLabel(quote.category, quote.productId)}
+            </p>
             <h2 className="mt-1 font-sans text-title-3 font-bold text-ink">{quote.name}</h2>
             <p className="mt-1 min-w-0 break-words text-callout text-ink-muted">{quote.provider}</p>
           </div>
@@ -344,14 +346,16 @@ export function LockQuoteSheet({
 
         <div className="flex flex-col gap-3">
           <dl className="flex flex-col divide-y divide-line border-y border-line">
-            <div className="flex items-baseline justify-between gap-4 py-2">
-              <dt className="text-footnote text-ink-muted">Monthly premium · indicative</dt>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+              <dt className="text-footnote text-ink-muted">
+                {quote.category === "credit" ? "Monthly amount" : "Monthly premium"} · indicative
+              </dt>
               <dd>
                 <Figure value={formatZar(quote.monthlyZar)} size="row" className="text-ink" />
               </dd>
             </div>
             {quote.riskLabel && typeof quote.riskZar === "number" && quote.riskZar > 0 && (
-              <div className="flex items-baseline justify-between gap-4 py-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
                 <dt className="text-footnote text-ink-muted">{quote.riskLabel}</dt>
                 <dd>
                   <Figure
@@ -365,7 +369,8 @@ export function LockQuoteSheet({
             )}
           </dl>
           <p className="px-1 text-footnote text-ink-subtle">
-            {priceScopeNote(quote.category).short} · {CATEGORY_SOURCE[quote.category]}
+            {priceScopeNote(quote.category).short} ·{" "}
+            {productSource(quote.category, quote.productId)}
           </p>
           <div className="flex flex-wrap items-center gap-2 px-1">
             <Button

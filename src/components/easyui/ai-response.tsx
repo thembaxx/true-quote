@@ -385,7 +385,7 @@ function Caret() {
   return (
     <span
       aria-hidden
-      className={`ml-[3px] inline-block h-[1.05em] w-[2px] translate-y-[0.2em] rounded-full bg-current ${reduce ? "opacity-70" : "caret-blink"}`}
+      className={`ml-1 inline-block size-2 rounded-full bg-accent ${reduce ? "opacity-70" : "caret-blink"}`}
     />
   );
 }
@@ -604,13 +604,13 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   const lastIdx = blocks.length - 1;
   const caretAt = (idx: number) => streaming && idx === lastIdx;
-  const enter = streaming && !reduce ? { opacity: 0, y: 5 } : false;
+  const enter = streaming && !reduce ? { opacity: 0.35 } : false;
 
   return (
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx("space-y-4 max-w-wide text-callout text-ink", className)}
+      className={cx("space-y-3 max-w-wide wrap-anywhere text-body text-ink", className)}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;

@@ -140,7 +140,7 @@ export function Sheet({
                   aria-hidden
                   style={{ opacity: scrimOpacity }}
                   data-material="scrim"
-                  className="absolute inset-0 bg-scrim backdrop-blur-[6px]"
+                  className="absolute inset-0 bg-scrim backdrop-blur-sm"
                 />
               </motion.div>
             </Dialog.Overlay>
@@ -182,7 +182,7 @@ export function Sheet({
                   dragElastic={{ top: 0.3, bottom: 0.55 }}
                   dragMomentum={false}
                   onDragEnd={handleDragEnd}
-                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-card-mid border border-line bg-shell text-ink shadow-overlay ${
+                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line bg-shell text-ink shadow-overlay ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
                 >

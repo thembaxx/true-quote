@@ -13,7 +13,7 @@ export function ResultSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="grid grid-rows-[auto_auto_1fr_auto] rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+          className="grid grid-rows-[auto_auto_1fr_auto] rounded-card bg-shell px-5 py-4 shadow-rest max-md:[&:nth-of-type(2)]:hidden"
         >
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5">
             <Skeleton className="size-12 shrink-0 rounded-tile" />
@@ -23,7 +23,7 @@ export function ResultSkeleton() {
             </div>
             <Skeleton className="h-5 w-8 self-start rounded-md" />
           </div>
-          <div className="mb-3.5 flex flex-col gap-2 rounded-row border border-warn/15 bg-warn-soft/35 px-3.5 py-3">
+          <div className="mb-3.5 flex flex-col gap-2 rounded-row bg-catch-soft px-3.5 py-3">
             <Skeleton className="h-2.5 w-16" />
             <Skeleton className="h-2.5 w-full" />
             <Skeleton className="h-2.5 w-4/5" />

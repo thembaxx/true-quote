@@ -378,15 +378,15 @@ export function LiveTuner({
     <section
       id={panelId}
       aria-label="Adjust details"
-      className="hidden w-full max-w-[44rem] scroll-mt-4 flex-col gap-3 md:flex"
+      className="hidden w-full scroll-mt-4 flex-col gap-3 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-sans text-title-2 font-bold text-ink">Adjust details</h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
             {tuningControlCount(input)} {tuningControlCount(input) === 1 ? "control" : "controls"}.
-            Move one number. The premium and the catch rebalance on this device, from the same
-            datasets, indicative where the dataset is indicative.
+            Estimates use the rate tables stored on this device and may differ from your original
+            comparison.
           </p>
         </div>
         <motion.button
@@ -402,7 +402,7 @@ export function LiveTuner({
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <SlidersHorizontal aria-hidden className="size-4" />
-          {detailsOpen ? "Hide adjust details" : "Adjust details"}
+          {detailsOpen ? "Hide controls" : "Adjust details"}
           <CaretDown
             aria-hidden
             className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
@@ -449,8 +449,8 @@ export function WhatIfSheet({
           {controlCount !== null
             ? `${controlCount} ${controlCount === 1 ? "control" : "controls"}. `
             : ""}
-          Move one number. The figures recompute on this device from the same datasets, indicative
-          where the dataset is indicative, never a live quote. Nothing is sent back to the model.
+          Estimates use the rate tables stored on this device and may differ from your original
+          comparison. Your changes stay on this device.
         </p>
         {message ? (
           <LiveTuner message={message} profile={profile} verified={verified} variant="sheet" />

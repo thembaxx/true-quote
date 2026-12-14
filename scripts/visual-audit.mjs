@@ -17,7 +17,10 @@ const BASE = process.env.VISUAL_AUDIT_BASE_URL ?? "http://localhost:3000";
 // `seed` replays the medical transcript so the desk renders a finished
 // comparison (the results state), not the empty first run.
 const TRANSCRIPT = JSON.parse(readFileSync("tests/fixtures/medical-transcript.json", "utf8"));
+const INTAKE = JSON.parse(readFileSync("tests/fixtures/intake-transcript.json", "utf8"));
 const ROUTES = [
+  { path: "/data-usage", slug: "data-usage" },
+  { path: "/", slug: "intake", seed: "intake" },
   { path: "/", slug: "home" },
   { path: "/", slug: "results", seed: true },
   { path: "/", slug: "results-worst", seed: "worst" },
@@ -87,7 +90,12 @@ for (const viewport of VIEWPORTS) {
   for (const route of ROUTES) {
     const page = await context.newPage();
     if (route.seed) {
-      const seedData = route.seed === "worst" ? worstCaseTranscript() : TRANSCRIPT;
+      const seedData =
+        route.seed === "worst"
+          ? worstCaseTranscript()
+          : route.seed === "intake"
+            ? INTAKE
+            : TRANSCRIPT;
       await page.addInitScript((seedJson) => {
         const seed = JSON.parse(seedJson);
         if (sessionStorage.getItem("truequote.chat") === seed.chatId) return;

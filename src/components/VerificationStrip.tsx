@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
-import { CATEGORY_SOURCE, type DeskCategory } from "@/lib/categories";
+import { productSource, type DeskCategory } from "@/lib/categories";
 import type { VerificationReport } from "@/lib/verify/grounding";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
@@ -56,9 +56,10 @@ function sourceLines(offers: readonly ReceiptOffer[]): SourceLine[] {
       continue;
     }
 
-    if (seen.has(offer.category)) continue;
-    seen.add(offer.category);
-    lines.push({ key: offer.category, label: CATEGORY_SOURCE[offer.category] });
+    const label = productSource(offer.category, offer.productId);
+    if (seen.has(label)) continue;
+    seen.add(label);
+    lines.push({ key: label, label });
   }
 
   return lines;
@@ -153,7 +154,7 @@ export function VerificationPill({
             onClick={() => setOpen(true)}
             whileTap={press}
             transition={spring.snappy}
-            className="group inline-flex min-h-11 w-full items-center gap-2.5 rounded-row border border-line-strong bg-shell px-4 py-3 text-caption text-ink-muted shadow-rest transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 w-full items-center gap-2.5 rounded-row bg-verify-soft px-4 py-3 text-caption text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
             <span className="text-left tabular-nums">

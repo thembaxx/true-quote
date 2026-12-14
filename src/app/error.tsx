@@ -23,20 +23,18 @@ export default function DeskError({
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10">
-      <div
-        role="alert"
-        className="flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell px-5 py-4 shadow-link-widget"
-      >
+      <div role="alert" className="flex flex-col gap-3 rounded-sheet bg-shell p-5 shadow-rest">
         <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
           <span className="flex items-center gap-2 text-caption font-semibold text-warn">
             <WarningCircle aria-hidden className="size-3.5" weight="fill" />
             Run interrupted
           </span>
           <div className="flex flex-col gap-1.5">
-            <h1 className="font-sans text-title-2 font-bold text-ink">The quote desk hit a snag</h1>
+            <h1 className="font-sans text-title-2 font-bold text-ink">
+              We couldn’t show your comparison
+            </h1>
             <p className="max-w-narrow text-body text-ink-muted">
-              Something on this page failed to render. Your saved comparison in this tab is kept.
-              Reload to pick it up again. Nothing unfinished was checked or saved.
+              Your saved comparison is still in this tab. Try again to pick up where you left off.
             </p>
           </div>
         </div>

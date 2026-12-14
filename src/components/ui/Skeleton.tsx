@@ -7,8 +7,8 @@
  */
 export function Skeleton({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden className={`relative overflow-hidden rounded-mini bg-line/70 ${className}`}>
-      <span className="skeleton-shimmer pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,var(--color-ink)_50%,transparent_70%)] opacity-10" />
+    <div aria-hidden className={`relative overflow-hidden rounded-xs bg-line/70 ${className}`}>
+      <span className="skeleton-shimmer pointer-events-none absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,var(--color-accent)_50%,transparent_70%)] opacity-10" />
     </div>
   );
 }

@@ -20,3 +20,19 @@ export const CATEGORY_SOURCE: Record<DeskCategory, string> = {
   insurance: "indicative insurance dataset",
   credit: "indicative personal loan dataset",
 };
+
+// The engine groups three distinct products under credit. Keep that
+// contract for pricing and give each product its own display copy.
+export function productLabel(category: DeskCategory, productId: string) {
+  if (category === "credit") {
+    if (productId.endsWith("-credit-card")) return "Credit card";
+    if (productId.endsWith("-home-loan")) return "Home loan";
+  }
+  return CATEGORY_LABEL[category];
+}
+
+export function productSource(category: DeskCategory, productId: string) {
+  return category === "credit"
+    ? "indicative " + productLabel(category, productId).toLowerCase() + " dataset"
+    : CATEGORY_SOURCE[category];
+}

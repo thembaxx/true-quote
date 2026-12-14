@@ -9,13 +9,13 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "QuoteDesk",
     short_name: "QuoteDesk",
     description:
-      "Ask once. Compare side by side. South African medical aid, car cover and personal loans, with the rate-table line and the catch behind every figure.",
+      "Ask once. Compare side by side. South African medical aid, car cover, personal loans and credit cards, with the rate-table line and the catch behind every figure.",
     lang: "en-ZA",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#fcfcfc",
-    theme_color: "#fcfcfc",
+    background_color: "#f7f9fe",
+    theme_color: "#f7f9fe",
     icons: [
       { src: "/logo-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/logo-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

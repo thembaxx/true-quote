@@ -91,8 +91,8 @@ export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
         <WarningCircle weight="fill" className="size-4 text-catch" />
       </span>
       <div className="min-w-0">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-          <WidgetLabel className="whitespace-nowrap">Excess per claim</WidgetLabel>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <WidgetLabel>Excess per claim</WidgetLabel>
           <Figure value={formatZar(excessZar)} size="figure" className="shrink-0" />
         </div>
         <p className="mt-1 text-footnote text-ink-muted">You pay this when you claim</p>
@@ -245,12 +245,10 @@ export function CostSpotlight({
   if (amountZar === undefined) return null;
   return (
     <div className="mt-3.5 border-t border-line/80 pt-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-warn" />
-          <span className="whitespace-nowrap text-caption font-semibold leading-none text-ink-muted">
-            {label}
-          </span>
+          <span className="text-caption font-semibold text-ink-muted">{label}</span>
         </span>
         <Figure value={formatZar(amountZar)} size="figure" tone="warn" className="shrink-0" />
       </div>
@@ -277,7 +275,7 @@ export function ImpactSpotlight({
   if (amountZar === undefined) return null;
   return (
     <div className="mt-3.5 border-t border-line/80 pt-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <WidgetLabel>{label}</WidgetLabel>
         <Figure value={formatZar(amountZar)} size="figure" className="shrink-0" />
       </div>

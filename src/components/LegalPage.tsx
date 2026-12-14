@@ -38,7 +38,7 @@ export function LegalPage({
 }) {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[52rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -47,25 +47,25 @@ export function LegalPage({
           Back to the quote desk
         </Link>
 
-        <div aria-hidden className="mt-8 h-1 w-12 rounded-full bg-accent" />
-        <h1 className="mt-4 text-balance text-title-2 text-ink">{title}</h1>
+        <div aria-hidden className="mt-6 h-1 w-10 rounded-full bg-accent" />
+        <h1 className="mt-4 text-balance text-title-1 font-semibold text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
-        <p className="mt-6 max-w-wide text-body text-ink-muted">{intro}</p>
+        <p className="mt-5 max-w-wide text-body text-ink-muted">{intro}</p>
 
         {toc && toc.length > 0 && (
           <nav
             aria-label="Contents"
-            className="mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-link-widget"
+            className="mt-8 rounded-sheet border border-line/60 bg-shell p-4 shadow-rest"
           >
             <h2 className="text-caption font-semibold text-ink-subtle">Contents</h2>
-            <ol className="mt-2 flex flex-col">
+            <ol className="mt-2 grid gap-x-3 sm:grid-cols-2">
               {toc.map((item, index) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
                     className="flex min-h-11 items-center gap-3 rounded-row px-3 text-callout text-ink transition-colors duration-short ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <span aria-hidden className="tabular-nums text-caption text-ink-subtle">
+                    <span aria-hidden className="tabular-nums text-caption text-accent">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {item.label}
@@ -86,7 +86,7 @@ export function LegalPage({
             <h2 id="defined-terms" className="scroll-mt-4 text-title-3 text-ink">
               Defined terms
             </h2>
-            <dl className="mt-4 flex flex-col gap-4">
+            <dl className="mt-4 flex flex-col gap-5 border-l-2 border-accent-soft pl-4">
               {terms.map((entry) => (
                 <div key={entry.term}>
                   <dt className="font-semibold text-ink">{entry.term}</dt>
@@ -97,7 +97,7 @@ export function LegalPage({
           </section>
         )}
 
-        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-10 [&_h2]:scroll-mt-4 [&_h2]:text-title-3 [&_h2]:text-ink [&_h3]:mt-8 [&_li]:pl-1 [&_strong]:font-bold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-10 [&_h2]:scroll-mt-4 [&_h2]:border-t [&_h2]:border-line [&_h2]:pt-6 [&_h2]:font-semibold [&_h2]:text-title-2 [&_h2]:text-ink [&_h3]:mt-8 [&_li]:pl-1 [&_strong]:font-bold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
           {children}
         </div>
 

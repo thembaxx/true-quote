@@ -6,7 +6,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchBlock } from "@/components/cards/CardExtras";
-import { CATEGORY_LABEL, CATEGORY_SOURCE } from "@/lib/categories";
+import { productLabel, productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, spring } from "@/lib/motion";
@@ -68,7 +68,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell px-5 py-4 shadow-link-widget"
+        className="my-1 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-line/60 bg-shell px-5 py-4 shadow-link-widget"
       >
         {summary.metrics.length > 0 ? (
           <dl className="flex flex-col divide-y divide-line/70">
@@ -126,7 +126,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="my-6 flex w-full max-w-[34rem] flex-col gap-3 rounded-sheet border border-accent/35 bg-shell px-5 py-4 shadow-link-widget @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:p-5"
+      className="my-1 flex w-full max-w-[34rem] flex-col gap-3 rounded-card bg-shell p-4 @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 @min-[44rem]:col-span-2 @min-[44rem]:row-start-1">
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
@@ -139,7 +139,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               : "Short answer"}
           </span>
           <span aria-hidden>·</span>
-          <span className="truncate">{CATEGORY_LABEL[best.category]}</span>
+          <span className="truncate">{productLabel(best.category, best.productId)}</span>
         </div>
         {summary.count > 1 && (
           <p className="text-caption tabular-nums text-ink-subtle">
@@ -160,7 +160,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               {/* h2, not h3: this is the turn's first heading under the
                   page h1, and the deck's own h2 follows as its sibling.
                   The classes keep the card-title look either way. */}
-              <h2 className="break-words font-sans text-callout font-semibold leading-snug text-ink">
+              <h2 className="break-words font-sans text-title-3 font-semibold leading-snug text-ink">
                 {best.provider}
               </h2>
               <p className="break-words text-footnote text-ink-muted">{best.name}</p>
@@ -176,7 +176,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
 
           {/* The catch precedes the figure itself: the flattering number
             never outruns the fine print (same order as the full card). */}
-          <div className="w-full border-t border-line/70 pt-4">
+          <div className="mt-1 w-full rounded-row bg-catch-soft p-3 sm:p-4">
             <CatchBlock
               variant="inline"
               text={best.finePrintCatch || "No further catch was returned with this row."}
@@ -267,7 +267,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       )}
 
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pb-1 text-caption text-ink-subtle @min-[44rem]:col-span-2">
-        {CATEGORY_SOURCE[best.category]}
+        {productSource(best.category, best.productId)}
       </div>
     </motion.section>
   );

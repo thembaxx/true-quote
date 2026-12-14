@@ -779,7 +779,7 @@ function detailPhrase(key: string, rawValue: string): string | null {
     case "adults":
       return Number.isFinite(count) ? (count === 1 ? "1 adult" : `${count} adults`) : null;
     case "childAges":
-      return value ? `Children aged ${value}` : null;
+      return value ? `Children’s ages ${value}` : null;
     case "monthlyIncomeZar": {
       const amount = /R[\d\s]+/.exec(value)?.[0].trim();
       return amount ? `Income ${amount} a month` : null;
@@ -826,12 +826,12 @@ export function userFacingText(text: string): string {
     const match = /^-\s+([A-Za-z]+):\s+(.+)$/.exec(line.trim());
     if (!match) continue;
     const phrase = detailPhrase(match[1], match[2]);
-    if (phrase) phrases.push(phrase);
+    if (!phrase) continue;
+    if (match[1] === "adults") phrases.unshift(phrase);
+    else phrases.push(phrase);
   }
 
-  return phrases.length > 0
-    ? `Details shared: ${phrases.join(" · ")}`
-    : "Details shared for this comparison";
+  return phrases.length > 0 ? phrases.join(" · ") : "Details shared for this comparison";
 }
 
 /* -------------------------------------------------------------------------- */

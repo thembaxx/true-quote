@@ -25,7 +25,7 @@ export function Dots({
         <span
           key={i}
           className={`${color} size-1.5 rounded-full ${reduced ? "opacity-70" : "dots-breathe"}`}
-          style={reduced ? undefined : { animationDelay: `${i * 220}ms` }}
+          style={reduced ? undefined : { animationDelay: `${i * 145}ms` }}
         />
       ))}
     </span>

@@ -33,6 +33,8 @@ import { ErrorState } from "@/components/ErrorState";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
 import { DeskBusyScope } from "@/components/streaming-context";
+import { playSaveSound } from "@/lib/save-sound";
+import { Coast } from "@/components/Coast";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
@@ -115,6 +117,9 @@ let entryPrompt: string | null = null;
  * page, so this cache never outlives the chat it names.
  */
 let cachedChatId: string | null = null;
+// A new conversation cannot have a journal yet. A late empty reconnect
+// would mark a reply ready while its first request was still streaming.
+let unsubmittedChatId: string | null = null;
 
 /** Stands in for the id for the one render before the browser has one. */
 const CHAT_PLACEHOLDER = "pending";
@@ -166,6 +171,7 @@ function ensureChatId(): string {
     }
     const id = crypto.randomUUID().replace(/-/g, "");
     cachedChatId = id;
+    unsubmittedChatId = id;
     try {
       window.sessionStorage.setItem(CHAT_KEY, id);
     } catch {
@@ -189,6 +195,7 @@ function ensureChatId(): string {
 
   const id = crypto.randomUUID().replace(/-/g, "");
   cachedChatId = id;
+  unsubmittedChatId = id;
   try {
     window.sessionStorage.setItem(CHAT_KEY, id);
   } catch {
@@ -219,9 +226,21 @@ function saveMessages(chatId: string, messages: UIMessage[]): void {
   }
 }
 
-const transport = new DefaultChatTransport({
+class DeskTransport extends DefaultChatTransport<UIMessage> {
+  override reconnectToStream(
+    options: Parameters<DefaultChatTransport<UIMessage>["reconnectToStream"]>[0],
+  ) {
+    if (options.chatId === CHAT_PLACEHOLDER || options.chatId === unsubmittedChatId)
+      return Promise.resolve(null);
+    return super.reconnectToStream(options);
+  }
+}
+const transport = new DeskTransport({
   api: "/api/generate-ui",
-  prepareSendMessagesRequest: ({ id, messages }) => ({ body: { id, messages } }),
+  prepareSendMessagesRequest: ({ id, messages }) => {
+    if (id === unsubmittedChatId) unsubmittedChatId = null;
+    return { body: { id, messages } };
+  },
   prepareReconnectToStreamRequest: ({ id }) => ({
     api: `/api/generate-ui/resume?id=${encodeURIComponent(id)}`,
   }),
@@ -259,6 +278,8 @@ export default function QuoteDesk() {
     messages: initialMessages,
     transport,
     resume: true,
+    // Coalesce rapid token bursts before rendering the comparison tree.
+    throttle: 40,
   });
   const [quote, setQuote] = useState<LockedQuote | null>(null);
   // The product whose propose round trip is in flight, so the tapped Shortlist
@@ -649,9 +670,8 @@ export default function QuoteDesk() {
   const latestHalted = Boolean(latestAssistant && haltedIds.has(latestAssistant.id));
   const showWorking =
     !error &&
-    !latestHalted &&
-    !latestSpec &&
-    (status === "submitted" || (status === "ready" && awaitingFirstPart));
+    ((status === "submitted" && messages.at(-1)?.role === "user") ||
+      (status === "ready" && !latestHalted && !latestSpec && awaitingFirstPart));
 
   // Stopped before the first part streamed: the last user turn has no
   // assistant content after it, so neither the halted note's turn nor a
@@ -795,6 +815,7 @@ export default function QuoteDesk() {
         ...(evidence ? { evidence } : {}),
       };
       commitSaved(addSavedQuote(savedRef.current, entry));
+      playSaveSound();
       setSaveToast({ key: savedQuoteKey(entry), provider: entry.provider, name: entry.name });
     },
     [commitSaved],
@@ -1114,12 +1135,15 @@ export default function QuoteDesk() {
     if (!whatIfMessage) return;
     if (window.matchMedia("(min-width: 768px)").matches) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document
-        .getElementById("what-if-" + whatIfMessage.id)
-        ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-      // The inline panel sits behind a disclosure now: expand it too, so the
-      // action opens the controls instead of landing on a collapsed heading.
       dispatchOpenWhatIf(whatIfMessage.id);
+      // Let the disclosure commit before calculating the scroll range.
+      requestAnimationFrame(() => {
+        const panel = document.getElementById("what-if-" + whatIfMessage.id + "-panel");
+        panel
+          ?.querySelector<HTMLButtonElement>("button[aria-expanded]")
+          ?.focus({ preventScroll: true });
+        panel?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+      });
       return;
     }
     setWhatIfOpen(true);
@@ -1151,10 +1175,16 @@ export default function QuoteDesk() {
     observer.observe(dock);
     return () => observer.disconnect();
   }, [hasMessages]);
-  // The dock sticks over the scrolling column, so the last card needs the
-  // dock's own height plus one breathing margin below it at max scroll.
-  // Before the first measurement (SSR paint) the old fixed estimates stand.
-  const bottomPadding = dockHeight > 0 ? dockHeight + 48 : annualSummary ? 192 : 160;
+  // Sticky chrome already occupies its own height in normal flow. Reserve
+  // the measured clearance only for focus and scrollIntoView targets.
+  useEffect(() => {
+    if (!hasMessages) return;
+    const root = document.documentElement;
+    root.style.setProperty("--dock-clearance", dockHeight + 16 + "px");
+    return () => {
+      root.style.removeProperty("--dock-clearance");
+    };
+  }, [dockHeight, hasMessages]);
   // One desk width, shared with the header so the chrome never stretches
   // past the column it frames: 52rem beside the phone and laptop measures,
   // 68rem from xl up, where the wider container lets a three-option deck sit
@@ -1164,7 +1194,7 @@ export default function QuoteDesk() {
   // column instead carries the full-bleed green hero band edge to edge (the
   // canvas-as-voltage rule), with its own inset container in the render.
   const mainClass = hasMessages
-    ? "mx-auto flex w-full flex-1 flex-col px-5 pt-5 outline-none sm:px-8 sm:pt-8 lg:px-12 " +
+    ? "mx-auto flex w-full flex-1 flex-col px-4 pb-6 pt-2 outline-none sm:px-8 sm:pt-5 lg:px-12 " +
       "max-w-[52rem] xl:max-w-[68rem]"
     : "flex w-full flex-1 flex-col outline-none";
 
@@ -1206,49 +1236,47 @@ export default function QuoteDesk() {
                   onReplayOnboarding={replayOnboarding}
                 />
 
-                <main
-                  id="main"
-                  tabIndex={-1}
-                  className={mainClass}
-                  style={hasMessages ? { paddingBottom: bottomPadding } : undefined}
-                >
+                <main id="main" tabIndex={-1} className={mainClass}>
                   {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                   {!hasMessages && (
                     <>
-                      <div className="flex flex-1 flex-col bg-page text-ink">
-                        <div className="mx-auto flex w-full max-w-[52rem] flex-1 flex-col px-5 py-8 sm:px-8 sm:py-14 lg:px-12 lg:py-band-y xl:max-w-[68rem]">
+                      <div className="welcome relative isolate flex flex-1 flex-col bg-page text-ink">
+                        <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-8">
+                          <Coast />
                           <EmptyState
+                            ready={Boolean(chatId)}
                             lastAsk={lastAsk}
                             onSetDefaults={replayOnboarding}
-                            composer={
+                            composer={(setup) => (
                               <IntentBar
+                                setup={setup}
                                 busy={busy}
                                 streaming={status === "streaming"}
                                 onSubmit={submitIntent}
                                 onStop={halt}
                                 dock="inline"
                               />
-                            }
+                            )}
                           />
                         </div>
                       </div>
                       <section
                         aria-label="How QuoteDesk works"
-                        className="border-t border-line bg-inset/55 px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
+                        className="bg-shell px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
                       >
                         <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
-                          <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <div className="p-2 sm:p-5">
                             <h2 className="text-balance text-title-2 font-bold text-ink">
-                              Every figure traces to a dated rate table.
+                              Check where the figures come from.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
                               Co-payments, excesses, and initiation fees lead on every card before
                               the monthly price. No account needed.
                             </p>
                           </div>
-                          <div className="rounded-card border border-line bg-shell p-6 shadow-rest sm:p-8">
+                          <div className="p-2 sm:p-5">
                             <h2 className="text-balance text-title-2 font-bold text-ink">
-                              Contact is never the price of admission.
+                              You decide who gets in touch.
                             </h2>
                             <p className="mt-3 text-body text-ink-muted">
                               Compare medical aid, car and asset cover, personal loans, and credit
@@ -1313,7 +1341,8 @@ export default function QuoteDesk() {
                       <section
                         id="comparison"
                         aria-label="Comparison results"
-                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
+                        className="flex min-w-0 flex-col gap-4 scroll-mt-4"
+                        data-working={busy || undefined}
                       >
                         {messages.map((message, index) => {
                           const isLatest = index === messages.length - 1;
@@ -1325,12 +1354,12 @@ export default function QuoteDesk() {
                               <motion.div
                                 key={message.id}
                                 data-user-turn
-                                initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                                initial={isLatest ? { opacity: 0, y: 6 } : false}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                                transition={spring.gentle}
+                                transition={spring.snappy}
                                 className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                               >
-                                <p className="max-w-[88%] whitespace-pre-line rounded-row rounded-br-xs border border-accent/20 bg-accent-soft/75 px-4 py-2.5 text-pretty text-footnote text-ink shadow-rest sm:max-w-[min(78%,40rem)]">
+                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-accent-fill px-5 py-3 text-pretty text-body text-on-accent shadow-rest sm:max-w-[min(78%,40rem)]">
                                   {keepMoneyTogether(userFacingText(text))}
                                 </p>
                               </motion.div>
@@ -1351,9 +1380,8 @@ export default function QuoteDesk() {
                             // for one arrival.
                             <motion.div
                               key={message.id}
-                              initial={{ opacity: 0 }}
+                              initial={false}
                               animate={{ opacity: 1 }}
-                              transition={spring.gentle}
                               className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
                             >
                               <AssistantReply
@@ -1419,9 +1447,9 @@ export default function QuoteDesk() {
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="sticky bottom-0 z-20 border-t border-line bg-page/92 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
                   >
-                    <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                    <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                       <p className="sr-only" role="status" aria-live="polite">
                         {annualSummary
                           ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
@@ -1448,7 +1476,7 @@ export default function QuoteDesk() {
                             )}
                           </AnimatePresence>
 
-                          <div className="flex flex-col pt-2">
+                          <div className="flex flex-col pt-1.5">
                             <AnimatePresence initial={false}>
                               {saveToast && !lockOpen && (
                                 <motion.div

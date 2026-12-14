@@ -45,10 +45,10 @@ export function Slider({
 
   return (
     <div className="group/slider flex flex-col gap-1">
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <label
           htmlFor={id}
-          className="text-caption text-ink-subtle transition-colors duration-short ease-ui group-focus-within/slider:text-accent"
+          className="text-body font-medium text-ink transition-colors duration-short ease-ui group-focus-within/slider:text-accent"
         >
           {label}
         </label>
@@ -90,7 +90,7 @@ export function Slider({
                 if (parsed > max) onChange(max);
                 else if (parsed >= min) onChange(parsed);
               }}
-              className={`figure min-h-11 min-w-0 rounded-input border border-line-strong bg-shell px-2.5 py-1 text-right text-field font-semibold text-ink shadow-rest outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
+              className={`figure min-h-11 min-w-0 rounded-input border border-line bg-inset px-2.5 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
             />
             {numericConfig.suffix && (
               <span aria-hidden className="text-field text-ink-muted">

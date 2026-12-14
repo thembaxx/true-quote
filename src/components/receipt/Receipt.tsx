@@ -94,7 +94,7 @@ export function Receipt({
   return (
     <div
       onPointerMove={trackSheen}
-      className="relative overflow-hidden rounded-card border border-line bg-shell p-4 shadow-rest"
+      className="relative overflow-hidden rounded-card border border-line bg-shell p-5 shadow-rest"
     >
       <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
       <div className="relative flex items-center gap-3">
@@ -117,7 +117,7 @@ export function Receipt({
         </div>
       </div>
 
-      <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-line pt-3">
+      <div className="relative mt-3.5 flex items-center justify-between gap-3 border-t border-dashed border-line-strong pt-4">
         <div className="min-w-0">
           <p className="text-caption text-ink-subtle">
             {sample ? "Sample reference" : "Quote reference"}
