@@ -56,3 +56,22 @@ export function scenarioPrompt(planName: string, scenario: string): string {
   const label = SCENARIO_LABEL[scenario] ?? scenario;
   return `What would ${label} cost out of pocket on ${planName}?`;
 }
+
+export const REPLY_EVENT = "truequote:reply";
+export interface ReplyTarget {
+  provider: string;
+  name: string;
+  field: string;
+  value?: string;
+}
+
+export function replyToOffer(
+  offer: Pick<ReplyTarget, "provider" | "name">,
+  field = "the catch",
+  value?: string,
+) {
+  const { provider, name } = offer;
+  window.dispatchEvent(
+    new CustomEvent<ReplyTarget>(REPLY_EVENT, { detail: { provider, name, field, value } }),
+  );
+}

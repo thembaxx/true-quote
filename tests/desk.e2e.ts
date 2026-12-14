@@ -25,6 +25,20 @@ describe("desk", () => {
     await app.open("/");
   }
 
+  test(
+    "a charge reply returns focus to the draft",
+    { tags: ["followup", "cards"] },
+    async ({ app, browser, screen }) => {
+      await seedTranscript({ app, browser });
+      await screen
+        .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
+        .click();
+      await screen.getByRole("button", "Ask about this catch").click();
+      await expect(screen.getByRole("button", "Remove reply reference")).toBeVisible();
+      await expect(screen.getByLabel("Ask a follow-up")).toBeFocused();
+    },
+  );
+
   // Seeds a turn whose intake card asks only for child ages, so the card must
   // seed its inputs from the counts the prompt stated instead of re-asking.
   async function seedIntakeTranscript({ app, browser }: Pick<WebFixtures, "app" | "browser">) {

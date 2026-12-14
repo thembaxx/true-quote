@@ -10,6 +10,7 @@ import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
 import { OfferPair } from "./OfferPair";
+import { DecisionTools } from "@/components/DecisionTools";
 import { InlineResult } from "@/components/InlineResult";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
@@ -389,6 +390,18 @@ export function AssistantReply({
               )}
             </DeckSlot>
           </StreamingScope>
+          {checked &&
+            !failedCheck &&
+            inline?.best &&
+            inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
+              <DecisionTools
+                key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                offers={inline.offers}
+                comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
+                inputs={chips.map((chip) => chip.label)}
+                caveats={caveats.flatMap((c) => c.items)}
+              />
+            )}
           <OfferDetailSheet />
         </VerifiedScope>
 

@@ -33,6 +33,7 @@ import {
 export function Sheet({
   open,
   onClose,
+  returnFocus,
   title,
   children,
   snap = "auto",
@@ -41,6 +42,7 @@ export function Sheet({
 }: {
   open: boolean;
   onClose: () => void;
+  returnFocus?: () => HTMLElement | null;
   /** Visible sheet title; also becomes the dialog's accessible name. */
   title: string;
   children: ReactNode;
@@ -191,7 +193,7 @@ export function Sheet({
               forceMount
               aria-describedby={undefined}
               onCloseAutoFocus={(event) => {
-                const opener = openerRef.current;
+                const opener = returnFocus?.() ?? openerRef.current;
                 if (opener && opener.isConnected) {
                   event.preventDefault();
                   opener.focus();

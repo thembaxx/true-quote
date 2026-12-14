@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
+import { useRef } from "react";
+import { replyToOffer } from "@/lib/refine-event";
+import { ArrowBendUpLeft, Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -71,6 +73,13 @@ export function OfferDetailSheet() {
     : undefined;
   const instant = Boolean(offer?.instant) || reduce;
 
+  const replying = useRef(false);
+  const ask = (field: string, value: string) => {
+    if (!offer || blocked) return;
+    replying.current = true;
+    closeOffer();
+    replyToOffer(offer, field, value);
+  };
   const lock = async () => {
     if (!offer || blocked || opening) return;
     const quote = {
@@ -142,6 +151,11 @@ export function OfferDetailSheet() {
     <Sheet
       open={Boolean(offer)}
       onClose={closeOffer}
+      returnFocus={() => {
+        if (!replying.current) return null;
+        replying.current = false;
+        return document.getElementById("intent");
+      }}
       title={offer ? productLabel(offer.category, offer.productId) : "Offer details"}
 
       footer={footer}
@@ -188,6 +202,15 @@ export function OfferDetailSheet() {
                 "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."
               )}
             </p>
+            {!blocked && offer.finePrintCatch && (
+              <button
+                type="button"
+                className="min-h-11 text-callout font-medium text-catch"
+                onClick={() => ask("the catch", offer.finePrintCatch)}
+              >
+                Ask about this catch
+              </button>
+            )}
           </div>
 
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1">
@@ -195,6 +218,15 @@ export function OfferDetailSheet() {
             <span className="text-caption text-ink-subtle">/ month · indicative</span>
           </div>
 
+          {!blocked && (
+            <button
+              type="button"
+              className="min-h-11 text-left text-callout font-medium text-accent"
+              onClick={() => ask("monthly cost", formatZar(hero))}
+            >
+              Ask about the monthly cost
+            </button>
+          )}
           {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
           {rows.length > 0 && (
             <dl className="flex flex-col divide-y divide-line rounded-row bg-inset px-4 text-callout">
@@ -204,7 +236,21 @@ export function OfferDetailSheet() {
                   className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
                 >
                   <dt className="text-ink-muted">{row.label}</dt>
-                  <dd className="figure text-right text-ink">{row.value}</dd>
+                  <dd className="figure text-right text-ink">
+                    {blocked ? (
+                      row.value
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={"Ask about " + row.label + " " + row.value}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2 text-accent"
+                        onClick={() => ask(row.label, row.value)}
+                      >
+                        {row.value}
+                        <ArrowBendUpLeft aria-hidden />
+                      </button>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -368,7 +368,9 @@ const STRONG_PRICING =
   /\b(?:compare|cheapest|quote|quotes|price|pricing|cost|premium|how much|afford|looking for|need|vergelyk|goedkoopste|qhathanisa)\b/i;
 
 export function isConceptualOnly(text: string): boolean {
-  return CONCEPTUAL_QUESTION.test(text) && !STRONG_PRICING.test(text);
+  // A referenced label such as “Annual premium” isn't a request to reprice.
+  const question = text.replace(/^Regarding [^\n]+ \([^\n]+\)\n/, "");
+  return CONCEPTUAL_QUESTION.test(question) && !STRONG_PRICING.test(question);
 }
 
 /**

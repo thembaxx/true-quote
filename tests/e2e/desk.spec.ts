@@ -1274,3 +1274,13 @@ test.describe("Interactive comparisons", () => {
     await expect(sheet.getByRole("textbox", { name: "Adults" })).toHaveValue("3");
   });
 });
+
+test("a charge reply returns focus to the draft", async ({ page }) => {
+  await seedTranscript(page);
+  await page
+    .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
+    .click();
+  await page.getByRole("button", { name: "Ask about this catch" }).click();
+  await expect(page.getByRole("button", { name: "Remove reply reference" })).toBeVisible();
+  await expect(page.getByLabel("Ask a follow-up")).toBeFocused();
+});

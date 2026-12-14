@@ -25,7 +25,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
-import { dispatchFillIntent, FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import {
+  REPLY_EVENT,
+  type ReplyTarget,
+  dispatchFillIntent,
+  FILL_INTENT_EVENT,
+  type FillIntentDetail,
+} from "@/lib/refine-event";
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -135,6 +141,8 @@ export function IntentBar({
   onRemoveSavedCheck?: (key: string) => void;
   onClearSavedChecks?: () => void;
 }) {
+  const [reply, setReply] = useState<ReplyTarget | null>(null);
+  const referenceId = useId();
   const [value, setValue] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [compactOpen, setCompactOpen] = useState(false);
@@ -326,10 +334,18 @@ export function IntentBar({
   // textarea value is the full text from the first tick; only the overlay
   // prefix animates, so assistive tech never sees intermediate values.
   useLayoutEffect(() => {
+    const onReply = (event: Event) => {
+      stopFill();
+      setReply((event as CustomEvent<ReplyTarget>).detail);
+      setCollapsed(false);
+      setCompactOpen(true);
+      fieldRef.current?.focus();
+    };
     const onFill = (event: Event) => {
       const detail = (event as CustomEvent<FillIntentDetail>).detail;
       const text = detail?.promptText;
       if (!text) return;
+      if (!detail.append) setReply(null);
       stopFill();
       setCollapsed(false);
       setCompactOpen(true);
@@ -352,7 +368,11 @@ export function IntentBar({
       }, 16);
     };
     window.addEventListener(FILL_INTENT_EVENT, onFill);
-    return () => window.removeEventListener(FILL_INTENT_EVENT, onFill);
+    window.addEventListener(REPLY_EVENT, onReply);
+    return () => {
+      window.removeEventListener(REPLY_EVENT, onReply);
+      window.removeEventListener(FILL_INTENT_EVENT, onFill);
+    };
     // stopFill only touches a ref, so reduceMotion alone re-registers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
@@ -404,7 +424,13 @@ export function IntentBar({
     } catch {
       // The saved-value effect clears it again on the next render.
     }
-    onSubmit(trimmed);
+    // A quoted price must never become a new budget, loan or cover input.
+    onSubmit(
+      reply
+        ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
+        : trimmed,
+    );
+    setReply(null);
     setValue("");
     setCollapsed(false);
     setCompactOpen(false);
@@ -524,6 +550,7 @@ export function IntentBar({
     dock === "docked" &&
     !busy &&
     !focused &&
+    !reply &&
     !value.trim() &&
     (collapsed || (compact && !compactOpen));
 
@@ -701,6 +728,63 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
+          {reply && (
+            <motion.div
+              key={reply.provider + reply.name + reply.field}
+              initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="rounded-input bg-shell px-3 shadow-rest"
+            >
+              <div className="flex items-center gap-2">
+                <div
+                  id={referenceId}
+                  role="status"
+                  className="min-w-0 flex-1 border-l-2 border-accent pl-2 my-2"
+                >
+                  <p className="truncate text-callout font-medium text-ink">
+                    {reply.provider} · {reply.name}
+                  </p>
+                  <p className="line-clamp-2 text-callout text-ink-muted">
+                    {reply.field}
+                    {reply.value && " · " + reply.value}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove reply reference"
+                  className="grid size-11 place-items-center text-ink"
+                  onClick={() => {
+                    setReply(null);
+                    fieldRef.current?.focus();
+                  }}
+                >
+                  <X aria-hidden />
+                </button>
+              </div>
+              {!value.trim() && (
+                <div className="flex gap-3 overflow-x-auto">
+                  {[
+                    "Explain this simply.",
+                    "How do the other options compare?",
+                    "What are the questions to ask the provider?",
+                  ].map((q) => (
+                    <button
+                      type="button"
+                      key={q}
+                      className="min-h-11 shrink-0 text-callout font-medium text-accent"
+                      onClick={() => {
+                        setValue(q);
+                        fieldRef.current?.focus();
+                      }}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
           <form
             onSubmit={handleForm}
             onClick={showCollapsed ? focusField : undefined}
@@ -842,7 +926,10 @@ export function IntentBar({
                 onFocus={handleFocus}
                 onBlur={() => setFocused(false)}
                 aria-keyshortcuts="Enter"
-                aria-describedby={showStatus ? statusId : undefined}
+                aria-describedby={
+                  [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
+                  undefined
+                }
                 placeholder={placeholder}
                 autoComplete="off"
                 enterKeyHint={busy ? "enter" : "send"}
