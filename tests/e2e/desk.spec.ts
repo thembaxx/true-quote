@@ -65,6 +65,17 @@ async function seedIntakeTranscript(page: import("@playwright/test").Page) {
   await page.goto("/");
 }
 
+// Seeds device saved-check state (repeat counts and kept checks) over a
+// seeded transcript, so the offer and the composer menu render from stored
+// shapes with no model in the loop.
+async function seedSavedChecks(page: import("@playwright/test").Page, state: unknown) {
+  await page.evaluate((seedJson: string) => {
+    localStorage.setItem("truequote.checks", seedJson);
+    return null;
+  }, JSON.stringify(state));
+  await page.goto("/");
+}
+
 // Clicks a button inside a phone-deck card. The deck scales cards with
 // scroll (MobileDeckCard depth) and snaps horizontally, so in Firefox the
 // button's box keeps moving while Playwright's own scroll-into-view and the
@@ -808,6 +819,150 @@ test("saved quotes compare side by side, differences only by default", async ({ 
   // Turning it off shows the identical risk row (R900 everywhere) again.
   await expect(filteredText).toContain("Expected out-of-pocket");
   await expect(filteredText).toContain("Monthly");
+});
+
+test("a saved check fills the follow-up box from the menu above it", async ({ page }) => {
+  await seedTranscript(page);
+  await seedSavedChecks(page, {
+    records: {},
+    checks: [
+      {
+        key: "medical-year:2:2",
+        category: "medical",
+        label: "Medical aid for a year",
+        detail: "2 adults · 2 children",
+        fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+        savedAt: Date.now(),
+      },
+    ],
+    invoked: false,
+  });
+
+  await page.getByRole("button", { name: "Saved checks" }).click();
+  await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
+  await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
+
+  // The kept intent lands in the box for editing; nothing sends, and the
+  // reopen is remembered on this device.
+  await expect(page.getByLabel("Ask a follow-up")).toHaveValue(
+    "Price medical aid over twelve months for 2 adults and 2 children.",
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem("truequote.checks");
+        return raw ? (JSON.parse(raw) as { invoked: unknown }).invoked === true : false;
+      }),
+    )
+    .toBe(true);
+});
+
+test("removing a saved check from the menu clears it on this device", async ({ page }) => {
+  await seedTranscript(page);
+  await seedSavedChecks(page, {
+    records: {},
+    checks: [
+      {
+        key: "medical-year:2:2",
+        category: "medical",
+        label: "Medical aid for a year",
+        detail: "2 adults · 2 children",
+        fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+        savedAt: Date.now(),
+      },
+    ],
+    invoked: false,
+  });
+
+  await page.getByRole("button", { name: "Saved checks" }).click();
+  await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Medical aid for a year" }).click();
+
+  await expect(page.getByText(/No saved checks yet/)).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem("truequote.checks");
+        if (!raw) return 0;
+        return (JSON.parse(raw) as { checks: unknown[] }).checks.length;
+      }),
+    )
+    .toBe(0);
+});
+
+test("saved checks open from the entry screen composer", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(
+    (seedJson: string) => {
+      localStorage.setItem("truequote.checks", seedJson);
+      return null;
+    },
+    JSON.stringify({
+      records: {},
+      checks: [
+        {
+          key: "medical-year:2:2",
+          category: "medical",
+          label: "Medical aid for a year",
+          detail: "2 adults · 2 children",
+          fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+          savedAt: Date.now(),
+        },
+      ],
+      invoked: false,
+    }),
+  );
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Close setup" }).click();
+  await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
+
+  await page.getByRole("button", { name: "Saved checks" }).click();
+  await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
+  await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
+
+  await expect(page.getByLabel("What are you comparing?")).toHaveValue(
+    "Price medical aid over twelve months for 2 adults and 2 children.",
+  );
+});
+
+test("the third priced comparison of a shape offers to save it as a check", async ({ page }) => {
+  await seedTranscript(page);
+  const now = Date.now();
+  await seedSavedChecks(page, {
+    records: {
+      "medical-year:2:2": {
+        key: "medical-year:2:2",
+        category: "medical",
+        label: "Medical aid for a year",
+        detail: "2 adults · 2 children",
+        fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+        count: 2,
+        lastSeenAt: now,
+        countedTurnIds: ["seed-a", "seed-b"],
+        dismissedAt: null,
+      },
+    },
+    checks: [],
+    invoked: false,
+  });
+
+  // The seeded turn is the third of its shape: the offer appears beneath the
+  // receipt, and saving keeps it on this device for the menu above.
+  await expect(page.getByText("Save this as a check?")).toBeVisible();
+  await page.getByRole("button", { name: "Save check" }).click();
+
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem("truequote.checks");
+        if (!raw) return "";
+        const parsed = JSON.parse(raw) as { checks: { key: string }[] };
+        return parsed.checks[0]?.key ?? "";
+      }),
+    )
+    .toBe("medical-year:2:2");
 });
 
 // Pointer drag with intermediate timed moves so motion velocity tracking

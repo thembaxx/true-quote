@@ -33,6 +33,7 @@
     "check:decisions": "vitest run tests/unit/decisions.test.js",
     "check:inline": "vitest run tests/unit/inline.test.js",
     "check:saved": "vitest run tests/unit/saved.test.js",
+    "check:checks": "vitest run tests/unit/saved-checks.test.js tests/unit/repeat-check.test.tsx",
     "check:intake": "vitest run tests/unit/intake.test.js",
     "check:compare": "vitest run tests/unit/compare.test.js",
     "check:coverage": "node scripts/field-coverage-check.mjs",

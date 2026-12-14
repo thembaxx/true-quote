@@ -13,17 +13,21 @@ import {
 } from "react";
 import {
   ArrowUp,
+  BookmarkSimple,
   Camera,
   Microphone,
   PencilSimpleLine,
   SlidersHorizontal,
   Stop,
+  X,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { dispatchFillIntent, FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
+import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 /** The unsent follow-up in this tab, kept in session storage like the transcript it becomes. */
@@ -108,6 +112,11 @@ export function IntentBar({
   setup,
   whatIfAvailable = false,
   onWhatIf,
+  savedChecks,
+  savedChecksHint = false,
+  onInvokeSavedCheck,
+  onRemoveSavedCheck,
+  onClearSavedChecks,
 }: {
   online?: boolean;
   busy: boolean;
@@ -118,11 +127,24 @@ export function IntentBar({
   dock?: "inline" | "docked";
   whatIfAvailable?: boolean;
   onWhatIf?: () => void;
+  /** Kept comparison intents for the menu above the composer. Undefined hides the button. */
+  savedChecks?: readonly SavedCheck[];
+  /** Teaches the placeholder once, until a saved check is first reopened. */
+  savedChecksHint?: boolean;
+  onInvokeSavedCheck?: (key: string) => void;
+  onRemoveSavedCheck?: (key: string) => void;
+  onClearSavedChecks?: () => void;
 }) {
   const [value, setValue] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [compactOpen, setCompactOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [checksOpen, setChecksOpen] = useState(false);
+  // One clock reading at mount: the age and due notes in the menu only need
+  // day-level truth, and render stays free of impure calls.
+  const [mountedAt] = useState(() => Date.now());
+  const checksRef = useRef<HTMLDivElement>(null);
+  const bookmarkRef = useRef<HTMLButtonElement>(null);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const draftLoaded = useRef(false);
@@ -417,6 +439,87 @@ export function IntentBar({
   // keyboard still comes up.
   const focusField = () => fieldRef.current?.focus();
 
+  // The saved-checks menu closes on Escape and on a tap outside it. The field
+  // stays mounted throughout, so closing never costs keyboard focus by itself.
+  useEffect(() => {
+    if (!checksOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (checksRef.current && !checksRef.current.contains(event.target as Node)) {
+        setChecksOpen(false);
+      }
+    };
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setChecksOpen(false);
+        bookmarkRef.current?.focus();
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [checksOpen]);
+
+  // Opening the menu lands focus on its first row; with nothing kept there is
+  // no row to land on and focus stays on the toggle, which is the whole menu.
+  useEffect(() => {
+    if (!checksOpen) return;
+    checksRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [checksOpen]);
+
+  // Arrow keys walk the kept checks while the menu is open. The rows stay
+  // ordinary tab stops too, so touch and keyboard reach the same list.
+  const handleChecksKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== "ArrowDown" &&
+      event.key !== "ArrowUp" &&
+      event.key !== "Home" &&
+      event.key !== "End"
+    ) {
+      return;
+    }
+    const items = [
+      ...(checksRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ];
+    if (items.length === 0) return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = 0;
+    if (event.key === "ArrowDown") nextIndex = current < 0 ? 0 : (current + 1) % items.length;
+    else if (event.key === "ArrowUp")
+      nextIndex = current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
+    else if (event.key === "End") nextIndex = items.length - 1;
+    items[nextIndex]?.focus();
+  };
+
+  // Removing from the menu unmounts the clicked control, so focus returns to
+  // the toggle that owns the menu instead of falling to the page.
+  const removeSavedCheck = (check: SavedCheck) => {
+    if (busy || !onRemoveSavedCheck) return;
+    onRemoveSavedCheck(check.key);
+    bookmarkRef.current?.focus();
+  };
+
+  const clearSavedChecks = () => {
+    if (busy || !onClearSavedChecks) return;
+    onClearSavedChecks();
+    bookmarkRef.current?.focus();
+  };
+
+  // A saved check fills the box for editing, exactly like an example row: it
+  // never sends, and the engines price the edited ask from scratch.
+  const pickSavedCheck = (check: SavedCheck) => {
+    if (busy) return;
+    setValue(check.fillText);
+    setCollapsed(false);
+    setCompactOpen(true);
+    setChecksOpen(false);
+    onInvokeSavedCheck?.(check.key);
+    fieldRef.current?.focus();
+  };
+
   const showCollapsed =
     dock === "docked" &&
     !busy &&
@@ -461,7 +564,9 @@ export function IntentBar({
     : dock === "docked"
       ? busy
         ? "Draft a follow-up…"
-        : "Ask a follow-up…"
+        : savedChecksHint
+          ? "Ask, or open a check…"
+          : "Ask a follow-up…"
       : "What would you like to compare?";
 
   return (
@@ -471,7 +576,7 @@ export function IntentBar({
           You’re offline. Keep writing and send when you’re connected.
         </p>
       )}
-      <div className={`${width} relative`}>
+      <div ref={checksRef} className={`${width} relative`}>
         <motion.div
           layoutId={reduceMotion ? undefined : "comparison-composer"}
           initial={false}
@@ -506,6 +611,95 @@ export function IntentBar({
               What are you comparing?
             </label>
           )}
+          {/* Saved checks, anchored above the composer the way the empty
+              state's examples sit under it: tap to fill, never to send. */}
+          <AnimatePresence initial={false}>
+            {checksOpen && savedChecks && (
+              <motion.div
+                key="saved-checks"
+                role="menu"
+                aria-label="Saved checks"
+                onKeyDown={handleChecksKeyDown}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={spring.gentle}
+                className="squircle absolute inset-x-0 bottom-full z-30 mb-2 max-h-[min(26rem,72vh)] overflow-y-auto rounded-card border border-line-strong bg-shell p-1.5 shadow-rest"
+              >
+                <p className="px-3 pb-1 pt-2 text-caption font-semibold text-ink-subtle">
+                  Saved checks
+                </p>
+                {savedChecks.length === 0 ? (
+                  <p className="px-3 py-2 text-footnote text-ink-muted">
+                    No saved checks yet. Compare the same thing a few times and the offer to save it
+                    appears on the checked turn.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="flex flex-col">
+                      {savedChecks.map((check) => {
+                        const due = savedCheckDueNote(
+                          check.category,
+                          check.savedAt,
+                          new Date(mountedAt),
+                        );
+                        return (
+                          <li key={check.key} className="flex items-center gap-1">
+                            <motion.button
+                              type="button"
+                              role="menuitem"
+                              disabled={busy}
+                              onClick={() => pickSavedCheck(check)}
+                              whileTap={busy ? undefined : press}
+                              transition={spring.snappy}
+                              className="flex min-h-13 min-w-0 flex-1 flex-col justify-center rounded-row px-3 py-2 text-left transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                            >
+                              <span className="text-callout font-medium text-ink">
+                                {check.label}
+                              </span>
+                              <span className="truncate text-caption tabular-nums text-ink-muted">
+                                {check.detail} · {savedCheckAgeLabel(check.savedAt, mountedAt)}
+                              </span>
+                              {due && (
+                                <span className="text-caption font-medium text-warn">{due}</span>
+                              )}
+                            </motion.button>
+                            {onRemoveSavedCheck && (
+                              <motion.button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => removeSavedCheck(check)}
+                                aria-label={`Remove ${check.label}`}
+                                whileTap={busy ? undefined : press}
+                                transition={spring.snappy}
+                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                              >
+                                <X aria-hidden className="size-4" />
+                              </motion.button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {onClearSavedChecks && (
+                      <div className="mt-1.5 flex justify-end border-t border-line/70 px-1 pt-1.5">
+                        <motion.button
+                          type="button"
+                          disabled={busy}
+                          onClick={clearSavedChecks}
+                          whileTap={busy ? undefined : press}
+                          transition={spring.snappy}
+                          className="inline-flex min-h-11 items-center rounded-full px-3 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                        >
+                          Clear all checks
+                        </motion.button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <form
             onSubmit={handleForm}
@@ -607,6 +801,28 @@ export function IntentBar({
                 </Tooltip>
               )}
             </AnimatePresence>
+            {savedChecks && !showCollapsed && (
+              <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
+                <motion.button
+                  ref={bookmarkRef}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setChecksOpen((open) => !open)}
+                  aria-label="Saved checks"
+                  aria-expanded={checksOpen}
+                  aria-haspopup="menu"
+                  whileTap={busy ? undefined : press}
+                  transition={spring.snappy}
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                >
+                  <BookmarkSimple
+                    aria-hidden
+                    className="size-5"
+                    weight={checksOpen ? "fill" : "regular"}
+                  />
+                </motion.button>
+              </Tooltip>
+            )}
 
             <div className="intent-content relative min-w-0 flex-1">
               <textarea

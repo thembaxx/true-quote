@@ -11,8 +11,10 @@ import {
   indicativeDatasetIsCurrent,
   isPublishedRateCard,
   publishedRateCardIsCurrent,
+  rateCardFreshness,
   type RateCardMeta,
 } from "@/lib/data/rate-card";
+import type { SavedCheckCategory } from "@/lib/saved-checks";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -61,6 +63,42 @@ export function rateCardFor(productId: string): RateCardSource | null {
 /** Kept for callers that only ever priced medical aid. */
 export function medicalRateCard(productId: string): MedicalPlan | null {
   return MEDICAL_PLANS.find((plan) => plan.id === productId) ?? null;
+}
+
+/**
+ * Whether a saved check predates the current rates for its category: kept
+ * before the latest vintage took effect and now past that day, or priced on a
+ * vintage the freshness rules already call stale. The rerun itself always
+ * re-prices from scratch; this only tells the reader a fresh look is due.
+ */
+export function savedCheckDueNote(
+  category: SavedCheckCategory,
+  savedAt: number,
+  now: Date = new Date(),
+): string | null {
+  const pool: readonly RateCardMeta[] =
+    category === "medical" || category === "household"
+      ? MEDICAL_PLANS
+      : category === "insurance"
+        ? INSURANCE_PLANS
+        : [...CREDIT_OFFERS, ...CREDIT_CARD_OFFERS, ...HOME_LOAN_OFFERS];
+  let latest: RateCardMeta | null = null;
+  let latestMs = Number.NEGATIVE_INFINITY;
+  for (const row of pool) {
+    const ms = Date.parse(`${row.effectiveFrom}T00:00:00Z`);
+    if (!Number.isNaN(ms) && ms > latestMs) {
+      latestMs = ms;
+      latest = row;
+    }
+  }
+  if (!latest) return null;
+  if (savedAt < latestMs && now.getTime() >= latestMs) {
+    return isPublishedRateCard(latest)
+      ? "New rates are out since you saved this"
+      : "Rates were revalidated since you saved this";
+  }
+  if (rateCardFreshness(latest, now).status === "stale") return "Rates may be out of date";
+  return null;
 }
 
 /**

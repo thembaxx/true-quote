@@ -131,6 +131,15 @@ Reopening one proposes it again against the same evidence, so its figures are ch
 afresh. It lives in this browser across comparisons, survives closing the tab, expires
 after 30 days and has its own Clear.
 
+A comparison the reader runs again and again can be kept as a saved check. Counts stay
+on this device and are keyed by category and pricing slots only (household shape, cover
+sum, loan principal and term), never by prompt text, age or budget. After the third
+priced turn of the same shape, a matched turn offers to save it; Not now snoozes that
+shape for 30 days. A saved check is an intent, not a cached answer: the bookmark in the
+follow-up box lists kept checks, picking one fills the box for editing, and the engines
+price it afresh through the same grounding check. Counts and checks expire after
+90 days on this device.
+
 ## What the checks prove
 
 ```sh
@@ -146,6 +155,7 @@ pnpm check:impossible   # IMPOSSIBLE.md entries match the code
 pnpm check:decisions    # rules of the lock/bind loop, retention, erasure, fault-injection rollback
 pnpm check:inline       # inline answer projected from verified cards
 pnpm check:saved        # compare-shelf rules on the live module
+pnpm check:checks       # saved-check fingerprints, counts, offer and composer menu
 pnpm check:intake       # intake registry, validators and derivations
 pnpm check:compare      # attribute diffing for comparison sections
 pnpm check:coverage     # every tool field is rendered by the catalog or allowlisted
@@ -345,6 +355,7 @@ It is deliberately not part of `pnpm check`: `check:freshness` already gates sta
 | `src/lib/db.ts`                  | The store: one SQLite file, a transaction per commitment                            |
 | `src/lib/ops-audit.ts`           | The scheduled ops audit classifier: rate watcher drafts and journal breaches        |
 | `src/lib/saved-quotes.ts`        | The compare shelf: saved quotes, grouping, storage                                  |
+| `src/lib/saved-checks.ts`        | Saved checks: repeat fingerprints, on-device counts, kept intents                   |
 | `src/lib/runs.ts`                | The run journal: frames, the recorded turn, resume                                  |
 | `src/lib/decisions.ts`           | Proposal and confirmation of a lock, server-side                                    |
 | `src/app/api/decision`           | Proposes and confirms a quote from the journal                                      |

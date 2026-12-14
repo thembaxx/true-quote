@@ -21,8 +21,11 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   "src/components/IntentBar": ["followup", "desk"],
   "src/components/EmptyState": ["desk"],
   "src/components/OnboardingFlow": ["desk"],
+  "src/components/AssistantReply.tsx": ["cards", "saved", "followup", "desk"],
+  "src/components/RepeatCheckOffer": ["saved", "cards"],
   "src/components/CompareSavedSheet": ["saved"],
   "src/lib/saved-quotes": ["saved"],
+  "src/lib/saved-checks": ["saved", "followup"],
 };
 /** Every tag an area reaches; a test without one always runs. */
 const AREA_TAGS: ReadonlySet<string> = new Set(Object.values(AREAS).flat());
