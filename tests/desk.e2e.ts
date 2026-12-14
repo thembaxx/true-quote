@@ -39,6 +39,42 @@ describe("desk", () => {
     },
   );
 
+  test("a local GP question opens a keyboard-accessible pair and exact visit count", async ({
+    screen,
+    app,
+    browser,
+  }) => {
+    await browser.setViewport({ width: 320, height: 800 });
+    await seedTranscript({ app, browser });
+    await screen.getByLabel("Ask a follow-up").fill("What if we visit the GP more often?");
+    await screen.getByRole("button", "Send and compare").click();
+    await screen.getByLabel("Exact visits per year").fill("7");
+    await expect(screen.getByText(/GP visits per year · 7/)).toBeVisible();
+    await screen.getByRole("button", /^Plan 1 ·/).click();
+    await expect(screen.getByText("Already selected alongside this plan")).toBeVisible();
+    await screen.getByRole("button", "Done").click();
+    await expect(screen.getByRole("button", /^Plan 1 ·/)).toBeFocused();
+    const overflow = await browser.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+  test("a catch question keeps its evidence after refresh", async ({ screen, app, browser }) => {
+    await browser.setViewport({ width: 360, height: 800 });
+    await seedTranscript({ app, browser });
+    await screen
+      .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
+      .click();
+    await screen.getByRole("button", "Ask about this catch").click();
+    await screen.getByLabel("Ask a follow-up").fill("Why would I pay that?");
+    await screen.getByRole("button", "Send and compare").click();
+    await expect(screen.getByText("Compare catches across options")).toBeVisible();
+    await app.open("/");
+    await screen.getByRole("button", "Back to original answer ↑").click();
+    await expect(
+      screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
+    ).toBeVisible();
+  });
   test(
     "a named branch restores the earlier comparison",
     { tags: ["followup"] },
@@ -55,6 +91,10 @@ describe("desk", () => {
       await tools.click();
       await menu.getByText("Branches · Hospital only").click();
       await expect(menu.getByRole("button", "Open Original")).toBeVisible();
+      await tools.click();
+      await screen.getByRole("button", "Back to original").click();
+      await tools.click();
+      await expect(menu.getByText("Branches · Original")).toBeVisible();
       await expect(
         screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
       ).toBeVisible();
@@ -99,8 +139,9 @@ describe("desk", () => {
         mimeType: "application/pdf",
         buffer: Buffer.from(doc.output("arraybuffer")),
       });
+      await screen.getByLabel("Confirm rand amount").fill("1 235,67");
       await screen.getByRole("button", "Use as current payment").click();
-      await expect(screen.getByLabel("What I pay now per month (R)")).toHaveValue("1234.56");
+      await expect(screen.getByLabel("What I pay now per month (R)")).toHaveValue("1235.67");
     },
   );
 
@@ -1131,4 +1172,21 @@ describe("desk", () => {
         .toBe("medical-year:2:2");
     },
   );
+});
+
+test("entry has no horizontal overflow across mobile and desktop widths", async ({
+  app,
+  browser,
+  screen,
+}) => {
+  await app.open("/");
+  await screen.getByLabel("What are you comparing?").fill("Keep this draft");
+  for (const width of [320, 360, 390, 768, 1440]) {
+    await browser.setViewport({ width, height: 800 });
+    const overflow = await browser.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await expect(screen.getByLabel("What are you comparing?")).toHaveValue("Keep this draft");
+  }
 });

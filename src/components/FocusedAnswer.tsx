@@ -1,0 +1,324 @@
+"use client";
+import { useMemo, useId, useState } from "react";
+import type { UIMessage } from "ai";
+import type { Focus } from "@/lib/presentation";
+import { evidenceFor } from "@/lib/focused-evidence";
+import type { InlineOffer } from "@/lib/inline-result";
+import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
+import { formatZar } from "@/lib/engine/money";
+import { compareTurnSummaries } from "@/lib/turn-summary";
+import { RateCardNote } from "./RateCardNote";
+import { PlanPicker } from "./PlanPicker";
+import { OfferPair } from "./OfferPair";
+import { GpComparison, Limits } from "./DecisionTools";
+
+const explanations: Record<string, string> = {
+  monthlyZar:
+    "This is the monthly amount in the comparison. Check separate charges before budgeting.",
+  excessZar: "The excess is the part of a claim you pay yourself. Ask which claims trigger it.",
+  initiationFeeZar:
+    "This is a once-off fee for opening the loan. Confirm how it will be collected.",
+  monthlyServiceFeeZar: "A monthly charge for servicing the account.",
+  monthlyCreditLifeZar: "The monthly cost of credit life cover. Check the policy exclusions.",
+  monthlyFeeZar: "The account fee applies each month.",
+  annualRatePct: "This is the annual interest rate used in the comparison.",
+};
+const name = (o: InlineOffer) => o.provider + " · " + o.name;
+const action = "inline-flex min-h-11 items-center text-left font-medium text-accent";
+function figure(o: InlineOffer, key: string) {
+  if (key === "catch") return o.finePrintCatch;
+  const n =
+    key === "monthlyZar"
+      ? o.monthlyZar
+      : key === "annualShortfallZar"
+        ? o.annualShortfallZar
+        : o.attributes?.[key];
+  if (n === undefined) return null;
+  return key.endsWith("Zar") ? formatZar(n) : key.endsWith("Pct") ? n + "%" : String(n);
+}
+function Charge({
+  focus,
+  offer,
+  offers,
+}: {
+  focus: Focus;
+  offer: InlineOffer;
+  offers: InlineOffer[];
+}) {
+  const raw = focus.field ?? "";
+  const field = typeof raw === "string" ? raw.toLowerCase() : "";
+  const attr = OFFER_NUMERIC_ATTRIBUTES.find(
+    (a) => a.key === raw || a.label.toLowerCase() === field,
+  );
+  const key =
+    attr?.key ??
+    (
+      {
+        "the catch": "catch",
+        catch: "catch",
+        "monthly cost": "monthlyZar",
+        monthlyzar: "monthlyZar",
+        "annual premiums": "annualPremiumZar",
+        "expected out-of-pocket": "annualShortfallZar",
+      } as Record<string, string>
+    )[field];
+  const value = typeof key === "string" ? figure(offer, key) : null;
+  const label = attr?.label ?? (key === "monthlyZar" ? "Monthly cost" : raw);
+  const alternatives = offers.filter((o) => o !== offer);
+  return (
+    <>
+      <h3 className="font-semibold">{name(offer)}</h3>
+      <p className="text-catch">{offer.finePrintCatch}</p>
+      {!value ? (
+        <p>I can’t confirm this figure. Check the original terms with the provider.</p>
+      ) : (
+        <>
+          {key !== "catch" && (
+            <p>
+              {label} · <strong className="text-title-3 tabular-nums">{value}</strong>
+            </p>
+          )}
+          <p>
+            {explanations[key] ??
+              (key.endsWith("CopayZar")
+                ? "A co-payment is your share when the relevant service is used. Confirm the exact circumstances and exceptions."
+                : "The table only confirms the terms shown here. Ask the provider about exceptions and when a charge applies.")}
+          </p>
+          {alternatives.length > 0 && (
+            <details open={focus.compare} className="review-disclosure">
+              <summary className={action}>
+                Compare {key === "catch" ? "catches" : label.toLowerCase()} across options
+              </summary>
+              {alternatives.map((o) => (
+                <p className="border-t border-line py-3" key={o.productId}>
+                  {name(o)} · {figure(o, key) ?? "Not listed"}
+                </p>
+              ))}
+            </details>
+          )}
+        </>
+      )}
+      <RateCardNote productId={offer.productId} />
+    </>
+  );
+}
+function PickCharge({ offers, focus }: { offers: InlineOffer[]; focus: Focus }) {
+  const [product, pick] = useState(offers[0].productId);
+  const [field, select] = useState("");
+  const offer = offers.find((o) => o.productId === product) ?? offers[0];
+  return (
+    <>
+      <h3 className="font-medium">Which charge do you mean?</h3>
+      <PlanPicker
+        label="Offer"
+        offers={offers}
+        selected={offer}
+        choose={(id) => {
+          pick(id);
+          select("");
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        {[
+          { key: "catch", label: "The catch" },
+          { key: "monthlyZar", label: "Monthly cost" },
+          ...OFFER_NUMERIC_ATTRIBUTES.filter(
+            (a) =>
+              a.key !== "impactZar" &&
+              a.key.endsWith("Zar") &&
+              offer.attributes?.[a.key] !== undefined,
+          ),
+        ].map((a) => (
+          <button
+            type="button"
+            key={a.key}
+            aria-pressed={a.key === field}
+            className="min-h-11 rounded-control border border-line px-3 aria-pressed:bg-accent-soft"
+            onClick={() => select(a.key)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+      {field && <Charge focus={{ ...focus, product, field }} offer={offer} offers={offers} />}
+    </>
+  );
+}
+function Network() {
+  const id = useId();
+  const [copied, setCopied] = useState(false);
+  const question =
+    "Is my hospital in the network for this exact plan, and what would I pay if it is outside the network?";
+  return (
+    <>
+      <p>I can’t confirm hospital membership from the rate table. Ask the scheme directly.</p>
+      <p id={id}>{question}</p>
+      <button
+        type="button"
+        className={action}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(question);
+            setCopied(true);
+          } catch {
+            window.getSelection()?.selectAllChildren(document.getElementById(id)!);
+          }
+        }}
+      >
+        {copied ? "Copied" : "Copy provider question"}
+      </button>
+    </>
+  );
+}
+export function FocusedAnswer({
+  focus,
+  source,
+  previous,
+  chatId,
+}: {
+  focus: Focus;
+  source?: UIMessage;
+  previous?: UIMessage;
+  chatId: string | null;
+}) {
+  const data = useMemo(() => evidenceFor(source), [source]);
+  const before = useMemo(
+    () => (focus.kind === "change" ? evidenceFor(previous) : null),
+    [focus.kind, previous],
+  );
+  const offers = data?.offers ?? [];
+  const first = offers[0];
+  const delta = compareTurnSummaries(before?.summary, data?.summary);
+  function body() {
+    if (!source || source.id !== focus.turn || !data || !data.comparable)
+      return (
+        <p>I can’t verify comparable offers here. Ask for a fresh comparison of one product.</p>
+      );
+    switch (focus.kind) {
+      case "charge": {
+        if (!focus.product && !focus.field) return <PickCharge offers={offers} focus={focus} />;
+        const offer = offers.find((o) => o.productId === focus.product);
+        return offer ? (
+          <Charge focus={focus} offers={offers} offer={offer} />
+        ) : (
+          <p>This reference is unavailable. Select a charge in the original answer.</p>
+        );
+      }
+      case "gp":
+        return first.category === "medical" && offers.length > 1 ? (
+          <GpComparison
+            offers={offers}
+            storageKey={chatId ? "truequote.gp." + chatId + "." + focus.turn : undefined}
+          />
+        ) : (
+          <p>Compare at least two medical plans to explore GP visits.</p>
+        );
+      case "pair":
+        return offers.length > 1 ? (
+          <OfferPair expanded offers={offers} first={first} />
+        ) : (
+          <p>Ask for two offers to compare the terms.</p>
+        );
+      case "budget":
+        return <Limits expanded offers={offers} />;
+      case "network":
+        return first.category === "medical" ? (
+          <Network />
+        ) : (
+          <p>Ask for a medical plan comparison to check hospital terms.</p>
+        );
+      case "change": {
+        const old = before?.summary,
+          now = data.summary;
+        if (
+          !before?.comparable ||
+          before.tool !== data.tool ||
+          !old ||
+          !now ||
+          old.cadence !== now.cadence ||
+          old.headlineLabel !== now.headlineLabel
+        )
+          return (
+            <p>
+              I need two verified comparisons on the same basis. Change one detail and compare
+              again.
+            </p>
+          );
+        return (
+          <>
+            <p>
+              {now.headlineLabel} · {now.cadence}
+            </p>
+            {data.chips.map((chip) => {
+              const prior = before.chips.find((c) => c.key === chip.key);
+              return prior && prior.label !== chip.label ? (
+                <p key={chip.key}>
+                  {prior.label} → {chip.label}
+                </p>
+              ) : null;
+            })}
+            <p className="text-catch">{now.cheapest?.finePrintCatch ?? now.basis}</p>
+            <p>
+              {formatZar(old.headlineZar)} → {formatZar(now.headlineZar)} ·{" "}
+              {delta
+                ? formatZar(delta.zar) + (delta.tone === "gain" ? " less" : " more")
+                : "Unchanged"}
+            </p>
+          </>
+        );
+      }
+      case "lowest":
+      case "brief": {
+        const low = Math.min(...offers.map((o) => o.monthlyZar));
+        return (
+          <>
+            {focus.kind === "lowest" && (
+              <p>
+                Lowest monthly amount across {offers.length} options. Other costs can change the
+                order.
+              </p>
+            )}
+            {offers
+              .filter((o) => focus.kind === "brief" || o.monthlyZar === low)
+              .map((o) => (
+                <section className="space-y-1 border-b border-line py-2" key={o.productId}>
+                  <strong>{name(o)}</strong>
+                  <p className="text-catch">{o.finePrintCatch}</p>
+                  <p className="tabular-nums">{formatZar(o.monthlyZar)} a month</p>
+                  <RateCardNote productId={o.productId} />
+                </section>
+              ))}
+          </>
+        );
+      }
+    }
+  }
+  return (
+    <section aria-label="Follow-up answer" className="space-y-3 text-body text-ink wrap-anywhere">
+      {body()}
+      {data?.comparable && (
+        <>
+          <p className="text-ink-muted">{data.chips.map((c) => c.label).join(" · ")}</p>
+          {data.caveats.map((item, i) => (
+            <p className="text-ink-muted" key={i}>
+              {item}
+            </p>
+          ))}
+        </>
+      )}
+      {source && (
+        <button
+          type="button"
+          className={action}
+          onClick={() => {
+            const node = document.getElementById("answer-" + source.id);
+            node?.focus({ preventScroll: true });
+            node?.scrollIntoView({ block: "start" });
+          }}
+        >
+          Back to original answer ↑
+        </button>
+      )}
+    </section>
+  );
+}

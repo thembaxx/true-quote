@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark, Wordmark } from "./brand";
 import type { ReactNode } from "react";
 import {
   ArrowCounterClockwise,
@@ -53,7 +54,16 @@ export function EmptyState({
 
   return (
     <section aria-labelledby="start-heading" className="relative mx-auto w-full max-w-[47rem]">
-      <div className="text-center">
+      <div className="relative text-center">
+        {!ready && (
+          <div
+            aria-hidden
+            className="launch-mark absolute inset-0 z-10 items-center justify-center gap-1 bg-shell"
+          >
+            <BrandMark className="size-14" />
+            <Wordmark className="text-large-title" />
+          </div>
+        )}
         <h1 id="start-heading" className="text-balance text-large-title font-semibold text-ink">
           A smarter way to <span className="text-accent">compare.</span>
         </h1>
@@ -90,7 +100,9 @@ export function EmptyState({
             </span>
             <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
               <span className="text-callout font-medium text-ink">Your last comparison</span>
-              <span className="max-w-full truncate text-footnote text-ink-muted">{lastAsk}</span>
+              <span className="max-w-full truncate text-footnote text-ink-muted">
+                Review your previous question before sending
+              </span>
             </span>
             <span id="entry-last-ask-action" className="sr-only">
               Fills the box above with your last comparison. Check the details, then send when
@@ -104,8 +116,21 @@ export function EmptyState({
         <p className="mb-3 text-center text-caption text-ink-muted">
           Try an example, then make it yours
         </p>
-        <div className="example-grid grid grid-cols-2 gap-3 min-[720px]:grid-cols-4">
-          {ENTRY_SUGGESTIONS.map((suggestion) => {
+        <div className="example-grid grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
+          {[
+            ENTRY_SUGGESTIONS[0],
+            {
+              ...ENTRY_SUGGESTIONS[2],
+              label: "Check affordability",
+              prompt: "Can I afford this loan? " + ENTRY_SUGGESTIONS[2].prompt,
+            },
+            {
+              ...ENTRY_SUGGESTIONS[3],
+              label: "Understand a fee",
+              detail: "Credit card fees",
+              prompt: "What does a credit card account fee cover, and when do I pay it?",
+            },
+          ].map((suggestion) => {
             const SuggestionIcon = SUGGESTION_ICONS[suggestion.id as keyof typeof SUGGESTION_ICONS];
             return (
               <div key={suggestion.id}>
@@ -116,19 +141,24 @@ export function EmptyState({
                   onClick={() => dispatchFillIntent(suggestion.prompt)}
                   whileTap={{ scale: TAP_SCALE }}
                   transition={SPRING_TACTILE}
-                  className="example-tile group flex h-full w-full flex-col items-start rounded-card border border-transparent bg-shell p-3 sm:p-4 text-left transition-colors hover:border-accent/40 focus-visible:outline-accent"
+                  className="example-tile group grid h-full w-full grid-cols-[auto_1fr] items-center gap-x-3 min-[520px]:flex min-[520px]:flex-col min-[520px]:items-start rounded-card border border-transparent bg-shell p-3 sm:p-4 text-left transition-colors hover:border-accent/40 focus-visible:outline-accent"
                 >
-                  <span className="mb-2 flex w-full sm:mb-3 items-start justify-between">
+                  <span className="row-span-2 flex w-full min-[520px]:mb-3 items-start justify-between">
                     <span
                       aria-hidden
                       className="example-symbol relative isolate grid size-11 place-items-center rounded-control bg-accent-soft text-accent"
                     >
                       {SuggestionIcon && <SuggestionIcon className="size-6" weight="duotone" />}
                     </span>
-                    <ArrowUpRight aria-hidden className="mt-1 size-4 text-ink-muted" />
+                    <ArrowUpRight
+                      aria-hidden
+                      className="mt-1 hidden size-4 text-ink-muted min-[520px]:block"
+                    />
                   </span>
-                  <span className="text-callout font-semibold text-ink">{suggestion.label}</span>
-                  <span className="mt-1 text-caption text-ink-muted">{suggestion.detail}</span>
+                  <span className="text-left text-body font-semibold text-ink">
+                    {suggestion.label}
+                  </span>
+                  <span className="text-left text-body text-ink-muted">{suggestion.detail}</span>
                 </motion.button>
                 <span id={`entry-suggestion-action-${suggestion.id}`} className="sr-only">
                   Fill the composer with: {suggestion.prompt}

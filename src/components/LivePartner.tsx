@@ -1,4 +1,5 @@
 "use client";
+import { signal } from "@/lib/quality";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Check, LinkSimple, UsersThree } from "@phosphor-icons/react";
@@ -21,7 +22,7 @@ function call(body: object, signal?: AbortSignal) {
 }
 type Invite = { host: string; guest: string };
 export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
-  const storage = "truequote.room." + quotes.map((q) => q.productId + "." + q.savedAt).join("-");
+  const storage = "truequote.room.active";
   const [invite, setInvite] = useState<Invite | null>(() => {
     try {
       return JSON.parse(sessionStorage.getItem(storage) ?? "null");
@@ -31,6 +32,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  if (!quotes.length && !invite) return null;
   async function start() {
     setBusy(true);
     setError("");
@@ -41,6 +43,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
       setInvite(keys);
       try {
         sessionStorage.setItem(storage, JSON.stringify(keys));
+        window.dispatchEvent(new Event(storage));
       } catch {
         setError("Keep this window open to manage your room.");
       }
@@ -60,6 +63,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
             setInvite(null);
             try {
               sessionStorage.removeItem(storage);
+              window.dispatchEvent(new Event(storage));
             } catch {
               /* Already unavailable */
             }
@@ -94,7 +98,8 @@ export function LivePartner({
 }) {
   const [view, setView] = useState<RoomView | null>(null);
   const [connection, setConnection] = useState("Connecting…");
-  const [pending, setPending] = useState(false);
+  const [awaiting, ack] = useState(0);
+  const pending = awaiting > (view?.revision ?? 0);
   const [note, setNote] = useState("");
   const [closing, setClosing] = useState(false);
   const [done, setDone] = useState(false);
@@ -124,13 +129,13 @@ export function LivePartner({
           for (const part of parts) {
             if (!part) continue;
             const next = JSON.parse(part) as RoomView;
-            setView(next);
-            setPending(false);
+            setView((old) => (!old || old.revision <= next.revision ? next : old));
             setConnection("Live");
           }
         }
       } catch {
         if (!abort.signal.aborted) {
+          signal("reconnecting");
           setConnection("Reconnecting…");
           delay = 4000;
         }
@@ -144,7 +149,7 @@ export function LivePartner({
     };
   }, [access, done]);
   async function update(vote?: Vote) {
-    setPending(true);
+    ack(Infinity);
     setNote("");
     try {
       const res = await call(
@@ -155,9 +160,12 @@ export function LivePartner({
         return;
       }
       if (!res.ok) throw Error();
+      const revision = Number(res.headers.get("X-Room-Revision"));
+      if (!revision) throw Error();
+      ack(revision);
     } catch {
-      setNote("Change not saved. Try again.");
-      setPending(false);
+      setNote("Could not confirm that change. Check your selection and try again.");
+      ack(0);
     }
   }
   if (done)
@@ -177,7 +185,8 @@ export function LivePartner({
     );
   const mine = guest ? view?.owner : view?.partner;
   const other = guest ? view?.partner : view?.owner;
-  const shared = mine?.pick !== null && mine?.pick === other?.pick;
+  const shared =
+    connection === "Live" && !pending && mine?.pick !== null && mine?.pick === other?.pick;
   return (
     <div className="space-y-4 text-body text-ink">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -229,12 +238,13 @@ export function LivePartner({
           )}
         </>
       )}
-      <p role="status">{note}</p>
+      <p role="status">{pending ? "Saving your choice…" : note}</p>
       {view && mine && other && (
         <>
           <p className="text-ink-muted">
-            Shared snapshot · indicative prices. Check the terms with the provider. A pick here
-            never applies for a quote.
+            Shared snapshot · later changes to your saved offers stay separate. Anyone with the link
+            can change the partner vote. Check the terms with the provider. A pick here never
+            applies for a quote.
           </p>
           <label className="block font-medium">
             Your priority
@@ -297,11 +307,31 @@ export function LivePartner({
               </section>
             ))}
           </div>
-          {shared && (
-            <p role="status" className="rounded-input bg-accent-soft p-3 font-medium text-accent">
-              You both picked {view.offers[mine.pick!].name}.
-            </p>
-          )}
+          <div role="status" className="min-h-14">
+            {shared ? (
+              <p className="confirmed rounded-input bg-accent-soft p-3 font-medium text-accent">
+                You both picked {view.offers[mine.pick!].name}.
+              </p>
+            ) : mine.pick !== null && other.pick !== null && !pending && connection === "Live" ? (
+              <div className="space-y-2">
+                <strong>Different picks</strong>
+                {[mine.pick, other.pick].map((id, i) => {
+                  const offer = view.offers[id];
+                  return (
+                    <p key={id}>
+                      {i ? "Partner" : "You"} · {offer.name} ·{" "}
+                      <span className="text-catch">
+                        {offer.finePrintCatch || "Confirm charges"}
+                      </span>{" "}
+                      · {formatZar(offer.monthlyZar)} / month
+                    </p>
+                  );
+                })}
+              </div>
+            ) : (
+              <p>{mine.pick === null ? "You’re undecided." : "Waiting for agreement."}</p>
+            )}
+          </div>
         </>
       )}
       {guest && (

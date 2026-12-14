@@ -1,5 +1,6 @@
 "use client";
 
+import { readRand } from "@/lib/entry-values";
 import { useId, useState } from "react";
 
 /**
@@ -65,7 +66,7 @@ export function Slider({
             )}
             <input
               type="text"
-              inputMode="numeric"
+              inputMode={numericConfig.prefix === "R" ? "decimal" : "numeric"}
               enterKeyHint="next"
               placeholder={String(min)}
               aria-label={
@@ -83,11 +84,15 @@ export function Slider({
               }}
               onBlur={() => setDraft(null)}
               onChange={(event) => {
-                const digits = event.target.value.replace(/[^\d]/g, "");
-                setDraft(digits);
-                if (!digits) return;
-                const parsed = Number(digits);
-                if (!Number.isFinite(parsed)) return;
+                const raw = event.target.value;
+                setDraft(raw);
+                const parsed =
+                  numericConfig.prefix === "R"
+                    ? readRand(raw)
+                    : /^\d+$/.test(raw)
+                      ? Number(raw)
+                      : null;
+                if (parsed === null || !Number.isFinite(parsed)) return;
                 // Below the minimum the person may still be typing toward an in-range
                 // figure ("2" on the way to 20000): hold. Above the maximum there is
                 // nothing further to type toward, so clamp-commit as before.

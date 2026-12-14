@@ -33,11 +33,12 @@ it("streams independent picks to both sides, then closes both views", async () =
     );
   try {
     expect((await views()).map((x) => x.revision)).toEqual([0, 0]);
-    await Promise.all(
+    const votes = await Promise.all(
       [host, guest].map((key, i) =>
         call({ action: "vote", key, pick: 0, priority: priorities[i] }),
       ),
     );
+    expect(votes.map((v) => v.headers.get("X-Room-Revision")).sort()).toEqual(["1", "2"]);
     for (const v of await views()) {
       expect(v.owner.priority).toBe(priorities[0]);
       expect(v.partner.priority).toBe(priorities[1]);

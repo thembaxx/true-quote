@@ -5,6 +5,32 @@ import type { UIMessage } from "ai";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { userFacingText } from "@/lib/intake";
+import dynamic from "next/dynamic";
+const HostRoom = dynamic(() => import("./LivePartner").then((m) => m.HostRoom));
+function ManageRoom() {
+  const [show, setShow] = useState(false);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    function sync() {
+      try {
+        setActive(Boolean(sessionStorage.getItem("truequote.room.active")));
+      } catch {
+        /* No saved invite. */
+      }
+    }
+    sync();
+    window.addEventListener("truequote.room.active", sync);
+    return () => window.removeEventListener("truequote.room.active", sync);
+  }, []);
+  return active ? (
+    <details className="review-disclosure" onToggle={(e) => setShow(e.currentTarget.open)}>
+      <summary className="min-h-11 cursor-pointer px-2 py-2 text-body font-medium text-accent">
+        Manage live review
+      </summary>
+      {show && <HostRoom quotes={[]} />}
+    </details>
+  ) : null;
+}
 import { Branches } from "./Branches";
 import type { SummaryCategory, TurnSummary } from "@/lib/turn-summary";
 
@@ -96,6 +122,7 @@ export function ConversationTools({
               : "absolute bottom-full left-0 z-30 mb-2 max-h-[min(54dvh,28rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-shell p-3 shadow-overlay"
           }
         >
+          <ManageRoom />
           {chatId && (
             <Branches
               key={chatId}

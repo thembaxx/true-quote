@@ -1063,7 +1063,11 @@ const CASES = [
     () => {
       const merged = mergeStatedDetails(["What if I add one more adult?"]);
       assert.equal(merged.adults, undefined);
-      assert.equal(missingRequiredDetails("What if I add one more adult?", ["What if I add one more adult?"]).length, 0);
+      assert.equal(
+        missingRequiredDetails("What if I add one more adult?", ["What if I add one more adult?"])
+          .length,
+        0,
+      );
     },
   ],
   [

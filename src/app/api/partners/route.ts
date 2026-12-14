@@ -99,11 +99,18 @@ export async function POST(request: Request) {
     const result = db
       .prepare(
         current.host
-          ? "UPDATE partner_rooms SET owner=?,revision=revision+1 WHERE host=?"
-          : "UPDATE partner_rooms SET partner=?,revision=revision+1 WHERE guest=?",
+          ? "UPDATE partner_rooms SET owner=?,revision=revision+1 WHERE host=? RETURNING revision"
+          : "UPDATE partner_rooms SET partner=?,revision=revision+1 WHERE guest=? RETURNING revision",
       )
-      .run(JSON.stringify({ priority: input.priority, pick: input.pick }), hash);
-    return new Response(null, { status: result.changes ? 204 : 410 });
+      .get(JSON.stringify({ priority: input.priority, pick: input.pick }), hash) as
+      | { revision: number }
+      | undefined;
+    return result
+      ? new Response(null, {
+          status: 204,
+          headers: { ...headers, "X-Room-Revision": String(result.revision) },
+        })
+      : new Response(null, { status: 410 });
   }
   // POST streaming keeps the room key out of request URLs. The SQLite revision
   // is shared across processes, so only actual changes travel to either screen.

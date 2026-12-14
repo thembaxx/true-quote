@@ -1,4 +1,5 @@
 "use client";
+import { signal } from "@/lib/quality";
 
 import { createPortal } from "react-dom";
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
@@ -18,6 +19,7 @@ import {
   type IntakeValue,
 } from "@/lib/intake";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
+import { termOptions } from "@/lib/entry-values";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -154,7 +156,7 @@ export function IntakeCard({
   fields: FieldId[];
   submitLabel: string;
 }) {
-  const { chatId, messageId, onSubmit, onDecline, profile, busy, stated } = useIntake();
+  const { chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText } = useIntake();
   const slot = useContext(ComposerSlot);
   const [typing, setTyping] = useState(false);
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
@@ -182,7 +184,12 @@ export function IntakeCard({
   const stepIndex = Math.min(Math.max(step, 0), lastIndex);
   const currentId = phase === "form" ? steps[stepIndex] : undefined;
   const currentValue = currentId ? answers[currentId] : undefined;
-  const error = currentId ? validateStep(currentId, currentValue, answers) : null;
+  const { min, max } = termOptions(refillText);
+  const checkField = (id: FieldId, value: IntakeValue) =>
+    id === "loanTerm" && typeof value === "number" && (value < min || value > max)
+      ? { message: "Enter a term between " + min + " and " + max + " months." }
+      : validateStep(id, value, answers);
+  const error = currentId ? checkField(currentId, currentValue) : null;
   const [attempted, setAttempted] = useState(false);
   // Shown when the desk refused a send because a run is in flight: the card
   // stays open either way, but the tap must say why nothing left.
@@ -252,12 +259,37 @@ export function IntakeCard({
     });
   };
 
+  const reviewing = useRef(false);
   const advance = () => {
     if (declined) return;
     setAttempted(true);
-    if (!currentId || error) return;
+    if (!currentId || error) {
+      requestAnimationFrame(() => {
+        const box = headingRef.current?.parentElement;
+        (
+          box?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+          box?.querySelector<HTMLElement>("input,button")
+        )?.focus();
+      });
+      return;
+    }
+    const kind =
+      currentId === "loanTerm"
+        ? "term"
+        : FIELDS[currentId].control === "money"
+          ? "money"
+          : "detail";
+    if (currentValue !== undefined) signal(`${kind}-${attempted ? "corrected" : "accepted"}`);
     setAttempted(false);
     setDirection(1);
+    if (reviewing.current) {
+      const missing = steps.findIndex((id) => checkField(id, answers[id]) !== null);
+      if (missing === -1) {
+        reviewing.current = false;
+        setPhase("review");
+      } else setStep(missing);
+      return;
+    }
     if (stepIndex < steps.length - 1) setStep(stepIndex + 1);
     else setPhase("review");
   };
@@ -278,11 +310,12 @@ export function IntakeCard({
     if (declined || submitted) return;
     setAttempted(false);
     setDirection(-1);
+    reviewing.current = true;
     setStep(index);
     setPhase("form");
   };
 
-  const allValid = steps.every((id) => validateStep(id, answers[id], answers) === null);
+  const allValid = steps.every((id) => checkField(id, answers[id]) === null);
 
   const submit = () => {
     if (submitted || declined || !allValid) return;
@@ -320,7 +353,7 @@ export function IntakeCard({
       : spring.gentle;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.nativeEvent.isComposing || event.key !== "Enter" || event.shiftKey) return;
     if ((event.target as HTMLElement).tagName !== "INPUT") return;
     event.preventDefault();
     setKeyboardAdvance(true);
@@ -456,6 +489,8 @@ export function IntakeCard({
 
               <div className="mt-3.5">
                 <IntakeField
+                  key={currentId}
+                  question={refillText}
                   id={currentId}
                   value={currentValue}
                   answers={answers}
@@ -749,7 +784,9 @@ export function IntakeCard({
           >
             {typing ? "Resume details · " + title : "Type instead"}
           </button>
-          <div hidden={typing}>{controls}</div>
+          <div className="detail-resume" hidden={typing}>
+            {controls}
+          </div>
         </motion.div>,
         slot,
       )}

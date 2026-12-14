@@ -1,4 +1,5 @@
 "use client";
+import { signal } from "@/lib/quality";
 
 import {
   useEffect,
@@ -127,7 +128,7 @@ export function IntentBar({
   online?: boolean;
   busy: boolean;
   streaming: boolean;
-  onSubmit: (text: string) => void;
+  onSubmit: (text: string, reply?: ReplyTarget) => void;
   onStop?: () => void;
   setup?: ReactNode;
   dock?: "inline" | "docked";
@@ -301,9 +302,10 @@ export function IntentBar({
   // Session-scoped like the transcript: closing the tab discards it.
   /* oxlint-disable react/set-state-in-effect -- restoring the tab draft from session storage */
   useEffect(() => {
+    signal("editable");
     draftLoaded.current = true;
     try {
-      const draft = window.sessionStorage.getItem(COMPOSER_DRAFT_KEY);
+      const draft = fieldRef.current?.value || window.sessionStorage.getItem(COMPOSER_DRAFT_KEY);
       if (draft) {
         setValue(draft);
         setCollapsed(false);
@@ -426,11 +428,13 @@ export function IntentBar({
       // The saved-value effect clears it again on the next render.
     }
     // A quoted price must never become a new budget, loan or cover input.
-    onSubmit(
-      reply
-        ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
-        : trimmed,
-    );
+    if (reply?.turn) onSubmit(trimmed, reply);
+    else
+      onSubmit(
+        reply
+          ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
+          : trimmed,
+      );
     setReply(null);
     setValue("");
     setCollapsed(false);
@@ -553,6 +557,7 @@ export function IntentBar({
     !focused &&
     !reply &&
     !value.trim() &&
+    (compact || !savedChecks?.length) &&
     (collapsed || (compact && !compactOpen));
 
   const status = busy

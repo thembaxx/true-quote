@@ -650,6 +650,31 @@ describe("exact entry and limits on intake fields", () => {
     );
   }
 
+  it("accepts a pasted rand value and keeps incomplete decimals out of the amount", () => {
+    const onChange = vi.fn();
+    render(<Harness id="monthlyIncome" onChange={onChange} />);
+    const input = screen.getByLabelText("Monthly income") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "R 12 345,67" } });
+    expect(onChange).toHaveBeenLastCalledWith(12345.67);
+    fireEvent.blur(input);
+    expect(input.value.replace(/\s/g, "")).toBe("12345.67");
+    fireEvent.change(input, { target: { value: "12," } });
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.value).toBe("12,");
+  });
+  it("keeps canonical months when units change and refuses to round a partial year", () => {
+    const onChange = vi.fn();
+    render(<Harness id="loanTerm" initial={240} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Years" }));
+    expect((screen.getByLabelText("Loan term in years") as HTMLInputElement).value).toBe("20");
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Months" }));
+    fireEvent.change(screen.getByLabelText("Loan term in months"), { target: { value: "19" } });
+    expect((screen.getByRole("button", { name: "Years" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(onChange).toHaveBeenLastCalledWith(19);
+  });
   it("keeps the money limit visible and warns when a figure goes past it", () => {
     render(<Harness id="monthlyIncome" />);
     // en-ZA grouping spaces vary by ICU build; compare with them folded away.

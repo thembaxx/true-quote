@@ -1505,3 +1505,52 @@
     transition: transform var(--duration-micro) ease-out;
   }
 }
+
+.launch-mark {
+  display: none;
+}
+[data-cold] .launch-mark {
+  display: flex;
+  background: var(--color-canvas, Canvas);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes q-arrive {
+    from {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+  }
+  .launch-mark svg {
+    animation: q-arrive var(--duration-micro) var(--ease-strong-out);
+  }
+  @keyframes q-confirm {
+    from {
+      opacity: 0;
+      transform: translate(var(--dx, 0), var(--dy, 4px));
+    }
+  }
+  .confirmed,
+  .branch-arrival,
+  .detail-resume:not([hidden]) {
+    animation: q-confirm var(--duration-micro) var(--ease-strong-out);
+  }
+  .branch-arrival {
+    --dx: 4px;
+    --dy: 0px;
+  }
+  .detail-resume {
+    --dy: 6px;
+  }
+  :focus-visible ~ .detail-resume {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem), (max-height: 36rem) {
+  .conversation-dock:has(input:focus, textarea:focus) .pinned-summary {
+    display: none;
+  }
+}
+[data-answer] {
+  scroll-margin-block-start: 5rem;
+}

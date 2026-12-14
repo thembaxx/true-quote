@@ -1,3 +1,4 @@
+import { terms } from "./entry-values";
 import { z } from "zod";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PRODUCTS } from "@/lib/products";
@@ -162,7 +163,12 @@ export const insuranceSearchSchema = z
 
 export const creditSearchSchema = z.object({
   principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
-  termMonths: z.number().int().min(6).max(72).describe("Repayment term in months"),
+  termMonths: z
+    .number()
+    .int()
+    .min(terms.personal.min)
+    .max(terms.personal.max)
+    .describe("Repayment term in months"),
   monthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
   providers: z
     .array(z.string().min(1).max(60))
@@ -180,7 +186,12 @@ export const creditSearchSchema = z.object({
 
 export const homeLoanSearchSchema = z.object({
   principalZar: z.number().min(1000).max(12000000).describe("Home loan amount in ZAR"),
-  termMonths: z.number().int().min(12).max(360).describe("Repayment term in months"),
+  termMonths: z
+    .number()
+    .int()
+    .min(terms.home.min)
+    .max(terms.home.max)
+    .describe("Repayment term in months"),
   monthlyBudgetZar: z.number().min(0).optional().describe("Optional monthly budget ceiling in ZAR"),
   providers: z
     .array(z.string().min(1).max(60))

@@ -1,7 +1,9 @@
 "use client";
+import { signal } from "@/lib/quality";
 import { FilePdf, SpinnerGap } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { readQuoteFile, type quoteAmounts } from "@/lib/import-quote";
+import { readQuoteFile, type Candidate } from "@/lib/import-quote";
+import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 
 export function ImportQuote({
@@ -13,10 +15,23 @@ export function ImportQuote({
 }) {
   const [note, setNote] = useState("");
   const [reading, setReading] = useState(false);
-  const [rows, setRows] = useState<ReturnType<typeof quoteAmounts>>([]);
+  const [rows, setRows] = useState<Candidate[]>([]);
+  const [edits, edit] = useState<Record<number, string>>({});
+  const [preview, setPreview] = useState("");
+  const [applied, setApplied] = useState<Record<string, number>>({});
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   async function read(file: File) {
+    active.current?.abort();
+    edit({});
+    setApplied({});
+    setPreview("");
     const abort = new AbortController();
     active.current = abort;
     setRows([]);
@@ -31,6 +46,8 @@ export function ImportQuote({
         abort.signal,
       );
       if (abort.signal.aborted) return;
+      if (found.length && /\.pdf$/i.test(file.name))
+        setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
       setRows(found);
       setNote(
         found.length
@@ -47,14 +64,42 @@ export function ImportQuote({
     }
   }
   return (
-    <details className="review-disclosure my-2 rounded-input bg-inset px-3 open:pb-3">
+    <details
+      onToggle={(e) => {
+        if (!e.currentTarget.open) {
+          active.current?.abort();
+          setReading(false);
+          setPreview("");
+          setRows([]);
+          edit({});
+          setNote("");
+        }
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.currentTarget.open = true;
+        const file = e.dataTransfer.files[0];
+        if (file) void read(file);
+      }}
+      onPaste={(e) => {
+        const file = e.clipboardData.files[0];
+        if (file) {
+          e.preventDefault();
+          e.currentTarget.open = true;
+          void read(file);
+        }
+      }}
+      className="review-disclosure my-2 rounded-input bg-inset px-3 open:pb-3"
+    >
       <summary className="cursor-pointer min-h-11 py-2 font-medium text-accent">
         <FilePdf className="size-5 shrink-0" aria-hidden />
         <span>Import an existing quote</span>
       </summary>
       <p>
-        PDF, TXT or CSV up to 5 MB. Scans use an English text reader downloaded on demand. Your
-        document stays on this device. Check the digits against the original.
+        Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader on
+        demand (about 7 MB). Your document stays on this device. Check the digits against the
+        original.
       </p>
       <input
         type="file"
@@ -89,7 +134,12 @@ export function ImportQuote({
           </button>
         )}
       </div>
-      {rows.map(({ label, amount }) => {
+      {rows.map(({ label, amount, page, source }, index) => {
+        const input = edits[index] ?? amount;
+        const parsed = readRand(input);
+        const conflict = rows.some(
+          (row) => row.label === label && Number(row.amount) !== Number(amount),
+        );
         const key =
           (
             {
@@ -101,22 +151,58 @@ export function ImportQuote({
           )[label] ?? "baseline";
         return (
           <div
-            key={label + amount}
+            key={index}
             className="flex flex-wrap items-center justify-between gap-2 border-b border-line"
           >
             <span>
-              <span className="capitalize">{label}</span> ·{" "}
+              {preview ? (
+                <a
+                  href={preview + "#page=" + page}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center text-accent underline"
+                >
+                  {source} · Page {page}
+                </a>
+              ) : (
+                source
+              )}{" "}
+              · <span className="capitalize">{label}</span> ·{" "}
               <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
             </span>
-            {key === "baseline" || charges.includes(key) ? (
+            {conflict && (
+              <p className="w-full text-catch">
+                Different amounts found for this charge. Check which applies.
+              </p>
+            )}
+            <label className="min-w-0 flex-1 basis-36 py-2">
+              {input === amount ? "Confirm" : "Edited"} rand amount
+              <input
+                inputMode="decimal"
+                aria-invalid={parsed === null}
+                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 tabular-nums"
+                value={input}
+                onChange={(e) => {
+                  edit({ ...edits, [index]: e.target.value });
+                  setApplied({ ...applied, [key]: -1 });
+                }}
+              />
+            </label>
+            {parsed === null ? (
+              <p className="text-catch">Enter rand and up to two decimal places.</p>
+            ) : key === "baseline" || charges.includes(key) ? (
               <button
                 type="button"
                 className="min-h-11 font-medium text-accent"
                 onClick={() => {
-                  apply(key, amount);
+                  if (source === "Scan")
+                    signal(parsed === Number(amount) ? "scan-accepted" : "scan-corrected");
+                  apply(key, String(parsed));
+                  setApplied({ ...applied, [key]: index });
                   setNote("Applied " + label + ". You can edit it below.");
                 }}
               >
+                {applied[key] === index && <span className="confirmed inline-block">✓ </span>}
                 {key === "baseline" ? "Use as current payment" : "Use as my limit"}
               </button>
             ) : (
@@ -131,6 +217,8 @@ export function ImportQuote({
           type="button"
           onClick={() => {
             setRows([]);
+            setPreview("");
+            edit({});
             setNote("");
           }}
         >

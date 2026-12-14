@@ -11,16 +11,12 @@ import { IntakeSelect } from "./IntakeSelect";
 import { FIELD_INPUT } from "./field-styles";
 import { press, spring } from "@/lib/motion";
 
-/** Starting points for the one field where a guessed range helps. */
-const QUICK_AMOUNTS: Partial<Record<FieldId, readonly number[]>> = {
-  monthlyIncome: [10_000, 20_000, 35_000, 50_000],
-};
-
+import { readRand, termOptions } from "@/lib/entry-values";
+import { useState } from "react";
 const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number; unit: string }>> =
   {
     children: { min: 0, max: 10, step: 1, unit: "children" },
     adults: { min: 1, max: 6, step: 1, unit: "adults" },
-    loanTerm: { min: 6, max: 360, step: 12, unit: "months" },
     creditableCoverYears: { min: 0, max: 60, step: 1, unit: "years" },
   };
 
@@ -31,7 +27,6 @@ const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number;
 const QUICK_COUNTS: Partial<Record<FieldId, readonly number[]>> = {
   adults: [1, 2, 3, 4],
   children: [0, 1, 2, 3],
-  loanTerm: [12, 24, 36, 48, 60, 72, 120, 180, 240, 300, 360],
   creditableCoverYears: [0, 5, 10, 15, 20],
 };
 
@@ -60,6 +55,7 @@ export function IntakeField({
   answers,
   describedBy,
   invalid = false,
+  question,
 }: {
   id: FieldId;
   value: IntakeValue;
@@ -68,6 +64,7 @@ export function IntakeField({
   answers?: IntakeAnswers;
   describedBy?: string;
   invalid?: boolean;
+  question?: string;
 }) {
   const field = FIELDS[id];
   const baseId = useId();
@@ -81,6 +78,68 @@ export function IntakeField({
   const shake = invalid ? "field-error-shake" : "";
   const shakeRef = useRef<HTMLDivElement | null>(null);
 
+  const [years, setYears] = useState(false);
+  const [raw, setRaw] = useState<string | null>(null);
+  if (id === "loanTerm") {
+    const { min, max, choices } = termOptions(question);
+    const months = typeof value === "number" ? value : undefined;
+    const exact = months === undefined || months % 12 === 0;
+    const inYears = years && exact;
+    return (
+      <div className={"space-y-3 " + shake} ref={shakeRef}>
+        <div className="flex flex-wrap gap-2">
+          {choices.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={months === option}
+              onClick={() => {
+                if (option % 12) setYears(false);
+                onChange(option);
+              }}
+              className="min-h-11 rounded-control border border-line px-3 text-body aria-pressed:border-accent aria-pressed:bg-accent-soft"
+            >
+              {quickLabel(id, option)}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            className={FIELD_INPUT + " min-w-20 flex-1 basis-20"}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            aria-label={"Loan term in " + (inYears ? "years" : "months")}
+            inputMode="numeric"
+            value={months === undefined ? "" : months / (inYears ? 12 : 1)}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (/^\d{0,4}$/.test(v)) onChange(v ? Number(v) * (inYears ? 12 : 1) : undefined);
+            }}
+          />
+          {["Months", "Years"].map((unit, i) => (
+            <button
+              key={unit}
+              type="button"
+              disabled={!!i && !exact}
+              aria-pressed={!!i === inYears}
+              onClick={() => setYears(!!i)}
+              className="min-h-11 rounded-control px-3 text-body aria-pressed:bg-inset aria-pressed:font-semibold disabled:opacity-60"
+            >
+              {unit}
+            </button>
+          ))}
+        </div>
+        <p className="text-body text-ink-muted">
+          {min} to {max} months.
+          {!exact
+            ? " Use months for a partial year."
+            : inYears && months
+              ? " " + months + " months."
+              : ""}
+        </p>
+      </div>
+    );
+  }
   if (field.control === "date") {
     return (
       <IntakeDate
@@ -302,11 +361,24 @@ export function IntakeField({
                   type="text"
                   inputMode="numeric"
                   maxLength={2}
-                  enterKeyHint="next"
+                  enterKeyHint={index === children - 1 ? "done" : "next"}
+                  onKeyDown={(e) => {
+                    if (
+                      !e.nativeEvent.isComposing &&
+                      e.key === "Enter" &&
+                      index < children - 1 &&
+                      shownAge !== undefined
+                    ) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      ageInputRefs.current[index + 1]?.focus();
+                    }
+                  }}
                   placeholder="0–30"
                   value={shownAge === undefined ? "" : String(shownAge)}
                   onChange={(event) => {
-                    const digits = event.target.value.replace(/[^\d]/g, "");
+                    const digits = event.target.value;
+                    if (!/^\d*$/.test(digits)) return;
                     setAge(index, digits === "" ? undefined : Number(digits));
                     // A two-digit age is complete: move on without another tap.
                     if (digits.length === 2) ageInputRefs.current[index + 1]?.focus();
@@ -380,7 +452,7 @@ export function IntakeField({
   // field); the limit stays on screen after typing starts, and turns into a
   // warning the moment the figure leaves the range the validator enforces -
   // the same early warning the date field gives for an unpriceable age.
-  const quick = QUICK_AMOUNTS[id];
+
   const amount = typeof value === "number" ? value : undefined;
   const range = field.range;
   const rangeId = `${baseId}-range`;
@@ -413,21 +485,36 @@ export function IntakeField({
         </span>
         <input
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           enterKeyHint="next"
           autoComplete="off"
-          value={amount === undefined ? "" : String(amount)}
+          value={raw ?? (amount === undefined ? "" : String(amount))}
+          onFocus={(e) => e.currentTarget.select()}
           onChange={(event) => {
-            const digits = event.target.value.replace(/[^\d]/g, "");
-            onChange(digits ? Number(digits) : undefined);
+            setRaw(event.target.value);
+            onChange(readRand(event.target.value) ?? (event.target.value ? "invalid" : undefined));
+          }}
+          onBlur={() => {
+            if (raw !== null && readRand(raw) !== null)
+              setRaw(formatZar(readRand(raw)!).replace(/^R\s*/, ""));
           }}
           placeholder={field.placeholder ?? "0"}
           aria-label={field.label}
-          aria-invalid={invalid || outOfRange || undefined}
+          aria-invalid={
+            invalid ||
+            outOfRange ||
+            (raw !== null && raw !== "" && readRand(raw) === null) ||
+            undefined
+          }
           aria-describedby={moneyDescribedBy}
           className={`${FIELD_INPUT} pl-8`}
         />
       </div>
+      {raw && readRand(raw) === null && (
+        <p className="text-body text-warn">
+          Enter rand with up to two decimal places. Use spaces for thousands.
+        </p>
+      )}
       {range && (
         <p
           id={rangeId}
@@ -441,26 +528,6 @@ export function IntakeField({
       )}
       {amount !== undefined && amount > 0 && !outOfRange && (
         <p className="text-footnote tabular-nums text-ink-subtle">{formatZar(amount)}</p>
-      )}
-      {quick && (
-        <div className="flex flex-wrap gap-2">
-          {quick.map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => onChange(option)}
-              aria-pressed={amount === option}
-              className={
-                "inline-flex min-h-11 items-center rounded-control border px-3.5 text-footnote font-medium transition-[background-color,border-color,color,transform] duration-micro ease-ui active:scale-[0.97] " +
-                (amount === option
-                  ? "border-accent bg-accent-soft text-accent"
-                  : "border-line bg-surface text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-              }
-            >
-              {formatZar(option)}
-            </button>
-          ))}
-        </div>
       )}
     </div>
   );

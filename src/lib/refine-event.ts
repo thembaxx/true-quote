@@ -59,6 +59,9 @@ export function scenarioPrompt(planName: string, scenario: string): string {
 
 export const REPLY_EVENT = "truequote:reply";
 export interface ReplyTarget {
+  turn?: string;
+  productId?: string;
+  fieldKey?: string;
   provider: string;
   name: string;
   field: string;
@@ -66,12 +69,22 @@ export interface ReplyTarget {
 }
 
 export function replyToOffer(
-  offer: Pick<ReplyTarget, "provider" | "name">,
+  offer: Pick<ReplyTarget, "provider" | "name" | "productId">,
   field = "the catch",
   value?: string,
+  turn?: string | null,
+  fieldKey?: string,
 ) {
   const { provider, name } = offer;
   window.dispatchEvent(
-    new CustomEvent<ReplyTarget>(REPLY_EVENT, { detail: { provider, name, field, value } }),
+    new CustomEvent<ReplyTarget>(REPLY_EVENT, {
+      detail: {
+        provider,
+        name,
+        field,
+        value,
+        ...(turn && offer.productId ? { turn, productId: offer.productId, fieldKey } : {}),
+      },
+    }),
   );
 }

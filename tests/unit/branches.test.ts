@@ -109,3 +109,18 @@ it("restores the full tree and GP scenarios in a fresh session without the callb
   removeTree(copy.root);
   expect(archives()).toEqual([]);
 });
+
+it("keeps shared-device work in the tab and refuses a newer tree from another tab", async () => {
+  const { TAB_ONLY, keepTree } = await import("@/lib/branches");
+  seed();
+  sessionStorage.setItem(TAB_ONLY, "1");
+  switchBranch("root", "child", null, { after: "first", name: "Private" });
+  expect(archives()).toHaveLength(0);
+  sessionStorage.removeItem(TAB_ONLY);
+  expect(keepTree(true)).toBe(true);
+  const [copy] = archives();
+  localStorage.setItem("truequote.library.root", JSON.stringify({ ...copy, at: copy.at + 1 }));
+  expect(keepTree(true)).toBe(false);
+  expect(() => restoreTree(copy)).toThrow();
+  expect(archives()[0].at).toBe(copy.at + 1);
+});

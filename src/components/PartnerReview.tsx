@@ -11,6 +11,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
   const [mine, setMine] = useState("");
   const [theirs, setTheirs] = useState("");
   const [status, setStatus] = useState("");
+  const [download, setDownload] = useState("");
   const [date, setDate] = useState("");
   const brief = partnerBrief(quotes, mine);
   async function share(copy: boolean) {
@@ -104,16 +105,25 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const url = URL.createObjectURL(
-              new Blob([calendarFile(date, new Date(), crypto.randomUUID())], {
-                type: "text/calendar;charset=utf-8",
-              }),
-            );
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "review-comparison.ics";
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            try {
+              const url = URL.createObjectURL(
+                new Blob([calendarFile(date, new Date(), crypto.randomUUID())], {
+                  type: "text/calendar;charset=utf-8",
+                }),
+              );
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "review-comparison.ics";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+              setDownload("Open the calendar file to finish adding the reminder.");
+            } catch {
+              setDownload(
+                "Could not download. Add a manual comparison reminder for " +
+                  date +
+                  " in your calendar.",
+              );
+            }
           }}
         >
           <label>
@@ -129,6 +139,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
           <button className={action} type="submit">
             Download calendar event
           </button>
+          <p role="status">{download}</p>
         </form>
       </details>
     </div>

@@ -100,7 +100,7 @@ export const viewport: Viewport = {
  * Runs before hydration; the html element carries suppressHydrationWarning
  * because the attribute is set outside React.
  */
-const THEME_SCRIPT = `try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!sessionStorage.getItem("truequote.chat")&&performance.getEntriesByType("navigation")[0]?.type==="navigate"&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)document.documentElement.dataset.cold="1"}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 /**
  * Structured data for search and answer engines: who operates QuoteDesk,

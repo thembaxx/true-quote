@@ -13,6 +13,19 @@ export function quoteAmounts(text: string) {
   return [...matches.values()];
 }
 
+export type Candidate = {
+  label: string;
+  amount: string;
+  page: number;
+  source: "Scan" | "PDF text" | "File text";
+};
+export function pageCandidates(
+  text: string,
+  page: number,
+  source: Candidate["source"],
+): Candidate[] {
+  return quoteAmounts(text).map((row) => ({ ...row, page, source }));
+}
 export async function readQuoteFile(
   file: File,
   progress: (message: string) => void = () => {},
@@ -20,10 +33,11 @@ export async function readQuoteFile(
 ) {
   if (file.size > 5 * 1024 * 1024)
     throw Error("Choose a file under 5 MB or enter the amounts below.");
-  if (/\.(txt|csv)$/i.test(file.name)) return quoteAmounts(await file.text());
+  if (/\.(txt|csv)$/i.test(file.name)) return pageCandidates(await file.text(), 1, "File text");
   if (!/\.pdf$/i.test(file.name)) throw Error("Choose a PDF, TXT or CSV file.");
   const pdf = await import("pdfjs-dist");
   const data = await file.arrayBuffer();
+  signal?.throwIfAborted();
   const port = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), {
     type: "module",
   });
@@ -39,16 +53,17 @@ export async function readQuoteFile(
     signal?.throwIfAborted();
     const doc = await task.promise;
     if (doc.numPages > 30) throw Error("Too many pages");
-    const pages = [];
+    const pages: Candidate[] = [];
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
       const text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
-      pages.push(text);
+      const found = pageCandidates(text, i, "PDF text");
+      pages.push(...found);
       signal?.throwIfAborted();
       // A scan may include a searchable page number or header.
       if (
-        !quoteAmounts(text).length &&
+        !found.length &&
         (text.trim().length < 60 ||
           (await page.getOperatorList()).fnArray.some(
             (op) => op === pdf.OPS.paintImageXObject || op === pdf.OPS.paintInlineImageXObject,
@@ -57,6 +72,7 @@ export async function readQuoteFile(
         if (!ocr) {
           progress("Loading the on-device text reader…");
           const { createWorker, OEM } = await import("tesseract.js");
+          signal?.throwIfAborted();
           ocr = await createWorker("eng", OEM.LSTM_ONLY, {
             workerPath: "/api/ocr/worker.js",
             corePath: "/api/ocr/core.js",
@@ -77,14 +93,14 @@ export async function readQuoteFile(
         try {
           await page.render({ canvas, viewport }).promise;
           signal?.throwIfAborted();
-          pages.push((await ocr.recognize(canvas)).data.text);
+          pages.push(...pageCandidates((await ocr.recognize(canvas)).data.text, i, "Scan"));
         } finally {
           canvas.width = canvas.height = 0;
         }
       }
       page.cleanup();
     }
-    return quoteAmounts(pages.join("\n"));
+    return pages;
   } finally {
     signal?.removeEventListener("abort", cancel);
     await ocr?.terminate();

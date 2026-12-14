@@ -3,6 +3,43 @@ import { PROFILE_SESSION_KEY } from "./profile";
 import type { TurnSummary } from "./turn-summary";
 
 export const BRANCHES = "truequote.branches";
+export const DESK_CHANGED = "truequote:desk";
+export const TAB_ONLY = "truequote.tabOnly";
+export function tabOnly() {
+  try {
+    return sessionStorage.getItem(TAB_ONLY) === "1";
+  } catch {
+    return true;
+  }
+}
+export function activateDesk() {
+  window.dispatchEvent(new Event(DESK_CHANGED));
+}
+export function rememberPosition(id: string) {
+  try {
+    const node = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-user-turn],[data-answer]"),
+    ).find((n) => n.getBoundingClientRect().bottom > 64);
+    if (node)
+      sessionStorage.setItem(
+        extra(id) + "anchor",
+        JSON.stringify({ id: node.id, offset: node.getBoundingClientRect().top }),
+      );
+  } catch {
+    /* Optional reading position. */
+  }
+}
+export function restorePosition(id: string) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(extra(id) + "anchor") ?? "null");
+    if (!saved || typeof saved.id !== "string" || !Number.isFinite(saved.offset)) return;
+    const node = document.getElementById(saved.id);
+    if (node?.matches("[data-user-turn],[data-answer]"))
+      window.scrollBy(0, node.getBoundingClientRect().top - saved.offset);
+  } catch {
+    /* Ignore an outdated anchor. */
+  }
+}
 const ACTIVE = "truequote.chat";
 const draft = "truequote.composer";
 const extra = (id: string) => "truequote.branch." + id + ".";
@@ -65,6 +102,7 @@ export function switchBranch(
   summary: TurnSummary | null,
   fork?: { after: string; name: string },
 ) {
+  if (sessionStorage.getItem(ACTIVE) !== chatId) throw Error("Inactive session");
   const branches = readBranches(chatId);
   const current = branches.find((b) => b.id === chatId)!;
   current.summary = summary ?? undefined;
@@ -106,6 +144,7 @@ export function switchBranch(
       PROFILE_SESSION_KEY,
       latest ? saved(PROFILE_SESSION_KEY) : saved(prefix + "profile." + fork.after),
     );
+    changes.set(next + "anchor", JSON.stringify({ id: "answer-" + fork.after, offset: 80 }));
     changes.set(transcript(target), JSON.stringify(history));
     branches.push({
       id: target,
@@ -136,6 +175,7 @@ export function switchBranch(
   changes.set(BRANCHES, JSON.stringify(branches));
   changes.set(ACTIVE, target);
   commit(changes);
+  if (tabOnly()) return;
   if (fork ? !keepTree(true) : !keepTree() && archives().some((a) => a.root === branches[0].id))
     try {
       sessionStorage.setItem("truequote.archiveWarning", "1");
@@ -176,6 +216,7 @@ function allowed(key: string, ids: string[]) {
   return ids.some(
     (id) =>
       key === transcript(id) ||
+      key === extra(id) + "anchor" ||
       key.startsWith("truequote.gp." + id + ".") ||
       key.startsWith("truequote.intake." + id + ".") ||
       key.startsWith(extra(id) + "profile.") ||
@@ -185,10 +226,18 @@ function allowed(key: string, ids: string[]) {
 export function keepTree(create = false) {
   try {
     const active = sessionStorage.getItem(ACTIVE);
-    if (!active) return false;
+    if (!active || tabOnly()) return false;
     const branches = readBranches(active);
     const root = branches[0].id;
-    if (!create && !localStorage.getItem(prefix + root)) return false;
+    const existing = localStorage.getItem(prefix + root);
+    const stamp = extra(root) + "stamp";
+    const seen = sessionStorage.getItem(stamp);
+    if (!existing && (!create || seen)) return false;
+    const previous = existing ? JSON.parse(existing).at : 0;
+    if (existing && String(previous) !== seen) {
+      sessionStorage.setItem("truequote.archiveWarning", "1");
+      return false;
+    }
     const ids = branches.map((b) => b.id);
     const entries: [string, string][] = [
       [BRANCHES, JSON.stringify(branches)],
@@ -202,8 +251,16 @@ export function keepTree(create = false) {
     const current = branches.find((b) => b.id === active)!;
     const name =
       current.name === "Original" && branches.length === 1 ? "GP scenarios" : current.name;
-    const value: Archive = { root, active, name, count: branches.length, at: Date.now(), entries };
+    const value: Archive = {
+      root,
+      active,
+      name,
+      count: branches.length,
+      at: Math.max(Date.now(), previous + 1),
+      entries,
+    };
     localStorage.setItem(prefix + root, JSON.stringify(value));
+    sessionStorage.setItem(stamp, String(value.at));
     sessionStorage.removeItem("truequote.archiveWarning");
     return true;
   } catch {
@@ -214,9 +271,16 @@ export function removeTree(root: string) {
   localStorage.removeItem(prefix + root);
 }
 export function restoreTree(a: Archive) {
+  if (JSON.parse(localStorage.getItem(prefix + a.root) ?? "null")?.at !== a.at)
+    throw Error("Comparison changed");
   const branches = JSON.parse(a.entries.find(([k]) => k === BRANCHES)?.[1] ?? "[]") as Branch[];
   const ids = branches.map((b) => b.id);
-  if (!ids.includes(a.active) || !ids.every((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id)))
+  if (
+    ids[0] !== a.root ||
+    !branches.every((b) => b.origins && typeof b.name === "string") ||
+    !ids.includes(a.active) ||
+    !ids.every((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id))
+  )
     throw Error("Invalid archive");
   const changes = new Map<string, string | null>([[draft, null]]);
   for (const [key, value] of a.entries) {
@@ -227,6 +291,16 @@ export function restoreTree(a: Archive) {
       changes.set(key, value);
   }
   if (!changes.has(transcript(a.active))) throw Error("Missing comparison");
+  for (const id of ids) {
+    const history = JSON.parse(changes.get(transcript(id)) ?? "null");
+    if (
+      !Array.isArray(history) ||
+      !history.length ||
+      !history.every((m) => typeof m?.id === "string" && ["user", "assistant"].includes(m.role))
+    )
+      throw Error("Invalid transcript");
+  }
+  changes.set(extra(a.root) + "stamp", String(a.at));
   changes.set(ACTIVE, a.active);
   commit(changes);
 }

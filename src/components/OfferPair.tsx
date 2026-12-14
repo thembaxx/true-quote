@@ -1,7 +1,8 @@
 "use client";
 
+import { PlanPicker } from "./PlanPicker";
 import { useId, useState } from "react";
-import { Copy, Scales, ArrowUpRight, CaretDown } from "@phosphor-icons/react";
+import { Copy, Scales, ArrowUpRight } from "@phosphor-icons/react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { productLabel, productSource } from "@/lib/categories";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
@@ -12,9 +13,17 @@ import { dispatchFillIntent } from "@/lib/refine-event";
 const nameOf = (offer: InlineOffer) => offer.provider + " · " + offer.name;
 const amount = (value?: number) => (value == null ? "Unavailable" : formatZar(value));
 
-export function OfferPair({ offers, first }: { offers: InlineOffer[]; first: InlineOffer }) {
+export function OfferPair({
+  offers,
+  first,
+  expanded = false,
+}: {
+  offers: InlineOffer[];
+  first: InlineOffer;
+  expanded?: boolean;
+}) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(expanded);
   const label = productLabel(first.category, first.productId);
   const choices = offers.filter((o) => productLabel(o.category, o.productId) === label);
   const [ids, setIds] = useState([
@@ -91,44 +100,18 @@ export function OfferPair({ offers, first }: { offers: InlineOffer[]; first: Inl
         >
           <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-3 bg-page py-2 sm:top-[calc(4.75rem+env(safe-area-inset-top))]">
             {pair.map((offer, index) => (
-              <label
+              <PlanPicker
                 key={index}
-                className="min-w-0 rounded-input focus-within:outline-2 focus-within:outline-accent"
-              >
-                <div className="relative">
-                  <span className="flex min-h-12 items-center justify-between gap-1 rounded-input bg-inset px-2 text-callout font-semibold wrap-anywhere">
-                    {offer.provider}
-                    <CaretDown className="size-4 shrink-0" aria-hidden />
-                  </span>
-                  <select
-                    aria-label={index ? "Second offer" : "First offer"}
-                    value={offer.productId}
-                    className="absolute inset-0 size-full cursor-pointer opacity-0"
-                    onChange={(e) => {
-                      setIds(
-                        ids.map((key, i) =>
-                          i === index
-                            ? e.target.value
-                            : key === e.target.value
-                              ? offer.productId
-                              : key,
-                        ),
-                      );
-                      setFull(false);
-                      setCopy("idle");
-                    }}
-                  >
-                    {choices.map((o) => (
-                      <option key={o.productId} value={o.productId}>
-                        {nameOf(o)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <span className="mt-1 block wrap-anywhere text-footnote text-ink-muted">
-                  {offer.name}
-                </span>
-              </label>
+                label={index ? "Second offer" : "First offer"}
+                offers={choices}
+                selected={offer}
+                exclude={pair[1 - index].productId}
+                choose={(id) => {
+                  setIds(ids.map((old, i) => (i === index ? id : old)));
+                  setFull(false);
+                  setCopy("idle");
+                }}
+              />
             ))}
           </div>
           <label className="inline-flex min-h-11 items-center gap-2 text-callout">

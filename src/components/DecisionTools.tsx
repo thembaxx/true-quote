@@ -1,7 +1,10 @@
 "use client";
+import { signal } from "@/lib/quality";
 
-import { useState } from "react";
-import { keepTree } from "@/lib/branches";
+import { PlanPicker } from "./PlanPicker";
+import { useState, useEffect } from "react";
+import { useTurnId } from "./verify-context";
+import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
 import { Scales, Stethoscope, ArrowBendUpLeft } from "@phosphor-icons/react";
@@ -41,7 +44,7 @@ function offerName(o: InlineOffer) {
   return o.provider + " · " + o.name;
 }
 
-type Scenario = { name: string; pair: string[]; visits: number };
+type Scenario = { active?: boolean; name: string; pair: string[]; visits: number };
 function readScenarios(key: string | undefined, offers: InlineOffer[]): Scenario[] {
   if (!key) return [];
   try {
@@ -62,20 +65,58 @@ function readScenarios(key: string | undefined, offers: InlineOffer[]): Scenario
     return [];
   }
 }
-function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKey?: string }) {
-  const [pair, setPair] = useState([offers[0].productId, offers[1].productId]);
-  const [visits, setVisits] = useState(0);
+export function GpComparison({
+  offers,
+  storageKey,
+}: {
+  offers: InlineOffer[];
+  storageKey?: string;
+}) {
   const [saved, updateSaved] = useState<Scenario[]>(() => readScenarios(storageKey, offers));
-  const [stored, setStored] = useState(Boolean(storageKey));
+  const active = saved.find((s) => s.active) ?? saved.at(-1);
+  const [pair, setPair] = useState(active?.pair ?? [offers[0].productId, offers[1].productId]);
+  const [visits, setVisits] = useState(active?.visits ?? 0);
+  const [typed, setTyped] = useState<string | null>(null);
+  const [scope, setScope] = useState(() => {
+    try {
+      return tabOnly()
+        ? "tab"
+        : storageKey && !sessionStorage.getItem("truequote.archiveWarning")
+          ? "device"
+          : "failed";
+    } catch {
+      return "failed";
+    }
+  });
+  useEffect(() => {
+    const sync = () => {
+      updateSaved(readScenarios(storageKey, offers));
+      setScope(
+        tabOnly()
+          ? "tab"
+          : sessionStorage.getItem("truequote.archiveWarning")
+            ? "failed"
+            : "device",
+      );
+    };
+    if (!storageKey) return;
+    window.addEventListener(storageKey, sync);
+    return () => window.removeEventListener(storageKey, sync);
+  }, [offers, storageKey]);
   function setSaved(next: Scenario[]) {
     updateSaved(next);
     if (!storageKey) return;
     try {
       if (next.length) sessionStorage.setItem(storageKey, JSON.stringify(next));
       else sessionStorage.removeItem(storageKey);
-      setStored(keepTree(true));
+      if (!tabOnly() && !keepTree(true)) {
+        signal("save-failed");
+        sessionStorage.setItem("truequote.archiveWarning", "1");
+      }
+      window.dispatchEvent(new Event(storageKey));
     } catch {
-      setStored(false);
+      signal("save-failed");
+      setScope("failed");
     }
   }
   const [title, setTitle] = useState("");
@@ -94,26 +135,13 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
       </p>
       {[a, b].map((o, i) => (
         <div key={i}>
-          <label>
-            Plan {i + 1}
-            <select
-              className={field}
-              value={o.productId}
-              onChange={(e) =>
-                setPair(pair.map((id, index) => (i === index ? e.target.value : id)))
-              }
-            >
-              {offers.map((option) => (
-                <option
-                  key={option.productId}
-                  value={option.productId}
-                  disabled={option.productId === pair[1 - i]}
-                >
-                  {offerName(option)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <PlanPicker
+            label={"Plan " + (i + 1)}
+            selected={o}
+            offers={offers}
+            exclude={pair[1 - i]}
+            choose={(id) => setPair(pair.map((v, j) => (j === i ? id : v)))}
+          />
           <p className="mt-1 text-catch">{o.finePrintCatch}</p>
         </div>
       ))}
@@ -125,9 +153,60 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
           min={0}
           max={MAX_GP_VISITS}
           value={visits}
-          onChange={(e) => setVisits(e.target.valueAsNumber)}
+          onChange={(e) => {
+            setTyped(null);
+            setVisits(e.target.valueAsNumber);
+          }}
         />
       </label>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="size-11 rounded-control bg-inset"
+          disabled={visits === 0}
+          aria-label="One fewer visit"
+          onClick={() => {
+            setTyped(null);
+            setVisits(visits - 1);
+          }}
+        >
+          −
+        </button>
+        <input
+          inputMode="numeric"
+          className="min-h-11 w-16 rounded-input border border-line-strong bg-shell text-center tabular-nums"
+          aria-label="Exact visits per year"
+          value={typed ?? visits}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (!/^\d*$/.test(raw)) return;
+            setTyped(raw);
+            if (raw !== "" && Number(raw) <= MAX_GP_VISITS) setVisits(Number(raw));
+          }}
+          onBlur={() => {
+            if (typed !== "" && Number(typed) <= MAX_GP_VISITS) setTyped(null);
+          }}
+        />
+        <button
+          className="size-11 rounded-control bg-inset"
+          type="button"
+          disabled={visits >= MAX_GP_VISITS}
+          aria-label="One more visit"
+          onClick={() => {
+            setTyped(null);
+            setVisits(visits + 1);
+          }}
+        >
+          +
+        </button>{" "}
+        visits per year
+      </div>
+      {typed !== null && (!typed || Number(typed) > MAX_GP_VISITS) && (
+        <p role="alert">
+          Use 0 to {MAX_GP_VISITS} visits. The comparison still uses {visits}.
+        </p>
+      )}
       <div aria-live="polite" className="space-y-3">
         {[result.first, result.second].map((amount, i) => (
           <div key={pair[i]}>
@@ -153,7 +232,16 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
             <>
               {result.tie !== null && "Equal cost at " + result.tie + " GP visits. "}
               {result.switchAt !== null
-                ? higher.name + " costs less from " + result.switchAt + " visits a year."
+                ? (Math.min(result.tie ?? result.switchAt, result.switchAt) > 0
+                    ? (higher === a ? b : a).name +
+                      " costs less through " +
+                      (Math.min(result.tie ?? result.switchAt, result.switchAt) - 1) +
+                      " visits. "
+                    : "") +
+                  higher.name +
+                  " costs less from " +
+                  result.switchAt +
+                  " visits a year."
                 : "The cheaper plan does not switch within this range."}
             </>
           )}
@@ -164,8 +252,13 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
         onSubmit={(e) => {
           e.preventDefault();
           setSaved([
-            ...saved,
-            { pair, visits, name: title.trim() || "Scenario " + (saved.length + 1) },
+            ...saved.map((row) => ({ ...row, active: false })),
+            {
+              active: true,
+              pair,
+              visits,
+              name: title.trim() || "GP visits · " + a.name.slice(0, 30),
+            },
           ]);
           setTitle("");
         }}
@@ -179,31 +272,45 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
-        <button type="submit" className={action}>
+        <button
+          type="submit"
+          disabled={typed !== null && (!typed || Number(typed) > MAX_GP_VISITS)}
+          className={action}
+        >
           Keep scenario
         </button>
       </form>
       <p className="text-callout text-ink-muted">
-        Keeping a scenario saves this comparison and its details on this device.
+        {tabOnly()
+          ? "New scenarios stay in this tab."
+          : "Keeping a scenario saves this comparison and its details on this device."}
       </p>
       {saved.length > 0 && (
-        <p className="text-ink-muted">
-          {stored ? "Saved on this device." : "Device save failed. Keep this tab open."} Select a
-          scenario to restore it.
+        <p role="status" className="text-ink-muted">
+          {scope !== "failed"
+            ? scope === "tab"
+              ? "Saved in this tab."
+              : "Saved on this device."
+            : "Device save failed. Keep this tab open."}{" "}
+          Select a scenario to restore it.
         </p>
       )}
       {saved.map((item, i) => {
         const [left, right] = item.pair.map((id) => offers.find((o) => o.productId === id)!);
         const cost = compareGp(left, right, item.visits)!;
         return (
-          <div key={i} className="border-t border-line py-2">
+          <div key={i} className="confirmed border-t border-line py-2">
             <input
               className={field}
               aria-label={"Rename scenario " + (i + 1)}
               maxLength={48}
               value={item.name}
+              onBlur={() => setSaved(saved)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
               onChange={(e) =>
-                setSaved(saved.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))
+                updateSaved(saved.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))
               }
             />
             <p>
@@ -215,7 +322,9 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
                 type="button"
                 className={action}
                 onClick={() => {
+                  setTyped(null);
                   setVisits(item.visits);
+                  setSaved(saved.map((row, index) => ({ ...row, active: index === i })));
                   setPair(item.pair);
                 }}
               >
@@ -247,6 +356,7 @@ function Decision({
 }) {
   const [copy, setCopy] = useState("");
   const [done, setDone] = useState<string[]>([]);
+  const turn = useTurnId();
   const prompts = questions[o.category];
   const summary = [
     offerName(o),
@@ -264,7 +374,7 @@ function Decision({
       <button
         type="button"
         className={action}
-        onClick={() => replyToOffer(o, "the catch", o.finePrintCatch)}
+        onClick={() => replyToOffer(o, "the catch", o.finePrintCatch, turn, "catch")}
       >
         Ask about the catch <ArrowBendUpLeft aria-hidden />
       </button>
@@ -272,13 +382,14 @@ function Decision({
       <p className="font-medium">Choose a figure to ask Tru</p>
       <div className="divide-y divide-line">
         {[
-          { label: "Monthly cost", value: formatZar(o.monthlyZar) },
+          { key: "monthlyZar", label: "Monthly cost", value: formatZar(o.monthlyZar) },
           ...OFFER_NUMERIC_ATTRIBUTES.flatMap(({ key, label }) => {
             const n = o.attributes?.[key];
             return n === undefined || key === "impactZar"
               ? []
               : [
                   {
+                    key,
                     label,
                     value: key.endsWith("Pct")
                       ? n + "%"
@@ -293,7 +404,7 @@ function Decision({
             key={row.label}
             type="button"
             className={action + " flex w-full justify-between py-1"}
-            onClick={() => replyToOffer(o, row.label, row.value)}
+            onClick={() => replyToOffer(o, row.label, row.value, turn, row.key)}
           >
             <span>{row.label}</span>
             <span className="inline-flex items-center gap-2 tabular-nums">
@@ -368,7 +479,7 @@ const charges = new Set([
   "monthlyCreditLifeZar",
 ]);
 
-function Limits({ offers }: { offers: InlineOffer[] }) {
+export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?: boolean }) {
   const [baseline, setBaseline] = useState("");
   const [limits, setLimits] = useState<Record<string, string>>({});
   const options = [
@@ -388,7 +499,7 @@ function Limits({ offers }: { offers: InlineOffer[] }) {
     }),
   );
   return (
-    <details>
+    <details open={expanded}>
       <summary className="min-h-11 cursor-pointer py-2 font-medium">
         Compare with what I pay and set limits
       </summary>
@@ -440,8 +551,14 @@ function Limits({ offers }: { offers: InlineOffer[] }) {
                     <div key={o.productId} className="border-b border-line py-3">
                       <p className="font-medium">{offerName(o)}</p>
                       <p className="text-catch">{o.finePrintCatch}</p>
-                      {selected
-                        .filter((x) => x.key !== "monthly")
+                      {options
+                        .filter(
+                          (x) =>
+                            x.key !== "monthly" &&
+                            (limits[x.key] ||
+                              (x.key === "initiationFeeZar" &&
+                                o.attributes?.[x.key] !== undefined)),
+                        )
                         .map(({ key, label }) => (
                           <p key={key}>
                             {label} · {formatZar(o.attributes![key]!)}
@@ -477,6 +594,28 @@ function Limits({ offers }: { offers: InlineOffer[] }) {
   );
 }
 
+function ReviewDisclosure({
+  summary,
+  children,
+  picker,
+}: {
+  summary: React.ReactNode;
+  children: React.ReactNode;
+  picker?: React.ReactNode;
+}) {
+  const [seen, show] = useState(false);
+  return (
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open) show(true);
+      }}
+    >
+      <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">{summary}</summary>
+      {picker}
+      {seen && children}
+    </details>
+  );
+}
 export function DecisionTools({
   comparable = true,
   storageKey,
@@ -490,68 +629,68 @@ export function DecisionTools({
   inputs: string[];
   caveats: string[];
 }) {
-  const [opened, setOpened] = useState(false);
-  const [gpOpen, setGpOpen] = useState(false);
   const [selected, setSelected] = useState(offers[0].productId);
   const offer = offers.find((o) => o.productId === selected) ?? offers[0];
   const reduce = useReducedMotion();
   return (
     <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
-      <details
-        onToggle={(e) => {
-          if (e.currentTarget.open) setOpened(true);
-        }}
+      <ReviewDisclosure
+        summary={
+          <>
+            <Scales aria-hidden className="size-5 shrink-0" />
+            <span>
+              {comparable
+                ? "Ask about a figure or check my budget"
+                : "Ask about a figure or review an offer"}
+            </span>
+          </>
+        }
+        picker={
+          offers.length > 1 &&
+          (offers.length <= 3 ? (
+            <label className="block">
+              Offer
+              <select
+                className={field}
+                value={offer.productId}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                {offers.map((o) => (
+                  <option value={o.productId} key={o.productId}>
+                    {offerName(o)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <PlanPicker label="Offer" selected={offer} offers={offers} choose={setSelected} />
+          ))
+        }
       >
-        <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-          <Scales aria-hidden className="size-5 shrink-0" />
-          <span>
-            {comparable
-              ? "Ask about a figure or check my budget"
-              : "Ask about a figure or review an offer"}
-          </span>
-        </summary>
-        {offers.length > 1 && (
-          <label className="mb-3 block">
-            Offer
-            <select
-              value={offer.productId}
-              className={field}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              {offers.map((o) => (
-                <option key={o.productId} value={o.productId}>
-                  {offerName(o)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {opened && comparable && <Limits offers={offers} />}
-        {opened &&
-          offers.map((o) => (
-            <motion.div
-              key={o.productId}
-              hidden={o !== offer}
-              initial={false}
-              animate={{ opacity: o === offer ? 1 : 0 }}
-              transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
-            >
-              <Decision offer={o} inputs={inputs} caveats={caveats} />
-            </motion.div>
-          ))}
-      </details>
+        {comparable && <Limits offers={offers} />}
+        {offers.map((o) => (
+          <motion.div
+            key={o.productId}
+            hidden={o !== offer}
+            initial={false}
+            animate={{ opacity: o === offer ? 1 : 0 }}
+            transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
+          >
+            <Decision offer={o} inputs={inputs} caveats={caveats} />
+          </motion.div>
+        ))}
+      </ReviewDisclosure>
       {comparable && offers.length > 1 && offers.every((o) => o.category === "medical") && (
-        <details
-          onToggle={(e) => {
-            if (e.currentTarget.open) setGpOpen(true);
-          }}
+        <ReviewDisclosure
+          summary={
+            <>
+              <Stethoscope aria-hidden className="size-5 shrink-0" />
+              <span>Can GP visits change which plan costs less?</span>
+            </>
+          }
         >
-          <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-            <Stethoscope aria-hidden className="size-5 shrink-0" />
-            <span>Can GP visits change which plan costs less?</span>
-          </summary>
-          {gpOpen && <GpComparison offers={offers} storageKey={storageKey} />}
-        </details>
+          <GpComparison offers={offers} storageKey={storageKey} />
+        </ReviewDisclosure>
       )}
     </div>
   );

@@ -2,7 +2,16 @@
 import { GitBranch, Check } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { UIMessage } from "ai";
-import { keepTree, BRANCHES, readBranches, switchBranch } from "@/lib/branches";
+import {
+  activateDesk,
+  rememberPosition,
+  tabOnly,
+  TAB_ONLY,
+  keepTree,
+  BRANCHES,
+  readBranches,
+  switchBranch,
+} from "@/lib/branches";
 import { type TurnSummary, compareTurnSummaries } from "@/lib/turn-summary";
 import { formatZar } from "@/lib/engine/money";
 import { userFacingText } from "@/lib/intake";
@@ -22,6 +31,7 @@ export function Branches({
   disabled: boolean;
 }) {
   const [branches, setBranches] = useState(() => readBranches(chatId));
+  const [session, setSession] = useState(tabOnly);
   const [name, setName] = useState("");
   const [after, setAfter] = useState("");
   const [error, setError] = useState(() => {
@@ -44,6 +54,17 @@ export function Branches({
         : "";
     return [{ id: m.id, text: text.slice(0, 64) }];
   });
+  const suggestion = summary
+    ? {
+        medical: "Medical cover",
+        insurance: "Cover",
+        credit: "Repayment",
+        household: "Household",
+        scenario: "Care costs",
+      }[summary.category] +
+      " · Option " +
+      (branches.length + 1)
+    : "Branch " + branches.length;
   const selected = choices.find((c) => c.id === after) ?? choices.at(-1);
   function act(target?: string) {
     if (disabled || switching || !selected) return;
@@ -52,22 +73,22 @@ export function Branches({
       if (target === chatId) {
         const rows = branches.map((b) => (b.id === chatId ? { ...b, name: name.trim() } : b));
         sessionStorage.setItem(BRANCHES, JSON.stringify(rows));
-        if (!keepTree(true))
+        if (!session && !keepTree(true))
           setError("Renamed in this tab. Device storage is full or unavailable.");
         setBranches(rows);
+        window.dispatchEvent(new Event("truequote:rename"));
         setName("");
         return;
       }
+      rememberPosition(chatId);
       switchBranch(
         chatId,
         target ?? crypto.randomUUID().replaceAll("-", ""),
         summary,
-        target
-          ? undefined
-          : { after: selected.id, name: name.trim() || "Branch " + branches.length },
+        target ? undefined : { after: selected.id, name: name.trim() || suggestion },
       );
       setSwitching(true);
-      window.location.reload();
+      activateDesk();
     } catch {
       setError("Could not switch. Check tab storage or try again after a complete reply.");
     }
@@ -80,9 +101,26 @@ export function Branches({
       </summary>
       <div className="space-y-3 px-2 pb-2 text-body">
         <p>
-          Try a different follow-up. Branches save the chat and profile on this device. Delete
-          copies on the start screen.
+          Try a different follow-up. Branches include your chat and profile. Delete saved copies on
+          the start screen.
         </p>
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={session}
+            onChange={(e) => {
+              try {
+                sessionStorage.setItem(TAB_ONLY, e.target.checked ? "1" : "0");
+                setSession(e.target.checked);
+                window.dispatchEvent(new Event("truequote:rename"));
+              } catch {
+                setError("Could not change storage settings.");
+              }
+            }}
+          />
+          Keep new branch and scenario changes in this tab only
+        </label>
         <fieldset
           disabled={disabled || switching || !selected}
           className="min-w-0 space-y-3 disabled:opacity-60"
@@ -107,7 +145,7 @@ export function Branches({
               className={field}
               value={name}
               maxLength={48}
-              placeholder={"Branch " + branches.length}
+              placeholder={suggestion}
               onChange={(e) => setName(e.target.value)}
             />
           </label>

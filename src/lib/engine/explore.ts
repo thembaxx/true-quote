@@ -1,3 +1,4 @@
+import { readRand } from "../entry-values";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { eventShareCents } from "./medical";
 import { toCents, toZar } from "./money";
@@ -5,10 +6,8 @@ import { toCents, toZar } from "./money";
 export const MAX_GP_VISITS = 24;
 
 export function monthlyGap(monthly: number, input: string) {
-  const normalized = input.trim().replace(",", ".");
-  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const amount = Number(normalized);
-  if (amount > 100_000_000 || !Number.isFinite(monthly) || monthly < 0) return null;
+  const amount = readRand(input);
+  if (amount === null || !Number.isFinite(monthly) || monthly < 0) return null;
   return toZar(toCents(monthly) - toCents(amount));
 }
 

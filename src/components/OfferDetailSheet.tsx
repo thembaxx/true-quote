@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { ArrowBendUpLeft, Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -78,7 +79,29 @@ export function OfferDetailSheet() {
     if (!offer || blocked) return;
     replying.current = true;
     closeOffer();
-    replyToOffer(offer, field, value);
+    const names: Record<string, string> = {
+      "the catch": "catch",
+      "monthly cost": "monthlyZar",
+      "Annual premiums": "annualPremiumZar",
+      "Expected out-of-pocket": "annualShortfallZar",
+      "Excess per claim": "excessZar",
+      "Over a year": "annualZar",
+      "Interest rate a year": "annualRatePct",
+      "Instalment before fees": "monthlyInstalmentZar",
+      "Account fee a month": "monthlyFeeZar",
+      "Service fee a month": "monthlyServiceFeeZar",
+      "Credit life a month": "monthlyCreditLifeZar",
+      "Initiation fee once-off": "initiationFeeZar",
+      "Late-joiner penalty a month": "lateJoinerPenaltyZar",
+      "Cost of credit": "totalCostZar",
+    };
+    replyToOffer(
+      offer,
+      field,
+      value,
+      turnId ?? offer.messageId,
+      names[field] ?? OFFER_NUMERIC_ATTRIBUTES.find((a) => a.label === field)?.key,
+    );
   };
   const lock = async () => {
     if (!offer || blocked || opening) return;

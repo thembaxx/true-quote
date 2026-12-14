@@ -1,4 +1,5 @@
 "use client";
+import { signal } from "@/lib/quality";
 
 import {
   useCallback,
@@ -21,6 +22,11 @@ import { specHasIntake } from "@/lib/reply-text";
 // once a first answer streams in, seconds after load. Loading it lazily
 // keeps ~a third of the entry chunk out of first paint on low-end phones;
 // submitIntent/submitDetails preload it while the run is in flight.
+import { focusOf, presentation } from "@/lib/presentation";
+import type { ReplyTarget } from "@/lib/refine-event";
+const FocusedAnswer = dynamic(() =>
+  import("@/components/FocusedAnswer").then((m) => m.FocusedAnswer),
+);
 const AssistantReply = dynamic(
   () => import("@/components/AssistantReply").then((m) => m.AssistantReply),
   { ssr: false },
@@ -32,7 +38,17 @@ import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
-import { keepTree, BRANCHES, readBranches, rememberProfile } from "@/lib/branches";
+import {
+  activateDesk,
+  DESK_CHANGED,
+  rememberPosition,
+  restorePosition,
+  switchBranch,
+  keepTree,
+  BRANCHES,
+  readBranches,
+  rememberProfile,
+} from "@/lib/branches";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
 import { DeskBusyScope } from "@/components/streaming-context";
@@ -225,21 +241,39 @@ function messagesKey(chatId: string): string {
   return `truequote.messages.${chatId}`;
 }
 
-function readMessages(chatId: string): UIMessage[] {
+function readMessages(chatId: string): UIMessage[] | null {
+  let raw;
   try {
-    const raw = window.sessionStorage.getItem(messagesKey(chatId));
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed) ? (parsed as UIMessage[]) : [];
+    raw = sessionStorage.getItem(messagesKey(chatId));
   } catch {
     return [];
   }
+  if (!raw) return [];
+  try {
+    const data = JSON.parse(raw);
+    if (
+      Array.isArray(data) &&
+      data.every(
+        (m) =>
+          typeof m?.id === "string" &&
+          ["user", "assistant"].includes(m.role) &&
+          Array.isArray(m.parts) &&
+          m.parts.every((p: { type: string }) => typeof p?.type === "string"),
+      )
+    )
+      return data;
+  } catch {
+    /* A damaged transcript stays in storage until the user starts fresh. */
+  }
+  return null;
 }
 
-function saveMessages(chatId: string, messages: UIMessage[]): void {
+function saveMessages(chatId: string, messages: UIMessage[]): boolean {
   try {
     window.sessionStorage.setItem(messagesKey(chatId), JSON.stringify(messages));
+    return true;
   } catch {
-    // A full or refused store only costs the restored transcript, not the run itself.
+    return false;
   }
 }
 
@@ -256,7 +290,7 @@ const transport = new DeskTransport({
   api: "/api/generate-ui",
   prepareSendMessagesRequest: ({ id, messages }) => {
     if (id === unsubmittedChatId) unsubmittedChatId = null;
-    return { body: { id, messages } };
+    return { body: { id, messages: messages.filter((m) => !focusOf(m)) } };
   },
   prepareReconnectToStreamRequest: ({ id }) => ({
     api: `/api/generate-ui/resume?id=${encodeURIComponent(id)}`,
@@ -281,6 +315,18 @@ function profileWithAnswers(current: Profile, answers: IntakeAnswers): Profile {
 }
 
 export default function QuoteDesk() {
+  const [epoch, restart] = useState(0);
+  useEffect(() => {
+    function refresh() {
+      cachedChatId = null;
+      restart((n) => n + 1);
+    }
+    window.addEventListener(DESK_CHANGED, refresh);
+    return () => window.removeEventListener(DESK_CHANGED, refresh);
+  }, []);
+  return <DeskSession key={epoch} switched={epoch > 0} />;
+}
+function DeskSession({ switched }: { switched: boolean }) {
   // The chat id lives in the tab, so it is read as an external store rather than minted in
   // render: the server snapshot is empty, the first client render matches it, and the real
   // id arrives as a store change.
@@ -293,15 +339,54 @@ export default function QuoteDesk() {
     () => (chatId ? readBranches(chatId).find((b) => b.id === chatId)?.origins : undefined),
     [chatId],
   );
-  const initialMessages = useMemo(() => (chatId ? readMessages(chatId) : []), [chatId]);
-  const { messages, sendMessage, status, error, clearError, regenerate, stop } = useChat({
-    id: chatId ?? CHAT_PLACEHOLDER,
-    messages: initialMessages,
-    transport,
-    resume: true,
-    // Coalesce rapid token bursts before rendering the comparison tree.
-    throttle: 40,
-  });
+  const restored = useMemo(() => (chatId ? readMessages(chatId) : []), [chatId]);
+  useEffect(() => {
+    if (chatId && restored === null) signal("restore-failed");
+  }, [chatId, restored]);
+  const initialMessages = useMemo(() => restored ?? [], [restored]);
+  const [notice, setNotice] = useState("");
+  const [above, setAbove] = useState(false);
+  const [renames, renamed] = useState(0);
+  useEffect(() => {
+    const update = () => renamed((n) => n + 1);
+    window.addEventListener("truequote:rename", update);
+    return () => window.removeEventListener("truequote:rename", update);
+  }, []);
+  const branches = useMemo(() => {
+    void renames;
+    return chatId ? readBranches(chatId) : [];
+  }, [chatId, renames]);
+  useEffect(() => {
+    if (!chatId || !restored?.length) return;
+    let cancelled = false;
+    const cancel = () => {
+      cancelled = true;
+    };
+
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+    for (const type of events) window.addEventListener(type, cancel, { passive: true });
+
+    if (switched) document.getElementById("main")?.focus({ preventScroll: true });
+    const resize = new ResizeObserver(() => {
+      if (initialMessages.length && !cancelled) restorePosition(chatId);
+    });
+    const main = document.getElementById("main");
+    if (main) resize.observe(main);
+    return () => {
+      resize.disconnect();
+
+      for (const type of events) window.removeEventListener(type, cancel);
+    };
+  }, [chatId, initialMessages, switched, restored]);
+  const { messages, setMessages, sendMessage, status, error, clearError, regenerate, stop } =
+    useChat({
+      id: chatId ?? CHAT_PLACEHOLDER,
+      messages: initialMessages,
+      transport,
+      resume: true,
+      // Coalesce rapid token bursts before rendering the comparison tree.
+      throttle: 40,
+    });
   const [quote, setQuote] = useState<LockedQuote | null>(null);
   // The product whose propose round trip is in flight, so the tapped Shortlist
   // button can show its pending state instead of the sheet simply vanishing.
@@ -588,7 +673,7 @@ export default function QuoteDesk() {
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
   useEffect(() => {
-    if (!chatId || status === "streaming" || status === "error") return;
+    if (!chatId || restored === null || status === "streaming" || status === "error") return;
     const omitted = new Set(haltedIds);
     messages.forEach((message, index) => {
       if (message.role === "assistant" && haltedIds.has(message.id)) {
@@ -596,11 +681,18 @@ export default function QuoteDesk() {
         if (question?.role === "user") omitted.add(question.id);
       }
     });
-    saveMessages(
+    const wrote = saveMessages(
       chatId,
       messages.filter((message) => !omitted.has(message.id)),
     );
-  }, [chatId, messages, status, haltedIds]);
+    if (!wrote && messages.length) {
+      signal("save-failed");
+      const frame = requestAnimationFrame(() =>
+        setNotice("Tab storage is unavailable. Keep this page open to retain your work."),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [chatId, messages, status, haltedIds, restored]);
 
   const busy = status === "submitted" || status === "streaming";
   const connectionLost =
@@ -634,7 +726,22 @@ export default function QuoteDesk() {
   // versus its resolved deck), which silently dropped the pinned verdict
   // from the dock and disabled every lock in the phone what-if sheet while
   // the cards themselves read Matched.
+  const previousPriced = useMemo(
+    () =>
+      messages
+        .filter(
+          (m) =>
+            m.role === "assistant" &&
+            !focusOf(m) &&
+            !haltedIds.has(m.id) &&
+            m.id !== latestAssistant?.id &&
+            readTurnSummary(m),
+        )
+        .at(-1),
+    [messages, latestAssistant, haltedIds],
+  );
   const [builtTurn, setBuiltTurn] = useState<{
+    previous: ReturnType<typeof readTurnSummary>;
     assistantId: string;
     spec: ReturnType<BuildSpecFn>;
     report: ReturnType<typeof verifySpec> | null;
@@ -673,7 +780,26 @@ export default function QuoteDesk() {
             report = verifySpec(rendered, assistant.parts);
           }
         }
-        setBuiltTurn({ assistantId: assistant.id, spec, report });
+        let previous = null;
+        if (report?.ok && previousPriced) {
+          const prior = resolveRenderedSpec(buildSpec(previousPriced.parts), previousPriced.parts);
+          if (prior && specIsCheckable(prior)) {
+            const validated = verifySpec(prior, previousPriced.parts);
+            if (
+              validated.ok &&
+              validated.figures > 0 &&
+              !validated.warnings.some((w) => w.code === "untraced_prose")
+            )
+              previous = readTurnSummary(previousPriced);
+          }
+        }
+        if (
+          report?.ok &&
+          report.figures > 0 &&
+          !report.warnings.some((w) => w.code === "untraced_prose")
+        )
+          signal("first-verified");
+        setBuiltTurn({ assistantId: assistant.id, spec, report, previous });
       })
       .catch(() => {
         // Chunk failed to load: leave the turn unverified (no pinned
@@ -682,7 +808,7 @@ export default function QuoteDesk() {
     return () => {
       cancelled = true;
     };
-  }, [latestAssistant, status]);
+  }, [latestAssistant, status, previousPriced]);
 
   const latestReport =
     status === "ready" &&
@@ -708,13 +834,8 @@ export default function QuoteDesk() {
   // pinned verdict states the difference in its own figure, never a forecast.
   const summaryChange = useMemo(() => {
     if (!annualSummary) return null;
-    const assistants = messages.filter((message) => message.role === "assistant");
-    const previousAssistant = assistants.length >= 2 ? assistants[assistants.length - 2] : null;
-    return compareTurnSummaries(
-      previousAssistant ? readTurnSummary(previousAssistant) : null,
-      annualSummary,
-    );
-  }, [annualSummary, messages]);
+    return compareTurnSummaries(builtTurn?.previous, annualSummary);
+  }, [annualSummary, builtTurn]);
 
   // A latest turn waiting on its intake card is already telling the person
   // what to do next, so the run-level error card and the halted note stay
@@ -1061,7 +1182,39 @@ export default function QuoteDesk() {
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
   const submitIntent = useCallback(
-    (text: string) => {
+    (question: string, reply?: ReplyTarget) => {
+      const text = reply
+        ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + question
+        : question;
+      const source = [...messages].reverse().find((m) => m.role === "assistant" && !focusOf(m));
+      const focus = presentation(question, source?.id, reply);
+      if (
+        focus &&
+        source &&
+        !haltedIds.has(focus.turn) &&
+        !error &&
+        status === "ready" &&
+        !latestAwaitingDetails
+      ) {
+        shouldScroll.current = true;
+        setWhatIfOpen(false);
+        setMessages((current) => [
+          ...current,
+          {
+            id: crypto.randomUUID(),
+            role: "user",
+            metadata: { focus },
+            parts: [{ type: "text", text }],
+          },
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            metadata: { focus },
+            parts: [{ type: "text", text: "Follow-up on the original comparison." }],
+          },
+        ]);
+        return;
+      }
       void import("@/components/AssistantReply");
       void loadBuildSpec();
       shouldScroll.current = true;
@@ -1077,7 +1230,17 @@ export default function QuoteDesk() {
       absorbStatedProfile(text);
       void sendMessage({ text: composeIntent(text, profile) });
     },
-    [absorbStatedProfile, profile, sendMessage],
+    [
+      absorbStatedProfile,
+      profile,
+      sendMessage,
+      messages,
+      haltedIds,
+      error,
+      status,
+      setMessages,
+      latestAwaitingDetails,
+    ],
   );
 
   // The intake card hands its answers back here: the profile keeps what it can
@@ -1282,6 +1445,34 @@ export default function QuoteDesk() {
   }, []);
 
   const hasMessages = messages.length > 0;
+  useEffect(() => {
+    if (!chatId || !hasMessages || !restored) return;
+    const save = () => {
+      try {
+        if (sessionStorage.getItem(CHAT_KEY) === chatId) {
+          rememberPosition(chatId);
+          keepTree();
+        }
+      } catch {
+        /* Optional reading position. */
+      }
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, [chatId, hasMessages, restored]);
+  useEffect(() => {
+    const last = document.querySelectorAll<HTMLElement>("[data-user-turn]");
+    const node = last.item(last.length - 1);
+    if (!node) return;
+    const check = () =>
+      setAbove(
+        node.getBoundingClientRect().top >
+          window.innerHeight - (dockRef.current?.offsetHeight ?? 0),
+      );
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+    return () => window.removeEventListener("scroll", check);
+  }, [messages.length]);
   useIsomorphicLayoutEffect(() => {
     const dock = dockRef.current;
     if (!hasMessages || !dock) {
@@ -1376,6 +1567,18 @@ export default function QuoteDesk() {
                       <div className="welcome relative isolate flex flex-1 flex-col bg-page text-ink">
                         <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-8">
                           <Coast />
+                          {restored === null && (
+                            <div role="alert" className="relative mx-auto max-w-prose text-body">
+                              Could not open your saved conversation. New messages here won’t be
+                              saved.
+                              <button className="min-h-11 px-2 text-accent" onClick={activateDesk}>
+                                Retry restore
+                              </button>
+                              <button className="min-h-11 px-2 text-accent" onClick={newComparison}>
+                                Start fresh
+                              </button>
+                            </div>
+                          )}
                           <EmptyState
                             ready={Boolean(chatId)}
                             lastAsk={lastAsk}
@@ -1506,6 +1709,31 @@ export default function QuoteDesk() {
                               </motion.div>
                             );
                           }
+                          const focus = focusOf(message);
+                          if (focus) {
+                            const earlier = messages
+                              .slice(0, index)
+                              .filter(
+                                (m) =>
+                                  m.role === "assistant" && !focusOf(m) && !haltedIds.has(m.id),
+                              );
+                            const at = earlier.findIndex((m) => m.id === focus.turn);
+                            return (
+                              <div
+                                key={message.id}
+                                id={"answer-" + message.id}
+                                data-answer=""
+                                tabIndex={-1}
+                              >
+                                <FocusedAnswer
+                                  focus={focus}
+                                  source={earlier[at]}
+                                  previous={earlier[at - 1]}
+                                  chatId={chatId}
+                                />
+                              </div>
+                            );
+                          }
                           const precedingUser = messages[index - 1];
                           const refillText =
                             precedingUser?.role === "user"
@@ -1521,6 +1749,9 @@ export default function QuoteDesk() {
                             // for one arrival.
                             <motion.div
                               key={message.id}
+                              id={"answer-" + message.id}
+                              data-answer=""
+                              tabIndex={-1}
                               initial={false}
                               animate={{ opacity: 1 }}
                               className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
@@ -1618,9 +1849,45 @@ export default function QuoteDesk() {
                       </p>
                       <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
                         <div className="min-w-0">
+                          {above && (
+                            <button
+                              type="button"
+                              className="mx-auto block min-h-11 rounded-full bg-shell px-4 text-body text-accent"
+                              onClick={jumpToLatest}
+                            >
+                              New answer below ↓
+                            </button>
+                          )}
+                          {branches.length > 1 && chatId && (
+                            <div className="branch-arrival flex min-h-11 items-center justify-between gap-2 text-body">
+                              <span className="truncate">
+                                {branches.find((b) => b.id === chatId)?.name}
+                              </span>
+                              {branches[0].id !== chatId && (
+                                <button
+                                  type="button"
+                                  disabled={busy || !!error || !!openingProductId}
+                                  className="min-h-11 shrink-0 text-accent"
+                                  onClick={() => {
+                                    try {
+                                      rememberPosition(chatId);
+                                      switchBranch(chatId, branches[0].id, annualSummary);
+                                      activateDesk();
+                                    } catch {
+                                      setNotice("Unable to switch. Check tab storage.");
+                                    }
+                                  }}
+                                >
+                                  Back to original
+                                </button>
+                              )}
+                            </div>
+                          )}
+                          {notice && <p role="alert">{notice}</p>}
                           <AnimatePresence initial={false}>
                             {annualSummary && (
                               <motion.div
+                                className="pinned-summary"
                                 key="pinned-verdict"
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
