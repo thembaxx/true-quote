@@ -10,18 +10,18 @@
   /* names match the app sheet printed by draw.mjs --app; values follow the
    * Uber tokens in globals.css (this file's --primary is the blue
    * pill fill, white text). */
-  --ground: #fcfcfc; /* page ground: spec background */
-  --surface: #efefef; /* surface-1 panels: spec canvas-soft */
+  --ground: #f7f4ee; /* page ground: spec background */
+  --surface: #efeae1; /* surface-1 panels: spec canvas-soft */
   --raised: #ffffff; /* a filled inner well, hover rows */
-  --active: #efefef; /* the active nav pill (spec canvas-soft) */
-  --border: #e2e2e2; /* panel edges: spec surface-pressed hairline */
-  --rule: #e2e2e2; /* row rules inside tables */
-  --control: #4b4b4b; /* meaningful control borders (the edge step: spec hairline-mid) */
-  --text: #000000;
-  --muted: #4b4b4b; /* secondary text, labels: spec hairline-mid */
-  --faint: #4d4d4d; /* meta and placeholders: holds 7:1 on white and soft steps */
-  --accent: #0000ee; /* electric blue primary: data, focus, the selected thing */
-  --primary: #0000ee; /* primary pill fill: blue, white text */
+  --active: #ece7fb; /* the active nav pill (spec canvas-soft) */
+  --border: #e1dacd; /* panel edges: spec surface-pressed hairline */
+  --rule: #e1dacd; /* row rules inside tables */
+  --control: #57534b; /* meaningful control borders (the edge step: spec hairline-mid) */
+  --text: #171410;
+  --muted: #4e4a41; /* secondary text, labels: spec hairline-mid */
+  --faint: #504a40; /* meta and placeholders: holds 7:1 on white and soft steps */
+  --accent: #3e21c6; /* electric blue primary: data, focus, the selected thing */
+  --primary: #3e21c6; /* primary pill fill: blue, white text */
   --primary-ink: #ffffff;
   --positive: #0d5834; /* trust green deepened for text */
   --negative: #9c0f36; /* alert crimson */
@@ -32,12 +32,12 @@
   --pill-negative-ink: #9c0f36;
   --pill-warning-bg: #fdf3e3;
   --pill-warning-ink: #822c0e;
-  --pill-neutral-bg: #efefef;
-  --pill-neutral-ink: #262626;
+  --pill-neutral-bg: #efeae1;
+  --pill-neutral-ink: #2a2620;
   --chart-1: #000000;
-  --chart-2: #4b4b4b;
-  --chart-3: #0000ee; /* primary series fill: electric blue */
-  --chart-muted: #e2e2e2;
+  --chart-2: #55504a;
+  --chart-3: #3e21c6; /* primary series fill: electric blue */
+  --chart-muted: #e1dacd;
   --chart-mark: var(--text); /* a marked period in Charts.diverging: the second tone */
   --chart-span: 0.06; /* opacity of a shaded span (a selling window, an outage) */
   --grid: var(--rule); /* chart gridlines (charts.js) */
@@ -63,19 +63,19 @@
 }
 /* dark: one true-neutral ground, elevation by lightness; two greys that read apart (not #aaa beside #969696) */
 :root[data-theme="dark"] {
-  --ground: #000000;
-  --surface: #282828; /* spec black-elevated panels */
-  --raised: #1c1c1c; /* sunken wells under elevated panels */
-  --active: #282828;
-  --border: #2b2b2b;
-  --rule: #2b2b2b;
-  --control: #a8a8a8;
-  --text: #ffffff;
-  --muted: #d6d6d6;
-  --faint: #c4c4c4;
-  --accent: #b3b3ff; /* derived light blue accent text on dark (matches --color-accent) */
-  --primary: #0000ee; /* the blue pill stays blue in dark */
-  --primary-ink: #000000;
+  --ground: #131110;
+  --surface: #272320; /* spec black-elevated panels */
+  --raised: #1e1b18; /* sunken wells under elevated panels */
+  --active: #2c2350;
+  --border: #37322b;
+  --rule: #37322b;
+  --control: #b0a696;
+  --text: #f6f1e7;
+  --muted: #d8d2c4;
+  --faint: #c6bfaf;
+  --accent: #bca9ff; /* derived light blue accent text on dark (matches --color-accent) */
+  --primary: #3e21c6; /* the blue pill stays blue in dark */
+  --primary-ink: #ffffff;
   --positive: #3dd68c;
   --negative: #ff8dab;
   --warning: #fbbf24;
@@ -85,7 +85,7 @@
   --pill-negative-ink: #ff8dab;
   --pill-warning-bg: #2e2113;
   --pill-warning-ink: #fbbf24;
-  --pill-neutral-bg: #282828;
+  --pill-neutral-bg: #272320;
   --pill-neutral-ink: #ffffff;
   --chart-muted: #3d3d3d;
   --grid: #2b2b2b;

@@ -387,3 +387,13 @@ retries past the WebKit pre-hydration swallow); `e2e` runner tests for the
 same paths run against the reused dev server. Comprehension/task-success
 measurement per §6 remains the open product test — this upgrade is
 sequencing/proximity, not a proven comprehension win.
+
+Second pass (same day, operator directed full visual redesign): the token
+system itself changed — electric blue `#0000EE` on near-white replaced by
+signal violet `#3E21C6` on warm paper `#F7F4EE` (dark: warm black
+`#131110`, violet text lifted to `#BCA9FF`), sand wells, warm ink, a soft
+warm `shadow-rest`, violet primary pills with lift, rank-1 card violet
+wash/border, strengthened catch band. All 102 contrast pairs still clear
+AAA in both themes (`pnpm check:contrast`); frozen catalog and allowlist
+unchanged. Palette precomputed pair-by-pair before editing; screenshots
+(entry/onboarding/turn, phone + desktop) verified the result live.

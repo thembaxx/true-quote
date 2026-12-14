@@ -293,8 +293,10 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 ${
-        rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
+      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 shadow-rest ${
+        rank === 1
+          ? "border-accent/50 bg-accent-soft/35 dark:border-accent/35 dark:bg-accent-soft/40"
+          : "border-line"
       }`}
     >
       <header

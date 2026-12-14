@@ -9,74 +9,65 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Colour: Uber electric blue on near-white (design/uber.design.md)
-   * The spec's primitives land on this file's semantic tokens, so every
-   * component keeps reading purpose names while the values are the
-   * spec's: electric blue #0000EE is the action colour (every primary
-   * pill, accent text and the inline link; white on it is 9.40:1, the
-   * measured figure behind the spec's rounded claim); the page ground
-   * is the frontmatter background #FCFCFC with white shell cards on
-   * it, separated by hairlines, while pure black stays the band and
-   * dark-theme container (the spec's two-container system: black and
-   * white surfaces, blue for action). The border step is the spec's
-   * #4B4B4B: it is the meaningful edge here, and the strong hairline
-   * converges on it; the soft decorative hairline keeps the derived
-   * surface-pressed step from the previous theme.
+  /* ---- Colour: signal violet on warm paper (2026-12-14 redesign) --------
+   * One chromatic action colour — signal violet #3E21C6 — on warm neutrals:
+   * paper #F7F4EE ground, white shell cards, sand wells (#EFEAE1) and warm
+   * ink #171410, separated by warm hairlines. White on the violet pill
+   * measures 9.38:1; violet text clears AAA (7:1) on paper and shell.
+   * Semantic colours stay functional and distinct from the primary: catch
+   * burnt amber, verify forest green, warn crimson (errors only). Dark
+   * derives by polarity on warm black #131110 (see the dark block): the
+   * violet fill stays constant while violet text lifts to #BCA9FF.
    *
    * Measured fences, held by `check:contrast` at WCAG enhanced (AAA):
-   * 7:1 text, 4.5:1 large, 3:1 meaningful UI. Body grey #5E5E5E
-   * (6.48:1 on white) still carries large and meta text only as
-   * --color-ink-mute; secondary sentence text sits at #4B4B4B. Blue on
-   * black measures 2.23:1, so blue never carries text or focus on a
-   * black ground: in dark the accent and link roles lift to a derived
-   * light blue that holds AAA on the dark surfaces. Fine print is
-   * decision text here, so that bar does not bend.
+   * 7:1 text, 4.5:1 large, 3:1 meaningful UI. Fine print is decision text
+   * here, so that bar does not bend in either theme.
    * -------------------------------------------------------------------- */
-  --color-ls-purple: #0000ee; /* legacy raw-token name; now the electric blue primary */
-  --color-hero: #000000; /* black container band; constant across themes (not the blue action colour) */
+  --color-ls-purple: #3e21c6; /* legacy raw-token name; now the signal violet primary */
+  --color-hero: #14110d; /* black container band; constant across themes (not the blue action colour) */
   --color-on-hero: #ffffff;
   --color-on-hero-soft: #ffffff; /* spec text-muted: white secondary text on black bands (21:1 on hero) */
-  --color-sunshine: #0000ee; /* legacy alias; converges on the primary */
-  --color-announcement: #0000ee;
+  --color-sunshine: #3e21c6; /* legacy alias; converges on the primary */
+  --color-announcement: #3e21c6;
   --color-on-announcement: #ffffff;
-  --color-tangerine: #0000cc; /* legacy raw-token name; now accent-deep (pressed blue) */
-  --color-link-blue: #0000ee; /* spec link colour: the only chromatic value (9.40:1 on white) */
+  --color-tangerine: #341ba6; /* legacy raw-token name; now accent-deep (pressed violet) */
+  --color-link-blue: #3e21c6; /* link colour: the signal violet (9.38:1 on white) */
   --color-trust-green: #0d5834; /* keeps the verify green (functional, not brand) */
   --color-alert-red: #9c0f36; /* keeps the warn crimson (functional, not brand) */
   --color-brand-mark: #ffffff; /* white receipt glyph inside the brand tile */
-  --color-mark-bg: #0000ee; /* primary brand-mark square */
-  --color-mark-ink: #0000ee; /* primary check inside the white receipt */
-  --color-canvas: #fcfcfc; /* spec background: the near-white page ground */
-  --color-canvas-light: #fcfcfc;
-  --color-canvas-deep: #efefef; /* spec canvas-soft as the deep well step */
+  --color-mark-bg: #3e21c6; /* primary brand-mark square */
+  --color-mark-ink: #3e21c6; /* primary check inside the white receipt */
+  --color-canvas: #f7f4ee; /* the warm paper page ground */
+  --color-canvas-light: #f7f4ee;
+  --color-canvas-deep: #efeae1; /* spec canvas-soft as the deep well step */
   --color-surface: #ffffff; /* spec canvas: white card surface */
-  --color-surface-1: #efefef;
-  --color-surface-2: #f3f3f3; /* spec canvas-softer: nested-input wash */
+  --color-surface-1: #efeae1;
+  --color-surface-2: #f3efe7; /* spec canvas-softer: nested-input wash */
   --color-surface-raised: #ffffff;
-  --color-page: #fcfcfc;
+  --color-page: #f7f4ee;
   --color-shell: #ffffff;
-  --color-inset: #efefef; /* canvas-soft wells under white shell cards */
-  --color-muted: #efefef;
-  --color-line: #e2e2e2; /* spec surface-pressed dividers: decorative lines only */
-  --color-line-strong: #4b4b4b; /* spec border: the strong hairline step (meaningful borders sit on --color-edge, same hex) */
-  --color-hairline: #e2e2e2;
-  --color-hairline-mute: #afafaf;
-  --color-divider-soft: #e2e2e2;
-  --color-surface-app: #efefef;
-  --color-link: #0000ee; /* spec link-blue carries inline link text (9.40:1 on white) */
-  --color-edge: #4b4b4b; /* spec hairline-mid; >= 3:1 meaningful boundaries */
-  --color-ink: #000000; /* spec ink: pure black text (21:1 on white) */
-  --color-ink-muted: #4b4b4b; /* spec hairline-mid secondary text (8.72:1 on white); spec body is fenced at ink-mute */
-  --color-ink-subtle: #4d4d4d; /* one step lighter; still 7.35:1 on the canvas-soft well */
-  --color-ink-soft: #262626; /* 50% mix of ink and hairline-mid, between the two */
-  --color-ls-gray: #afafaf; /* legacy raw-token name; now the spec mute hairline step */
-  --color-ink-faint: #afafaf; /* decorative/disabled steps only, as before */
-  --color-ink-mute: #5e5e5e; /* spec body: meta and large text only (fenced in check:contrast) */
-  --color-ink-disabled: #afafaf;
-  --color-accent: #0000ee; /* primary text & focus (9.40:1 on white) */
-  --color-accent-fill: #0000ee; /* primary pill fill */
-  --color-accent-deep: #0000cc; /* derived pressed blue: hover/pressed on the blue pill (white on it: 11.22:1) */
-  --color-accent-soft: #efefef; /* spec canvas-soft wash under primary text */
+  --color-inset: #efeae1; /* canvas-soft wells under white shell cards */
+  --color-muted: #efeae1;
+  --color-line: #e1dacd; /* spec surface-pressed dividers: decorative lines only */
+  --color-line-strong: #55504a; /* spec border: the strong hairline step (meaningful borders sit on --color-edge, same hex) */
+  --color-hairline: #e1dacd;
+  --color-hairline-mute: #a89f91;
+  --color-divider-soft: #e1dacd;
+  --color-surface-app: #efeae1;
+  --color-link: #3e21c6; /* spec link-blue carries inline link text (9.40:1 on white) */
+  --color-edge: #57534b; /* spec hairline-mid; >= 3:1 meaningful boundaries */
+  --color-ink: #171410; /* spec ink: pure black text (21:1 on white) */
+  --color-ink-muted: #4e4a41; /* spec hairline-mid secondary text (8.72:1 on white); spec body is fenced at ink-mute */
+  --color-ink-subtle: #504a40; /* one step lighter; still 7.35:1 on the canvas-soft well */
+  --color-ink-soft: #2a2620; /* 50% mix of ink and hairline-mid, between the two */
+  --color-ls-gray: #a89f91; /* legacy raw-token name; now the spec mute hairline step */
+  --color-ink-faint: #a89f91; /* decorative/disabled steps only, as before */
+  --color-ink-mute: #6e675c; /* spec body: meta and large text only (fenced in check:contrast) */
+  --color-ink-disabled: #a89f91;
+  --color-accent: #3e21c6; /* primary text & focus (9.38:1 on white) */
+  --color-accent-fill: #3e21c6; /* primary pill fill */
+  --color-accent-deep: #341ba6; /* pressed violet: hover/pressed on the violet pill */
+  --color-accent-soft: #ece7fb; /* violet wash under primary text */
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36; /* semantic crimson for errors only */
   --color-warn-soft: #fdecef;
@@ -86,24 +77,24 @@
   --color-verify: #0d5834; /* forest green for verified matches */
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #e9f9ef; /* mint-tinted white on forest green */
-  --color-sun: #0000ee; /* decorative sun dot takes the primary */
+  --color-sun: #3e21c6; /* decorative sun dot takes the primary */
   --color-scrim: rgb(0 0 0 / 0.42); /* ink scrim, from the primary */
 
-  /* Brand scale derived from the primary: tints of #0000EE toward
+  /* Brand scale derived from the primary: tints of #3E21C6 toward
    * white (25-400), the primary at 500, shades toward black (600-900
    * is the ink). Steps stay constant across themes, like a logo. */
-  --color-brand-25: #f0f0fe;
-  --color-brand-50: #e0e0fd;
-  --color-brand-100: #ccccfc;
-  --color-brand-200: #a6a6f9;
-  --color-brand-300: #7373f6;
-  --color-brand-400: #4040f2;
-  --color-brand-500: #0000ee;
-  --color-brand-600: #0000cc;
-  --color-brand-700: #000099;
-  --color-brand-800: #000066;
-  --color-brand-850: #00004d;
-  --color-brand-900: #000000;
+  --color-brand-25: #f5f2fe;
+  --color-brand-50: #e9e3fd;
+  --color-brand-100: #d3c8fb;
+  --color-brand-200: #b09ff6;
+  --color-brand-300: #8668ee;
+  --color-brand-400: #5f3bdd;
+  --color-brand-500: #3e21c6;
+  --color-brand-600: #341ba6;
+  --color-brand-700: #2a147f;
+  --color-brand-800: #1d0e5c;
+  --color-brand-850: #150844;
+  --color-brand-900: #0d0530;
 
   /* UberMove / UberMoveText are proprietary, so the spec's own
    * substitutes stand in: Geist 700 for the display role (the spec's
@@ -218,14 +209,14 @@
   --spacing-band-x: 3rem; /* spec scale macro step: 48px container gutter */
   --spacing-cta-x: 1rem; /* spec button horizontal padding step: 16px */
 
-  /* ---- Uber elevation: flat, then the spec's three drops ----------------
-   * Level 0 flat is the default: cards lean on hairlines and the
-   * polarity flip between white surfaces and black bands. The spec's
-   * three shadow levels survive only where chrome floats (menus,
-   * sheets, the docked widget): Level 1 subtle drop on elevated
-   * cards, Level 2 card drop on sheets and dialogs, Level 3 pill
-   * float on floating pills. All pure-black alphas, per spec. */
-  --shadow-rest: none;
+  /* ---- Elevation: a warm rest drop, then the spec's three drops -------
+   * Resting surfaces carry one soft warm drop (shadow-rest) so white
+   * cards sit on the paper ground instead of melting into it; the spec's
+   * three shadow levels survive where chrome floats (menus, sheets, the
+   * docked widget): Level 1 subtle drop on elevated cards, Level 2 card
+   * drop on sheets and dialogs, Level 3 pill float on floating pills.
+   * Dark keeps rest flat: drops do not read on warm black. */
+  --shadow-rest: 0 1px 2px rgb(23 19 12 / 0.05), 0 10px 28px rgb(23 19 12 / 0.06);
   --shadow-lift: 0 4px 16px rgb(0 0 0 / 0.12);
   --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.16);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
@@ -263,42 +254,37 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Dark is derived by polarity, per the spec's two-container read:
-   * the page is the black container, cards step up through the grey
-   * ladder, and the blue action colour stays blue as a fill (white on
-   * it holds 9.40:1 in both themes). Blue cannot carry text or focus
-   * on black (2.23:1 measured), so the dark accent and link text roles
-   * lift to a derived light blue (#B3B3FF: 10.81:1 on the black page,
-   * 7.59:1 on the elevated card) -- the spec's claimed blue-on-black
-   * ratios do not measure out, and the AAA contract here does. */
-  --color-canvas: #000000;
-  --color-canvas-deep: #1c1c1c; /* sunken well step under elevated cards */
-  --color-surface: #282828; /* spec black-elevated card surface */
-  --color-surface-1: #282828;
-  --color-surface-2: #1c1c1c;
-  --color-surface-raised: #282828;
-  --color-page: #000000;
-  --color-shell: #282828;
-  --color-inset: #1c1c1c; /* wells sit below the elevated card step */
-  --color-muted: #1c1c1c;
+  /* Dark derives by polarity on warm black: cards step up the warm
+   * ladder, the violet fill stays constant (white on it holds 9.38:1 in
+   * both themes), and violet text lifts to #BCA9FF, which clears AAA on
+   * the dark surfaces (fenced by check:contrast, not claimed). */
+  --color-canvas: #131110;
+  --color-canvas-deep: #1e1b18; /* sunken well step under elevated cards */
+  --color-surface: #272320; /* spec black-elevated card surface */
+  --color-surface-1: #272320;
+  --color-surface-2: #1e1b18;
+  --color-surface-raised: #272320;
+  --color-page: #131110;
+  --color-shell: #272320;
+  --color-inset: #1e1b18; /* wells sit below the elevated card step */
+  --color-muted: #1e1b18;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
-  --color-edge: #a8a8a8; /* derived grey clearing 3:1 on every dark surface */
-  --color-link: #b3b3ff; /* derived light blue carries link text on black in dark */
-  --color-link-blue: #b3b3ff; /* shares the lifted dark link step */
-  --color-link-blue: #ffffff; /* derived: browser blue fails on black, lifts to link-on-dark */
-  --color-ink: #ffffff;
-  --color-ink-muted: #d6d6d6;
-  --color-ink-subtle: #c4c4c4;
-  --color-ink-soft: #e8e8e8;
-  --color-ink-mute: #a8a8a8; /* spec body fenced role, lifted for dark (large text) */
-  --color-ink-faint: #8f8f8f;
-  --color-accent: #b3b3ff; /* derived light blue: accent text step on black */
-  --color-accent-fill: #0000ee; /* the blue pill stays blue in both themes */
-  --color-accent-deep: #0000cc; /* pressed blue, constant across themes */
-  --color-accent-soft: #282828;
-  --color-mark-bg: #0000ee; /* constant across themes */
-  --color-mark-ink: #0000ee;
+  --color-edge: #b0a696; /* derived grey clearing 3:1 on every dark surface */
+  --color-link: #bca9ff; /* derived light violet carries link text on warm black in dark */
+  --color-link-blue: #bca9ff; /* shares the lifted dark link step */
+  --color-ink: #f6f1e7;
+  --color-ink-muted: #d8d2c4;
+  --color-ink-subtle: #c6bfaf;
+  --color-ink-soft: #ede7da;
+  --color-ink-mute: #a79e8e; /* spec body fenced role, lifted for dark (large text) */
+  --color-ink-faint: #8d8574;
+  --color-accent: #bca9ff; /* derived light violet: accent text step on warm black */
+  --color-accent-fill: #3e21c6; /* the violet pill stays violet in both themes */
+  --color-accent-deep: #341ba6; /* pressed violet, constant across themes */
+  --color-accent-soft: #2c2350;
+  --color-mark-bg: #3e21c6; /* constant across themes */
+  --color-mark-ink: #3e21c6;
   --color-on-accent: #ffffff;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;

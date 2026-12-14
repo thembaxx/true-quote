@@ -10,9 +10,9 @@ export type ButtonSize = "sm" | "md";
 
 /**
  * Variants, per the Uber button spec (design/uber.design.md).
- * `primary` is the electric blue pill: accent-fill #0000EE with white
- * text at 9.40:1, hover/pressed deepening to pressed blue #0000CC
- * (11.22:1). The fill stays blue in dark. `secondary` is the white
+ * `primary` is the signal-violet pill: accent-fill #3E21C6 with white
+ * text at 9.38:1 and a lift shadow, hover/pressed deepening to the
+ * pressed violet. The fill stays violet in dark. `secondary` is the white
  * pill with the 1px ink border that separates it from a plain
  * sign-in chip (ink flips with the theme, so the outline stays the
  * foreground step in dark too). `ghost` is text-only; `danger` is
@@ -21,7 +21,7 @@ export type ButtonSize = "sm" | "md";
  */
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent shadow-lift [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
     "border border-ink bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
