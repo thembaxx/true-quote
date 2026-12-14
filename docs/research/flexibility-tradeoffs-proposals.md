@@ -21,6 +21,7 @@ actually recur are: discoverability, adoption/learning, spatial stability,
 error consequences under uncertainty, and bandwidth/input constraints.
 
 QuoteDesk's cell in that space is specific [E+I: research §4.1, §7.2]:
+
 - **Encounter frequency: low.** Annual, anxious comparison — not daily use.
 - **Preference uncertainty + task difficulty + set complexity: high.**
   71 medical schemes (CMS 2023); open schemes average ~6–7 benefit options
@@ -34,7 +35,7 @@ QuoteDesk's cell in that space is specific [E+I: research §4.1, §7.2]:
 
 Chernev et al.'s moderators (preference uncertainty, task difficulty, set
 complexity, effort-minimising goal) are plausibly all elevated here
-[E: §3.3], so the *conditional* choice-overload findings are more relevant
+[E: §3.3], so the _conditional_ choice-overload findings are more relevant
 to QuoteDesk than the universal law (refuted, mean ≈ 0) ever was. Every
 flexibility addition must therefore name which moderator it reduces —
 or be rejected.
@@ -95,7 +96,7 @@ or be rejected.
 - **Change:** (a) Labelling honest effort on the tuner entry ("Adjust
   details" already exists — add count + consequence: "4 details ·
   re-prices from the same rate table"). (b) Prefer slider/stepper direct
-  manipulation over prose RefineButtons for *numeric* what-ifs — revision
+  manipulation over prose RefineButtons for _numeric_ what-ifs — revision
   by manipulation beat chat-only revision 50% faster in DirectGPT
   [E: §4.2], cited correctly here (manipulation, not model arrangement).
   (c) Household panel (~13 controls, broadest surface) should not expose
@@ -128,7 +129,7 @@ or be rejected.
   Squint mobile pack (`PJT-B9Z4`: Payment Swipe, Cash App Transfer,
   ChatGPT photo-attach gesture, path-menu) hints at gesture/chat-native
   manipulation — used as a hint only; hidden gestures fail the adoption
-  evidence, so the accelerator must be *visible*.
+  evidence, so the accelerator must be _visible_.
 - **Cost:** Entry-state composition from existing stores. **No new tool;
   new component only if a recents row needs one — price the unfreeze.**
 - **Falsifier:** Returning-user time-to-quote vs fresh-start cohort;
@@ -140,7 +141,7 @@ or be rejected.
 - **Change:** Keep verification/audit disclosure, but render order stays:
   verdict/cards → compare differences → caveats → workings on demand.
   (In `AssistantReply`, `UnderwritingAuditFeed` currently renders at
-  line 264, before `LiveTuner` at 341 — audit the *rendered* order on
+  line 264, before `LiveTuner` at 341 — audit the _rendered_ order on
   mobile before changing anything.)
 - **Why:** Transparency disclosure both builds mental models and harms
   (distraction, error visibility, broken heuristics) in the same
@@ -167,14 +168,14 @@ or be rejected.
 
 ## Explicit rejects (flexibility that fails its own cost-benefit)
 
-| Tempting addition | Why rejected |
-|---|---|
-| Simple/advanced two-mode toggle | No controlled evidence located; mode-error + transition costs predicted [E: §3.11, §6 Q3]. Expertise reversal is handled contextually (intake, diffs-only, remembered state), not by a global mode. |
-| Density / compact-view toggle | No dose–response evidence [E: §3.11]; compact density collides with 16px body / 44px target judgment rules and low-bandwidth mobile reality. |
-| Keyboard-shortcut system | Provision≠adoption [E: §3.6]; wrong population (mobile-only). See P4. |
-| Adaptive re-ranking / personalised arrangement | Mixed-to-weak base [E: §3.8]; stability cost [E: §3.8]; trust-as-endorsement risk [I: §3.10]. P1 instead. |
-| More entry categories / card types "for optionality" | H3 ("unclear needs → diversity helps") is unevidenced as stated [E: §1]; feature fatigue shows pre-use capability appeal reverses post-use [E: §3.2]. Freeze gate already prices this — use it. |
-| Education/detail dumps to fix choice errors | Meta-analytic effect ≈0.1% variance, decaying [E: §4.1]. Just-in-time catch/differences is the supported remainder. |
+| Tempting addition                                    | Why rejected                                                                                                                                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Simple/advanced two-mode toggle                      | No controlled evidence located; mode-error + transition costs predicted [E: §3.11, §6 Q3]. Expertise reversal is handled contextually (intake, diffs-only, remembered state), not by a global mode. |
+| Density / compact-view toggle                        | No dose–response evidence [E: §3.11]; compact density collides with 16px body / 44px target judgment rules and low-bandwidth mobile reality.                                                        |
+| Keyboard-shortcut system                             | Provision≠adoption [E: §3.6]; wrong population (mobile-only). See P4.                                                                                                                               |
+| Adaptive re-ranking / personalised arrangement       | Mixed-to-weak base [E: §3.8]; stability cost [E: §3.8]; trust-as-endorsement risk [I: §3.10]. P1 instead.                                                                                           |
+| More entry categories / card types "for optionality" | H3 ("unclear needs → diversity helps") is unevidenced as stated [E: §1]; feature fatigue shows pre-use capability appeal reverses post-use [E: §3.2]. Freeze gate already prices this — use it.     |
+| Education/detail dumps to fix choice errors          | Meta-analytic effect ≈0.1% variance, decaying [E: §4.1]. Just-in-time catch/differences is the supported remainder.                                                                                 |
 
 ## Measurement (existing instruments only)
 

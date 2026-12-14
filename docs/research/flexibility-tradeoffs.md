@@ -5,8 +5,8 @@ not propose product or UI changes for any specific product.
 **Date:** 13 December 2026
 **Inspired by:** <https://rpdc.xiaohongshu.com/52-design-principles/flexibility-tradeoffs>
 ("Flexibility Tradeoffs" / 多功能代价, RPDC 52 Design Principles; citing Lidwell,
-Holden & Butler, *Universal Principles of Design* (2010), pp. 102–103, and
-Nielsen, *Usability Engineering* (1993))
+Holden & Butler, _Universal Principles of Design_ (2010), pp. 102–103, and
+Nielsen, _Usability Engineering_ (1993))
 
 **Method note.** Everything found was treated as a hypothesis until a primary or
 official source could be inspected. Load-bearing claims below cite a URL that was
@@ -18,7 +18,7 @@ official statistics). Evidence is graded:
 - **(3) Expert opinion / textbook assertion** — heuristics, practitioner guidance, theory without direct test in the cited source.
 - **(4) Marketing / anecdote / industry report** — press, vendor, or retrospective story.
 
-"Not found" below means *not found in the searches run for this review* (OpenAlex,
+"Not found" below means _not found in the searches run for this review_ (OpenAlex,
 Firecrawl web search, publisher pages, official statistics). It is not proof that
 no study exists anywhere.
 
@@ -29,13 +29,13 @@ no study exists anywhere.
 The RPDC page (Chinese, with English title) stitches together **two different
 principles** and one anecdote. Decomposed into testable hypotheses:
 
-| # | Hypothesis as presented on the page | Immediate problem |
-|---|---|---|
-| H1 | "As product features increase, usability and operability decrease" (Swiss-army-knife metaphor, from Lidwell et al.). | No dose, no measure, no boundary conditions. Feature *count* is not a usability variable by itself. |
-| H2 | Mechanism: more features → more cognitive burden → more complexity → harder to learn. | "Cognitive load" asserted, not measured; no primary study cited for the mechanism. |
-| H3 | If user needs are unclear, many features help (future extensibility); if needs are clear, a single focused feature improves usability. | Plausible conditional claim, but presented without evidence and without defining "clear". |
-| H4 | Instagram proof case: Burbn was cut down to photo-sharing; the simplified Instagram gained >100,000 users in under a week, "the fastest-growing app". | Causal attribution from a growth anecdote. See §3.2. |
-| H5 | Nielsen heuristic #7 "Flexibility and efficiency of use": accelerators unseen by novices speed up experts; allow users to tailor frequent actions; serve novices *and* experienced users; don't let unnecessary information occupy important space. | This is a *different* principle from H1 (see §2). The page merges them. |
+| #   | Hypothesis as presented on the page                                                                                                                                                                                                                 | Immediate problem                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| H1  | "As product features increase, usability and operability decrease" (Swiss-army-knife metaphor, from Lidwell et al.).                                                                                                                                | No dose, no measure, no boundary conditions. Feature _count_ is not a usability variable by itself. |
+| H2  | Mechanism: more features → more cognitive burden → more complexity → harder to learn.                                                                                                                                                               | "Cognitive load" asserted, not measured; no primary study cited for the mechanism.                  |
+| H3  | If user needs are unclear, many features help (future extensibility); if needs are clear, a single focused feature improves usability.                                                                                                              | Plausible conditional claim, but presented without evidence and without defining "clear".           |
+| H4  | Instagram proof case: Burbn was cut down to photo-sharing; the simplified Instagram gained >100,000 users in under a week, "the fastest-growing app".                                                                                               | Causal attribution from a growth anecdote. See §3.2.                                                |
+| H5  | Nielsen heuristic #7 "Flexibility and efficiency of use": accelerators unseen by novices speed up experts; allow users to tailor frequent actions; serve novices _and_ experienced users; don't let unnecessary information occupy important space. | This is a _different_ principle from H1 (see §2). The page merges them.                             |
 
 None of H1–H5 is supported on the page by a primary experiment. The page's own
 references are a textbook (Lidwell et al.), Nielsen's 1993 book, a marketing blog
@@ -43,11 +43,11 @@ references are a textbook (Lidwell et al.), Nielsen's 1993 book, a marketing blo
 
 ## 2. Two principles are being conflated
 
-| | Lidwell "Flexibility Tradeoffs" | Nielsen heuristic #7 |
-|---|---|---|
-| Core claim | Adding capabilities trades capability against ease of use. | Provide accelerators for experts that don't burden novices; let users tailor frequent actions. |
-| Remedy implied | Fewer, single-purpose features (or: keep options open when needs are unknown). | *Keep* the feature, add a fast path (shortcut, gesture, customization) alongside the discoverable path. |
-| Evidence class in source | Textbook assertion + metaphor | Practitioner heuristic (Nielsen & Molich lineage), presented by NNGroup with examples and "tips", not trials |
+|                          | Lidwell "Flexibility Tradeoffs"                                                | Nielsen heuristic #7                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Core claim               | Adding capabilities trades capability against ease of use.                     | Provide accelerators for experts that don't burden novices; let users tailor frequent actions.               |
+| Remedy implied           | Fewer, single-purpose features (or: keep options open when needs are unknown). | _Keep_ the feature, add a fast path (shortcut, gesture, customization) alongside the discoverable path.      |
+| Evidence class in source | Textbook assertion + metaphor                                                  | Practitioner heuristic (Nielsen & Molich lineage), presented by NNGroup with examples and "tips", not trials |
 
 Conflating them hides the real question: **flexibility for whom, at what
 encounter frequency, with what discoverability cost, and reversible by whom?**
@@ -61,7 +61,7 @@ single flexibility↔efficiency axis.
 ### 3.1 Nielsen's heuristics as "principles" — expert guidance, not validated laws (3)
 
 Nielsen's ten heuristics originate in heuristic-evaluation practice (Nielsen &
-Molich, CHI 1990; Nielsen, *Usability Engineering*, 1993). NNGroup's current
+Molich, CHI 1990; Nielsen, _Usability Engineering_, 1993). NNGroup's current
 presentation of #7 says accelerators "unseen by the novice user" speed up experts
 and lists tips (keyboard shortcuts, gestures, personalization, customization)
 with a map-shortcut example — practitioner exposition, not an experiment:
@@ -79,11 +79,11 @@ it makes it unproven as stated.
 ### 3.2 "More features = worse usability" and the Burbn/Instagram case
 
 **Feature fatigue (2, later (1)-adjacent).** Thompson, Hamilton & Rust (2005,
-*Journal of Marketing Research*, three studies) found consumers weight
-*capability* before use and *usability* after use, so high-feature products are
+_Journal of Marketing Research_, three studies) found consumers weight
+_capability_ before use and _usability_ after use, so high-feature products are
 chosen pre-purchase and regretted post-use:
 <https://doi.org/10.1509/jmkr.2005.42.4.431>. This is the strongest primary
-support for a version of H1 — but it is about *product evaluation over time* for
+support for a version of H1 — but it is about _product evaluation over time_ for
 consumer devices, not a law that feature count mechanically lowers task
 usability for every user and task. A Harvard Business Review popularization
 ("Defeating feature fatigue", 2006) restates it without new data.
@@ -97,7 +97,7 @@ TechCrunch reported on 13 Oct 2010 that Instagram "crossed 100,000 users" after
 Retrospectively, the NYT reports the founders noticed early Burbn users
 overwhelmingly used photo features and retooled around sharing:
 <https://www.nytimes.com/2018/09/25/technology/instagram-celebrities-cultural-powerhouse.html>.
-None of these sources isolates *feature removal* as the cause. Confounders are
+None of these sources isolates _feature removal_ as the cause. Confounders are
 obvious and documented in the same coverage: novel filters, iPhone-only timing,
 press attention, and the founders' seeded networks (the NYT's 2012 account is
 literally about networking:
@@ -128,15 +128,15 @@ feature-fatigue evaluation sense.**
 - Chernev, Böckenholt & Goodman (99 observations, N = 7,202) argue the average
   hides conditional effects: overload emerges with choice-set complexity,
   decision-task difficulty, preference uncertainty, and an effort-minimizing
-  goal; *with moderators modelled*, they report a significant overall effect,
+  goal; _with moderators modelled_, they report a significant overall effect,
   "counter to prior meta-analytic research":
   <https://doi.org/10.1016/j.jcps.2014.08.002>. Grade (1), contested.
 
 **Synthesis (evidence, not opinion):** the 2010 vs 2015 meta-analyses disagree
 on the headline because of moderator modelling. The defensible statement is
-conditional: *large assortments sometimes hurt, sometimes help, sometimes do
+conditional: _large assortments sometimes hurt, sometimes help, sometimes do
 nothing, depending on preference certainty, task difficulty, assortment
-structure/description, and decision goal.* "Too many options overwhelm people"
+structure/description, and decision goal._ "Too many options overwhelm people"
 as a blanket UI rule is **unsupported**; "number of options alone predicts harm"
 is **false** on the meta-analytic average. No large preregistered direct
 replication of the jam paradigm was located in this review; the universal claim
@@ -147,7 +147,7 @@ rests on a small set of vivid small studies plus conditional meta-effects.
 Hick (1952) / Hyman (1953): choice reaction time grows roughly with log₂ of the
 number of equiprobable stimulus–response alternatives. The CHI 2020 review
 "How Relevant is Hick's Law for HCI?" makes four points designers rarely quote:
-(1) the law speaks *against*, not for, "less is better" (log growth means added
+(1) the law speaks _against_, not for, "less is better" (log growth means added
 alternatives get cheaper at the margin); (2) log-shaped timing data are not
 automatically Hick's law; (3) the stimulus–response paradigm is rarely the HCI
 task, where choice RT can often be treated as constant; (4) visual search and
@@ -157,7 +157,7 @@ chunking change the function) are reviewed at
 <https://pmc.ncbi.nlm.nih.gov/articles/PMC3031137/>.
 
 Menu evidence agrees with the critique. Larson & Czerwinski (1998) manipulated
-web depth/breadth: increased depth harmed search, but a *medium* depth/breadth
+web depth/breadth: increased depth harmed search, but a _medium_ depth/breadth
 condition outperformed the broadest, shallowest structure overall:
 <https://doi.org/10.1145/274644.274649>. Visual grouping in menus helps only
 when the underlying semantic organization is present; cues tied to a poor
@@ -174,7 +174,7 @@ remains (1) inside forced-choice reaction-time paradigms.
 Fitts's law (movement time vs distance/target-width, Shannon formulation) is one
 of the most replicated results in HCI for pointing; the Shannon form fixes the
 negative-ID pathology for rectangular targets:
-<https://doi.org/10.1145/142750.142794>. It predicts *movement time* under a
+<https://doi.org/10.1145/142750.142794>. It predicts _movement time_ under a
 speed–accuracy tradeoff. It does **not** by itself prove "bigger targets are
 always better" in touch interfaces, where finger occlusion, spacing, handedness
 and one-hand reach enter. Parhi, Karlson & Bederson (2006), two-phase study of
@@ -215,8 +215,8 @@ evidence that 24 px is "optimal" for any population.
 - Skill acquisition follows practice curves (power-law/chunking accounts):
   <https://doi.org/10.1184/r1/6607196> (1990). Grade (1) as theory+data review.
 
-**Verdict:** "Accelerators speed experts" is supported *conditional on learning
-and adoption* — and adoption is precisely what fails. "#7 is satisfied by
+**Verdict:** "Accelerators speed experts" is supported _conditional on learning
+and adoption_ — and adoption is precisely what fails. "#7 is satisfied by
 providing shortcuts" is **unsupported**: provision ≠ discovery ≠ adoption ≠
 retention. The satisficing result also falsifies the lazy corollary that
 non-use is mere ignorance.
@@ -230,8 +230,8 @@ print dialog as archetype — and a staged variant:
 expert exposition plus field observation, no controlled comparison establishing
 the pattern's superiority.
 
-The best empirical work found is adjacent: progressive disclosure *of algorithmic
-transparency*. Across four studies of an emotional-analytics system, users
+The best empirical work found is adjacent: progressive disclosure _of algorithmic
+transparency_. Across four studies of an emotional-analytics system, users
 anticipated a transparent system would perform better but retracted that after
 experience; transparency can build a mental model yet undermine accuracy
 perceptions when it reveals errors, and distracts from simple heuristics users
@@ -247,7 +247,7 @@ double-edge should be assumed, not assumed away, for feature disclosure.
 
 ### 3.8 Adaptive vs adaptable interfaces and customization — mixed, low-quality base (1 for "evidence is weak")
 
-Terminology: *adaptive* = system changes the interface; *adaptable* = user
+Terminology: _adaptive_ = system changes the interface; _adaptable_ = user
 changes it. The UCE literature review (2008) found usability/perceived
 usefulness/appropriateness the usual measures, questionnaires the usual method,
 and judged most questionnaire quality questionable and reporting shallow — the
@@ -256,7 +256,7 @@ reports "lack empirical value" in the reviewers' assessment:
 conclude evaluation results for adaptive GUIs have been "mixed" and warn about
 algorithm control/reporting, task choice, user characteristics, and inappropriate
 measures: <https://doi.org/10.1609/aimag.v30i4.2268>. A 2006 UIST paper reports
-previous studies showing users *prefer* adaptable over self-adjusting interfaces
+previous studies showing users _prefer_ adaptable over self-adjusting interfaces
 and builds façades for end-user adaptation: <https://doi.org/10.1145/1166253.1166301>
 (claim as reported there; grade 2/3). A 2025 experiment on graphical adaptive
 menus (40 participants) states plainly that no consensus exists on adaptive-menu
@@ -266,10 +266,10 @@ the UBC programme include user effort to control personalization and spatial
 instability when items move: <https://doi.org/10.14288/1.0051322> (thesis, grade 2/3).
 
 **Verdict:** "Adaptive interfaces improve efficiency/satisfaction" is
-**unsupported** — the review-level verdict is *mixed results on a weak base*.
+**unsupported** — the review-level verdict is _mixed results on a weak base_.
 "Users prefer control" has some support but preference ≠ performance (2025
-study framing). The robust, replicated point is narrower: *unpredictable
-rearrangement imposes relearning/surprise costs; stability has value.*
+study framing). The robust, replicated point is narrower: _unpredictable
+rearrangement imposes relearning/surprise costs; stability has value._
 
 ### 3.9 Recognition vs recall — true for first encounter, false as a universal (2–3)
 
@@ -280,7 +280,7 @@ But experts routinely bypass visual search via recalled locations and commands
 the 2014 review describes (<https://doi.org/10.1145/2659796>): practice converts
 recognition tasks into recall tasks. Icon-recognition studies are small and
 context-bound (e.g., 21 icons judged in/out of context in a virtual gallery:
-<https://doi.org/10.25046/aj030637>). **Verdict:** as a *novice-first-encounter*
+<https://doi.org/10.25046/aj030637>). **Verdict:** as a _novice-first-encounter_
 guide, plausible (3); as "recognition always beats recall", **false** — expertise
 reverses it (§3.6).
 
@@ -293,7 +293,7 @@ influential). Parasuraman & Riley (1997) synthesize use/misuse/disuse/abuse:
 trust, workload and risk influence reliance, with large individual differences
 making prediction difficult; symptoms include over-reliance and monitoring
 failures: <https://doi.org/10.1518/001872097778543886>. Lee & See (2004) review
-trust as the mediator of *appropriate* reliance:
+trust as the mediator of _appropriate_ reliance:
 <https://doi.org/10.1518/hfes.46.1.50.30392>. These are reviews (grade 3
 exposition over a mixed empirical base), and their shared message is
 anti-slogan: neither "more automation" nor "more user control" wins in general;
@@ -303,7 +303,7 @@ calibration to reliability and stakes is the variable.
 
 - **Two-mode interfaces:** no controlled experiment or meta-analysis comparing
   simple/advanced modes was located. Indirect evidence cuts both ways:
-  expertise reversal predicts modes *could* help if switching is cheap and
+  expertise reversal predicts modes _could_ help if switching is cheap and
   legible (§3.6), while mode-error and transition-cost concerns predict harm.
   Absence of evidence is the finding.
 - **Density controls:** no credible dose–response study of "comfortable vs
@@ -319,7 +319,7 @@ calibration to reliability and stakes is the variable.
   correlational), and a 2025 preprint reports 60 participants doing better on
   responsive sites (preprint, grade 4 until peer-reviewed). No study located
   establishes that one flexible layout beats purpose-fit layouts across input,
-  bandwidth and task contexts. Flexibility across devices is a *coverage*
+  bandwidth and task contexts. Flexibility across devices is a _coverage_
   property, not a measured usability law.
 - **Waiting/bandwidth:** tolerable-waiting-time research is a 2004 literature
   review of response-time expectations, not a universal threshold:
@@ -335,14 +335,14 @@ calibration to reliability and stakes is the variable.
 
 **Access reality (official statistics, grade 1 for descriptive facts).**
 Stats SA General Household Survey 2023 (Table 14.1): 72.6% of households could
-access the internet using mobile technology; 78.6% had *any kind* of access;
+access the internet using mobile technology; 78.6% had _any kind_ of access;
 only 14.5% had fixed internet at home nationally — 40.1% in Western Cape and
 21.5% in Gauteng versus 3.1% in Mpumalanga and 4.5% in Limpopo:
 <https://www.statssa.gov.za/publications/P0318/P03182023.pdf>. (Critical note:
 the report's narrative sentence conflates the mobile-broadband series with the
 78.6% "any access" figure; the table values above are the citable ones. Even
 official reports need reading against their tables.)
-GSMA's *Mobile Economy Sub-Saharan Africa 2024* is the regional industry source
+GSMA's _Mobile Economy Sub-Saharan Africa 2024_ is the regional industry source
 for mobile-internet penetration trends: <https://event-assets.gsma.com/pdf/GSMA_ME_SSA_2024_Web.pdf> (grade 4 for forecasts, grade 3 for descriptive regional aggregates).
 
 **Choice-complexity reality (regulator).** The Council for Medical Schemes
@@ -365,11 +365,11 @@ underweight out-of-pocket costs relative to premiums across subgroups:
 <https://doi.org/10.1257/aer.101.3.377>. Handel (AER 2015) combines claims and
 survey data to identify information frictions and hassle costs in employer health
 plan choice: <https://doi.org/10.1257/aer.20131126>. Note what these studies
-support: *complex nonlinear contracts + information frictions → predictable,
-welfare-relevant errors*. They do not show that option *count* alone is the
+support: _complex nonlinear contracts + information frictions → predictable,
+welfare-relevant errors_. They do not show that option _count_ alone is the
 cause (§3.3), and US Medicare/employer institutions do not map mechanically onto
 South African medical schemes. Transferring the effect size would be fabrication;
-transferring the *mechanism hypothesis* is legitimate research reasoning.
+transferring the _mechanism hypothesis_ is legitimate research reasoning.
 
 **Financial-literacy interventions are weak levers (grade 1).** Fernandes, Lynch
 & Netemeyer (2014) meta-analyse 168 papers / 201 studies: financial-literacy
@@ -379,7 +379,7 @@ effects are weaker in low-income samples and decay over time (≈negligible by
 meta-analyse 126 impact evaluations: effects exist but are heterogeneous and
 smaller for low-income clients and in low-/lower-middle-income economies:
 <https://doi.org/10.1093/wber/lhx018>. Whatever a comparison interface does,
-the broader evidence warns against expecting *education/detail provision alone*
+the broader evidence warns against expecting _education/detail provision alone_
 to change high-stakes financial choices — while also not licensing the opposite
 claim that comprehension support is useless in-task (these meta-analyses measure
 general education programmes, not just-in-time interface comprehension).
@@ -388,7 +388,7 @@ general education programmes, not just-in-time interface comprehension).
 the moderators that the choice-overload meta-analyses actually identify —
 preference uncertainty, decision difficulty, effort-minimizing goals (§3.3) —
 are plausibly all elevated, while access is mobile-dominant and fixed broadband
-is a minority experience (Stats SA). That combination makes the *conditional*
+is a minority experience (Stats SA). That combination makes the _conditional_
 choice-overload findings more relevant here than the jam study ever was, and
 makes generic "flexibility" appeals (more controls, more views, more modes)
 carry the burden of proof: each added control must survive the adoption,
@@ -402,14 +402,14 @@ discoverability, bandwidth and target-size constraints documented above.
   in its study participants were 50% faster and used 50% fewer, 72% shorter
   prompts than baseline ChatGPT for editing text/code/vector images:
   <https://doi.org/10.1145/3613904.3642462>. Single study, editing tasks —
-  evidence that *manipulable intermediate representations beat pure chat for
-  revision*, not evidence about comparison shopping.
+  evidence that _manipulable intermediate representations beat pure chat for
+  revision_, not evidence about comparison shopping.
 - **Generative & malleable UI (CHI 2025):** task-driven data models generate
   interfaces end-users can modify via natural language and direct manipulation;
   technical + user evaluation reported: <https://doi.org/10.1145/3706598.3713285>.
   Preprint-to-CHI programme, young literature.
 - **PromptInfuser (DIS 2024):** coupling prompt and UI design affects
-  *designers'* workflows (Figma plugin study):
+  _designers'_ workflows (Figma plugin study):
   <https://doi.org/10.1145/3643834.3661613>. About professionals prototyping,
   not end-user efficiency.
 - **Generative Interfaces for Language Models (ACL Findings 2026):** proposes
@@ -427,12 +427,12 @@ discoverability, bandwidth and target-size constraints documented above.
 that LLM-arranged layouts preserve spatial learnability over repeated use — the
 personalization literature predicts instability costs (§3.8), and that prediction
 is currently untested for generative arrangement. (b) DirectGPT's gains come from
-*user manipulation of visible objects*, the opposite pole from model-chosen
+_user manipulation of visible objects_, the opposite pole from model-chosen
 arrangement; citing it for model-arranged UI inverts its mechanism. (c) Where a
 system computes figures with typed engines and uses a model only to arrange a
 fixed vocabulary, the accuracy/trust evidence about free-form LLM output applies
-only weakly to the *numbers* and more strongly to *selection, ordering and
-omission* — prominence is an editorial act, and the automation-trust literature
+only weakly to the _numbers_ and more strongly to _selection, ordering and
+omission_ — prominence is an editorial act, and the automation-trust literature
 (§3.10) predicts users will read arrangement as endorsement. That last sentence
 is a labelled inference from §3.10, not a measured result for card arrangement.
 No study located measures trust effects of LLM-ordered insurance cards.
@@ -441,19 +441,19 @@ No study located measures trust effects of LLM-ordered insurance cards.
 
 ## 5. Contested findings and replication status — at a glance
 
-| Claim | Status |
-|---|---|
-| Choice overload (universal) | **Refuted as universal** by meta-analytic mean ≈ 0 (2010); conditional version contested between 2010/2015 meta-analyses. Jam study: single programme, no large preregistered direct replication located. |
-| Hick's law ⇒ fewer options better | **False reading** of the law (CHI 2020); menu data favour medium breadth/depth with scent/grouping. |
-| Adaptive GUIs improve performance | **Unsupported** — "mixed" (2009), "lack empirical value" (2008 review), "no consensus" (2025). |
-| Shortcuts help if provided | **Incomplete/false sufficiency** — adoption bottleneck replicated across experiments (§3.6). |
-| Progressive disclosure helps | **Unsupported generally**; transparency-disclosure experiments show help *and* harm in the same programme. |
-| Feature fatigue | Supported (2) for pre/post-use evaluation shift; not a task-usability law. |
-| Fitts's law for pointing | **Replicated (1)** within movement paradigms; touch/menu extrapolation bounded. |
+| Claim                             | Status                                                                                                                                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Choice overload (universal)       | **Refuted as universal** by meta-analytic mean ≈ 0 (2010); conditional version contested between 2010/2015 meta-analyses. Jam study: single programme, no large preregistered direct replication located. |
+| Hick's law ⇒ fewer options better | **False reading** of the law (CHI 2020); menu data favour medium breadth/depth with scent/grouping.                                                                                                       |
+| Adaptive GUIs improve performance | **Unsupported** — "mixed" (2009), "lack empirical value" (2008 review), "no consensus" (2025).                                                                                                            |
+| Shortcuts help if provided        | **Incomplete/false sufficiency** — adoption bottleneck replicated across experiments (§3.6).                                                                                                              |
+| Progressive disclosure helps      | **Unsupported generally**; transparency-disclosure experiments show help _and_ harm in the same programme.                                                                                                |
+| Feature fatigue                   | Supported (2) for pre/post-use evaluation shift; not a task-usability law.                                                                                                                                |
+| Fitts's law for pointing          | **Replicated (1)** within movement paradigms; touch/menu extrapolation bounded.                                                                                                                           |
 
 ## 6. Open questions (no adequate evidence located)
 
-1. Does repeated LLM rearrangement of the *same* content destroy spatial
+1. Does repeated LLM rearrangement of the _same_ content destroy spatial
    learnability, and at what rearrangement frequency? (Personalization cost
    hypothesis, untested for generative UI.)
 2. In high-stakes, low-preference-certainty choices, which moderator —
@@ -464,9 +464,9 @@ No study located measures trust effects of LLM-ordered insurance cards.
    (target size, grouping, scent) plus preference noise?
 5. Does responsive single-codebase flexibility beat purpose-fit mobile layouts
    under low-bandwidth conditions on task success (not satisfaction)?
-6. How do users calibrate trust when a model *orders and omits* comparison
+6. How do users calibrate trust when a model _orders and omits_ comparison
    items but does not compute the figures? (No study located.)
-7. Do uncertainty expressions improve *decision quality* (not just confidence)
+7. Do uncertainty expressions improve _decision quality_ (not just confidence)
    in financial comparisons? Medical-Q evidence (§4.2) does not transfer automatically.
 8. What is the SA-specific error structure in medical-scheme/insurance choice?
    US Medicare mechanisms are hypotheses until measured locally.
@@ -482,7 +482,7 @@ No study located measures trust effects of LLM-ordered insurance cards.
    disclosure, and customization all look good for frequent, practiced tasks and
    poor for rare, high-stakes, first-time tasks — the exact population pattern of
    insurance comparison. Annual, anxious, mobile, low-bandwidth use is the cell
-   where flexibility mechanisms are *least* evidenced and most likely to be
+   where flexibility mechanisms are _least_ evidenced and most likely to be
    dead weight — an inference from §§3.3, 3.6, 4.1, not a measured SA result.
 3. **Stability is an underrated efficiency feature.** The adaptive-interface
    literature's most consistent negative finding is relearning/surprise cost.
@@ -509,7 +509,7 @@ No study located measures trust effects of LLM-ordered insurance cards.
 
 **Unsupported (no adequate primary evidence located):**
 
-- Burbn feature-stripping *caused* Instagram's record growth. (§3.2)
+- Burbn feature-stripping _caused_ Instagram's record growth. (§3.2)
 - Progressive disclosure generally improves usability/comprehension. (§3.7)
 - Adaptive interfaces generally improve performance or satisfaction. (§3.8)
 - Providing shortcuts/accelerators satisfies "flexibility and efficiency". (§3.6)
@@ -523,8 +523,8 @@ No study located measures trust effects of LLM-ordered insurance cards.
 Evidence grades per §header. URLs retrieved during this review.
 
 1. RPDC source page (3/4): <https://rpdc.xiaohongshu.com/52-design-principles/flexibility-tradeoffs>
-2. Lidwell, Holden & Butler, *Universal Principles of Design* (2010), pp.102–103, via source page link (3).
-3. Nielsen (1993) *Usability Engineering*, Morgan Kaufmann (3).
+2. Lidwell, Holden & Butler, _Universal Principles of Design_ (2010), pp.102–103, via source page link (3).
+3. Nielsen (1993) _Usability Engineering_, Morgan Kaufmann (3).
 4. NNGroup, Ten Usability Heuristics (3): <https://www.nngroup.com/articles/ten-usability-heuristics/>
 5. NNGroup, Flexibility and Efficiency of Use — Heuristic #7 (3): <https://www.nngroup.com/articles/flexibility-efficiency-heuristic/>
 6. NNGroup, Progressive Disclosure, Nielsen 2006 (3): <https://www.nngroup.com/articles/progressive-disclosure/>

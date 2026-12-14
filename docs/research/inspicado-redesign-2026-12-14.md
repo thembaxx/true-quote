@@ -12,12 +12,12 @@ and not used as design reasons.
 
 ## Evidence classes
 
-| Class | Meaning | Trust |
-|---|---|---|
-| OBSERVED | Present in scraped page text/HTML or in this repo, dated 2026-12-14 | High for existence, not for truth of figures |
-| PRIMARY | Regulator/admin data, shipped CSS/code, peer-reviewed experiment | High |
-| SECONDARY | Industry survey, analyst, vendor self-report | Moderate/weak, caveated |
-| UNVERIFIED | Claimed anywhere, not independently checkable from retrieved sources | Do not build on it |
+| Class      | Meaning                                                              | Trust                                        |
+| ---------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| OBSERVED   | Present in scraped page text/HTML or in this repo, dated 2026-12-14  | High for existence, not for truth of figures |
+| PRIMARY    | Regulator/admin data, shipped CSS/code, peer-reviewed experiment     | High                                         |
+| SECONDARY  | Industry survey, analyst, vendor self-report                         | Moderate/weak, caveated                      |
+| UNVERIFIED | Claimed anywhere, not independently checkable from retrieved sources | Do not build on it                           |
 
 Method limits: Inspicado typography/CSS was not extractable from SSR HTML
 (no inlined `font-family`, external CSS not in SSR) — typography is
@@ -113,23 +113,23 @@ scroll-linked animated-logo CSS variables. Typography UNVERIFIED (above).
 Strength: Strong = primary regulator/admin or peer-reviewed; Moderate =
 primary industry survey/small study; Weak = vendor/secondary/transfer.
 
-| Claim | Source | Strength | Caveat |
-|---|---|---|---|
-| ~9.04m medical beneficiaries (2024), ~16% of population; 70 schemes (was 131 in 2005) | CMS Industry Report 2024 via Moonstone | Strong | Medical comparison addresses a minority subset, not “SA” generally |
-| DHMS 33.1% open-market share; GEMS (restricted, govt employees) + DHMS >half of principal members | CMS-derived | Strong | Restricted schemes are not open choices — a universal panel would be factually wrong |
-| Open enrolment, community rating, PMBs; but 1,124 PMB complaints 2014–18, education/definitions needed | SAMJ/CMS study; HSF Reg 8 brief | Strong | “PMB” entitlement ≠ experienced “no catch”; DSP/non-DSP is a real catch mechanism |
-| Members perceive good knowledge; satisfaction with contributions 25%, PMB package 46%, DSP accessibility 9% (n=336) | PMC9454120 | Moderate-low | Perceived ≠ tested knowledge; no tested-comprehension measure found |
-| No representative broker-vs-direct-vs-employer channel share for new medical sales | — | Unsupported | “Brokers dominate” is currently unquantified folklore |
-| ~65–70% of vehicles uninsured | AA/SAIA estimates | Moderate | Denominator unclear; not a registry census |
-| Life: ~43.8m in-force policies 2023; death-claim payout 94.1% in 2025 (life 96.0%, funeral 93.2%, credit-life 93.1%), conditional on terms/honesty | ASISA 2025 release | Strong (self-reported admin) | Conditional rate ≠ probability any applicant is paid; funeral ≠ life ≠ credit-life |
-| Credit Q4 2024: 18.53m applications, **65.30% rejection**; affordability assessment legally required; price caps move with repo | NCR CCMR Q4 2024; NCA regs | Strong | Applications ≠ applicants; comparison ≠ eligibility; never quote a timeless cap % |
-| Hippo: free to consumer, charges brands, **ranked by price**, **does not have all big brands**; avg saving R1,208pm is self-reported/selected | Hippo own blog | Strong for model | Own admission falsifies “whole of market / cheapest overall” framing |
-| Advertising must be factual/balanced/not misleading; FSCA fined African Bank R700k (May 2025) for implying credit is an “investment” | FSCA via Masthead | Strong example | Parallel FAIS s14 duty transfers; bank standard ≠ insurance standard verbatim |
-| No AI-specific advice law; POPIA + FAIS govern automated advice; POPIA s71 safeguards for decisions with legal/significant effect | FSCA/PA study via Moonstone; SARB PA PDF | Strong (regulator study) | Open load-bearing unknown: whether card ranking = “advice”/automated decision in a given journey is unsettled |
-| POPIA s69: unsolicited electronic marketing generally needs consent | Act/regulator guidance | Strong | Opt-in-unchecked is stricter than the full legal picture in existing-customer cases |
-| Internet 74.7% penetration; household access 78.6% any-means (2023), fixed home access highly unequal by province | DataReportal 2024; Stats SA GHS 2024 | Strong/moderate | Connections ≠ people; mobile-only access dominates — fixed-broadband framing misdescribes SA |
-| Effective prepaid data ~R16.55/GB (2023/24 estimate) | MyBroadband calc; CompCom DSMI | Moderate | No SA dose-response KB→abandonment found |
-| WhatsApp most-used social network | Statista topic | Weak-moderate | No evidence SA consumers prefer *figure comparison* inside chat, or consent to follow-up marketing. Prevalence → preference is a folklore leap |
+| Claim                                                                                                                                              | Source                                   | Strength                     | Caveat                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~9.04m medical beneficiaries (2024), ~16% of population; 70 schemes (was 131 in 2005)                                                              | CMS Industry Report 2024 via Moonstone   | Strong                       | Medical comparison addresses a minority subset, not “SA” generally                                                                             |
+| DHMS 33.1% open-market share; GEMS (restricted, govt employees) + DHMS >half of principal members                                                  | CMS-derived                              | Strong                       | Restricted schemes are not open choices — a universal panel would be factually wrong                                                           |
+| Open enrolment, community rating, PMBs; but 1,124 PMB complaints 2014–18, education/definitions needed                                             | SAMJ/CMS study; HSF Reg 8 brief          | Strong                       | “PMB” entitlement ≠ experienced “no catch”; DSP/non-DSP is a real catch mechanism                                                              |
+| Members perceive good knowledge; satisfaction with contributions 25%, PMB package 46%, DSP accessibility 9% (n=336)                                | PMC9454120                               | Moderate-low                 | Perceived ≠ tested knowledge; no tested-comprehension measure found                                                                            |
+| No representative broker-vs-direct-vs-employer channel share for new medical sales                                                                 | —                                        | Unsupported                  | “Brokers dominate” is currently unquantified folklore                                                                                          |
+| ~65–70% of vehicles uninsured                                                                                                                      | AA/SAIA estimates                        | Moderate                     | Denominator unclear; not a registry census                                                                                                     |
+| Life: ~43.8m in-force policies 2023; death-claim payout 94.1% in 2025 (life 96.0%, funeral 93.2%, credit-life 93.1%), conditional on terms/honesty | ASISA 2025 release                       | Strong (self-reported admin) | Conditional rate ≠ probability any applicant is paid; funeral ≠ life ≠ credit-life                                                             |
+| Credit Q4 2024: 18.53m applications, **65.30% rejection**; affordability assessment legally required; price caps move with repo                    | NCR CCMR Q4 2024; NCA regs               | Strong                       | Applications ≠ applicants; comparison ≠ eligibility; never quote a timeless cap %                                                              |
+| Hippo: free to consumer, charges brands, **ranked by price**, **does not have all big brands**; avg saving R1,208pm is self-reported/selected      | Hippo own blog                           | Strong for model             | Own admission falsifies “whole of market / cheapest overall” framing                                                                           |
+| Advertising must be factual/balanced/not misleading; FSCA fined African Bank R700k (May 2025) for implying credit is an “investment”               | FSCA via Masthead                        | Strong example               | Parallel FAIS s14 duty transfers; bank standard ≠ insurance standard verbatim                                                                  |
+| No AI-specific advice law; POPIA + FAIS govern automated advice; POPIA s71 safeguards for decisions with legal/significant effect                  | FSCA/PA study via Moonstone; SARB PA PDF | Strong (regulator study)     | Open load-bearing unknown: whether card ranking = “advice”/automated decision in a given journey is unsettled                                  |
+| POPIA s69: unsolicited electronic marketing generally needs consent                                                                                | Act/regulator guidance                   | Strong                       | Opt-in-unchecked is stricter than the full legal picture in existing-customer cases                                                            |
+| Internet 74.7% penetration; household access 78.6% any-means (2023), fixed home access highly unequal by province                                  | DataReportal 2024; Stats SA GHS 2024     | Strong/moderate              | Connections ≠ people; mobile-only access dominates — fixed-broadband framing misdescribes SA                                                   |
+| Effective prepaid data ~R16.55/GB (2023/24 estimate)                                                                                               | MyBroadband calc; CompCom DSMI           | Moderate                     | No SA dose-response KB→abandonment found                                                                                                       |
+| WhatsApp most-used social network                                                                                                                  | Statista topic                           | Weak-moderate                | No evidence SA consumers prefer _figure comparison_ inside chat, or consent to follow-up marketing. Prevalence → preference is a folklore leap |
 
 Generative UI / onboarding / mobile:
 
@@ -138,17 +138,17 @@ Generative UI / onboarding / mobile:
   Typed engines remove arithmetic hallucination; the evidenced failure
   mode transfers to selection, labelling, dates, ranking and panel
   completeness. https://www.nngroup.com/articles/ai-hallucinations/
-- Personable chatbots raise trust *even in false claims*; verification
+- Personable chatbots raise trust _even in false claims_; verification
   tools help but <half of users verified when offered (Penn State/JCMC).
   Implication: friendlier ≠ safer; verification must be legible, not assumed.
 - Blank-slate capability uncertainty is real (NN/g); suggested prompts
-  helping *correct* completion is unquantified in retrieved sources.
+  helping _correct_ completion is unquantified in retrieved sources.
 - “Cards/charts in chat improve decisions”: **Unsupported** — no retrieved
   RCT vs table/form for financial choice quality.
 - One-question-at-a-time reducing drop-off: **Unsupported as a universal
   law.** Baymard: per-step task/fields matter more than step count;
   GOV.UK one-thing-per-page is practice guidance for unfamiliar journeys;
-  CXL: removing 3 fields once *dropped* conversion 14%; questionnaire
+  CXL: removing 3 fields once _dropped_ conversion 14%; questionnaire
   experiments: slow early progress harms completion. No progress-bar
   folklore (“+10–15%”) survives.
 - Progressive disclosure helps only if frequent needs stay upfront and
@@ -178,7 +178,7 @@ quality; low-end-device performance budgets; trust by channel.
   “e.g. medical aid for a family of four”, 16px) → example comparisons that
   **fill but never send** (“Tap one and it fills the box above. Nothing
   sends until you do”, `EmptyState.tsx:107-138`).
-- **Send-semantics inconsistency:** onboarding completion *dispatches*
+- **Send-semantics inconsistency:** onboarding completion _dispatches_
   immediately (`page.tsx:459-471`); examples only fill. Same-looking entry
   actions do different things.
 - **Catch-first is mechanically fenced:** `finePrintCatch` is a required
@@ -211,21 +211,21 @@ quality; low-end-device performance budgets; trust by channel.
 Verdict key: REJECT = violates trust rules or unsupported; TRANSFORM =
 principle survives only inverted/constrained; INTERNAL = tooling only.
 
-| Inspicado pattern | Verdict | Reason |
-|---|---|---|
-| Revenue-first cards ($235M huge, ▲, unexplained *) | REJECT | Flattering number before caveat; ±25% source error invisible. Exact inverse of catch-first ordering |
-| Derived-to-the-cent figures; 92% sentiment “based on 0 ratings” | REJECT | False precision from rounded estimates; zero-sample figure presented straight. Would breach never-invent |
-| Flow preview sampling Steps 1·6·10·15 (hides the middle) | TRANSFORM | Whole-journey-in-order transfers; sampling-out disclosures does not. Show the catch step *in sequence* |
-| “Compare onboarding flows” across 1,632 apps | TRANSFORM | Same-journey cross-provider comparison transfers only on typed, dated data — with panel completeness and restricted-scheme exclusion stated |
-| Taxonomy + counts + `⌘K` | TRANSFORM (taxonomy) / REJECT (`⌘K`) | Defined counts teach vocabulary; undefined counts violate trust. Keyboard-first chrome excludes your mobile audience |
-| UGC playbook (product at 0.0s, cuts, $2/1K, “14× cheaper”) | REJECT, except captions-% | Hook-first optimisation is the opposite ordering. Accessibility-coverage as a metric is the one transferable idea (→ provenance coverage) |
-| Free library, browse without account | TRANSFORM | Aligns with contact-never-gates; any security-check/save gate before comparison would violate it. Sustainability model unproven — do not copy the economics |
-| Sponsorship auction in discovery chrome | REJECT | Paid placement adjacent to comparison is a trust red line. Separable jobs board ≠ sponsored results |
-| MCP “give your agent references” | INTERNAL | Useful as a designer/agent reference goto. Risk: estimates/labels propagate into generated output stripped of caveats — provenance must travel with any borrowed pattern; never import a *figure* |
-| Dense image grids (353 imgs/page, 0 srcset), detached library chrome | REJECT | Bandwidth + detached-chrome violations for SA mobile; cards must stay inside the turn |
-| Rotating hero, animated logo collage, homepage video | REJECT | Decoration before substance; motion/bandwidth cost; no retrieved evidence it improves money decisions |
-| Provenance behind FAQ accordion / on About page | INVERT | Source+date+uncertainty belongs *on the card, adjacent to the figure*, never behind a tap the user must discover |
-| “Similar apps” ranked by revenue; Save | REJECT ranking / TRANSFORM save | Rank by total cost including the catch, never popularity. Save-with-account is fine only while comparing stays account-free |
+| Inspicado pattern                                                    | Verdict                              | Reason                                                                                                                                                                                            |
+| -------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Revenue-first cards ($235M huge, ▲, unexplained *)                   | REJECT                               | Flattering number before caveat; ±25% source error invisible. Exact inverse of catch-first ordering                                                                                               |
+| Derived-to-the-cent figures; 92% sentiment “based on 0 ratings”      | REJECT                               | False precision from rounded estimates; zero-sample figure presented straight. Would breach never-invent                                                                                          |
+| Flow preview sampling Steps 1·6·10·15 (hides the middle)             | TRANSFORM                            | Whole-journey-in-order transfers; sampling-out disclosures does not. Show the catch step _in sequence_                                                                                            |
+| “Compare onboarding flows” across 1,632 apps                         | TRANSFORM                            | Same-journey cross-provider comparison transfers only on typed, dated data — with panel completeness and restricted-scheme exclusion stated                                                       |
+| Taxonomy + counts + `⌘K`                                             | TRANSFORM (taxonomy) / REJECT (`⌘K`) | Defined counts teach vocabulary; undefined counts violate trust. Keyboard-first chrome excludes your mobile audience                                                                              |
+| UGC playbook (product at 0.0s, cuts, $2/1K, “14× cheaper”)           | REJECT, except captions-%            | Hook-first optimisation is the opposite ordering. Accessibility-coverage as a metric is the one transferable idea (→ provenance coverage)                                                         |
+| Free library, browse without account                                 | TRANSFORM                            | Aligns with contact-never-gates; any security-check/save gate before comparison would violate it. Sustainability model unproven — do not copy the economics                                       |
+| Sponsorship auction in discovery chrome                              | REJECT                               | Paid placement adjacent to comparison is a trust red line. Separable jobs board ≠ sponsored results                                                                                               |
+| MCP “give your agent references”                                     | INTERNAL                             | Useful as a designer/agent reference goto. Risk: estimates/labels propagate into generated output stripped of caveats — provenance must travel with any borrowed pattern; never import a _figure_ |
+| Dense image grids (353 imgs/page, 0 srcset), detached library chrome | REJECT                               | Bandwidth + detached-chrome violations for SA mobile; cards must stay inside the turn                                                                                                             |
+| Rotating hero, animated logo collage, homepage video                 | REJECT                               | Decoration before substance; motion/bandwidth cost; no retrieved evidence it improves money decisions                                                                                             |
+| Provenance behind FAQ accordion / on About page                      | INVERT                               | Source+date+uncertainty belongs _on the card, adjacent to the figure_, never behind a tap the user must discover                                                                                  |
+| “Similar apps” ranked by revenue; Save                               | REJECT ranking / TRANSFORM save      | Rank by total cost including the catch, never popularity. Save-with-account is fine only while comparing stays account-free                                                                       |
 
 ## 5. Own conclusions (not Inspicado's)
 
@@ -233,7 +233,7 @@ principle survives only inverted/constrained; INTERNAL = tooling only.
    library for designers. Copying its homepage into a SA money-comparison
    chat would import desktop chrome, estimate-first ranking, sponsorship
    and image-grid weight into the one surface where trust rules forbid all
-   four. Its value to QuoteDesk is as an *internal reference goto*
+   four. Its value to QuoteDesk is as an _internal reference goto_
    (what `/mcp` itself sells), not as a visual template.
 2. **The library's numbers are a warning, not a benchmark.** When your own
    cited source admits 5–25% error, deriving $10.47/download and 92%
@@ -292,12 +292,13 @@ cohort first.
 **Phase 0 — reference workflow (internal, no user UI).**
 Adopt Inspicado via its MCP/links as the design-reference goto, recorded
 in `design/` alongside the Squint packs, with evidence-class tags as in
-this doc. House rule: borrow *patterns* only, never figures; every borrowed
+this doc. House rule: borrow _patterns_ only, never figures; every borrowed
 pattern passes the §4 verdict table and the AGENTS.md judgment rules before
 use. Prefer finance-app flows/elements there; treat all counts/revenue as
 UNVERIFIED.
 
 **Phase 1 — entry sequencing (copy/IA only, freeze-safe).**
+
 - First visit: hero → composer → examples, no modal overlay. Onboarding
   becomes an optional “Set defaults first” path from the hero; skipping/
   declining remains one tap and is the default path.
@@ -311,6 +312,7 @@ UNVERIFIED.
   example-not-quote.
 
 **Phase 2 — card proximity (existing components, flagged bet).**
+
 - One-line provenance adjacent to the hero figure on every width:
   provider scheme/plan, rate-table date, panel size, “open/restricted” and
   indicative label where applicable. Detail stays in the sheet.
@@ -335,8 +337,8 @@ advice classification.
 - Task success on a real mobile/low-bandwidth session (correct shortlist).
 - Refusal correctness; panel-completeness comprehension.
 - Grounding revert rate / time-to-decision as engineering signals.
-Kill: a Phase 2 variant that worsens comprehension or task success reverts,
-however it looks. Screenshots are not evidence of comprehension.
+  Kill: a Phase 2 variant that worsens comprehension or task success reverts,
+  however it looks. Screenshots are not evidence of comprehension.
 
 ## 7. Unresolved
 

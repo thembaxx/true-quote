@@ -34,12 +34,12 @@ The first useful outcome is a comparison a person can explain. Show the conditio
 
 ## Motion review
 
-| Before | After | Why |
-| --- | --- | --- |
-| The sheet moved under an early pointer press | Sheet.tsx tracks captured pointer coordinates and passes release velocity to the spring | Keep the drag attached through missed frames |
-| Incomplete cards could appear during generation | AssistantReply.tsx holds the result skeleton until the turn settles | Keep actionable prices out of the partial response |
-| Editing replaced the only live scenario | LiveTuner.tsx switches the existing segmented indicator and keeps the other estimate readable | Make the change reversible without animating the entire form |
-| Home examples used a longer stagger | globals.css reveals them over 220 ms with 30 ms offsets and a reduced-motion fallback | Keep the focus on editing the first question |
+| Before                                          | After                                                                                         | Why                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| The sheet moved under an early pointer press    | Sheet.tsx tracks captured pointer coordinates and passes release velocity to the spring       | Keep the drag attached through missed frames                 |
+| Incomplete cards could appear during generation | AssistantReply.tsx holds the result skeleton until the turn settles                           | Keep actionable prices out of the partial response           |
+| Editing replaced the only live scenario         | LiveTuner.tsx switches the existing segmented indicator and keeps the other estimate readable | Make the change reversible without animating the entire form |
+| Home examples used a longer stagger             | globals.css reveals them over 220 ms with 30 ms offsets and a reduced-motion fallback         | Keep the focus on editing the first question                 |
 
 **Verdict.** Approve the tested browser interactions. Validate touch and assistive technology on real hardware before claiming native parity.
 
