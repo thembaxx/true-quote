@@ -396,6 +396,9 @@ export function AssistantReply({
             inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
               <DecisionTools
                 key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                storageKey={
+                  intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
+                }
                 offers={inline.offers}
                 comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
                 inputs={chips.map((chip) => chip.label)}

@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it } from "vitest";
+import { readBranches, rememberProfile, switchBranch } from "@/lib/branches";
+import { calendarFile, partnerBrief } from "@/lib/partner";
+import { quoteAmounts } from "@/lib/import-quote";
+
+afterEach(() => sessionStorage.clear());
+function seed() {
+  const history = [
+    { role: "user", id: "ask" },
+    { role: "assistant", id: "first" },
+    { role: "user", id: "change" },
+    { role: "assistant", id: "second" },
+  ];
+  sessionStorage.setItem("truequote.messages.root", JSON.stringify(history));
+  sessionStorage.setItem("truequote.chat", "root");
+  sessionStorage.setItem("truequote.profile", "earlier");
+  rememberProfile("root", "first");
+  sessionStorage.setItem("truequote.profile", "later");
+  sessionStorage.setItem("truequote.composer", "unsent draft");
+  sessionStorage.setItem("truequote.intake.root.first", "submitted");
+  sessionStorage.setItem("truequote.gp.root.first", "scenarios");
+  return history;
+}
+it("isolates the history, profile, intake and drafts of a fork", () => {
+  const messages = seed();
+  switchBranch("root", "child", null, { after: "first", name: "First" });
+  expect(JSON.parse(sessionStorage.getItem("truequote.messages.child")!)).toEqual(
+    messages.slice(0, 2),
+  );
+  expect(sessionStorage.getItem("truequote.profile")).toBe("earlier");
+  expect(sessionStorage.getItem("truequote.intake.child.first")).toBeNull();
+  expect(sessionStorage.getItem("truequote.gp.child.first")).toBe("scenarios");
+  expect(sessionStorage.getItem("truequote.composer")).toBeNull();
+  sessionStorage.setItem("truequote.composer", "new");
+  switchBranch("child", "root", null);
+  expect(sessionStorage.getItem("truequote.composer")).toBe("unsent draft");
+  expect(sessionStorage.getItem("truequote.profile")).toBe("later");
+  switchBranch("root", "child", null);
+  expect(sessionStorage.getItem("truequote.composer")).toBe("new");
+  switchBranch("child", "leaf", null, { after: "first", name: "Third" });
+  expect(readBranches("leaf").at(-1)?.origins.first).toBe("root");
+});
+it("rejects a missing turn without touching the active chat", () => {
+  seed();
+  expect(() =>
+    switchBranch("root", "child", null, { after: "missing", name: "Invalid" }),
+  ).toThrow();
+  expect(sessionStorage.getItem("truequote.chat")).toBe("root");
+  expect(sessionStorage.getItem("truequote.composer")).toBe("unsent draft");
+});
+it("extracts only labelled amounts, including decimal commas", () => {
+  expect(
+    quoteAmounts("ID 12345 Monthly premium: R1 234,56\nExcess,ZAR 2,000.50\nBalance R500"),
+  ).toEqual([
+    { label: "monthly premium", amount: "1234.56" },
+    { label: "excess", amount: "2000.50" },
+  ]);
+});
+it("limits partner copy to the selected comparison fields", () => {
+  const text = partnerBrief(
+    [
+      {
+        category: "medical",
+        productId: "private-id",
+        provider: "Example",
+        name: "Sample",
+        monthlyZar: 1500,
+        savedAt: 12345,
+        finePrintCatch: "Check terms",
+        evidence: { kind: "turn", turnId: "secret-turn" },
+      },
+    ],
+    "",
+  );
+  expect(text).not.toMatch(/private-id|secret-turn/);
+  expect(text.indexOf("Check terms")).toBeLessThan(text.indexOf("a month"));
+});
+it("creates a calendar reminder for the selected day", () => {
+  expect(calendarFile("2027-01-01", new Date(0), "id")).toContain(
+    "DTSTART;VALUE=DATE:20270101\r\n",
+  );
+  expect(() => calendarFile("2027-02-29", new Date(0), "id")).toThrow();
+});

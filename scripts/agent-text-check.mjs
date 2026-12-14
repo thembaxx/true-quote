@@ -33,6 +33,7 @@ export const ALLOWED_PACKAGES = new Set([
   "class-variance-authority",
   "geist",
   "jspdf",
+  "pdfjs-dist", // Local text extraction only, loaded on file selection.
   "@json-render/core",
   "@json-render/react",
   "@ai-sdk/google",

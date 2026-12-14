@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { PartnerReview } from "./PartnerReview";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
@@ -497,6 +498,10 @@ export function CompareSavedSheet({
 
               <CompareMatrix group={group} diffOnly={diffOnly} />
 
+              <PartnerReview
+                key={group.quotes.map(savedQuoteKey).join("|")}
+                quotes={group.quotes}
+              />
               <ShortlistDuel
                 key={`duel-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
                 group={group}

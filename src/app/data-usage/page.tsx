@@ -215,8 +215,14 @@ export default function DataUsagePage() {
       <h2 id="what-is-stored-and-for-how-long">What is stored, and for how long</h2>
       <ul>
         <li>
-          <strong>This tab</strong> keeps the conversation and the intake draft in session storage
-          until you close the tab or start a new comparison.
+          <strong>This tab</strong> keeps the conversation, branches, profile snapshots, saved GP
+          scenarios and intake drafts in session storage until you close the tab or start a new
+          comparison.
+        </li>
+        <li>
+          <strong>Imported documents</strong> are read locally. Only the amounts you choose go into
+          your price filters. Sharing a partner preview or downloading a reminder is optional.
+          Copies you keep outside QuoteDesk are under your control.
         </li>
         <li>
           <strong>This device</strong> keeps your saved quotes, your last comparison ask, and theme

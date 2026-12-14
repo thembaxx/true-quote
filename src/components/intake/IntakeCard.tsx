@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
+import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
-import { useIntake } from "@/components/quote-context";
+import { ComposerSlot, useIntake } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
 import {
   ageFromDateOfBirth,
@@ -154,6 +155,8 @@ export function IntakeCard({
   submitLabel: string;
 }) {
   const { chatId, messageId, onSubmit, onDecline, profile, busy, stated } = useIntake();
+  const slot = useContext(ComposerSlot);
+  const [typing, setTyping] = useState(false);
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
   const {
@@ -215,8 +218,9 @@ export function IntakeCard({
     // Reveal the step's controls above the docked composer (the section's
     // scroll margin reserves that height), instead of leaving the primary
     // button sitting under the frosted bar until the person scrolls.
-    sectionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [focusKey]);
+    if (slot) sectionRef.current?.scrollTo?.({ top: 0 });
+    else sectionRef.current?.scrollIntoView({ block: "nearest" });
+  }, [focusKey, slot]);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
     setBusyNotice(false);
@@ -361,7 +365,7 @@ export function IntakeCard({
     );
   }
 
-  return (
+  const controls = (
     <motion.section
       ref={sectionRef}
       onPointerDownCapture={() => setKeyboardAdvance(false)}
@@ -377,7 +381,11 @@ export function IntakeCard({
       // level must carry them above it (measured: the user bubble otherwise
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
-      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card shadow-rest sm:p-card-md"
+      className={
+        slot
+          ? "relative flex max-h-[min(50dvh,28rem)] w-full flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-2"
+          : "relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card shadow-rest sm:p-card-md"
+      }
     >
       <header className="flex flex-col gap-1">
         <h2 id={titleId} className="text-title-3 font-bold text-ink">
@@ -706,5 +714,45 @@ export function IntakeCard({
           </motion.button>
         ))}
     </motion.section>
+  );
+  if (!slot) return controls;
+  return (
+    <>
+      <button
+        type="button"
+        className="min-h-11 text-left text-body font-medium text-accent"
+        onClick={() => {
+          setTyping(false);
+          requestAnimationFrame(() =>
+            sectionRef.current?.querySelector<HTMLElement>("input,button")?.focus(),
+          );
+        }}
+      >
+        {title} · Answer below
+      </button>
+      {createPortal(
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={spring.gentle}
+          className="mb-1 rounded-input border border-line bg-shell"
+          data-docked-intake=""
+        >
+          <button
+            type="button"
+            className="min-h-11 w-full px-3 text-left text-callout font-medium text-accent"
+            aria-expanded={!typing}
+            onClick={() => {
+              setTyping(!typing);
+              if (!typing) document.getElementById("intent")?.focus();
+            }}
+          >
+            {typing ? "Resume details · " + title : "Type instead"}
+          </button>
+          <div hidden={typing}>{controls}</div>
+        </motion.div>,
+        slot,
+      )}
+    </>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { OfferGuide } from "./OfferGuide";
+import { ImportQuote } from "./ImportQuote";
 import { ArrowBendUpLeft } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { type InlineOffer } from "@/lib/inline-result";
@@ -38,10 +40,43 @@ function offerName(o: InlineOffer) {
   return o.provider + " · " + o.name;
 }
 
-function GpComparison({ offers }: { offers: InlineOffer[] }) {
+type Scenario = { name: string; pair: string[]; visits: number };
+function readScenarios(key: string | undefined, offers: InlineOffer[]): Scenario[] {
+  if (!key) return [];
+  try {
+    const records: unknown = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+    if (!Array.isArray(records)) return [];
+    return records.filter((item) => {
+      if (
+        !item ||
+        typeof item.name !== "string" ||
+        !Array.isArray(item.pair) ||
+        item.pair.length !== 2
+      )
+        return false;
+      const [a, b] = item.pair.map((id: unknown) => offers.find((o) => o.productId === id));
+      return a && b && compareGp(a, b, item.visits);
+    });
+  } catch {
+    return [];
+  }
+}
+function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKey?: string }) {
   const [pair, setPair] = useState([offers[0].productId, offers[1].productId]);
   const [visits, setVisits] = useState(0);
-  const [saved, setSaved] = useState<{ name: string; pair: string[]; visits: number }[]>([]);
+  const [saved, updateSaved] = useState<Scenario[]>(() => readScenarios(storageKey, offers));
+  const [stored, setStored] = useState(Boolean(storageKey));
+  function setSaved(next: Scenario[]) {
+    updateSaved(next);
+    if (!storageKey) return;
+    try {
+      if (next.length) sessionStorage.setItem(storageKey, JSON.stringify(next));
+      else sessionStorage.removeItem(storageKey);
+      setStored(true);
+    } catch {
+      setStored(false);
+    }
+  }
   const [title, setTitle] = useState("");
   const [a, b] = pair.map((id) => offers.find((o) => o.productId === id)!);
   const result = compareGp(a, b, visits);
@@ -149,7 +184,8 @@ function GpComparison({ offers }: { offers: InlineOffer[] }) {
       </form>
       {saved.length > 0 && (
         <p className="text-ink-muted">
-          Kept in this reply until you reload. Select a scenario to restore it.
+          {stored ? "Kept in this tab until you start over." : "Kept until you reload."} Select a
+          scenario to restore it.
         </p>
       )}
       {saved.map((item, i) => {
@@ -228,6 +264,7 @@ function Decision({
       >
         Ask about the catch <ArrowBendUpLeft aria-hidden />
       </button>
+      <OfferGuide offer={o} />
       <p className="font-medium">Choose a figure to ask Tru</p>
       <div className="divide-y divide-line">
         {[
@@ -355,6 +392,13 @@ function Limits({ offers }: { offers: InlineOffer[] }) {
         Use the same type of monthly payment. These checks compare prices only. A missing charge
         cannot pass a limit. Your entries stay in this reply.
       </p>
+      <ImportQuote
+        charges={options.map((o) => o.key)}
+        apply={(key, value) => {
+          if (key === "baseline") setBaseline(value);
+          else setLimits({ ...limits, [key]: value });
+        }}
+      />
       <label className="mt-3 block">
         What I pay now per month (R)
         <input
@@ -431,12 +475,14 @@ function Limits({ offers }: { offers: InlineOffer[] }) {
 
 export function DecisionTools({
   comparable = true,
+  storageKey,
   offers,
   inputs,
   caveats,
 }: {
   offers: InlineOffer[];
   comparable?: boolean;
+  storageKey?: string;
   inputs: string[];
   caveats: string[];
 }) {
@@ -496,7 +542,7 @@ export function DecisionTools({
           <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
             Can GP visits change which plan costs less?
           </summary>
-          {gpOpen && <GpComparison offers={offers} />}
+          {gpOpen && <GpComparison offers={offers} storageKey={storageKey} />}
         </details>
       )}
     </div>

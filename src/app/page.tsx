@@ -31,6 +31,7 @@ import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { BRANCHES, readBranches, rememberProfile } from "@/lib/branches";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
 import { DeskBusyScope } from "@/components/streaming-context";
@@ -39,6 +40,7 @@ import { Coast } from "@/components/Coast";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
+  ComposerSlot,
   IntakeProvider,
   QuoteProvider,
   type LockEvidence,
@@ -286,6 +288,10 @@ export default function QuoteDesk() {
   // The transcript lives in this tab. Reading it as the initial messages of the real chat
   // keeps the server HTML and the first client render identical; the run resumes from the
   // journal, and this only has to restore the turns that already finished.
+  const inherited = useMemo(
+    () => (chatId ? readBranches(chatId).find((b) => b.id === chatId)?.origins : undefined),
+    [chatId],
+  );
   const initialMessages = useMemo(() => (chatId ? readMessages(chatId) : []), [chatId]);
   const { messages, sendMessage, status, error, clearError, regenerate, stop } = useChat({
     id: chatId ?? CHAT_PLACEHOLDER,
@@ -365,6 +371,7 @@ export default function QuoteDesk() {
   // Measured height of the sticky dock, so the main column's bottom padding
   // tracks the real dock (verdict, toasts, lock error, safe-area) instead of
   // the fixed pb-40/pb-48 guess that drifted whenever dock chrome appeared.
+  const [composerSlot, setComposerSlot] = useState<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [dockHeight, setDockHeight] = useState(0);
 
@@ -603,6 +610,17 @@ export default function QuoteDesk() {
     [messages],
   );
 
+  useEffect(() => {
+    if (
+      chatId &&
+      profileReady &&
+      status === "ready" &&
+      latestAssistant &&
+      !haltedIds.has(latestAssistant.id)
+    )
+      rememberProfile(chatId, latestAssistant.id);
+  }, [chatId, profileReady, status, latestAssistant, haltedIds]);
+
   // One verification of the latest turn, shared by the annual view and the
   // what-if gate below instead of re-derived per consumer. The finished
   // turn's spec + verification are built async once the turn is ready (see
@@ -764,7 +782,7 @@ export default function QuoteDesk() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             action: "propose",
-            chatId: chatId ?? CHAT_PLACEHOLDER,
+            chatId: (turnId && inherited?.[turnId]) || chatId || CHAT_PLACEHOLDER,
             turnId,
             quote: {
               productId: candidate.productId,
@@ -829,7 +847,7 @@ export default function QuoteDesk() {
         if (seq === openQuoteSeq.current) setOpeningProductId(null);
       }
     },
-    [chatId],
+    [chatId, inherited],
   );
   const closeQuote = useCallback(() => setLockOpen(false), []);
   const clearLockError = useCallback(() => setLockError(null), []);
@@ -983,6 +1001,9 @@ export default function QuoteDesk() {
       for (let index = 0; index < window.sessionStorage.length; index++) {
         const key = window.sessionStorage.key(index);
         if (
+          key === BRANCHES ||
+          key?.startsWith("truequote.branch.") ||
+          key?.startsWith("truequote.gp.") ||
           key?.startsWith("truequote.whatif.") ||
           key?.startsWith("truequote.messages.") ||
           key?.startsWith("truequote.intake.") ||
@@ -1323,7 +1344,14 @@ export default function QuoteDesk() {
                 />
 
                 {hasMessages && !busy && (
-                  <ConversationTools rail messages={messages} category={annualSummary?.category} />
+                  <ConversationTools
+                    chatId={chatId}
+                    summary={annualSummary}
+                    disabled={busy || !!error || stoppedTurn || !!openingProductId}
+                    rail
+                    messages={messages}
+                    category={annualSummary?.category}
+                  />
                 )}
                 <main id="main" tabIndex={-1} className={mainClass}>
                   {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
@@ -1480,38 +1508,46 @@ export default function QuoteDesk() {
                               animate={{ opacity: 1 }}
                               className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
                             >
-                              <AssistantReply
-                                message={message}
-                                isLatest={isLatest}
-                                streaming={status === "streaming" && isLatest}
-                                working={isLatest && status !== "ready"}
-                                profile={profile}
-                                stated={statedByAssistantId.get(message.id)}
-                                refillText={refillText}
-                                halted={haltedIds.has(message.id)}
-                                onRetry={isLatest ? retry : undefined}
-                                retrying={isLatest ? retrying : false}
-                                onChangeDetails={
-                                  isLatest
-                                    ? () => {
-                                        if (liveAvailable) openWhatIf();
-                                        else document.getElementById("intent")?.focus();
-                                      }
-                                    : undefined
+                              <ComposerSlot
+                                value={
+                                  isLatest && !busy && !error && !haltedIds.has(message.id)
+                                    ? composerSlot
+                                    : null
                                 }
-                                repeatCheck={
-                                  savedChecksReady
-                                    ? {
-                                        state: savedChecksState,
-                                        isCurrent: isLatest,
-                                        onRecordTurn: recordRepeatTurnForTurn,
-                                        onSave: saveRepeatCheckForKey,
-                                        onDismiss: dismissRepeatCheckForKey,
-                                        onUndo: undoSavedCheckForKey,
-                                      }
-                                    : undefined
-                                }
-                              />
+                              >
+                                <AssistantReply
+                                  message={message}
+                                  isLatest={isLatest}
+                                  streaming={status === "streaming" && isLatest}
+                                  working={isLatest && status !== "ready"}
+                                  profile={profile}
+                                  stated={statedByAssistantId.get(message.id)}
+                                  refillText={refillText}
+                                  halted={haltedIds.has(message.id)}
+                                  onRetry={isLatest ? retry : undefined}
+                                  retrying={isLatest ? retrying : false}
+                                  onChangeDetails={
+                                    isLatest
+                                      ? () => {
+                                          if (liveAvailable) openWhatIf();
+                                          else document.getElementById("intent")?.focus();
+                                        }
+                                      : undefined
+                                  }
+                                  repeatCheck={
+                                    savedChecksReady
+                                      ? {
+                                          state: savedChecksState,
+                                          isCurrent: isLatest,
+                                          onRecordTurn: recordRepeatTurnForTurn,
+                                          onSave: saveRepeatCheckForKey,
+                                          onDismiss: dismissRepeatCheckForKey,
+                                          onUndo: undoSavedCheckForKey,
+                                        }
+                                      : undefined
+                                  }
+                                />
+                              </ComposerSlot>
                             </motion.div>
                           );
                         })}
@@ -1666,11 +1702,19 @@ export default function QuoteDesk() {
                             <div className="flex items-end gap-2">
                               {!busy && (
                                 <ConversationTools
+                                  chatId={chatId}
+                                  summary={annualSummary}
+                                  disabled={busy || !!error || stoppedTurn || !!openingProductId}
                                   messages={messages}
                                   category={annualSummary?.category}
                                 />
                               )}
                               <div className="min-w-0 flex-1">
+                                <div
+                                  ref={setComposerSlot}
+                                  data-composer-slot=""
+                                  className="empty:hidden"
+                                />
                                 <IntentBar
                                   online={online}
                                   busy={busy}

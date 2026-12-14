@@ -39,6 +39,67 @@ describe("desk", () => {
     },
   );
 
+  test(
+    "a named branch restores the earlier comparison",
+    { tags: ["followup"] },
+    async ({ app, screen, browser }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedTranscript({ app, browser });
+      const tools = screen.getByRole("button", "Conversation tools");
+      await tools.click();
+      const menu = screen.getByRole("navigation", "Conversation tools");
+      await menu.getByText("Branches · Original").click();
+      await menu.getByLabel("Branch name").fill("Hospital only");
+      await menu.getByRole("button", "Create branch").click();
+
+      await tools.click();
+      await menu.getByText("Branches · Hospital only").click();
+      await expect(menu.getByRole("button", "Open Original")).toBeVisible();
+      await expect(
+        screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
+      ).toBeVisible();
+    },
+  );
+
+  test(
+    "a local PDF can supply the monthly baseline after review",
+    { tags: ["cards"] },
+    async ({ app, screen, browser }) => {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF();
+      doc.text("Monthly premium: R1 234.56", 10, 20);
+      await seedTranscript({ app, browser });
+      await screen.getByText("Ask about a figure or check my budget").click();
+      await screen.getByText("Compare with what I pay and set limits").click();
+      await screen.getByText("Import an existing quote").click();
+      await screen
+        .getByLabel("Existing quote")
+        .setInputFiles({
+          name: "test.pdf",
+          mimeType: "application/pdf",
+          buffer: Buffer.from(doc.output("arraybuffer")),
+        });
+      await screen.getByRole("button", "Use as current payment").click();
+      await expect(screen.getByLabel("What I pay now per month (R)")).toHaveValue("1234.56");
+    },
+  );
+
+  test(
+    "typing instead preserves the docked intake draft",
+    { tags: ["followup"] },
+    async ({ app, browser, screen }) => {
+      await browser.setViewport({ width: 390, height: 844 });
+      await seedIntakeTranscript({ app, browser });
+      const age = screen.getByLabel("Child 1 age");
+      await age.pressSequentially("7");
+      await screen.getByRole("button", "Type instead").click();
+      await screen.getByLabel("Ask a follow-up").fill("My other question");
+      await screen.getByRole("button", /Resume details/).click();
+      await expect(age).toHaveValue("7");
+      await expect(screen.getByLabel("Ask a follow-up")).toHaveValue("My other question");
+    },
+  );
+
   // Seeds a turn whose intake card asks only for child ages, so the card must
   // seed its inputs from the counts the prompt stated instead of re-asking.
   async function seedIntakeTranscript({ app, browser }: Pick<WebFixtures, "app" | "browser">) {

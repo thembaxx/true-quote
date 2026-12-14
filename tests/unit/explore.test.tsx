@@ -6,6 +6,8 @@ import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { eventShareCents } from "@/lib/engine/medical";
 import { DecisionTools } from "@/components/DecisionTools";
 import { isConceptualOnly } from "@/lib/requirements";
+import { PartnerReview } from "@/components/PartnerReview";
+import { OfferGuide } from "@/components/OfferGuide";
 import { IntentBar } from "@/components/IntentBar";
 
 afterEach(() => {
@@ -52,7 +54,12 @@ function setup() {
   const send = vi.fn();
   render(
     <>
-      <DecisionTools offers={offers.slice(0, 2)} inputs={[]} caveats={[]} />
+      <DecisionTools
+        storageKey="truequote.gp.session.test"
+        offers={offers.slice(0, 2)}
+        inputs={[]}
+        caveats={[]}
+      />
       <IntentBar busy={false} streaming={false} dock="docked" onSubmit={send} onStop={() => {}} />
     </>,
   );
@@ -111,4 +118,37 @@ it("keeps missing charges distinct from zero when filtering", async () => {
     target: { value: "999" },
   });
   expect(screen.getByText(/0 of 3 options match/)).toBeTruthy();
+});
+
+it("reopens a named GP scenario after remount", async () => {
+  setup();
+  fireEvent.click(screen.getByText(/Can GP visits/));
+  fireEvent.change(await screen.findByRole("slider"), { target: { value: "9" } });
+  fireEvent.change(screen.getByLabelText("Scenario name"), { target: { value: "More visits" } });
+  fireEvent.click(screen.getByText("Keep scenario"));
+  cleanup();
+  setup();
+  fireEvent.click(screen.getByText(/Can GP visits/));
+  expect(await screen.findByDisplayValue("More visits")).toBeTruthy();
+  fireEvent.click(screen.getByText("Restore"));
+  expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("9");
+});
+it("uses the original charge in each language", () => {
+  render(<OfferGuide offer={{ ...offers[0], attributes: { gpCopayZar: 123 } }} />);
+  fireEvent.click(screen.getByText("Explain in my language"));
+  for (const lang of ["af", "zu", "xh", "en"]) {
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: lang } });
+    expect(screen.getByText(/R123/).closest("[lang]")?.getAttribute("lang")).toBe(lang);
+  }
+});
+it("keeps the partner's recorded response out of the shared preview", () => {
+  render(<PartnerReview quotes={[{ ...offers[0], savedAt: 123 }]} />);
+  fireEvent.click(screen.getByText("Review with a partner"));
+  const [mine, theirs] = screen.getAllByRole("combobox");
+  fireEvent.change(mine, { target: { value: "Lower monthly payment" } });
+  const preview = screen.getByLabelText("Partner preview") as HTMLTextAreaElement;
+  const initial = preview.value;
+  fireEvent.change(theirs, { target: { value: "Fewer restrictions" } });
+  expect(screen.getByText(/Your priorities differ/)).toBeTruthy();
+  expect(preview.value).toBe(initial);
 });

@@ -5,7 +5,8 @@ import type { UIMessage } from "ai";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { userFacingText } from "@/lib/intake";
-import type { SummaryCategory } from "@/lib/turn-summary";
+import { Branches } from "./Branches";
+import type { SummaryCategory, TurnSummary } from "@/lib/turn-summary";
 
 const questions: Record<SummaryCategory, string[]> = {
   medical: ["Which co-payments should I plan for?", "Which plans restrict my choice of hospital?"],
@@ -19,10 +20,16 @@ export function ConversationTools({
   messages,
   category,
   rail = false,
+  chatId,
+  summary = null,
+  disabled = false,
 }: {
   messages: UIMessage[];
   category?: SummaryCategory;
   rail?: boolean;
+  chatId?: string | null;
+  summary?: TurnSummary | null;
+  disabled?: boolean;
 }) {
   const turns = messages.filter((m) => m.role === "user");
   const [open, setOpen] = useState(false);
@@ -89,6 +96,15 @@ export function ConversationTools({
               : "absolute bottom-full left-0 z-30 mb-2 max-h-[min(54dvh,28rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-card border border-line bg-shell p-3 shadow-overlay"
           }
         >
+          {chatId && (
+            <Branches
+              key={chatId}
+              chatId={chatId}
+              messages={messages}
+              summary={summary}
+              disabled={disabled}
+            />
+          )}
           <p className="px-2 py-2 text-footnote font-medium text-ink-muted">In this conversation</p>
           {turns.map((turn, i) => {
             const title = userFacingText(

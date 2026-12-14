@@ -1458,3 +1458,12 @@
     }
   }
 }
+
+/* In a scrollable composer the picker expands in flow so every option remains reachable. */
+[data-docked-intake] :is([role="listbox"], [role="dialog"]) {
+  position: static;
+  max-height: 34dvh;
+}
+[data-docked-intake] section > * {
+  flex-shrink: 0;
+}
