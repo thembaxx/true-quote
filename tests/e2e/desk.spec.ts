@@ -914,7 +914,6 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
   );
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Close setup" }).click();
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();
 
   await page.getByRole("button", { name: "Saved checks" }).click();

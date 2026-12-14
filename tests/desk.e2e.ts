@@ -945,7 +945,6 @@ describe("desk", () => {
       );
       await app.open("/");
 
-      await screen.getByRole("button", "Close setup").click();
       await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
 
       await screen.getByRole("button", "Saved checks").click();
