@@ -220,6 +220,16 @@ export default function DataUsagePage() {
           comparison.
         </li>
         <li>
+          <strong>Saved comparisons</strong> keep a local copy of the conversation, profile and
+          intake answers when you create a branch or keep a GP scenario. You can remove it on the
+          start screen. Starting a new comparison leaves the copy on this device.
+        </li>
+        <li>
+          <strong>Live partner reviews</strong> share the selected offers, dates, catches, prices
+          and votes with anyone who has the link. The host can end and delete the room. Access ends
+          after 24 hours. The server removes expired rows on the next room request.
+        </li>
+        <li>
           <strong>Imported documents</strong> are read locally. Only the amounts you choose go into
           your price filters. Sharing a partner preview or downloading a reminder is optional.
           Copies you keep outside QuoteDesk are under your control.

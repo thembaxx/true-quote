@@ -55,6 +55,13 @@ let tooltipOpen = false;
 let tooltipClosedAt = 0;
 const INSTANT_WINDOW_MS = 600;
 
+/**
+ * The tooltip succession window, read on hover events, not during render.
+ */
+function successionWithinWindow(): boolean {
+  return tooltipOpen || (tooltipClosedAt > 0 && Date.now() - tooltipClosedAt < INSTANT_WINDOW_MS);
+}
+
 function finePointer(): boolean {
   try {
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -131,7 +138,8 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
     ? [childProps["aria-describedby"], tooltipId].filter(Boolean).join(" ")
     : childProps["aria-describedby"];
 
-  // oxlint-disable-next-line react/refs -- the handlers below run on events, never during render
+  // oxlint-disable react/refs -- the handlers below run on events, never during render
+  // react-doctor-disable-next-line react-hooks-js/refs -- the handlers below run on events, never during render
   const trigger = cloneElement(children, {
     "aria-describedby": describedBy,
     onMouseEnter: (event: MouseEvent) => {
@@ -141,10 +149,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
       const target = event.currentTarget as HTMLElement;
       // A tooltip is already up, or one just closed: show instantly. The
       // first tooltip of a hover session still waits out the delay.
-      if (
-        tooltipOpen ||
-        (tooltipClosedAt > 0 && Date.now() - tooltipClosedAt < INSTANT_WINDOW_MS)
-      ) {
+      if (successionWithinWindow()) {
         show(target, true);
         return;
       }
@@ -163,6 +168,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
       hide();
     },
   } as Partial<TriggerProps>);
+  // oxlint-enable react/refs
 
   return (
     <>

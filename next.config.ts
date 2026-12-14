@@ -66,6 +66,13 @@ const nextConfig: NextConfig = {
   // A prerendered shell cannot supply it.
   cacheComponents: false,
   partialPrefetching: false,
+  outputFileTracingIncludes: {
+    "/api/ocr/*": [
+      "./node_modules/tesseract.js/dist/worker.min.js",
+      "./node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
+      "./node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+    ],
+  },
   poweredByHeader: false,
   images: {
     remotePatterns: [{ protocol: "https", hostname: "www.google.com", pathname: "/s2/favicons" }],
@@ -91,6 +98,16 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: `${cameraPolicy}, ${microphonePolicy}, geolocation=()`,
+          },
+        ],
+      },
+      // Only the local OCR worker needs WebAssembly.
+      {
+        source: "/api/ocr/worker.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'",
           },
         ],
       },

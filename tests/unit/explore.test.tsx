@@ -144,6 +144,7 @@ it("uses the original charge in each language", () => {
 it("keeps the partner's recorded response out of the shared preview", () => {
   render(<PartnerReview quotes={[{ ...offers[0], savedAt: 123 }]} />);
   fireEvent.click(screen.getByText("Review with a partner"));
+  fireEvent.click(screen.getByText("Share a text copy instead"));
   const [mine, theirs] = screen.getAllByRole("combobox");
   fireEvent.change(mine, { target: { value: "Lower monthly payment" } });
   const preview = screen.getByLabelText("Partner preview") as HTMLTextAreaElement;

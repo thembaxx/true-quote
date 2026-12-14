@@ -10,14 +10,26 @@ import { dst, openTest } from "@anomaly/tear/dst";
 import * as targetModule from "../tear/decisions.tear.ts";
 
 test("decision-loop: confirm after the window expires", async () => {
-  const targetTest: any = Object.values(targetModule as Record<string, unknown>).find(
-    (value: any) => value?.kind === "tear-test" && value.id === "decision-loop",
+  interface TearTestValue {
+    kind?: unknown;
+    id?: unknown;
+    hosts?: Record<string, { clock?: unknown; scheduler?: unknown }>;
+  }
+  const targetTest = Object.values(targetModule as Record<string, unknown>).find(
+    (value: unknown): value is TearTestValue =>
+      value !== null &&
+      typeof value === "object" &&
+      (value as TearTestValue).kind === "tear-test" &&
+      (value as TearTestValue).id === "decision-loop",
   );
   if (targetTest === undefined) {
     throw new Error("test decision-loop not found in ../tear/decisions.tear.ts");
   }
-  const _ctrl = (process as any)[Symbol.for("@tear/host/dst/active-controller")];
-  const _realTime = !Object.values(targetTest.hosts as Record<string, any>).some((host) => host.clock === "virtual" || typeof host.scheduler === "function");
+  const _ctrl = (process as unknown as Record<symbol, unknown>)[Symbol.for("@tear/host/dst/active-controller")] as {
+    activeTest?: { runtime?: { uninstall?: () => void } };
+    shm?: { writeMode?: (mode: number) => void };
+  } | undefined;
+  const _realTime = !Object.values(targetTest.hosts ?? {}).some((host) => host.clock === "virtual" || typeof host.scheduler === "function");
   dst.configure({ seed: 15489814676573263039n });
   if (_realTime) {
     _ctrl?.activeTest?.runtime?.uninstall();

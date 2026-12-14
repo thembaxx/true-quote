@@ -1,4 +1,6 @@
 "use client";
+import { UsersThree, CalendarBlank } from "@phosphor-icons/react";
+import { HostRoom } from "./LivePartner";
 import { useState } from "react";
 import { calendarFile, partnerBrief, priorities } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
@@ -29,60 +31,72 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
     }
   }
   return (
-    <div className="text-body">
+    <div className="review-tools divide-y divide-line text-body">
       <details>
-        <summary className={"cursor-pointer py-2 " + action}>Review with a partner</summary>
-        <p>
-          Review the text first. Only the preview is shared. The full chat and your household
-          details stay out of it.
-        </p>
-        {["My priority", "Partner’s reply"].map((label, i) => (
-          <label key={label} className="my-2 block">
-            {label}
-            <select
-              className={field}
-              value={i ? theirs : mine}
-              onChange={(e) => {
-                setStatus("");
-                (i ? setTheirs : setMine)(e.target.value);
-              }}
-            >
-              <option value="">{i ? "Record their priority here" : "Choose a priority"}</option>
-              {priorities.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-        {mine && theirs && (
-          <p role="status">
-            {mine === theirs
-              ? "You agree on the priority. Check the catch before shortlisting."
-              : "Your priorities differ. Compare both against the charges and restrictions above."}
+        <summary className={"cursor-pointer py-2 " + action}>
+          <UsersThree aria-hidden className="size-5 shrink-0" />
+          <span>Review with a partner</span>
+        </summary>
+        <HostRoom quotes={quotes} />
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 font-medium">
+            Share a text copy instead
+          </summary>
+          <p>
+            Review the text first. Only the preview is shared. The full chat and your household
+            details stay out of it.
           </p>
-        )}
-        <textarea
-          aria-label="Partner preview"
-          readOnly
-          value={brief}
-          rows={7}
-          className={field + " py-2"}
-          onFocus={(e) => e.target.select()}
-        />
-        <div className="flex flex-wrap gap-4">
-          <button type="button" className={action} onClick={() => void share(true)}>
-            Copy preview
-          </button>
-          {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-            <button type="button" className={action} onClick={() => void share(false)}>
-              Share preview
-            </button>
+          {["My priority", "Partner’s reply"].map((label, i) => (
+            <label key={label} className="my-2 block">
+              {label}
+              <select
+                className={field}
+                value={i ? theirs : mine}
+                onChange={(e) => {
+                  setStatus("");
+                  (i ? setTheirs : setMine)(e.target.value);
+                }}
+              >
+                <option value="">{i ? "Record their priority here" : "Choose a priority"}</option>
+                {priorities.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+          {mine && theirs && (
+            <p role="status">
+              {mine === theirs
+                ? "You agree on the priority. Check the catch before shortlisting."
+                : "Your priorities differ. Compare both against the charges and restrictions above."}
+            </p>
           )}
-        </div>
-        <p role="status">{status}</p>
+          <textarea
+            aria-label="Partner preview"
+            readOnly
+            value={brief}
+            rows={7}
+            className={field + " py-2"}
+            onFocus={(e) => e.target.select()}
+          />
+          <div className="flex flex-wrap gap-4">
+            <button type="button" className={action} onClick={() => void share(true)}>
+              Copy preview
+            </button>
+            {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+              <button type="button" className={action} onClick={() => void share(false)}>
+                Share preview
+              </button>
+            )}
+          </div>
+          <p role="status">{status}</p>
+        </details>
       </details>
       <details>
-        <summary className={"cursor-pointer py-2 " + action}>Set a renewal reminder</summary>
+        <summary className={"cursor-pointer py-2 " + action}>
+          <CalendarBlank aria-hidden className="size-5 shrink-0" />
+          <span>Set a renewal reminder</span>
+        </summary>
         <p>
           Import the downloaded event in your calendar to get a reminder. The event contains no
           quote details.

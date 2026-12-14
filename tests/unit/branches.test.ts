@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from "vitest";
-import { readBranches, rememberProfile, switchBranch } from "@/lib/branches";
+import {
+  archives,
+  restoreTree,
+  removeTree,
+  readBranches,
+  rememberProfile,
+  switchBranch,
+} from "@/lib/branches";
 import { calendarFile, partnerBrief } from "@/lib/partner";
 import { quoteAmounts } from "@/lib/import-quote";
 
-afterEach(() => sessionStorage.clear());
+afterEach(() => {
+  sessionStorage.clear();
+  localStorage.clear();
+});
 function seed() {
   const history = [
     { role: "user", id: "ask" },
@@ -81,4 +91,21 @@ it("creates a calendar reminder for the selected day", () => {
     "DTSTART;VALUE=DATE:20270101\r\n",
   );
   expect(() => calendarFile("2027-02-29", new Date(0), "id")).toThrow();
+});
+
+it("restores the full tree and GP scenarios in a fresh session without the callback draft", () => {
+  seed();
+  sessionStorage.setItem("truequote.lock.test", "private");
+  switchBranch("root", "child", null, { after: "first", name: "First" });
+  sessionStorage.clear();
+  const [copy] = archives();
+  expect(JSON.stringify(copy)).not.toContain("private");
+  restoreTree(copy);
+  expect(sessionStorage.getItem("truequote.chat")).toBe("child");
+  expect(sessionStorage.getItem("truequote.gp.child.first")).toBe("scenarios");
+  expect(readBranches("child")).toHaveLength(2);
+  switchBranch("child", "root", null);
+  expect(sessionStorage.getItem("truequote.profile")).toBe("later");
+  removeTree(copy.root);
+  expect(archives()).toEqual([]);
 });

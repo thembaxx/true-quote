@@ -372,8 +372,9 @@ export function IntentBar({
     return () => {
       window.removeEventListener(REPLY_EVENT, onReply);
       window.removeEventListener(FILL_INTENT_EVENT, onFill);
+      stopFill();
     };
-    // stopFill only touches a ref, so reduceMotion alone re-registers.
+    // stopFill only touches a ref and the setter; reduceMotion alone re-registers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 

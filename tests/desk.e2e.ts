@@ -62,6 +62,28 @@ describe("desk", () => {
   );
 
   test(
+    "a kept GP scenario reopens after the tab session ends",
+    { tags: ["cards"] },
+    async ({ app, screen, browser }) => {
+      await seedTranscript({ app, browser });
+      const gp = screen.getByText("Can GP visits change which plan costs less?");
+      await gp.click();
+      await screen.getByLabel("Scenario name").fill("Winter visits");
+      await screen.getByRole("button", "Keep scenario").click();
+      await screen.getByText(/Saved on this device/).waitFor();
+      await browser.evaluate(() => {
+        sessionStorage.clear();
+        return null;
+      });
+      await app.open("/");
+      await screen.getByText(/Saved comparisons on this device/).click();
+      await screen.getByRole("button", /^GP scenarios/).click();
+      await gp.click();
+      await expect(screen.getByLabel("Rename scenario 1")).toHaveValue("Winter visits");
+    },
+  );
+
+  test(
     "a local PDF can supply the monthly baseline after review",
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
@@ -72,13 +94,45 @@ describe("desk", () => {
       await screen.getByText("Ask about a figure or check my budget").click();
       await screen.getByText("Compare with what I pay and set limits").click();
       await screen.getByText("Import an existing quote").click();
-      await screen
-        .getByLabel("Existing quote")
-        .setInputFiles({
-          name: "test.pdf",
-          mimeType: "application/pdf",
-          buffer: Buffer.from(doc.output("arraybuffer")),
-        });
+      await screen.getByLabel("Existing quote").setInputFiles({
+        name: "test.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from(doc.output("arraybuffer")),
+      });
+      await screen.getByRole("button", "Use as current payment").click();
+      await expect(screen.getByLabel("What I pay now per month (R)")).toHaveValue("1234.56");
+    },
+  );
+
+  test(
+    "a scanned PDF reads its printed payment locally",
+    { tags: ["cards"] },
+    async ({ app, screen, browser }) => {
+      const { jsPDF } = await import("jspdf");
+      await seedTranscript({ app, browser });
+      const scan = await browser.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1400;
+        canvas.height = 650;
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, 1400, 650);
+        ctx.fillStyle = "black";
+        ctx.font = "52px Arial";
+        ctx.fillText("Monthly premium: R1 234.56", 80, 180);
+        ctx.fillText("Quote summary", 80, 320);
+        return canvas.toDataURL("image/png");
+      });
+      const doc = new jsPDF();
+      doc.addImage(scan, "PNG", 10, 10, 190, 88);
+      await screen.getByText("Ask about a figure or check my budget").click();
+      await screen.getByText("Compare with what I pay and set limits").click();
+      await screen.getByText("Import an existing quote").click();
+      await screen.getByLabel("Existing quote").setInputFiles({
+        name: "scan.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from(doc.output("arraybuffer")),
+      });
       await screen.getByRole("button", "Use as current payment").click();
       await expect(screen.getByLabel("What I pay now per month (R)")).toHaveValue("1234.56");
     },

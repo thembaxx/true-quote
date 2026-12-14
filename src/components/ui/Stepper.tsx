@@ -14,6 +14,10 @@ import { press, spring } from "@/lib/motion";
  * over the caret, and reverts to the committed value on blur. The formatted
  * text stays for assistive tech in a live region the button presses update.
  */
+function defaultFormat(v: number) {
+  return String(v);
+}
+
 export function Stepper({
   label,
   value,
@@ -21,7 +25,7 @@ export function Stepper({
   max,
   step = 1,
   onChange,
-  format = (v) => String(v),
+  format = defaultFormat,
 }: {
   label: string;
   value: number;

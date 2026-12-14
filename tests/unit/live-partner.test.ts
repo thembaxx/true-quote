@@ -1,0 +1,59 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { it, expect, vi, afterEach } from "vitest";
+import { POST } from "@/app/api/partners/route";
+import { store, closeStore } from "@/lib/db";
+import { priorities } from "@/lib/partner";
+
+afterEach(() => {
+  closeStore();
+  vi.unstubAllEnvs();
+});
+const call = (body: object) =>
+  POST(
+    new Request("http://localhost/api/partners", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+const offer = { name: "Fixture", provider: "Test", monthlyZar: 100, savedAt: 1 };
+it("streams independent picks to both sides, then closes both views", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  const { host, guest } = await (await call({ action: "start", offers: [offer] })).json();
+  const readers = await Promise.all(
+    [host, guest].map(async (key) => (await call({ action: "watch", key })).body!.getReader()),
+  );
+  const views = () =>
+    Promise.all(
+      readers.map(async (reader) =>
+        JSON.parse(new TextDecoder().decode((await reader.read()).value)),
+      ),
+    );
+  try {
+    expect((await views()).map((x) => x.revision)).toEqual([0, 0]);
+    await Promise.all(
+      [host, guest].map((key, i) =>
+        call({ action: "vote", key, pick: 0, priority: priorities[i] }),
+      ),
+    );
+    for (const v of await views()) {
+      expect(v.owner.priority).toBe(priorities[0]);
+      expect(v.partner.priority).toBe(priorities[1]);
+    }
+    expect((await call({ action: "end", key: guest })).status).toBe(403);
+    expect((await call({ action: "end", key: host })).status).toBe(204);
+    expect((await call({ action: "watch", key: guest })).status).toBe(410);
+    expect((await readers[0].read()).done).toBe(true);
+  } finally {
+    await Promise.all(readers.map((r) => r.cancel()));
+  }
+});
+it("excludes private properties and expires rooms", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  expect((await call({ action: "start", offers: [{ ...offer, evidence: {} }] })).status).toBe(400);
+  const { guest } = await (await call({ action: "start", offers: [offer] })).json();
+  store().exec("UPDATE partner_rooms SET expires=0");
+  expect((await call({ action: "watch", key: guest })).status).toBe(410);
+});

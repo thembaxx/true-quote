@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
@@ -236,6 +236,12 @@ export function CatchBlock({
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<Animation | null>(null);
+  useEffect(
+    () => () => {
+      animRef.current?.cancel();
+    },
+    [],
+  );
   const { lead, rest } = splitCatch(text ?? "");
   /** The expand control earns its place only when a sentence falls behind the cut. */
   const catchClamps = rest.length > 0;
@@ -255,6 +261,9 @@ export function CatchBlock({
       wrap.style.height = "";
       const to = wrap.getBoundingClientRect().height;
       wrap.style.height = `${from}px`;
+      // The catch must stay readable mid-expand, so the height genuinely animates;
+      // the inner content never scrolls or moves horizontally.
+      // react-doctor-disable-next-line react-doctor/no-layout-property-animation
       const anim = wrap.animate([{ height: `${from}px` }, { height: `${to}px` }], {
         duration: duration.medium * 1000,
         easing: `cubic-bezier(${ease.out.join(", ")})`,

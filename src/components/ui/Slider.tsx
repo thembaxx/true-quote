@@ -7,6 +7,10 @@ import { useId, useState } from "react";
  * (the track CSS lives in globals.css under .range-control). Keyboard, touch
  * and assistive behaviour stay native; the value renders above in tabular sans.
  */
+function defaultFormat(v: number) {
+  return String(v);
+}
+
 export function Slider({
   label,
   value,
@@ -14,7 +18,7 @@ export function Slider({
   max,
   step = 1,
   onChange,
-  format = (v) => String(v),
+  format = defaultFormat,
   hint,
   numeric = false,
 }: {

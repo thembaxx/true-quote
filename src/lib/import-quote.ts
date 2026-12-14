@@ -13,7 +13,11 @@ export function quoteAmounts(text: string) {
   return [...matches.values()];
 }
 
-export async function readQuoteFile(file: File) {
+export async function readQuoteFile(
+  file: File,
+  progress: (message: string) => void = () => {},
+  signal?: AbortSignal,
+) {
   if (file.size > 5 * 1024 * 1024)
     throw Error("Choose a file under 5 MB or enter the amounts below.");
   if (/\.(txt|csv)$/i.test(file.name)) return quoteAmounts(await file.text());
@@ -25,18 +29,65 @@ export async function readQuoteFile(file: File) {
   });
   const worker = pdf.PDFWorker.create({ port });
   const task = pdf.getDocument({ data, worker, useWorkerFetch: false, disableFontFace: true });
+  let ocr: import("tesseract.js").Worker | undefined;
+  const cancel = () => {
+    void ocr?.terminate();
+    void task.destroy();
+  };
+  signal?.addEventListener("abort", cancel, { once: true });
   try {
+    signal?.throwIfAborted();
     const doc = await task.promise;
     if (doc.numPages > 30) throw Error("Too many pages");
     const pages = [];
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
-      pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join(" "));
+      const text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+      pages.push(text);
+      signal?.throwIfAborted();
+      // A scan may include a searchable page number or header.
+      if (
+        !quoteAmounts(text).length &&
+        (text.trim().length < 60 ||
+          (await page.getOperatorList()).fnArray.some(
+            (op) => op === pdf.OPS.paintImageXObject || op === pdf.OPS.paintInlineImageXObject,
+          ))
+      ) {
+        if (!ocr) {
+          progress("Loading the on-device text reader…");
+          const { createWorker, OEM } = await import("tesseract.js");
+          ocr = await createWorker("eng", OEM.LSTM_ONLY, {
+            workerPath: "/api/ocr/worker.js",
+            corePath: "/api/ocr/core.js",
+            langPath: "/api/ocr",
+            workerBlobURL: false,
+            cacheMethod: "none",
+          });
+        }
+        signal?.throwIfAborted();
+        progress("Reading scan · page " + i + " of " + doc.numPages);
+        const rect = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({
+          scale: Math.min(3, 2400 / Math.max(rect.width, rect.height)),
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        try {
+          await page.render({ canvas, viewport }).promise;
+          signal?.throwIfAborted();
+          pages.push((await ocr.recognize(canvas)).data.text);
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
+      }
       page.cleanup();
     }
     return quoteAmounts(pages.join("\n"));
   } finally {
+    signal?.removeEventListener("abort", cancel);
+    await ocr?.terminate();
     await task.destroy().finally(() => {
       worker.destroy();
       port.terminate();

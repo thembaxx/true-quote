@@ -136,4 +136,97 @@ export function switchBranch(
   changes.set(BRANCHES, JSON.stringify(branches));
   changes.set(ACTIVE, target);
   commit(changes);
+  if (fork ? !keepTree(true) : !keepTree() && archives().some((a) => a.root === branches[0].id))
+    try {
+      sessionStorage.setItem("truequote.archiveWarning", "1");
+    } catch {
+      /* Switching succeeded. */
+    }
+}
+
+const prefix = "truequote.library.";
+type Archive = {
+  root: string;
+  active: string;
+  at: number;
+  name: string;
+  count: number;
+  entries: [string, string][];
+};
+export function archives(): Archive[] {
+  const list: Archive[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      try {
+        const a = JSON.parse(localStorage.getItem(key) ?? "null") as Archive;
+        if (a && key === prefix + a.root && typeof a.name === "string" && Array.isArray(a.entries))
+          list.push(a);
+      } catch {
+        /* Skip an unreadable copy. */
+      }
+    }
+  } catch {
+    /* Storage unavailable. */
+  }
+  return list.sort((a, b) => b.at - a.at);
+}
+function allowed(key: string, ids: string[]) {
+  return ids.some(
+    (id) =>
+      key === transcript(id) ||
+      key.startsWith("truequote.gp." + id + ".") ||
+      key.startsWith("truequote.intake." + id + ".") ||
+      key.startsWith(extra(id) + "profile.") ||
+      key === extra(id) + "active." + PROFILE_SESSION_KEY,
+  );
+}
+export function keepTree(create = false) {
+  try {
+    const active = sessionStorage.getItem(ACTIVE);
+    if (!active) return false;
+    const branches = readBranches(active);
+    const root = branches[0].id;
+    if (!create && !localStorage.getItem(prefix + root)) return false;
+    const ids = branches.map((b) => b.id);
+    const entries: [string, string][] = [
+      [BRANCHES, JSON.stringify(branches)],
+      [PROFILE_SESSION_KEY, sessionStorage.getItem(PROFILE_SESSION_KEY) ?? "{}"],
+    ];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (key && allowed(key, ids)) entries.push([key, sessionStorage.getItem(key)!]);
+    }
+    if (!entries.some(([k, v]) => k === transcript(active) && v !== "[]")) return false;
+    const current = branches.find((b) => b.id === active)!;
+    const name =
+      current.name === "Original" && branches.length === 1 ? "GP scenarios" : current.name;
+    const value: Archive = { root, active, name, count: branches.length, at: Date.now(), entries };
+    localStorage.setItem(prefix + root, JSON.stringify(value));
+    sessionStorage.removeItem("truequote.archiveWarning");
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function removeTree(root: string) {
+  localStorage.removeItem(prefix + root);
+}
+export function restoreTree(a: Archive) {
+  const branches = JSON.parse(a.entries.find(([k]) => k === BRANCHES)?.[1] ?? "[]") as Branch[];
+  const ids = branches.map((b) => b.id);
+  if (!ids.includes(a.active) || !ids.every((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id)))
+    throw Error("Invalid archive");
+  const changes = new Map<string, string | null>([[draft, null]]);
+  for (const [key, value] of a.entries) {
+    if (
+      typeof value === "string" &&
+      (allowed(key, ids) || key === BRANCHES || key === PROFILE_SESSION_KEY)
+    )
+      changes.set(key, value);
+  }
+  if (!changes.has(transcript(a.active))) throw Error("Missing comparison");
+  changes.set(ACTIVE, a.active);
+  commit(changes);
 }

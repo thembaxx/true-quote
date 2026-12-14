@@ -210,8 +210,10 @@ export function StepTransition({
   const numericStep = typeof step === "number" ? step : Number(step);
   // Reading the previous step during render is the direction derivation
   // itself; the ref is only ever written in the effect below.
-  /* oxlint-disable-next-line react/refs -- previous-step read, written in an effect */
+  /* oxlint-disable react/refs -- previous-step read, written in an effect */
+  // react-doctor-disable-next-line react-hooks-js/refs -- previous-step read, written in an effect
   const numericPrevious = Number(previousStep.current);
+  /* oxlint-enable react/refs */
   const resolvedDirection =
     direction ??
     (Number.isFinite(numericStep - numericPrevious) && numericStep < numericPrevious ? -1 : 1);

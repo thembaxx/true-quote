@@ -83,7 +83,19 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>In this tab.</strong> The comparison id, the conversation and your intake draft
-          live in session storage. Closing the tab ends them.
+          live in session storage. Closing the tab ends the active session.
+        </li>
+        <li>
+          <strong>Saved comparisons.</strong> Creating a branch or keeping a GP scenario saves a
+          copy of the conversation, intake answers and profile on this device, including financial
+          details you entered. Later replies update that copy. Delete it under Saved comparisons on
+          the start screen. Avoid saving on a shared device.
+        </li>
+        <li>
+          <strong>Live reviews.</strong> Starting a room stores the displayed offer names, catches,
+          monthly amounts, dates, priorities and picks on our server. Anyone with the invitation
+          link can view the review and change the partner vote. End it to delete it. Access expires
+          after 24 hours and expired records are cleared on the next room request.
         </li>
         <li>
           <strong>On this device.</strong> Saved quotes and your light or dark choice live in local

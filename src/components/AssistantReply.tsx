@@ -4,7 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
-import { ArrowDown, ChatCircleDots, Check, Info, WarningCircle } from "@phosphor-icons/react";
+import {
+  ArrowClockwise,
+  ArrowDown,
+  ChatCircleDots,
+  Check,
+  Info,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
@@ -236,6 +243,11 @@ export function AssistantReply({
     return next;
   }, [halted, pending, report]);
 
+  // A settled turn that streamed nothing (no text, no spec, no tool activity)
+  // shows only the badge and an empty column. It is never a checked turn, so
+  // it does not belong on the verified path — it gets the retry affordance.
+  const emptyTurn = !pending && !text && !spec && !renderedSpec;
+
   const statusKey = pending
     ? streaming
       ? "streaming"
@@ -314,6 +326,21 @@ export function AssistantReply({
             <UnderwritingAuditFeed message={message} streaming={streaming} />
           ) : null}
         </div>
+
+        {emptyTurn && onRetry ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
+            <p className="text-body text-ink-muted">The reply came back empty.</p>
+            <button
+              type="button"
+              onClick={onRetry}
+              disabled={retrying}
+              className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent active:bg-accent-soft disabled:opacity-50"
+            >
+              <ArrowClockwise aria-hidden className="size-4" />
+              {retrying ? "Retrying" : "Retry this reply"}
+            </button>
+          </div>
+        ) : null}
 
         <VerifiedScope blocked={blocked} turnId={message.id}>
           <StreamingScope streaming={streaming}>

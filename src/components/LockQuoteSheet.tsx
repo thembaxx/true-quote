@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   BookmarkSimple,
   CaretDown,
@@ -74,6 +74,13 @@ export function LockQuoteSheet({
   // and the callback choice for the next open in this tab, instead of losing
   // the final step's work. A successful save clears it below.
   const lockDraftKey = quote ? `truequote.lock.${quote.productId}` : null;
+  // The share URL names the deployed origin; rendered empty on the server and
+  // first client paint, filled from the browser after mount, so hydration matches.
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => "",
+  );
   const [lockDraft] = useState(() => readLiveDraft(lockDraftKey));
   const [callback, setCallback] = useState(lockDraft?.callback === true);
   const [bound, setBound] = useState<BoundCover | null>(null);
@@ -236,6 +243,17 @@ export function LockQuoteSheet({
           details: providedDetails(),
         }),
       });
+      if (!response.ok) {
+        const errorPayload = (await response.json().catch(() => null)) as {
+          error?: unknown;
+        } | null;
+        setError(
+          typeof errorPayload?.error === "string"
+            ? errorPayload.error
+            : "The server did not record this shortlist. Try again.",
+        );
+        return;
+      }
       const payload = (await response.json().catch(() => null)) as {
         reference?: unknown;
         at?: unknown;
@@ -244,11 +262,7 @@ export function LockQuoteSheet({
         details?: unknown;
       } | null;
 
-      if (
-        !response.ok ||
-        typeof payload?.reference !== "string" ||
-        typeof payload.at !== "number"
-      ) {
+      if (typeof payload?.reference !== "string" || typeof payload.at !== "number") {
         setError(
           typeof payload?.error === "string"
             ? payload.error
@@ -421,10 +435,7 @@ export function LockQuoteSheet({
             </Button>
             {BET_WHATSAPP && (
               <a
-                href={buildWhatsAppShareUrl(
-                  { quote, bound },
-                  typeof window === "undefined" ? "" : window.location.origin,
-                )}
+                href={buildWhatsAppShareUrl({ quote, bound }, origin)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on WhatsApp"

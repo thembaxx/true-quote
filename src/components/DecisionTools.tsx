@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { keepTree } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
-import { ArrowBendUpLeft } from "@phosphor-icons/react";
+import { Scales, Stethoscope, ArrowBendUpLeft } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { type InlineOffer } from "@/lib/inline-result";
 import { productSource, productLabel } from "@/lib/categories";
@@ -72,7 +73,7 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
     try {
       if (next.length) sessionStorage.setItem(storageKey, JSON.stringify(next));
       else sessionStorage.removeItem(storageKey);
-      setStored(true);
+      setStored(keepTree(true));
     } catch {
       setStored(false);
     }
@@ -182,9 +183,12 @@ function GpComparison({ offers, storageKey }: { offers: InlineOffer[]; storageKe
           Keep scenario
         </button>
       </form>
+      <p className="text-callout text-ink-muted">
+        Keeping a scenario saves this comparison and its details on this device.
+      </p>
       {saved.length > 0 && (
         <p className="text-ink-muted">
-          {stored ? "Kept in this tab until you start over." : "Kept until you reload."} Select a
+          {stored ? "Saved on this device." : "Device save failed. Keep this tab open."} Select a
           scenario to restore it.
         </p>
       )}
@@ -492,16 +496,19 @@ export function DecisionTools({
   const offer = offers.find((o) => o.productId === selected) ?? offers[0];
   const reduce = useReducedMotion();
   return (
-    <div className="min-w-0 space-y-1 text-body text-ink">
+    <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
       <details
         onToggle={(e) => {
           if (e.currentTarget.open) setOpened(true);
         }}
       >
         <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-          {comparable
-            ? "Ask about a figure or check my budget"
-            : "Ask about a figure or review an offer"}
+          <Scales aria-hidden className="size-5 shrink-0" />
+          <span>
+            {comparable
+              ? "Ask about a figure or check my budget"
+              : "Ask about a figure or review an offer"}
+          </span>
         </summary>
         {offers.length > 1 && (
           <label className="mb-3 block">
@@ -540,7 +547,8 @@ export function DecisionTools({
           }}
         >
           <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-            Can GP visits change which plan costs less?
+            <Stethoscope aria-hidden className="size-5 shrink-0" />
+            <span>Can GP visits change which plan costs less?</span>
           </summary>
           {gpOpen && <GpComparison offers={offers} storageKey={storageKey} />}
         </details>

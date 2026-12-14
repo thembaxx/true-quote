@@ -17,6 +17,7 @@ import {
   deriveSteps,
   formatStatedDetails,
   householdBeyondPricingRange,
+  counterfactualDelta,
   isCounterfactualText,
   mergeStatedDetails,
   statedDetailsFromText,
@@ -1025,6 +1026,44 @@ const CASES = [
       assert.equal(isCounterfactualText(real), false);
       assert.equal(mergeStatedDetails([hypothetical, real]).children, 2);
       assert.equal(mergeStatedDetails([real, hypothetical]).children, 3);
+    },
+  ],
+  [
+    "a hypothetical that asks for a change prices its own turn as a delta",
+    () => {
+      const first = "Compare medical aid for 2 adults and 2 children in Gauteng.";
+      const details = "2 adults · 2 children · Children's ages 5, 8 · Province Gauteng";
+      const oneMoreAdult = "What if I add one more adult?";
+      const oneMoreChild = "What if I add one more child?";
+      const oneLessAdult = "What if I had one less adult?";
+      assert.equal(counterfactualDelta(oneMoreAdult)?.adults, 1);
+      assert.equal(counterfactualDelta(oneMoreChild)?.children, 1);
+      assert.equal(counterfactualDelta(oneLessAdult)?.adults, -1);
+      assert.equal(
+        mergeStatedDetails([first, details, oneMoreAdult]).adults,
+        3,
+        "one more adult adds one to the household",
+      );
+      const mergedAdults = mergeStatedDetails([first, details, oneMoreAdult]);
+      assert.deepEqual(mergedAdults.childAges, [5, 8], "ages carry over when only adults change");
+      const mergedChildren = mergeStatedDetails([first, details, oneMoreChild]);
+      assert.equal(mergedChildren.children, 3);
+      assert.equal(mergedChildren.childAges, undefined, "added children have no ages");
+      const mergedLess = mergeStatedDetails([first, details, oneLessAdult]);
+      assert.equal(mergedLess.adults, 1);
+      // An earlier hypothetical still drops away for later turns.
+      assert.equal(
+        mergeStatedDetails([first, details, oneMoreAdult, "Now show me the monthly cost"]).adults,
+        2,
+      );
+    },
+  ],
+  [
+    "a counterfactual with no household state cannot invent one",
+    () => {
+      const merged = mergeStatedDetails(["What if I add one more adult?"]);
+      assert.equal(merged.adults, undefined);
+      assert.equal(missingRequiredDetails("What if I add one more adult?", ["What if I add one more adult?"]).length, 0);
     },
   ],
   [

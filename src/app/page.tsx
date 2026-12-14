@@ -31,7 +31,8 @@ import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
-import { BRANCHES, readBranches, rememberProfile } from "@/lib/branches";
+import { ComparisonLibrary } from "@/components/ComparisonLibrary";
+import { keepTree, BRANCHES, readBranches, rememberProfile } from "@/lib/branches";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { LockQuoteSheet } from "@/components/LockQuoteSheet";
 import { DeskBusyScope } from "@/components/streaming-context";
@@ -617,8 +618,10 @@ export default function QuoteDesk() {
       status === "ready" &&
       latestAssistant &&
       !haltedIds.has(latestAssistant.id)
-    )
+    ) {
       rememberProfile(chatId, latestAssistant.id);
+      keepTree();
+    }
   }, [chatId, profileReady, status, latestAssistant, haltedIds]);
 
   // One verification of the latest turn, shared by the annual view and the
@@ -801,6 +804,18 @@ export default function QuoteDesk() {
                 : undefined,
           }),
         });
+        if (!response.ok) {
+          const errorPayload = (await response.json().catch(() => null)) as {
+            error?: unknown;
+          } | null;
+          if (seq !== openQuoteSeq.current) return false;
+          setLockError(
+            typeof errorPayload?.error === "string"
+              ? errorPayload.error
+              : "The server did not approve this lock, so nothing was recorded.",
+          );
+          return false;
+        }
         const payload = (await response.json().catch(() => null)) as {
           decisionId?: unknown;
           quote?: unknown;
@@ -808,7 +823,7 @@ export default function QuoteDesk() {
         } | null;
 
         if (seq !== openQuoteSeq.current) return false;
-        if (!response.ok || typeof payload?.decisionId !== "string") {
+        if (typeof payload?.decisionId !== "string") {
           setLockError(
             typeof payload?.error === "string"
               ? payload.error
@@ -1001,6 +1016,7 @@ export default function QuoteDesk() {
       for (let index = 0; index < window.sessionStorage.length; index++) {
         const key = window.sessionStorage.key(index);
         if (
+          key === "truequote.archiveWarning" ||
           key === BRANCHES ||
           key?.startsWith("truequote.branch.") ||
           key?.startsWith("truequote.gp.") ||
@@ -1380,6 +1396,7 @@ export default function QuoteDesk() {
                               />
                             )}
                           />
+                          {chatId && <ComparisonLibrary />}
                         </div>
                       </div>
                       <section

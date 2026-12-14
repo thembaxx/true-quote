@@ -244,6 +244,43 @@ describe("intake spec detection and deck skeleton", () => {
     expect(screen.getByRole("status", { name: "Loading comparison" })).toBeTruthy();
   });
 
+  it("gives a settled empty turn a retry affordance", () => {
+    stubMatchMedia();
+    const onRetry = vi.fn();
+    render(
+      <AssistantReply
+        message={{
+          id: "turn-empty",
+          role: "assistant",
+          parts: [{ type: "text", text: "" }],
+        }}
+        streaming={false}
+        profile={DEFAULT_PROFILE}
+        onRetry={onRetry}
+      />,
+    );
+    const button = screen.getByRole("button", { name: /Retry this reply/ });
+    fireEvent.click(button);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no retry affordance for a settled turn that answered", () => {
+    stubMatchMedia();
+    render(
+      <AssistantReply
+        message={{
+          id: "turn-answered",
+          role: "assistant",
+          parts: [{ type: "text", text: "Medical aid is community rated" }],
+        }}
+        streaming={false}
+        profile={DEFAULT_PROFILE}
+        onRetry={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Retry this reply/ })).toBeNull();
+  });
+
   it("promises no card skeleton on a prose-only streaming turn", () => {
     stubMatchMedia();
     render(

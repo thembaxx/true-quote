@@ -1625,16 +1625,81 @@ export function isCounterfactualText(text: string): boolean {
 }
 
 /**
+ * The household change a hypothetical asks for, as a delta: "one more adult",
+ * "two extra children", "an additional adult", "one less adult", "drop a
+ * child". The change is relative to the household the conversation already
+ * states, so an absolute reading never applies. Returns null when the text
+ * states no increment or the noun is ambiguous — a wrong reading here would
+ * invent dependants, never raise a count.
+ */
+export function counterfactualDelta(text: string): { adults?: number; children?: number } | null {
+  const noun = String.raw`(?:adults?|child|children|kids?|dependant|dependants|volwassenes?|abadala|baholo|badzala|abantu)`;
+  const word = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)`;
+  const kind = (nounName: string): "adults" | "children" =>
+    /(?:adult|volwassenes?|abadala|baholo|badzala|abantu)/i.test(nounName) ? "adults" : "children";
+  let match = new RegExp(
+    String.raw`\b(${word})\s+(?:more|extra|additional)\s+(${noun})\b`,
+    "i",
+  ).exec(text);
+  if (match) {
+    const n = wordToCountInt(match[1]) ?? Number(match[1]);
+    if (Number.isFinite(n) && n > 0) return { [kind(match[2])]: n };
+  }
+  match = new RegExp(
+    String.raw`\b(?:another|an?\s+extra|one\s+extra|another\s+one)\s+(${noun})\b`,
+    "i",
+  ).exec(text);
+  if (match) return { [kind(match[1])]: 1 };
+  match = new RegExp(String.raw`\b(${word})\s+(?:less|fewer)\s+(${noun})\b`, "i").exec(text);
+  if (match) {
+    const n = wordToCountInt(match[1]) ?? Number(match[1]);
+    if (Number.isFinite(n) && n > 0) return { [kind(match[2])]: -n };
+  }
+  match = new RegExp(
+    String.raw`\b(?:drop|remove|lose|losing|take|subtract|give\s+up)\s+(${word}|a|an|another)\s+(${noun})\b`,
+    "i",
+  ).exec(text);
+  if (match) {
+    const raw = match[1].toLowerCase();
+    const n = /^(?:another|an?|one)$/.test(raw) ? 1 : (wordToCountInt(raw) ?? Number(raw));
+    if (Number.isFinite(n) && n > 0) return { [kind(match[2])]: -n };
+  }
+  return null;
+}
+
+/**
  * What the whole conversation states, latest message winning per field, so a
  * follow-up ("now with 3 children") supersedes the counts from the first ask
  * while fields it does not mention carry over from earlier turns. An earlier
  * hypothetical turn is dropped once a later turn exists; the hypothetical
  * prices its own turn because it is the latest text then.
+ *
+ * A hypothetical that asks for a household change ("one more adult") is
+ * read as a delta on the household so far — never as an absolute count the
+ * words do not state. Ages that no longer cover the changed household are
+ * discarded: a partial list would price added or removed children at guesses.
  */
 export function mergeStatedDetails(texts: readonly string[]): StatedDetails {
   let merged: StatedDetails = {};
   texts.forEach((text, index) => {
     if (index < texts.length - 1 && isCounterfactualText(text)) return;
+    const delta = counterfactualDelta(text);
+    if (delta) {
+      const raw = statedDetailsFromText(text);
+      const passthrough: StatedDetails = { ...raw };
+      delete passthrough.adults;
+      delete passthrough.children;
+      delete passthrough.childAges;
+      merged = overlayStated(merged, passthrough);
+      if (delta.adults !== undefined && merged.adults !== undefined) {
+        merged.adults = Math.min(6, Math.max(1, merged.adults + delta.adults));
+      }
+      if (delta.children !== undefined && merged.children !== undefined) {
+        merged.children = Math.min(10, Math.max(0, merged.children + delta.children));
+        merged.childAges = undefined;
+      }
+      return;
+    }
     merged = overlayStated(merged, statedDetailsFromText(text));
   });
   return merged;

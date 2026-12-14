@@ -33,6 +33,7 @@ export const ALLOWED_PACKAGES = new Set([
   "class-variance-authority",
   "geist",
   "jspdf",
+  "tesseract.js", // On-device OCR for image-only quote pages.
   "pdfjs-dist", // Local text extraction only, loaded on file selection.
   "@json-render/core",
   "@json-render/react",

@@ -58,3 +58,25 @@ export function calendarFile(date: string, now: Date, uid: string) {
     "",
   ].join("\r\n");
 }
+
+export type SharedOffer = Pick<
+  SavedQuote,
+  "name" | "provider" | "monthlyZar" | "finePrintCatch" | "savedAt"
+>;
+export type Vote = { priority: string; pick: number | null };
+export type RoomView = {
+  offers: SharedOffer[];
+  expires: number;
+  owner: Vote;
+  partner: Vote;
+  revision: number;
+};
+export function sharedOffers(quotes: SavedQuote[]): SharedOffer[] {
+  return quotes.map(({ provider, name, monthlyZar, finePrintCatch, savedAt }) => ({
+    provider,
+    name,
+    monthlyZar,
+    finePrintCatch,
+    savedAt,
+  }));
+}

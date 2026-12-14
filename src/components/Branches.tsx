@@ -1,7 +1,8 @@
 "use client";
+import { GitBranch, Check } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { UIMessage } from "ai";
-import { BRANCHES, readBranches, switchBranch } from "@/lib/branches";
+import { keepTree, BRANCHES, readBranches, switchBranch } from "@/lib/branches";
 import { type TurnSummary, compareTurnSummaries } from "@/lib/turn-summary";
 import { formatZar } from "@/lib/engine/money";
 import { userFacingText } from "@/lib/intake";
@@ -23,7 +24,15 @@ export function Branches({
   const [branches, setBranches] = useState(() => readBranches(chatId));
   const [name, setName] = useState("");
   const [after, setAfter] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => {
+    try {
+      return sessionStorage.getItem("truequote.archiveWarning")
+        ? "Device save failed. Keep this tab open and retry."
+        : "";
+    } catch {
+      return "";
+    }
+  });
   const [switching, setSwitching] = useState(false);
   const current = branches.find((b) => b.id === chatId)!;
   const choices = messages.flatMap((m, i) => {
@@ -43,6 +52,8 @@ export function Branches({
       if (target === chatId) {
         const rows = branches.map((b) => (b.id === chatId ? { ...b, name: name.trim() } : b));
         sessionStorage.setItem(BRANCHES, JSON.stringify(rows));
+        if (!keepTree(true))
+          setError("Renamed in this tab. Device storage is full or unavailable.");
         setBranches(rows);
         setName("");
         return;
@@ -62,17 +73,19 @@ export function Branches({
     }
   }
   return (
-    <details className="mb-2 border-b border-line pb-2">
+    <details className="review-disclosure mb-2 border-b border-line pb-2">
       <summary className="min-h-11 cursor-pointer px-2 py-3 text-body font-medium text-ink wrap-anywhere">
-        Branches · {current.name}
+        <GitBranch aria-hidden className="size-5 shrink-0 text-accent" />
+        <span className="min-w-0 truncate">Branches · {current.name}</span>
       </summary>
-      <div className="space-y-2 px-2 text-body">
+      <div className="space-y-3 px-2 pb-2 text-body">
         <p>
-          Try a different follow-up from any answer. Branches stay in this tab until you start over.
+          Try a different follow-up. Branches save the chat and profile on this device. Delete
+          copies on the start screen.
         </p>
         <fieldset
           disabled={disabled || switching || !selected}
-          className="min-w-0 space-y-2 disabled:opacity-60"
+          className="min-w-0 space-y-3 disabled:opacity-60"
         >
           <label className="block">
             Branch from
@@ -98,7 +111,12 @@ export function Branches({
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <button type="button" className={button} onClick={() => act()}>
+          <button
+            type="button"
+            className="flex w-full min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-3 font-medium text-on-accent"
+            onClick={() => act()}
+          >
+            <GitBranch aria-hidden />
             Create branch
           </button>
           {name.trim() && (
@@ -110,9 +128,18 @@ export function Branches({
             const info = b.id === chatId ? summary : b.summary;
             const delta = compareTurnSummaries(summary, info);
             return (
-              <div key={b.id} className="border-t border-line py-1 wrap-anywhere">
+              <div
+                key={b.id}
+                className={
+                  "space-y-1 border-l-2 py-1 pl-3 wrap-anywhere " +
+                  (b.id === chatId ? "border-accent" : "border-line")
+                }
+              >
                 {b.id === chatId ? (
-                  <p className="font-medium">{b.name} · Current</p>
+                  <p className="flex items-center gap-2 font-medium text-accent">
+                    <Check aria-hidden className="shrink-0" />
+                    {b.name} · Current
+                  </p>
                 ) : (
                   <button type="button" className={button} onClick={() => act(b.id)}>
                     Open {b.name}
@@ -140,7 +167,23 @@ export function Branches({
             );
           })}
         </fieldset>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                if (keepTree(true)) {
+                  sessionStorage.removeItem("truequote.archiveWarning");
+                  setError("");
+                }
+              }}
+            >
+              Retry save
+            </button>
+          </p>
+        )}
       </div>
     </details>
   );
