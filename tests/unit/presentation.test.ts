@@ -24,6 +24,12 @@ it("binds charge questions to their original turn and keeps repricing on the ser
   expect(presentation("What if I pay R100 more?", "two", target)).toBeNull();
   expect(presentation("How does it work and can I change my cover?", "two", target)).toBeNull();
   expect(presentation("Summarise this")).toBeNull();
+  // A hospital membership question is never sent to pricing, even when a
+  // provider reference is attached from a catch.
+  expect(presentation("Is my hospital covered?", "two", target)).toMatchObject({
+    kind: "network",
+    turn: "one",
+  });
 });
 it.each([
   ["Which is cheapest?", "lowest"],

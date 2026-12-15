@@ -25,7 +25,8 @@ const explanations: Record<string, string> = {
   annualRatePct: "This is the annual interest rate used in the comparison.",
 };
 const name = (o: InlineOffer) => o.provider + " · " + o.name;
-const action = "inline-flex min-h-11 items-center text-left font-medium text-accent";
+const action =
+  "inline-flex min-h-11 items-center rounded-control text-left font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 function figure(o: InlineOffer, key: string) {
   if (key === "catch") return o.finePrintCatch;
   const n =
@@ -134,7 +135,7 @@ function PickCharge({ offers, focus }: { offers: InlineOffer[]; focus: Focus }) 
             type="button"
             key={a.key}
             aria-pressed={a.key === field}
-            className="min-h-11 rounded-control border border-line px-3 aria-pressed:bg-accent-soft"
+            className="min-h-11 rounded-control border border-line px-3 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge aria-pressed:border-accent/40 aria-pressed:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() => select(a.key)}
           >
             {a.label}

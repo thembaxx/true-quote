@@ -172,6 +172,9 @@ pnpm test               # Vitest: handler guards, component behaviour, routing c
 pnpm test:e2e           # Playwright across chromium/firefox/webkit/mobile (CI matrix)
 pnpm test:e2e:fast      # e2e local tier: only the tests a change since HEAD can reach
 pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
+pnpm eval:api           # live HTTP eval (needs a running server): route guards, headers, public surfaces
+pnpm eval:ui            # live browser eval (needs a running server): seeded journeys and design invariants
+pnpm eval:product       # both live product evals, in order
 pnpm test:tear          # tear models: generated interleavings (needs Bun on PATH)
 pnpm test:pins          # pinned tear regressions (static DST replays)
 pnpm test:mutations     # planted faults the eval suites must catch (nightly)
@@ -187,7 +190,11 @@ started, and while fixing one test you run it alone by line
 last run's failures. `pnpm verify:local` chains the CI checks job and the fast tier into
 the one local command. CI still gates on the full Playwright matrix against the production
 build; the e2e tier never runs there, so an area the filter misjudges locally still meets
-every browser in CI.
+every browser in CI. That same CI `e2e` job runs the live product evals (`pnpm eval:api`
+and `pnpm eval:ui`) against the production build before the Playwright matrix, so a broken
+route guard or reader journey fails the pull request. They need a running server, so they
+stay out of the offline `pnpm check` contract; run `pnpm eval:product` locally against
+your dev server to get the same evidence.
 
 **Tear models.** The named cases above pin each rule once, in order. The tear
 models in `tests/tear` explore the orderings they cannot enumerate — propose,

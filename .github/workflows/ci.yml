@@ -98,6 +98,33 @@ jobs:
           done
           BASE_URL=http://127.0.0.1:3000 pnpm eval:agents
 
+      # Live product evals against the production build: HTTP guards and
+      # public surfaces first, then the seeded browser journeys. Neither
+      # calls the model, so they run without secrets. Both always run; the
+      # step fails if either fails. Stop the server before Playwright's own
+      # webServer claims port 3000.
+      - name: Product evals (live)
+        run: |
+          nohup pnpm start > product-eval-server.log 2>&1 &
+          trap 'pkill -f "next-server" || true; pkill -f "next start" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          if ! curl -fs http://127.0.0.1:3000/api/health > /dev/null 2>&1; then
+            echo "server did not come up"
+            cat product-eval-server.log
+            exit 1
+          fi
+          export EVAL_BASE_URL=http://localhost:3000
+          export EVAL_OUT=test-results/product-evals
+          status=0
+          pnpm eval:api || status=1
+          pnpm eval:ui || status=1
+          exit $status
+
       - name: Run e2e
         run: pnpm exec playwright test
 

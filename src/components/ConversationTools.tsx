@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { UIMessage } from "ai";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { userFacingText } from "@/lib/intake";
 import dynamic from "next/dynamic";
@@ -83,7 +85,7 @@ export function ConversationTools({
     };
   }, [open]);
   const action =
-    "flex min-h-11 w-full items-center gap-2 rounded-input px-2 py-2 text-left text-callout text-ink hover:bg-inset active:bg-accent-soft";
+    "flex min-h-11 w-full items-center gap-2 rounded-input px-2 py-2 text-left text-callout text-ink transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
   return (
     <div
       ref={ref}
@@ -97,7 +99,7 @@ export function ConversationTools({
         <button
           type="button"
           ref={trigger}
-          className="grid size-11 place-items-center rounded-full bg-shell text-ink shadow-rest active:bg-inset"
+          className="grid size-11 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-[background-color,border-color] duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-label="Conversation tools"
           aria-expanded={open}
           aria-controls={id}
@@ -113,9 +115,13 @@ export function ConversationTools({
         </button>
       )}
       {(rail || open) && (
-        <nav
+        <motion.nav
           aria-label="Conversation tools"
           id={id}
+          initial={rail ? false : { opacity: 0, y: 6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={spring.gentle}
+          style={rail ? undefined : { transformOrigin: "bottom left" }}
           className={
             rail
               ? "py-1"
@@ -180,7 +186,7 @@ export function ConversationTools({
               </button>
             ))}
           </div>
-        </nav>
+        </motion.nav>
       )}
     </div>
   );

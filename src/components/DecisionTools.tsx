@@ -26,7 +26,7 @@ import { replyToOffer } from "@/lib/refine-event";
 import { duration, ease } from "@/lib/motion";
 
 const action =
-  "inline-flex min-h-11 items-center gap-2 text-left text-body font-medium text-accent hover:underline";
+  "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 const field =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 const questions = {
@@ -339,7 +339,7 @@ export function GpComparison({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="size-11 rounded-control bg-inset"
+          className="size-11 rounded-control bg-inset transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           disabled={visits === 0}
           aria-label="One fewer visit"
           onClick={() => {
@@ -365,7 +365,7 @@ export function GpComparison({
           }}
         />
         <button
-          className="size-11 rounded-control bg-inset"
+          className="size-11 rounded-control bg-inset transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           type="button"
           disabled={visits >= MAX_GP_VISITS}
           aria-label="One more visit"

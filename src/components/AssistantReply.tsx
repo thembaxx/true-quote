@@ -371,7 +371,7 @@ export function AssistantReply({
               type="button"
               onClick={onRetry}
               disabled={retrying}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent active:bg-accent-soft disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <ArrowClockwise aria-hidden className="size-4" />
               {retrying ? "Retrying" : "Retry this reply"}
@@ -402,7 +402,7 @@ export function AssistantReply({
                 <div className="flex w-full flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent active:bg-accent-soft"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     onClick={() => {
                       const deck = document.getElementById(deckId);
                       deck?.focus({ preventScroll: true });
@@ -425,7 +425,7 @@ export function AssistantReply({
                     ) && (
                       <button
                         type="button"
-                        className="min-h-11 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent"
+                        className="min-h-11 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         onClick={() => dispatchRefineQuery(suggestion[1])}
                       >
                         {suggestion[0]}

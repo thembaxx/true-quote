@@ -60,6 +60,12 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
       field: reply.fieldKey ?? reply.field,
       compare: q.startsWith("compare"),
     };
+  if (
+    /^(?:my hospital|is my hospital (?:covered|included|in (?:the )?network)|can i use my hospital)$/.test(
+      q,
+    )
+  )
+    return { ...base, kind: "network" };
   if (reply) return null;
   if (
     /^(?:why (?:this|that) (?:fee|charge)|explain (?:this|that) (?:fee|charge)|why would i pay that)$/.test(
@@ -87,11 +93,5 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
     )
   )
     return { ...base, kind: "gp" };
-  if (
-    /^(?:my hospital|is my hospital (?:covered|included|in (?:the )?network)|can i use my hospital)$/.test(
-      q,
-    )
-  )
-    return { ...base, kind: "network" };
   return null;
 }

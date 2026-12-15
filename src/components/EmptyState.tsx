@@ -45,7 +45,7 @@ export function EmptyState({
       onClick={onSetDefaults}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className="setup-trigger inline-flex min-h-11 items-center gap-2 rounded-full bg-inset px-4 text-caption font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent"
+      className="setup-trigger inline-flex min-h-11 items-center gap-2 rounded-full bg-inset px-4 text-caption font-medium text-ink transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <SlidersHorizontal aria-hidden className="size-5" />
       <span>
@@ -143,7 +143,7 @@ export function EmptyState({
                   onClick={() => dispatchFillIntent(suggestion.prompt)}
                   whileTap={{ scale: TAP_SCALE }}
                   transition={SPRING_TACTILE}
-                  className="example-tile group grid h-full w-full grid-cols-[auto_1fr] items-center gap-x-3 min-[520px]:flex min-[520px]:flex-col min-[520px]:items-start rounded-card border border-transparent bg-shell p-3 sm:p-4 text-left transition-colors hover:border-accent/40 focus-visible:outline-accent"
+                  className="example-tile group grid h-full w-full grid-cols-[auto_1fr] items-center gap-x-3 min-[520px]:flex min-[520px]:flex-col min-[520px]:items-start rounded-card border border-transparent bg-shell p-3 sm:p-4 text-left transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="row-span-2 flex w-full min-[520px]:mb-3 items-start justify-between">
                     <span
