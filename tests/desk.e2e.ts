@@ -1172,6 +1172,34 @@ describe("desk", () => {
         .toBe("medical-year:2:2");
     },
   );
+
+  test("a household correction keeps the composer draft on cancel", async ({
+    app,
+    browser,
+    screen,
+  }) => {
+    await browser.setViewport({ width: 360, height: 800 });
+    await seedTranscript({ app, browser });
+    const composer = screen.getByLabel("Ask a follow-up");
+    await composer.fill("Check the network later");
+    await screen.getByRole("button", "Edit 2 adults").click();
+    await expect(screen.getByRole("button", "Compare again")).toBeVisible();
+    await screen.getByRole("button", "Cancel").click();
+    await expect(composer).toHaveValue("Check the network later");
+    await expect
+      .poll(() => browser.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? ""))
+      .toBe("Edit 2 adults");
+  });
+});
+
+test("draft editor changes a term without submitting", async ({ app, screen }) => {
+  await app.open("/");
+  const box = screen.getByLabel("What are you comparing?");
+  await box.fill("A personal loan for 36 months");
+  await screen.getByRole("button", "36 months").click();
+  await screen.getByLabel("Term").fill("39");
+  await screen.getByRole("button", "Apply").click();
+  await expect(box).toHaveValue("A personal loan for 39 months");
 });
 
 test("entry has no horizontal overflow across mobile and desktop widths", async ({

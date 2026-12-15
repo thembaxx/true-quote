@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BookmarkSimple, Check } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { Dots } from "@/components/ui/Dots";
 import { press, spring } from "@/lib/motion";
 
 /** How long the saving beat shows before the saved line settles. */
 const SAVING_MS = 600;
+
+// An outgoing animation can outlive the save. Never leave a second action active.
+function ActiveActions({ children }: { children: React.ReactNode }) {
+  const present = useIsPresent();
+  if (!present) return null;
+  return <>{children}</>;
+}
 
 /**
  * The saved-check offer on a matched turn: one card that morphs offer, saving,
@@ -128,42 +135,44 @@ export function RepeatCheckOffer({
             )}
           </div>
 
-          {phase === "offer" && (
-            <div className="flex items-center justify-end gap-2">
-              <motion.button
-                type="button"
-                onClick={onDismiss}
-                whileTap={press}
-                transition={spring.snappy}
-                className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-footnote font-semibold text-ink transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                Not now
-              </motion.button>
-              <motion.button
-                type="button"
-                onClick={save}
-                whileTap={press}
-                transition={spring.snappy}
-                className="inline-flex min-h-11 items-center rounded-full bg-accent-fill px-4 text-footnote font-semibold text-on-accent transition-opacity duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90"
-              >
-                Save check
-              </motion.button>
-            </div>
-          )}
+          <ActiveActions>
+            {phase === "offer" && (
+              <div className="flex items-center justify-end gap-2">
+                <motion.button
+                  type="button"
+                  onClick={onDismiss}
+                  whileTap={press}
+                  transition={spring.snappy}
+                  className="inline-flex min-h-11 items-center rounded-full bg-muted px-4 text-footnote font-semibold text-ink transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Not now
+                </motion.button>
+                <motion.button
+                  type="button"
+                  onClick={save}
+                  whileTap={press}
+                  transition={spring.snappy}
+                  className="inline-flex min-h-11 items-center rounded-full bg-accent-fill px-4 text-footnote font-semibold text-on-accent transition-opacity duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90"
+                >
+                  Save check
+                </motion.button>
+              </div>
+            )}
 
-          {phase === "saved" && (
-            <div className="flex items-center justify-end">
-              <motion.button
-                type="button"
-                onClick={onUndo}
-                whileTap={press}
-                transition={spring.snappy}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                Undo
-              </motion.button>
-            </div>
-          )}
+            {phase === "saved" && (
+              <div className="flex items-center justify-end">
+                <motion.button
+                  type="button"
+                  onClick={onUndo}
+                  whileTap={press}
+                  transition={spring.snappy}
+                  className="inline-flex min-h-11 items-center rounded-full px-4 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Undo
+                </motion.button>
+              </div>
+            )}
+          </ActiveActions>
         </motion.div>
       </AnimatePresence>
     </section>

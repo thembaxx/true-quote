@@ -147,3 +147,4 @@ components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCa
   set and say plainly when it is not; callback consent names the provider
   of the quote. The email must be set before public launch (POPIA rights
   requests need a reachable channel).
+- 2026-12-15 — [Decision review candidate](research/040/README.md) remains local across all categories. Public launch awaits device, comprehension, staging, source and privacy sign-off by product and release owners. Rollback rehearsal used the previous local build from the b00c9ef workspace.

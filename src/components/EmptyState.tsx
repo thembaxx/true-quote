@@ -41,14 +41,16 @@ export function EmptyState({
     <motion.button
       type="button"
       disabled={!ready}
+      aria-label="Set defaults first · Optional, 3 steps"
       onClick={onSetDefaults}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
       className="setup-trigger inline-flex min-h-11 items-center gap-2 rounded-full bg-inset px-4 text-caption font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent"
     >
       <SlidersHorizontal aria-hidden className="size-5" />
-      Set defaults first
-      <span className="sr-only">Optional, 3 steps</span>
+      <span>
+        Set defaults<span className="max-[440px]:sr-only"> first</span>
+      </span>
     </motion.button>
   );
 

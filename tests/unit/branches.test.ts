@@ -100,7 +100,9 @@ it("restores the full tree and GP scenarios in a fresh session without the callb
   sessionStorage.clear();
   const [copy] = archives();
   expect(JSON.stringify(copy)).not.toContain("private");
+  sessionStorage.setItem("truequote.review.root.first", "removed note");
   restoreTree(copy);
+  expect(sessionStorage.getItem("truequote.review.root.first")).toBeNull();
   expect(sessionStorage.getItem("truequote.chat")).toBe("child");
   expect(sessionStorage.getItem("truequote.gp.child.first")).toBe("scenarios");
   expect(readBranches("child")).toHaveLength(2);

@@ -217,6 +217,7 @@ function allowed(key: string, ids: string[]) {
     (id) =>
       key === transcript(id) ||
       key === extra(id) + "anchor" ||
+      key.startsWith("truequote.review." + id + ".") ||
       key.startsWith("truequote.gp." + id + ".") ||
       key.startsWith("truequote.intake." + id + ".") ||
       key.startsWith(extra(id) + "profile.") ||
@@ -250,7 +251,11 @@ export function keepTree(create = false) {
     if (!entries.some(([k, v]) => k === transcript(active) && v !== "[]")) return false;
     const current = branches.find((b) => b.id === active)!;
     const name =
-      current.name === "Original" && branches.length === 1 ? "GP scenarios" : current.name;
+      current.name === "Original" && branches.length === 1
+        ? entries.some(([key]) => key.startsWith("truequote.review."))
+          ? "Saved decision"
+          : "GP scenarios"
+        : current.name;
     const value: Archive = {
       root,
       active,
@@ -283,6 +288,12 @@ export function restoreTree(a: Archive) {
   )
     throw Error("Invalid archive");
   const changes = new Map<string, string | null>([[draft, null]]);
+  // A restored snapshot replaces its own tree, including deletions from another tab.
+  for (let i = 0; i < sessionStorage.length; i++) {
+    const key = sessionStorage.key(i);
+    if (key && allowed(key, ids)) changes.set(key, null);
+  }
+  changes.set("truequote.archiveWarning", null);
   for (const [key, value] of a.entries) {
     if (
       typeof value === "string" &&
@@ -290,7 +301,7 @@ export function restoreTree(a: Archive) {
     )
       changes.set(key, value);
   }
-  if (!changes.has(transcript(a.active))) throw Error("Missing comparison");
+  if (!changes.get(transcript(a.active))) throw Error("Missing comparison");
   for (const id of ids) {
     const history = JSON.parse(changes.get(transcript(id)) ?? "null");
     if (

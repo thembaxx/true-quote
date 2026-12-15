@@ -1,3 +1,4 @@
+import { changedSources } from "./rate-history";
 import { isToolUIPart, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";
 import { resolveRenderedSpec } from "./deterministic-spec";
@@ -10,6 +11,7 @@ import { productLabel } from "./categories";
 export function evidenceFor(message?: UIMessage) {
   if (message?.role !== "assistant") return null;
   const parts = message.parts;
+  if (changedSources(parts).length) return null;
   const tools = parts.filter(isToolUIPart);
   if (!tools.length || tools.some((t) => t.state !== "output-available")) return null;
   const spec = resolveRenderedSpec(buildSpecFromParts(parts), parts);

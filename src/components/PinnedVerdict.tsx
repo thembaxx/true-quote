@@ -85,12 +85,12 @@ export function PinnedVerdict({
             transition={spring.snappy}
             className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {/* Wraps to two lines on narrow phones instead of truncating:
+            {/* Wraps as needed on narrow phones instead of truncating:
                 "Cheapest …" hid the very label the figure belongs to at
                 320px, where figure + cadence + adjust button leave the
                 label barely 110px. The dock height is measured, so the
                 second line is absorbed by the bottom padding. */}
-            <span className="line-clamp-2 min-w-0 text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:text-ink">
+            <span className="min-w-0 wrap-anywhere text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink group-focus-visible:text-ink">
               <span className="min-[360px]:hidden">{tinyHeadlineLabel(summary.headlineLabel)}</span>
               <span className="hidden min-[360px]:inline min-[480px]:hidden">
                 {shortHeadlineLabel(summary.headlineLabel)}

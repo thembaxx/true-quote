@@ -16,6 +16,8 @@ import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
+import { changedSources } from "@/lib/rate-history";
+import { dispatchRefineQuery } from "@/lib/refine-event";
 import { OfferPair } from "./OfferPair";
 import { DecisionTools } from "@/components/DecisionTools";
 import { InlineResult } from "@/components/InlineResult";
@@ -163,6 +165,18 @@ export function AssistantReply({
     () => (renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null),
     [renderedSpec, renderedCheckable],
   );
+  const medical = inline?.best?.category === "medical";
+  const suggestion =
+    medical && /\b(hospital|network)\b/i.test(refillText ?? "")
+      ? ["Check hospital network", "Is my hospital covered?"]
+      : /\b(afford|budget|limit|monthly cost)\b/i.test(refillText ?? "")
+        ? ["Check my budget", "Check my budget"]
+        : (inline?.offers.length ?? 0) > 1 &&
+            /\b(side by side|trade-offs?|compare these two)\b/i.test(refillText ?? "")
+          ? ["See trade-offs", "Side by side"]
+          : medical && (inline?.offers.length ?? 0) > 1
+            ? ["Explore GP costs", "Can GP visits change the ranking?"]
+            : ["Check my budget", "Check my budget"];
   const showInline = Boolean(inline && report?.ok);
   // A projected comparison still needs its full deck. A single offer, a prose
   // answer or a scenario is already complete above, so its card would repeat it.
@@ -201,7 +215,12 @@ export function AssistantReply({
   const pending = working || streaming;
   // "Matched" claims every figure traced; an untraced figure in the prose is only a warning
   // (it may be the person's own budget echoed back), so it must not carry the matched claim.
+  const changed = useMemo(
+    () => (pending ? [] : changedSources(message.parts)),
+    [message.parts, pending],
+  );
   const checked =
+    !changed.length &&
     Boolean(report?.ok && report.figures > 0) &&
     !pending &&
     !report?.warnings.some((warning) => warning.code === "untraced_prose");
@@ -232,7 +251,7 @@ export function AssistantReply({
   );
   const blocked = useMemo(() => {
     const next = new Set<string>();
-    if (halted) next.add("*");
+    if (halted || changed.length) next.add("*");
     // While the turn streams, the rendered spec is the model's unverified live output:
     // cards may preview, but nothing shortlists until the finished turn verifies.
     if (pending) next.add("*");
@@ -241,7 +260,7 @@ export function AssistantReply({
       if (error.productId) next.add(error.productId);
     }
     return next;
-  }, [halted, pending, report]);
+  }, [halted, pending, report, changed]);
 
   // A settled turn that streamed nothing (no text, no spec, no tool activity)
   // shows only the badge and an empty column. It is never a checked turn, so
@@ -281,8 +300,14 @@ export function AssistantReply({
   return (
     <OfferDetailProvider>
       <article className="assistant-turn relative flex flex-col gap-4">
+        {changed.length > 0 && (
+          <p role="status" className="text-body text-catch">
+            Rate source changed · {changed.join(", ")}. These figures belong to an earlier
+            comparison. Ask again for current terms before choosing.
+          </p>
+        )}
         <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0 empty:hidden">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0 empty:hidden">
             {(!streaming || !hasToolActivity) && (
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -316,7 +341,19 @@ export function AssistantReply({
                 </motion.span>
               </AnimatePresence>
             )}
-            <AssumptionBar chips={chips} onChange={onChangeDetails} />
+            <AssumptionBar
+              call={
+                checked &&
+                !halted &&
+                isLatest &&
+                toolCalls.length === 1 &&
+                toolCalls[0].tool !== "planHousehold"
+                  ? toolCalls[0]
+                  : undefined
+              }
+              chips={chips}
+              onChange={onChangeDetails}
+            />
           </div>
 
           {/* Real tool calls while the turn is priced. Once settled the same
@@ -378,6 +415,22 @@ export function AssistantReply({
                     Compare all {inline.count} options{" "}
                     <ArrowDown aria-hidden className="size-4" weight="bold" />
                   </button>
+                  {checked &&
+                    isLatest &&
+                    !working &&
+                    toolCalls.length === 1 &&
+                    toolCalls[0].tool !== "planHousehold" &&
+                    inline.offers.every(
+                      (o) => o.finePrintCatch && o.category === inline.best?.category,
+                    ) && (
+                      <button
+                        type="button"
+                        className="min-h-11 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent"
+                        onClick={() => dispatchRefineQuery(suggestion[1])}
+                      >
+                        {suggestion[0]}
+                      </button>
+                    )}
                   {checked && inline.best && (
                     <OfferPair
                       key={inline.offers.map((o) => o.productId).join("|")}
@@ -422,6 +475,13 @@ export function AssistantReply({
             inline?.best &&
             inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
               <DecisionTools
+                priority={
+                  suggestion[1] === "Side by side"
+                    ? "pair"
+                    : suggestion[1] === "Can GP visits change the ranking?"
+                      ? "gp"
+                      : "budget"
+                }
                 key={message.id + inline.offers.map((o) => o.productId).join("|")}
                 storageKey={
                   intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined

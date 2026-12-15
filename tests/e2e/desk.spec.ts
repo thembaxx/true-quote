@@ -1193,7 +1193,11 @@ test.describe("Interactive comparisons", () => {
     await composer.fill("Keep this question");
     await page.getByRole("button", { name: "Side by side", exact: true }).click();
     const pair = page.getByRole("region", { name: "Compare two offers" });
-    await pair.getByLabel("Second offer").selectOption({ index: 2 });
+    await pair.getByRole("button", { name: /^Second offer/ }).click();
+    await page
+      .getByRole("radio", { name: /Bestmed/ })
+      .first()
+      .click();
     await pair.getByRole("checkbox", { name: "Differences only" }).check();
     await pair.getByRole("button", { name: "Read all conditions" }).click();
     await pair.getByRole("button", { name: "Ask about these two" }).click();

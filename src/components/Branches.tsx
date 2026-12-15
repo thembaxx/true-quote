@@ -97,7 +97,7 @@ export function Branches({
     <details className="review-disclosure mb-2 border-b border-line pb-2">
       <summary className="min-h-11 cursor-pointer px-2 py-3 text-body font-medium text-ink wrap-anywhere">
         <GitBranch aria-hidden className="size-5 shrink-0 text-accent" />
-        <span className="min-w-0 truncate">Branches · {current.name}</span>
+        <span className="min-w-0 wrap-anywhere">Branches · {current.name}</span>
       </summary>
       <div className="space-y-3 px-2 pb-2 text-body">
         <p>

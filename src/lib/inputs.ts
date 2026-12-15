@@ -1,4 +1,4 @@
-import { terms } from "./entry-values";
+import { terms, personalLoanLimitZar } from "./entry-values";
 import { z } from "zod";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PRODUCTS } from "@/lib/products";
@@ -162,7 +162,7 @@ export const insuranceSearchSchema = z
   .superRefine(insuranceAgeRefinement);
 
 export const creditSearchSchema = z.object({
-  principalZar: z.number().min(1000).max(500000).describe("Loan amount in ZAR"),
+  principalZar: z.number().min(1000).max(personalLoanLimitZar).describe("Loan amount in ZAR"),
   termMonths: z
     .number()
     .int()

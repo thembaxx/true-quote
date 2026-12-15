@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Check, LinkSimple, UsersThree } from "@phosphor-icons/react";
 import { priorities, sharedOffers, type RoomView, type Vote } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
-import { formatZar } from "@/lib/engine/money";
+import { formatZar, toZar, toCents } from "@/lib/engine/money";
 const primary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60";
 const action = "min-h-11 px-2 text-body font-medium text-accent disabled:opacity-60";
@@ -315,6 +315,11 @@ export function LivePartner({
             ) : mine.pick !== null && other.pick !== null && !pending && connection === "Live" ? (
               <div className="space-y-2">
                 <strong>Different picks</strong>
+                <p>
+                  Your priority · {mine.priority || "Undecided"}
+                  <br />
+                  Partner priority · {other.priority || "Undecided"}
+                </p>
                 {[mine.pick, other.pick].map((id, i) => {
                   const offer = view.offers[id];
                   return (
@@ -327,6 +332,17 @@ export function LivePartner({
                     </p>
                   );
                 })}
+                <p className="font-semibold">
+                  Monthly difference ·{" "}
+                  {formatZar(
+                    toZar(
+                      Math.abs(
+                        toCents(view.offers[mine.pick].monthlyZar) -
+                          toCents(view.offers[other.pick].monthlyZar),
+                      ),
+                    ),
+                  )}
+                </p>
               </div>
             ) : (
               <p>{mine.pick === null ? "You’re undecided." : "Waiting for agreement."}</p>

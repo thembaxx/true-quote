@@ -6,6 +6,7 @@ export function readRand(text: string): number | null {
   return amount <= 100_000_000 ? amount : null;
 }
 
+export const personalLoanLimitZar = 500_000;
 export const terms = {
   personal: { min: 6, max: 72, choices: [6, 12, 24, 36, 48, 60, 72] },
   home: { min: 12, max: 360, choices: [120, 180, 240, 300, 360] },

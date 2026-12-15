@@ -86,10 +86,16 @@ export default function PrivacyPage() {
           live in session storage. Closing the tab ends the active session.
         </li>
         <li>
-          <strong>Saved comparisons.</strong> Creating a branch or keeping a GP scenario saves a
-          copy of the conversation, intake answers and profile on this device, including financial
-          details you entered. Later replies update that copy. Delete it under Saved comparisons on
-          the start screen. Avoid saving on a shared device.
+          <strong>Saved comparisons.</strong> Creating a branch, keeping a GP scenario or saving a
+          decision keeps a copy of your conversation, intake answers, profile and any saved decision
+          notes on this device. Anyone using this browser profile can open it. Later replies update
+          the copy. Select tab-only storage under Branches on shared devices. This leaves previous
+          copies in place. Delete them under Saved comparisons on the start screen.
+        </li>
+        <li>
+          <strong>Comparison reports.</strong> Private notes stay in your browser. Reports and
+          partner reviews exclude them. Reports omit your comparison inputs by default. Review the
+          preview before sharing. Files you download remain outside this app.
         </li>
         <li>
           <strong>Live reviews.</strong> Starting a room stores the displayed offer names, catches,
@@ -98,8 +104,9 @@ export default function PrivacyPage() {
           after 24 hours and expired records are cleared on the next room request.
         </li>
         <li>
-          <strong>On this device.</strong> Saved quotes and your light or dark choice live in local
-          storage until you clear them.
+          <strong>On this device.</strong> An optional household shortcut stores only the adult and
+          child counts. Remove it in Settings under your details. Saved quotes and your light or
+          dark choice live in local storage until you clear them.
         </li>
         <li>
           <strong>On our server.</strong> A finished turn is recorded with the rate-table rows it

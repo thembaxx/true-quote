@@ -1554,3 +1554,49 @@
 [data-answer] {
   scroll-margin-block-start: 5rem;
 }
+
+/* The text field stays mounted while its editing controls change. */
+@media (prefers-reduced-motion: no-preference) {
+  .draft-controls > div {
+    animation: draft-reveal 150ms ease-out;
+  }
+  .draft-controls button:active {
+    transform: scale(0.97);
+  }
+}
+@keyframes draft-reveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+}
+
+@media (max-width: 440px) {
+  .entry-field {
+    column-gap: 0.25rem;
+  }
+  .entry-field .setup-trigger {
+    padding-inline: 0.625rem;
+  }
+  .entry-field .setup-trigger svg {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .conversation-dock form[data-writing] {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 0.375rem 0.625rem;
+  }
+  .conversation-dock form[data-writing] .intent-content {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  .conversation-dock form[data-writing] > :last-child {
+    margin-inline-start: auto;
+  }
+  .conversation-dock form[data-writing] textarea {
+    padding-inline: 0.5rem;
+    max-height: 5rem;
+  }
+}

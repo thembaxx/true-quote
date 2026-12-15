@@ -1,0 +1,128 @@
+[
+  {
+    "width": 360,
+    "theme": "light",
+    "trial": 1,
+    "cold": 271.39999997615814,
+    "restored": 346.89999997615814,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 360,
+    "theme": "light",
+    "trial": 2,
+    "cold": 246.29999995231628,
+    "restored": 277,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 360,
+    "theme": "light",
+    "trial": 3,
+    "cold": 796.1000000238419,
+    "restored": 1023,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 360,
+    "theme": "light",
+    "trial": 4,
+    "cold": 738.0999999642372,
+    "restored": 790.2000000476837,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 360,
+    "theme": "light",
+    "trial": 5,
+    "cold": 471.5,
+    "restored": 512.0999999642372,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 360,
+    "theme": "dark",
+    "trial": 1,
+    "cold": 464.39999997615814,
+    "restored": 528.5999999642372,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 1440,
+    "theme": "light",
+    "trial": 1,
+    "cold": 390.89999997615814,
+    "restored": 438.30000001192093,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "trial": 1,
+    "cold": 366,
+    "restored": 500.5,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 320,
+    "theme": "light",
+    "trial": 1,
+    "cold": 362.30000001192093,
+    "restored": 407.30000001192093,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 320,
+    "theme": "dark",
+    "trial": 1,
+    "cold": 428.19999998807907,
+    "restored": 393.5,
+    "overflow": 0,
+    "bytes": 87729
+  },
+  {
+    "width": 390,
+    "theme": "light",
+    "trial": 1,
+    "cold": 433.10000002384186,
+    "restored": 413.69999998807907,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "trial": 1,
+    "cold": 438.7000000476837,
+    "restored": 424,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "trial": 1,
+    "cold": 423.7999999523163,
+    "restored": 427.5,
+    "overflow": 0,
+    "bytes": 17333
+  },
+  {
+    "width": 768,
+    "theme": "dark",
+    "trial": 1,
+    "cold": 433.30000001192093,
+    "restored": 407.5,
+    "overflow": 0,
+    "bytes": 17333
+  }
+]

@@ -1,0 +1,135 @@
+"use client";
+import { useState } from "react";
+import { PencilSimple, ArrowUpLeft } from "@phosphor-icons/react";
+import { draftFields, applyDraftField, draftHint } from "@/lib/draft-fields";
+import { formatZar } from "@/lib/engine/money";
+const tap =
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-body font-medium text-accent hover:bg-accent-soft active:bg-accent-soft";
+export function DraftControls({
+  text,
+  followUp,
+  fill,
+}: {
+  text: string;
+  followUp: boolean;
+  fill: (v: string) => void;
+}) {
+  const [index, select] = useState(-1);
+  const [typed, set] = useState("");
+  const fields = draftFields(text);
+  const [original, start] = useState("");
+  const field = original === text ? fields[index] : undefined;
+  const hint = draftHint(text, followUp);
+  const [hidden, hide] = useState(false);
+  if (hidden || (!fields.length && !hint)) return null;
+  const next = field ? applyDraftField(text, field, typed) : null;
+  function close(value: string) {
+    select(-1);
+    fill(value);
+  }
+  return (
+    <div className="draft-controls min-w-0 text-body" aria-label="Draft details" role="group">
+      {field ? (
+        <div
+          className="rounded-input bg-inset px-2 py-1"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              close(text);
+            }
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-1">
+            <label className="flex min-w-32 flex-1 items-center gap-2">
+              {field.label}
+              {field.money ? " (R)" : ""}
+              <input
+                autoFocus
+                aria-invalid={next === null}
+                className="min-h-11 w-0 flex-1 rounded-input border border-line-strong bg-shell px-2 tabular-nums"
+                value={typed}
+                inputMode={field.money ? "decimal" : "numeric"}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => set(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (next) close(next);
+                  }
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className={tap + " disabled:opacity-60"}
+              disabled={!next}
+              onClick={() => next && close(next)}
+            >
+              Apply
+            </button>
+            <button type="button" className={tap} onClick={() => close(text)}>
+              Cancel
+            </button>
+          </div>
+          {!field.money && (
+            <input
+              className="block min-h-11 w-full accent-accent"
+              type="range"
+              min={field.min}
+              max={field.max}
+              aria-label={
+                "Adjust " +
+                field.label.toLowerCase() +
+                " in " +
+                (field.unit === "child" ? "children" : field.unit + "s")
+              }
+              value={Number(typed) || field.min}
+              onChange={(e) => set(e.target.value)}
+            />
+          )}
+          {!next && (
+            <p role="status" className="text-catch">
+              Enter {field.money ? "an amount" : "a whole number"} from {field.min} to {field.max}.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="flex min-w-0 items-center">
+          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+            {hint && (
+              <button type="button" className={tap} onClick={() => fill(hint)}>
+                <ArrowUpLeft aria-hidden />
+                {hint}
+              </button>
+            )}
+            {fields.map((f, i) => (
+              <button
+                key={f.start}
+                type="button"
+                className={tap}
+                onClick={() => {
+                  start(text);
+                  select(i);
+                  set(String(f.amount));
+                }}
+              >
+                <PencilSimple aria-hidden />
+                {f.money ? formatZar(f.amount) : text.slice(f.start, f.end)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className={tap}
+            onClick={() => {
+              hide(true);
+              fill(text);
+            }}
+          >
+            Hide
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

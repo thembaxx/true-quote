@@ -1,55 +1,187 @@
 "use client";
-
+import { useRef, useState } from "react";
 import { PencilSimple } from "@phosphor-icons/react";
-import { motion } from "motion/react";
-import type { AssumptionChip } from "@/lib/assumptions";
-import { press, spring } from "@/lib/motion";
+import { assumptionChips, type AssumptionChip } from "@/lib/assumptions";
+import type { ToolCallInputs } from "@/lib/saved-checks";
+import { FIELDS, validateStep, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
+import { formatZar } from "@/lib/engine/money";
+import { personalLoanLimitZar, termOptions } from "@/lib/entry-values";
+import { IntakeField } from "./intake/IntakeField";
+import { useIntake } from "./quote-context";
 
-/**
- * The inputs a priced turn ran on, stated in the open. It is a receipt, not a
- * warning: every chip is a value an engine used, and Adjust details leads to
- * the place those values can be edited.
- */
+const fields = {
+  adults: "adults",
+  children: "children",
+  termMonths: "loanTerm",
+  sumInsuredZar: "sumInsured",
+  principalZar: "loanAmount",
+  desiredLimitZar: "cardLimit",
+} as const;
+type Key = keyof typeof fields;
+const button =
+  "inline-flex min-h-11 items-center gap-1 rounded-control px-1 sm:px-2 text-body font-medium text-accent hover:bg-accent-soft focus-visible:outline-2";
+function Edit({ target, call, close }: { target: Key; call: ToolCallInputs; close: () => void }) {
+  const { onSubmit, busy } = useIntake();
+  const id = fields[target];
+  const [value, set] = useState<IntakeValue>(call.inputs[target] as number);
+  const [ages, changeAges] = useState<IntakeValue>(
+    Array.isArray(call.inputs.childAges) ? call.inputs.childAges : undefined,
+  );
+  const [error, fail] = useState(false);
+  const sent = useRef(false);
+  const question =
+    call.tool === "calculateHomeLoanOptions"
+      ? "home loan"
+      : call.tool === "calculateCreditOptions"
+        ? "personal loan"
+        : "";
+  const { min, max } = termOptions(question);
+  const count = id === "children" && typeof value === "number" ? value : 0;
+  const children = count > 0 && count <= 10;
+  const childAges = Array.isArray(ages) ? ages.slice(0, count) : [];
+  const issue =
+    typeof value !== "number"
+      ? "Enter a number."
+      : id === "loanAmount" &&
+          call.tool === "calculateCreditOptions" &&
+          value > personalLoanLimitZar
+        ? "Enter a personal loan amount up to " + formatZar(personalLoanLimitZar) + "."
+        : id === "loanTerm" && (value < min || value > max)
+          ? "Choose a supported term."
+          : (validateStep(id, value)?.message ??
+            (children ? validateStep("childAges", childAges, { children: count })?.message : null));
+  const changed =
+    value !== call.inputs[target] ||
+    (children && JSON.stringify(childAges) !== JSON.stringify(call.inputs.childAges));
+  const preview = issue ? null : assumptionChips([{ [target]: value }])[0]?.label;
+  function apply() {
+    if (!changed || busy || sent.current || issue || typeof value !== "number") return;
+    const answers: IntakeAnswers = {};
+    for (const [name, field] of Object.entries(fields)) {
+      const original = call.inputs[name];
+      if (typeof original === "number" && !validateStep(field, original)) answers[field] = original;
+    }
+    answers[id] = value;
+    if (
+      id === "adults" &&
+      answers.children &&
+      Array.isArray(ages) &&
+      !validateStep("childAges", ages, answers)
+    )
+      answers.childAges = ages.slice(0, answers.children);
+    if (children) answers.childAges = childAges;
+    sent.current = true;
+    if (onSubmit(answers) === false) {
+      sent.current = false;
+      fail(true);
+    } else close();
+  }
+  return (
+    <div
+      role="group"
+      aria-label="Edit comparison details"
+      className="w-full space-y-3 border-y border-line py-4 text-body"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
+    >
+      <h3 className="font-semibold">{FIELDS[id].question}</h3>
+      <IntakeField id={id} question={question} value={value} onChange={set} />
+      {children && (
+        <>
+          <p>Check each child’s age for the new household.</p>
+          <IntakeField
+            id="childAges"
+            value={childAges}
+            answers={{ children: count }}
+            onChange={changeAges}
+          />
+        </>
+      )}
+      <p role="status" className={issue ? "text-catch" : "text-ink-muted"}>
+        {issue ??
+          (changed
+            ? "Recalculate with " + preview + ". Your original comparison stays here."
+            : "Change a value to compare again.")}
+      </p>
+      {error && <p role="alert">Wait for the current answer and try again.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="min-h-11 rounded-control bg-accent-fill px-4 font-medium text-on-accent disabled:opacity-60"
+          disabled={busy || !!issue || !changed}
+          onClick={apply}
+        >
+          Compare again
+        </button>
+        <button type="button" className={button} onClick={close}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 export function AssumptionBar({
   chips,
   onChange,
   className = "",
+  call,
 }: {
   chips: readonly AssumptionChip[];
   onChange?: () => void;
   className?: string;
+  call?: ToolCallInputs;
 }) {
-  if (chips.length === 0) return null;
-
+  const [editing, edit] = useState<Key | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  function close() {
+    edit(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  if (!chips.length) return null;
   return (
     <div
       role="group"
       aria-label="Details used for this comparison"
-      className={`flex flex-wrap items-center gap-x-1.5 ${className}`}
+      className={"flex min-w-0 flex-wrap items-center gap-x-1 " + className}
     >
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-ink-muted">
-        {chips.map((chip, index) => (
-          <span key={chip.key} className="inline-flex items-center gap-2">
-            {index > 0 ? (
-              <span aria-hidden className="text-ink-subtle">
-                ·
-              </span>
-            ) : null}
-            <span>{chip.label}</span>
+      {chips.map((chip) => {
+        const key = chip.key as Key;
+        return call && fields[key] && typeof call.inputs[key] === "number" ? (
+          <button
+            key={key}
+            type="button"
+            aria-label={"Edit " + chip.label}
+            aria-expanded={editing === key}
+            className={button + " aria-expanded:bg-accent-soft"}
+            onClick={(e) => {
+              trigger.current = e.currentTarget;
+              if (editing === key) return close();
+              edit(key);
+              requestAnimationFrame(() =>
+                panel.current?.querySelector<HTMLElement>("input,button")?.focus(),
+              );
+            }}
+          >
+            {chip.label}
+            <PencilSimple aria-hidden />
+          </button>
+        ) : (
+          <span key={key} className="mr-2 text-body text-ink-muted">
+            {chip.label}
           </span>
-        ))}
-      </span>
-      {onChange && (
-        <motion.button
-          type="button"
-          onClick={onChange}
-          whileTap={press}
-          transition={spring.snappy}
-          className="inline-flex min-h-11 items-center gap-1 min-w-11 justify-center rounded-control px-1.5 text-caption font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <PencilSimple aria-hidden className="size-3.5" />
-          <span className="sr-only min-[480px]:not-sr-only">Adjust details</span>
-        </motion.button>
+        );
+      })}
+      {onChange && !call && (
+        <button type="button" onClick={onChange} className={button}>
+          Adjust details
+        </button>
+      )}
+      {call && editing && (
+        <div ref={panel} className="w-full">
+          <Edit key={editing} target={editing} call={call} close={close} />
+        </div>
       )}
     </div>
   );

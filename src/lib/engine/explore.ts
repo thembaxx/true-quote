@@ -55,3 +55,11 @@ export function compareGp(a: Premium, b: Premium, visits: number) {
     identical: first(0) === second(0) && first(1) === second(1),
   };
 }
+
+/** Signed annual gap at each whole visit count, with a shared zero baseline. */
+export function visitCurve(a: Premium, b: Premium) {
+  const first = gpCost(a),
+    second = gpCost(b);
+  if (!first || !second || a.productId === b.productId) return null;
+  return Array.from({ length: MAX_GP_VISITS + 1 }, (_, i) => toZar(first(i) - second(i)));
+}

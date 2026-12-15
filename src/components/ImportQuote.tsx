@@ -7,9 +7,11 @@ import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 
 export function ImportQuote({
+  initialFile,
   apply,
   charges,
 }: {
+  initialFile?: File | null;
   apply: (key: string, value: string) => void;
   charges: string[];
 }) {
@@ -63,8 +65,14 @@ export function ImportQuote({
       if (!abort.signal.aborted) setReading(false);
     }
   }
+  useEffect(() => {
+    if (!initialFile) return;
+    const task = requestAnimationFrame(() => void read(initialFile));
+    return () => cancelAnimationFrame(task);
+  }, [initialFile]);
   return (
     <details
+      open={initialFile !== undefined ? true : undefined}
       onToggle={(e) => {
         if (!e.currentTarget.open) {
           active.current?.abort();
@@ -199,7 +207,11 @@ export function ImportQuote({
                     signal(parsed === Number(amount) ? "scan-accepted" : "scan-corrected");
                   apply(key, String(parsed));
                   setApplied({ ...applied, [key]: index });
-                  setNote("Applied " + label + ". You can edit it below.");
+                  setNote(
+                    "Applied " +
+                      label +
+                      (initialFile === undefined ? ". You can edit it below." : "."),
+                  );
                 }}
               >
                 {applied[key] === index && <span className="confirmed inline-block">✓ </span>}

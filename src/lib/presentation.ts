@@ -16,6 +16,7 @@ export interface Focus {
   product?: string;
   field?: string;
   compare?: boolean;
+  network?: boolean;
 }
 export function focusOf(message: UIMessage) {
   const value = (message.metadata as { focus?: Focus } | undefined)?.focus;
@@ -40,6 +41,12 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
   )
     return null;
   const base = { turn: source, product: reply?.productId };
+  const mixed =
+    /^(?:why (?:this|that) (?:fee|charge)|explain (?:this|that) (?:fee|charge)|why would i pay that)[?,.]* (?:and |also )?(?:is my hospital (?:covered|included|in (?:the )?network)|can i use my hospital)$/.test(
+      q,
+    );
+  if (mixed)
+    return { ...base, kind: "charge", network: true, field: reply?.fieldKey ?? reply?.field };
   if (
     reply?.productId &&
     /^(?:why|what does|what is|what's|how does|when|explain|compare|is this|do i|would i|tell me)/.test(
@@ -75,7 +82,7 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
   if (/^(?:which of these two|side by side|compare (?:these two|the two|side by side))$/.test(q))
     return { ...base, kind: "pair" };
   if (
-    /^(?:what if (?:we|i) (?:visit|see) (?:the |a )?gp more often|compare gp visits|what if (?:we|i) need more gp visits)$/.test(
+    /^(?:what if (?:we|i) (?:visit|see) (?:the |a )?gp more often|compare gp visits|what if (?:we|i) need more gp visits|can gp visits change (?:the ranking|which plan costs less)|what would change the ranking for gp visits)$/.test(
       q,
     )
   )

@@ -13,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/household-preference";
+import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { Toggle } from "@/components/ui/Toggle";
@@ -181,6 +183,8 @@ function DetailsForm({
     setSaved(true);
   };
 
+  const [stored, refresh] = useState(readHousehold);
+  const [feedback, report] = useState("");
   const firstError = DETAIL_FIELDS.find((id) => errors[id]);
 
   return (
@@ -217,6 +221,48 @@ function DetailsForm({
           </div>
         );
       })}
+      <div className="border-t border-line pt-3 text-body">
+        <p>Household shortcut · optional</p>
+        <p className="text-ink-muted">
+          Keep only adult and child counts on this device. You choose when to use them in a new
+          draft.
+        </p>
+        {!tabOnly() && (
+          <button
+            type="button"
+            className="min-h-11 font-medium text-accent"
+            onClick={() => {
+              try {
+                rememberHousehold(answers);
+                refresh(readHousehold());
+                report("Household shortcut saved.");
+              } catch {
+                report("Check both counts and device storage.");
+              }
+            }}
+          >
+            {stored ? "Update" : "Save"} household shortcut
+          </button>
+        )}
+        {stored && (
+          <button
+            type="button"
+            className="block min-h-11 text-catch"
+            onClick={() => {
+              try {
+                forgetHousehold();
+                refresh(null);
+                report("Household shortcut removed.");
+              } catch {
+                report("Check device storage and try again.");
+              }
+            }}
+          >
+            Remove household shortcut
+          </button>
+        )}
+        <p role="status">{feedback}</p>
+      </div>
       <motion.button
         type="button"
         onClick={save}
@@ -297,8 +343,8 @@ export function DeskMenu({
               Your details
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
-              Reused in comparisons in this tab. Closing the tab clears these details and the
-              conversation; quotes you kept stay on this device. Nothing here is required.
+              Details are optional. Closing this tab clears unsaved details. Saved quotes,
+              comparisons and household shortcuts stay on this device.
             </p>
           </div>
 

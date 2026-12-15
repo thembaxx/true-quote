@@ -1,0 +1,303 @@
+"use client";
+import { useState } from "react";
+import type { InlineOffer } from "@/lib/inline-result";
+import { chargesFor, compareDecision, reportLines, decisionPDF } from "@/lib/decision-report";
+import { rateCardFor, formatEffectiveDate } from "./RateCardNote";
+import { indicativeDatasetIsCurrent, publishedRateCardIsCurrent } from "@/lib/data/rate-card";
+import { keepTree, tabOnly } from "@/lib/branches";
+import { keepMoneyTogether } from "@/lib/keep-money";
+import { formatZar } from "@/lib/engine/money";
+import { PlanPicker } from "./PlanPicker";
+const button = "min-h-11 text-left font-medium text-accent hover:underline disabled:opacity-60";
+const input =
+  "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-3 text-body";
+type Decision = { pair: string[]; field: string; notes: Record<string, string> };
+function initial(key: string, offers: InlineOffer[]): Decision {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(key) ?? "null");
+    if (
+      d &&
+      Array.isArray(d.pair) &&
+      d.pair.length === 2 &&
+      d.pair.every((id: string) => offers.some((o) => o.productId === id)) &&
+      typeof d.field === "string" &&
+      d.notes &&
+      Object.values(d.notes).every((v) => typeof v === "string") &&
+      compareDecision(
+        d.pair.map((id: string) => offers.find((o) => o.productId === id)!),
+        d.field,
+      )
+    )
+      return d;
+  } catch {
+    /* Start from the verified pair if storage is unavailable. */
+  }
+  return { pair: offers.slice(0, 2).map((o) => o.productId), field: "monthlyZar", notes: {} };
+}
+function source(o: InlineOffer) {
+  const s = rateCardFor(o.productId);
+  return s
+    ? {
+        publisher: s.publisher,
+        date: formatEffectiveDate(s.meta.effectiveFrom),
+        published: s.published,
+        current: s.published
+          ? publishedRateCardIsCurrent(s.meta)
+          : indicativeDatasetIsCurrent(s.meta),
+      }
+    : null;
+}
+export function DecisionReview({
+  offers,
+  storageKey,
+  inputs,
+}: {
+  offers: InlineOffer[];
+  storageKey: string;
+  inputs: string[];
+}) {
+  const [state, set] = useState(() => initial(storageKey, offers));
+  const [recover, offerRecovery] = useState(false);
+  const [notice, say] = useState("");
+  const [include, consent] = useState(false);
+  const [preview, show] = useState(false);
+  const [busy, wait] = useState(false);
+  const [undo, restore] = useState<{ id: string; note: string } | null>(null);
+  const pair = state.pair.map((id) => offers.find((o) => o.productId === id)!);
+  const result = compareDecision(pair, state.field);
+  if (!result) return <p>Choose two offers from the same comparison.</p>;
+  const lines = reportLines(pair, state.field, pair.map(source), include ? inputs : []);
+  function change(d: Decision) {
+    if (d.pair !== state.pair) consent(false);
+    offerRecovery(false);
+    set(d);
+    show(false);
+    say("Changes are unsaved.");
+    restore(null);
+  }
+  function save(d: Decision) {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(d));
+      const local = tabOnly();
+      const saved = !local && keepTree(true);
+      offerRecovery(!local && !saved);
+      say(
+        local
+          ? "Decision saved in this tab."
+          : saved
+            ? "Decision saved on this device."
+            : sessionStorage.getItem("truequote.archiveWarning")
+              ? "Another tab changed this comparison. Your edits are safe in this tab. Open the saved version separately to compare."
+              : "Saved in this tab only. Check device storage and retry.",
+      );
+    } catch {
+      say("Could not save. Keep this page open and retry.");
+    }
+  }
+  async function exportReport(mode: "pdf" | "copy" | "share") {
+    if (!lines || busy || pair.some((o) => !source(o)?.current)) {
+      say("Check current sources before sharing.");
+      return;
+    }
+    wait(true);
+    say("");
+    try {
+      if (mode === "pdf") {
+        const doc = await decisionPDF(lines);
+        await doc.save("quotedesk-comparison.pdf", { returnPromise: true });
+        say("PDF prepared. Check your downloads.");
+      } else if (mode === "copy") {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        say("Report copied.");
+      } else {
+        await navigator.share({ text: lines.join("\n") });
+        say("Share sheet closed.");
+      }
+    } catch (e) {
+      say(
+        e instanceof Error && e.name === "AbortError"
+          ? "Sharing cancelled."
+          : "Export unavailable. Select and copy the preview below.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="space-y-4 py-2">
+      <p className="text-ink-muted">
+        Choose two options and what matters to you. Your notes stay private and are excluded from
+        reports and partner reviews.
+      </p>
+      <label className="block">
+        Compare by
+        <select
+          className={input}
+          value={state.field}
+          onChange={(e) => change({ ...state, field: e.target.value })}
+        >
+          <option value="monthlyZar">Monthly cost</option>
+          <option value="catch">Restrictions</option>
+          {chargesFor(pair).map((c) => (
+            <option key={c.key} value={c.key}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        {pair.map((o, i) => (
+          <div key={o.productId} className="min-w-0 space-y-2">
+            <PlanPicker
+              label={"Choice " + (i + 1)}
+              offers={offers}
+              selected={o}
+              exclude={pair[1 - i].productId}
+              choose={(id) => {
+                const next = state.pair.map((k, j) => (i === j ? id : k));
+                change({
+                  ...state,
+                  pair: next,
+                  field: compareDecision(
+                    next.map((k) => offers.find((o) => o.productId === k)!),
+                    state.field,
+                  )
+                    ? state.field
+                    : "monthlyZar",
+                });
+              }}
+            />
+            <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
+            {result.values.length > 0 && (
+              <p className="font-semibold tabular-nums">
+                {result.label} · {formatZar(result.values[i])}
+              </p>
+            )}
+            {state.field !== "monthlyZar" && <p>{formatZar(o.monthlyZar)} a month</p>}
+            <details>
+              <summary className={button}>
+                Private note · {o.name}
+                {state.notes[o.productId] ? " (1)" : ""}
+              </summary>
+              <label className="block">
+                Note for {o.name}
+                <textarea
+                  maxLength={600}
+                  className={input + " min-h-24 py-2"}
+                  value={state.notes[o.productId] ?? ""}
+                  onChange={(e) =>
+                    change({ ...state, notes: { ...state.notes, [o.productId]: e.target.value } })
+                  }
+                />
+              </label>
+              {state.notes[o.productId] && (
+                <button
+                  type="button"
+                  className={button}
+                  onClick={() => {
+                    const notes = { ...state.notes };
+                    delete notes[o.productId];
+                    set({ ...state, notes });
+                    restore({ id: o.productId, note: state.notes[o.productId] });
+                    say("Note removed. Save the decision to keep this change.");
+                  }}
+                >
+                  Remove note
+                </button>
+              )}
+            </details>
+          </div>
+        ))}
+      </div>
+      <p className="border-t border-line pt-3 font-semibold">{result.difference}</p>
+      <p>
+        {tabOnly()
+          ? "Save the comparison and notes in this tab only."
+          : "Saving keeps the conversation, selected pair and notes on this device. Delete the saved copy from the start screen."}
+      </p>
+      <div className="flex flex-wrap gap-x-5">
+        <button
+          type="button"
+          className={button}
+          onClick={() => {
+            save(state);
+            restore(null);
+          }}
+        >
+          Save decision
+        </button>
+        {undo && (
+          <button
+            type="button"
+            className={button}
+            onClick={() => change({ ...state, notes: { ...state.notes, [undo.id]: undo.note } })}
+          >
+            Undo removal
+          </button>
+        )}
+        {lines ? (
+          <button
+            type="button"
+            className={button}
+            aria-expanded={preview}
+            onClick={() => show(!preview)}
+          >
+            {preview ? "Close preview" : "Preview report"}
+          </button>
+        ) : (
+          <p className="text-catch">
+            Source missing or out of date. Refresh the comparison before exporting.
+          </p>
+        )}
+      </div>
+      {preview && lines && (
+        <div className="space-y-3">
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              className="size-5"
+              type="checkbox"
+              checked={include}
+              onChange={(e) => consent(e.target.checked)}
+            />
+            Include comparison inputs in the report
+          </label>
+          <label className="block">
+            Report preview
+            <textarea
+              className={input + " min-h-64 py-3"}
+              readOnly
+              value={lines.join("\n")}
+              onFocus={(e) => e.target.select()}
+            />
+          </label>
+          <div className="flex flex-wrap gap-x-5">
+            {(["pdf", "copy", "share"] as const).map((mode) =>
+              mode === "share" && !navigator.share ? null : (
+                <button
+                  key={mode}
+                  type="button"
+                  className={button}
+                  disabled={busy}
+                  onClick={() => void exportReport(mode)}
+                >
+                  {{ pdf: "Download PDF", copy: "Copy report", share: "Share report" }[mode]}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+      <p role="status">{notice}</p>
+      {recover && (
+        <a
+          className="inline-flex min-h-11 items-center text-accent underline"
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open saved comparisons in a new tab
+        </a>
+      )}
+    </div>
+  );
+}

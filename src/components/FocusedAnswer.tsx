@@ -8,6 +8,7 @@ import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { formatZar } from "@/lib/engine/money";
 import { compareTurnSummaries } from "@/lib/turn-summary";
 import { RateCardNote } from "./RateCardNote";
+import { keepMoneyTogether } from "@/lib/keep-money";
 import { PlanPicker } from "./PlanPicker";
 import { OfferPair } from "./OfferPair";
 import { GpComparison, Limits } from "./DecisionTools";
@@ -68,7 +69,7 @@ function Charge({
   return (
     <>
       <h3 className="font-semibold">{name(offer)}</h3>
-      <p className="text-catch">{offer.finePrintCatch}</p>
+      <p className="text-catch">{keepMoneyTogether(offer.finePrintCatch)}</p>
       {!value ? (
         <p>I can’t confirm this figure. Check the original terms with the provider.</p>
       ) : (
@@ -91,7 +92,7 @@ function Charge({
               </summary>
               {alternatives.map((o) => (
                 <p className="border-t border-line py-3" key={o.productId}>
-                  {name(o)} · {figure(o, key) ?? "Not listed"}
+                  {name(o)} · {keepMoneyTogether(figure(o, key) ?? "Not listed")}
                 </p>
               ))}
             </details>
@@ -283,7 +284,7 @@ export function FocusedAnswer({
               .map((o) => (
                 <section className="space-y-1 border-b border-line py-2" key={o.productId}>
                   <strong>{name(o)}</strong>
-                  <p className="text-catch">{o.finePrintCatch}</p>
+                  <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
                   <p className="tabular-nums">{formatZar(o.monthlyZar)} a month</p>
                   <RateCardNote productId={o.productId} />
                 </section>
@@ -294,17 +295,21 @@ export function FocusedAnswer({
     }
   }
   return (
-    <section aria-label="Follow-up answer" className="space-y-3 text-body text-ink wrap-anywhere">
+    <section aria-label="Follow-up answer" className="space-y-3 text-body text-ink break-words">
       {body()}
+      {focus.network && data?.comparable && first.category === "medical" && <Network />}
       {data?.comparable && (
-        <>
+        <details className="space-y-2">
+          <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
+            Assumptions and exclusions
+          </summary>
           <p className="text-ink-muted">{data.chips.map((c) => c.label).join(" · ")}</p>
           {data.caveats.map((item, i) => (
             <p className="text-ink-muted" key={i}>
-              {item}
+              {keepMoneyTogether(item)}
             </p>
           ))}
-        </>
+        </details>
       )}
       {source && (
         <button

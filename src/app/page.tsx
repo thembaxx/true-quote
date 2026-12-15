@@ -31,12 +31,15 @@ const AssistantReply = dynamic(
   () => import("@/components/AssistantReply").then((m) => m.AssistantReply),
   { ssr: false },
 );
-import { CompareSavedSheet } from "@/components/CompareSavedSheet";
+const CompareSavedSheet = dynamic(() =>
+  import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
+);
 import { CreditLine } from "@/components/CreditLine";
 import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { QuoteDrop } from "@/components/QuoteDrop";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import {
   activateDesk,
@@ -50,11 +53,16 @@ import {
   rememberProfile,
 } from "@/lib/branches";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
-import { LockQuoteSheet } from "@/components/LockQuoteSheet";
+import { changedSources } from "@/lib/rate-history";
+const LockQuoteSheet = dynamic(() =>
+  import("@/components/LockQuoteSheet").then((m) => m.LockQuoteSheet),
+);
 import { DeskBusyScope } from "@/components/streaming-context";
 import { playSaveSound } from "@/lib/save-sound";
 import { Coast } from "@/components/Coast";
-import { OnboardingFlow } from "@/components/OnboardingFlow";
+const OnboardingFlow = dynamic(() =>
+  import("@/components/OnboardingFlow").then((m) => m.OnboardingFlow),
+);
 import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
   ComposerSlot,
@@ -324,7 +332,11 @@ export default function QuoteDesk() {
     window.addEventListener(DESK_CHANGED, refresh);
     return () => window.removeEventListener(DESK_CHANGED, refresh);
   }, []);
-  return <DeskSession key={epoch} switched={epoch > 0} />;
+  return (
+    <QuoteDrop key={epoch}>
+      <DeskSession switched={epoch > 0} />
+    </QuoteDrop>
+  );
 }
 function DeskSession({ switched }: { switched: boolean }) {
   // The chat id lives in the tab, so it is read as an external store rather than minted in
@@ -827,6 +839,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   // A failed or half-streamed turn keeps the previous schedule off screen.
   const annualSummary = useMemo(() => {
     if (!latestAssistant || !latestReport?.ok || latestReport.figures === 0) return null;
+    if (changedSources(latestAssistant.parts).length) return null;
     return readTurnSummary(latestAssistant);
   }, [latestAssistant, latestReport]);
 
@@ -872,7 +885,7 @@ function DeskSession({ switched }: { switched: boolean }) {
 
   const liveAvailable = useMemo(() => {
     if (status !== "ready" || !latestAssistant) return false;
-    return hasTunableInput(latestAssistant);
+    return !changedSources(latestAssistant.parts).length && hasTunableInput(latestAssistant);
   }, [latestAssistant, status]);
 
   const whatIfVerified = useMemo(
@@ -1113,6 +1126,7 @@ function DeskSession({ switched }: { switched: boolean }) {
     const stated = new Map<string, IntakeAnswers>();
     const userTexts: string[] = [];
     for (const message of messages) {
+      if (focusOf(message)) continue;
       if (message.role === "user") {
         userTexts.push(
           message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
@@ -1140,6 +1154,7 @@ function DeskSession({ switched }: { switched: boolean }) {
           key === "truequote.archiveWarning" ||
           key === BRANCHES ||
           key?.startsWith("truequote.branch.") ||
+          key?.startsWith("truequote.review.") ||
           key?.startsWith("truequote.gp.") ||
           key?.startsWith("truequote.whatif.") ||
           key?.startsWith("truequote.messages.") ||
@@ -1257,11 +1272,12 @@ function DeskSession({ switched }: { switched: boolean }) {
       void loadBuildSpec();
       if (status === "streaming" || status === "submitted") return false;
       const userTexts = messages
-        .filter((message) => message.role === "user")
+        .filter((message) => message.role === "user" && !focusOf(message))
         .map((message) =>
           message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
         );
       const answers = withStated(cardAnswers, mergeStatedDetails(userTexts));
+      if (answers.children === 0) delete answers.childAges;
       setProfile((current) => profileWithAnswers(current, answers));
       shouldScroll.current = true;
       setStoppedTurn(false);
@@ -1889,9 +1905,10 @@ function DeskSession({ switched }: { switched: boolean }) {
                               <motion.div
                                 className="pinned-summary"
                                 key="pinned-verdict"
+                                layout="position"
                                 initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 6, transition: spring.snappy }}
+                                exit={{ opacity: 0, transition: { duration: 0 } }}
                                 transition={spring.gentle}
                               >
                                 <PinnedVerdict
@@ -2039,16 +2056,18 @@ function DeskSession({ switched }: { switched: boolean }) {
               onClose={() => setWhatIfOpen(false)}
             />
 
-            <CompareSavedSheet
-              open={compareOpen}
-              onClose={() => setCompareOpen(false)}
-              total={saved.length}
-              groups={savedGroups}
-              onRemove={unsaveQuote}
-              onRestore={restoreSavedQuote}
-              onClear={clearSaved}
-              onReopen={reopenSaved}
-            />
+            {(compareOpen || saved.length > 0) && (
+              <CompareSavedSheet
+                open={compareOpen}
+                onClose={() => setCompareOpen(false)}
+                total={saved.length}
+                groups={savedGroups}
+                onRemove={unsaveQuote}
+                onRestore={restoreSavedQuote}
+                onClear={clearSaved}
+                onReopen={reopenSaved}
+              />
+            )}
 
             {quote && (
               <LockQuoteSheet

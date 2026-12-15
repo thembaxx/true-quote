@@ -1,4 +1,9 @@
 "use client";
+import { readHousehold } from "@/lib/household-preference";
+import { tabOnly } from "@/lib/branches";
+import { DraftControls } from "./DraftControls";
+import { useQuoteDrop } from "./QuoteDrop";
+import { Paperclip } from "@phosphor-icons/react";
 import { signal } from "@/lib/quality";
 
 import {
@@ -142,6 +147,9 @@ export function IntentBar({
   onRemoveSavedCheck?: (key: string) => void;
   onClearSavedChecks?: () => void;
 }) {
+  const quote = useQuoteDrop();
+  const [house, refreshHouse] = useState<ReturnType<typeof readHousehold>>(null);
+  const [drag, dragging] = useState(false);
   const [reply, setReply] = useState<ReplyTarget | null>(null);
   const referenceId = useId();
   const [value, setValue] = useState("");
@@ -460,6 +468,7 @@ export function IntentBar({
   };
 
   const handleFocus = () => {
+    refreshHouse(tabOnly() ? null : readHousehold());
     setFocused(true);
     setCollapsed(false);
     setCompactOpen(true);
@@ -603,7 +612,31 @@ export function IntentBar({
       : "What would you like to compare?";
 
   return (
-    <div className={shell}>
+    <div
+      className={shell}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          dragging(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) dragging(false);
+      }}
+      onDrop={(e) => {
+        dragging(false);
+        if (e.dataTransfer.files.length) {
+          e.preventDefault();
+          quote.open(e.dataTransfer.files[0]);
+        }
+      }}
+      onPaste={(e) => {
+        if (e.clipboardData.files.length) {
+          e.preventDefault();
+          quote.open(e.clipboardData.files[0]);
+        }
+      }}
+    >
       {!online && (
         <p role="status" className="pb-2 text-callout text-catch">
           You’re offline. Keep writing and send when you’re connected.
@@ -791,9 +824,48 @@ export function IntentBar({
               )}
             </motion.div>
           )}
+          {house && !value && !reply && !busy && dock === "inline" && (
+            <button
+              type="button"
+              className="min-h-11 text-left text-body text-accent"
+              onClick={() => {
+                setValue(
+                  "Compare medical aid for " +
+                    house.adults +
+                    (house.adults === 1 ? " adult" : " adults") +
+                    " and " +
+                    house.children +
+                    (house.children === 1 ? " child" : " children"),
+                );
+                focusField();
+              }}
+            >
+              Use saved household for medical aid
+            </button>
+          )}
+          {drag ? (
+            <p className="rounded-input bg-accent-soft p-3 text-body text-accent">
+              Drop one quote to review on this device
+            </p>
+          ) : (
+            !reply &&
+            !busy &&
+            value.trim() && (
+              <DraftControls
+                text={value}
+                followUp={dock === "docked"}
+                fill={(v) => {
+                  stopFill();
+                  setValue(v);
+                  focusField();
+                }}
+              />
+            )
+          )}
           <form
             onSubmit={handleForm}
             onClick={showCollapsed ? focusField : undefined}
+            data-writing={(dock === "docked" && !showCollapsed) || undefined}
             data-comparing={busy || undefined}
             className={formClassName}
           >
@@ -803,6 +875,20 @@ export function IntentBar({
               </label>
             )}
 
+            {!showCollapsed && (
+              <button
+                type="button"
+                aria-label="Review a quote on this device"
+                title="Review a quote on this device"
+                className="relative grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft"
+                onClick={() => quote.open()}
+              >
+                <Paperclip aria-hidden className="size-5" />
+                {Object.keys(quote.values).length > 0 && (
+                  <span className="absolute top-1 right-1 size-2 rounded-full bg-verify" />
+                )}
+              </button>
+            )}
             {BET_PHOTO && !showCollapsed && (
               <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
                 <span className="sr-only">Add a photo of your current cover</span>

@@ -221,8 +221,15 @@ export default function DataUsagePage() {
         </li>
         <li>
           <strong>Saved comparisons</strong> keep a local copy of the conversation, profile and
-          intake answers when you create a branch or keep a GP scenario. You can remove it on the
-          start screen. Starting a new comparison leaves the copy on this device.
+          intake answers when you create a branch, keep a GP scenario or save a decision. Saved
+          decisions include your choices and private notes. The tab-only setting in Branches pauses
+          device saves. You can remove it on the start screen. Starting a new comparison leaves the
+          copy on this device.
+        </li>
+        <li>
+          <strong>Comparison reports</strong> are prepared on this device. You choose whether to
+          include comparison inputs. Notes, chat history, room links and imported files stay out of
+          reports. Delete saved files and clipboard copies separately.
         </li>
         <li>
           <strong>Live partner reviews</strong> share the selected offers, dates, catches, prices

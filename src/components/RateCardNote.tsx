@@ -25,40 +25,8 @@ export function formatEffectiveDate(iso: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
-/** The provenance behind one product, whichever table priced it. */
-export interface RateCardSource {
-  publisher: string;
-  meta: RateCardMeta;
-  /** True when a publisher document stands behind the row (medical today). */
-  published: boolean;
-}
-
-/** The rate row behind a product in any category, or null when unknown. */
-export function rateCardFor(productId: string): RateCardSource | null {
-  const medical = MEDICAL_PLANS.find((plan) => plan.id === productId);
-  if (medical) return { publisher: medical.scheme, meta: medical, published: true };
-  const insurance = INSURANCE_PLANS.find((plan) => plan.id === productId);
-  if (insurance) {
-    return {
-      publisher: insurance.provider,
-      meta: insurance,
-      published: isPublishedRateCard(insurance),
-    };
-  }
-  const credit = CREDIT_OFFERS.find((offer) => offer.id === productId);
-  if (credit) {
-    return { publisher: credit.lender, meta: credit, published: isPublishedRateCard(credit) };
-  }
-  const card = CREDIT_CARD_OFFERS.find((offer) => offer.id === productId);
-  if (card) {
-    return { publisher: card.issuer, meta: card, published: isPublishedRateCard(card) };
-  }
-  const homeLoan = HOME_LOAN_OFFERS.find((offer) => offer.id === productId);
-  if (homeLoan) {
-    return { publisher: homeLoan.lender, meta: homeLoan, published: isPublishedRateCard(homeLoan) };
-  }
-  return null;
-}
+import { rateCardFor } from "@/lib/rate-history";
+export { rateCardFor, type RateCardSource } from "@/lib/rate-history";
 
 /** Kept for callers that only ever priced medical aid. */
 export function medicalRateCard(productId: string): MedicalPlan | null {

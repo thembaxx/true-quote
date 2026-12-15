@@ -1,6 +1,12 @@
 "use client";
 import { signal } from "@/lib/quality";
 
+import dynamic from "next/dynamic";
+import { useQuoteDrop } from "./QuoteDrop";
+import { readRand } from "@/lib/entry-values";
+const DecisionReview = dynamic(() => import("./DecisionReview").then((m) => m.DecisionReview), {
+  loading: () => <p role="status">Opening decision…</p>,
+});
 import { PlanPicker } from "./PlanPicker";
 import { useState, useEffect } from "react";
 import { useTurnId } from "./verify-context";
@@ -12,8 +18,9 @@ import { motion, useReducedMotion } from "motion/react";
 import { type InlineOffer } from "@/lib/inline-result";
 import { productSource, productLabel } from "@/lib/categories";
 import { SCENARIOS } from "@/lib/data/medical-schemes";
-import { compareGp, monthlyGap, MAX_GP_VISITS } from "@/lib/engine/explore";
-import { formatZar } from "@/lib/engine/money";
+import { compareGp, visitCurve, monthlyGap, MAX_GP_VISITS } from "@/lib/engine/explore";
+import { keepMoneyTogether } from "@/lib/keep-money";
+import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { duration, ease } from "@/lib/motion";
@@ -65,6 +72,160 @@ function readScenarios(key: string | undefined, offers: InlineOffer[]): Scenario
     return [];
   }
 }
+function ScenarioDiff({
+  saved,
+  offers,
+  restore,
+}: {
+  saved: Scenario[];
+  offers: InlineOffer[];
+  restore: (s: Scenario) => void;
+}) {
+  const [indices, choose] = useState([0, 1]);
+  const selected = indices.map((i) => saved[i]);
+  const [left, right] = selected;
+  const outcomes = selected.map((row) => {
+    const pair = row.pair.map((id) => offers.find((o) => o.productId === id)!);
+    const cost = compareGp(pair[0], pair[1], row.visits)!;
+    return new Map([
+      [pair[0].productId, cost.first],
+      [pair[1].productId, cost.second],
+    ]);
+  });
+  const ids = [...new Set([...left.pair, ...right.pair])];
+  return (
+    <details className="review-disclosure">
+      <summary className={action}>Compare saved scenarios</summary>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {selected.map((row, i) => (
+          <div key={i} className="min-w-0">
+            <label>
+              Scenario {i + 1}
+              <select
+                className={field}
+                value={indices[i]}
+                onChange={(e) =>
+                  choose(indices.map((x, j) => (i === j ? Number(e.target.value) : x)))
+                }
+              >
+                {saved.map((item, n) => (
+                  <option key={n} value={n} disabled={indices[1 - i] === n}>
+                    {n + 1} · {item.name} · {item.visits} visits
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={action} onClick={() => restore(row)}>
+              Restore scenario {i + 1}
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="py-3">
+        Annual premiums and GP visits only · {left.visits} → {right.visits} visits. Other care is
+        excluded.
+      </p>
+      {ids.map((id) => {
+        const offer = offers.find((o) => o.productId === id)!;
+        const a = outcomes[0].get(id),
+          b = outcomes[1].get(id);
+        const delta = a !== undefined && b !== undefined ? toCents(b) - toCents(a) : null;
+        return (
+          <section key={id} className="space-y-2 border-t border-line py-3">
+            <strong>{offerName(offer)}</strong>
+            <p className="text-catch">{keepMoneyTogether(offer.finePrintCatch)}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[a, b].map((amount, i) => (
+                <p key={i} className="tabular-nums">
+                  Scenario {i + 1} · {amount === undefined ? "Not selected" : formatZar(amount)}
+                </p>
+              ))}
+            </div>
+            {delta !== null && (
+              <p className="font-semibold">
+                {delta === 0
+                  ? "Unchanged"
+                  : formatZar(toZar(Math.abs(delta))) +
+                    (delta < 0 ? " less" : " more") +
+                    " in scenario 2"}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </details>
+  );
+}
+function VisitChart({
+  a,
+  b,
+  visits,
+  choose,
+}: {
+  a: InlineOffer;
+  b: InlineOffer;
+  visits: number;
+  choose: (n: number) => void;
+}) {
+  const series = visitCurve(a, b);
+  if (!series) return null;
+  const gap = series[visits];
+  const limit = Math.max(1, ...series.map(Math.abs));
+  const y = (v: number) => 52 - (44 * v) / limit;
+  const x = (n: number) => 8 + (n * 284) / MAX_GP_VISITS;
+  const cheaper = gap > 0 ? b : a;
+  return (
+    <div className="space-y-1">
+      <p className="text-ink-muted">
+        Drag to explore the annual difference · {a.name} minus {b.name}
+      </p>
+      <p className="font-medium tabular-nums">
+        {gap === 0
+          ? "Equal annual costs"
+          : cheaper.name + " costs " + formatZar(Math.abs(gap)) + " less a year"}{" "}
+        at {visits} {visits === 1 ? "visit" : "visits"}.
+      </p>
+      <div className="relative rounded-input bg-inset focus-within:outline-2 focus-within:outline-accent">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 300 104"
+          preserveAspectRatio="none"
+          className="h-28 w-full text-accent"
+        >
+          <path d="M8 52 H292" stroke="currentColor" strokeDasharray="3 4" opacity=".65" />
+          <polyline
+            points={series.map((v, i) => x(i) + "," + y(v)).join(" ")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path d={"M" + x(visits) + " 4 V100"} stroke="currentColor" opacity=".55" />
+        </svg>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-shell bg-accent-fill"
+          style={{ left: x(visits) / 3 + "%", top: (y(gap) * 100) / 104 + "%" }}
+        />
+        <input
+          aria-label="Explore annual difference by visit count"
+          aria-valuetext={visits + " GP visits per year"}
+          type="range"
+          min={0}
+          max={MAX_GP_VISITS}
+          value={visits}
+          onChange={(e) => choose(e.target.valueAsNumber)}
+          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+        />
+      </div>
+      <div className="flex justify-between text-ink-muted">
+        <span>0 visits</span>
+        <span>Dashed line · equal</span>
+        <span>{MAX_GP_VISITS} visits</span>
+      </div>
+    </div>
+  );
+}
 export function GpComparison({
   offers,
   storageKey,
@@ -76,6 +237,13 @@ export function GpComparison({
   const active = saved.find((s) => s.active) ?? saved.at(-1);
   const [pair, setPair] = useState(active?.pair ?? [offers[0].productId, offers[1].productId]);
   const [visits, setVisits] = useState(active?.visits ?? 0);
+  const [removed, undo] = useState<{ row: Scenario; index: number } | null>(null);
+  function restoreScenario(item: Scenario) {
+    setTyped(null);
+    setVisits(item.visits);
+    setPair(item.pair);
+    setSaved(saved.map((row) => ({ ...row, active: row === item })));
+  }
   const [typed, setTyped] = useState<string | null>(null);
   const [scope, setScope] = useState(() => {
     try {
@@ -129,9 +297,9 @@ export function GpComparison({
   return (
     <div className="space-y-3">
       <p>
-        Annual premiums plus your share of GP visits only. Other care and benefit limits are
-        excluded. Each visit uses a {formatZar(SCENARIOS.gp_visit.typicalCostZar)} benchmark (
-        {SCENARIOS.gp_visit.note}).
+        Compare 0 to {MAX_GP_VISITS} visits a year. Annual premiums plus your share of GP visits
+        only. Other care and benefit limits are excluded. Each visit uses a{" "}
+        {formatZar(SCENARIOS.gp_visit.typicalCostZar)} benchmark ({SCENARIOS.gp_visit.note}).
       </p>
       {[a, b].map((o, i) => (
         <div key={i}>
@@ -142,23 +310,31 @@ export function GpComparison({
             exclude={pair[1 - i]}
             choose={(id) => setPair(pair.map((v, j) => (j === i ? id : v)))}
           />
-          <p className="mt-1 text-catch">{o.finePrintCatch}</p>
+          <p className="mt-1 text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
         </div>
       ))}
-      <label className="block">
-        GP visits per year · {visits}
-        <input
-          className="block h-11 w-full accent-accent"
-          type="range"
-          min={0}
-          max={MAX_GP_VISITS}
-          value={visits}
-          onChange={(e) => {
+      <VisitChart
+        a={a}
+        b={b}
+        visits={visits}
+        choose={(n) => {
+          setTyped(null);
+          setVisits(n);
+        }}
+      />
+      {result.switchAt !== null && (
+        <button
+          type="button"
+          className={action}
+          onClick={() => {
             setTyped(null);
-            setVisits(e.target.valueAsNumber);
+            setVisits(result.switchAt!);
           }}
-        />
-      </label>
+        >
+          Show first switch · {result.switchAt} visits
+        </button>
+      )}
+      <p>GP visits per year · {visits}</p>
 
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -242,7 +418,12 @@ export function GpComparison({
                   " costs less from " +
                   result.switchAt +
                   " visits a year."
-                : "The cheaper plan does not switch within this range."}
+                : result.tie === 0
+                  ? result.first === result.second
+                    ? "Move the slider to compare costs after the tie."
+                    : (result.first < result.second ? a : b).name +
+                      " costs less from one visit a year."
+                  : "The cheaper plan does not switch within this range."}
             </>
           )}
         </p>
@@ -295,11 +476,31 @@ export function GpComparison({
           Select a scenario to restore it.
         </p>
       )}
+      {removed && (
+        <button
+          type="button"
+          className={action}
+          onClick={() => {
+            const next = [...saved];
+            next.splice(removed.index, 0, { ...removed.row, active: false });
+            setSaved(next);
+            undo(null);
+          }}
+        >
+          Undo removal · {removed.row.name}
+        </button>
+      )}
+      {saved.length > 1 && (
+        <ScenarioDiff key={saved.length} saved={saved} offers={offers} restore={restoreScenario} />
+      )}
       {saved.map((item, i) => {
         const [left, right] = item.pair.map((id) => offers.find((o) => o.productId === id)!);
         const cost = compareGp(left, right, item.visits)!;
         return (
-          <div key={i} className="confirmed border-t border-line py-2">
+          <div
+            key={i}
+            className="confirmed relative border-l-2 border-line py-2 pl-4 before:absolute before:top-6 before:-left-1.5 before:size-2.5 before:rounded-full before:bg-accent-fill"
+          >
             <input
               className={field}
               aria-label={"Rename scenario " + (i + 1)}
@@ -318,22 +519,16 @@ export function GpComparison({
               {formatZar(cost.second)}
             </p>
             <div className="flex gap-5">
-              <button
-                type="button"
-                className={action}
-                onClick={() => {
-                  setTyped(null);
-                  setVisits(item.visits);
-                  setSaved(saved.map((row, index) => ({ ...row, active: index === i })));
-                  setPair(item.pair);
-                }}
-              >
+              <button type="button" className={action} onClick={() => restoreScenario(item)}>
                 Restore
               </button>
               <button
                 type="button"
                 className={action}
-                onClick={() => setSaved(saved.filter((_, n) => n !== i))}
+                onClick={() => {
+                  undo({ row: item, index: i });
+                  setSaved(saved.filter((_, n) => n !== i));
+                }}
               >
                 Remove
               </button>
@@ -480,6 +675,7 @@ const charges = new Set([
 ]);
 
 export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?: boolean }) {
+  const quote = useQuoteDrop();
   const [baseline, setBaseline] = useState("");
   const [limits, setLimits] = useState<Record<string, string>>({});
   const options = [
@@ -492,6 +688,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
   const invalid = [baseline, ...Object.values(limits)].some(
     (input) => input && monthlyGap(0, input) === null,
   );
+  const ceiling = readRand(limits.monthly ?? "");
   const matches = offers.filter((o) =>
     selected.every(({ key }) => {
       const value = key === "monthly" ? o.monthlyZar : o.attributes?.[key];
@@ -507,6 +704,25 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
         Use the same type of monthly payment. These checks compare prices only. A missing charge
         cannot pass a limit. Your entries stay in this reply.
       </p>
+      {Object.entries(quote.values).map(([key, value]) => {
+        const label =
+          key === "baseline" ? "current payment" : options.find((o) => o.key === key)?.label;
+        return (
+          label && (
+            <button
+              key={key}
+              type="button"
+              className={action}
+              onClick={() => {
+                if (key === "baseline") setBaseline(value);
+                else setLimits({ ...limits, [key]: value });
+              }}
+            >
+              Use reviewed {label} · {formatZar(Number(value))}
+            </button>
+          )
+        );
+      })}
       <ImportQuote
         charges={options.map((o) => o.key)}
         apply={(key, value) => {
@@ -545,38 +761,76 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                   {matches.length} of {offers.length} options match.{" "}
                   {matches.length === 0 && "Adjust a limit or clear your filters."}
                 </p>
-                {matches.map((o) => {
-                  const gap = monthlyGap(o.monthlyZar, baseline);
-                  return (
-                    <div key={o.productId} className="border-b border-line py-3">
-                      <p className="font-medium">{offerName(o)}</p>
-                      <p className="text-catch">{o.finePrintCatch}</p>
-                      {options
-                        .filter(
-                          (x) =>
-                            x.key !== "monthly" &&
-                            (limits[x.key] ||
-                              (x.key === "initiationFeeZar" &&
-                                o.attributes?.[x.key] !== undefined)),
-                        )
-                        .map(({ key, label }) => (
-                          <p key={key}>
-                            {label} · {formatZar(o.attributes![key]!)}
+                {ceiling !== null && ceiling > 0 && !baseline && selected.length === 1 && (
+                  <div className="my-3 space-y-3">
+                    <p>
+                      Monthly payment against your limit · {formatZar(ceiling)}. Separate charges
+                      still apply.
+                    </p>
+                    {offers.map((o) => {
+                      const gap = monthlyGap(o.monthlyZar, limits.monthly)!;
+                      return (
+                        <div key={o.productId}>
+                          <p className="font-medium">{offerName(o)}</p>
+                          <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
+                          <div
+                            className="my-2 h-2 overflow-hidden rounded-full bg-inset"
+                            aria-hidden
+                          >
+                            <div
+                              className={
+                                "h-full origin-left rounded-full motion-safe:transition-transform duration-short " +
+                                (gap > 0 ? "bg-catch" : "bg-accent-fill")
+                              }
+                              style={{
+                                transform: "scaleX(" + Math.min(1, o.monthlyZar / ceiling) + ")",
+                              }}
+                            />
+                          </div>
+                          <p className="tabular-nums">
+                            {formatZar(o.monthlyZar)} a month ·{" "}
+                            {gap === 0
+                              ? "At limit"
+                              : formatZar(Math.abs(gap)) + (gap > 0 ? " over" : " left")}
                           </p>
-                        ))}
-                      <p>
-                        {formatZar(o.monthlyZar)} a month
-                        {gap !== null &&
-                          (gap === 0
-                            ? " · Same as now"
-                            : " · " +
-                              formatZar(Math.abs(gap)) +
-                              (gap > 0 ? " more" : " less") +
-                              " than now")}
-                      </p>
-                    </div>
-                  );
-                })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {(ceiling === null || ceiling === 0 || !!baseline || selected.length > 1) &&
+                  matches.map((o) => {
+                    const gap = monthlyGap(o.monthlyZar, baseline);
+                    return (
+                      <div key={o.productId} className="border-b border-line py-3">
+                        <p className="font-medium">{offerName(o)}</p>
+                        <p className="text-catch">{o.finePrintCatch}</p>
+                        {options
+                          .filter(
+                            (x) =>
+                              x.key !== "monthly" &&
+                              (limits[x.key] ||
+                                (x.key === "initiationFeeZar" &&
+                                  o.attributes?.[x.key] !== undefined)),
+                          )
+                          .map(({ key, label }) => (
+                            <p key={key}>
+                              {label} · {formatZar(o.attributes![key]!)}
+                            </p>
+                          ))}
+                        <p>
+                          {formatZar(o.monthlyZar)} a month
+                          {gap !== null &&
+                            (gap === 0
+                              ? " · Same as now"
+                              : " · " +
+                                formatZar(Math.abs(gap)) +
+                                (gap > 0 ? " more" : " less") +
+                                " than now")}
+                        </p>
+                      </div>
+                    );
+                  })}
               </>
             )}
       </div>
@@ -617,6 +871,7 @@ function ReviewDisclosure({
   );
 }
 export function DecisionTools({
+  priority = "budget",
   comparable = true,
   storageKey,
   offers,
@@ -624,51 +879,59 @@ export function DecisionTools({
   caveats,
 }: {
   offers: InlineOffer[];
+  priority?: "gp" | "pair" | "budget";
   comparable?: boolean;
   storageKey?: string;
   inputs: string[];
   caveats: string[];
 }) {
   const [selected, setSelected] = useState(offers[0].productId);
+  const [seen, visit] = useState(() => new Set([offers[0].productId]));
+  function choose(id: string) {
+    visit((old) => new Set([...old, id]));
+    setSelected(id);
+  }
   const offer = offers.find((o) => o.productId === selected) ?? offers[0];
   const reduce = useReducedMotion();
-  return (
-    <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
-      <ReviewDisclosure
-        summary={
-          <>
-            <Scales aria-hidden className="size-5 shrink-0" />
-            <span>
-              {comparable
-                ? "Ask about a figure or check my budget"
-                : "Ask about a figure or review an offer"}
-            </span>
-          </>
-        }
-        picker={
-          offers.length > 1 &&
-          (offers.length <= 3 ? (
-            <label className="block">
-              Offer
-              <select
-                className={field}
-                value={offer.productId}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {offers.map((o) => (
-                  <option value={o.productId} key={o.productId}>
-                    {offerName(o)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <PlanPicker label="Offer" selected={offer} offers={offers} choose={setSelected} />
-          ))
-        }
-      >
-        {comparable && <Limits offers={offers} />}
-        {offers.map((o) => (
+  const budget = (
+    <ReviewDisclosure
+      key="budget"
+      summary={
+        <>
+          <Scales aria-hidden className="size-5 shrink-0" />
+          <span>
+            {comparable
+              ? "Ask about a figure or check my budget"
+              : "Ask about a figure or review an offer"}
+          </span>
+        </>
+      }
+      picker={
+        offers.length > 1 &&
+        (offers.length <= 3 ? (
+          <label className="block">
+            Offer
+            <select
+              className={field}
+              value={offer.productId}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {offers.map((o) => (
+                <option value={o.productId} key={o.productId}>
+                  {offerName(o)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <PlanPicker label="Offer" selected={offer} offers={offers} choose={choose} />
+        ))
+      }
+    >
+      {comparable && <Limits offers={offers} />}
+      {offers
+        .filter((o) => seen.has(o.productId))
+        .map((o) => (
           <motion.div
             key={o.productId}
             hidden={o !== offer}
@@ -679,19 +942,45 @@ export function DecisionTools({
             <Decision offer={o} inputs={inputs} caveats={caveats} />
           </motion.div>
         ))}
+    </ReviewDisclosure>
+  );
+  const pair = storageKey &&
+    comparable &&
+    offers.length > 1 &&
+    offers.every(
+      (o) =>
+        o.category === offers[0].category &&
+        productLabel(o.category, o.productId) ===
+          productLabel(offers[0].category, offers[0].productId),
+    ) && (
+      <ReviewDisclosure key="pair" summary={<span>Review decision</span>}>
+        <DecisionReview
+          offers={offers}
+          inputs={inputs}
+          storageKey={storageKey.replace("truequote.gp.", "truequote.review.")}
+        />
       </ReviewDisclosure>
-      {comparable && offers.length > 1 && offers.every((o) => o.category === "medical") && (
-        <ReviewDisclosure
-          summary={
-            <>
-              <Stethoscope aria-hidden className="size-5 shrink-0" />
-              <span>Can GP visits change which plan costs less?</span>
-            </>
-          }
-        >
-          <GpComparison offers={offers} storageKey={storageKey} />
-        </ReviewDisclosure>
-      )}
+    );
+  const gp = comparable && offers.length > 1 && offers.every((o) => o.category === "medical") && (
+    <ReviewDisclosure
+      key="gp"
+      summary={
+        <>
+          <Stethoscope aria-hidden className="size-5 shrink-0" />
+          <span>Can GP visits change which plan costs less?</span>
+        </>
+      }
+    >
+      <GpComparison offers={offers} storageKey={storageKey} />
+    </ReviewDisclosure>
+  );
+  return (
+    <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
+      {priority === "gp"
+        ? [gp, budget, pair]
+        : priority === "pair"
+          ? [pair, budget, gp]
+          : [budget, pair, gp]}
     </div>
   );
 }
