@@ -6,6 +6,8 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchBlock } from "@/components/cards/CardExtras";
+import { CatchComparison } from "@/components/CatchComparison";
+import { WhyThisPrice } from "@/components/RateCardNote";
 import { productLabel, productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -177,6 +179,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               name={best.name}
             />
           </div>
+          <CatchComparison offers={summary.offers} />
         </div>
       </div>
 
@@ -259,8 +262,9 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pb-1 text-caption text-ink-subtle @min-[44rem]:col-span-2">
-        {productSource(best.category, best.productId)}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 text-caption text-ink-subtle @min-[44rem]:col-span-2">
+        <WhyThisPrice productId={best.productId} />
+        <span>{productSource(best.category, best.productId)}</span>
       </div>
     </motion.section>
   );

@@ -26,6 +26,7 @@ export function formatEffectiveDate(iso: string): string {
 }
 
 import { rateCardFor } from "@/lib/rate-history";
+import { rateRowFacts } from "@/lib/rate-facts";
 export { rateCardFor, type RateCardSource } from "@/lib/rate-history";
 
 /** Kept for callers that only ever priced medical aid. */
@@ -75,6 +76,60 @@ export function savedCheckDueNote(
  * publisher's own table; indicative rows state plainly that there is no
  * published table to open, instead of rendering nothing.
  */
+/**
+ * One-tap trail behind a figure: expands the exact rate-table row the price
+ * was read from, with publisher, source type, date and version. The summary
+ * stays a single tap on every screen size.
+ */
+export function WhyThisPrice({
+  productId,
+  className = "",
+}: {
+  productId: string;
+  className?: string;
+}) {
+  const source = rateCardFor(productId);
+  const facts = rateRowFacts(productId);
+  if (!source || facts.length === 0) return null;
+  return (
+    <details data-why-price="" className={className}>
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-caption font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        Why this price?
+      </summary>
+      <div className="mt-1 rounded-row border border-line bg-inset px-3.5 py-3">
+        <p className="text-caption font-semibold text-ink">
+          The rate-table row behind every figure for {source.publisher}.
+        </p>
+        <dl className="mt-2 flex flex-col divide-y divide-line/70 text-caption">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex items-baseline justify-between gap-3 py-1.5">
+              <dt className="text-ink-muted">{fact.label}</dt>
+              <dd className="min-w-0 text-right font-medium wrap-anywhere text-ink tabular-nums">
+                {fact.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {source.published && source.meta.sourceUrl && (
+          <a
+            href={source.meta.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-caption font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Open the publisher&apos;s rate table
+            <ArrowSquareOut aria-hidden className="size-3.5" />
+          </a>
+        )}
+        <p className="mt-1 text-caption text-ink-muted">
+          Figures are copied from this row and checked against it. Final terms sit with the
+          provider.
+        </p>
+      </div>
+    </details>
+  );
+}
+
 export function RateCardNote({
   productId,
   className = "",

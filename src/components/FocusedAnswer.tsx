@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useId, useState } from "react";
+import { useEffect, useMemo, useId, useRef, useState } from "react";
 import type { UIMessage } from "ai";
 import type { Focus } from "@/lib/presentation";
 import { evidenceFor } from "@/lib/focused-evidence";
@@ -183,6 +183,20 @@ export function FocusedAnswer({
   previous?: UIMessage;
   chatId: string | null;
 }) {
+  // Bring the new focused answer into view and flash a soft ring that fades
+  // away. Reduced motion scrolls instantly and still removes the ring.
+  const rootRef = useRef<HTMLElement | null>(null);
+  const [gliding, setGliding] = useState(true);
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (typeof node.scrollIntoView === "function") {
+      node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    }
+    const timer = window.setTimeout(() => setGliding(false), reduce ? 600 : 1300);
+    return () => window.clearTimeout(timer);
+  }, [focus.kind, focus.turn, focus.product, focus.field]);
   const data = useMemo(() => evidenceFor(source), [source]);
   const before = useMemo(
     () => (focus.kind === "change" ? evidenceFor(previous) : null),
@@ -296,7 +310,15 @@ export function FocusedAnswer({
     }
   }
   return (
-    <section aria-label="Follow-up answer" className="space-y-3 text-body text-ink break-words">
+    <section
+      ref={rootRef}
+      aria-label="Follow-up answer"
+      data-focus-glide={gliding ? "on" : "off"}
+      className={
+        "space-y-3 text-body text-ink break-words " +
+        (gliding ? "rounded-card ring-2 ring-accent/25" : "")
+      }
+    >
       {body()}
       {focus.network && data?.comparable && first.category === "medical" && <Network />}
       {data?.comparable && (

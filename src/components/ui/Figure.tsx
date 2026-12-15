@@ -51,6 +51,10 @@ export function Figure({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  // Kept for the life of this figure so a change can be announced once to
+  // assistive tech without reading the initial value as an update.
+  const [initialValue] = useState(value);
+  const changed = value !== initialValue;
   // Previous settled value, held for one animation window (max stagger
   // .14s + .12s roll, settled at ~.26s) so changed digits can roll against
   // it, then advanced. Rapid changes extend the window via the cleanup.
@@ -133,6 +137,14 @@ export function Figure({
         {rendered}
       </span>
       <span className="sr-only">{value}</span>
+      <span
+        role="status"
+        aria-live="polite"
+        data-figure-updated={changed ? "" : undefined}
+        className="sr-only"
+      >
+        {changed ? `Updated to ${value}` : ""}
+      </span>
       {post && <span className="font-sans text-caption text-ink-subtle">{post}</span>}
     </span>
   );

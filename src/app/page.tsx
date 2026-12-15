@@ -40,7 +40,9 @@ import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { QuoteDrop } from "@/components/QuoteDrop";
-import { ComparisonLibrary } from "@/components/ComparisonLibrary";
+const ComparisonLibrary = dynamic(() =>
+  import("@/components/ComparisonLibrary").then((m) => m.ComparisonLibrary),
+);
 import {
   activateDesk,
   DESK_CHANGED,
@@ -53,7 +55,7 @@ import {
   rememberProfile,
 } from "@/lib/branches";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
-import { changedSources } from "@/lib/rate-history";
+import { changedSources, rateCardFor } from "@/lib/rate-history";
 const LockQuoteSheet = dynamic(() =>
   import("@/components/LockQuoteSheet").then((m) => m.LockQuoteSheet),
 );
@@ -83,7 +85,9 @@ import {
   type FieldId,
   type IntakeAnswers,
 } from "@/lib/intake";
-import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
+const UnderwritingAuditFeed = dynamic(() =>
+  import("@/components/UnderwritingAuditFeed").then((m) => m.UnderwritingAuditFeed),
+);
 import { WhatIfSheet, dispatchOpenWhatIf, hasTunableInput } from "@/components/live/LiveTuner";
 import {
   DEFAULT_PROFILE,
@@ -1006,6 +1010,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   const saveQuote = useCallback(
     (candidate: LockedQuote) => {
       const evidence = quoteEvidence.current;
+      const snapshot = rateCardFor(candidate.productId)?.meta;
       const entry: SavedQuote = {
         productId: candidate.productId,
         category: candidate.category,
@@ -1016,6 +1021,9 @@ function DeskSession({ switched }: { switched: boolean }) {
         ...(candidate.finePrintCatch ? { finePrintCatch: candidate.finePrintCatch } : {}),
         ...(candidate.riskLabel ? { riskLabel: candidate.riskLabel } : {}),
         ...(typeof candidate.riskZar === "number" ? { riskZar: candidate.riskZar } : {}),
+        ...(snapshot
+          ? { rateCardVersion: snapshot.rateCardVersion, effectiveFrom: snapshot.effectiveFrom }
+          : {}),
         ...(candidate.decisionId ? { decisionId: candidate.decisionId } : {}),
         ...(evidence ? { evidence } : {}),
       };
@@ -1028,6 +1036,18 @@ function DeskSession({ switched }: { switched: boolean }) {
 
   const unsaveQuote = useCallback(
     (key: string) => commitSaved(removeSavedQuote(savedRef.current, key)),
+    [commitSaved],
+  );
+
+  const keepOnlySaved = useCallback(
+    (_keep: SavedQuote, drop: SavedQuote[]) => {
+      commitSaved(
+        drop.reduce(
+          (list, quote) => removeSavedQuote(list, savedQuoteKey(quote)),
+          savedRef.current,
+        ),
+      );
+    },
     [commitSaved],
   );
 
@@ -2064,6 +2084,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                 groups={savedGroups}
                 onRemove={unsaveQuote}
                 onRestore={restoreSavedQuote}
+                onKeepOnly={keepOnlySaved}
                 onClear={clearSaved}
                 onReopen={reopenSaved}
               />

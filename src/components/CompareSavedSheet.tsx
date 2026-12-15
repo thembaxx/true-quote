@@ -23,7 +23,13 @@ import {
 import { productLabel } from "@/lib/categories";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
-import { savedQuoteKey, type SavedGroup, type SavedQuote } from "@/lib/saved-quotes";
+import {
+  savedDateLabel,
+  savedQuoteKey,
+  type SavedGroup,
+  type SavedQuote,
+} from "@/lib/saved-quotes";
+import { savedQuoteRateNotice } from "@/lib/rate-facts";
 import { useQuote } from "@/components/quote-context";
 
 /**
@@ -289,6 +295,86 @@ function ShortlistDuel({ group }: { group: SavedGroup }) {
 }
 
 /**
+ * Keep one saved quote and drop the rest of its group. Cheapest stays first,
+ * every option keeps its catch, and the choice is a plain button on the
+ * shelf rather than a hidden swipe or a flag-gated flow.
+ */
+function KeepOne({
+  group,
+  onKeep,
+}: {
+  group: SavedGroup;
+  onKeep: (keep: SavedQuote, drop: SavedQuote[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (group.quotes.length < 2) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <div>
+        <Button variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "Close keep one" : "Compare and keep one"}
+        </Button>
+      </div>
+      {open && (
+        <section
+          aria-label="Keep one saved quote"
+          className="flex flex-col gap-2.5 rounded-row border border-line bg-page/55 px-4 py-3.5"
+        >
+          <p className="text-footnote text-ink-muted">
+            Keep one and remove the rest from the shelf. Cheapest first, with its catch.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {group.quotes.map((quote, index) => (
+              <li
+                key={savedQuoteKey(quote)}
+                className="flex flex-col gap-2 rounded-row border border-line bg-shell px-3.5 py-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <div className="min-w-0">
+                    <p className="min-w-0 break-words text-caption text-ink-subtle">
+                      {quote.provider}
+                    </p>
+                    <p className="text-pretty text-callout font-semibold text-ink">{quote.name}</p>
+                  </div>
+                  <p className="shrink-0 text-callout font-semibold text-ink tabular-nums">
+                    {formatZar(quote.monthlyZar)}{" "}
+                    <span className="text-caption font-normal text-ink-muted">/ month</span>
+                  </p>
+                </div>
+                {quote.finePrintCatch && (
+                  <p className="text-pretty text-footnote text-ink">
+                    <span className="font-semibold text-catch">Catch: </span>
+                    {quote.finePrintCatch}
+                  </p>
+                )}
+                <div>
+                  <Button
+                    variant={index === 0 ? "primary" : "secondary"}
+                    size="sm"
+                    aria-label={`Keep ${quote.provider} ${quote.name} and remove the others`}
+                    onClick={() => {
+                      setOpen(false);
+                      onKeep(
+                        quote,
+                        group.quotes.filter(
+                          (candidate) => savedQuoteKey(candidate) !== savedQuoteKey(quote),
+                        ),
+                      );
+                    }}
+                  >
+                    Keep this one
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/**
  * The compare shelf, side by side. Each row is a quote the server already
  * approved for this turn, so the sheet never introduces a figure the rate
  * table did not return: it sorts, names the spread, and gets out of the way.
@@ -300,6 +386,7 @@ export function CompareSavedSheet({
   groups,
   onRemove,
   onRestore,
+  onKeepOnly,
   onClear,
   onReopen,
 }: {
@@ -310,6 +397,8 @@ export function CompareSavedSheet({
   onRemove: (key: string) => void;
   /** Puts a just removed quote back on the shelf, exactly as kept. */
   onRestore?: (quote: SavedQuote) => void;
+  /** Keeps one quote and drops the others in its group in a single step. */
+  onKeepOnly?: (keep: SavedQuote, drop: SavedQuote[]) => void;
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
 }) {
@@ -323,6 +412,19 @@ export function CompareSavedSheet({
   // generative compare card's differences-only default on both surfaces.
   const [diffOnly, setDiffOnly] = useDifferencesOnlyPreference(true);
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
+  const [keptNotice, setKeptNotice] = useState("");
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   // Swipe-to-remove works for touch and pointer alike (direction-locked,
   // so sheet scrolling is unaffected); the X button stays as the fallback.
   const reduce = useReducedMotion();
@@ -358,6 +460,7 @@ export function CompareSavedSheet({
     setDownloadError(null);
     setDownloaded(null);
     setRemoved(null);
+    setKeptNotice("");
     if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
   }, [open]);
   /* oxlint-enable react/set-state-in-effect */
@@ -368,6 +471,15 @@ export function CompareSavedSheet({
     setRemoved(quote);
     if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
     removedTimer.current = window.setTimeout(() => setRemoved(null), 6000);
+  };
+
+  const handleKeepOnly = (keep: SavedQuote, drop: SavedQuote[]) => {
+    if (onKeepOnly) onKeepOnly(keep, drop);
+    else for (const quote of drop) onRemove(savedQuoteKey(quote));
+    setKeptNotice(
+      `Kept ${keep.name}. Removed ${drop.length} other ${drop.length === 1 ? "quote" : "quotes"} from the shelf.`,
+    );
+    setRemoved(null);
   };
 
   const download = async (quote: SavedQuote) => {
@@ -394,6 +506,32 @@ export function CompareSavedSheet({
             ? "Quotes you keep wait here, so you can weigh them side by side."
             : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
         </p>
+
+        {!online && (
+          <p
+            role="status"
+            className="flex items-start gap-2 rounded-row border border-line bg-inset px-4 py-3 text-footnote text-ink"
+          >
+            <WarningCircle
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-ink-subtle"
+              weight="fill"
+            />
+            <span>
+              You are offline. Saved quotes stay readable. Figures were checked on the dates below;
+              reopen needs a connection to check fresh terms.
+            </span>
+          </p>
+        )}
+
+        {keptNotice && (
+          <p
+            role="status"
+            className="rounded-row border border-line bg-inset px-4 py-3 text-footnote text-ink"
+          >
+            {keptNotice}
+          </p>
+        )}
 
         {/* A refused Reopen keeps this sheet up (its button shows the retry),
             so the refusal is stated here too: the dock copy sits behind the
@@ -506,6 +644,11 @@ export function CompareSavedSheet({
                 key={`duel-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
                 group={group}
               />
+              <KeepOne
+                key={`keep-one-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
+                group={group}
+                onKeep={handleKeepOnly}
+              />
 
               <ul className="flex flex-col gap-2.5">
                 <AnimatePresence mode="popLayout" initial={false}>
@@ -564,6 +707,22 @@ export function CompareSavedSheet({
                               </div>
                             )}
 
+                            {(() => {
+                              const rateNotice = savedQuoteRateNotice(quote);
+                              return (
+                                <>
+                                  <p className="mt-2 text-caption text-ink-subtle">
+                                    Figures checked {savedDateLabel(quote.savedAt)}
+                                  </p>
+                                  {rateNotice && (
+                                    <p className="mt-2 rounded-row border border-catch/25 bg-catch-soft/55 px-3 py-2 text-footnote text-ink">
+                                      {rateNotice}
+                                    </p>
+                                  )}
+                                </>
+                              );
+                            })()}
+
                             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
                               <div className="flex items-baseline gap-1.5">
                                 <Figure value={formatZar(quote.monthlyZar)} size="figure" />
@@ -600,7 +759,7 @@ export function CompareSavedSheet({
                                   variant="ghost"
                                   size="sm"
                                   loading={openingProductId === quote.productId}
-                                  disabled={openingProductId === quote.productId}
+                                  disabled={openingProductId === quote.productId || !online}
                                   onClick={() => onReopen(quote)}
                                   icon={<ArrowRight aria-hidden className="size-4" />}
                                 >

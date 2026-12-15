@@ -153,6 +153,9 @@ export function IntentBar({
   const [reply, setReply] = useState<ReplyTarget | null>(null);
   const referenceId = useId();
   const [value, setValue] = useState("");
+  // An untouched draft restored from this tab: offered back, never sent, and
+  // one tap clears it. Typing or filling hides the prompt on its own.
+  const [restoredDraft, setRestoredDraft] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [compactOpen, setCompactOpen] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -316,6 +319,7 @@ export function IntentBar({
       const draft = fieldRef.current?.value || window.sessionStorage.getItem(COMPOSER_DRAFT_KEY);
       if (draft) {
         setValue(draft);
+        setRestoredDraft(draft);
         setCollapsed(false);
         setCompactOpen(true);
       }
@@ -445,6 +449,7 @@ export function IntentBar({
       );
     setReply(null);
     setValue("");
+    setRestoredDraft(null);
     setCollapsed(false);
     setCompactOpen(false);
     // Give touch users the full viewport to read the reply.
@@ -861,6 +866,34 @@ export function IntentBar({
                 }}
               />
             )
+          )}
+          {restoredDraft && value === restoredDraft && !busy && (
+            <div
+              role="status"
+              data-draft-restored=""
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-input border border-line bg-inset px-3 py-1.5 text-footnote text-ink"
+            >
+              <span className="min-w-0 text-pretty">
+                Draft restored from this tab. It was not sent.
+              </span>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => {
+                  stopFill();
+                  setValue("");
+                  setRestoredDraft(null);
+                  try {
+                    window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
+                  } catch {
+                    // The saved-value effect clears it again on the next render.
+                  }
+                  focusField();
+                }}
+              >
+                Clear draft
+              </button>
+            </div>
           )}
           <form
             onSubmit={handleForm}

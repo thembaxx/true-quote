@@ -29,6 +29,9 @@ export interface SavedQuote {
   finePrintCatch?: string;
   riskLabel?: string;
   riskZar?: number;
+  /** The rate-row version and effective date the quote was saved against. */
+  rateCardVersion?: string;
+  effectiveFrom?: string;
   decisionId?: string;
   evidence?: SavedQuoteEvidence;
   savedAt: number;
@@ -120,6 +123,15 @@ export function savedQuotesStorageKey(): string {
   return SAVED_QUOTES_KEY;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** When a quote was kept, as a UTC date ("15 Dec 2026"), never a timezone guess. */
+export function savedDateLabel(savedAt: number): string {
+  const when = new Date(savedAt);
+  if (!Number.isFinite(when.getTime())) return "";
+  return `${when.getUTCDate()} ${MONTHS[when.getUTCMonth()]} ${when.getUTCFullYear()}`;
+}
+
 function evidenceOf(value: unknown): SavedQuoteEvidence | undefined {
   if (!isRecord(value)) return undefined;
   if (value.kind === "turn" && typeof value.turnId === "string" && value.turnId) {
@@ -170,6 +182,12 @@ function quoteOf(value: unknown): SavedQuote | null {
   if (typeof value.riskLabel === "string" && value.riskLabel) quote.riskLabel = value.riskLabel;
   if (typeof value.riskZar === "number" && Number.isFinite(value.riskZar)) {
     quote.riskZar = value.riskZar;
+  }
+  if (typeof value.rateCardVersion === "string" && value.rateCardVersion) {
+    quote.rateCardVersion = value.rateCardVersion;
+  }
+  if (typeof value.effectiveFrom === "string" && value.effectiveFrom) {
+    quote.effectiveFrom = value.effectiveFrom;
   }
   // decisionId is deliberately not read back: it is a bearer credential for the confirm
   // call, and a shelf that survives tab close must not carry credentials at rest. A saved

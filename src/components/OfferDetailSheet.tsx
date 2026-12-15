@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
-import { ArrowBendUpLeft, Check, Lock, WarningCircle, X } from "@phosphor-icons/react";
+import { planShareText } from "@/lib/share-plan";
+import { ArrowBendUpLeft, Check, Copy, Lock, WarningCircle, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -11,7 +12,8 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchText } from "@/components/ui/CatchText";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
-import { RateCardNote } from "@/components/RateCardNote";
+import { RateCardNote, WhyThisPrice } from "@/components/RateCardNote";
+import { KnownGaps } from "@/components/KnownGaps";
 import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { productLabel } from "@/lib/categories";
@@ -75,6 +77,18 @@ export function OfferDetailSheet() {
   const instant = Boolean(offer?.instant) || reduce;
 
   const replying = useRef(false);
+  const [shared, setShared] = useState<{ productId: string; state: "copied" | "failed" } | null>(
+    null,
+  );
+  const shareSummary = async () => {
+    if (!offer) return;
+    try {
+      await navigator.clipboard.writeText(planShareText(offer));
+      setShared({ productId: offer.productId, state: "copied" });
+    } catch {
+      setShared({ productId: offer.productId, state: "failed" });
+    }
+  };
   const ask = (field: string, value: string) => {
     if (!offer || blocked) return;
     replying.current = true;
@@ -296,6 +310,31 @@ export function OfferDetailSheet() {
             <p className="px-1 text-caption text-ink-subtle">Source: {offer.source}</p>
           )}
 
+          <div className="flex flex-col gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void shareSummary()}
+                icon={<Copy aria-hidden className="size-4" />}
+              >
+                Copy plan summary
+              </Button>
+              {shared?.productId === offer.productId && shared.state === "copied" && (
+                <p role="status" className="text-footnote text-ink-muted">
+                  Summary copied. Private notes and household details are not included.
+                </p>
+              )}
+              {shared?.productId === offer.productId && shared.state === "failed" && (
+                <p role="status" className="text-footnote text-catch">
+                  Copy did not work on this device. Select the plan details and copy them.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <WhyThisPrice productId={offer.productId} className="px-1" />
+          <KnownGaps productId={offer.productId} category={offer.category} className="px-1" />
           <RateCardNote productId={offer.productId} className="px-1" />
         </motion.div>
       )}

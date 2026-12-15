@@ -353,6 +353,7 @@ export function AssistantReply({
               }
               chips={chips}
               onChange={onChangeDetails}
+              offers={inline?.offers}
             />
           </div>
 

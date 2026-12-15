@@ -175,6 +175,7 @@ pnpm test:e2e:failed    # e2e local tier: rerun only the previous run's failures
 pnpm eval:api           # live HTTP eval (needs a running server): route guards, headers, public surfaces
 pnpm eval:ui            # live browser eval (needs a running server): seeded journeys and design invariants
 pnpm eval:product       # both live product evals, in order
+pnpm visual:diff        # screenshot diff of key screens against a temp baseline (needs a running server; --update to refresh)
 pnpm test:tear          # tear models: generated interleavings (needs Bun on PATH)
 pnpm test:pins          # pinned tear regressions (static DST replays)
 pnpm test:mutations     # planted faults the eval suites must catch (nightly)

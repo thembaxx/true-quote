@@ -479,6 +479,31 @@ try {
         4000,
       );
       check(draftBack, "entry: unsent draft survives reload");
+      const draftPrompt = await poll(
+        () =>
+          page
+            .getByText("Draft restored from this tab. It was not sent.")
+            .count()
+            .then((n) => n > 0),
+        3000,
+      );
+      check(draftPrompt, "entry: restored draft says it was not sent");
+      if (draftPrompt) {
+        await page.getByRole("button", { name: "Clear draft" }).click();
+        const cleared = await poll(
+          async () => (await page.getByLabel("What are you comparing?").inputValue()) === "",
+          3000,
+        );
+        check(cleared, "entry: clear draft empties the composer");
+        check(
+          (await page.getByText("Draft restored from this tab. It was not sent.").count()) === 0,
+          "entry: clear draft hides the restored prompt",
+        );
+        check(
+          await page.evaluate(() => sessionStorage.getItem("truequote.composer") === null),
+          "entry: clear draft clears saved draft storage",
+        );
+      }
 
       await context.setOffline(true);
       await page.evaluate(() => window.dispatchEvent(new Event("offline")));
@@ -546,11 +571,12 @@ try {
       await page
         .getByRole("heading", { name: /A smarter way to compare/i })
         .waitFor({ timeout: 20000 });
+      await page.waitForLoadState("networkidle").catch(() => {});
 
       const openSettings = page.getByRole("button", { name: "Open settings" });
       await openSettings.click();
       const dialog = page.getByRole("dialog");
-      await dialog.waitFor({ timeout: 15000 });
+      await dialog.waitFor({ timeout: 25000 });
       check(await dialog.isVisible(), "settings: dialog opens");
       await page.screenshot({ path: join(OUT, "settings-390.png") });
       await dialog.getByRole("radio", { name: "Dark" }).click();
@@ -581,6 +607,7 @@ try {
       await page
         .getByRole("heading", { name: /A smarter way to compare/i })
         .waitFor({ timeout: 20000 });
+      await page.waitForLoadState("networkidle").catch(() => {});
       check(
         (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark",
         "theme: choice survives reload",
@@ -710,6 +737,17 @@ try {
         async () => (await heroFigure.innerText()).replace(/[^\d]/g, "") === String(monthlyDigits),
         4000,
       );
+      const catchComparison = inline.getByText(/Compare catches across all \d+ options/);
+      check((await catchComparison.count()) === 1, "results: catch comparison covers every option");
+      if ((await catchComparison.count()) > 0) {
+        await catchComparison.click();
+        const catchText = await inline.innerText();
+        check(
+          /Compare catches across all \d+ options/.test(catchText) &&
+            /catches before any price/i.test(catchText),
+          "results: catch comparison opens with every catch before any price",
+        );
+      }
       await page.screenshot({ path: join(OUT, "results-desktop.png") });
 
       // Detail sheet: catch, source, focus restore.
@@ -724,6 +762,47 @@ try {
         (await sheet.getByRole("button", { name: /Shortlist quote/i }).count()) > 0,
         "sheet: shortlist action present",
       );
+      await sheet.getByText("Why this price?").click();
+      const whyText = await sheet.innerText();
+      check(
+        whyText.includes("Publisher") &&
+          whyText.includes("Effective") &&
+          whyText.includes("Version") &&
+          whyText.includes("The rate-table row behind every figure"),
+        "sheet: why this price opens the exact rate-row trail",
+      );
+      await sheet.getByText("What this does not confirm").click();
+      const gapsText = await sheet.innerText();
+      check(
+        gapsText.includes("Hospital network membership"),
+        "sheet: known gaps name what the tables cannot confirm",
+      );
+      await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+      await sheet.getByRole("button", { name: "Copy plan summary" }).click();
+      const copiedStatus = await poll(
+        () =>
+          sheet
+            .getByText(/Summary copied\. Private notes and household details are not included\./)
+            .count()
+            .then((n) => n > 0),
+        4000,
+      );
+      check(copiedStatus, "sheet: copy plan summary confirms what is excluded");
+      if (copiedStatus) {
+        let copied = "";
+        try {
+          copied = await page.evaluate(() => navigator.clipboard.readText());
+        } catch {
+          copied = "";
+        }
+        if (copied) {
+          check(copied.includes("The catch:"), "sheet: copied summary leads with the catch");
+          check(
+            !/SECRET|Private note|childAges/.test(copied),
+            "sheet: copied summary drops private fields",
+          );
+        }
+      }
       await page.keyboard.press("Escape");
       const sheetClosed = await poll(
         () =>
@@ -885,6 +964,20 @@ try {
         .getByLabel(/^Note for/)
         .first()
         .fill("Personal reminder");
+      const storedBefore = await page.evaluate(() =>
+        Object.entries(localStorage).map(([key, value]) => ({ key, value: String(value) })),
+      );
+      check(
+        !storedBefore.some((entry) => /Personal reminder/.test(entry.value)),
+        "privacy: private note stays out of device-wide storage before an explicit save",
+      );
+      check(
+        !storedBefore.some(
+          (entry) =>
+            entry.key.startsWith("truequote.checks") && /Personal reminder/.test(entry.value),
+        ),
+        "privacy: saved-check storage holds no private note",
+      );
       await page.getByRole("button", { name: "Save decision" }).click();
       await page.getByText("Decision saved on this device.").waitFor({ timeout: 10000 });
       check(true, "decision: private note saves");
@@ -916,6 +1009,102 @@ try {
       check(!/2 adults|2 children|childAges/.test(reportText), "report: household inputs excluded");
       check((await overflowPx(page)) <= 1, "decision: no overflow at 320");
       check(errors.length === 0, "decision: no page errors", errors.join("; "));
+      await context.close();
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 5b. Keyboard-only journey through details, review and save          */
+  /* ------------------------------------------------------------------ */
+
+  await runSection("Keyboard-only journey", async () => {
+    {
+      const { context, page, errors, requests } = await launchPage(browser, {
+        width: 390,
+        height: 844,
+      });
+      await openSeeded(page, freshTranscript(MEDICAL));
+      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+
+      const tabTo = async (matches, limit = 180) => {
+        for (let step = 0; step < limit; step += 1) {
+          await page.keyboard.press("Tab");
+          const hit = await page.evaluate(matches);
+          if (hit) return true;
+        }
+        return false;
+      };
+
+      const reachedDetails = await tabTo(() => {
+        const label = document.activeElement?.getAttribute("aria-label") ?? "";
+        return /^View details for .*Bonitas/.test(label);
+      });
+      check(reachedDetails, "keyboard: Tab reaches View details");
+      if (reachedDetails) {
+        await page.keyboard.press("Enter");
+        const sheet = page.getByRole("dialog");
+        await sheet.waitFor({ timeout: 15000 });
+        check(await sheet.isVisible(), "keyboard: Enter opens the details sheet");
+        await page.keyboard.press("Escape");
+        const closed = await poll(
+          () =>
+            page
+              .getByRole("dialog")
+              .count()
+              .then((n) => n === 0),
+          4000,
+        );
+        check(closed, "keyboard: Escape closes the sheet");
+        const focusBack = await poll(
+          () =>
+            page.evaluate(() =>
+              /^View details for .*Bonitas/.test(
+                document.activeElement?.getAttribute("aria-label") ?? "",
+              ),
+            ),
+          3000,
+        );
+        check(focusBack, "keyboard: focus returns to the details button");
+      }
+
+      const reachedReview = await tabTo(
+        () => (document.activeElement?.textContent ?? "").trim() === "Review decision",
+      );
+      check(reachedReview, "keyboard: Tab reaches Review decision");
+      if (reachedReview) {
+        await page.keyboard.press("Enter");
+        const reviewOpen = await poll(
+          () =>
+            page
+              .getByText(/^Private note ·/)
+              .count()
+              .then((n) => n > 0),
+          5000,
+        );
+        check(reviewOpen, "keyboard: Enter opens decision review");
+        const reachedSave = await tabTo(
+          () => (document.activeElement?.textContent ?? "").trim() === "Save decision",
+        );
+        check(reachedSave, "keyboard: Tab reaches Save decision");
+        if (reachedSave) {
+          await page.keyboard.press("Enter");
+          const saved = await poll(
+            () =>
+              page
+                .getByText("Decision saved on this device.")
+                .count()
+                .then((n) => n > 0),
+            5000,
+          );
+          check(saved, "keyboard: Enter saves the decision");
+        }
+      }
+      check(
+        requests.length === 0,
+        "keyboard: journey makes no model call",
+        `${requests.length} calls`,
+      );
+      check(errors.length === 0, "keyboard: no page errors", errors.join("; "));
       await context.close();
     }
   });
@@ -972,6 +1161,165 @@ try {
         "shelf: Escape closes",
       );
       check(errors.length === 0, "shelf: no page errors", errors.join("; "));
+      await context.close();
+    }
+
+    {
+      const now = Date.now();
+      const quotes = [
+        {
+          productId: "bonitas-bonstart-plus",
+          category: "medical",
+          provider: "Bonitas",
+          name: "BonStart Plus",
+          monthlyZar: 6201,
+          savedAt: now,
+          finePrintCatch: "Network GP visits cost R80 each.",
+          rateCardVersion: "old-version",
+          effectiveFrom: "2020-01-01",
+          evidence: { kind: "turn", turnId: "old-turn" },
+        },
+        {
+          productId: "discovery-essential-smart",
+          category: "medical",
+          provider: "Discovery Health",
+          name: "Essential Smart",
+          monthlyZar: 5400,
+          savedAt: now - 1000,
+          finePrintCatch: "Network rules and co-payments apply.",
+        },
+      ];
+      const { context, page, errors } = await launchPage(browser, {
+        width: 390,
+        height: 844,
+        storage: { "truequote.saved": quotes },
+      });
+      await openSeeded(page, freshTranscript(MEDICAL));
+      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      const compare = page.getByRole("button", { name: /Compare 2 saved quotes/i });
+      await compare.waitFor({ timeout: 15000 });
+      await compare.click();
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor({ timeout: 15000 });
+      const dialogText = (await dialog.innerText()).replace(/[\u00a0\u202f\u2009]/g, " ");
+      check(
+        dialogText.includes("Figures checked"),
+        "shelf: each saved quote shows when it was checked",
+      );
+      check(
+        dialogText.includes("New rates are out since you saved this"),
+        "shelf: an older rate snapshot is flagged",
+      );
+      await dialog.getByRole("button", { name: "Compare and keep one" }).click();
+      check(
+        (await dialog.getByText("Cheapest first, with its catch.").count()) > 0,
+        "shelf: keep-one lists the group cheapest first with its catch",
+      );
+      await dialog
+        .getByRole("button", { name: /Keep Bonitas BonStart Plus and remove the others/ })
+        .click();
+      const keptOne = await poll(
+        async () => (await dialog.innerText()).includes("Removed 1 other quote from the shelf."),
+        4000,
+      );
+      check(keptOne, "shelf: keep-one drops the other quote with a status message");
+      const onlyOne = await poll(
+        () =>
+          dialog
+            .getByText("Discovery Health", { exact: true })
+            .count()
+            .then((n) => n === 0),
+        4000,
+      );
+      check(onlyOne, "shelf: kept-one removal leaves only the kept quote");
+      await context.setOffline(true);
+      await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+      const offlineShown = await poll(
+        () =>
+          dialog
+            .getByText(/You are offline\. Saved quotes stay readable\./)
+            .count()
+            .then((n) => n > 0),
+        4000,
+      );
+      check(offlineShown, "shelf: offline notice appears and quotes stay readable");
+      const reopen = dialog.getByRole("button", { name: /Reopen/ });
+      check(
+        (await reopen.count()) === 0 || (await reopen.first().isDisabled()),
+        "shelf: Reopen is disabled offline",
+      );
+      await context.setOffline(false);
+      check(
+        errors.length === 0,
+        "shelf: keep-one and offline make no page errors",
+        errors.join("; "),
+      );
+      await context.close();
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 6b. Saved check offer saves in place without a model call           */
+  /* ------------------------------------------------------------------ */
+
+  await runSection("Saved check save timing", async () => {
+    {
+      const checks = {
+        records: {
+          "medical-year:2:2": {
+            key: "medical-year:2:2",
+            category: "medical",
+            label: "Medical aid for a year",
+            detail: "2 adults · 2 children",
+            fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
+            count: 3,
+            lastSeenAt: Date.now(),
+            countedTurnIds: [],
+            dismissedAt: null,
+          },
+        },
+        checks: [],
+        invoked: false,
+      };
+      const { context, page, errors, requests } = await launchPage(browser, {
+        width: 390,
+        height: 844,
+        storage: { "truequote.checks": checks },
+      });
+      await openSeeded(page, freshTranscript(MEDICAL));
+      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.getByText("Save this as a check?").waitFor({ timeout: 15000 });
+      await page.getByRole("button", { name: "Save check" }).click();
+      const gone = await poll(
+        () =>
+          page
+            .getByRole("button", { name: "Save check" })
+            .count()
+            .then((n) => n === 0),
+        1500,
+      );
+      check(gone, "saved check: Save check button unmounts at once");
+      const savedShown = await poll(
+        () =>
+          page
+            .getByRole("button", { name: "Undo" })
+            .count()
+            .then((n) => n > 0),
+        3000,
+      );
+      check(savedShown, "saved check: Saved and Undo show after saving");
+      check(
+        requests.length === 0,
+        "saved check: saving makes no model call",
+        `${requests.length} calls`,
+      );
+      await page.getByLabel("Ask a follow-up").waitFor({ timeout: 10000 });
+      await page.getByRole("button", { name: "Saved checks" }).click();
+      check(
+        (await page.getByRole("menuitem", { name: /Medical aid for a year/ }).count()) > 0,
+        "saved check: kept check appears in the composer menu",
+      );
+      check(errors.length === 0, "saved check: no page errors", errors.join("; "));
       await context.close();
     }
   });

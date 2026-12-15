@@ -57,12 +57,14 @@ unique ids per run, so a turn recorded on the server by an earlier session can
 never change the result.
 
 - **Public pages**: structure, overflow, 13px type floor and zero page errors at 390 and 1440 px.
-- **Entry and composer**: examples fill without sending, draft survives reload, offline banner appears and clears, skip link is the first tab stop and moves focus to main.
+- **Entry and composer**: examples fill without sending, draft survives reload with a "not sent" prompt and one-tap clear, offline banner appears and clears, skip link is the first tab stop and moves focus to main.
 - **Settings and onboarding**: dialog opens, theme applies and survives reload, Escape returns focus, onboarding advances to review, states its storage scope and closes with zero model calls.
-- **Seeded results**: verified `Matched` pill, catch before price, provenance line, no `undefined` or `NaN`, zero model calls on restore, price-period switch to the yearly figure with the care gap named, detail sheet with catch and provenance, focus returns after Escape, and the shortlist gate refuses an unjournalled turn.
+- **Seeded results**: verified `Matched` pill, catch before price, provenance line, no `undefined` or `NaN`, zero model calls on restore, price-period switch to the yearly figure with the care gap named, catch comparison across all options, detail sheet with catch, provenance, "Why this price?" rate-row facts, "What this does not confirm" gaps and catch-first "Copy plan summary", focus returns after Escape, and the shortlist gate refuses an unjournalled turn.
 - **Local follow-ups**: catch comparison, hospital refusal with the provider question, and no model call for either.
-- **GP scenario and decision review**: exact visits, kept scenario with stated scope, private note saved and kept across reload, report preview includes the watch-for section and excludes private notes and household inputs, no overflow at 320 px.
-- **Compare shelf**: kept count in the header, quote, price and catch in the sheet, Escape closes.
+- **GP scenario and decision review**: exact visits, kept scenario with stated scope, private note saved and kept across reload, report preview includes the watch-for section and excludes private notes and household inputs, private note and household inputs stay out of device-wide storage before an explicit save, no overflow at 320 px.
+- **Keyboard-only journey**: Tab reaches View details, Enter opens the sheet, Escape closes and returns focus, Tab reaches Review decision and Save decision, Enter saves, zero model calls.
+- **Compare shelf**: kept count in the header, quote, price and catch in the sheet, Escape closes; keep-one drops the other quote with its catch shown; each row shows when it was checked; an older rate snapshot is flagged; offline keeps quotes readable, disables Reopen and shows the offline notice.
+- **Saved check save timing**: the Save check button unmounts at once, Saved and Undo show, the kept check appears in the composer menu, zero model calls.
 - **Intake card**: trust line, progress, labelled child ages, review step, explicit submit, no model call before submit.
 - **Design invariants**: in light and dark at 390 px, no overflow, no text under 13px, 44px interactive targets, and every visible text pair clears WCAG AAA (7:1 body, 4.5:1 large).
 - **Motion and accessibility preferences**: reduced motion leaves no running animation over 200ms and no transitioned transform; forced colours keep cards readable with no overflow.
@@ -70,6 +72,18 @@ never change the result.
 
 Evidence screenshots are written to the system temp folder (`quotedesk-evals`),
 never into the repository. Set `EVAL_OUT` to change the folder.
+
+## Visual diff
+
+`pnpm visual:diff` captures six key screens (entry light/dark at 390 px, Help,
+seeded results light/dark at 390 px and results at 1440 px) and compares them
+with a tolerant PNG diff in pure Node: small anti-aliasing noise passes, real
+layout or colour changes fail. The baseline lives in the system temp folder
+(`quotedesk-evals/visual-baseline`) or `VISUAL_BASELINE`, so no binary images
+sit in the repository. The first run creates the baseline; run
+`pnpm visual:diff --update` after an intentional visual change. It needs a
+running server (`EVAL_BASE_URL`) and is not wired into CI because font
+rendering differs across operating systems.
 
 ## When an eval fails
 
