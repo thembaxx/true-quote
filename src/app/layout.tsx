@@ -142,6 +142,18 @@ export const viewport: Viewport = {
 const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 /**
+ * Keeps keystrokes typed before hydration. On a slow connection the composer
+ * paints before its chunk loads; typing straight away lands in the native
+ * textarea, but hydration commits the controlled value ("") over it and the
+ * draft-restore effect in IntentBar then reads an already-wiped field. This
+ * capture-phase listener (installed before first paint, same slot as the
+ * theme script) mirrors every #intent input into the session draft slot
+ * IntentBar already restores from, so the restore finds the text instead.
+ * After hydration it writes the same value React's own draft effect writes.
+ */
+const DRAFT_CAPTURE_SCRIPT = `try{addEventListener("input",function(e){var t=e.target;if(t&&t.id==="intent"){try{sessionStorage.setItem("truequote.composer",t.value)}catch(_){}}},true)}catch(e){}`;
+
+/**
  * Structured data for search and answer engines: who operates QuoteDesk,
  * the site itself, and the application. Facts only (no ratings, reviews or
  * founding details the site does not state), mirrored from the metadata
@@ -190,6 +202,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DRAFT_CAPTURE_SCRIPT }} />
         <script
           nonce={nonce}
           type="application/ld+json"
