@@ -37,7 +37,8 @@ vintage from `src/lib/data/rate-card.ts`, and `verify:local` runs
 ## Batch 2: product features
 
 8. Rate-change alerts on saved comparisons (`rate-history.ts`,
-   `changedSources()`).
+   `changedSources()`). DONE (already shipped: `savedQuoteRateNotice` under
+   "Figures checked" in CompareSavedSheet, asserted by the UI evals).
 9. Household annual total share text / PDF (`planHousehold`, `share-plan`,
    `quote-pdf`).
 10. "Why this is cheaper" delta explainer on offer cards (engine option rows).
@@ -51,6 +52,9 @@ vintage from `src/lib/data/rate-card.ts`, and `verify:local` runs
 ## Batch 3: trust
 
 15. Grounding fixtures from the ops journal (extend `journal-fixtures.mjs`).
+    HELD: the script deliberately emits whitelisted counts and ids only,
+    and a human converts drafts, because stored turns must not become test
+    content. Automating it needs a privacy decision first.
 16. Dataset freshness line on the entry screen (shares item 3's surface).
 17. Late-joiner penalty estimator (`creditableCoverYears` is already an engine
     input).
@@ -59,7 +63,14 @@ vintage from `src/lib/data/rate-card.ts`, and `verify:local` runs
 ## Batch 4: UX polish
 
 19. Annual-view parity in branch and compare views (the dock fix landed; audit
-    the rest for the same stale gates).
+    the rest for the same stale gates). DONE: no other `!annualSummary`
+    gate remains; the rest are display branches.
+
+Also fixed while auditing product evals: the loading fallback was a second
+`<main>` landmark, the skip-link eval raced hydration, the onboarding and
+keep-one evals waited on stale copy, the catch comparison asserted a phrase
+that only exists in a comment, and the saved-check eval still drove the
+removed offer. UI evals now pass 222/222 against the production build.
 20. "Your pre-hydration text was kept" chip on the restored draft.
 21. Intake phone-width matrix test (320/360/390).
 22. Reduced-motion e2e sweep.
