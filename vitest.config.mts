@@ -40,5 +40,9 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.{ts,tsx,js}"],
     environment: "node",
+    // Keep isolation on: the store-backed suites (fault-consistency and
+    // friends) share the sqlite file, so reusing a worker across files makes
+    // failures depend on scheduling order. Measured ~62s with isolate:false
+    // vs ~115s with it, but only the isolated run is deterministic.
   },
 });
