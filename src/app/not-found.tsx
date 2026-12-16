@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { Coast } from "@/components/Coast";
 import { Brand } from "@/components/brand";
 
 export default function NotFound() {
   return (
-    <main className="welcome relative isolate flex min-h-dvh flex-col items-center justify-center gap-5 px-6 pb-40 text-center text-ink">
-      <Coast />
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-5 px-6 py-16 text-center text-ink">
       <Brand crowded={false} />
       <h1 className="text-title-1 font-semibold">We couldn’t find this page</h1>
       <p className="text-body text-ink-muted">

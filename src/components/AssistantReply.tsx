@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { isToolUIPart, type UIMessage } from "ai";
@@ -29,7 +29,6 @@ import { AssumptionBar } from "@/components/AssumptionBar";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { DeckSlot } from "@/components/DeckSlot";
-import { UnderwritingAuditFeed } from "@/components/UnderwritingAuditFeed";
 import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationPill } from "@/components/VerificationStrip";
 import { StreamingScope } from "@/components/streaming-context";
@@ -43,27 +42,7 @@ export { specHasIntake };
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
-import { RepeatCheckOffer } from "@/components/RepeatCheckOffer";
-import {
-  fingerprintForToolCalls,
-  isSavedCheck,
-  offerForRecord,
-  REPEAT_CHECK_THRESHOLD,
-  type CheckFingerprint,
-  type SavedChecksState,
-  type ToolCallInputs,
-} from "@/lib/saved-checks";
-
-/** The device-side saved-checks wiring for one turn, owned by the desk page. */
-export interface RepeatCheckBinding {
-  state: SavedChecksState;
-  /** Only the current turn may offer or confirm a saved check. */
-  isCurrent: boolean;
-  onRecordTurn: (fingerprint: CheckFingerprint, turnId: string) => void;
-  onSave: (key: string) => void;
-  onDismiss: (key: string) => void;
-  onUndo: (key: string) => void;
-}
+import type { ToolCallInputs } from "@/lib/saved-checks";
 
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
@@ -78,7 +57,6 @@ export function AssistantReply({
   onChangeDetails,
   stated,
   refillText,
-  repeatCheck,
 }: {
   message: UIMessage;
   /** The newest turn: the only one whose what-if panel stays on the desk. */
@@ -96,14 +74,9 @@ export function AssistantReply({
   stated?: IntakeAnswers;
   /** The person's ask for this turn, so an empty deck can refill the composer with it. */
   refillText?: string;
-  /** Device-side repeat detection: counts this turn once checked, offers after the receipt. */
-  repeatCheck?: RepeatCheckBinding;
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
-  // One clock reading at mount, ample for a 30-day snooze window and free of
-  // impure calls during render.
-  const [mountedAt] = useState(() => Date.now());
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
@@ -129,10 +102,6 @@ export function AssistantReply({
     return calls;
   }, [message.parts]);
   const chips = useMemo(() => assumptionChips(toolCalls.map((call) => call.inputs)), [toolCalls]);
-  // The repeatable shape of this turn, for the saved-check offer below. Built
-  // from the same tool results the chips read, so it can only name slots an
-  // engine really used.
-  const checkFingerprint = useMemo(() => fingerprintForToolCalls(toolCalls), [toolCalls]);
   // An intake card asks for details; it carries no figures to check.
   const hasIntake = useMemo(() => specHasIntake(spec), [spec]);
   // Tool activity with no spec yet is a priced turn still reading its rate
@@ -228,27 +197,6 @@ export function AssistantReply({
   // A finished intake turn is waiting on the person, not checked against a table.
   const awaitingDetails = hasIntake && !pending;
 
-  // Count this turn against its fingerprint once, when it settles checked.
-  // The store deduplicates by turn id, so a resume replay or a remount that
-  // lands on the same finished turn cannot count it twice.
-  useEffect(() => {
-    if (!checked || !checkFingerprint || !repeatCheck) return;
-    repeatCheck.onRecordTurn(checkFingerprint, message.id);
-  }, [checked, checkFingerprint, repeatCheck, message.id]);
-
-  const repeatRecord =
-    checkFingerprint && repeatCheck ? repeatCheck.state.records[checkFingerprint.key] : undefined;
-  const checkSaved =
-    checkFingerprint && repeatCheck ? isSavedCheck(repeatCheck.state, checkFingerprint.key) : false;
-  const repeatEligible =
-    checkFingerprint && repeatCheck
-      ? offerForRecord(repeatCheck.state, checkFingerprint.key, mountedAt)
-      : null;
-  // Beneath the receipt, on the current turn only, and only once the figures
-  // matched: a saved check is never offered off an unverified answer.
-  const showCheckOffer = Boolean(
-    repeatCheck?.isCurrent && checked && checkFingerprint && (checkSaved || repeatEligible),
-  );
   const blocked = useMemo(() => {
     const next = new Set<string>();
     if (halted || changed.length) next.add("*");
@@ -356,13 +304,6 @@ export function AssistantReply({
               offers={inline?.offers}
             />
           </div>
-
-          {/* Real tool calls while the turn is priced. Once settled the same
-              feed renders below the caveats instead: workings on demand after
-              the decision aids, not before the answer (flexibility P5). */}
-          {streaming && hasToolActivity ? (
-            <UnderwritingAuditFeed message={message} streaming={streaming} />
-          ) : null}
         </div>
 
         {emptyTurn && onRetry ? (
@@ -513,18 +454,6 @@ export function AssistantReply({
         {caveats.map((props, index) => (
           <CaveatsCard key={index} title={props.title} items={props.items} />
         ))}
-        {!streaming ? <UnderwritingAuditFeed message={message} streaming={streaming} /> : null}
-        {showCheckOffer && checkFingerprint && repeatCheck && (
-          <RepeatCheckOffer
-            label={repeatRecord?.label ?? checkFingerprint.label}
-            detail={repeatRecord?.detail ?? checkFingerprint.detail}
-            count={repeatRecord?.count ?? REPEAT_CHECK_THRESHOLD}
-            saved={checkSaved}
-            onSave={() => repeatCheck.onSave(checkFingerprint.key)}
-            onDismiss={() => repeatCheck.onDismiss(checkFingerprint.key)}
-            onUndo={() => repeatCheck.onUndo(checkFingerprint.key)}
-          />
-        )}
         <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
           <LiveTuner
             message={message}

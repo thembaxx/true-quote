@@ -11,7 +11,6 @@ import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { IntakeSelect } from "@/components/intake/IntakeSelect";
 import { IntakeProvider } from "@/components/quote-context";
-import { PinnedVerdict } from "@/components/PinnedVerdict";
 import { Slider } from "@/components/ui/Slider";
 import { usePersistLiveDraft } from "@/components/live/useLiveDraft";
 import { Stepper } from "@/components/ui/Stepper";
@@ -374,38 +373,6 @@ describe("Stepper", () => {
     expect(input.value).toBe("0");
     fireEvent.blur(input);
     expect(input.value).toBe("2");
-  });
-});
-
-describe("PinnedVerdict", () => {
-  it("keeps the basis visible with the figure and names the details control", () => {
-    const { container } = render(
-      <PinnedVerdict
-        summary={{
-          category: "medical",
-          headlineLabel: "Cheapest annual premium",
-          headlineZar: 75318,
-          cadence: "a year",
-          countLabel: "5 plans priced",
-          count: 5,
-          averageZar: 90000,
-          basis: "Premiums only. The year's out-of-pocket care gap is priced separately.",
-          source: "medical rate table",
-        }}
-        onWhatIf={() => {}}
-        onJump={() => {}}
-      />,
-    );
-    // The basis appears in the visible row and in the jump button's accessible name.
-    expect(container.textContent).toContain("out-of-pocket care gap is priced separately");
-    expect(screen.getByRole("button", { name: "Adjust details" })).toBeTruthy();
-    // The basis wraps to two lines instead of truncating away on narrow widths:
-    // what the figure leaves out is a material term, not decoration.
-    const basisLine = [...container.querySelectorAll("p")].find((el) =>
-      el.textContent?.startsWith("Premiums only."),
-    );
-    expect(basisLine?.className).toContain("line-clamp-2");
-    expect(basisLine?.className).not.toContain("truncate");
   });
 });
 

@@ -389,20 +389,9 @@ test("the docked follow-up pill is the field itself and keeps focus on a phone",
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
 });
 
-test("the pinned verdict sits in the phone dock and the what-if sheet fits the screen", async ({
-  page,
-}) => {
+test("the what-if sheet fits the screen at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-
-  // The annual verdict is dock chrome on the finished turn: it must be
-  // pinned above the composer, gated on the same resolved-spec check the
-  // cards passed. (The raw model spec for this fixture fails that check,
-  // so a dock wired to the raw spec silently lost the verdict — and with
-  // it every lock in the sheet below.)
-  await expect(
-    page.getByRole("button", { name: /Back to the turn: Cheapest annual cost of care/ }),
-  ).toBeVisible();
 
   await page.getByRole("button", { name: "Adjust details" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Adjust details" });

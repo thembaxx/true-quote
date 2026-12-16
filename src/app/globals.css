@@ -1283,34 +1283,8 @@
 .welcome {
   min-height: calc(100svh - 4.75rem);
 }
-:is(.welcome, .bay-banner) {
-  background: linear-gradient(var(--color-page) 30%, #f6f5ef 77%, #fde4cc);
-}
 .welcome-body {
-  padding-block: clamp(1.75rem, 5vh, 5rem) clamp(9rem, 16vw, 18rem);
-}
-.coast {
-  position: absolute;
-  inset: auto 0 0;
-  height: clamp(12rem, 22vw, 24rem);
-  overflow: hidden;
-  z-index: -1;
-  pointer-events: none;
-}
-.bay-banner .coast {
-  height: 100%;
-}
-.coast svg {
-  min-width: 570px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-[data-theme="dark"] :is(.welcome, .bay-banner) {
-  background: linear-gradient(var(--color-page) 25%, #1c222d 80%, #524451);
-}
-[data-theme="dark"] .coast {
-  filter: brightness(0.67) saturate(0.85);
+  padding-block: clamp(1.75rem, 5vh, 5rem);
 }
 .entry-field {
   padding: 0.75rem;
@@ -1618,11 +1592,6 @@ html[data-resume] main#main {
   }
 }
 
-@media (max-width: 48rem), (max-height: 36rem) {
-  .conversation-dock:has(input:focus, textarea:focus) .pinned-summary {
-    display: none;
-  }
-}
 [data-answer] {
   scroll-margin-block-start: 5rem;
 }

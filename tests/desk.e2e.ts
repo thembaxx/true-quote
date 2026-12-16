@@ -552,19 +552,11 @@ describe("desk", () => {
   );
 
   test(
-    "the pinned verdict sits in the phone dock and the what-if sheet fits the screen",
+    "the what-if sheet fits the screen at phone width",
     { tags: ["desk", "cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-
-      // The annual verdict is dock chrome on the finished turn, gated on
-      // the same resolved-spec check the cards passed. (The raw model spec
-      // for this fixture fails that check, so a dock wired to the raw spec
-      // silently lost the verdict — and every lock in the sheet below.)
-      await expect(
-        screen.getByRole("button", /Back to the turn: Cheapest annual cost of care/),
-      ).toBeVisible();
 
       await screen.getByRole("button", "Adjust details").first().click();
       await expect(screen.getByRole("dialog")).toBeVisible();

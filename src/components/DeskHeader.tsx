@@ -8,7 +8,7 @@ import { Brand } from "@/components/brand";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { RollCount } from "@/components/ui/RollCount";
+
 import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
@@ -105,7 +105,7 @@ export function DeskHeader({
                   <Scales aria-hidden className="size-4 text-accent" weight="bold" />
                   <span className="hidden whitespace-nowrap min-[430px]:inline">Compare</span>
                   <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent-fill px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-accent">
-                    <RollCount value={savedCount} />
+                    {savedCount}
                   </span>
                 </motion.button>
               </Tooltip>

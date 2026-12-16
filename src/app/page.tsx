@@ -61,12 +61,9 @@ const LockQuoteSheet = dynamic(() =>
   import("@/components/LockQuoteSheet").then((m) => m.LockQuoteSheet),
 );
 import { DeskBusyScope } from "@/components/streaming-context";
-import { playSaveSound } from "@/lib/save-sound";
-import { Coast } from "@/components/Coast";
 const OnboardingFlow = dynamic(() =>
   import("@/components/OnboardingFlow").then((m) => m.OnboardingFlow),
 );
-import { PinnedVerdict } from "@/components/PinnedVerdict";
 import {
   ComposerSlot,
   IntakeProvider,
@@ -86,9 +83,6 @@ import {
   type FieldId,
   type IntakeAnswers,
 } from "@/lib/intake";
-const UnderwritingAuditFeed = dynamic(() =>
-  import("@/components/UnderwritingAuditFeed").then((m) => m.UnderwritingAuditFeed),
-);
 import { WhatIfSheet, dispatchOpenWhatIf, hasTunableInput } from "@/components/live/LiveTuner";
 import {
   DEFAULT_PROFILE,
@@ -126,15 +120,11 @@ import {
 } from "@/lib/saved-quotes";
 import {
   clearAllSavedChecks,
-  dismissRepeatCheck,
   emptySavedChecksState,
   markSavedCheckInvoked,
   readSavedChecksState,
-  recordRepeatTurn,
   removeSavedCheck,
-  saveRepeatCheck,
   writeSavedChecksState,
-  type CheckFingerprint,
   type SavedChecksState,
 } from "@/lib/saved-checks";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -146,7 +136,7 @@ import {
 } from "@/lib/refine-event";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
-import { compareTurnSummaries, readTurnSummary } from "@/lib/turn-summary";
+import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
 const CHAT_KEY = "truequote.chat";
@@ -856,28 +846,13 @@ function DeskSession({ switched }: { switched: boolean }) {
     return readTurnSummary(latestAssistant);
   }, [latestAssistant, latestReport]);
 
-  // What changed since the previous priced turn, like-for-like only: the
-  // pinned verdict states the difference in its own figure, never a forecast.
-  const summaryChange = useMemo(() => {
-    if (!annualSummary) return null;
-    return compareTurnSummaries(builtTurn?.previous, annualSummary);
-  }, [annualSummary, builtTurn]);
-
   // A latest turn waiting on its intake card is already telling the person
   // what to do next, so the run-level error card and the halted note stay
   // off screen underneath it: the form remains submittable, and a retry
   // would resend the turn without the answers it collects.
   const latestAwaitingDetails = specHasIntake(latestSpec);
 
-  // A turn begins with an empty assistant message before its first part arrives. The
-  // status is still `ready` for that gap, so the working card is driven by the empty
-  // message as well as by `submitted`.
-  const awaitingFirstPart = Boolean(latestAssistant && latestAssistant.parts.length === 0);
   const latestHalted = Boolean(latestAssistant && haltedIds.has(latestAssistant.id));
-  const showWorking =
-    !error &&
-    ((status === "submitted" && messages.at(-1)?.role === "user") ||
-      (status === "ready" && !latestHalted && !latestSpec && awaitingFirstPart));
 
   // Stopped before the first part streamed: the last user turn has no
   // assistant content after it, so neither the halted note's turn nor a
@@ -1037,7 +1012,6 @@ function DeskSession({ switched }: { switched: boolean }) {
         ...(evidence ? { evidence } : {}),
       };
       commitSaved(addSavedQuote(savedRef.current, entry));
-      playSaveSound();
       setSaveToast({ key: savedQuoteKey(entry), provider: entry.provider, name: entry.name });
     },
     [commitSaved],
@@ -1082,27 +1056,6 @@ function DeskSession({ switched }: { switched: boolean }) {
     setSavedChecksState(next);
     writeSavedChecksState(window.localStorage, next);
   }, []);
-
-  const recordRepeatTurnForTurn = useCallback(
-    (fingerprint: CheckFingerprint, turnId: string) => {
-      commitSavedChecks(recordRepeatTurn(savedChecksRef.current, fingerprint, turnId, Date.now()));
-    },
-    [commitSavedChecks],
-  );
-
-  const saveRepeatCheckForKey = useCallback(
-    (key: string) => {
-      commitSavedChecks(saveRepeatCheck(savedChecksRef.current, key, Date.now()));
-    },
-    [commitSavedChecks],
-  );
-
-  const dismissRepeatCheckForKey = useCallback(
-    (key: string) => {
-      commitSavedChecks(dismissRepeatCheck(savedChecksRef.current, key, Date.now()));
-    },
-    [commitSavedChecks],
-  );
 
   const undoSavedCheckForKey = useCallback(
     (key: string) => {
@@ -1627,7 +1580,6 @@ function DeskSession({ switched }: { switched: boolean }) {
                     <>
                       <div className="welcome relative isolate flex flex-1 flex-col bg-page text-ink">
                         <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-8">
-                          <Coast />
                           {restored === null && (
                             <div role="alert" className="relative mx-auto max-w-prose text-body">
                               Could not open your saved conversation. New messages here won’t be
@@ -1793,25 +1745,12 @@ function DeskSession({ switched }: { switched: boolean }) {
                                         }
                                       : undefined
                                   }
-                                  repeatCheck={
-                                    savedChecksReady
-                                      ? {
-                                          state: savedChecksState,
-                                          isCurrent: isLatest,
-                                          onRecordTurn: recordRepeatTurnForTurn,
-                                          onSave: saveRepeatCheckForKey,
-                                          onDismiss: dismissRepeatCheckForKey,
-                                          onUndo: undoSavedCheckForKey,
-                                        }
-                                      : undefined
-                                  }
                                 />
                               </ComposerSlot>
                             </motion.div>
                           );
                         })}
 
-                        {showWorking && <UnderwritingAuditFeed message={null} />}
                         {status === "ready" &&
                           latestHalted &&
                           !latestAwaitingDetails &&
@@ -1895,25 +1834,6 @@ function DeskSession({ switched }: { switched: boolean }) {
                             </div>
                           )}
                           {notice && <p role="alert">{notice}</p>}
-                          <AnimatePresence initial={false}>
-                            {annualSummary && (
-                              <motion.div
-                                className="pinned-summary overflow-hidden"
-                                key="pinned-verdict"
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0, transition: { duration: 0 } }}
-                                transition={spring.gentle}
-                              >
-                                <PinnedVerdict
-                                  summary={annualSummary}
-                                  change={summaryChange}
-                                  onWhatIf={liveAvailable ? openWhatIf : undefined}
-                                  onJump={jumpToLatest}
-                                />
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
 
                           <div className="flex flex-col pt-1.5">
                             <AnimatePresence initial={false}>

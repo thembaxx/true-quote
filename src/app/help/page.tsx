@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
-import { HelpGraphic } from "@/components/ui/HelpGraphic";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
 import HelpFaq from "./faq.mdx";
@@ -43,8 +42,6 @@ export default function HelpPage() {
         <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
           How QuoteDesk works
         </h1>
-
-        <HelpGraphic />
 
         <div className="mt-8">
           <h2 className="sr-only">Frequently asked questions</h2>

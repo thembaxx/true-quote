@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-// The saved-check offer card and the composer menu above the dock: the offer
-// morphs in place, and a kept check fills the box for editing instead of sending.
-import { useState } from "react";
+// The composer saved-checks menu above the dock: a kept check fills the
+// box for editing instead of sending.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IntentBar } from "@/components/IntentBar";
-import { RepeatCheckOffer } from "@/components/RepeatCheckOffer";
 import type { SavedCheck } from "@/lib/saved-checks";
 
 afterEach(() => {
@@ -35,80 +33,6 @@ const CHECK: SavedCheck = {
   fillText: "Compare medical aid for 2 adults and 2 children.",
   savedAt: 1_700_000_000_000,
 };
-
-/** Emulates the desk page: saving flips the kept flag the card then settles on. */
-function OfferHarness({ onSave }: { onSave: () => void }) {
-  const [saved, setSaved] = useState(false);
-  return (
-    <RepeatCheckOffer
-      label="Medical aid"
-      detail="2 adults · 2 children"
-      count={3}
-      saved={saved}
-      onSave={() => {
-        setSaved(true);
-        onSave();
-      }}
-      onDismiss={vi.fn()}
-      onUndo={vi.fn()}
-    />
-  );
-}
-
-describe("RepeatCheckOffer", () => {
-  it("offers with the evidence, then morphs through saving to saved", async () => {
-    const onSave = vi.fn();
-    render(<OfferHarness onSave={onSave} />);
-
-    expect(screen.getByText("Save this as a check?")).toBeTruthy();
-    expect(screen.getByText(/compared medical aid/)).toBeTruthy();
-    expect(screen.getByText(/3 times/)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Save check" }));
-    expect(onSave).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Saving check")).toBeTruthy();
-
-    expect(await screen.findByText("Saved", {}, { timeout: 3000 })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Save check" })).toBeNull();
-  });
-
-  it("undoes a kept check from the saved line", () => {
-    const onUndo = vi.fn();
-    render(
-      <RepeatCheckOffer
-        label="Medical aid"
-        detail="2 adults · 2 children"
-        count={3}
-        saved
-        onSave={vi.fn()}
-        onDismiss={vi.fn()}
-        onUndo={onUndo}
-      />,
-    );
-
-    expect(screen.getByText("Saved")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(onUndo).toHaveBeenCalledTimes(1);
-  });
-
-  it("waves the offer away with Not now", () => {
-    const onDismiss = vi.fn();
-    render(
-      <RepeatCheckOffer
-        label="Personal loan"
-        detail="R50 000 · 36 months"
-        count={4}
-        saved={false}
-        onSave={vi.fn()}
-        onDismiss={onDismiss}
-        onUndo={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-  });
-});
 
 describe("IntentBar saved checks", () => {
   it("fills the composer from the menu without sending", async () => {

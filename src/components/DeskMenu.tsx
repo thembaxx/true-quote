@@ -17,8 +17,6 @@ import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/househo
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
-import { Toggle } from "@/components/ui/Toggle";
-import { playSaveSound, soundEnabled, setSoundEnabled } from "@/lib/save-sound";
 import { Sheet } from "@/components/ui/Sheet";
 import {
   FIELDS,
@@ -305,7 +303,6 @@ export function DeskMenu({
   /** Reopen the opening setup with the saved calibration pre-filled. */
   onReplayOnboarding?: () => void;
 }) {
-  const [sound, setSound] = useState(soundEnabled);
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The seven-field form mounts on first expand only: mounting it with the
@@ -448,16 +445,6 @@ export function DeskMenu({
             label="Appearance"
             options={THEME_OPTIONS}
             className="self-start"
-          />
-          <Toggle
-            checked={sound}
-            onChange={(next) => {
-              setSoundEnabled(next);
-              setSound(next);
-              if (next) playSaveSound();
-            }}
-            label="Save sound"
-            description="Play a soft chime when you save a quote. Resets on reload."
           />
         </section>
       </div>

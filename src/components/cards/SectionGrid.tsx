@@ -30,7 +30,7 @@ import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
 import { MobileDeckCard, StaggerDeck } from "@/components/motion/primitives";
-import { RollCount } from "@/components/ui/RollCount";
+
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { useIntake } from "@/components/quote-context";
@@ -164,7 +164,6 @@ export function SectionGrid({
   const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
-  const pagerId = useId();
   const filterId = useId();
   // The phone pager position without a render per scroll tick: the scroll
   // handler is rAF-throttled and only commits state when the rounded
@@ -181,9 +180,6 @@ export function SectionGrid({
   const glidingRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
-  // Whether the last paging input was the keyboard: pager dot and counter
-  // land instantly for keys, glide/roll for buttons and native scroll.
-  const [pagerInstant, setPagerInstant] = useState(false);
   // Provider-filter thumb: keyboard activation lands instantly (Segmented pattern).
   const [filterKeyboard, setFilterKeyboard] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
@@ -539,7 +535,6 @@ export function SectionGrid({
 
     activeRef.current = targetIndex;
     setActive(targetIndex);
-    setPagerInstant(instant);
     cancelGlide();
 
     if (reducedMotion || instant || typeof el.scrollLeft !== "number") {
@@ -938,38 +933,8 @@ export function SectionGrid({
                     aria-hidden
                     className="flex items-center gap-2.5 rounded-full border border-line bg-shell px-3.5 py-2 shadow-rest"
                   >
-                    {cardCount <= 8 && (
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: cardCount }, (_, index) => {
-                          const current = index === active;
-                          return (
-                            <span
-                              key={index}
-                              className="relative flex h-3 w-3.5 items-center justify-center"
-                            >
-                              <span className="size-1.5 rounded-full bg-line-strong/80" />
-                              {current && (
-                                <motion.span
-                                  layoutId={`deck-pager-${pagerId}`}
-                                  transition={
-                                    reducedMotion || pagerInstant ? { duration: 0 } : spring.snappy
-                                  }
-                                  className="absolute inset-x-0 h-1.5 rounded-full bg-accent-fill"
-                                />
-                              )}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <span
-                      className={
-                        "inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted" +
-                        (cardCount <= 8 ? " border-l border-line pl-2.5" : "")
-                      }
-                    >
-                      <RollCount value={Math.min(active + 1, cardCount)} instant={pagerInstant} /> /{" "}
-                      {cardCount}
+                    <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
+                      {Math.min(active + 1, cardCount)} / {cardCount}
                     </span>
                   </div>
                   <Tooltip label="Next option">
@@ -1001,15 +966,12 @@ export function SectionGrid({
               role={cardCount > 1 ? "group" : undefined}
               aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
               onPointerDown={() => {
-                setPagerInstant(false);
                 cancelGlide();
               }}
               onTouchStart={() => {
-                setPagerInstant(false);
                 cancelGlide();
               }}
               onWheel={() => {
-                setPagerInstant(false);
                 cancelGlide();
               }}
               onKeyDown={(event) => {
