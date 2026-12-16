@@ -1,4 +1,5 @@
 "use client";
+import { reminderStatus } from "@/lib/desk-export";
 import { changedSources } from "@/lib/rate-history";
 import type { UIMessage } from "ai";
 import { signal } from "@/lib/quality";
@@ -22,6 +23,11 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
     const decisions = a.entries.filter(([k]) =>
       k.startsWith("truequote.review." + a.active + "."),
     ).length;
+    const reminders = a.entries
+      .filter(([k]) => k.startsWith("truequote.review." + a.active + "."))
+      .map(([, v]) => JSON.parse(v)?.review)
+      .filter((d) => reminderStatus(d, new Date()))
+      .sort();
     const names = scenarios
       .map((row) => (typeof row?.name === "string" ? row.name : ""))
       .filter(Boolean)
@@ -30,6 +36,7 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
       answers.length + " replies",
       decisions ? decisions + " saved " + (decisions === 1 ? "decision" : "decisions") : "",
       ...names,
+      reminders.length ? reminderStatus(reminders[0], new Date()) + " · " + reminders[0] : "",
       changed ? "Rate source changed · check again" : "",
     ]
       .filter(Boolean)

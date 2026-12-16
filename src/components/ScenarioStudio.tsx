@@ -1,4 +1,5 @@
 "use client";
+import { useWorkingLimit } from "./WorkingArea";
 import { useReading } from "./ReadingPreferences";
 import { useState, useEffect } from "react";
 import { budgetTrial, metricValue } from "@/lib/decision-lab";
@@ -62,7 +63,8 @@ export function ScenarioStudio({
   const [undo, remember] = useState<Trial[] | null>(null);
   const [notice, say] = useState("");
   const [locked, lock] = useState(false);
-  const [draft, edit] = useState<Trial>({ name: "", limit: "", extra: "0", claims: 0 });
+  const work = useWorkingLimit(scope);
+  const [draft, edit] = useState<Trial>({ name: "", limit: work.limit, extra: "0", claims: 0 });
   const { copy } = useReading();
   const { values } = useQuoteDrop();
   const insurance = offers.every(
@@ -141,6 +143,72 @@ export function ScenarioStudio({
             onChange={(e) => edit({ ...draft, extra: e.target.value })}
           />
         </label>
+        {work.limit && draft.limit !== work.limit && (
+          <button
+            type="button"
+            className={action}
+            onClick={() => edit({ ...draft, limit: work.limit })}
+          >
+            Load working limit · {money(Number(work.limit))}
+          </button>
+        )}
+        {scope &&
+          readRand(draft.limit) !== null &&
+          readRand(draft.extra) === 0 &&
+          draft.limit !== work.limit && (
+            <button
+              type="button"
+              className={action}
+              onClick={() => work.apply(String(readRand(draft.limit)))}
+            >
+              Apply budget to this answer
+            </button>
+          )}
+        {insurance && (
+          <div className="flex flex-wrap gap-x-4">
+            {[0, 1, 2].map((n) => (
+              <button
+                type="button"
+                key={n}
+                className={action}
+                onClick={() => edit({ ...draft, claims: n })}
+              >
+                {n === 0 ? "No claims" : n === 1 ? "One claim" : "Two claims"}
+              </button>
+            ))}
+          </div>
+        )}
+        {saved.length > 1 && (
+          <details>
+            <summary className={action}>Merge saved assumptions</summary>
+            <p>
+              Choose individual inputs to build a new scenario. The original scenarios stay
+              unchanged.
+            </p>
+            {(["limit", "extra", "claims"] as const)
+              .filter((k) => insurance || k !== "claims")
+              .map((k) => (
+                <label key={k} className="block">
+                  {k === "limit" ? copy.budget : k === "extra" ? copy.other : "Claims"}
+                  <select
+                    className={field}
+                    value=""
+                    onChange={(e) => {
+                      if (e.target.value !== "")
+                        edit({ ...draft, name: "", [k]: saved[Number(e.target.value)][k] });
+                    }}
+                  >
+                    <option value="">Keep current value · {draft[k]}</option>
+                    {saved.map((t, i) => (
+                      <option value={i} key={t.name}>
+                        {t.name} · {t[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+          </details>
+        )}
         {values.baseline && (
           <button
             type="button"

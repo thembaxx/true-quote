@@ -1,0 +1,206 @@
+"use client";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import type { UIMessage } from "ai";
+import { focusOf } from "@/lib/presentation";
+import { evidenceFor } from "@/lib/focused-evidence";
+import { readRand } from "@/lib/entry-values";
+import { formatZar, toCents } from "@/lib/engine/money";
+import { useReading } from "./ReadingPreferences";
+import { productLabel } from "@/lib/categories";
+const event = "truequote:working";
+const listen = (cb: () => void) => {
+  window.addEventListener(event, cb);
+  return () => window.removeEventListener(event, cb);
+};
+const empty = { limit: "", previous: "", changed: false };
+const values = new Map<string, typeof empty>();
+export function useWorkingLimit(key?: string) {
+  const state = useSyncExternalStore(
+    listen,
+    () => (key && values.get(key)) || empty,
+    () => empty,
+  );
+  function write(next: typeof empty) {
+    if (!key) return;
+    values.set(key, next);
+    window.dispatchEvent(new Event(event));
+  }
+  return {
+    ...state,
+    apply: (limit: string) => write({ previous: state.limit, limit, changed: true }),
+    undo: () => write({ previous: "", limit: state.previous, changed: false }),
+  };
+}
+export function LimitInsight({
+  offers,
+  scope,
+}: {
+  offers: import("@/lib/inline-result").InlineOffer[];
+  scope?: string;
+}) {
+  const work = useWorkingLimit(scope);
+  if (!work.limit) return null;
+  const cap = toCents(Number(work.limit));
+  const fit = offers.filter((o) => toCents(o.monthlyZar) <= cap);
+  return (
+    <div key={work.limit} className="working-change space-y-2 border-l-2 border-accent pl-3">
+      <p role="status">
+        {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
+        Separate charges may still apply.
+      </p>
+      <details>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
+          Check each gap
+        </summary>
+        {offers.map((o) => (
+          <div key={o.productId} className="border-t border-line py-2">
+            <strong>
+              {o.provider} · {o.name}
+            </strong>
+            <p className="text-catch">{o.finePrintCatch}</p>
+            <p>
+              {formatZar(Math.abs(cap - toCents(o.monthlyZar)) / 100)}{" "}
+              {cap < toCents(o.monthlyZar) ? "over" : "left"}
+            </p>
+          </div>
+        ))}
+      </details>
+      <button type="button" className={action} onClick={() => work.apply("")}>
+        Clear limit
+      </button>
+      {work.changed && (
+        <button type="button" className={action} onClick={work.undo}>
+          Undo
+        </button>
+      )}
+    </div>
+  );
+}
+const action = "min-h-11 px-2 text-left font-medium text-accent";
+export default function WorkingArea({
+  chatId,
+  history,
+  halted,
+  fill,
+}: {
+  chatId: string;
+  history: UIMessage[];
+  halted?: ReadonlySet<string>;
+  fill: (t: string) => void;
+}) {
+  const source = useMemo(
+    () => [...history].reverse().find((m) => m.role === "assistant" && !focusOf(m)),
+    [history],
+  );
+  const info = useMemo(
+    () => (source && !halted?.has(source.id) ? evidenceFor(source) : null),
+    [source, halted],
+  );
+  const [open, expand] = useState(false);
+  const { copy } = useReading();
+  const scope = "truequote.canvas." + chatId + "." + source?.id;
+  const working = useWorkingLimit(scope);
+  const [draft, edit] = useState("");
+  if (!source || !info?.comparable) return null;
+  const offers = info.offers;
+  const n = readRand(draft);
+  const matches = (limit: number) =>
+    offers.filter((o) => toCents(o.monthlyZar) <= toCents(limit)).length;
+  return (
+    <div className={open ? "basis-full rounded-input bg-inset px-2 text-ink" : "ml-auto"}>
+      <button
+        aria-expanded={open}
+        type="button"
+        className={action}
+        onClick={() => {
+          edit(working.limit);
+          expand(!open);
+        }}
+      >
+        {open ? "Collapse" : working.limit ? formatZar(Number(working.limit)) : "Adjust"}{" "}
+        {open ? "−" : "+"}
+      </button>
+      {open && (
+        <div className="max-h-[min(32dvh,18rem)] space-y-2 overflow-y-auto pb-2">
+          <strong>
+            {productLabel(offers[0].category, offers[0].productId)} · {offers.length} options
+          </strong>
+          <p>{info.chips.map((c) => c.label).join(" · ")}</p>
+          <p className="text-catch">
+            Monthly payments only. Check separate charges before choosing.
+          </p>
+          <label>
+            {copy.budget} (R)
+            <input
+              className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3 tabular-nums"
+              inputMode="decimal"
+              value={draft}
+              onChange={(e) => edit(e.target.value)}
+            />
+          </label>
+          <p role="status">
+            {n === null
+              ? draft
+                ? "Enter a complete rand amount."
+                : "Enter a limit to preview affordability."
+              : matches(n) +
+                " of " +
+                offers.length +
+                " fit" +
+                (working.limit ? " · previously " + matches(Number(working.limit)) : "")}
+          </p>
+          <div className="flex flex-wrap">
+            <button
+              type="button"
+              className={action}
+              disabled={!!draft && n === null}
+              onClick={() => {
+                working.apply(n === null ? "" : String(n));
+                expand(false);
+              }}
+            >
+              {draft ? "Use in this answer" : "Clear limit"}
+            </button>
+            {working.changed && (
+              <button
+                type="button"
+                className={action}
+                onClick={() => {
+                  edit(working.previous);
+                  working.undo();
+                }}
+              >
+                Undo
+              </button>
+            )}
+            {offers.length > 1 && (
+              <button
+                type="button"
+                className={action}
+                onClick={() => {
+                  expand(false);
+                  window.dispatchEvent(new CustomEvent("truequote:canvas", { detail: source.id }));
+                }}
+              >
+                {copy.compare}
+              </button>
+            )}
+            {[8, 12, 13].map((i) => (
+              <button
+                type="button"
+                className={action}
+                key={i}
+                onClick={() => {
+                  expand(false);
+                  fill(copy.commands[i]);
+                }}
+              >
+                {copy.commands[i]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

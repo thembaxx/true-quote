@@ -64,6 +64,9 @@ export type SharedOffer = Pick<
   "name" | "provider" | "monthlyZar" | "finePrintCatch" | "savedAt"
 >;
 export type Vote = {
+  sequence?: number;
+  resolved?: number[];
+  approved?: number;
   priority: string;
   pick: number | null;
   reactions?: string[];
@@ -74,6 +77,7 @@ export type Vote = {
 };
 
 export type RoomView = {
+  changes?: { by: string; what: string; at: number }[];
   blind?: boolean;
   readOnly?: boolean;
   partnerActive?: boolean;
@@ -91,4 +95,21 @@ export function sharedOffers(quotes: SavedQuote[]): SharedOffer[] {
     finePrintCatch,
     savedAt,
   }));
+}
+
+export function commonGround(view: RoomView) {
+  const { owner, partner } = view;
+  const supported = (v: Vote, i: number) => v.pick === i || v.reactions?.[i] === "Interested";
+  return view.offers.flatMap((o, i) => {
+    if (
+      ![owner, partner].every(
+        (v) => supported(v, i) && !["Concerned", "Need details"].includes(v.reactions?.[i] ?? ""),
+      )
+    )
+      return [];
+    const checked = [owner, partner].every(
+      (v) => v.reviewed?.includes(i) && (!v.comments?.[i] || v.resolved?.includes(i)),
+    );
+    return [{ o, i, checked }];
+  });
 }

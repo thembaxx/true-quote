@@ -44,6 +44,21 @@ export function DraftControls({
   const [hidden, hide] = useState(false);
   if (hidden || (!fields.length && !hint)) return null;
   const next = field ? applyDraftField(text, field, typed) : null;
+  function step(delta: number) {
+    if (!field) return null;
+    const amount = Number(typed) + delta;
+    return (
+      <button
+        type="button"
+        className={tap + " min-w-11 justify-center disabled:opacity-60"}
+        aria-label={(delta < 0 ? "Decrease " : "Increase ") + field.label.toLowerCase()}
+        disabled={!/^\d+$/.test(typed) || amount < field.min || amount > field.max}
+        onClick={() => set(String(amount))}
+      >
+        {delta < 0 ? "−" : "+"}
+      </button>
+    );
+  }
   function close(value: string) {
     select(-1);
     fill(value);
@@ -110,20 +125,24 @@ export function DraftControls({
             </button>
           </div>
           {!field.money && (
-            <input
-              className="block min-h-11 w-full accent-accent"
-              type="range"
-              min={field.min}
-              max={field.max}
-              aria-label={
-                "Adjust " +
-                field.label.toLowerCase() +
-                " in " +
-                (field.unit === "child" ? "children" : field.unit + "s")
-              }
-              value={Number(typed) || field.min}
-              onChange={(e) => set(e.target.value)}
-            />
+            <div className="flex items-center gap-2">
+              {step(-1)}
+              <input
+                className="block min-h-11 min-w-0 flex-1 accent-accent"
+                type="range"
+                min={field.min}
+                max={field.max}
+                aria-label={
+                  "Adjust " +
+                  field.label.toLowerCase() +
+                  " in " +
+                  (field.unit === "child" ? "children" : field.unit + "s")
+                }
+                value={Number(typed) || field.min}
+                onChange={(e) => set(e.target.value)}
+              />
+              {step(1)}
+            </div>
           )}
           {!next && (
             <p role="status" className="text-catch">

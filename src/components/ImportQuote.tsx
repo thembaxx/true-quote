@@ -8,6 +8,7 @@ import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 
 import dynamic from "next/dynamic";
+const SecondOpinion = dynamic(() => import("./SecondOpinion"));
 const RedactPdf = dynamic(() => import("./RedactPdf"), {
   loading: () => <p role="status">Opening local editor…</p>,
 });
@@ -27,6 +28,7 @@ export function ImportQuote({
   const { lite } = useReading();
   const [held, hold] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
+  const [pages, capture] = useState<string[]>([]);
   const [rows, setRows] = useState<Candidate[]>([]);
   const [edits, edit] = useState<Record<number, string>>({});
   const [pdfSource, sourceFile] = useState<File | null>(null);
@@ -52,6 +54,7 @@ export function ImportQuote({
       const abort = new AbortController();
       active.current = abort;
       setRows([]);
+      capture([]);
       if (/\.pdf$/i.test(file.name) && file.size <= 5 * 1024 * 1024) {
         sourceFile(file);
         setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
@@ -59,6 +62,7 @@ export function ImportQuote({
       setReading(true);
       setNote("Reading on this device…");
       try {
+        const contents: string[] = [];
         const found = await readQuoteFile(
           file,
           (msg) => {
@@ -66,8 +70,12 @@ export function ImportQuote({
           },
           abort.signal,
           !lite || approved,
+          (text, page) => {
+            contents[page - 1] = text;
+          },
         );
         if (abort.signal.aborted) return;
+        capture(contents);
         setRows(found);
         setNote(
           found.length
@@ -108,6 +116,7 @@ export function ImportQuote({
           sourceFile(null);
           setPreview("");
           setRows([]);
+          capture([]);
           edit({});
           setNote("");
         } else if (initialFile && active.current?.signal.aborted) void read(initialFile);
@@ -188,6 +197,7 @@ export function ImportQuote({
           {masking && pdfSource && <RedactPdf key={preview} source={pdfSource} />}
         </>
       )}
+      {pages.length > 0 && <SecondOpinion pages={pages} rows={rows} preview={preview} />}
       {held && (
         <button
           type="button"
@@ -240,6 +250,7 @@ export function ImportQuote({
             {
               excess: "excessZar",
               "initiation fee": "initiationFeeZar",
+              "monthly fee": "monthlyFeeZar",
               "monthly service fee": "monthlyServiceFeeZar",
               "gp co-payment": "gpCopayZar",
             } as Record<string, string>
@@ -336,6 +347,7 @@ export function ImportQuote({
           type="button"
           onClick={() => {
             setRows([]);
+            capture([]);
             setApplied({});
             edit({});
             setNote("");

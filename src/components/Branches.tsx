@@ -66,7 +66,14 @@ export function Branches({
       (branches.length + 1)
     : "Branch " + branches.length;
   const selected = choices.find((c) => c.id === after) ?? choices.at(-1);
-  function act(target?: string) {
+  const next = messages[messages.findIndex((m) => m.id === selected?.id) + 1];
+  const original =
+    next?.role === "user"
+      ? userFacingText(next.parts.map((p) => (p.type === "text" ? p.text : "")).join(""))
+      : "";
+  const [revision, revise] = useState<{ id: string; text: string } | null>(null);
+  const edited = revision?.id === next?.id ? (revision?.text ?? "") : original;
+  function act(target?: string, draft?: string) {
     if (disabled || switching || !selected) return;
     try {
       setError("");
@@ -85,7 +92,7 @@ export function Branches({
         chatId,
         target ?? crypto.randomUUID().replaceAll("-", ""),
         summary,
-        target ? undefined : { after: selected.id, name: name.trim() || suggestion },
+        target ? undefined : { after: selected.id, draft, name: name.trim() || suggestion },
       );
       setSwitching(true);
       activateDesk();
@@ -153,6 +160,32 @@ export function Branches({
             <GitBranch aria-hidden />
             Create branch
           </button>
+          {selected && original && (
+            <details>
+              <summary className={button}>Edit the next question in a branch</summary>
+              <p>
+                This keeps everything through the selected answer. The next{" "}
+                {choices.length - choices.indexOf(selected) - 1} replies stay in the original
+                branch.
+              </p>
+              <label className="block">
+                Revised question
+                <textarea
+                  className={field + " min-h-24 py-2"}
+                  value={edited}
+                  onChange={(e) => revise({ id: next.id, text: e.target.value })}
+                />
+              </label>
+              <button
+                className={button}
+                type="button"
+                disabled={!edited.trim()}
+                onClick={() => act(undefined, edited)}
+              >
+                Branch with this draft
+              </button>
+            </details>
+          )}
           {name.trim() && (
             <button type="button" className={button} onClick={() => act(chatId)}>
               Rename current

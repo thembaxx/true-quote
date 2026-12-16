@@ -1,4 +1,6 @@
 "use client";
+import { calendarFile } from "@/lib/partner";
+import { csvReport, downloadText, reminderStatus } from "@/lib/desk-export";
 import { useState } from "react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { chargesFor, compareDecision, reportLines, decisionPDF } from "@/lib/decision-report";
@@ -11,7 +13,16 @@ import { PlanPicker } from "./PlanPicker";
 const button = "min-h-11 text-left font-medium text-accent hover:underline disabled:opacity-60";
 const input =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-3 text-body";
-type Decision = { pair: string[]; field: string; notes: Record<string, string> };
+type Decision = {
+  choice?: string;
+  reason?: string;
+  unknown?: string;
+  review?: string;
+  savedAt?: string;
+  pair: string[];
+  field: string;
+  notes: Record<string, string>;
+};
 function initial(key: string, offers: InlineOffer[]): Decision {
   try {
     const d = JSON.parse(sessionStorage.getItem(key) ?? "null");
@@ -20,6 +31,9 @@ function initial(key: string, offers: InlineOffer[]): Decision {
       Array.isArray(d.pair) &&
       d.pair.length === 2 &&
       d.pair.every((id: string) => offers.some((o) => o.productId === id)) &&
+      [d.choice, d.reason, d.unknown, d.review, d.savedAt].every(
+        (v) => v === undefined || typeof v === "string",
+      ) &&
       typeof d.field === "string" &&
       d.notes &&
       Object.values(d.notes).every((v) => typeof v === "string") &&
@@ -56,6 +70,7 @@ export function DecisionReview({
   storageKey: string;
   inputs: string[];
 }) {
+  const [today] = useState(() => new Date());
   const [state, set] = useState(() => initial(storageKey, offers));
   const [recover, offerRecovery] = useState(false);
   const [notice, say] = useState("");
@@ -77,7 +92,9 @@ export function DecisionReview({
   }
   function save(d: Decision) {
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify(d));
+      const record = { ...d, savedAt: new Date().toISOString().slice(0, 10) };
+      sessionStorage.setItem(storageKey, JSON.stringify(record));
+      set(record);
       const local = tabOnly();
       const saved = !local && keepTree(true);
       offerRecovery(!local && !saved);
@@ -94,7 +111,7 @@ export function DecisionReview({
       say("Could not save. Keep this page open and retry.");
     }
   }
-  async function exportReport(mode: "pdf" | "copy" | "share") {
+  async function exportReport(mode: "pdf" | "copy" | "share" | "csv" | "text") {
     if (!lines || busy || pair.some((o) => !source(o)?.current)) {
       say("Check current sources before sharing.");
       return;
@@ -102,7 +119,19 @@ export function DecisionReview({
     wait(true);
     say("");
     try {
-      if (mode === "pdf") {
+      if (mode === "csv" || mode === "text") {
+        const content =
+          mode === "csv"
+            ? csvReport(pair, pair.map(source), include ? inputs : [])
+            : lines.join("\n");
+        if (!content) throw Error();
+        downloadText(
+          "quotedesk-comparison." + (mode === "csv" ? "csv" : "txt"),
+          mode === "csv" ? "text/csv" : "text/plain",
+          content,
+        );
+        say("Report prepared. Check your downloads.");
+      } else if (mode === "pdf") {
         const doc = await decisionPDF(lines);
         await doc.save("quotedesk-comparison.pdf", { returnPromise: true });
         say("PDF prepared. Check your downloads.");
@@ -157,6 +186,7 @@ export function DecisionReview({
                 change({
                   ...state,
                   pair: next,
+                  choice: "",
                   field: compareDecision(
                     next.map((k) => offers.find((o) => o.productId === k)!),
                     state.field,
@@ -209,6 +239,79 @@ export function DecisionReview({
         ))}
       </div>
       <p className="border-t border-line pt-3 font-semibold">{result.difference}</p>
+      <details className="space-y-3">
+        <summary className={button}>
+          Decision journal{state.savedAt ? " · " + state.savedAt : ""}
+        </summary>
+        <p>These entries stay private with your saved decision. Save after editing to keep them.</p>
+        <label className="block">
+          My preference
+          <select
+            className={input}
+            value={state.choice ?? ""}
+            onChange={(e) => change({ ...state, choice: e.target.value })}
+          >
+            <option value="">Still deciding</option>
+            {pair.map((o) => (
+              <option key={o.productId} value={o.productId}>
+                {o.provider} · {o.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          Why I prefer it over the alternative
+          <textarea
+            className={input + " min-h-20 py-2"}
+            value={state.reason ?? ""}
+            maxLength={600}
+            onChange={(e) => change({ ...state, reason: e.target.value })}
+          />
+        </label>
+        <label className="block">
+          What I still need to confirm
+          <textarea
+            className={input + " min-h-20 py-2"}
+            value={state.unknown ?? ""}
+            maxLength={600}
+            onChange={(e) => change({ ...state, unknown: e.target.value })}
+          />
+        </label>
+        <label className="block">
+          Review or renewal date
+          <input
+            className={input}
+            type="date"
+            value={state.review ?? ""}
+            onChange={(e) => change({ ...state, review: e.target.value })}
+          />
+        </label>
+        {state.review && (
+          <>
+            <p>
+              {reminderStatus(state.review, today)}. Recheck prices, exclusions and household
+              details. Import the calendar file for a reminder.
+            </p>
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                try {
+                  downloadText(
+                    "quotedesk-review.ics",
+                    "text/calendar",
+                    calendarFile(state.review!, new Date(), crypto.randomUUID()),
+                  );
+                } catch {
+                  say("Choose a valid review date.");
+                }
+              }}
+            >
+              Download calendar reminder
+            </button>
+          </>
+        )}
+      </details>
       <p>
         {tabOnly()
           ? "Save the comparison and notes in this tab only."
@@ -270,7 +373,7 @@ export function DecisionReview({
             />
           </label>
           <div className="flex flex-wrap gap-x-5">
-            {(["pdf", "copy", "share"] as const).map((mode) =>
+            {(["pdf", "csv", "text", "copy", "share"] as const).map((mode) =>
               mode === "share" && !navigator.share ? null : (
                 <button
                   key={mode}
@@ -279,7 +382,15 @@ export function DecisionReview({
                   disabled={busy}
                   onClick={() => void exportReport(mode)}
                 >
-                  {{ pdf: "Download PDF", copy: "Copy report", share: "Share report" }[mode]}
+                  {
+                    {
+                      pdf: "Download PDF",
+                      csv: "Download CSV",
+                      text: "Download text",
+                      copy: "Copy report",
+                      share: "Share report",
+                    }[mode]
+                  }
                 </button>
               ),
             )}

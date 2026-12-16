@@ -256,6 +256,34 @@ export default function RedactPdf({ source }: { source: File }) {
             />
             I checked this page · {reviewed.length} of {doc.numPages}
           </label>
+          {doc.numPages > 1 && boxes.length > 0 && (
+            <details>
+              <summary className={button}>Reuse these masks</summary>
+              <p>
+                Copy this page’s boxes to another page at the same relative positions. Review each
+                changed page again.
+              </p>
+              <div className="flex flex-wrap">
+                {Array.from({ length: doc.numPages }, (_, i) => i + 1)
+                  .filter((n) => n !== page)
+                  .map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={button}
+                      onClick={() => {
+                        set({ ...masks, [n]: [...(masks[n] ?? []), ...boxes] });
+                        check(reviewed.filter((p) => p !== n));
+                        show(0);
+                        go(n);
+                      }}
+                    >
+                      Copy to page {n}
+                    </button>
+                  ))}
+              </div>
+            </details>
+          )}
           <p>The copy contains page images only. Text search and screen reader support are lost.</p>
           <button
             type="button"

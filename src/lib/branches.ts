@@ -100,7 +100,7 @@ export function switchBranch(
   chatId: string,
   target: string,
   summary: TurnSummary | null,
-  fork?: { after: string; name: string },
+  fork?: { after: string; name: string; draft?: string },
 ) {
   if (sessionStorage.getItem(ACTIVE) !== chatId) throw Error("Inactive session");
   const branches = readBranches(chatId);
@@ -126,6 +126,7 @@ export function switchBranch(
     const index = source.findIndex((m) => m.id === fork.after && m.role === "assistant");
     if (index < 0 || saved(transcript(target)) !== null) throw Error("Invalid fork");
     const history = source.slice(0, index + 1);
+    if (fork.draft?.trim()) changes.set(draft, fork.draft.trim());
     const origins: Record<string, string> = {};
     for (const m of history) {
       if (m.role !== "assistant") continue;

@@ -3,6 +3,7 @@ import { readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
 import dynamic from "next/dynamic";
+const WorkingArea = dynamic(() => import("./WorkingArea"));
 const ComposerCommands = dynamic(() => import("./ComposerCommands"));
 import { LanguageStarters, useReading } from "./ReadingPreferences";
 import { DraftControls } from "./DraftControls";
@@ -144,7 +145,7 @@ export function IntentBar({
   online?: boolean;
   busy: boolean;
   streaming: boolean;
-  onSubmit: (text: string, reply?: ReplyTarget) => void;
+  onSubmit: (text: string, reply?: ReplyTarget, once?: boolean) => void;
   onStop?: () => void;
   setup?: ReactNode;
   dock?: "inline" | "docked";
@@ -204,6 +205,7 @@ export function IntentBar({
     });
     return () => cancelAnimationFrame(task);
   }, [queueKey]);
+  const [once, onlyOnce] = useState(false);
   const [value, setValue] = useState("");
   // An untouched draft restored from this tab: offered back, never sent, and
   // one tap clears it. Typing or filling hides the prompt on its own.
@@ -499,13 +501,14 @@ export function IntentBar({
       // The saved-value effect clears it again on the next render.
     }
     // A quoted price must never become a new budget, loan or cover input.
-    if (reply?.turn) onSubmit(trimmed, reply);
-    else
-      onSubmit(
-        reply
-          ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
-          : trimmed,
-      );
+    const message =
+      reply && !reply.turn
+        ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
+        : trimmed;
+    if (once) onSubmit(message, reply?.turn ? reply : undefined, true);
+    else if (reply?.turn) onSubmit(message, reply);
+    else onSubmit(message);
+    onlyOnce(false);
     setReply(null);
     setValue("");
     setRestoredDraft(null);
@@ -966,10 +969,12 @@ export function IntentBar({
               Use saved household for medical aid
             </button>
           )}
-          {history && !reply && !busy && !showCollapsed && !value && (
+          {history && !reply && !busy && !value && (
             <div
-              className="flex flex-wrap gap-x-4 px-2 text-body text-accent"
-              onMouseDown={(e) => e.preventDefault()}
+              className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
+              onMouseDown={(e) => {
+                if (e.target instanceof HTMLButtonElement) e.preventDefault();
+              }}
             >
               <button
                 type="button"
@@ -991,6 +996,18 @@ export function IntentBar({
               >
                 @ Offer
               </button>
+              {chatId && (
+                <WorkingArea
+                  key={history.at(-1)?.id}
+                  chatId={chatId}
+                  history={history}
+                  halted={halted}
+                  fill={(v) => {
+                    setValue(v);
+                    focusField();
+                  }}
+                />
+              )}
             </div>
           )}
           {undo && value && (value === undo.before || value === undo.after) && (
@@ -1038,6 +1055,38 @@ export function IntentBar({
             )
           )}
           {dock === "inline" && !value && !busy && <LanguageStarters />}
+          {profile && !!value.trim() && !busy && !choosing && (
+            <details className="text-body">
+              <summary className="min-h-11 cursor-pointer py-2 text-accent">
+                {once ? "This question only" : "Profile and context"}
+              </summary>
+              <div className="max-h-44 overflow-y-auto">
+                <p>
+                  Profile values come from saved details and previous answers. Change them in
+                  Settings. Existing chat history stays in context.
+                </p>
+                <p>
+                  {[
+                    profile.location,
+                    profile.adults ? profile.adults + " adults" : "",
+                    profile.children ? profile.children + " children" : "",
+                    profile.dateOfBirth ? "Date of birth on file" : "",
+                    profile.monthlyIncomeZar ? "Income on file" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <label className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={once}
+                    onChange={(e) => onlyOnce(e.target.checked)}
+                  />
+                  Skip the profile for this question and leave it unchanged
+                </label>
+              </div>
+            </details>
+          )}
           {restoredDraft && value === restoredDraft && !busy && (
             <div
               role="status"

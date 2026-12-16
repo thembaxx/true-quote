@@ -131,3 +131,23 @@ it("prevents editing the budget under an existing agreement", async () => {
     await reader.cancel();
   }
 });
+
+it("protects approvals from stale tabs and supports withdrawal", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  const { host: key, guest } = await (await call({ action: "start", offers: [offer] })).json();
+  const vote = { action: "vote", key, priority: "", pick: 0, sequence: 0 };
+  expect((await call({ ...vote, approved: 0 })).status).toBe(400);
+  expect((await call({ ...vote, resolved: [0] })).status).toBe(400);
+  expect((await call({ ...vote, reviewed: [0], approved: 0 })).ok).toBe(true);
+  expect((await call(vote)).status).toBe(409);
+  expect((await call({ ...vote, key: guest })).ok).toBe(true);
+  expect((await call({ ...vote, sequence: 1 })).ok).toBe(true);
+  const reader = (await call({ action: "watch", key: guest })).body!.getReader();
+  try {
+    const view = JSON.parse(new TextDecoder().decode((await reader.read()).value));
+    expect(view.owner.sequence).toBe(2);
+    expect(view.owner.approved).toBeUndefined();
+  } finally {
+    await reader.cancel();
+  }
+});

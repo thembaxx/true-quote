@@ -1,4 +1,5 @@
 "use client";
+import { LimitInsight } from "./WorkingArea";
 import { signal } from "@/lib/quality";
 
 import dynamic from "next/dynamic";
@@ -909,6 +910,7 @@ function ReviewDisclosure({
     </details>
   );
 }
+const ReadingRoom = dynamic(() => import("./ReadingRoom"));
 export function DecisionTools({
   priority = "budget",
   comparable = true,
@@ -924,6 +926,7 @@ export function DecisionTools({
   inputs: string[];
   caveats: string[];
 }) {
+  const [reading, read] = useState(false);
   const turnId = useTurnId();
   const [selected, setSelected] = useState(offers[0].productId);
   const [seen, visit] = useState(() => new Set([offers[0].productId]));
@@ -1016,6 +1019,12 @@ export function DecisionTools({
   );
   return (
     <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
+      {comparable && (
+        <LimitInsight
+          offers={offers}
+          scope={storageKey?.replace("truequote.gp.", "truequote.canvas.")}
+        />
+      )}
       {comparable && turnId && offers.length > 1 && (
         <button
           type="button"
@@ -1026,6 +1035,21 @@ export function DecisionTools({
         >
           Open comparison canvas ↗
         </button>
+      )}
+      {comparable && (
+        <>
+          <button type="button" className={action + " ml-3"} onClick={() => read(true)}>
+            Reading mode
+          </button>
+          {reading && (
+            <ReadingRoom
+              offers={offers}
+              inputs={inputs}
+              caveats={caveats}
+              close={() => read(false)}
+            />
+          )}
+        </>
       )}
       {priority === "gp"
         ? [gp, budget, pair]

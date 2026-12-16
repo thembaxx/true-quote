@@ -4,7 +4,7 @@ import { signal } from "@/lib/quality";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Check, LinkSimple, UsersThree } from "@phosphor-icons/react";
-import { priorities, sharedOffers, type RoomView, type Vote } from "@/lib/partner";
+import { commonGround, priorities, sharedOffers, type RoomView, type Vote } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import { formatZar, toZar, toCents } from "@/lib/engine/money";
 const primary =
@@ -233,11 +233,22 @@ export function LivePartner({
     ack(Infinity);
     setNote("");
     try {
+      if (
+        vote &&
+        vote.approved !== undefined &&
+        (vote.approved !== vote.pick || !vote.reviewed?.includes(vote.approved))
+      )
+        vote = { ...vote, approved: undefined };
       const res = await call(
         vote ? { action: "vote", key: access, ...vote } : { action: "end", key: access },
       );
       if (res.status === 410 || (!vote && res.ok)) {
         setDone(true);
+        return;
+      }
+      if (res.status === 409) {
+        ack(0);
+        setNote("Another edit arrived. Review the latest choices before retrying.");
         return;
       }
       if (!res.ok) throw Error();
@@ -345,6 +356,57 @@ export function LivePartner({
       )}
       {view && !view.readOnly && mine && other && (
         <>
+          <details className="border-b border-line">
+            <summary className={action}>Find common ground · {commonGround(view).length}</summary>
+            <p>
+              Includes offers you both picked or marked Interested with no outstanding concerns in
+              reactions. Check the actual terms together.
+            </p>
+            {commonGround(view).map(({ o, i, checked }) => (
+              <section key={i} className="border-t border-line py-2">
+                <strong>{o.name}</strong>
+                <p className="text-catch">{o.finePrintCatch || "Confirm restrictions first."}</p>
+                <p>
+                  {formatZar(o.monthlyZar)} monthly ·{" "}
+                  {checked ? "Both checked" : "Review terms and resolve questions"}
+                </p>
+                {checked && mine.pick === i && other.pick === i && (
+                  <>
+                    <button
+                      type="button"
+                      className={action}
+                      disabled={pending || connection !== "Live"}
+                      onClick={() =>
+                        void update({ ...mine, approved: mine.approved === i ? undefined : i })
+                      }
+                    >
+                      {mine.approved === i ? "Withdraw approval" : "Approve this choice"}
+                    </button>
+                    <p role="status">
+                      {mine.approved === i && other.approved === i
+                        ? "Both approved this saved offer. No application has been made."
+                        : other.approved === i
+                          ? "Partner approved."
+                          : "Waiting for partner approval."}
+                    </p>
+                  </>
+                )}
+              </section>
+            ))}
+            {!commonGround(view).length && (
+              <p>Review the same offer together and mark your reactions below.</p>
+            )}
+          </details>
+          {!!view.changes?.length && (
+            <details>
+              <summary className={action}>Recent activity</summary>
+              {view.changes.map((c, i) => (
+                <p key={i}>
+                  {c.by} · {c.what} · {new Date(c.at).toLocaleTimeString("en-ZA")}
+                </p>
+              ))}
+            </details>
+          )}
           <p className="text-ink-muted">
             Shared snapshot · later changes to your saved offers stay separate. Anyone with the link
             can change the partner vote. Check the terms with the provider. A pick here never
@@ -573,8 +635,27 @@ export function LivePartner({
                   {other.reactions?.[i] && <p>Partner reaction · {other.reactions[i]}</p>}
                   {other.comments?.[i] && (
                     <p className="rounded-input bg-inset p-3 wrap-anywhere">
-                      Partner · {other.comments[i]}
+                      Partner · {other.comments[i]}{" "}
+                      {other.resolved?.includes(i) ? " · Resolved" : ""}
                     </p>
+                  )}
+                  {mine.comments?.[i] && (
+                    <label className="flex min-h-11 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={!!mine.resolved?.includes(i)}
+                        disabled={pending || connection !== "Live"}
+                        onChange={(e) =>
+                          void update({
+                            ...mine,
+                            resolved: e.target.checked
+                              ? [...(mine.resolved ?? []), i]
+                              : mine.resolved?.filter((n) => n !== i),
+                          })
+                        }
+                      />
+                      My question is resolved
+                    </label>
                   )}
                   <form
                     key={mine.comments?.[i] ?? ""}
@@ -585,6 +666,8 @@ export function LivePartner({
                       ).trim();
                       void update({
                         ...mine,
+                        resolved: mine.resolved?.filter((n) => n !== i),
+                        approved: undefined,
                         comments: view.offers.map((_, j) =>
                           j === i ? text : (mine.comments?.[j] ?? ""),
                         ),

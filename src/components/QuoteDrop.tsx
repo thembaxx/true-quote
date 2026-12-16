@@ -14,7 +14,13 @@ const Review = dynamic(() => import("./ImportQuote").then((m) => m.ImportQuote),
     </p>
   ),
 });
-const keys = ["excessZar", "initiationFeeZar", "monthlyServiceFeeZar", "gpCopayZar"];
+const keys = [
+  "monthlyFeeZar",
+  "excessZar",
+  "initiationFeeZar",
+  "monthlyServiceFeeZar",
+  "gpCopayZar",
+];
 const Drop = createContext<{
   open: (file?: File | File[]) => void;
   values: Record<string, string>;
@@ -54,6 +60,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
   }
   const labels: Record<string, string> = {
     baseline: "Monthly payment",
+    monthlyFeeZar: "Monthly fee",
     excessZar: "Excess",
     initiationFeeZar: "Initiation fee",
     monthlyServiceFeeZar: "Monthly service fee",

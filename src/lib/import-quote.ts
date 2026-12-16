@@ -18,6 +18,7 @@ export function quoteAmounts(
 }
 
 export type Candidate = {
+  occurrences?: number;
   excerpt?: { before: string; match: string; after: string };
   label: string;
   amount: string;
@@ -29,8 +30,10 @@ export function pageCandidates(
   page: number,
   source: Candidate["source"],
 ): Candidate[] {
+  const seen = new Map<string, number>();
   const passages = new Map<string, Candidate["excerpt"]>();
   const rows = quoteAmounts(text, (key, start, match) => {
+    seen.set(key, (seen.get(key) ?? 0) + 1);
     passages.set(key, {
       before: text.slice(Math.max(0, start - 72), start),
       match,
@@ -41,6 +44,7 @@ export function pageCandidates(
     ...row,
     page,
     source,
+    occurrences: seen.get(row.label + row.amount),
     excerpt: passages.get(row.label + row.amount),
   }));
 }
@@ -49,10 +53,16 @@ export async function readQuoteFile(
   progress: (message: string) => void = () => {},
   signal?: AbortSignal,
   allowScan = true,
+  capture?: (text: string, page: number) => void,
 ) {
   if (file.size > 5 * 1024 * 1024)
     throw Error("Choose a file under 5 MB or enter the amounts below.");
-  if (/\.(txt|csv)$/i.test(file.name)) return pageCandidates(await file.text(), 1, "File text");
+  if (/\.(txt|csv)$/i.test(file.name)) {
+    const text = await file.text();
+    signal?.throwIfAborted();
+    capture?.(text, 1);
+    return pageCandidates(text, 1, "File text");
+  }
   if (!/\.pdf$/i.test(file.name)) throw Error("Choose a PDF, TXT or CSV file.");
   const pdf = await import("pdfjs-dist");
   const data = await file.arrayBuffer();
@@ -77,6 +87,7 @@ export async function readQuoteFile(
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
       const text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+      capture?.(text, i);
       const found = pageCandidates(text, i, "PDF text");
       pages.push(...found);
       signal?.throwIfAborted();
@@ -113,7 +124,9 @@ export async function readQuoteFile(
         try {
           await page.render({ canvas, viewport }).promise;
           signal?.throwIfAborted();
-          pages.push(...pageCandidates((await ocr.recognize(canvas)).data.text, i, "Scan"));
+          const scan = (await ocr.recognize(canvas)).data.text;
+          capture?.(scan, i);
+          pages.push(...pageCandidates(scan, i, "Scan"));
         } finally {
           canvas.width = canvas.height = 0;
         }

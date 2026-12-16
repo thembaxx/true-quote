@@ -1198,7 +1198,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   // Sending from the top of a long page should reveal the answer instead of leaving the
   // user to discover that the conversation continued below the fold.
   const submitIntent = useCallback(
-    (question: string, reply?: ReplyTarget) => {
+    (question: string, reply?: ReplyTarget, once = false) => {
       const text = reply
         ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + question
         : question;
@@ -1247,10 +1247,10 @@ function DeskSession({ switched }: { switched: boolean }) {
       } catch {
         // A refused store only costs the fast path, not this comparison.
       }
-      absorbStatedProfile(text);
+      if (!once) absorbStatedProfile(text);
       const stated = statedIntakeAnswers(text);
       // Don't append an older value for a field the current prompt explicitly supplies.
-      const context = { ...profile };
+      const context = { ...(once ? DEFAULT_PROFILE : profile) };
       for (const id of Object.keys(stated) as FieldId[]) {
         const key = FIELDS[id]?.profileKey;
         if (key) Object.assign(context, { [key]: DEFAULT_PROFILE[key] });

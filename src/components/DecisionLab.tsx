@@ -1,4 +1,6 @@
 "use client";
+import TradeOff from "./TradeOff";
+import { LimitInsight } from "./WorkingArea";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { useReading } from "./ReadingPreferences";
 import { PaymentPreview } from "./PaymentPreview";
@@ -329,6 +331,8 @@ export function DecisionLab({
           })
         )}
       </details>
+      <LimitInsight scope={scope} offers={offers} />
+      {mode !== "Quick answer" && <TradeOff offers={offers} scope={scope} prioritise={change} />}
       <ScenarioStudio offers={offers} scope={scope} close={close} />
       <ol className="divide-y divide-line">
         {ranked.slice(0, mode === "Quick answer" ? 1 : undefined).map((o, i) => (

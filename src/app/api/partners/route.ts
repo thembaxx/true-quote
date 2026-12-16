@@ -31,6 +31,9 @@ const body = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("vote"),
+      sequence: z.number().int().nonnegative().optional(),
+      resolved: z.array(z.number().int().min(0).max(5)).max(6).optional(),
+      approved: z.number().int().min(0).max(5).optional(),
       reactions: z
         .array(z.enum(["", "Interested", "Concerned", "Need details"]))
         .max(6)
@@ -75,11 +78,19 @@ function room(hash: string) {
   const partnerActive = Number((row.host === hash ? partner : owner).seen) > Date.now() - 45000;
   const readOnly = owner.readOnly === true;
   const blind = owner.blind === true;
+  const changes = [...(owner.log ?? []), ...(partner.log ?? [])]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 12);
+  delete owner.log;
+  delete partner.log;
+  owner.sequence ??= 0;
+  partner.sequence ??= 0;
   delete owner.blind;
   delete owner.readOnly;
   delete owner.seen;
   delete partner.seen;
   const view: RoomView = {
+    changes,
     blind,
     readOnly,
     partnerActive,
@@ -141,6 +152,32 @@ export async function POST(request: Request) {
       return new Response(null, { status: 400 });
     const other = current.host ? current.view.partner : current.view.owner;
     const mine = current.host ? current.view.owner : current.view.partner;
+    if (input.sequence !== undefined && input.sequence !== mine.sequence)
+      return new Response(null, { status: 409 });
+    if (
+      input.resolved?.some((i) => !input.comments?.[i]) ||
+      (input.approved !== undefined &&
+        (input.approved !== input.pick || !input.reviewed?.includes(input.approved)))
+    )
+      return new Response(null, { status: 400 });
+    const by = current.host ? "Host" : "Partner";
+    const what =
+      input.approved !== mine.approved
+        ? "Changed approval"
+        : input.pick !== mine.pick
+          ? "Changed pick"
+          : input.priority !== mine.priority
+            ? "Updated priority"
+            : input.proposal?.id !== mine.proposal?.id
+              ? "Changed proposal"
+              : input.accepted !== mine.accepted
+                ? "Changed agreement"
+                : "Updated offer review";
+    const log = [
+      { by, what, at: Date.now() },
+      ...(current.view.changes ?? []).filter((c) => c.by === by),
+    ].slice(0, 6);
+
     if (
       (input.reactions?.length ?? 0) > current.view.offers.length ||
       (input.comments?.length ?? 0) > current.view.offers.length ||
@@ -160,11 +197,15 @@ export async function POST(request: Request) {
     const result = db
       .prepare(
         current.host
-          ? "UPDATE partner_rooms SET owner=?,revision=revision+1 WHERE host=? RETURNING revision"
-          : "UPDATE partner_rooms SET partner=?,revision=revision+1 WHERE guest=? RETURNING revision",
+          ? "UPDATE partner_rooms SET owner=?,revision=revision+1 WHERE host=? AND coalesce(json_extract(owner,'$.sequence'),0)=? RETURNING revision"
+          : "UPDATE partner_rooms SET partner=?,revision=revision+1 WHERE guest=? AND coalesce(json_extract(partner,'$.sequence'),0)=? RETURNING revision",
       )
       .get(
         JSON.stringify({
+          sequence: (mine.sequence ?? 0) + 1,
+          log,
+          resolved: input.resolved,
+          approved: input.approved,
           blind: current.host ? current.view.blind : undefined,
           reactions: input.reactions,
           priority: input.priority,
@@ -179,13 +220,14 @@ export async function POST(request: Request) {
           seen: Date.now(),
         }),
         hash,
+        mine.sequence ?? 0,
       ) as { revision: number } | undefined;
     return result
       ? new Response(null, {
           status: 204,
           headers: { ...headers, "X-Room-Revision": String(result.revision) },
         })
-      : new Response(null, { status: 410 });
+      : new Response(null, { status: 409 });
   }
   db.prepare(
     current.host
