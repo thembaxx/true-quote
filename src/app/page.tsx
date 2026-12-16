@@ -13,7 +13,7 @@ import {
 import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { ArrowRight, Check, WarningCircle, X } from "@phosphor-icons/react";
+import { Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
@@ -34,6 +34,7 @@ const AssistantReply = dynamic(
 const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
+import { BrandMark, Wordmark } from "@/components/brand";
 import { CreditLine } from "@/components/CreditLine";
 import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
@@ -347,6 +348,14 @@ function DeskSession({ switched }: { switched: boolean }) {
   // render: the server snapshot is empty, the first client render matches it, and the real
   // id arrives as a store change.
   const chatId = useSyncExternalStore(NO_SUBSCRIBE, ensureChatId, () => null);
+
+  // The returning-visit column reserve (globals.css, html[data-resume])
+  // has done its job once the id mints: drop it now that the conversation
+  // mainClass carries the same box, so a later in-tab reset to the
+  // welcome layout is not narrowed by the reserve.
+  useEffect(() => {
+    if (chatId) delete document.documentElement.dataset.resume;
+  }, [chatId]);
 
   // The transcript lives in this tab. Reading it as the initial messages of the real chat
   // keeps the server HTML and the first client render identical; the run resumes from the
@@ -1575,6 +1584,22 @@ function DeskSession({ switched }: { switched: boolean }) {
             </a>
 
             <div className="flex min-h-dvh flex-col bg-page text-ink">
+              {/* Launch splash: covers the whole desk until the chat id
+                  mints (the same commit that first paints either the
+                  restored conversation or the empty state), so the
+                  server-rendered empty state is never seen in place of
+                  a restored conversation on a slow connection — the
+                  column, header buttons and dock all change geometry
+                  at that swap. CSS dismisses it if JS never arrives. */}
+              {!chatId && (
+                <div
+                  aria-hidden
+                  className="launch-mark fixed inset-0 z-[70] items-center justify-center gap-1 bg-page"
+                >
+                  <BrandMark className="size-14" />
+                  <Wordmark className="text-large-title" />
+                </div>
+              )}
               <div className="flex min-h-dvh min-w-0 flex-col">
                 <DeskHeader
                   onNewComparison={newComparison}
@@ -1638,56 +1663,6 @@ function DeskSession({ switched }: { switched: boolean }) {
                           {chatId && <ComparisonLibrary />}
                         </div>
                       </div>
-                      <section
-                        aria-label="How QuoteDesk works"
-                        className="bg-shell px-5 py-14 text-ink sm:px-8 lg:px-12 lg:py-band-y"
-                      >
-                        <div className="mx-auto grid w-full max-w-[52rem] gap-5 md:grid-cols-2 xl:max-w-[68rem]">
-                          <div className="p-2 sm:p-5">
-                            <h2 className="text-balance text-title-2 font-bold text-ink">
-                              Know what you’ll pay.
-                            </h2>
-                            <p className="mt-3 text-body text-ink-muted">
-                              Check co-payments, excesses and fees before you choose. Open the
-                              sources to see how the figures were checked.
-                            </p>
-                          </div>
-                          <div className="p-2 sm:p-5">
-                            <h2 className="text-balance text-title-2 font-bold text-ink">
-                              You decide who gets in touch.
-                            </h2>
-                            <p className="mt-3 text-body text-ink-muted">
-                              Explore your options without sharing contact details. You can request
-                              a callback when you’re ready.
-                            </p>
-                            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                              <Link
-                                href="/help"
-                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out active:text-ink active:decoration-accent [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                              >
-                                How it works
-                                <ArrowRight aria-hidden className="size-3.5" weight="bold" />
-                              </Link>
-                              <Link
-                                href="/data-usage"
-                                className="inline-flex min-h-11 items-center gap-1.5 text-caption font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-micro ease-strong-out active:text-ink active:decoration-accent [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                              >
-                                What stays private
-                                <ArrowRight aria-hidden className="size-3.5" weight="bold" />
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="mx-auto mt-10 w-full max-w-[52rem] xl:max-w-[68rem]">
-                          <button
-                            type="button"
-                            onClick={() => document.getElementById("intent")?.focus()}
-                            className="inline-flex min-h-16 items-center rounded-full bg-accent-fill px-10 text-body font-medium text-on-accent shadow-link-widget transition-colors duration-micro ease-strong-out active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            Start a comparison
-                          </button>
-                        </div>
-                      </section>
                       <footer className="border-t border-line bg-hero px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-on-hero sm:px-8">
                         <nav
                           aria-label="Legal"
@@ -1923,12 +1898,11 @@ function DeskSession({ switched }: { switched: boolean }) {
                           <AnimatePresence initial={false}>
                             {annualSummary && (
                               <motion.div
-                                className="pinned-summary"
+                                className="pinned-summary overflow-hidden"
                                 key="pinned-verdict"
-                                layout="position"
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, transition: { duration: 0 } }}
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0, transition: { duration: 0 } }}
                                 transition={spring.gentle}
                               >
                                 <PinnedVerdict

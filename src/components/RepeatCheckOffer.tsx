@@ -104,8 +104,7 @@ export function RepeatCheckOffer({
               <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="text-callout font-semibold text-ink">Save this as a check?</h3>
                 <p className="text-footnote text-ink-muted">
-                  You have compared {label.toLowerCase()} ({detail}) {times}. Save it and reopen it
-                  from the box below. Figures are checked afresh every time.
+                  You have compared {label.toLowerCase()} ({detail}) {times}.
                 </p>
               </div>
             )}
@@ -127,9 +126,6 @@ export function RepeatCheckOffer({
                     {" "}
                     · {label} · {detail}
                   </span>
-                </p>
-                <p className="text-caption text-ink-subtle">
-                  Reopen it from the box below any time.
                 </p>
               </div>
             )}

@@ -126,8 +126,7 @@ export function DecisionReview({
   return (
     <div className="space-y-4 py-2">
       <p className="text-ink-muted">
-        Choose two options and what matters to you. Your notes stay private and are excluded from
-        reports and partner reviews.
+        Your notes stay private and are excluded from reports and partner reviews.
       </p>
       <label className="block">
         Compare by

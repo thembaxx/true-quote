@@ -139,7 +139,6 @@ function Edit({
       <IntakeField id={id} question={question} value={value} onChange={set} />
       {children && (
         <>
-          <p>Check each child’s age for the new household.</p>
           <IntakeField
             id="childAges"
             value={childAges}
@@ -172,9 +171,6 @@ function Edit({
               </li>
             ))}
           </ul>
-          <p className="mt-1.5 text-footnote text-ink-muted">
-            Estimate on the same rate cards. Compare again to refresh the checked answer.
-          </p>
         </div>
       )}
       {error && <p role="alert">Wait for the current answer and try again.</p>}

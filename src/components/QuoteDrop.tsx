@@ -4,7 +4,14 @@ import dynamic from "next/dynamic";
 import { Sheet } from "./ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 const Review = dynamic(() => import("./ImportQuote").then((m) => m.ImportQuote), {
-  loading: () => <p role="status">Opening local reader…</p>,
+  // Reserve the closed reader disclosure's summary row (64px) the
+  // loaded ImportQuote opens with, so the sheet does not grow a line
+  // when the chunk lands.
+  loading: () => (
+    <p role="status" className="min-h-16">
+      Opening local reader…
+    </p>
+  ),
 });
 const keys = ["excessZar", "initiationFeeZar", "monthlyServiceFeeZar", "gpCopayZar"];
 const Drop = createContext<{
@@ -30,8 +37,8 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
         >
           <div className="space-y-3 text-body">
             <p>
-              Check amounts first. Selected amounts stay in this conversation until you refresh. Use
-              them in a budget check without sending them in chat.
+              Selected amounts stay in this conversation until you refresh. Use them in a budget
+              check without sending them in chat.
             </p>
             <Review
               initialFile={file}

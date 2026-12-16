@@ -526,9 +526,6 @@ export function IntakeField({
           {outOfRange ? rangeWarnText : rangeText}
         </p>
       )}
-      {amount !== undefined && amount > 0 && !outOfRange && (
-        <p className="text-footnote tabular-nums text-ink-subtle">{formatZar(amount)}</p>
-      )}
     </div>
   );
 }

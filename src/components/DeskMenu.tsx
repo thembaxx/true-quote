@@ -36,11 +36,11 @@ import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDra
 const DETAILS_DRAFT_KEY = "truequote.desk-details";
 
 /** Trust pages reachable from inside a conversation, kept beside Settings. */
-const HELP_LINKS: readonly { label: string; detail: string; href: string }[] = [
-  { label: "How it works", detail: "What QuoteDesk does, step by step", href: "/help" },
-  { label: "Data & privacy", detail: "What stays on this device", href: "/data-usage" },
-  { label: "Privacy Policy", detail: "How comparisons are handled", href: "/privacy" },
-  { label: "Accessibility", detail: "How QuoteDesk works for everyone", href: "/accessibility" },
+const HELP_LINKS: readonly { label: string; href: string }[] = [
+  { label: "How it works", href: "/help" },
+  { label: "Data & privacy", href: "/data-usage" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Accessibility", href: "/accessibility" },
 ];
 
 /** Profile details that can be set here and reused across comparisons. */
@@ -222,11 +222,7 @@ function DetailsForm({
         );
       })}
       <div className="border-t border-line pt-3 text-body">
-        <p>Household shortcut · optional</p>
-        <p className="text-ink-muted">
-          Keep only adult and child counts on this device. You choose when to use them in a new
-          draft.
-        </p>
+        <p>Household shortcut</p>
         {!tabOnly() && (
           <button
             type="button"
@@ -283,7 +279,7 @@ function DetailsForm({
             className="flex items-start gap-1.5 text-footnote text-verify"
           >
             <Check aria-hidden className="mt-0.5 size-4 shrink-0" weight="bold" />
-            Details saved. They are reused in your next comparison in this tab.
+            Details saved.
           </motion.p>
         )}
       </AnimatePresence>
@@ -397,9 +393,6 @@ export function DeskMenu({
               <h3 id="menu-onboarding" className="font-sans text-title-3 font-bold text-ink">
                 Getting started
               </h3>
-              <p className="mt-1 text-footnote text-ink-muted">
-                Review your saved choices. They only change when you finish setup.
-              </p>
             </div>
             <motion.button
               type="button"
@@ -423,9 +416,6 @@ export function DeskMenu({
             <h3 id="menu-help" className="font-sans text-title-3 font-bold text-ink">
               Help &amp; privacy
             </h3>
-            <p className="mt-1 text-footnote text-ink-muted">
-              How QuoteDesk works and what happens to your details, without leaving this comparison.
-            </p>
           </div>
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
             {HELP_LINKS.map((link) => (
@@ -434,10 +424,7 @@ export function DeskMenu({
                   href={link.href}
                   className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
-                  <span className="min-w-0">
-                    <span className="block text-callout font-medium text-ink">{link.label}</span>
-                    <span className="mt-0.5 block text-footnote text-ink-muted">{link.detail}</span>
-                  </span>
+                  <span className="text-callout font-medium text-ink">{link.label}</span>
                   <ArrowRight
                     aria-hidden
                     className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
@@ -454,9 +441,6 @@ export function DeskMenu({
             <h3 id="menu-theme" className="font-sans text-title-3 font-bold text-ink">
               Appearance
             </h3>
-            <p className="mt-1 text-footnote text-ink-muted">
-              Match your device or choose a theme.
-            </p>
           </div>
           <Segmented<ThemeMode>
             value={mode}

@@ -251,9 +251,9 @@ describe("desk", () => {
     await app.open("/");
 
     // First visit lands on the hero; the setup is opt-in, never auto-opened.
-    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
+    await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
     await screen.getByRole("button", /Set defaults first/).click();
-    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+    await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
 
     await screen.getByRole("button", "Close setup").click();
 
@@ -314,7 +314,7 @@ describe("desk", () => {
       // card behind the dialog, whose subtree then intercepts every click
       // retry until timeout.
       await screen.getByRole("button", /Set defaults first/).click();
-      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
       await screen.getByRole("button", /Medical aid/).click();
       await screen.getByRole("button", "Continue").click();
       await expect(screen.getByRole("heading", "Which catch matters most to you?")).toBeVisible();
@@ -343,11 +343,11 @@ describe("desk", () => {
       await expect(
         screen.getByRole("region", "Comparison results").getByText(/network hospital restrictions/),
       ).toBeVisible();
-      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
+      await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
 
       // Done on this device: a reload without the URL snapshot keeps it closed.
       await app.open("/");
-      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toHaveCount(0);
+      await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
     },
   );
 
@@ -392,7 +392,7 @@ describe("desk", () => {
       await screen.getByRole("button", /Replay getting started/).click();
 
       // Pre-filled from the saved calibration: car is already chosen.
-      await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
       await screen.getByRole("button", "Continue").click();
       await expect(screen.getByRole("heading", "Which catch matters most to you?")).toBeVisible();
       await screen.getByRole("button", "Continue").click();
@@ -459,7 +459,7 @@ describe("desk", () => {
       return null;
     });
     await screen.getByRole("button", /Set defaults first/).click();
-    await expect(screen.getByRole("heading", "Side-by-side quotes, catch first.")).toBeVisible();
+    await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
     await screen.getByRole("button", "Close setup").click();
 
     await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();

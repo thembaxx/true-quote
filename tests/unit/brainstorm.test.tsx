@@ -270,11 +270,7 @@ describe("saved shelf keep-one, rate notice and offline state", () => {
     renderShelf(QUOTES, onKeepOnly);
 
     fireEvent.click(screen.getByRole("button", { name: "Compare and keep one" }));
-    expect(
-      screen.getByText(
-        "Keep one and remove the rest from the shelf. Cheapest first, with its catch.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Keep one saved quote" })).toBeTruthy();
     expect(
       screen.getAllByText("Saver catch stays verbatim.", { exact: false }).length,
     ).toBeGreaterThan(0);

@@ -246,7 +246,7 @@ export function Sheet({
                     onScroll={(event) => {
                       lastScroll.current = event.currentTarget.scrollTop;
                     }}
-                    className="min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
                     data-sheet-scroll=""
                   >
                     <div

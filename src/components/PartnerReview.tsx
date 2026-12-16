@@ -44,8 +44,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
             Share a text copy instead
           </summary>
           <p>
-            Review the text first. Only the preview is shared. The full chat and your household
-            details stay out of it.
+            Only the preview is shared. The full chat and your household details stay out of it.
           </p>
           {["My priority", "Partner’s reply"].map((label, i) => (
             <label key={label} className="my-2 block">
@@ -98,10 +97,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
           <CalendarBlank aria-hidden className="size-5 shrink-0" />
           <span>Set a renewal reminder</span>
         </summary>
-        <p>
-          Import the downloaded event in your calendar to get a reminder. The event contains no
-          quote details.
-        </p>
+        <p>The event contains no quote details.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();

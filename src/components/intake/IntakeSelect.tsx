@@ -190,7 +190,7 @@ export function IntakeSelect({
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
             transition={{ duration: duration.micro, ease: ease.out }}
             style={{ maxHeight: listMaxH }}
-            className={`absolute z-30 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-surface-2 p-1 shadow-overlay ${
+            className={`absolute z-30 max-h-64 w-full overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-2 p-1 shadow-overlay ${
               dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
             }`}
           >

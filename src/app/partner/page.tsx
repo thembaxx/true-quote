@@ -13,11 +13,14 @@ export default function PartnerPage() {
     () => null,
   );
   return (
-    <main className="mx-auto max-w-[38rem] space-y-6 px-5 py-8 text-ink">
+    <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 py-8 text-ink">
       <p className="font-medium text-accent">QuoteDesk</p>
       <h1 className="text-title-1 font-bold">Review together</h1>
       {key === null ? (
-        "Opening…"
+        // Same box as the resolved paragraph (two-line reserve): the
+        // bare text node let the column shrink-wrap around "Opening…"
+        // and jump full-width when the real paragraph landed.
+        <p className="min-h-12">Opening…</p>
       ) : /^[a-f0-9]{64}$/.test(key) ? (
         <LivePartner key={key} access={key} />
       ) : (

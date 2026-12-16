@@ -78,10 +78,7 @@ export function ComparisonLibrary() {
         <summary className="min-h-11 cursor-pointer py-2 text-center font-medium text-accent">
           Saved comparisons on this device · {items.length}
         </summary>
-        <p className="pb-2 text-callout text-ink-muted">
-          Open a saved chat with its branches, decisions, notes and GP scenarios. Delete removes the
-          entire saved copy.
-        </p>
+
         {expanded &&
           items.map((a) => (
             <div key={a.root} className="flex items-center gap-2 border-t border-line py-2">

@@ -23,35 +23,118 @@ import type { HomeLoanLiveInput } from "./HomeLoanLivePanel";
 import type { SimulateLiveInput } from "./SimulateLivePanel";
 
 /**
- * Reserved-height placeholder while a panel's chunk loads: mirrors the
- * WhatIfControls shell (summary header + slider rows at their real heights)
- * so the sheet or inline slot does not jump when the panel lands, instead
- * of the blank flash the panels had with no dynamic `loading` fallback.
+ * Reserved-height placeholder while a panel's chunk loads, sized to the
+ * real panel it stands in for (measured 15 Dec 2026): the selected-plan
+ * summary block (72px), then the controls in the same grid the shell
+ * wraps them in (1 col mobile, 2 at sm, 3 at md). Cell kinds mirror the
+ * real control anatomy — stepper rows 68px mobile / 98px in a grid cell,
+ * the chronic-medication amount+slider cell (74px mobile / 146px grid
+ * cell), the budget switch row (98px), plain sliders — so the sheet or
+ * inline slot does not jump when the panel lands. `cells` is per panel
+ * type: each misses its real control count by the generic 3-row
+ * fallback (medical is 5 steppers + the budget switch; the sheet
+ * measured 729px loaded against 353px for the old fallback).
  */
-function LivePanelLoading() {
+type PanelCell = "stepper" | "sliderinput" | "slider" | "switch" | "select";
+
+function PanelCellSkeleton({ kind }: { kind: PanelCell }) {
+  if (kind === "switch") {
+    return (
+      <div className="flex min-h-[98px] items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-3 w-44 max-w-full" />
+          <Skeleton className="h-3 w-36" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+        <Skeleton className="h-7 w-12 shrink-0 rounded-full" />
+      </div>
+    );
+  }
+  if (kind === "select") {
+    return (
+      <div className="flex flex-col gap-1">
+        <Skeleton className="h-3 w-36" />
+        <Skeleton className="mt-1 h-11 w-full rounded-control" />
+      </div>
+    );
+  }
+  if (kind === "slider") {
+    return (
+      <div className="flex flex-col gap-1">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-5 w-20" />
+        <div className="flex h-11 items-center">
+          <Skeleton className="h-1.5 w-full rounded-full" />
+        </div>
+      </div>
+    );
+  }
+  if (kind === "sliderinput") {
+    // Chronic-medication cell: amount input + slider (74px mobile,
+    // 146px as a desktop grid cell with min/max labels).
+    return (
+      <div className="flex min-h-[74px] flex-col gap-1 sm:min-h-[146px]">
+        <Skeleton className="h-3 w-36" />
+        <div className="mt-1 flex items-center gap-2">
+          <Skeleton className="h-11 w-28 rounded-control" />
+          <Skeleton className="h-1.5 flex-1 rounded-full" />
+        </div>
+        <div className="mt-1 hidden justify-between sm:flex">
+          <Skeleton className="h-3 w-10" />
+          <Skeleton className="h-3 w-12" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex min-h-[68px] flex-col gap-1 sm:min-h-[98px]">
+      <Skeleton className="h-3 w-24" />
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-11 w-14 rounded-control" />
+        <Skeleton className="h-6 w-8" />
+        <Skeleton className="h-11 w-14 rounded-control" />
+      </div>
+    </div>
+  );
+}
+
+function LivePanelLoading({ cells }: { cells: PanelCell[] }) {
   return (
     <div
       role="status"
       aria-label="Loading adjustment controls"
-      className="flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
     >
       <span className="sr-only">Loading adjustment controls</span>
-      <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-        <Skeleton className="h-3 w-40" />
-        <Skeleton className="h-3 w-14" />
-      </div>
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="flex flex-col gap-1">
-          <Skeleton className="h-2.5 w-24" />
-          <Skeleton className="h-5 w-20" />
-          <div className="flex h-11 items-center">
-            <Skeleton className="h-1.5 w-full rounded-full" />
-          </div>
+      <div className="flex items-start justify-between gap-3 sm:border-b sm:border-line/60 sm:pb-3">
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-5 w-44 md:w-80" />
+          <Skeleton className="h-5 w-32 md:hidden" />
+          <Skeleton className="h-5 w-28 md:hidden" />
         </div>
-      ))}
+        <Skeleton className="h-6 w-14 shrink-0" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        {cells.map((kind, i) => (
+          <PanelCellSkeleton key={i} kind={kind} />
+        ))}
+      </div>
+      {/* Below the controls the sheet panel carries a results block
+          (~88px incl. gap, measured); inline desktop panels leave the
+          chart outside the panel, so this reserves mobile only. */}
+      <div className="flex min-h-[72px] flex-col gap-2 sm:hidden">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-3/4" />
+      </div>
     </div>
   );
 }
+
+/** Real control anatomy per panel (measured labels, 15 Dec 2026). */
+const MEDICAL_CELLS: PanelCell[] = ["stepper", "stepper", "switch", "stepper", "stepper", "sliderinput"];
+const SLIDER_PAIR: PanelCell[] = ["slider", "slider"];
 
 /**
  * Panels load on first use: each pulls its engine and rate tables, which
@@ -60,35 +143,35 @@ function LivePanelLoading() {
  */
 const MedicalLivePanel = dynamic(
   () => import("./MedicalLivePanel").then((m) => m.MedicalLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={MEDICAL_CELLS} /> },
 );
 const InsuranceLivePanel = dynamic(
   () => import("./InsuranceLivePanel").then((m) => m.InsuranceLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={SLIDER_PAIR} /> },
 );
 const CreditLivePanel = dynamic(() => import("./CreditLivePanel").then((m) => m.CreditLivePanel), {
   ssr: false,
-  loading: LivePanelLoading,
+  loading: () => <LivePanelLoading cells={SLIDER_PAIR} />,
 });
 const HouseholdLivePanel = dynamic(
   () => import("./HouseholdLivePanel").then((m) => m.HouseholdLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={MEDICAL_CELLS} /> },
 );
 const CreditCardLivePanel = dynamic(
   () => import("./CreditCardLivePanel").then((m) => m.CreditCardLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={SLIDER_PAIR} /> },
 );
 const CreditCardLimitLivePanel = dynamic(
   () => import("./CreditCardLimitLivePanel").then((m) => m.CreditCardLimitLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={["slider"]} /> },
 );
 const HomeLoanLivePanel = dynamic(
   () => import("./HomeLoanLivePanel").then((m) => m.HomeLoanLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={SLIDER_PAIR} /> },
 );
 const SimulateLivePanel = dynamic(
   () => import("./SimulateLivePanel").then((m) => m.SimulateLivePanel),
-  { ssr: false, loading: LivePanelLoading },
+  { ssr: false, loading: () => <LivePanelLoading cells={["select"]} /> },
 );
 
 const medicalInput = z.object({

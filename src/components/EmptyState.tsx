@@ -1,9 +1,9 @@
 "use client";
 
-import { BrandMark, Wordmark } from "./brand";
 import type { ReactNode } from "react";
 import {
   ArrowCounterClockwise,
+  ArrowRight,
   ArrowUpRight,
   Bank,
   Car,
@@ -57,21 +57,12 @@ export function EmptyState({
   return (
     <section aria-labelledby="start-heading" className="relative mx-auto w-full max-w-[47rem]">
       <div className="relative text-center">
-        {!ready && (
-          <div
-            aria-hidden
-            className="launch-mark absolute inset-0 z-10 items-center justify-center gap-1 bg-shell"
-          >
-            <BrandMark className="size-14" />
-            <Wordmark className="text-large-title" />
-          </div>
-        )}
+        {/* The launch splash lives in page.tsx now: it overlays the whole
+            desk until the chat id mints, so the server-rendered empty
+            state is never seen in place of a restored conversation. */}
         <h1 id="start-heading" className="text-balance text-large-title font-semibold text-ink">
           A smarter way to <span className="text-accent">compare.</span>
         </h1>
-        <p className="mx-auto mt-3 max-w-prose text-pretty text-body text-ink-muted sm:text-body">
-          See the costs and the catch. No sign-up or phone number needed.
-        </p>
       </div>
       <div className="relative mt-6 sm:mt-9">
         {typeof composer === "function" ? (
@@ -88,7 +79,6 @@ export function EmptyState({
           <motion.button
             type="button"
             disabled={!ready}
-            aria-describedby="entry-last-ask-action"
             onClick={() => dispatchFillIntent(lastAsk)}
             whileTap={{ scale: TAP_SCALE }}
             transition={SPRING_TACTILE}
@@ -100,24 +90,15 @@ export function EmptyState({
             >
               <ArrowCounterClockwise aria-hidden className="size-4.5" />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-              <span className="text-callout font-medium text-ink">Your last comparison</span>
-              <span className="max-w-full truncate text-footnote text-ink-muted">
-                Review your previous question before sending
-              </span>
+            <span className="min-w-0 flex-1 truncate text-callout font-medium text-ink">
+              Your last comparison
             </span>
-            <span id="entry-last-ask-action" className="sr-only">
-              Fills the box above with your last comparison. Check the details, then send when
-              ready.
-            </span>
+            <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
           </motion.button>
         </div>
       ) : null}
 
       <div role="group" aria-label="Example comparisons" className="relative mt-7">
-        <p className="mb-3 text-center text-caption text-ink-muted">
-          Try an example, then make it yours
-        </p>
         <div className="example-grid grid grid-cols-1 gap-2 min-[520px]:grid-cols-3">
           {[
             ENTRY_SUGGESTIONS[0],

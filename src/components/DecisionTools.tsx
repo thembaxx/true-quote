@@ -5,7 +5,14 @@ import dynamic from "next/dynamic";
 import { useQuoteDrop } from "./QuoteDrop";
 import { readRand } from "@/lib/entry-values";
 const DecisionReview = dynamic(() => import("./DecisionReview").then((m) => m.DecisionReview), {
-  loading: () => <p role="status">Opening decision…</p>,
+  // Reserve the measured loaded panel height (1162px mobile / 629px
+  // desktop, 15 Dec 2026 audit) so the disclosure does not jump when
+  // the review chunk lands.
+  loading: () => (
+    <p role="status" className="min-h-[1162px] lg:min-h-[629px]">
+      Opening decision…
+    </p>
+  ),
 });
 import { PlanPicker } from "./PlanPicker";
 import { useState, useEffect } from "react";
@@ -472,8 +479,7 @@ export function GpComparison({
             ? scope === "tab"
               ? "Saved in this tab."
               : "Saved on this device."
-            : "Device save failed. Keep this tab open."}{" "}
-          Select a scenario to restore it.
+            : "Device save failed. Keep this tab open."}
         </p>
       )}
       {removed && (
@@ -701,8 +707,8 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
         Compare with what I pay and set limits
       </summary>
       <p>
-        Use the same type of monthly payment. These checks compare prices only. A missing charge
-        cannot pass a limit. Your entries stay in this reply.
+        These checks compare prices only. A missing charge cannot pass a limit. Your entries stay in
+        this reply.
       </p>
       {Object.entries(quote.values).map(([key, value]) => {
         const label =

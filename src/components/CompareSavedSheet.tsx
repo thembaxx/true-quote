@@ -320,9 +320,6 @@ function KeepOne({
           aria-label="Keep one saved quote"
           className="flex flex-col gap-2.5 rounded-row border border-line bg-page/55 px-4 py-3.5"
         >
-          <p className="text-footnote text-ink-muted">
-            Keep one and remove the rest from the shelf. Cheapest first, with its catch.
-          </p>
           <ul className="flex flex-col gap-3">
             {group.quotes.map((quote, index) => (
               <li
@@ -561,9 +558,6 @@ export function CompareSavedSheet({
           <div className="flex flex-col items-start gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-left">
             <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
-            <p className="max-w-[34ch] text-footnote text-ink-muted">
-              Lock a quote you like and choose Save. It waits here while you compare the next one.
-            </p>
             <Button variant="secondary" size="sm" onClick={onClose} className="mt-1">
               Back to the comparison
             </Button>
@@ -813,9 +807,7 @@ export function CompareSavedSheet({
               <p className="text-callout font-medium text-ink">
                 Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
               </p>
-              <p className="text-footnote text-ink-muted">
-                This cannot be undone. The quotes stay in your comparison until you clear them.
-              </p>
+              <p className="text-footnote text-ink-muted">This cannot be undone.</p>
             </div>
             <div className="flex w-full items-center justify-between gap-3">
               <Button variant="ghost" size="sm" onClick={() => setConfirmClear(false)}>

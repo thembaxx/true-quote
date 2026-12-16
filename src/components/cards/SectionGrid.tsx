@@ -16,8 +16,7 @@ import {
 } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Card } from "@/components/ui/Card";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { DeckCardSkeleton } from "@/components/cards/ResultSkeleton";
 import { useStreaming } from "@/components/streaming-context";
 import {
   DeckRegistrationProvider,
@@ -628,10 +627,6 @@ export function SectionGrid({
           <p className="text-callout font-semibold text-ink">
             This comparison couldn&apos;t be laid out
           </p>
-          <p className="max-w-prose text-body text-ink-muted">
-            The answer came back in a shape we could not read, so nothing here is treated as a
-            quote. Ask again and it will be rebuilt from the source datasets.
-          </p>
         </div>
         <motion.button
           type="button"
@@ -880,7 +875,7 @@ export function SectionGrid({
               aria-hidden
               exit={{ opacity: 0 }}
               transition={{ duration: duration.micro, ease: ease.out }}
-              className="grid w-full gap-4 sm:grid-cols-2"
+              className="grid w-full gap-4 md:grid-cols-2"
             >
               {[0, 1].map((index) => (
                 <motion.div
@@ -889,27 +884,11 @@ export function SectionGrid({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...spring.gentle, delay: staggerFastDelay(index) }}
                 >
-                  <Card className="grid min-h-[260px] grid-rows-[auto_auto_1fr_auto] px-5 py-4">
-                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4">
-                      <Skeleton className="size-12 shrink-0 rounded-tile" />
-                      <div className="flex min-w-0 flex-col gap-2">
-                        <Skeleton className="h-3.5 w-3/5" />
-                        <Skeleton className="h-3 w-2/5" />
-                      </div>
-                      <Skeleton className="h-5 w-8 self-start rounded-md" />
-                    </div>
-                    <div className="mb-3.5 flex flex-col gap-2 rounded-row border border-warn/15 bg-warn-soft/35 px-3.5 py-3">
-                      <Skeleton className="h-2.5 w-16" />
-                      <Skeleton className="h-2.5 w-full" />
-                      <Skeleton className="h-2.5 w-4/5" />
-                    </div>
-                    <div className="border-t border-line/80 pt-3.5">
-                      <Skeleton className="h-8 w-2/5" />
-                    </div>
-                    <div className="mt-4 border-t border-line/80 pt-3.5">
-                      <Skeleton className="h-11 w-full rounded-control" />
-                    </div>
-                  </Card>
+                  {/* Same card as ResultSkeleton, sized to the measured
+                      first-card heights (744 mobile deck / 669 md /
+                      645 lg / 533 xl featured) — the chrome above it
+                      (header, filters, pager) is already rendered. */}
+                  <DeckCardSkeleton className="min-h-[744px] md:min-h-[669px] lg:min-h-[645px] xl:min-h-[533px]" />
                 </motion.div>
               ))}
             </motion.div>
@@ -925,12 +904,7 @@ export function SectionGrid({
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
-              <div className="flex flex-col gap-1">
-                <p className="text-title-3 font-bold text-ink">Nothing matched these details</p>
-                <p className="max-w-prose text-body text-ink-muted">
-                  Raise the budget or change your details below and the options will fill in.
-                </p>
-              </div>
+              <p className="text-title-3 font-bold text-ink">Nothing matched these details</p>
             </div>
             <motion.button
               type="button"

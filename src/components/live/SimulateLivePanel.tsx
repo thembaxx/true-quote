@@ -51,9 +51,6 @@ export function SimulateLivePanel({
           <p className="text-footnote font-medium text-ink">
             {plan.scheme} {plan.plan}
           </p>
-          <p className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
-            Pick an event. The scheme’s share and yours recompute from the same benchmark costs.
-          </p>
         </div>
         <Segmented
           label="Healthcare scenario"

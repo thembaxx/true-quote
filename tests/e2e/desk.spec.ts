@@ -8,9 +8,9 @@ test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
 
   // First visit lands on the hero; the setup is opt-in, never auto-opened.
-  await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
+    0,
+  );
   // The tap can land before hydration on slow engines and be swallowed;
   // force-click (harmless once the dialog covers the button) and poll
   // until the dialog actually opens instead of asserting on one click.
@@ -18,7 +18,7 @@ test("the desk renders its empty state", async ({ page }) => {
     .poll(
       async () => {
         await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
       },
       { timeout: 15_000 },
     )
@@ -177,7 +177,7 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
     .poll(
       async () => {
         await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
       },
       { timeout: 15_000 },
     )
@@ -214,15 +214,15 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
       .getByRole("region", { name: "Comparison results" })
       .getByText(/network hospital restrictions/),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
+    0,
+  );
 
   // Done on this device: a reload without the URL snapshot keeps it closed.
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
+    0,
+  );
 });
 
 test("settings replays onboarding and an abort keeps the saved calibration", async ({ page }) => {
@@ -262,7 +262,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
 
   // Pre-filled from the saved calibration: car is already chosen.
   await expect(
-    page.getByRole("heading", { name: "Side-by-side quotes, catch first." }),
+    page.getByRole("heading", { name: "What would you like to compare?" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
@@ -330,7 +330,7 @@ test("the desk renders at phone width", async ({ page }) => {
     .poll(
       async () => {
         await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "Side-by-side quotes, catch first." }).count();
+        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
       },
       { timeout: 15_000 },
     )

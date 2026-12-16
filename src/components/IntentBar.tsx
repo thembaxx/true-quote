@@ -695,16 +695,13 @@ export function IntentBar({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -2 }}
                 transition={spring.gentle}
-                className="squircle absolute inset-x-0 bottom-full z-30 mb-2 max-h-[min(26rem,72vh)] overflow-y-auto rounded-card border border-line-strong bg-shell p-1.5 shadow-rest"
+                className="squircle absolute inset-x-0 bottom-full z-30 mb-2 max-h-[min(26rem,72vh)] overflow-y-auto overscroll-contain rounded-card border border-line-strong bg-shell p-1.5 shadow-rest"
               >
                 <p className="px-3 pb-1 pt-2 text-caption font-semibold text-ink-subtle">
                   Saved checks
                 </p>
                 {savedChecks.length === 0 ? (
-                  <p className="px-3 py-2 text-footnote text-ink-muted">
-                    No saved checks yet. Compare the same thing a few times and the offer to save it
-                    appears on the checked turn.
-                  </p>
+                  <p className="px-3 py-2 text-footnote text-ink-muted">No saved checks yet</p>
                 ) : (
                   <>
                     <ul className="flex flex-col">
@@ -1132,10 +1129,7 @@ export function IntentBar({
 
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">
-              <p className="text-field text-ink">
-                The photo stays on this device. Nothing was uploaded. Choose the cover shown in your
-                photo.
-              </p>
+              <p className="text-field text-ink">Nothing was uploaded.</p>
               <label htmlFor="photo-current-cover" className="text-field font-medium text-ink">
                 Current cover in the photo
               </label>

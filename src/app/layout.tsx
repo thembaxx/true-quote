@@ -1,8 +1,47 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { type ReactNode } from "react";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
+import localFont from "next/font/local";
+
+// Geist Sans is the geist package's own localFont definition with
+// `display: "optional"`: the size-adjusted fallback already matches
+// Geist's metrics closely, but at slow-connection arrival times the
+// swap still flipped line breaks on text-heavy pages and shoved
+// everything below the paragraph down a line (measured CLS 0.012–0.032
+// on privacy/help/data-usage under Slow 3G). Optional keeps the first
+// load on the fallback instead of moving the page; the preload means
+// fast and repeat loads (font cached) still get Geist immediately.
+const GeistSans = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  display: "optional",
+});
+
+// Geist Mono is the geist package's own localFont definition with
+// preloading turned off: nothing above the fold on any route renders in
+// mono (it is the receipt reference, code blocks, audit timestamps and
+// graph-frame labels), so its ~70KB must not compete with the entry
+// scripts on a slow connection. It still loads on first use and swaps
+// in under the same fallback stack the package declares.
+const GeistMono = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
+  fallback: [
+    "ui-monospace",
+    "SFMono-Regular",
+    "Roboto Mono",
+    "Menlo",
+    "Monaco",
+    "Liberation Mono",
+    "DejaVu Sans Mono",
+    "Courier New",
+    "monospace",
+  ],
+  weight: "100 900",
+  preload: false,
+});
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -16,9 +55,11 @@ const Analytics = () => null;
 // throughout). Geist Sans carries display, prose, labels and
 // figures; Geist Mono only where a fixed advance matters: the quote
 // reference, code, the audit timestamps and the graph frames. Both are
-// variable fonts self-hosted by next/font (via the geist package), so no
-// request leaves for Google Fonts at runtime and the low-bandwidth cost
-// is one file per cut.
+// variable fonts self-hosted by next/font (both cuts defined above from
+// the geist package files: mono so it is not preloaded, sans so it is
+// `optional`), so no request leaves for Google Fonts at runtime and the
+// low-bandwidth cost is one file per cut, with only the sans on the
+// critical path.
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -100,7 +141,7 @@ export const viewport: Viewport = {
  * Runs before hydration; the html element carries suppressHydrationWarning
  * because the attribute is set outside React.
  */
-const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!sessionStorage.getItem("truequote.chat")&&performance.getEntriesByType("navigation")[0]?.type==="navigate"&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)document.documentElement.dataset.cold="1"}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 /**
  * Structured data for search and answer engines: who operates QuoteDesk,

@@ -33,9 +33,6 @@ export default function DeskError({
             <h1 className="font-sans text-title-2 font-bold text-ink">
               We couldn’t show your comparison
             </h1>
-            <p className="max-w-narrow text-body text-ink-muted">
-              Your saved comparison is still in this tab. Try again to pick up where you left off.
-            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 px-1 pb-1">

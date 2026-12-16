@@ -43,9 +43,6 @@ export default function HelpPage() {
         <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
           How QuoteDesk works
         </h1>
-        <p className="mt-5 max-w-wide text-body text-ink-muted">
-          Find out how we compare costs, check figures and handle your details.
-        </p>
 
         <HelpGraphic />
 

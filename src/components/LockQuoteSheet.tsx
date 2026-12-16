@@ -481,10 +481,6 @@ export function LockQuoteSheet({
               <h3 id="lock-details" className="font-sans text-title-3 font-bold text-ink">
                 A few details {quote.provider} uses
               </h3>
-              <p className="mt-1 text-footnote text-ink-muted">
-                Optional. Filled from your saved profile where known, and stored with your summary.
-                Nothing here is sent anywhere on its own.
-              </p>
               <motion.button
                 type="button"
                 onClick={() => {

@@ -391,6 +391,11 @@
     background: var(--color-canvas);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* The desk is an app surface, not a document to pull-refresh: root
+     * overscroll stays put, and inner scrollers opt back in with
+     * overscroll-contain where they own their scroll (Sheet, dropdowns). */
+    overscroll-behavior: none;
   }
 
   body {
@@ -401,6 +406,30 @@
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+    overscroll-behavior: none;
+  }
+
+  /* Touch foundation. `manipulation` removes the double-tap-zoom wait on
+   * controls (the 300ms-class tap delay); suppression of text selection
+   * and the long-press callout applies to controls only — prose stays
+   * selectable. Press feedback itself comes from each control's own
+   * :active/whileTap, now that the tap highlight is gone. */
+  button,
+  a,
+  [role="button"],
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"],
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   h1,
@@ -1512,6 +1541,49 @@
 [data-cold] .launch-mark {
   display: flex;
   background: var(--color-canvas, Canvas);
+}
+/* The splash only stands in until hydration mints the chat id; on a slow
+ * connection that can take many seconds, during which the server-rendered
+ * desk underneath waits invisible. Dismiss it by CSS alone after a grace
+ * period hydration always beats locally, so slow networks reveal the real
+ * page instead of holding a logo. */
+@keyframes q-launch-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+[data-cold] .launch-mark {
+  animation: q-launch-out var(--duration-short) ease-out 3s forwards;
+}
+
+/* Returning-visit geometry reserve. The inline script sets data-resume
+ * when this tab already has a chat; the server cannot know that, so it
+ * renders the full-bleed welcome main, and hydration would swap in the
+ * narrower conversation column (measured CLS 0.113 on desktop). Reserve
+ * the conversation column's exact box from first paint — invisible
+ * behind the splash — and DeskSession clears the attribute in the same
+ * commit that swaps the class, so the box never moves. Values mirror
+ * the hasMessages mainClass in page.tsx (max-w + paddings per breakpoint). */
+html[data-resume] main#main {
+  margin-inline: auto;
+  max-width: 52rem;
+  padding: 0.5rem 1rem 1.5rem;
+}
+@media (min-width: 40rem) {
+  html[data-resume] main#main {
+    padding: 1.25rem 2rem 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-resume] main#main {
+    padding-inline: 3rem;
+  }
+}
+@media (min-width: 80rem) {
+  html[data-resume] main#main {
+    max-width: 68rem;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes q-arrive {

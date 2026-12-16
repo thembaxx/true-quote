@@ -529,24 +529,11 @@ export function OnboardingFlow({
     onDismiss(step);
   };
 
-  const stepSubtext = (slide: Step): string =>
-    slide === 1
-      ? "What would you like to compare?"
-      : slide === 2
-        ? "Choose the costs you care about, or skip this step."
-        : category === "car"
-          ? "How much is the car worth?"
-          : category === "loan"
-            ? "How much do you need and for how long?"
-            : category === "card"
-              ? draft.cardIntent === "limit"
-                ? "What credit limit would you like?"
-                : "How much do you owe and what can you pay each month?"
-              : "Who needs cover?";
-
+  // Headings carry the question; the controls below are labelled, so no
+  // subtext paragraph is needed under them.
   const slideTitle = (slide: Step): string =>
     slide === 1
-      ? "Side-by-side quotes, catch first."
+      ? "What would you like to compare?"
       : slide === 2
         ? "Which catch matters most to you?"
         : "Check your details";
@@ -580,10 +567,6 @@ export function OnboardingFlow({
       }
     }
   })();
-
-  // Step 1's catch example, inside the subtext (always above the fold:
-  // an under-the-rows preview would sit below it on phone heights).
-  const categoryLeadCatch = category ? CATCHES_FOR_CATEGORY[category][0] : null;
 
   const renderSlide1 = () => (
     <>
@@ -890,9 +873,6 @@ export function OnboardingFlow({
             );
           })}
         </div>
-        <p className="mt-4 text-footnote text-ink-muted">
-          No picks? Show quotes anyway: every card still leads with its own catch, picked or not.
-        </p>
       </div>
     );
   };
@@ -1050,19 +1030,6 @@ export function OnboardingFlow({
                       >
                         {slideTitle(step)}
                       </h2>
-                      <p className="mt-2 max-w-[44ch] text-body text-ink-muted [@media(max-height:700px)]:mt-1 [@media(max-height:700px)]:text-footnote">
-                        {stepSubtext(step)}
-                        {step === 1 && categoryLeadCatch && (
-                          <>
-                            {" "}
-                            <span className="inline-block">
-                              Catch first, e.g.{" "}
-                              {CATCH_LABELS[categoryLeadCatch].charAt(0).toLowerCase()}
-                              {CATCH_LABELS[categoryLeadCatch].slice(1)}.
-                            </span>
-                          </>
-                        )}
-                      </p>
                       {renderSlide(step)}
                     </StepTransition>
                   </div>

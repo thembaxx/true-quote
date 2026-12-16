@@ -100,14 +100,10 @@ export function Branches({
         <span className="min-w-0 wrap-anywhere">Branches · {current.name}</span>
       </summary>
       <div className="space-y-3 px-2 pb-2 text-body">
-        <p>
-          Try a different follow-up. Branches include your chat and profile. Delete saved copies on
-          the start screen.
-        </p>
         <label className="flex min-h-11 items-center gap-2">
           <input
             type="checkbox"
-            className="size-5"
+            className="size-5 shrink-0"
             checked={session}
             onChange={(e) => {
               try {

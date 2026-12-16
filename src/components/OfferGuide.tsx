@@ -93,9 +93,6 @@ export function OfferGuide({ offer }: { offer: InlineOffer }) {
           {guide.month} · {formatZar(offer.monthlyZar)}
         </p>
       </div>
-      <p className="text-ink-muted">
-        This short guide leaves the provider terms in their original language.
-      </p>
     </details>
   );
 }

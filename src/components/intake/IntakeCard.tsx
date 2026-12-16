@@ -551,12 +551,7 @@ export function IntakeCard({
             transition={stepTransition}
             className="flex flex-col gap-4"
           >
-            <div className="flex flex-col">
-              <h3 className="text-title-3 font-bold text-ink">No extra details needed</h3>
-              <p className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
-                The details already given cover this question.
-              </p>
-            </div>
+            <h3 className="text-title-3 font-bold text-ink">No extra details needed</h3>
             <div className="flex items-center gap-2 pt-1">
               <Button
                 fullWidth
@@ -596,9 +591,6 @@ export function IntakeCard({
               >
                 Check your details
               </h3>
-              <p className="mt-1 max-w-wide text-footnote text-ink-muted">
-                Check these before we compare.
-              </p>
               <p className="mt-1 max-w-wide text-footnote text-ink-subtle">
                 Used for this comparison only. Nothing is sent to a provider.
               </p>

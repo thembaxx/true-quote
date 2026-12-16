@@ -27,9 +27,6 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
           </li>
         ))}
       </ul>
-      <p className="mt-1.5 text-caption text-ink-muted">
-        Catches before any price. Compare all options below for the amounts.
-      </p>
     </details>
   );
 }

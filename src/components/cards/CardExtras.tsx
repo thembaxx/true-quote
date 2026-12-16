@@ -215,8 +215,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
  * budget, cut at a sentence boundary, with the rest behind Read full catch;
  * whole at every wider width (globals.css owns which part hides). Expansion
  * bridges the height change instead of teleporting it: the wrapper's
- * measured height animates over the medium duration on ease.out while the
- * text reflows underneath. Reduced motion snaps, as elsewhere.
+ * measured height animates over the short duration on ease.out while the
+ * text reflows underneath. (The medium duration's tail spilled past the
+ * 500ms post-input window and registered as layout shift; 200ms keeps the
+ * bridge and lands inside it.) Reduced motion snaps, as elsewhere.
  */
 export function CatchBlock({
   text,
@@ -265,7 +267,7 @@ export function CatchBlock({
       // the inner content never scrolls or moves horizontally.
       // react-doctor-disable-next-line react-doctor/no-layout-property-animation
       const anim = wrap.animate([{ height: `${from}px` }, { height: `${to}px` }], {
-        duration: duration.medium * 1000,
+        duration: duration.short * 1000,
         easing: `cubic-bezier(${ease.out.join(", ")})`,
       });
       animRef.current = anim;
@@ -341,7 +343,7 @@ export function CatchBlock({
                 ? `Show less of the catch for ${provider} ${name}`
                 : `Read full catch for ${provider} ${name}`
             }
-            className="card-sheet-open mt-1.5 min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="card-sheet-open mt-1.5 inline-flex min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {catchExpanded ? "Show less" : "Read full catch"}
           </motion.button>
