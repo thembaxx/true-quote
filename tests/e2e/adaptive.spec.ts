@@ -4,6 +4,7 @@ import { openReady } from "./open-ready";
 test("composer updates only the chosen draft value", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
+  await openReady(page);
   const box = page.getByLabel("What are you comparing?");
   await box.fill("Compare a personal loan of R50 000 over 36 months");
   const editor = page.getByRole("group", { name: "Draft details" });
@@ -41,6 +42,7 @@ test("chart and exact visits stay in sync", async ({ page }) => {
     sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
   }, fixture);
   await page.reload();
+  await openReady(page);
   await page.getByText("Can GP visits change which plan costs less?").click();
   const chart = page.getByRole("slider", { name: /Explore annual difference/ });
   await chart.press("End");
@@ -51,6 +53,7 @@ test("chart and exact visits stay in sync", async ({ page }) => {
 
 test("household reuse requires a tap and respects tab-only mode", async ({ page }) => {
   await page.goto("/");
+  await openReady(page);
   await page.evaluate(() =>
     localStorage.setItem("truequote.household-counts", JSON.stringify({ adults: 2, children: 1 })),
   );
@@ -63,6 +66,7 @@ test("household reuse requires a tap and respects tab-only mode", async ({ page 
   await box.fill("");
   await page.evaluate(() => sessionStorage.setItem("truequote.tabOnly", "1"));
   await page.reload();
+  await openReady(page);
   await box.focus();
   await expect(shortcut).toHaveCount(0);
 });
@@ -76,6 +80,7 @@ test("an old rate source cannot create a new decision report", async ({ page }) 
     );
   }, fixture);
   await page.reload();
+  await openReady(page);
   await expect(page.getByText(/Rate source changed/)).toBeVisible();
   await expect(page.getByText("Review decision", { exact: true })).toHaveCount(0);
 });
@@ -86,6 +91,7 @@ test("monthly limits show the gap on each side without sending a prompt", async 
     sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
   }, fixture);
   await page.reload();
+  await openReady(page);
   await page.getByText("Ask about a figure or check my budget", { exact: true }).click();
   await page.getByText("Compare with what I pay and set limits", { exact: true }).click();
   await page.getByLabel("Monthly payment limit (R)", { exact: true }).fill("7000");
