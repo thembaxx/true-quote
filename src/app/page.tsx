@@ -1937,7 +1937,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   onSubmit={submitIntent}
                                   onStop={halt}
                                   dock="docked"
-                                  whatIfAvailable={liveAvailable && !annualSummary}
+                                  whatIfAvailable={liveAvailable}
                                   onWhatIf={openWhatIf}
                                   savedChecks={
                                     savedChecksReady ? savedChecksState.checks : undefined
