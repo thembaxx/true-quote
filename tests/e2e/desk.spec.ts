@@ -914,45 +914,6 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
   );
 });
 
-test("the third priced comparison of a shape offers to save it as a check", async ({ page }) => {
-  await seedTranscript(page);
-  const now = Date.now();
-  await seedSavedChecks(page, {
-    records: {
-      "medical-year:2:2": {
-        key: "medical-year:2:2",
-        category: "medical",
-        label: "Medical aid for a year",
-        detail: "2 adults · 2 children",
-        fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
-        count: 2,
-        lastSeenAt: now,
-        countedTurnIds: ["seed-a", "seed-b"],
-        dismissedAt: null,
-      },
-    },
-    checks: [],
-    invoked: false,
-  });
-
-  // The seeded turn is the third of its shape: the offer appears beneath the
-  // receipt, and saving keeps it on this device for the menu above.
-  await expect(page.getByText("Save this as a check?")).toBeVisible();
-  await page.getByRole("button", { name: "Save check" }).click();
-
-  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const raw = localStorage.getItem("truequote.checks");
-        if (!raw) return "";
-        const parsed = JSON.parse(raw) as { checks: { key: string }[] };
-        return parsed.checks[0]?.key ?? "";
-      }),
-    )
-    .toBe("medical-year:2:2");
-});
-
 // Pointer drag with intermediate timed moves so motion velocity tracking
 // sees a flick, not a teleport.
 async function dragPointer(

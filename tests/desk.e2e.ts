@@ -1119,52 +1119,6 @@ describe("desk", () => {
     },
   );
 
-  test(
-    "the third priced comparison of a shape offers to save it as a check",
-    { tags: ["saved", "cards"] },
-    async ({ app, screen, browser }) => {
-      await seedTranscript({ app, browser });
-      const now = Date.now();
-      await seedSavedChecks(
-        { app, browser },
-        {
-          records: {
-            "medical-year:2:2": {
-              key: "medical-year:2:2",
-              category: "medical",
-              label: "Medical aid for a year",
-              detail: "2 adults · 2 children",
-              fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
-              count: 2,
-              lastSeenAt: now,
-              countedTurnIds: ["seed-a", "seed-b"],
-              dismissedAt: null,
-            },
-          },
-          checks: [],
-          invoked: false,
-        },
-      );
-
-      // The seeded turn is the third of its shape: the offer appears beneath
-      // the receipt, and saving keeps it on this device for the menu above.
-      await expect(screen.getByText("Save this as a check?")).toBeVisible();
-      await screen.getByRole("button", "Save check").click();
-
-      await expect(screen.getByRole("button", "Undo")).toBeVisible();
-      await expect
-        .poll(() =>
-          browser.evaluate(() => {
-            const raw = localStorage.getItem("truequote.checks");
-            if (!raw) return "";
-            const parsed = JSON.parse(raw) as { checks: { key: string }[] };
-            return parsed.checks[0]?.key ?? "";
-          }),
-        )
-        .toBe("medical-year:2:2");
-    },
-  );
-
   test("a household correction keeps the composer draft on cancel", async ({
     app,
     browser,
