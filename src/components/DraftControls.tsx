@@ -7,11 +7,13 @@ const tap =
   "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-body font-medium text-accent hover:bg-accent-soft active:bg-accent-soft";
 export function DraftControls({
   text,
+  profile,
   followUp,
   medicalPlans,
   fill,
 }: {
   text: string;
+  profile?: import("@/lib/profile").Profile;
   followUp: boolean;
   medicalPlans?: number;
   fill: (v: string) => void;
@@ -21,6 +23,23 @@ export function DraftControls({
   const fields = draftFields(text);
   const [original, start] = useState("");
   const field = original === text ? fields[index] : undefined;
+  const changes = fields
+    .filter((f) => f.unit === "child" || f.unit === "adult")
+    .flatMap((f) => {
+      const previous = f.unit === "adult" ? profile?.adults : profile?.children;
+      if (
+        previous === undefined ||
+        previous === f.amount ||
+        previous === (f.unit === "adult" ? 1 : 0) ||
+        fields.filter((v) => v.unit === f.unit).length !== 1
+      )
+        return [];
+      const restore = applyDraftField(text, f, String(previous));
+      return restore ? [{ restore, label: f.label, previous, next: f.amount }] : [];
+    });
+  const conflict = ["child", "adult"].some(
+    (unit) => new Set(fields.filter((f) => f.unit === unit).map((f) => f.amount)).size > 1,
+  );
   const hint = draftHint(text, followUp, medicalPlans);
   const [hidden, hide] = useState(false);
   if (hidden || (!fields.length && !hint)) return null;
@@ -31,6 +50,23 @@ export function DraftControls({
   }
   return (
     <div className="draft-controls min-w-0 text-body" aria-label="Draft details" role="group">
+      {conflict && (
+        <p className="text-catch">
+          Different household counts appear here. Check the details or describe the alternatives
+          separately.
+        </p>
+      )}
+      {!field &&
+        changes.map((c) => (
+          <div key={c.label} className="flex flex-wrap items-center gap-x-2">
+            <span>
+              {c.label} · {c.previous} in your profile, {c.next} in this draft
+            </span>
+            <button className={tap} type="button" onClick={() => fill(c.restore)}>
+              Use profile value
+            </button>
+          </div>
+        ))}
       {field ? (
         <div
           className="rounded-input bg-inset px-2 py-1"

@@ -14,6 +14,12 @@ const commands = [
   ["cheapest", "Show me the cheapest"],
   ["gp", "Can GP visits change the ranking?"],
   ["network", "Is my hospital covered?"],
+  ["scenarios"],
+  ["costs"],
+  ["benefits"],
+  ["switching"],
+  ["risks"],
+  ["inputs"],
 ];
 const tap =
   "block w-full min-h-11 rounded-control px-2 text-left text-body hover:bg-inset active:bg-accent-soft";
@@ -49,8 +55,9 @@ export default function ComposerCommands({
     .filter(
       ([k, v]) =>
         (k + " " + v).toLowerCase().includes(q) &&
-        (!["gp", "network"].includes(k) || latest?.offers[0].category === "medical") &&
+        (!["gp", "network", "benefits"].includes(k) || latest?.offers[0].category === "medical") &&
         (!["gp", "compare", "decide"].includes(k) || (latest?.offers.length ?? 0) > 1) &&
+        (k !== "switching" || latest?.offers[0].category !== "credit") &&
         (k !== "changes" || rows.length > 1),
     );
   return (

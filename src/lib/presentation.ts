@@ -18,6 +18,7 @@ export interface Focus {
   product?: string;
   field?: string;
   ordinal?: number;
+  panel?: "studio" | "costs" | "benefits" | "switching" | "risks" | "inputs";
   compare?: boolean;
   network?: boolean;
 }
@@ -46,6 +47,31 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
   )
     return null;
   const base = { turn: source, product: reply?.productId };
+  const panels = [
+    [
+      "studio",
+      /^(?:explore scenarios|scenario studio|stress[ -]test my budget|compare scenarios|simulate claims|show my scenarios)$/,
+    ],
+    [
+      "costs",
+      /^(?:show cost breakdown|show (?:my |the )?payment calendar|break down (?:the |my )?costs?|stress[ -]test (?:my |the )?loan|show (?:the )?repayment schedule)$/,
+    ],
+    [
+      "benefits",
+      /^(?:compare benefit cover|compare benefits|what (?:do i lose|am i losing)|show (?:the )?coverage differences)$/,
+    ],
+    ["switching", /^(?:is switching worth it|when would i break even)$/],
+    [
+      "risks",
+      /^(?:what could go wrong|where could this go wrong|what is the catch|what's the catch|find the hidden costs|what haven't i considered)$/,
+    ],
+    [
+      "inputs",
+      /^(?:show assumptions|what did you assume|which inputs did you use|show my inputs)$/,
+    ],
+  ] as const;
+  for (const [panel, pattern] of panels)
+    if (pattern.test(q)) return { ...base, kind: "explore", panel };
   const ordinal =
     /^(?:why is|explain|show me|compare) (?:the )?(first|second|third|fourth|fifth)(?: (?:one|offer|option|plan))?(?: (?:cheaper|more expensive|better))?$/.exec(
       q,

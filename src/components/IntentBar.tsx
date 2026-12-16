@@ -124,6 +124,7 @@ export function IntentBar({
   onSubmit,
   onStop,
   chatId,
+  profile,
   online = true,
   dock = "inline",
   setup,
@@ -139,6 +140,7 @@ export function IntentBar({
   onClearSavedChecks,
 }: {
   chatId?: string | null;
+  profile?: import("@/lib/profile").Profile;
   online?: boolean;
   busy: boolean;
   streaming: boolean;
@@ -1022,11 +1024,13 @@ export function IntentBar({
             !busy &&
             value.trim() && (
               <DraftControls
+                profile={profile}
                 medicalPlans={medicalPlans}
                 text={value}
                 followUp={dock === "docked"}
                 fill={(v) => {
                   stopFill();
+                  if (value !== v) remember({ before: value, after: v });
                   setValue(v);
                   focusField();
                 }}

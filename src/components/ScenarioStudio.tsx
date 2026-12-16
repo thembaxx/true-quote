@@ -11,7 +11,20 @@ import { useQuoteDrop } from "./QuoteDrop";
 const field =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 tabular-nums";
 const action = "min-h-11 text-left font-medium text-accent hover:underline disabled:text-ink-muted";
-type Trial = { name: string; limit: string; extra: string; claims: number };
+type Snapshot = { limit: string; extra: string; claims: number };
+type Trial = Snapshot & { name: string; versions?: Snapshot[] };
+function validSnapshot(x: Snapshot) {
+  return (
+    !!x &&
+    typeof x.limit === "string" &&
+    readRand(x.limit) !== null &&
+    typeof x.extra === "string" &&
+    readRand(x.extra) !== null &&
+    Number.isInteger(x.claims) &&
+    x.claims >= 0 &&
+    x.claims <= 12
+  );
+}
 function load(key: string | undefined) {
   try {
     const rows = key && JSON.parse(sessionStorage.getItem(key) ?? "[]");
@@ -22,13 +35,11 @@ function load(key: string | undefined) {
             x &&
             typeof x.name === "string" &&
             x.name.length <= 48 &&
-            typeof x.limit === "string" &&
-            readRand(x.limit) !== null &&
-            typeof x.extra === "string" &&
-            readRand(x.extra) !== null &&
-            Number.isInteger(x.claims) &&
-            x.claims >= 0 &&
-            x.claims <= 12,
+            validSnapshot(x) &&
+            (!x.versions ||
+              (Array.isArray(x.versions) &&
+                x.versions.length <= 5 &&
+                x.versions.every(validSnapshot))),
         )
         .slice(0, 6);
   } catch {}
@@ -38,10 +49,12 @@ const money = (v: number) => formatZar(Math.abs(v));
 export function ScenarioStudio({
   offers,
   scope,
+  expanded,
   close,
 }: {
   offers: InlineOffer[];
   scope?: string;
+  expanded?: boolean;
   close?: () => void;
 }) {
   const key = scope && scope + ".trials";
@@ -97,7 +110,7 @@ export function ScenarioStudio({
   const valid = live.length === offers.length && !!draft.name.trim();
   const existing = saved.findIndex((t) => t.name.toLowerCase() === draft.name.trim().toLowerCase());
   return (
-    <details className="border-t border-line">
+    <details open={expanded} className="border-t border-line">
       <summary className={action}>Scenario Studio · {saved.length} saved</summary>
       <div className="space-y-3 py-2">
         <p>
@@ -216,7 +229,18 @@ export function ScenarioStudio({
           className={action}
           disabled={!valid || (existing < 0 && saved.length >= 6)}
           onClick={() => {
-            const t = { ...draft, name: draft.name.trim() };
+            const old = saved[existing];
+            const t: Trial = {
+              name: draft.name.trim(),
+              limit: draft.limit,
+              extra: draft.extra,
+              claims: draft.claims,
+            };
+            if (old)
+              t.versions = [
+                { limit: old.limit, extra: old.extra, claims: old.claims },
+                ...(old.versions ?? []),
+              ].slice(0, 5);
             commit(existing < 0 ? [...saved, t] : saved.map((x, i) => (i === existing ? t : x)));
           }}
         >
@@ -245,6 +269,26 @@ export function ScenarioStudio({
               {money(readRand(t.limit)!)} budget · {money(readRand(t.extra)!)} other costs
               {insurance ? " · " + t.claims + " claims" : ""}
             </p>
+            {!!t.versions?.length && (
+              <details>
+                <summary className={action}>Earlier versions · {t.versions.length}</summary>
+                <p>
+                  Load an earlier version to preview it. Update the scenario to keep that version.
+                </p>
+                {t.versions.map((v, j) => (
+                  <button
+                    key={j}
+                    type="button"
+                    className={action + " block"}
+                    onClick={() => edit({ ...v, name: t.name })}
+                  >
+                    Load {j + 1} {j === 0 ? "change" : "changes"} ago · {money(readRand(v.limit)!)}{" "}
+                    budget · {money(readRand(v.extra)!)} costs
+                    {insurance ? " · " + v.claims + " claims" : ""}
+                  </button>
+                ))}
+              </details>
+            )}
             {results(t).map(({ o, left, annual }, j) => {
               const delta = live[j] ? toZar(toCents(live[j].left) - toCents(left)) : 0;
               return (

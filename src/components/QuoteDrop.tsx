@@ -97,7 +97,26 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 }}
               />
             </label>
-            <LocalQuotes file={file} reopen={(f) => open([...(files ?? []), f])} />
+            <LocalQuotes
+              file={file}
+              reopen={(f) => {
+                const prior = files.findIndex(
+                  (x) =>
+                    x.name === f.name && x.size === f.size && x.lastModified === f.lastModified,
+                );
+                if (prior >= 0) {
+                  select(prior);
+                  return;
+                }
+                if (files.length >= 4) {
+                  notify("Remove a document before opening another.");
+                  return;
+                }
+                set([...files, f]);
+                select(files.length);
+                notify("");
+              }}
+            />
             {message && <p role="status">{message}</p>}
             {files.length > 0 && (
               <p>

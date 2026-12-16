@@ -130,3 +130,13 @@ it("keeps shared-device work in the tab and refuses a newer tree from another ta
   expect(() => restoreTree(copy)).toThrow();
   expect(archives()[0].at).toBe(copy.at + 1);
 });
+
+it("opens legacy comparisons but rejects unsupported versions without changing the active branch", () => {
+  seed();
+  switchBranch("root", "fork", null, { after: "first", name: "Fork" });
+  const a = archives()[0];
+  expect(a.version).toBe(1);
+  expect(() => restoreTree({ ...a, version: 2 })).toThrow("Unsupported");
+  expect(sessionStorage.getItem("truequote.chat")).toBe("fork");
+  expect(() => restoreTree({ ...a, version: undefined })).not.toThrow();
+});

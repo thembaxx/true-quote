@@ -29,7 +29,36 @@ const questions = [
   "Check once-off charges and waiting periods",
   "Confirm the effective date and payment terms",
 ];
-function Switching({ offer }: { offer: InlineOffer }) {
+export function Benefits({ offers, expanded }: { offers: InlineOffer[]; expanded?: boolean }) {
+  return (
+    <details open={expanded}>
+      <summary className={action}>Compare benefit cover</summary>
+      <p className="text-catch">
+        The listed shares can depend on networks, limits and provider charges. A missing share means
+        the comparison cannot confirm it.
+      </p>
+      <dl className="divide-y divide-line">
+        {OFFER_NUMERIC_ATTRIBUTES.filter((f) => f.key.endsWith("CoverPct")).map((f) => (
+          <div className="py-2" key={f.key}>
+            <dt className="font-medium">{f.label}</dt>
+            {offers.map((o) => {
+              const value = metricValue(o, f.key);
+              return (
+                <dd key={o.productId} className="flex flex-wrap justify-between gap-2">
+                  <span>{o.name}</span>
+                  <strong>
+                    {value === null || value > 100 ? "Check with provider" : value + "%"}
+                  </strong>
+                </dd>
+              );
+            })}
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: boolean }) {
   const { values } = useQuoteDrop();
   const [payment, set] = useState("");
   const [fees, fee] = useState("");
@@ -38,7 +67,7 @@ function Switching({ offer }: { offer: InlineOffer }) {
     cost = readRand(fees);
   const result = now === null || cost === null ? null : switching(now, offer.monthlyZar, cost);
   return (
-    <details className="border-t border-line py-1">
+    <details open={expanded} className="border-t border-line py-1">
       <summary className={action}>Is switching worth it?</summary>
       <div className="space-y-3">
         <p>
@@ -378,33 +407,7 @@ export function DecisionLab({
             </select>
           </label>
         ))}
-        {a.category === "medical" && (
-          <details>
-            <summary className={action}>Compare benefit cover</summary>
-            <p className="text-catch">
-              The listed shares can depend on networks, limits and provider charges. A missing share
-              means the comparison cannot confirm it.
-            </p>
-            <dl className="divide-y divide-line">
-              {OFFER_NUMERIC_ATTRIBUTES.filter((f) => f.key.endsWith("CoverPct")).map((f) => (
-                <div className="py-2" key={f.key}>
-                  <dt className="font-medium">{f.label}</dt>
-                  {[a, b].map((o) => {
-                    const value = metricValue(o, f.key);
-                    return (
-                      <dd key={o.productId} className="flex flex-wrap justify-between gap-2">
-                        <span>{o.name}</span>
-                        <strong>
-                          {value === null || value > 100 ? "Check with provider" : value + "%"}
-                        </strong>
-                      </dd>
-                    );
-                  })}
-                </div>
-              ))}
-            </dl>
-          </details>
-        )}
+        {a.category === "medical" && <Benefits offers={[a, b]} />}
         <p>
           Amounts for {a.name} relative to {b.name}. Charges can overlap or apply only to specific
           events. Do not add these rows together.

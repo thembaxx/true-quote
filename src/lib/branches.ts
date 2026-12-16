@@ -190,6 +190,7 @@ export function switchBranch(
 
 const prefix = "truequote.library.";
 type Archive = {
+  version?: number;
   title?: string;
   pinned?: boolean;
   root: string;
@@ -242,6 +243,7 @@ export function keepTree(create = false) {
     const stamp = extra(root) + "stamp";
     const seen = sessionStorage.getItem(stamp);
     if (!existing && (!create || seen)) return false;
+    if (existing && ![undefined, 1].includes(JSON.parse(existing).version)) return false;
     const previous = existing ? JSON.parse(existing).at : 0;
     if (existing && String(previous) !== seen) {
       sessionStorage.setItem("truequote.archiveWarning", "1");
@@ -268,6 +270,7 @@ export function keepTree(create = false) {
         : current.name;
     const labels = existing ? (JSON.parse(existing) as Archive) : null;
     const value: Archive = {
+      version: 1,
       title: labels?.title,
       pinned: labels?.pinned,
       root,
@@ -302,6 +305,7 @@ export function removeTree(root: string) {
   localStorage.removeItem(prefix + root);
 }
 export function restoreTree(a: Archive) {
+  if (a.version !== undefined && a.version !== 1) throw Error("Unsupported comparison version");
   if (JSON.parse(localStorage.getItem(prefix + a.root) ?? "null")?.at !== a.at)
     throw Error("Comparison changed");
   const branches = JSON.parse(a.entries.find(([k]) => k === BRANCHES)?.[1] ?? "[]") as Branch[];

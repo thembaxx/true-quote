@@ -12,6 +12,9 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { PlanPicker } from "./PlanPicker";
 import { OfferPair } from "./OfferPair";
 import dynamic from "next/dynamic";
+const FollowUpPanel = dynamic(() => import("./FollowUpPanel"), {
+  loading: () => <p role="status">Opening local comparison…</p>,
+});
 const DecisionLab = dynamic(() => import("./DecisionLab").then((m) => m.DecisionLab));
 import { GpComparison, Limits } from "./DecisionTools";
 
@@ -244,6 +247,17 @@ export function FocusedAnswer({
         );
       }
       case "explore": {
+        if (focus.panel)
+          return (
+            <FollowUpPanel
+              focus={focus}
+              offers={offers}
+              scope={chatId ? "truequote.canvas." + chatId + "." + focus.turn : undefined}
+              months={data.months}
+              chips={data.chips}
+              caveats={data.caveats}
+            />
+          );
         const position =
           focus.ordinal ??
           (focus.product ? offers.findIndex((o) => o.productId === focus.product) : 0);
@@ -364,7 +378,7 @@ export function FocusedAnswer({
     >
       {body()}
       {focus.network && data?.comparable && first.category === "medical" && <Network />}
-      {data?.comparable && (
+      {data?.comparable && focus.panel !== "inputs" && (
         <details className="space-y-2">
           <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
             Assumptions and exclusions

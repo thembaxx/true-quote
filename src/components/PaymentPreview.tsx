@@ -7,7 +7,15 @@ import { readRand } from "@/lib/entry-values";
 const control =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 tabular-nums";
 const summary = "min-h-11 cursor-pointer py-2 text-accent";
-export function PaymentPreview({ offer: o, months }: { offer: InlineOffer; months?: number }) {
+export function PaymentPreview({
+  offer: o,
+  months,
+  expanded,
+}: {
+  offer: InlineOffer;
+  months?: number;
+  expanded?: boolean;
+}) {
   const [extra, set] = useState("0");
   const [shift, change] = useState(0);
   const [index, select] = useState(0);
@@ -22,9 +30,14 @@ export function PaymentPreview({ offer: o, months }: { offer: InlineOffer; month
       g < 0 ||
       toCents(p) + toCents(g) !== toCents(t)
     )
-      return null;
+      return expanded ? (
+        <p>
+          The annual contributions and shortfall cannot be reconciled here. Check the original
+          terms.
+        </p>
+      ) : null;
     return (
-      <details>
+      <details open={expanded}>
         <summary className={summary}>Annual cost breakdown</summary>
         <p>Expected out-of-pocket costs depend on usage. Check exclusions separately.</p>
         <div aria-hidden className="my-2 flex h-3 overflow-hidden rounded-full bg-catch">
@@ -37,13 +50,20 @@ export function PaymentPreview({ offer: o, months }: { offer: InlineOffer; month
       </details>
     );
   }
-  if (!months || !paymentPreview(o, months, 0, 0)) return null;
+  if (!months || !paymentPreview(o, months, 0, 0))
+    return expanded ? (
+      <p>
+        {o.category === "credit"
+          ? "A verified loan term and matching fee schedule are needed for a payment calendar. Check the original loan details."
+          : "Check the excess and exclusions before adding any claim costs."}
+      </p>
+    ) : null;
   const plan = paymentPreview(o, months, readRand(extra) ?? -1, shift);
   const row = plan?.schedule[Math.min(index, plan.schedule.length - 1)];
   const start = first ? new Date(first + "-01T00:00:00Z") : null;
   if (start && row) start.setUTCMonth(start.getUTCMonth() + row.month - 1);
   return (
-    <details>
+    <details open={expanded}>
       <summary className={summary}>Payment calendar and stress test</summary>
       <div className="space-y-3">
         <p className="text-catch">

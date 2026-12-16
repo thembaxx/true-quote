@@ -1,5 +1,6 @@
 "use client";
 
+import { ReplyRecovery } from "./ReplyRecovery";
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/lib/motion";
@@ -411,9 +412,11 @@ export function AssistantReply({
                     stated={stated}
                     refillText={refillText}
                   >
-                    <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
-                      <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
-                    </JSONUIProvider>
+                    <ReplyRecovery pending={streaming} question={refillText}>
+                      <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
+                        <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
+                      </JSONUIProvider>
+                    </ReplyRecovery>
                   </IntakeProvider>
                 </div>
               )}

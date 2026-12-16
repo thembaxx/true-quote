@@ -48,6 +48,12 @@ export function ComparisonLibrary() {
   if (!items.length) return error ? <p role="alert">{error}</p> : null;
   function open(a: (typeof items)[number]) {
     try {
+      if (a.version !== undefined && a.version !== 1) {
+        setError(
+          "This comparison needs a newer version of QuoteDesk. Keep it saved and update before opening.",
+        );
+        return;
+      }
       restoreTree(a);
       activateDesk();
     } catch {

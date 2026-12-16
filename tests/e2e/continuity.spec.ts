@@ -114,3 +114,37 @@ test("stores only a confirmed document and supports local deletion", async ({ pa
   await page.getByRole("button", { name: "Confirm delete" }).click();
   await expect(page.getByText("No files saved.")).toBeVisible();
 });
+
+test("opens translated local tools and restores a prior scenario without sending", async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.unroute("**/api/generate-ui");
+  await page.route("**/api/generate-ui", (r) => {
+    requests++;
+    return r.abort();
+  });
+  await page.evaluate(({ chatId, messages }) => {
+    sessionStorage.setItem("truequote.chat", chatId);
+    sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
+  }, fixture);
+  await page.reload();
+  await openReady(page);
+  const field = page.getByLabel("Ask a follow-up");
+  await field.fill("Verken scenario’s");
+  await field.press("Enter");
+  const panel = page.getByRole("region", { name: "Follow-up answer" }).last();
+  const limit = panel.getByLabel("Monthly budget (R)", { exact: true });
+  await limit.fill("1000");
+  await panel.getByLabel("Scenario name").fill("Plan");
+  await panel.getByRole("button", { name: "Save scenario", exact: true }).click();
+  await limit.fill("1200");
+  await panel.getByRole("button", { name: "Update named scenario" }).click();
+  await panel.getByText(/Earlier versions/).click();
+  await panel.getByRole("button", { name: /Load 1 change ago/ }).click();
+  await expect(limit).toHaveValue("1000");
+  await field.fill("What could go wrong?");
+  await field.press("Enter");
+  await expect(panel.getByText("Restrictions to check first")).toBeVisible();
+  expect(requests).toBe(0);
+});

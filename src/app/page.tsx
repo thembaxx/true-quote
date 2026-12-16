@@ -59,6 +59,7 @@ import {
   readBranches,
   rememberProfile,
 } from "@/lib/branches";
+import { ReplyRecovery } from "@/components/ReplyRecovery";
 import { AskSelection } from "@/components/AskSelection";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { changedSources, rateCardFor } from "@/lib/rate-history";
@@ -1247,7 +1248,14 @@ function DeskSession({ switched }: { switched: boolean }) {
         // A refused store only costs the fast path, not this comparison.
       }
       absorbStatedProfile(text);
-      void sendMessage({ text: composeIntent(text, profile) });
+      const stated = statedIntakeAnswers(text);
+      // Don't append an older value for a field the current prompt explicitly supplies.
+      const context = { ...profile };
+      for (const id of Object.keys(stated) as FieldId[]) {
+        const key = FIELDS[id]?.profileKey;
+        if (key) Object.assign(context, { [key]: DEFAULT_PROFILE[key] });
+      }
+      void sendMessage({ text: composeIntent(text, context) });
     },
     [
       absorbStatedProfile,
@@ -1560,14 +1568,16 @@ function DeskSession({ switched }: { switched: boolean }) {
 
             {!busy && !canvas && messages.length > 0 && <AskSelection />}
             {canvas && chatId && (
-              <ComparisonCanvas
-                key={canvas}
-                turn={canvas}
-                messages={messages}
-                chatId={chatId}
-                halted={haltedIds}
-                close={() => openCanvas(null)}
-              />
+              <ReplyRecovery key={canvas} close={() => openCanvas(null)}>
+                <ComparisonCanvas
+                  key={canvas}
+                  turn={canvas}
+                  messages={messages}
+                  chatId={chatId}
+                  halted={haltedIds}
+                  close={() => openCanvas(null)}
+                />
+              </ReplyRecovery>
             )}
             <div
               data-lite={lite || undefined}
@@ -1640,6 +1650,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                             composer={(setup) => (
                               <IntentBar
                                 chatId={chatId}
+                                profile={profile}
                                 online={online}
                                 setup={setup}
                                 busy={busy}
@@ -1730,12 +1741,14 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 data-answer=""
                                 tabIndex={-1}
                               >
-                                <FocusedAnswer
-                                  focus={focus}
-                                  source={earlier[at]}
-                                  previous={earlier[at - 1]}
-                                  chatId={chatId}
-                                />
+                                <ReplyRecovery>
+                                  <FocusedAnswer
+                                    focus={focus}
+                                    source={earlier[at]}
+                                    previous={earlier[at - 1]}
+                                    chatId={chatId}
+                                  />
+                                </ReplyRecovery>
                               </div>
                             );
                           }
@@ -1768,26 +1781,31 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     : null
                                 }
                               >
-                                <AssistantReply
-                                  message={message}
-                                  isLatest={isLatest}
-                                  streaming={status === "streaming" && isLatest}
-                                  working={isLatest && status !== "ready"}
-                                  profile={profile}
-                                  stated={statedByAssistantId.get(message.id)}
-                                  refillText={refillText}
-                                  halted={haltedIds.has(message.id)}
-                                  onRetry={isLatest ? retry : undefined}
-                                  retrying={isLatest ? retrying : false}
-                                  onChangeDetails={
-                                    isLatest
-                                      ? () => {
-                                          if (liveAvailable) openWhatIf();
-                                          else document.getElementById("intent")?.focus();
-                                        }
-                                      : undefined
-                                  }
-                                />
+                                <ReplyRecovery
+                                  pending={status === "streaming" && isLatest}
+                                  question={refillText}
+                                >
+                                  <AssistantReply
+                                    message={message}
+                                    isLatest={isLatest}
+                                    streaming={status === "streaming" && isLatest}
+                                    working={isLatest && status !== "ready"}
+                                    profile={profile}
+                                    stated={statedByAssistantId.get(message.id)}
+                                    refillText={refillText}
+                                    halted={haltedIds.has(message.id)}
+                                    onRetry={isLatest ? retry : undefined}
+                                    retrying={isLatest ? retrying : false}
+                                    onChangeDetails={
+                                      isLatest
+                                        ? () => {
+                                            if (liveAvailable) openWhatIf();
+                                            else document.getElementById("intent")?.focus();
+                                          }
+                                        : undefined
+                                    }
+                                  />
+                                </ReplyRecovery>
                               </ComposerSlot>
                             </motion.div>
                           );
@@ -1974,6 +1992,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 />
                                 <IntentBar
                                   chatId={chatId}
+                                  profile={profile}
                                   online={online}
                                   busy={busy}
                                   streaming={status === "streaming"}
