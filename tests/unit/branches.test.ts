@@ -34,10 +34,14 @@ function seed() {
 }
 it("isolates the history, profile, intake and drafts of a fork", () => {
   const messages = seed();
+  sessionStorage.setItem("truequote.canvas.root.first.trials", "first trial");
+  sessionStorage.setItem("truequote.canvas.root.second.trials", "later trial");
   switchBranch("root", "child", null, { after: "first", name: "First" });
   expect(JSON.parse(sessionStorage.getItem("truequote.messages.child")!)).toEqual(
     messages.slice(0, 2),
   );
+  expect(sessionStorage.getItem("truequote.canvas.child.first.trials")).toBe("first trial");
+  expect(sessionStorage.getItem("truequote.canvas.child.second.trials")).toBeNull();
   expect(sessionStorage.getItem("truequote.profile")).toBe("earlier");
   expect(sessionStorage.getItem("truequote.intake.child.first")).toBeNull();
   expect(sessionStorage.getItem("truequote.gp.child.first")).toBe("scenarios");

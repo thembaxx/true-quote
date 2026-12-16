@@ -172,7 +172,8 @@ export function ConversationTools({
           />
           {query.trim() && (
             <p role="status" className="px-2 py-2 text-body">
-              {Object.keys(hits).length || "No"} matching turns
+              {Object.keys(hits).length || "No"} matching{" "}
+              {Object.keys(hits).length === 1 ? "turn" : "turns"}
             </p>
           )}
           {turns.map((turn, i) => {
