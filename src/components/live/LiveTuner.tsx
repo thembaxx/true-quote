@@ -133,7 +133,14 @@ function LivePanelLoading({ cells }: { cells: PanelCell[] }) {
 }
 
 /** Real control anatomy per panel (measured labels, 15 Dec 2026). */
-const MEDICAL_CELLS: PanelCell[] = ["stepper", "stepper", "switch", "stepper", "stepper", "sliderinput"];
+const MEDICAL_CELLS: PanelCell[] = [
+  "stepper",
+  "stepper",
+  "switch",
+  "stepper",
+  "stepper",
+  "sliderinput",
+];
 const SLIDER_PAIR: PanelCell[] = ["slider", "slider"];
 
 /**
