@@ -173,6 +173,24 @@ async function settle(page, ms = 300) {
   await page.waitForTimeout(ms);
 }
 
+/**
+ * Waits until the desk is interactive on "/": the launch splash (rendered
+ * until the chat id mints) is gone and IntentBar has mounted. Keyboard and
+ * click steps run after this, so they cannot land on the server HTML that
+ * hydration then replaces. Silently gives up on pages without a composer.
+ */
+async function deskReady(page) {
+  await page
+    .waitForFunction(
+      () =>
+        performance.getEntriesByName("quotedesk.editable").length > 0 &&
+        !document.querySelector(".launch-mark"),
+      undefined,
+      { timeout: 30000 },
+    )
+    .catch(() => {});
+}
+
 async function bodyText(page) {
   return page.locator("body").innerText();
 }
@@ -532,6 +550,8 @@ try {
       // Skip link is first in the keyboard order and moves focus to main.
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await heading.waitFor({ timeout: 12000 });
+      // A focused link replaced by hydration never receives Enter.
+      await deskReady(page);
       await page.keyboard.press("Tab");
       const firstFocus = await page.evaluate(() => {
         const el = document.activeElement;
@@ -630,7 +650,7 @@ try {
       // Onboarding starts on request only and can be closed without any API call.
       await page.getByRole("button", { name: /Set defaults first/ }).click();
       await page
-        .getByRole("heading", { name: /Side-by-side quotes, catch first/i })
+        .getByRole("heading", { name: /What would you like to compare/i })
         .waitFor({ timeout: 25000 });
       check(true, "onboarding: opens on request");
       await page.getByRole("button", { name: /Medical aid/ }).click();
@@ -742,10 +762,14 @@ try {
       if ((await catchComparison.count()) > 0) {
         await catchComparison.click();
         const catchText = await inline.innerText();
+        const claimed = Number(
+          (catchText.match(/Compare catches across all (\d+) options/) ?? [])[1] ?? 0,
+        );
+        const listed = await inline.locator("[data-catch-comparison] li").count();
         check(
-          /Compare catches across all \d+ options/.test(catchText) &&
-            /catches before any price/i.test(catchText),
-          "results: catch comparison opens with every catch before any price",
+          claimed > 0 && listed === claimed,
+          "results: catch comparison lists every option's catch",
+          `${listed}/${claimed}`,
         );
       }
       await page.screenshot({ path: join(OUT, "results-desktop.png") });
@@ -1211,9 +1235,16 @@ try {
         "shelf: an older rate snapshot is flagged",
       );
       await dialog.getByRole("button", { name: "Compare and keep one" }).click();
+      const keepOne = dialog.getByRole("region", { name: "Keep one saved quote" });
+      const keepRows = await keepOne.getByRole("listitem").count();
+      const keepCatches = await keepOne.getByText(/^Catch:/).count();
+      const keepButtons = await keepOne
+        .getByRole("button", { name: /^Keep .* and remove the others$/ })
+        .count();
       check(
-        (await dialog.getByText("Cheapest first, with its catch.").count()) > 0,
-        "shelf: keep-one lists the group cheapest first with its catch",
+        keepRows > 1 && keepCatches === keepRows && keepButtons === keepRows,
+        "shelf: keep-one lists every saved quote with its catch",
+        `${keepRows} rows, ${keepCatches} catches, ${keepButtons} buttons`,
       );
       await dialog
         .getByRole("button", { name: /Keep Bonitas BonStart Plus and remove the others/ })
@@ -1259,26 +1290,23 @@ try {
   });
 
   /* ------------------------------------------------------------------ */
-  /* 6b. Saved check offer saves in place without a model call           */
+  /* 6b. Saved checks menu fills the composer without a model call        */
   /* ------------------------------------------------------------------ */
 
-  await runSection("Saved check save timing", async () => {
+  await runSection("Saved checks menu", async () => {
     {
       const checks = {
-        records: {
-          "medical-year:2:2": {
+        records: {},
+        checks: [
+          {
             key: "medical-year:2:2",
             category: "medical",
             label: "Medical aid for a year",
             detail: "2 adults · 2 children",
             fillText: "Price medical aid over twelve months for 2 adults and 2 children.",
-            count: 3,
-            lastSeenAt: Date.now(),
-            countedTurnIds: [],
-            dismissedAt: null,
+            savedAt: Date.now(),
           },
-        },
-        checks: [],
+        ],
         invoked: false,
       };
       const { context, page, errors, requests } = await launchPage(browser, {
@@ -1287,37 +1315,22 @@ try {
         storage: { "truequote.checks": checks },
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
-      await page.getByText("Save this as a check?").waitFor({ timeout: 15000 });
-      await page.getByRole("button", { name: "Save check" }).click();
-      const gone = await poll(
+      const composer = page.getByLabel("Ask a follow-up");
+      await composer.waitFor({ timeout: 25000 });
+      await page.getByRole("button", { name: "Saved checks" }).click();
+      await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
+      const filled = await poll(
         () =>
-          page
-            .getByRole("button", { name: "Save check" })
-            .count()
-            .then((n) => n === 0),
-        1500,
+          composer
+            .inputValue()
+            .then((value) => value.startsWith("Price medical aid over twelve months")),
+        5000,
       );
-      check(gone, "saved check: Save check button unmounts at once");
-      const savedShown = await poll(
-        () =>
-          page
-            .getByRole("button", { name: "Undo" })
-            .count()
-            .then((n) => n > 0),
-        3000,
-      );
-      check(savedShown, "saved check: Saved and Undo show after saving");
+      check(filled, "saved check: the menu fills the composer for editing");
       check(
         requests.length === 0,
-        "saved check: saving makes no model call",
+        "saved check: filling makes no model call",
         `${requests.length} calls`,
-      );
-      await page.getByLabel("Ask a follow-up").waitFor({ timeout: 10000 });
-      await page.getByRole("button", { name: "Saved checks" }).click();
-      check(
-        (await page.getByRole("menuitem", { name: /Medical aid for a year/ }).count()) > 0,
-        "saved check: kept check appears in the composer menu",
       );
       check(errors.length === 0, "saved check: no page errors", errors.join("; "));
       await context.close();
