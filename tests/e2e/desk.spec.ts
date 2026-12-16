@@ -288,6 +288,17 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
 test("typing an intent enables sending", async ({ page }) => {
   await page.goto("/");
 
+  // Keystrokes that land before the launch splash lifts are swallowed when
+  // the composer hydrates (the same slow-engine window as the tap above);
+  // a person cannot tap through the splash, but scripted focus can. Wait
+  // for the mount signal IntentBar emits from its restore effect and for
+  // the splash (rendered until the chat id mints) to be gone, then type.
+  await page.waitForFunction(
+    () =>
+      performance.getEntriesByName("quotedesk.editable").length > 0 &&
+      !document.querySelector(".launch-mark"),
+  );
+
   // Real keystrokes, not fill(): Playwright's fill() does not set a value
   // React's controlled textarea accepts in WebKit (verified live), while
   // typing works in every engine.

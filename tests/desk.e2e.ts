@@ -415,8 +415,23 @@ describe("desk", () => {
     },
   );
 
-  test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen }) => {
+  test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen, browser }) => {
     await app.open("/");
+
+    // Keystrokes that land before the launch splash lifts are swallowed when
+    // the composer hydrates (the same slow-engine window as the tap in the
+    // empty-state test); a person cannot tap through the splash, but
+    // scripted focus can. Wait for IntentBar's mount signal and for the
+    // splash (rendered until the chat id mints) to be gone, then type.
+    await expect
+      .poll(async () =>
+        browser.evaluate(
+          () =>
+            performance.getEntriesByName("quotedesk.editable").length > 0 &&
+            !document.querySelector(".launch-mark"),
+        ),
+      )
+      .toBe(true);
 
     // Real keystrokes, not fill(): fill() sets the value directly and fires no
     // key events, so it would not prove the composer reacts to typing.
