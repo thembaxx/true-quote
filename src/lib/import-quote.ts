@@ -30,6 +30,7 @@ export async function readQuoteFile(
   file: File,
   progress: (message: string) => void = () => {},
   signal?: AbortSignal,
+  allowScan = true,
 ) {
   if (file.size > 5 * 1024 * 1024)
     throw Error("Choose a file under 5 MB or enter the amounts below.");
@@ -69,6 +70,7 @@ export async function readQuoteFile(
             (op) => op === pdf.OPS.paintImageXObject || op === pdf.OPS.paintInlineImageXObject,
           ))
       ) {
+        if (!allowScan) throw Error("scan-permission");
         if (!ocr) {
           progress("Loading the on-device text reader…");
           const { createWorker, OEM } = await import("tesseract.js");

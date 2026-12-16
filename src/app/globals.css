@@ -1641,3 +1641,25 @@ html[data-resume] main#main {
     max-height: 5rem;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .comparison-canvas {
+    animation: canvas-reveal 180ms ease-out;
+  }
+}
+@keyframes canvas-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+[data-lite] *,
+[data-lite] *::after,
+[data-lite] *::before {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+[data-lite] .projection {
+  display: none;
+}

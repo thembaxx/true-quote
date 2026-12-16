@@ -1,6 +1,10 @@
 "use client";
 import { readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
+import type { UIMessage } from "ai";
+import dynamic from "next/dynamic";
+const ComposerCommands = dynamic(() => import("./ComposerCommands"));
+import { LanguageStarters, useReading } from "./ReadingPreferences";
 import { DraftControls } from "./DraftControls";
 import { useQuoteDrop } from "./QuoteDrop";
 import { Paperclip } from "@phosphor-icons/react";
@@ -122,6 +126,8 @@ export function IntentBar({
   online = true,
   dock = "inline",
   setup,
+  history,
+  halted,
   medicalPlans,
   whatIfAvailable = false,
   onWhatIf,
@@ -138,6 +144,8 @@ export function IntentBar({
   onStop?: () => void;
   setup?: ReactNode;
   dock?: "inline" | "docked";
+  history?: UIMessage[];
+  halted?: ReadonlySet<string>;
   medicalPlans?: number;
   whatIfAvailable?: boolean;
   onWhatIf?: () => void;
@@ -181,7 +189,9 @@ export function IntentBar({
   // Stream C bet prototypes, both off unless their build-time flag is set:
   // voice appends a transcript to the draft (never sends it), and the photo
   // panel only ever fills the draft from a rate-table row (never uploads).
-  const [voiceLang, setVoiceLang] = useState("en-ZA");
+  const { words, language } = useReading();
+  const [voiceOverride, setVoiceLang] = useState("");
+  const voiceLang = voiceOverride || language;
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -432,7 +442,12 @@ export function IntentBar({
     };
   }, [dock, busy]);
 
+  const choosing =
+    history && !reply && !busy && (/^\/[^\n]*$/.test(value) || /(?:^|\s)@[^@\n]*$/.test(value));
+  const [undo, remember] = useState<{ before: string; after: string } | null>(null);
   const submit = (text: string) => {
+    if (choosing) return;
+    remember(null);
     stopFill();
     const trimmed = text.trim();
     if (!trimmed || busy || !online) return;
@@ -468,6 +483,10 @@ export function IntentBar({
     // Any key is the user taking over mid-fill: stop the overlay so caret
     // navigation is visible again (arrow/Home keys never fire onChange).
     stopFill();
+    if (choosing && event.key === "Escape") {
+      setValue(value.startsWith("/") ? "" : value.slice(0, value.lastIndexOf("@")));
+      return;
+    }
     if (!busy && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit(value);
@@ -634,13 +653,13 @@ export function IntentBar({
         dragging(false);
         if (e.dataTransfer.files.length) {
           e.preventDefault();
-          quote.open(e.dataTransfer.files[0]);
+          quote.open(Array.from(e.dataTransfer.files));
         }
       }}
       onPaste={(e) => {
         if (e.clipboardData.files.length) {
           e.preventDefault();
-          quote.open(e.clipboardData.files[0]);
+          quote.open(Array.from(e.clipboardData.files));
         }
       }}
     >
@@ -847,9 +866,58 @@ export function IntentBar({
               Use saved household for medical aid
             </button>
           )}
-          {drag ? (
+          {history && !reply && !busy && !showCollapsed && !value && (
+            <div
+              className="flex flex-wrap gap-x-4 px-2 text-body text-accent"
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              <button
+                type="button"
+                className="min-h-11"
+                onClick={() => {
+                  setValue("/");
+                  focusField();
+                }}
+              >
+                / Tools
+              </button>
+              <button
+                type="button"
+                className="min-h-11"
+                onClick={() => {
+                  setValue("@");
+                  focusField();
+                }}
+              >
+                @ Offer
+              </button>
+            </div>
+          )}
+          {undo && value && (value === undo.before || value === undo.after) && (
+            <button
+              type="button"
+              className="min-h-11 self-start px-2 text-accent"
+              onClick={() => {
+                setValue(value === undo.before ? undo.after : undo.before);
+                focusField();
+              }}
+            >
+              {value === undo.before ? "Redo edit" : "Undo edit"}
+            </button>
+          )}
+          {choosing && history ? (
+            <ComposerCommands
+              history={history}
+              halted={halted}
+              text={value}
+              fill={(v) => {
+                setValue(v);
+                focusField();
+              }}
+            />
+          ) : drag ? (
             <p className="rounded-input bg-accent-soft p-3 text-body text-accent">
-              Drop one quote to review on this device
+              Drop up to four quotes for local review
             </p>
           ) : (
             !reply &&
@@ -867,6 +935,7 @@ export function IntentBar({
               />
             )
           )}
+          {dock === "inline" && !value && !busy && <LanguageStarters />}
           {restoredDraft && value === restoredDraft && !busy && (
             <div
               role="status"
@@ -965,7 +1034,8 @@ export function IntentBar({
                 >
                   <option value="en-ZA">en-ZA</option>
                   <option value="af-ZA">af-ZA</option>
-                  <option value="zu-ZA">zu-ZA</option>
+                  <option value="zu-ZA">isiZulu</option>
+                  <option value="xh-ZA">isiXhosa</option>
                 </select>
               </>
             )}
@@ -1055,7 +1125,10 @@ export function IntentBar({
                   [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
                   undefined
                 }
-                placeholder={placeholder}
+                lang={language}
+                placeholder={
+                  language === "en-ZA" ? placeholder : dock === "inline" ? words[1] : words[2]
+                }
                 autoComplete="off"
                 enterKeyHint={busy ? "enter" : "send"}
                 style={
@@ -1108,7 +1181,7 @@ export function IntentBar({
                   <Tooltip label="Send and compare">
                     <motion.button
                       type="submit"
-                      disabled={busy || !online || !value.trim()}
+                      disabled={!!choosing || busy || !online || !value.trim()}
                       aria-label="Send and compare"
                       whileTap={busy || !online || !value.trim() ? undefined : press}
                       transition={spring.snappy}

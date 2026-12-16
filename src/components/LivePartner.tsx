@@ -103,6 +103,7 @@ export function LivePartner({
   const [note, setNote] = useState("");
   const [closing, setClosing] = useState(false);
   const [done, setDone] = useState(false);
+  const [proposal, propose] = useState("");
   const [showLink, setShowLink] = useState(false);
   const link = guest ? window.location.origin + "/partner#" + guest : "";
   useEffect(() => {
@@ -246,6 +247,80 @@ export function LivePartner({
             can change the partner vote. Check the terms with the provider. A pick here never
             applies for a quote.
           </p>
+          <p className="text-ink-muted">
+            {connection !== "Live"
+              ? "Checking connection…"
+              : view.partnerActive
+                ? "Partner active recently"
+                : "Waiting for partner activity"}
+          </p>
+          <details className="border-y border-line">
+            <summary className="min-h-11 cursor-pointer py-2 text-accent">
+              Agree on a change
+            </summary>
+            <p>
+              Agree on an assumption for a new comparison. The shared prices stay unchanged. The
+              other person can read what you post. Leave out private details.
+            </p>
+            {other.proposal && (
+              <div className="my-2 rounded-input bg-inset p-3 wrap-anywhere">
+                <strong>Partner proposes</strong>
+                <p>{other.proposal.text}</p>
+                <button
+                  type="button"
+                  className={action}
+                  disabled={pending || connection !== "Live"}
+                  onClick={() =>
+                    void update({
+                      ...mine,
+                      accepted:
+                        mine.accepted === other.proposal?.id ? undefined : other.proposal?.id,
+                    })
+                  }
+                >
+                  {mine.accepted === other.proposal.id
+                    ? "Withdraw agreement"
+                    : "Agree to this change"}
+                </button>
+              </div>
+            )}
+            {mine.proposal && (
+              <p className="wrap-anywhere">
+                Your proposal · {mine.proposal.text} ·{" "}
+                {other.accepted === mine.proposal.id ? "Accepted" : "Awaiting agreement"}
+                <button
+                  type="button"
+                  className={action}
+                  disabled={pending || connection !== "Live"}
+                  onClick={() => void update({ ...mine, proposal: undefined })}
+                >
+                  Withdraw
+                </button>
+              </p>
+            )}
+            <label>
+              Proposed change
+              <input
+                className={field}
+                maxLength={200}
+                value={proposal}
+                onChange={(e) => propose(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className={action}
+              disabled={!proposal.trim() || pending || connection !== "Live"}
+              onClick={() =>
+                void update({
+                  ...mine,
+                  proposal: { id: crypto.randomUUID(), text: proposal.trim() },
+                })
+              }
+            >
+              Share proposal
+            </button>
+          </details>
           <label className="block font-medium">
             Your priority
             <select
@@ -304,6 +379,74 @@ export function LivePartner({
                     )}
                   </button>
                 </div>
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-2 text-accent">
+                    Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}
+                  </summary>
+                  {other.comments?.[i] && (
+                    <p className="rounded-input bg-inset p-3 wrap-anywhere">
+                      Partner · {other.comments[i]}
+                    </p>
+                  )}
+                  <form
+                    key={mine.comments?.[i] ?? ""}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const text = String(
+                        new FormData(e.currentTarget).get("comment") ?? "",
+                      ).trim();
+                      void update({
+                        ...mine,
+                        comments: view.offers.map((_, j) =>
+                          j === i ? text : (mine.comments?.[j] ?? ""),
+                        ),
+                      });
+                    }}
+                  >
+                    <label>
+                      Shared question or comment
+                      <textarea
+                        className={field + " py-2"}
+                        name="comment"
+                        maxLength={300}
+                        defaultValue={mine.comments?.[i] ?? ""}
+                      />
+                    </label>
+                    <p>
+                      Everyone with the link can read this. Leave out private details. Clear and
+                      save to remove.
+                    </p>
+                    <button
+                      type="submit"
+                      className={action}
+                      disabled={pending || connection !== "Live"}
+                    >
+                      Save shared comment
+                    </button>
+                  </form>
+                  <label className="flex min-h-11 items-center gap-2">
+                    <input
+                      className="size-5 accent-accent"
+                      type="checkbox"
+                      disabled={pending || connection !== "Live"}
+                      checked={mine.reviewed?.includes(i) ?? false}
+                      onChange={(e) =>
+                        void update({
+                          ...mine,
+                          reviewed: e.target.checked
+                            ? [...(mine.reviewed ?? []), i]
+                            : mine.reviewed?.filter((v) => v !== i),
+                        })
+                      }
+                    />
+                    I checked these terms
+                  </label>
+                  <p>
+                    {other.reviewed?.includes(i)
+                      ? "Partner checked these terms"
+                      : "Partner has not checked these terms yet."}
+                  </p>
+                </details>
               </section>
             ))}
           </div>
@@ -311,6 +454,36 @@ export function LivePartner({
             {shared ? (
               <p className="confirmed rounded-input bg-accent-soft p-3 font-medium text-accent">
                 You both picked {view.offers[mine.pick!].name}.
+                <button
+                  type="button"
+                  className={action}
+                  onClick={async () => {
+                    const index = mine.pick!;
+                    const o = view.offers[index];
+                    const text = [
+                      "QuoteDesk · shared choice",
+                      o.provider + " · " + o.name,
+                      o.finePrintCatch || "Confirm full terms.",
+                      formatZar(o.monthlyZar) + " a month",
+                      "Priorities · " +
+                        (mine.priority || "Undecided") +
+                        " / " +
+                        (other.priority || "Undecided"),
+                      mine.reviewed?.includes(index) && other.reviewed?.includes(index)
+                        ? "Both reviewed the terms."
+                        : "Review outstanding.",
+                      "Indicative snapshot. Confirm terms with the provider.",
+                    ].join("\n");
+                    try {
+                      await navigator.clipboard.writeText(text);
+                      setNote("Copied shared decision without comments or room link.");
+                    } catch {
+                      setNote("Could not copy. Select the offer text instead.");
+                    }
+                  }}
+                >
+                  Copy shared decision
+                </button>
               </p>
             ) : mine.pick !== null && other.pick !== null && !pending && connection === "Live" ? (
               <div className="space-y-2">

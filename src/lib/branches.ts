@@ -186,6 +186,8 @@ export function switchBranch(
 
 const prefix = "truequote.library.";
 type Archive = {
+  title?: string;
+  pinned?: boolean;
   root: string;
   active: string;
   at: number;
@@ -217,6 +219,8 @@ function allowed(key: string, ids: string[]) {
     (id) =>
       key === transcript(id) ||
       key === extra(id) + "anchor" ||
+      key === "truequote.canvas." + id ||
+      key.startsWith("truequote.canvas." + id + ".") ||
       key.startsWith("truequote.review." + id + ".") ||
       key.startsWith("truequote.gp." + id + ".") ||
       key.startsWith("truequote.intake." + id + ".") ||
@@ -256,7 +260,10 @@ export function keepTree(create = false) {
           ? "Saved decision"
           : "GP scenarios"
         : current.name;
+    const labels = existing ? (JSON.parse(existing) as Archive) : null;
     const value: Archive = {
+      title: labels?.title,
+      pinned: labels?.pinned,
       root,
       active,
       name,
@@ -271,6 +278,19 @@ export function keepTree(create = false) {
   } catch {
     return false;
   }
+}
+export function labelArchive(a: Archive, title: string, pinned: boolean) {
+  const key = prefix + a.root;
+  const current = JSON.parse(localStorage.getItem(key) ?? "null") as Archive | null;
+  if (!current || current.at !== a.at) throw Error("Saved comparison changed");
+  const at = Math.max(Date.now(), current.at + 1);
+  localStorage.setItem(
+    key,
+    JSON.stringify({ ...current, title: title.trim().slice(0, 64), pinned, at }),
+  );
+  const stamp = extra(a.root) + "stamp";
+  if (sessionStorage.getItem(stamp) === String(current.at))
+    sessionStorage.setItem(stamp, String(at));
 }
 export function removeTree(root: string) {
   localStorage.removeItem(prefix + root);

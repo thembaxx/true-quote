@@ -1,0 +1,66 @@
+import { test, expect } from "@playwright/test";
+import fixture from "../fixtures/medical-transcript.json";
+import { openReady } from "./open-ready";
+test("explores verified offers and projects switching locally", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/generate-ui", (route) => {
+    calls++;
+    return route.abort();
+  });
+  await page.goto("/");
+  await openReady(page);
+  await page.evaluate(({ chatId, messages }) => {
+    sessionStorage.setItem("truequote.chat", chatId);
+    sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
+  }, fixture);
+  await page.reload();
+  await openReady(page);
+  const composer = page.getByLabel("Ask a follow-up");
+  await composer.fill("/decide");
+  await page
+    .getByRole("button", { name: /Help me decide/ })
+    .filter({ hasText: "/decide" })
+    .click();
+  await expect(composer).toHaveValue("Help me decide");
+  await composer.fill("@");
+  await expect(
+    page.getByRole("group", { name: "Follow-up tools" }).getByRole("button").first(),
+  ).toContainText("#1");
+  await composer.press("Escape");
+  await page
+    .getByRole("button", { name: /Open comparison canvas/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Quick answer", exact: true }).click();
+  await page.getByRole("button", { name: "Deep dive", exact: true }).click();
+  await page.getByText(/Is switching worth/).click();
+  await page.getByLabel("Current monthly payment (R)").fill("1");
+  await page.getByLabel("Total switching costs (R)").fill("0");
+  await expect(page.getByText("No monthly saving at these prices.")).toBeVisible();
+  await page.getByRole("button", { name: "Pin offers", exact: true }).click();
+  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await expect(page.getByLabel("Current monthly payment (R)")).toHaveValue("1");
+  expect(calls).toBe(0);
+});
+
+test("review two quotes without sending a prompt", async ({ page }) => {
+  await page.route("**/api/generate-ui", (route) => route.abort());
+  await page.goto("/");
+  await openReady(page);
+  await page.getByLabel("Review a quote on this device").click();
+  const dialog = page.getByRole("dialog", { name: "Review an existing quote" });
+  await dialog.getByLabel("Existing quote").setInputFiles(
+    ["123", "456"].map((n) => ({
+      name: n + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Monthly premium: R" + n),
+    })),
+  );
+  const apply = dialog.getByRole("button", { name: "Use as current payment" });
+  await apply.click();
+  await dialog.getByRole("button", { name: /2 · 456/ }).click();
+  await apply.click();
+  await expect(dialog.getByText(/Difference ·/)).toContainText("333");
+  await dialog.getByLabel("Remove 123.txt").click();
+  await expect(dialog.getByText(/Difference ·/)).toHaveCount(0);
+});

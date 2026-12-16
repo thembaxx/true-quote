@@ -43,6 +43,23 @@ it("streams independent picks to both sides, then closes both views", async () =
       expect(v.owner.priority).toBe(priorities[0]);
       expect(v.partner.priority).toBe(priorities[1]);
     }
+    const vote = { action: "vote", key: host, pick: 0, priority: priorities[0] };
+    const proposal = { id: crypto.randomUUID(), text: "Check the exclusions" };
+    expect((await call({ ...vote, reviewed: [1] })).status).toBe(400);
+    expect(
+      (await call({ ...vote, comments: ["Which exclusions?"], reviewed: [0], proposal })).ok,
+    ).toBe(true);
+    const [first] = await views();
+    expect(first.owner.comments).toEqual(["Which exclusions?"]);
+    expect(first.owner.reviewed).toEqual([0]);
+    expect(first.owner.seen).toBeUndefined();
+    const accepted = first.owner.proposal.id;
+    expect((await call({ ...vote, key: guest, accepted })).ok).toBe(true);
+    await views();
+    expect((await call({ ...vote })).ok).toBe(true);
+    await views();
+    expect((await call({ ...vote, proposal })).ok).toBe(true);
+    expect((await views())[0].owner.proposal.id).not.toBe(accepted);
     expect((await call({ action: "end", key: guest })).status).toBe(403);
     expect((await call({ action: "end", key: host })).status).toBe(204);
     expect((await call({ action: "watch", key: guest })).status).toBe(410);

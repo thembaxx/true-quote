@@ -1,0 +1,370 @@
+"use client";
+import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { formatZar, toCents, toZar } from "@/lib/engine/money";
+import {
+  claimThreshold,
+  metricValue,
+  rankOptions,
+  sharedMetrics,
+  switching,
+} from "@/lib/decision-lab";
+import type { InlineOffer } from "@/lib/inline-result";
+import { keepMoneyTogether } from "@/lib/keep-money";
+import { readRand } from "@/lib/entry-values";
+import { replyToOffer } from "@/lib/refine-event";
+import { RateCardNote } from "./RateCardNote";
+import { useQuoteDrop } from "./QuoteDrop";
+const control =
+  "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-2 text-body";
+const action = "min-h-11 text-left font-medium text-accent hover:underline";
+const name = (o: InlineOffer) => o.provider + " · " + o.name;
+const money = (v: number) => keepMoneyTogether(formatZar(v));
+const questions = [
+  "Confirm exclusions and provider eligibility",
+  "Check once-off charges and waiting periods",
+  "Confirm the effective date and payment terms",
+];
+function Switching({ offer }: { offer: InlineOffer }) {
+  const { values } = useQuoteDrop();
+  const [payment, set] = useState("");
+  const [fees, fee] = useState("");
+  const [months, time] = useState(12);
+  const now = readRand(payment),
+    cost = readRand(fees);
+  const result = now === null || cost === null ? null : switching(now, offer.monthlyZar, cost);
+  return (
+    <details className="border-t border-line py-1">
+      <summary className={action}>Is switching worth it?</summary>
+      <div className="space-y-3">
+        <p>
+          Compare equivalent cover at constant monthly prices. Include all cancellation and joining
+          costs. Claims, increases and benefit changes are excluded.
+        </p>
+        {values.baseline && (
+          <button className={action} type="button" onClick={() => set(values.baseline)}>
+            Use reviewed payment · {money(Number(values.baseline))}
+          </button>
+        )}
+        <label className="block">
+          Current monthly payment (R)
+          <input
+            className={control}
+            inputMode="decimal"
+            value={payment}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+        <label className="block">
+          Total switching costs (R)
+          <input
+            className={control}
+            inputMode="decimal"
+            value={fees}
+            onChange={(e) => fee(e.target.value)}
+          />
+        </label>
+        {result ? (
+          <>
+            <p role="status">
+              {result.breakEven === null
+                ? "No monthly saving at these prices."
+                : result.breakEven === 0
+                  ? "Savings start with the first payment."
+                  : "Switching costs recovered by month " + result.breakEven + "."}
+            </p>
+            <label className="block">
+              Projection · {months} months
+              <input
+                type="range"
+                min={1}
+                max={24}
+                className="block h-11 w-full accent-accent"
+                value={months}
+                onChange={(e) => time(e.target.valueAsNumber)}
+              />
+            </label>
+            <div
+              className="projection relative flex h-24 gap-1 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-line-strong"
+              aria-hidden
+            >
+              {Array.from({ length: 24 }, (_, i) => {
+                const v = result.net(i + 1);
+                return (
+                  <div
+                    key={i}
+                    className={
+                      "relative flex-1 " +
+                      (v < 0 ? "bg-catch" : "bg-accent-fill") +
+                      (months === i + 1 ? "" : " opacity-35")
+                    }
+                    style={{
+                      [v < 0 ? "top" : "bottom"]: "50%",
+                      height:
+                        (Math.abs(v) /
+                          Math.max(0.01, Math.abs(result.net(1)), Math.abs(result.net(24)))) *
+                          50 +
+                        "%",
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <p className="projection flex justify-between text-ink-muted">
+              <span>Month 1</span>
+              <span>Above zero = saving</span>
+              <span>Month 24</span>
+            </p>
+            <p className="font-semibold tabular-nums" aria-live="polite">
+              {money(Math.abs(result.net(months)))}{" "}
+              {result.net(months) < 0
+                ? "extra cost"
+                : result.net(months) > 0
+                  ? "saved"
+                  : "difference"}{" "}
+              over {months} months after switching costs.
+            </p>
+          </>
+        ) : (
+          <p className="text-ink-muted">
+            Enter both amounts. Enter zero only if there are no switching costs.
+          </p>
+        )}
+      </div>
+    </details>
+  );
+}
+export function DecisionLab({
+  offers,
+  turn,
+  initial = 0,
+  scope,
+  close,
+}: {
+  offers: InlineOffer[];
+  turn: string;
+  initial?: number;
+  scope?: string;
+  close?: () => void;
+}) {
+  const metrics = sharedMetrics(offers);
+  const reduce = useReducedMotion();
+  const [order, sort] = useState<string[]>(() => {
+    try {
+      const stored = scope && JSON.parse(sessionStorage.getItem(scope) ?? "null");
+      if (
+        Array.isArray(stored) &&
+        stored.length &&
+        stored.every((k) => metrics.some((m) => m.key === k))
+      )
+        return stored;
+    } catch {}
+    return ["monthlyZar"];
+  });
+  const [pair, pick] = useState([initial, initial === 0 ? 1 : 0]);
+  const [checked, mark] = useState<number[]>([]);
+  const [mode, view] = useState<"Quick answer" | "Compare" | "Deep dive">("Compare");
+  const [claims, count] = useState(1);
+  const a = offers[pair[0]],
+    b = offers[pair[1]];
+  if (!metrics.length || !a || !b)
+    return <p>Select a verified comparison with at least two matching products.</p>;
+  const ranked = rankOptions(offers, order);
+  const threshold = claimThreshold(a, b);
+  function change(next: string[]) {
+    sort(next);
+    try {
+      if (scope) sessionStorage.setItem(scope, JSON.stringify(next));
+    } catch {
+      /* Keep local state. */
+    }
+  }
+  return (
+    <section aria-label="Decision explorer" className="space-y-4 text-body wrap-anywhere text-ink">
+      <div className="flex flex-wrap gap-1 rounded-input bg-inset p-1">
+        {(["Quick answer", "Compare", "Deep dive"] as const).map((v) => (
+          <button
+            type="button"
+            key={v}
+            className="min-h-11 flex-auto rounded-control px-2 font-medium aria-pressed:bg-shell aria-pressed:text-accent"
+            aria-pressed={mode === v}
+            onClick={() => view(v)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <label className="block font-medium">
+        What matters most?
+        <select
+          className={control}
+          value={order[0]}
+          onChange={(e) =>
+            change([e.target.value, ...order.filter((k) => k !== e.target.value)].slice(0, 2))
+          }
+        >
+          {metrics.map((m) => (
+            <option key={m.key} value={m.key}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {metrics.length > 1 && mode !== "Quick answer" && (
+        <label className="block">
+          If tied, use
+          <select
+            className={control}
+            value={order[1] ?? ""}
+            onChange={(e) => change([order[0], e.target.value].filter(Boolean))}
+          >
+            <option value="">Original order</option>
+            {metrics
+              .filter((m) => m.key !== order[0])
+              .map((m) => (
+                <option key={m.key} value={m.key}>
+                  {m.label}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      <p className="text-ink-muted">
+        Lowest first among these {offers.length} options. The original ranking stays in the answer.
+      </p>
+      <ol className="divide-y divide-line">
+        {ranked.slice(0, mode === "Quick answer" ? 1 : undefined).map((o, i) => (
+          <motion.li
+            layout={reduce ? false : "position"}
+            key={o.productId}
+            className="space-y-1 py-3"
+          >
+            <strong>
+              {i + 1} · {name(o)}
+            </strong>
+            <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
+            {Array.from(new Set([...order, "monthlyZar"])).map((k) => (
+              <p className="flex flex-wrap justify-between gap-1 tabular-nums" key={k}>
+                {metrics.find((m) => m.key === k)?.label}
+                <strong>{money(metricValue(o, k)!)}</strong>
+              </p>
+            ))}
+            {mode === "Deep dive" && (
+              <>
+                <RateCardNote productId={o.productId} />
+                <button
+                  type="button"
+                  className={action}
+                  onClick={() => {
+                    close?.();
+                    replyToOffer(o, "the catch", o.finePrintCatch, turn, "catch");
+                  }}
+                >
+                  Ask about this restriction
+                </button>
+              </>
+            )}
+          </motion.li>
+        ))}
+      </ol>
+      <div hidden={mode === "Quick answer"} className="space-y-3">
+        <h3 className="font-semibold">What explains the difference?</h3>
+        {pair.map((index, i) => (
+          <label key={i} className="block">
+            {i ? "Compare with" : "Explore"}
+            <select
+              className={control}
+              value={index}
+              onChange={(e) => {
+                pick(pair.map((p, j) => (j === i ? Number(e.target.value) : p)));
+                mark([]);
+              }}
+            >
+              {offers.map((o, j) => (
+                <option key={o.productId} value={j} disabled={pair[1 - i] === j}>
+                  {name(o)}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+        <p>
+          Amounts for {a.name} relative to {b.name}. Charges can overlap or apply only to specific
+          events. Do not add these rows together.
+        </p>
+        <dl className="divide-y divide-line">
+          {metrics.map((m) => {
+            const first = metricValue(a, m.key)!,
+              second = metricValue(b, m.key)!;
+            const delta = toCents(first) - toCents(second);
+            return (
+              <div key={m.key} className="py-2">
+                <dt>{m.label}</dt>
+                <dd className="tabular-nums">
+                  {money(first)} vs {money(second)} ·{" "}
+                  <strong>
+                    {delta === 0
+                      ? "Equal"
+                      : money(toZar(Math.abs(delta))) + (delta > 0 ? " more" : " less")}
+                  </strong>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+        {threshold && (
+          <>
+            <p>
+              At constant premiums and one full excess per covered claim,{" "}
+              {threshold.tie !== null ? "the plans tie at " + threshold.tie + " claims and " : ""}
+              {threshold.leader.name} costs less from {threshold.flip} claims a year. Confirm that
+              excesses apply to the same events.
+            </p>
+            <label className="block">
+              Claims per year · {claims}
+              <input
+                className="block h-11 w-full accent-accent"
+                type="range"
+                min={0}
+                max={12}
+                value={claims}
+                onChange={(e) => count(e.target.valueAsNumber)}
+              />
+            </label>
+            {[a, b].map((o) => (
+              <p key={o.productId}>
+                {o.name} ·{" "}
+                {money(
+                  toZar(
+                    12 * toCents(o.monthlyZar) + claims * toCents(metricValue(o, "excessZar")!),
+                  ),
+                )}{" "}
+                for premiums and excesses
+              </p>
+            ))}
+          </>
+        )}
+        {a.category !== "credit" && <Switching key={a.productId} offer={a} />}
+        <details>
+          <summary className={action}>
+            Before choosing · {checked.length} of {questions.length} checked
+          </summary>
+          <p>Mark what you have confirmed for this pair. These checks stay in this view.</p>
+          {questions.map((q, i) => (
+            <label key={q} className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-accent"
+                checked={checked.includes(i)}
+                onChange={(e) =>
+                  mark(e.target.checked ? [...checked, i] : checked.filter((n) => n !== i))
+                }
+              />
+              {q}
+            </label>
+          ))}
+        </details>
+      </div>
+    </section>
+  );
+}

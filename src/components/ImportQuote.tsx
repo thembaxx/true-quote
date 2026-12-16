@@ -1,21 +1,26 @@
 "use client";
+import { useReading } from "./ReadingPreferences";
 import { signal } from "@/lib/quality";
 import { FilePdf, SpinnerGap } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { readQuoteFile, type Candidate } from "@/lib/import-quote";
 import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 
 export function ImportQuote({
+  embedded = false,
   initialFile,
   apply,
   charges,
 }: {
+  embedded?: boolean;
   initialFile?: File | null;
   apply: (key: string, value: string) => void;
   charges: string[];
 }) {
   const [note, setNote] = useState("");
+  const { lite } = useReading();
+  const [held, hold] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
   const [rows, setRows] = useState<Candidate[]>([]);
   const [edits, edit] = useState<Record<number, string>>({});
@@ -29,63 +34,77 @@ export function ImportQuote({
   );
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
-  async function read(file: File) {
-    active.current?.abort();
-    edit({});
-    setApplied({});
-    setPreview("");
-    const abort = new AbortController();
-    active.current = abort;
-    setRows([]);
-    setReading(true);
-    setNote("Reading on this device…");
-    try {
-      const found = await readQuoteFile(
-        file,
-        (msg) => {
-          if (!abort.signal.aborted) setNote(msg);
-        },
-        abort.signal,
-      );
-      if (abort.signal.aborted) return;
-      if (found.length && /\.pdf$/i.test(file.name))
-        setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
-      setRows(found);
-      setNote(
-        found.length
-          ? "Check each amount against the original before using it."
-          : "No labelled amounts found. Enter them below or try a clearer scan.",
-      );
-    } catch {
-      if (abort.signal.aborted) return;
-      setNote(
-        "Could not read that file. Use an unlocked PDF up to 30 pages, TXT or CSV under 5 MB, or enter your amounts below.",
-      );
-    } finally {
-      if (!abort.signal.aborted) setReading(false);
-    }
-  }
+  const read = useCallback(
+    async function read(file: File, approved = false) {
+      hold(null);
+      active.current?.abort();
+      edit({});
+      setApplied({});
+      setPreview("");
+      const abort = new AbortController();
+      active.current = abort;
+      setRows([]);
+      setReading(true);
+      setNote("Reading on this device…");
+      try {
+        const found = await readQuoteFile(
+          file,
+          (msg) => {
+            if (!abort.signal.aborted) setNote(msg);
+          },
+          abort.signal,
+          !lite || approved,
+        );
+        if (abort.signal.aborted) return;
+        if (found.length && /\.pdf$/i.test(file.name))
+          setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
+        setRows(found);
+        setNote(
+          found.length
+            ? "Check each amount against the original before using it."
+            : "No labelled amounts found. Enter them below or try a clearer scan.",
+        );
+      } catch (error) {
+        if (abort.signal.aborted) return;
+        if (error instanceof Error && error.message === "scan-permission") {
+          hold(file);
+          setNote(
+            "This PDF needs the English scan reader. You can enter the amounts manually instead.",
+          );
+          return;
+        }
+        setNote(
+          "Could not read that file. Use an unlocked PDF up to 30 pages, TXT or CSV under 5 MB, or enter your amounts below.",
+        );
+      } finally {
+        if (!abort.signal.aborted) setReading(false);
+      }
+    },
+    [lite],
+  );
   useEffect(() => {
     if (!initialFile) return;
     const task = requestAnimationFrame(() => void read(initialFile));
     return () => cancelAnimationFrame(task);
-  }, [initialFile]);
+  }, [initialFile, read]);
   return (
     <details
       open={initialFile !== undefined ? true : undefined}
       onToggle={(e) => {
         if (!e.currentTarget.open) {
+          hold(null);
           active.current?.abort();
           setReading(false);
           setPreview("");
           setRows([]);
           edit({});
           setNote("");
-        }
+        } else if (initialFile && active.current?.signal.aborted) void read(initialFile);
       }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
+        if (embedded) return;
         e.currentTarget.open = true;
         const file = e.dataTransfer.files[0];
         if (file) void read(file);
@@ -94,6 +113,7 @@ export function ImportQuote({
         const file = e.clipboardData.files[0];
         if (file) {
           e.preventDefault();
+          if (embedded) return;
           e.currentTarget.open = true;
           void read(file);
         }
@@ -109,18 +129,20 @@ export function ImportQuote({
         demand (about 7 MB). Your document stays on this device. Check the digits against the
         original.
       </p>
-      <input
-        type="file"
-        aria-label="Existing quote"
-        className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-accent"
-        accept=".pdf,.txt,.csv"
-        disabled={reading}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) void read(file);
-        }}
-      />
+      {!embedded && (
+        <input
+          type="file"
+          aria-label="Existing quote"
+          className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-accent"
+          accept=".pdf,.txt,.csv"
+          disabled={reading}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void read(file);
+          }}
+        />
+      )}
       <div className="flex items-center gap-3 text-body">
         {reading && (
           <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-accent" />
@@ -142,6 +164,15 @@ export function ImportQuote({
           </button>
         )}
       </div>
+      {held && (
+        <button
+          type="button"
+          className="min-h-11 text-accent"
+          onClick={() => void read(held, true)}
+        >
+          Download reader and scan · about 7 MB
+        </button>
+      )}
       {rows.map(({ label, amount, page, source }, index) => {
         const input = edits[index] ?? amount;
         const parsed = readRand(input);

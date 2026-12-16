@@ -63,8 +63,17 @@ export type SharedOffer = Pick<
   SavedQuote,
   "name" | "provider" | "monthlyZar" | "finePrintCatch" | "savedAt"
 >;
-export type Vote = { priority: string; pick: number | null };
+export type Vote = {
+  priority: string;
+  pick: number | null;
+  comments?: string[];
+  reviewed?: number[];
+  proposal?: { id: string; text: string };
+  accepted?: string;
+};
+
 export type RoomView = {
+  partnerActive?: boolean;
   offers: SharedOffer[];
   expires: number;
   owner: Vote;

@@ -27,6 +27,7 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
+import { ReadingPreferences } from "./ReadingPreferences";
 import { useTheme, type ThemeMode } from "@/lib/theme";
 import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
 
@@ -433,6 +434,7 @@ export function DeskMenu({
           </ul>
         </section>
 
+        <ReadingPreferences />
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>
             <h3 id="menu-theme" className="font-sans text-title-3 font-bold text-ink">

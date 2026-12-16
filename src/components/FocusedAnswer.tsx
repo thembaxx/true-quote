@@ -11,6 +11,8 @@ import { RateCardNote } from "./RateCardNote";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { PlanPicker } from "./PlanPicker";
 import { OfferPair } from "./OfferPair";
+import dynamic from "next/dynamic";
+const DecisionLab = dynamic(() => import("./DecisionLab").then((m) => m.DecisionLab));
 import { GpComparison, Limits } from "./DecisionTools";
 
 const explanations: Record<string, string> = {
@@ -218,6 +220,25 @@ export function FocusedAnswer({
           <Charge focus={focus} offers={offers} offer={offer} />
         ) : (
           <p>This reference is unavailable. Select a charge in the original answer.</p>
+        );
+      }
+      case "explore": {
+        const position =
+          focus.ordinal ??
+          (focus.product ? offers.findIndex((o) => o.productId === focus.product) : 0);
+        if (!offers[position])
+          return (
+            <p>
+              That position is missing in the original ranking. Select an offer from the comparison.
+            </p>
+          );
+        return (
+          <DecisionLab
+            turn={focus.turn}
+            offers={offers}
+            initial={position}
+            scope={chatId ? "truequote.canvas." + chatId + "." + focus.turn : undefined}
+          />
         );
       }
       case "gp":

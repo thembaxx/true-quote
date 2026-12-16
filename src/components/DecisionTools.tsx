@@ -2,6 +2,7 @@
 import { signal } from "@/lib/quality";
 
 import dynamic from "next/dynamic";
+import { useReading } from "./ReadingPreferences";
 import { useQuoteDrop } from "./QuoteDrop";
 import { readRand } from "@/lib/entry-values";
 const DecisionReview = dynamic(() => import("./DecisionReview").then((m) => m.DecisionReview), {
@@ -240,6 +241,7 @@ export function GpComparison({
   offers: InlineOffer[];
   storageKey?: string;
 }) {
+  const { lite } = useReading();
   const [saved, updateSaved] = useState<Scenario[]>(() => readScenarios(storageKey, offers));
   const active = saved.find((s) => s.active) ?? saved.at(-1);
   const [pair, setPair] = useState(active?.pair ?? [offers[0].productId, offers[1].productId]);
@@ -320,15 +322,32 @@ export function GpComparison({
           <p className="mt-1 text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
         </div>
       ))}
-      <VisitChart
-        a={a}
-        b={b}
-        visits={visits}
-        choose={(n) => {
-          setTyped(null);
-          setVisits(n);
-        }}
-      />
+      {lite ? (
+        <label>
+          GP visits
+          <input
+            type="range"
+            min={0}
+            max={MAX_GP_VISITS}
+            value={visits}
+            className="block min-h-11 w-full accent-accent"
+            onChange={(e) => {
+              setTyped(null);
+              setVisits(e.target.valueAsNumber);
+            }}
+          />
+        </label>
+      ) : (
+        <VisitChart
+          a={a}
+          b={b}
+          visits={visits}
+          choose={(n) => {
+            setTyped(null);
+            setVisits(n);
+          }}
+        />
+      )}
       {result.switchAt !== null && (
         <button
           type="button"
@@ -905,6 +924,7 @@ export function DecisionTools({
   inputs: string[];
   caveats: string[];
 }) {
+  const turnId = useTurnId();
   const [selected, setSelected] = useState(offers[0].productId);
   const [seen, visit] = useState(() => new Set([offers[0].productId]));
   function choose(id: string) {
@@ -996,6 +1016,17 @@ export function DecisionTools({
   );
   return (
     <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
+      {comparable && turnId && offers.length > 1 && (
+        <button
+          type="button"
+          className={action}
+          onClick={() =>
+            window.dispatchEvent(new CustomEvent("truequote:canvas", { detail: turnId }))
+          }
+        >
+          Open comparison canvas ↗
+        </button>
+      )}
       {priority === "gp"
         ? [gp, budget, pair]
         : priority === "pair"

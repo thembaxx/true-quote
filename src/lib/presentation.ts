@@ -9,12 +9,14 @@ export type FocusKind =
   | "lowest"
   | "change"
   | "network"
+  | "explore"
   | "brief";
 export interface Focus {
   kind: FocusKind;
   turn: string;
   product?: string;
   field?: string;
+  ordinal?: number;
   compare?: boolean;
   network?: boolean;
 }
@@ -22,7 +24,9 @@ export function focusOf(message: UIMessage) {
   const value = (message.metadata as { focus?: Focus } | undefined)?.focus;
   return value &&
     typeof value.turn === "string" &&
-    ["charge", "pair", "budget", "gp", "lowest", "change", "network", "brief"].includes(value.kind)
+    ["charge", "pair", "budget", "gp", "lowest", "change", "network", "brief", "explore"].includes(
+      value.kind,
+    )
     ? value
     : null;
 }
@@ -41,6 +45,22 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
   )
     return null;
   const base = { turn: source, product: reply?.productId };
+  const ordinal =
+    /^(?:why is|explain|show me|compare) (?:the )?(first|second|third|fourth|fifth)(?: (?:one|offer|option|plan))?(?: (?:cheaper|more expensive|better))?$/.exec(
+      q,
+    );
+  if (ordinal && !reply)
+    return {
+      ...base,
+      kind: "explore",
+      ordinal: ["first", "second", "third", "fourth", "fifth"].indexOf(ordinal[1]),
+    };
+  if (
+    /^(?:help me decide|why is this cheaper|why is this more expensive|what would change (?:the ranking|this recommendation)|is switching worth it|challenge this recommendation|explore differences)$/.test(
+      q,
+    )
+  )
+    return { ...base, kind: "explore" };
   const mixed =
     /^(?:why (?:this|that) (?:fee|charge)|explain (?:this|that) (?:fee|charge)|why would i pay that)[?,.]* (?:and |also )?(?:is my hospital (?:covered|included|in (?:the )?network)|can i use my hospital)$/.test(
       q,
@@ -81,7 +101,11 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
     return { ...base, kind: "lowest" };
   if (/^(?:summari[sz]e (?:this|these|the comparison)|summary|give me a summary)$/.test(q))
     return { ...base, kind: "brief" };
-  if (/^(?:what changed|what has changed|what's changed|show changes)$/.test(q))
+  if (
+    /^(?:compare my last two answers|what changed|what has changed|what's changed|show changes)$/.test(
+      q,
+    )
+  )
     return { ...base, kind: "change" };
   if (/^(?:can i afford (?:it|this|these)|check my budget|compare with what i pay)$/.test(q))
     return { ...base, kind: "budget" };

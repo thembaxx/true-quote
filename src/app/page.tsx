@@ -24,6 +24,9 @@ import { specHasIntake } from "@/lib/reply-text";
 // submitIntent/submitDetails preload it while the run is in flight.
 import { focusOf, presentation } from "@/lib/presentation";
 import type { ReplyTarget } from "@/lib/refine-event";
+const ComparisonCanvas = dynamic(() => import("@/components/ComparisonCanvas"), {
+  loading: () => <p role="status">Opening comparison canvas…</p>,
+});
 const FocusedAnswer = dynamic(() =>
   import("@/components/FocusedAnswer").then((m) => m.FocusedAnswer),
 );
@@ -40,6 +43,7 @@ import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { useReading } from "@/components/ReadingPreferences";
 import { QuoteDrop } from "@/components/QuoteDrop";
 const ComparisonLibrary = dynamic(() =>
   import("@/components/ComparisonLibrary").then((m) => m.ComparisonLibrary),
@@ -438,6 +442,13 @@ function DeskSession({ switched }: { switched: boolean }) {
   // until the stored state is in the ref: an early record would overwrite the
   // device list with an empty one before it was ever read.
   const [savedChecksReady, setSavedChecksReady] = useState(false);
+  const { lite } = useReading();
+  const [canvas, openCanvas] = useState<string | null>(null);
+  useEffect(() => {
+    const show = (e: Event) => openCanvas((e as CustomEvent<string>).detail);
+    window.addEventListener("truequote:canvas", show);
+    return () => window.removeEventListener("truequote:canvas", show);
+  }, []);
   const [compareOpen, setCompareOpen] = useState(false);
   // Transient confirmation for a keep, with Undo (plans/016 item 3). Chrome
   // only: it restates the provider the reader just kept, never a figure.
@@ -1136,6 +1147,7 @@ function DeskSession({ switched }: { switched: boolean }) {
           key === "truequote.archiveWarning" ||
           key === BRANCHES ||
           key?.startsWith("truequote.branch.") ||
+          key?.startsWith("truequote.canvas.") ||
           key?.startsWith("truequote.review.") ||
           key?.startsWith("truequote.gp.") ||
           key?.startsWith("truequote.whatif.") ||
@@ -1511,7 +1523,7 @@ function DeskSession({ switched }: { switched: boolean }) {
     : "flex w-full flex-1 flex-col outline-none";
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={lite ? "always" : "user"}>
       <IntakeProvider
         chatId={chatId}
         onSubmit={submitDetails}
@@ -1536,7 +1548,23 @@ function DeskSession({ switched }: { switched: boolean }) {
               Skip to the comparison
             </a>
 
-            <div className="flex min-h-dvh flex-col bg-page text-ink">
+            {canvas && chatId && (
+              <ComparisonCanvas
+                key={canvas}
+                turn={canvas}
+                messages={messages}
+                chatId={chatId}
+                halted={haltedIds}
+                close={() => openCanvas(null)}
+              />
+            )}
+            <div
+              data-lite={lite || undefined}
+              className={
+                "flex min-h-dvh flex-col bg-page text-ink" +
+                (canvas ? " min-[1200px]:mr-[26rem]" : "")
+              }
+            >
               {/* Launch splash: covers the whole desk until the chat id
                   mints (the same commit that first paints either the
                   restored conversation or the empty state), so the
@@ -1936,6 +1964,8 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   streaming={status === "streaming"}
                                   onSubmit={submitIntent}
                                   onStop={halt}
+                                  history={messages}
+                                  halted={haltedIds}
                                   dock="docked"
                                   medicalPlans={
                                     annualSummary?.category === "medical" ? annualSummary.count : 0

@@ -99,9 +99,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Live reviews.</strong> Starting a room stores the displayed offer names, catches,
-          monthly amounts, dates, priorities and picks on our server. Anyone with the invitation
-          link can view the review and change the partner vote. End it to delete it. Access expires
-          after 24 hours and expired records are cleared on the next room request.
+          monthly amounts, dates, priorities, picks, recent room activity, shared comments,
+          proposals and review acknowledgements on our server. Anyone with the invitation link can
+          view the review and change the partner vote. End it to delete it. Access expires after 24
+          hours and expired records are cleared on the next room request.
         </li>
         <li>
           <strong>On this device.</strong> An optional household shortcut stores only the adult and

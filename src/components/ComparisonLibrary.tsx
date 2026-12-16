@@ -3,7 +3,7 @@ import { changedSources } from "@/lib/rate-history";
 import type { UIMessage } from "ai";
 import { signal } from "@/lib/quality";
 import { useState } from "react";
-import { activateDesk, archives, removeTree, restoreTree } from "@/lib/branches";
+import { activateDesk, labelArchive, archives, removeTree, restoreTree } from "@/lib/branches";
 import { ArrowRight, GitBranch, Trash } from "@phosphor-icons/react";
 function archivePreview(a: ReturnType<typeof archives>[number]) {
   try {
@@ -35,6 +35,8 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
   }
 }
 export function ComparisonLibrary() {
+  const [query, search] = useState("");
+  const [category, filter] = useState("");
   const [items, setItems] = useState(archives);
   const [expanded, expand] = useState(false);
   const [removing, setRemoving] = useState("");
@@ -49,6 +51,15 @@ export function ComparisonLibrary() {
       setError("Could not restore. Check tab storage or refresh the library.");
       setItems(archives());
     }
+  }
+  function label(a: (typeof items)[number], title: string, pinned: boolean) {
+    try {
+      labelArchive(a, title, pinned);
+      setError("");
+    } catch {
+      setError("Could not update this comparison. The library has been refreshed.");
+    }
+    setItems(archives());
   }
   const recent = items[0];
   return (
@@ -79,57 +90,157 @@ export function ComparisonLibrary() {
           Saved comparisons on this device · {items.length}
         </summary>
 
-        {expanded &&
-          items.map((a) => (
-            <div key={a.root} className="flex items-center gap-2 border-t border-line py-2">
-              <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
-              <button
-                className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left"
-                type="button"
-                onClick={() => open(a)}
+        {expanded && (
+          <div className="space-y-2 pb-3">
+            <label className="block">
+              Search saved comparisons
+              <input
+                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
+                type="search"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+            <label className="block">
+              Product
+              <select
+                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
+                value={category}
+                onChange={(e) => filter(e.target.value)}
               >
-                <span className="min-w-0">
-                  <strong className="block wrap-anywhere">{a.name}</strong>
-                  <span className="block text-body wrap-anywhere">{archivePreview(a)}</span>
-                  <span className="text-callout text-ink-muted">
-                    {a.count} {a.count === 1 ? "branch" : "branches"} ·{" "}
-                    {new Date(a.at).toLocaleString("en-ZA")}
-                  </span>
-                </span>
-                <ArrowRight aria-hidden className="shrink-0 text-accent" />
-              </button>
-              {removing === a.root ? (
-                <>
-                  <button
-                    type="button"
-                    className="min-h-11 text-catch"
-                    onClick={() => {
-                      try {
-                        removeTree(a.root);
-                        setItems(archives());
-                      } catch {
-                        setError("Could not remove the copy.");
-                      }
-                    }}
-                  >
-                    Delete
-                  </button>
-                  <button className="min-h-11" type="button" onClick={() => setRemoving("")}>
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  aria-label={"Remove " + a.name}
-                  className="grid size-11 place-items-center"
-                  onClick={() => setRemoving(a.root)}
-                >
-                  <Trash aria-hidden />
-                </button>
-              )}
-            </div>
-          ))}
+                <option value="">All products</option>
+                <option value="medical">Medical aid</option>
+                <option value="insurance">Insurance</option>
+                <option value="credit">Loans and cards</option>
+              </select>
+            </label>
+          </div>
+        )}
+        {expanded &&
+          items
+            .slice()
+            .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
+            .map((a) => {
+              const transcripts = a.entries
+                .filter(([key]) => key.startsWith("truequote.messages."))
+                .map(([, v]) => v)
+                .join(" ");
+              if (
+                category &&
+                !(
+                  {
+                    medical: /tool-\w*medical/i,
+                    insurance: /tool-\w*insurance/i,
+                    credit: /tool-\w*(credit|loan)/i,
+                  } as Record<string, RegExp>
+                )[category].test(transcripts)
+              )
+                return null;
+              if (
+                query.trim() &&
+                ![a.title, a.name, archivePreview(a), transcripts]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(query.toLowerCase().trim())
+              )
+                return null;
+              return (
+                <div key={a.root} className="library-item">
+                  <div key={a.root} className="flex items-center gap-2 border-t border-line py-2">
+                    <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                    <button
+                      className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                      type="button"
+                      onClick={() => open(a)}
+                    >
+                      <span className="min-w-0">
+                        <strong className="block wrap-anywhere">
+                          {a.pinned ? "Pinned · " : ""}
+                          {a.title || a.name}
+                        </strong>
+                        <span className="block text-body wrap-anywhere">{archivePreview(a)}</span>
+                        <span className="text-callout text-ink-muted">
+                          {a.count} {a.count === 1 ? "branch" : "branches"} ·{" "}
+                          {new Date(a.at).toLocaleString("en-ZA")}
+                        </span>
+                      </span>
+                      <ArrowRight aria-hidden className="shrink-0 text-accent" />
+                    </button>
+                    {removing === a.root ? (
+                      <>
+                        <button
+                          type="button"
+                          className="min-h-11 text-catch"
+                          onClick={() => {
+                            try {
+                              removeTree(a.root);
+                              setItems(archives());
+                            } catch {
+                              setError("Could not remove the copy.");
+                            }
+                          }}
+                        >
+                          Delete
+                        </button>
+                        <button className="min-h-11" type="button" onClick={() => setRemoving("")}>
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={"Remove " + a.name}
+                        className="grid size-11 place-items-center"
+                        onClick={() => setRemoving(a.root)}
+                      >
+                        <Trash aria-hidden />
+                      </button>
+                    )}
+                  </div>
+                  <details>
+                    <summary className="min-h-11 cursor-pointer py-2 text-accent">
+                      Organise comparison
+                    </summary>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        label(
+                          a,
+                          String(new FormData(e.currentTarget).get("title") ?? ""),
+                          !!a.pinned,
+                        );
+                      }}
+                    >
+                      <label>
+                        Title
+                        <input
+                          name="title"
+                          className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
+                          defaultValue={a.title ?? ""}
+                          placeholder={a.name}
+                          maxLength={64}
+                        />
+                      </label>
+                      <button type="submit" className="min-h-11 text-accent">
+                        Save title
+                      </button>
+                      <button
+                        type="button"
+                        className="ml-4 min-h-11 text-accent"
+                        onClick={() => label(a, a.title ?? "", !a.pinned)}
+                      >
+                        {a.pinned ? "Unpin" : "Pin comparison"}
+                      </button>
+                    </form>
+                  </details>
+                </div>
+              );
+            })}
+        {expanded && (
+          <p className="[.library-item~&]:hidden">
+            No matches. Clear the search or change the product.
+          </p>
+        )}
       </details>
     </div>
   );

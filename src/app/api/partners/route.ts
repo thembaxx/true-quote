@@ -24,6 +24,13 @@ const body = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("vote"),
+      comments: z.array(z.string().trim().max(300)).max(6).optional(),
+      reviewed: z.array(z.number().int().min(0).max(5)).max(6).optional(),
+      proposal: z
+        .object({ id: z.string().uuid(), text: z.string().trim().min(1).max(200) })
+        .strict()
+        .optional(),
+      accepted: z.string().uuid().optional(),
       key,
       priority: z.string().refine((p) => !p || priorities.includes(p)),
       pick: z.number().int().min(0).max(5).nullable(),
@@ -47,11 +54,17 @@ function room(hash: string) {
     )
     .get(hash, hash, Date.now()) as Row | undefined;
   if (!row) return null;
+  const owner = JSON.parse(row.owner),
+    partner = JSON.parse(row.partner);
+  const partnerActive = Number((row.host === hash ? partner : owner).seen) > Date.now() - 45000;
+  delete owner.seen;
+  delete partner.seen;
   const view: RoomView = {
+    partnerActive,
     expires: row.expires,
     offers: JSON.parse(row.offers),
-    owner: JSON.parse(row.owner),
-    partner: JSON.parse(row.partner),
+    owner,
+    partner,
     revision: row.revision,
   };
   return { view, host: row.host === hash };
@@ -96,15 +109,42 @@ export async function POST(request: Request) {
   if (input.action === "vote") {
     if (input.pick !== null && input.pick >= current.view.offers.length)
       return new Response(null, { status: 400 });
+    const other = current.host ? current.view.partner : current.view.owner;
+    const mine = current.host ? current.view.owner : current.view.partner;
+    if (
+      (input.comments?.length ?? 0) > current.view.offers.length ||
+      input.reviewed?.some((i) => i >= current.view.offers.length)
+    )
+      return new Response(null, { status: 400 });
+    if (input.accepted && input.accepted !== other.proposal?.id && input.accepted !== mine.accepted)
+      return new Response(null, { status: 409 });
+    if (
+      input.proposal &&
+      input.proposal.id === mine.proposal?.id &&
+      input.proposal.text !== mine.proposal.text
+    )
+      return new Response(null, { status: 409 });
     const result = db
       .prepare(
         current.host
           ? "UPDATE partner_rooms SET owner=?,revision=revision+1 WHERE host=? RETURNING revision"
           : "UPDATE partner_rooms SET partner=?,revision=revision+1 WHERE guest=? RETURNING revision",
       )
-      .get(JSON.stringify({ priority: input.priority, pick: input.pick }), hash) as
-      | { revision: number }
-      | undefined;
+      .get(
+        JSON.stringify({
+          priority: input.priority,
+          pick: input.pick,
+          comments: input.comments,
+          reviewed: input.reviewed,
+          proposal:
+            input.proposal && input.proposal.id !== mine.proposal?.id
+              ? { ...input.proposal, id: crypto.randomUUID() }
+              : input.proposal,
+          accepted: input.accepted,
+          seen: Date.now(),
+        }),
+        hash,
+      ) as { revision: number } | undefined;
     return result
       ? new Response(null, {
           status: 204,
@@ -112,6 +152,11 @@ export async function POST(request: Request) {
         })
       : new Response(null, { status: 410 });
   }
+  db.prepare(
+    current.host
+      ? "UPDATE partner_rooms SET owner=json_set(owner,'$.seen',?) WHERE host=?"
+      : "UPDATE partner_rooms SET partner=json_set(partner,'$.seen',?) WHERE guest=?",
+  ).run(Date.now(), hash);
   // POST streaming keeps the room key out of request URLs. The SQLite revision
   // is shared across processes, so only actual changes travel to either screen.
   const encoder = new TextEncoder();
@@ -123,6 +168,7 @@ export async function POST(request: Request) {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       let revision = -1;
+      let active: boolean | undefined;
       const until = Date.now() + 25000;
       function tick() {
         try {
@@ -132,7 +178,8 @@ export async function POST(request: Request) {
             controller.close();
             return;
           }
-          if (record.view.revision !== revision) {
+          if (record.view.revision !== revision || active !== record.view.partnerActive) {
+            active = record.view.partnerActive;
             revision = record.view.revision;
             controller.enqueue(encoder.encode(JSON.stringify(record.view) + "\n"));
           }
