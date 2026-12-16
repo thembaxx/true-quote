@@ -26,6 +26,7 @@ import { OfferDetailSheet } from "@/components/OfferDetailSheet";
 import { readInlineSummary } from "@/lib/inline-result";
 import { assumptionChips } from "@/lib/assumptions";
 import { AssumptionBar } from "@/components/AssumptionBar";
+import { NextMoves } from "@/components/NextMoves";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { DeckSlot } from "@/components/DeckSlot";
@@ -381,6 +382,12 @@ export function AssistantReply({
                     />
                   )}
                 </div>
+              )}
+              {/* The derived next moves sit inside the answer's flow, under
+                  the buttons the model emitted: a finished, checked turn on
+                  the desk only, never on a turn that failed its check. */}
+              {checked && isLatest && !working && showInline && inline && !blocked.has("*") && (
+                <NextMoves summary={inline} />
               )}
             </div>
 
