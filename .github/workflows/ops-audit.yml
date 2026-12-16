@@ -54,12 +54,20 @@ jobs:
             --report ops-report.json \
             --body-file ops-issue-body.md \
             --github-output "$GITHUB_OUTPUT"
+      # The JSON stays the machine record; the HTML page is the readable
+      # dashboard (findings by severity, rate drafts, journal signals) for
+      # whoever reviews the week without opening the issue.
+      - name: Render dashboard
+        if: ${{ !cancelled() }}
+        run: node scripts/ops-audit-html.mjs --report ops-report.json --out ops-report.html
       - name: Upload report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: ops-audit-report
-          path: ops-report.json
+          path: |
+            ops-report.json
+            ops-report.html
           if-no-files-found: warn
           retention-days: 30
       - name: Open or update the ops audit issue
