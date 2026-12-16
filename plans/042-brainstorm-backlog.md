@@ -70,10 +70,7 @@ Also fixed while auditing product evals: the loading fallback was a second
 `<main>` landmark, the skip-link eval raced hydration, the onboarding and
 keep-one evals waited on stale copy, the catch comparison asserted a phrase
 that only exists in a comment, and the saved-check eval still drove the
-removed offer. UI evals now pass 222/222 against the production build.
-20. "Your pre-hydration text was kept" chip on the restored draft.
-21. Intake phone-width matrix test (320/360/390).
-22. Reduced-motion e2e sweep.
+removed offer. UI evals now pass 222/222 against the production build. 20. "Your pre-hydration text was kept" chip on the restored draft. 21. Intake phone-width matrix test (320/360/390). 22. Reduced-motion e2e sweep.
 
 ## Batch 5: ops
 
