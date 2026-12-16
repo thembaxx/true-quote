@@ -122,6 +122,7 @@ export function IntentBar({
   online = true,
   dock = "inline",
   setup,
+  medicalPlans,
   whatIfAvailable = false,
   onWhatIf,
   savedChecks,
@@ -137,6 +138,7 @@ export function IntentBar({
   onStop?: () => void;
   setup?: ReactNode;
   dock?: "inline" | "docked";
+  medicalPlans?: number;
   whatIfAvailable?: boolean;
   onWhatIf?: () => void;
   /** Kept comparison intents for the menu above the composer. Undefined hides the button. */
@@ -854,6 +856,7 @@ export function IntentBar({
             !busy &&
             value.trim() && (
               <DraftControls
+                medicalPlans={medicalPlans}
                 text={value}
                 followUp={dock === "docked"}
                 fill={(v) => {

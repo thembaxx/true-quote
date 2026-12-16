@@ -73,15 +73,15 @@ export function applyDraftField(text: string, field: DraftField, input: string) 
     text.slice(0, field.start) + (field.money ? "R" + n : n + " " + word) + text.slice(field.end)
   );
 }
-export function draftHint(text: string, followUp: boolean) {
+export function draftHint(text: string, followUp: boolean, medicalPlans = 0) {
   const q = text.trim().toLowerCase();
   if (q.length < 3 || q.length > 36) return "";
   const prompts = followUp
     ? [
         "Check my budget",
         "Compare with what I pay",
-        "Is my hospital covered?",
-        "Can GP visits change the ranking?",
+        ...(medicalPlans > 0 ? ["Is my hospital covered?"] : []),
+        ...(medicalPlans > 1 ? ["Can GP visits change the ranking?"] : []),
       ]
     : [
         "Compare medical aid for ",

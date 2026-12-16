@@ -47,3 +47,10 @@ it("every chart point agrees with the typed comparison", () => {
   });
   expect(visitCurve(a, a)).toBeNull();
 });
+
+it("only suggests GP comparisons after two medical plans", () => {
+  expect(draftHint("can gp", true)).toBe("");
+  expect(draftHint("can gp", true, 1)).toBe("");
+  expect(draftHint("can gp", true, 2)).toBe("Can GP visits change the ranking?");
+  expect(draftHint("is my", true, 1)).toBe("Is my hospital covered?");
+});

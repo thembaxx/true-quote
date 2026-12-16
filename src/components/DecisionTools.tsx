@@ -701,14 +701,18 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
       return value !== undefined && (monthlyGap(value, limits[key]) ?? Infinity) <= 0;
     }),
   );
+  const lower =
+    baseline && !invalid
+      ? matches.filter((o) => (monthlyGap(o.monthlyZar, baseline) ?? 0) < 0).length
+      : null;
   return (
     <details open={expanded}>
       <summary className="min-h-11 cursor-pointer py-2 font-medium">
         Compare with what I pay and set limits
       </summary>
       <p>
-        These checks compare prices only. A missing charge cannot pass a limit. Your entries stay in
-        this reply.
+        Compare the same cover or loan term. These checks compare monthly prices only. A missing
+        charge cannot pass a limit. Your entries stay in this reply.
       </p>
       {Object.entries(quote.values).map(([key, value]) => {
         const label =
@@ -767,6 +771,16 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                   {matches.length} of {offers.length} options match.{" "}
                   {matches.length === 0 && "Adjust a limit or clear your filters."}
                 </p>
+                {lower !== null && matches.length > 0 && (
+                  <p className="my-2 font-medium">
+                    {lower === 0
+                      ? "No matching option has a lower monthly payment."
+                      : lower === 1
+                        ? "One matching option costs less per month."
+                        : lower + " matching options cost less per month."}{" "}
+                    Check separate fees and restrictions before switching.
+                  </p>
+                )}
                 {ceiling !== null && ceiling > 0 && !baseline && selected.length === 1 && (
                   <div className="my-3 space-y-3">
                     <p>

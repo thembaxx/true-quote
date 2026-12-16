@@ -8,10 +8,12 @@ const tap =
 export function DraftControls({
   text,
   followUp,
+  medicalPlans,
   fill,
 }: {
   text: string;
   followUp: boolean;
+  medicalPlans?: number;
   fill: (v: string) => void;
 }) {
   const [index, select] = useState(-1);
@@ -19,7 +21,7 @@ export function DraftControls({
   const fields = draftFields(text);
   const [original, start] = useState("");
   const field = original === text ? fields[index] : undefined;
-  const hint = draftHint(text, followUp);
+  const hint = draftHint(text, followUp, medicalPlans);
   const [hidden, hide] = useState(false);
   if (hidden || (!fields.length && !hint)) return null;
   const next = field ? applyDraftField(text, field, typed) : null;

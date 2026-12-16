@@ -1937,6 +1937,9 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   onSubmit={submitIntent}
                                   onStop={halt}
                                   dock="docked"
+                                  medicalPlans={
+                                    annualSummary?.category === "medical" ? annualSummary.count : 0
+                                  }
                                   whatIfAvailable={liveAvailable}
                                   onWhatIf={openWhatIf}
                                   savedChecks={

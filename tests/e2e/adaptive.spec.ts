@@ -97,4 +97,9 @@ test("monthly limits show the gap on each side without sending a prompt", async 
   await page.getByLabel("Monthly payment limit (R)", { exact: true }).fill("7000");
   await expect(page.getByText(/R799 left/)).toBeVisible();
   await expect(page.getByText(/R392 over/)).toBeVisible();
+  const baseline = page.getByLabel("What I pay now per month (R)");
+  await baseline.fill("1");
+  await expect(page.getByText(/No matching option has a lower monthly payment/)).toBeVisible();
+  await baseline.fill("7000");
+  await expect(page.getByText(/matching option(s)? costs? less per month/)).toBeVisible();
 });

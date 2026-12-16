@@ -17,7 +17,24 @@
 
 Run `pnpm build`, then `node scripts/audit-040.mjs candidate --adaptive`. The script captures synthetic fixtures on localhost. The first five [samples](candidate/measurements.json) use a new browser context at 360 × 800 in light mode and a warm reload. Resource totals use browser transfer sizes without the document. Compare against the previous [candidate](../040/candidate/measurements.json). Browser readiness marks exclude real typing and network model latency.
 
-RESULTS
+### Local results from 15 December
+
+| Five 360 px trials       | Phase 040 median | Phase 041 median | Phase 041 worst |
+| ------------------------ | ---------------: | ---------------: | --------------: |
+| Editable composer        |           514 ms |           486 ms |          586 ms |
+| Restored verified answer |           550 ms |           500 ms |          651 ms |
+| Cold resource transfer   |    719,763 bytes |    684,384 bytes |   823,694 bytes |
+| Warm resource transfer   |     17,380 bytes |     15,056 bytes |    15,056 bytes |
+
+All 14 layout samples had zero horizontal overflow and zero matching OCR or splash requests. These are small local samples with substantial variation. The slowest restored answer took longer than the previous worst of 604 ms. Do not extrapolate these measurements to a live provider or a phone network.
+
+The production build, type check, lint and formatting passed. All 28 targeted browser journeys passed across Chromium, mobile Chromium, WebKit and Firefox. Three additional Chromium checks passed for household consent, changed rates and budget gaps. The unit suite initially flagged duplicate sliders, a missing space in the accessible setup label and a Save button that remained active during exit. All 27 tests in the four affected and adjacent suites passed after correction. The single chart control was then rechecked on all four browser projects.
+
+### 16 December follow-up
+
+The composer limits hospital suggestions to medical comparisons and the GP comparison prompt to at least two plans. With a current payment entered, the budget view counts strictly lower monthly payments among the offers that meet all selected limits. Separate charges and restrictions remain visible. The captures above predate this follow-up.
+
+The full local run passed 51,137 repository checks and 742 unit tests. The follow-up ran 14 focused unit tests, including the new suggestion guard. All six adaptive Chromium journeys passed on the production build without retries. The draft-edit case timed out once on the development server during a concurrent build, then passed in isolation. Type checking, lint, formatting and production build passed. Static assets totalled 1,623 KB gzip against the 1,700 KB budget. The largest file measured 359.1 KB against 380 KB.
 
 ## Release decision
 
