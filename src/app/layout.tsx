@@ -45,8 +45,6 @@ const GeistMono = localFont({
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const Analytics = () => null;
-
 // Geist only (see the font tokens in globals.css): the spec's
 // UberMove/UberMoveText are proprietary, so Geist stands in (the
 // spec's fallback stack names system fonts only; Geist is the
@@ -198,10 +196,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas text-ink">
-        {children}
-        <Analytics />
-      </body>
+      <body className="flex min-h-full flex-col bg-canvas text-ink">{children}</body>
     </html>
   );
 }
