@@ -4,6 +4,37 @@ import { tabOnly } from "@/lib/branches";
 const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
 const database = "quotedesk-local-documents";
 type Item = { id: string; file: File };
+/**
+ * What actually goes into IndexedDB: the bytes and the metadata, not the
+ * File. WebKit refuses to structured-clone a File into a store (the write
+ * aborts, so Safari could never save an original), and an ArrayBuffer reads
+ * back the same everywhere. Rows written before this shape stored a File;
+ * the readback still accepts those.
+ */
+type Stored = {
+  id: string;
+  name?: string;
+  type?: string;
+  lastModified?: number;
+  data?: ArrayBuffer;
+  file?: File;
+};
+
+function itemOf(row: Stored): Item | null {
+  if (typeof row?.id !== "string") return null;
+  if (row.file instanceof File) return { id: row.id, file: row.file };
+  if (row.data instanceof ArrayBuffer && typeof row.name === "string") {
+    return {
+      id: row.id,
+      file: new File([row.data], row.name, {
+        type: row.type ?? "",
+        lastModified: row.lastModified ?? Date.now(),
+      }),
+    };
+  }
+  return null;
+}
+
 async function transaction(write?: (store: IDBObjectStore) => void) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(database, 1);
@@ -21,9 +52,9 @@ async function transaction(write?: (store: IDBObjectStore) => void) {
       const rows = store.getAll();
       tx.oncomplete = () =>
         resolve(
-          rows.result.filter(
-            (row: Item) => typeof row?.id === "string" && row.file instanceof File,
-          ),
+          rows.result
+            .map((row: Stored) => itemOf(row))
+            .filter((item): item is Item => item !== null),
         );
     });
   } finally {
@@ -96,8 +127,21 @@ export default function LocalQuotes({
               type="button"
               disabled={busy || consent !== file}
               onClick={() => {
-                if (!tabOnly() && file === consent)
-                  void sync((store) => store.add({ id: crypto.randomUUID(), file }));
+                if (tabOnly() || file !== consent) return;
+                void (async () => {
+                  // The bytes, read before the write: WebKit cannot clone a
+                  // File into IndexedDB (see Stored above).
+                  const data = await file.arrayBuffer();
+                  await sync((store) =>
+                    store.add({
+                      id: crypto.randomUUID(),
+                      name: file.name,
+                      type: file.type,
+                      lastModified: file.lastModified,
+                      data,
+                    }),
+                  );
+                })();
               }}
             >
               Save original

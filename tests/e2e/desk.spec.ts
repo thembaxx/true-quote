@@ -1183,7 +1183,7 @@ test.describe("Interactive comparisons", () => {
     const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
     await composer.fill("Explain this plan");
     await context.setOffline(true);
-    await page.getByText(/You’re offline. Keep writing/).waitFor();
+    await page.getByText(/You’re offline\. Queue drafts here/).waitFor();
     await composer.press("Enter");
     await context.setOffline(false);
 
