@@ -37,6 +37,10 @@ export function evidenceFor(message?: UIMessage) {
     ) &&
     new Set(offers.map((o) => o.productId)).size === offers.length;
   return {
+    months:
+      inputs.length === 1 && typeof inputs[0].termMonths === "number"
+        ? inputs[0].termMonths
+        : undefined,
     summary: readTurnSummary(message),
     offers,
     comparable,

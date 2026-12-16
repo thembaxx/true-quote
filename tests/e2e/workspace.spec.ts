@@ -16,14 +16,14 @@ test("explores verified offers and projects switching locally", async ({ page })
   await page.reload();
   await openReady(page);
   const composer = page.getByLabel("Ask a follow-up");
-await page.getByRole("button",{name:"Conversation tools",exact:true}).click()
- const search=page.getByRole("searchbox",{name:"Search this conversation"})
- await search.fill("zzzznosuchanswer")
- await expect(page.getByText("No matching turns")).toBeVisible()
- await search.fill("adults")
- await expect(page.getByText(/1 matching turns?/)).toBeVisible()
- await search.press("Escape")
- await composer.fill("/decide");
+  await page.getByRole("button", { name: "Conversation tools", exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Search this conversation" });
+  await search.fill("zzzznosuchanswer");
+  await expect(page.getByText("No matching turns")).toBeVisible();
+  await search.fill("adults");
+  await expect(page.getByText(/1 matching turns?/)).toBeVisible();
+  await search.press("Escape");
+  await composer.fill("/decide");
   await page
     .getByRole("button", { name: /Help me decide/ })
     .filter({ hasText: "/decide" })

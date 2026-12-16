@@ -66,13 +66,15 @@ export type SharedOffer = Pick<
 export type Vote = {
   priority: string;
   pick: number | null;
+  reactions?: string[];
   comments?: string[];
   reviewed?: number[];
-  proposal?: { id: string; text: string };
+  proposal?: { id: string; text: string; budget?: number; expenses?: number };
   accepted?: string;
 };
 
 export type RoomView = {
+  blind?: boolean;
   readOnly?: boolean;
   partnerActive?: boolean;
   offers: SharedOffer[];

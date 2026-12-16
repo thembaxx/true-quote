@@ -39,7 +39,7 @@ export function AskSelection() {
         onClick={() => {
           dispatchFillIntent(
             "Please explain this passage from the answer, keeping my inputs unchanged. “" +
-              quote.replace(/(?:R|ZAR)?\s*\d[\d ,.%\u00a0\u202f]*/g," [figure] ") +
+              quote.replace(/(?:R|ZAR)?\s*\d[\d ,.%\u00a0\u202f]*/g, " [figure] ") +
               "”",
             true,
           );
@@ -47,7 +47,7 @@ export function AskSelection() {
           select("");
         }}
       >
-        Ask about selection{/\d/.test(quote)?" · omit figures":""}
+        Ask about selection{/\d/.test(quote) ? " · omit figures" : ""}
       </button>
       <button type="button" className="min-h-11 text-ink" onClick={() => select("")}>
         Dismiss

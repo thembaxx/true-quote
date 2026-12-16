@@ -123,6 +123,7 @@ export function IntentBar({
   streaming,
   onSubmit,
   onStop,
+  chatId,
   online = true,
   dock = "inline",
   setup,
@@ -137,6 +138,7 @@ export function IntentBar({
   onRemoveSavedCheck,
   onClearSavedChecks,
 }: {
+  chatId?: string | null;
   online?: boolean;
   busy: boolean;
   streaming: boolean;
@@ -162,7 +164,44 @@ export function IntentBar({
   const [drag, dragging] = useState(false);
   const [reply, setReply] = useState<ReplyTarget | null>(null);
   const referenceId = useId();
-  const [queue, enqueue] = useState<string[]>([]);
+  const queueKey = chatId ? "truequote.outbox." + chatId : null;
+  const [outbox, updateQueue] = useState<{ key: string | null; items: string[] }>({
+    key: null,
+    items: [],
+  });
+  const [queueWarning, warnQueue] = useState(false);
+  const queue = outbox.key === queueKey ? outbox.items : [];
+  function enqueue(items: string[]) {
+    updateQueue({ key: queueKey, items });
+    try {
+      if (!queueKey) throw Error();
+      if (items.length) sessionStorage.setItem(queueKey, JSON.stringify(items));
+      else sessionStorage.removeItem(queueKey);
+      warnQueue(false);
+    } catch {
+      warnQueue(true);
+    }
+  }
+  useEffect(() => {
+    const task = requestAnimationFrame(() => {
+      if (!queueKey) return;
+      try {
+        const items = JSON.parse(sessionStorage.getItem(queueKey) ?? "[]");
+        if (Array.isArray(items))
+          updateQueue((old) =>
+            old.key === queueKey
+              ? old
+              : {
+                  key: queueKey,
+                  items: items.filter((i) => typeof i === "string" && i.trim()).slice(0, 4),
+                },
+          );
+      } catch {
+        warnQueue(true);
+      }
+    });
+    return () => cancelAnimationFrame(task);
+  }, [queueKey]);
   const [value, setValue] = useState("");
   // An untouched draft restored from this tab: offered back, never sent, and
   // one tap clears it. Typing or filling hides the prompt on its own.
@@ -666,7 +705,17 @@ export function IntentBar({
     >
       {!online && (
         <p role="status" className="pb-2 text-callout text-catch">
-          You’re offline. Keep writing and send when you’re connected.
+          You’re offline. Queue drafts here and review them when connected. Nothing sends
+          automatically.
+          {history?.some((m) => m.role === "assistant") && !busy && !value && (
+            <button
+              type="button"
+              className="block min-h-11 font-medium text-accent"
+              onClick={() => onSubmit("Help me decide")}
+            >
+              Explore the latest answer offline
+            </button>
+          )}
         </p>
       )}
       <div ref={checksRef} className={`${width} relative`}>
@@ -791,7 +840,7 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
-          {history && busy && value.trim() && !reply && queue.length < 4 && (
+          {queueKey && (busy || !online) && value.trim() && !reply && queue.length < 4 && (
             <button
               type="button"
               className="min-h-11 text-accent"
@@ -802,6 +851,9 @@ export function IntentBar({
             >
               Queue draft for review
             </button>
+          )}
+          {queueWarning && (
+            <p role="alert">Tab storage unavailable. Keep this page open to retain your drafts.</p>
           )}
           {queue.length > 0 && (
             <details className="bg-shell text-body">

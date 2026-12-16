@@ -1,0 +1,116 @@
+import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { jsPDF } from "jspdf";
+import fixture from "../fixtures/medical-transcript.json";
+import { openReady } from "./open-ready";
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/generate-ui", (r) => r.abort());
+  await page.goto("/");
+  await openReady(page);
+});
+test("exports redacted page images without the original text layer", async ({ page }) => {
+  const pdf = new jsPDF({ compress: false });
+  pdf.text("Private Fixture", 22, 24);
+  pdf.text("Monthly premium: R123", 22, 58);
+  pdf.addPage();
+  pdf.text("Excess: R150", 18, 54);
+  await page.getByLabel("Review a quote on this device").click();
+  await page.getByLabel("Existing quote", { exact: true }).setInputFiles({
+    name: "test.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf.output("arraybuffer")),
+  });
+  await page.getByRole("button", { name: "Redact a PDF copy" }).click();
+  const region = page.getByRole("region", { name: "Redact PDF" });
+  await region.getByRole("button", { name: "Apply black box" }).click();
+  await region.getByRole("checkbox").check();
+  const save = region.getByRole("button", { name: "Download flattened PDF" });
+  await expect(save).toBeDisabled();
+  await region.getByRole("button", { name: "Next" }).click();
+  await region.getByRole("checkbox").check();
+  const download = page.waitForEvent("download");
+  await save.click();
+  const file = await download;
+  const data = (await readFile(await file.path())).toString("latin1");
+  expect(data).not.toContain("Private Fixture");
+  expect(data.match(/\/Subtype \/Image/g)).toHaveLength(2);
+  expect(data.match(/\/Type \/Page\b/g)).toHaveLength(2);
+});
+test("keeps queued drafts private across disconnection and reload", async ({ page, context }) => {
+  await context.setOffline(true);
+  await page.getByLabel("What are you comparing?").fill("Private fixture draft");
+  await page.getByRole("button", { name: "Queue draft for review" }).click();
+  await context.setOffline(false);
+  await page.reload();
+  await openReady(page);
+  await page.getByText(/1 queued/).click();
+  await page.getByRole("button", { name: "Add to draft", exact: true }).click();
+  await expect(page.getByLabel("What are you comparing?")).toHaveValue("Private fixture draft");
+});
+test("pins alternatives and previews household headroom", async ({ page }) => {
+  await page.evaluate(({ chatId, messages }) => {
+    sessionStorage.setItem("truequote.chat", chatId);
+    sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
+  }, fixture);
+  await page.reload();
+  await openReady(page);
+  await page
+    .getByRole("button", { name: /Open comparison canvas/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Pin offers", exact: true }).click();
+  const canvas = page.locator('[aria-label="Comparison canvas"],[role="dialog"]').first();
+  await canvas.getByRole("checkbox").nth(0).check();
+  await canvas.getByRole("checkbox").nth(1).check();
+  await page.getByRole("button", { name: "Household", exact: true }).click();
+  const planner = page.getByRole("region", { name: "Household planner" });
+  await planner.getByLabel("Monthly budget (R)").fill("10000");
+  await planner.getByLabel("Reserve (R)").fill("500");
+  await planner.getByLabel(/I checked that/).check();
+  await expect(planner.getByText(/2 monthly combinations/)).toBeVisible();
+  await expect(planner.getByRole("status")).toBeVisible();
+});
+
+test("offline navigation retains a draft without caching the conversation", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium" || process.env.CI !== "1",
+    "Production Chromium service worker",
+  );
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.reload();
+  const draft = page.getByLabel("Your draft");
+  await draft.fill("Stored offline");
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Reopen QuoteDesk" }).click();
+  await openReady(page);
+  await expect(page.getByLabel("What are you comparing?")).toHaveValue("Stored offline");
+});
+
+test("stores only a confirmed document and supports local deletion", async ({ page }) => {
+  await page.getByLabel("Review a quote on this device").click();
+  await page.getByLabel("Existing quote", { exact: true }).setInputFiles({
+    name: "local.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Monthly premium: R123"),
+  });
+  await page.getByText("Files on this device", { exact: true }).click();
+  const save = page.getByRole("button", { name: "Save original" });
+  await expect(save).toBeDisabled();
+  await page.getByLabel(/Keep the original local/).check();
+  await save.click();
+  await expect(page.getByRole("button", { name: "Open local.txt" })).toBeVisible();
+  await page.reload();
+  await openReady(page);
+  await page.getByLabel("Review a quote on this device").click();
+  await page.getByText("Files on this device", { exact: true }).click();
+  await page.getByRole("button", { name: "Open local.txt" }).click();
+  await expect(page.getByRole("button", { name: "Use as current payment" })).toBeVisible();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm delete" }).click();
+  await expect(page.getByText("No files saved.")).toBeVisible();
+});

@@ -255,6 +255,7 @@ export function FocusedAnswer({
           );
         return (
           <DecisionLab
+            months={data?.months}
             turn={focus.turn}
             offers={offers}
             initial={position}

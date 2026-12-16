@@ -1,4 +1,7 @@
 "use client";
+import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
+import { useReading } from "./ReadingPreferences";
+import { PaymentPreview } from "./PaymentPreview";
 import { ScenarioStudio } from "./ScenarioStudio";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -138,16 +141,19 @@ function Switching({ offer }: { offer: InlineOffer }) {
 export function DecisionLab({
   offers,
   turn,
+  months,
   initial = 0,
   scope,
   close,
 }: {
   offers: InlineOffer[];
   turn: string;
+  months?: number;
   initial?: number;
   scope?: string;
   close?: () => void;
 }) {
+  const { copy } = useReading();
   const metrics = sharedMetrics(offers);
   const reduce = useReducedMotion();
   const [order, sort] = useState<string[]>(() => {
@@ -207,12 +213,12 @@ export function DecisionLab({
             aria-pressed={mode === v}
             onClick={() => view(v)}
           >
-            {v}
+            {v === "Quick answer" ? copy.quick : v === "Compare" ? copy.compare : copy.deep}
           </button>
         ))}
       </div>
       <label className="block font-medium">
-        What matters most?
+        {copy.priority}
         <select
           className={control}
           value={order[0]}
@@ -334,6 +340,7 @@ export function DecisionLab({
             ))}
             {mode === "Deep dive" && (
               <>
+                <PaymentPreview offer={o} months={months} />
                 <RateCardNote productId={o.productId} />
                 <button
                   type="button"
@@ -371,13 +378,40 @@ export function DecisionLab({
             </select>
           </label>
         ))}
+        {a.category === "medical" && (
+          <details>
+            <summary className={action}>Compare benefit cover</summary>
+            <p className="text-catch">
+              The listed shares can depend on networks, limits and provider charges. A missing share
+              means the comparison cannot confirm it.
+            </p>
+            <dl className="divide-y divide-line">
+              {OFFER_NUMERIC_ATTRIBUTES.filter((f) => f.key.endsWith("CoverPct")).map((f) => (
+                <div className="py-2" key={f.key}>
+                  <dt className="font-medium">{f.label}</dt>
+                  {[a, b].map((o) => {
+                    const value = metricValue(o, f.key);
+                    return (
+                      <dd key={o.productId} className="flex flex-wrap justify-between gap-2">
+                        <span>{o.name}</span>
+                        <strong>
+                          {value === null || value > 100 ? "Check with provider" : value + "%"}
+                        </strong>
+                      </dd>
+                    );
+                  })}
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
         <p>
           Amounts for {a.name} relative to {b.name}. Charges can overlap or apply only to specific
           events. Do not add these rows together.
         </p>
         <label className="flex min-h-11 items-center gap-2">
           <input type="checkbox" checked={onlyChanges} onChange={(e) => filter(e.target.checked)} />
-          Show differences only · {differences.length}
+          {copy.differences} · {differences.length}
         </label>
         {onlyChanges && !differences.length && (
           <p>All shared amounts match. Check the restrictions separately.</p>

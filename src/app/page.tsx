@@ -443,7 +443,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   // until the stored state is in the ref: an early record would overwrite the
   // device list with an empty one before it was ever read.
   const [savedChecksReady, setSavedChecksReady] = useState(false);
-  const { lite } = useReading();
+  const { lite, large, contrast } = useReading();
   const [canvas, openCanvas] = useState<string | null>(null);
   useEffect(() => {
     const show = (e: Event) => openCanvas((e as CustomEvent<string>).detail);
@@ -489,6 +489,10 @@ function DeskSession({ switched }: { switched: boolean }) {
   const [dockHeight, setDockHeight] = useState(0);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
+      void navigator.serviceWorker
+        .register("/desk-offline.js", { updateViaCache: "none" })
+        .catch(() => {});
     const update = () => setOnline(navigator.onLine);
     update();
     window.addEventListener("online", update);
@@ -1148,6 +1152,7 @@ function DeskSession({ switched }: { switched: boolean }) {
           key === "truequote.archiveWarning" ||
           key === BRANCHES ||
           key?.startsWith("truequote.branch.") ||
+          key?.startsWith("truequote.outbox.") ||
           key?.startsWith("truequote.canvas.") ||
           key?.startsWith("truequote.review.") ||
           key?.startsWith("truequote.gp.") ||
@@ -1223,6 +1228,10 @@ function DeskSession({ switched }: { switched: boolean }) {
             parts: [{ type: "text", text: "Follow-up on the original comparison." }],
           },
         ]);
+        return;
+      }
+      if (!navigator.onLine) {
+        dispatchFillIntent(text);
         return;
       }
       void import("@/components/AssistantReply");
@@ -1562,6 +1571,8 @@ function DeskSession({ switched }: { switched: boolean }) {
             )}
             <div
               data-lite={lite || undefined}
+              data-large={large || undefined}
+              data-contrast={contrast || undefined}
               className={
                 "flex min-h-dvh flex-col bg-page text-ink" +
                 (canvas ? " min-[1200px]:mr-[26rem]" : "")
@@ -1628,6 +1639,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                             onSetDefaults={replayOnboarding}
                             composer={(setup) => (
                               <IntentBar
+                                chatId={chatId}
                                 online={online}
                                 setup={setup}
                                 busy={busy}
@@ -1961,6 +1973,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   className="empty:hidden"
                                 />
                                 <IntentBar
+                                  chatId={chatId}
                                   online={online}
                                   busy={busy}
                                   streaming={status === "streaming"}

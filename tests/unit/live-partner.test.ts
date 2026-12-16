@@ -94,3 +94,40 @@ it("rejects changes from either side in view-only rooms and allows revocation", 
     await reader.cancel();
   }
 });
+
+it("withholds priorities on the wire until both choose while reactions stay visible", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  const { host, guest } = await (
+    await call({ action: "start", blind: true, offers: [offer] })
+  ).json();
+  const vote = { action: "vote", pick: null };
+  await call({ ...vote, key: host, priority: priorities[0], reactions: ["Concerned"] });
+  const reader = (await call({ action: "watch", key: guest })).body!.getReader();
+  const read = async () => JSON.parse(new TextDecoder().decode((await reader.read()).value));
+  try {
+    const first = await read();
+    expect(first.owner.priority).toBe("");
+    expect(first.owner.reactions).toEqual(["Concerned"]);
+    await call({ ...vote, key: guest, priority: priorities[1] });
+    expect((await read()).owner.priority).toBe(priorities[0]);
+  } finally {
+    await reader.cancel();
+  }
+});
+
+it("prevents editing the budget under an existing agreement", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  const { host } = await (await call({ action: "start", offers: [offer] })).json();
+  const vote = { action: "vote", key: host, pick: 0, priority: "" };
+  const proposal = { id: crypto.randomUUID(), text: "Review", budget: 12345 };
+  expect((await call({ ...vote, proposal })).status).toBe(400);
+  expect((await call({ ...vote, proposal: { ...proposal, expenses: 0 } })).ok).toBe(true);
+  const reader = (await call({ action: "watch", key: host })).body!.getReader();
+  try {
+    const saved = JSON.parse(new TextDecoder().decode((await reader.read()).value)).owner.proposal;
+    expect(saved.budget).toBe(12345);
+    expect((await call({ ...vote, proposal: { ...saved, budget: 12346 } })).status).toBe(409);
+  } finally {
+    await reader.cancel();
+  }
+});

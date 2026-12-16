@@ -1,4 +1,5 @@
 "use client";
+import { readRand } from "@/lib/entry-values";
 import { signal } from "@/lib/quality";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -30,6 +31,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
       return null;
     }
   });
+  const [blind, hide] = useState(false);
   const [readOnly, restrict] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,12 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
     setBusy(true);
     setError("");
     try {
-      const res = await call({ action: "start", readOnly, offers: sharedOffers(quotes) });
+      const res = await call({
+        action: "start",
+        readOnly,
+        blind: blind && !readOnly,
+        offers: sharedOffers(quotes),
+      });
       if (!res.ok) throw Error();
       const keys = (await res.json()) as Invite;
       setInvite(keys);
@@ -87,6 +94,17 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
             />
             View only · disable voting and comments for everyone
           </label>
+          {!readOnly && (
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={blind}
+                disabled={busy}
+                onChange={(e) => hide(e.target.checked)}
+              />
+              Reveal priorities only when both people have chosen
+            </label>
+          )}
           <button type="button" disabled={busy} className={primary} onClick={start}>
             <UsersThree aria-hidden />
             {busy ? "Starting…" : "Start live review"}
@@ -98,6 +116,52 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
   );
 }
 
+function SharedBudget({ plan, view }: { plan: NonNullable<Vote["proposal"]>; view: RoomView }) {
+  const [adjust, set] = useState("");
+  if (plan.budget === undefined || plan.expenses === undefined) return null;
+  const budget = plan.budget,
+    expenses = plan.expenses;
+  const limit = adjust ? readRand(adjust) : toZar(budget);
+  return (
+    <div className="my-2 space-y-2 border-l-2 border-line-strong pl-3">
+      <p>
+        Proposed monthly budget {formatZar(toZar(budget))} · other costs{" "}
+        {formatZar(toZar(expenses))}. Check exclusions and separate fees on each offer.
+      </p>
+      <label className="block">
+        Try a private budget (R)
+        <input
+          className={field}
+          inputMode="decimal"
+          placeholder={String(toZar(budget))}
+          value={adjust}
+          onChange={(e) => set(e.target.value)}
+        />
+      </label>
+      {limit === null ? (
+        <p>Enter a valid amount.</p>
+      ) : (
+        view.offers.map((o, i) => {
+          const left = toCents(limit) - expenses - toCents(o.monthlyZar);
+          return (
+            <p key={i}>
+              <strong>{o.name}</strong>
+              <span className="block text-catch">
+                {o.finePrintCatch || "Confirm charges first."}
+              </span>
+              {formatZar(toZar(Math.abs(left)))} {left < 0 ? "over budget" : "left"}
+            </p>
+          );
+        })
+      )}
+      {adjust && (
+        <button className={action} type="button" onClick={() => set("")}>
+          Reset private preview
+        </button>
+      )}
+    </div>
+  );
+}
 export function LivePartner({
   access,
   guest,
@@ -114,6 +178,11 @@ export function LivePartner({
   const [note, setNote] = useState("");
   const [closing, setClosing] = useState(false);
   const [done, setDone] = useState(false);
+  const [includeBudget, include] = useState(false);
+  const [limit, setLimit] = useState("");
+  const [costs, setCosts] = useState("0");
+  const amount = readRand(limit),
+    expenses = readRand(costs);
   const [proposal, propose] = useState("");
   const [showLink, setShowLink] = useState(false);
   const link = guest ? window.location.origin + "/partner#" + guest : "";
@@ -300,6 +369,7 @@ export function LivePartner({
               <div className="my-2 rounded-input bg-inset p-3 wrap-anywhere">
                 <strong>Partner proposes</strong>
                 <p>{other.proposal.text}</p>
+                <SharedBudget key={other.proposal.id} plan={other.proposal} view={view} />
                 <button
                   type="button"
                   className={action}
@@ -332,6 +402,9 @@ export function LivePartner({
                 </button>
               </p>
             )}
+            {mine.proposal && (
+              <SharedBudget key={mine.proposal.id} plan={mine.proposal} view={view} />
+            )}
             <label>
               Proposed change
               <input
@@ -341,14 +414,55 @@ export function LivePartner({
                 onChange={(e) => propose(e.target.value)}
               />
             </label>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={includeBudget}
+                onChange={(e) => include(e.target.checked)}
+              />
+              Share a budget scenario with everyone who has the link
+            </label>
+            {includeBudget && (
+              <>
+                <label className="block">
+                  Monthly budget to share (R)
+                  <input
+                    inputMode="decimal"
+                    className={field}
+                    value={limit}
+                    onChange={(e) => setLimit(e.target.value)}
+                  />
+                </label>
+                <label className="block">
+                  Other monthly costs to share (R)
+                  <input
+                    inputMode="decimal"
+                    className={field}
+                    value={costs}
+                    onChange={(e) => setCosts(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
             <button
               type="button"
               className={action}
-              disabled={!proposal.trim() || pending || connection !== "Live"}
+              disabled={
+                (includeBudget && (amount === null || expenses === null)) ||
+                !proposal.trim() ||
+                pending ||
+                connection !== "Live"
+              }
               onClick={() =>
                 void update({
                   ...mine,
-                  proposal: { id: crypto.randomUUID(), text: proposal.trim() },
+                  proposal: {
+                    id: crypto.randomUUID(),
+                    text: proposal.trim(),
+                    ...(includeBudget && amount !== null && expenses !== null
+                      ? { budget: toCents(amount), expenses: toCents(expenses) }
+                      : {}),
+                  },
                 })
               }
             >
@@ -357,6 +471,12 @@ export function LivePartner({
           </details>
           <label className="block font-medium">
             Your priority
+            {view.blind && (
+              <span className="block font-normal">
+                Priorities appear once both sides choose. Picks, reactions and comments are shared
+                immediately.
+              </span>
+            )}{" "}
             <select
               disabled={pending || connection !== "Live"}
               value={mine.priority}
@@ -429,6 +549,28 @@ export function LivePartner({
                   <summary className="min-h-11 cursor-pointer py-2 text-accent">
                     Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}
                   </summary>
+                  <label className="block">
+                    Your reaction
+                    <select
+                      className={field}
+                      disabled={pending || connection !== "Live"}
+                      value={mine.reactions?.[i] ?? ""}
+                      onChange={(e) =>
+                        void update({
+                          ...mine,
+                          reactions: view.offers.map((_, n) =>
+                            i === n ? e.target.value : (mine.reactions?.[n] ?? ""),
+                          ),
+                        })
+                      }
+                    >
+                      <option value="">No reaction</option>
+                      {["Interested", "Concerned", "Need details"].map((r) => (
+                        <option key={r}>{r}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {other.reactions?.[i] && <p>Partner reaction · {other.reactions[i]}</p>}
                   {other.comments?.[i] && (
                     <p className="rounded-input bg-inset p-3 wrap-anywhere">
                       Partner · {other.comments[i]}

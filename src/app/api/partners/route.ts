@@ -22,6 +22,7 @@ const body = z.discriminatedUnion("action", [
     .object({
       action: z.literal("start"),
       readOnly: z.boolean().optional(),
+      blind: z.boolean().optional(),
       offers: z.array(offer).min(1).max(6),
     })
     .strict(),
@@ -30,10 +31,19 @@ const body = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("vote"),
+      reactions: z
+        .array(z.enum(["", "Interested", "Concerned", "Need details"]))
+        .max(6)
+        .optional(),
       comments: z.array(z.string().trim().max(300)).max(6).optional(),
       reviewed: z.array(z.number().int().min(0).max(5)).max(6).optional(),
       proposal: z
-        .object({ id: z.string().uuid(), text: z.string().trim().min(1).max(200) })
+        .object({
+          id: z.string().uuid(),
+          text: z.string().trim().min(1).max(200),
+          budget: z.number().int().min(0).max(1e10).optional(),
+          expenses: z.number().int().min(0).max(1e10).optional(),
+        })
         .strict()
         .optional(),
       accepted: z.string().uuid().optional(),
@@ -64,10 +74,13 @@ function room(hash: string) {
     partner = JSON.parse(row.partner);
   const partnerActive = Number((row.host === hash ? partner : owner).seen) > Date.now() - 45000;
   const readOnly = owner.readOnly === true;
+  const blind = owner.blind === true;
+  delete owner.blind;
   delete owner.readOnly;
   delete owner.seen;
   delete partner.seen;
   const view: RoomView = {
+    blind,
     readOnly,
     partnerActive,
     expires: row.expires,
@@ -102,7 +115,12 @@ export async function POST(request: Request) {
       digest(guest),
       Date.now() + 86400000,
       JSON.stringify(input.offers),
-      input.readOnly ? JSON.stringify({ priority: "", pick: null, readOnly: true }) : blank,
+      JSON.stringify({
+        priority: "",
+        pick: null,
+        readOnly: !!input.readOnly,
+        blind: !input.readOnly && !!input.blind,
+      }),
       blank,
     );
     return Response.json({ host, guest }, { headers });
@@ -116,12 +134,15 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   }
   if (input.action === "vote") {
+    if ((input.proposal?.budget === undefined) !== (input.proposal?.expenses === undefined))
+      return new Response(null, { status: 400 });
     if (current.view.readOnly) return new Response(null, { status: 403 });
     if (input.pick !== null && input.pick >= current.view.offers.length)
       return new Response(null, { status: 400 });
     const other = current.host ? current.view.partner : current.view.owner;
     const mine = current.host ? current.view.owner : current.view.partner;
     if (
+      (input.reactions?.length ?? 0) > current.view.offers.length ||
       (input.comments?.length ?? 0) > current.view.offers.length ||
       input.reviewed?.some((i) => i >= current.view.offers.length)
     )
@@ -131,7 +152,9 @@ export async function POST(request: Request) {
     if (
       input.proposal &&
       input.proposal.id === mine.proposal?.id &&
-      input.proposal.text !== mine.proposal.text
+      (input.proposal.text !== mine.proposal.text ||
+        input.proposal.budget !== mine.proposal.budget ||
+        input.proposal.expenses !== mine.proposal.expenses)
     )
       return new Response(null, { status: 409 });
     const result = db
@@ -142,6 +165,8 @@ export async function POST(request: Request) {
       )
       .get(
         JSON.stringify({
+          blind: current.host ? current.view.blind : undefined,
+          reactions: input.reactions,
           priority: input.priority,
           pick: input.pick,
           comments: input.comments,
@@ -191,6 +216,13 @@ export async function POST(request: Request) {
           if (record.view.revision !== revision || active !== record.view.partnerActive) {
             active = record.view.partnerActive;
             revision = record.view.revision;
+            if (
+              record.view.blind &&
+              (!record.view.owner.priority || !record.view.partner.priority)
+            ) {
+              const theirs = record.host ? record.view.partner : record.view.owner;
+              theirs.priority = "";
+            }
             controller.enqueue(encoder.encode(JSON.stringify(record.view) + "\n"));
           }
         } catch (err) {

@@ -1,4 +1,5 @@
 "use client";
+import { useReading } from "./ReadingPreferences";
 import { useState, useEffect } from "react";
 import { budgetTrial, metricValue } from "@/lib/decision-lab";
 import type { InlineOffer } from "@/lib/inline-result";
@@ -49,6 +50,7 @@ export function ScenarioStudio({
   const [notice, say] = useState("");
   const [locked, lock] = useState(false);
   const [draft, edit] = useState<Trial>({ name: "", limit: "", extra: "0", claims: 0 });
+  const { copy } = useReading();
   const { values } = useQuoteDrop();
   const insurance = offers.every(
     (o) => o.category === "insurance" && metricValue(o, "excessZar") !== null,
@@ -109,7 +111,7 @@ export function ScenarioStudio({
           </p>
         )}
         <label className="block">
-          Monthly budget (R)
+          {copy.budget} (R)
           <input
             className={field}
             inputMode="decimal"
@@ -118,7 +120,7 @@ export function ScenarioStudio({
           />
         </label>
         <label className="block">
-          Other monthly costs (R)
+          {copy.other} (R)
           <input
             className={field}
             inputMode="decimal"
@@ -159,7 +161,7 @@ export function ScenarioStudio({
               <p className="tabular-nums">
                 {money(monthly)} monthly ·{" "}
                 <strong>
-                  {money(left)} {left < 0 ? "over budget" : "left"}
+                  {money(left)} {left < 0 ? copy.over : copy.left}
                 </strong>
               </p>
               <div aria-hidden className="my-2 h-1 overflow-hidden rounded-full bg-inset">
@@ -181,7 +183,7 @@ export function ScenarioStudio({
                 </p>
               )}
               <details>
-                <summary className={action}>Check calculation</summary>
+                <summary className={action}>{copy.calculation}</summary>
                 <p>
                   {money(o.monthlyZar)} payment + {money(readRand(draft.extra)!)} other costs ={" "}
                   {money(monthly)} each month.
@@ -201,7 +203,7 @@ export function ScenarioStudio({
             : "Saving keeps the conversation and these amounts on this device."}
         </p>
         <label className="block">
-          Scenario name
+          {copy.scenario}
           <input
             maxLength={48}
             className={field}
@@ -222,7 +224,7 @@ export function ScenarioStudio({
             ? "Update named scenario"
             : saved.length >= 6
               ? "Remove a scenario to save another"
-              : "Save scenario"}
+              : copy.save}
         </button>
         <p role="status">{notice}</p>
         {undo && (

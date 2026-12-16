@@ -3,6 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Sheet } from "./ui/Sheet";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
+const LocalQuotes = dynamic(() => import("./LocalQuotes"));
 const Review = dynamic(() => import("./ImportQuote").then((m) => m.ImportQuote), {
   // Reserve the closed reader disclosure's summary row (64px) the
   // loaded ImportQuote opens with, so the sheet does not grow a line
@@ -46,6 +47,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
           : "",
     );
     select(0);
+    origin({});
     set(next.slice(0, 4));
     confirm([]);
     rename([]);
@@ -95,6 +97,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 }}
               />
             </label>
+            <LocalQuotes file={file} reopen={(f) => open([...(files ?? []), f])} />
             {message && <p role="status">{message}</p>}
             {files.length > 0 && (
               <p>
@@ -133,7 +136,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
             ))}
             {file && (
               <Review
-                key={file.name + file.lastModified + file.size}
+                key={JSON.stringify([file.name, file.lastModified, file.size])}
                 initialFile={file}
                 charges={keys}
                 embedded

@@ -1669,3 +1669,17 @@ html[data-resume] main#main {
   outline-offset: 4px;
   scroll-margin-top: 6rem;
 }
+
+html:has([data-large]) {
+  font-size: 120%;
+}
+html:has([data-contrast]) {
+  --color-ink-muted: var(--color-ink);
+  --color-ink-subtle: var(--color-ink);
+  --color-line: var(--color-ink);
+  --color-line-strong: var(--color-ink);
+}
+html:has([data-contrast]) :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}

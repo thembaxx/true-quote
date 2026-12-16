@@ -82,15 +82,15 @@ export default function PrivacyPage() {
       <h2 id="where-it-is-kept">Where it is kept</h2>
       <ul>
         <li>
-          <strong>In this tab.</strong> The comparison id, the conversation and your intake draft
-          live in session storage. Closing the tab ends the active session.
+          <strong>In this tab.</strong> The comparison id, the conversation, queued questions and
+          your intake draft live in session storage. Closing the tab ends the active session.
         </li>
         <li>
-          <strong>Saved comparisons.</strong> Creating a branch, keeping a GP scenario or saving a
-          decision keeps a copy of your conversation, intake answers, profile and any saved decision
-          notes on this device. Anyone using this browser profile can open it. Later replies update
-          the copy. Select tab-only storage under Branches on shared devices. This leaves previous
-          copies in place. Delete them under Saved comparisons on the start screen.
+          <strong>Saved comparisons.</strong> Creating a branch, keeping a budget or GP scenario or
+          saving a decision keeps a copy of your conversation, intake answers, profile and any saved
+          decision notes on this device. Anyone using this browser profile can open it. Later
+          replies update the copy. Select tab-only storage under Branches on shared devices. This
+          leaves previous copies in place. Delete them under Saved comparisons on the start screen.
         </li>
         <li>
           <strong>Comparison reports.</strong> Private notes stay in your browser. Reports and
@@ -98,11 +98,19 @@ export default function PrivacyPage() {
           preview before sharing. Files you download remain outside this app.
         </li>
         <li>
+          <strong>Imported files.</strong> Review and masking happen on your device. Saving an
+          original under Files on this device stores the full unmasked file in this browser until
+          deleted or cleared. Anyone using the same browser profile can open it. Delete individual
+          originals under Files on this device. Downloaded copies are separate.
+        </li>
+        <li>
           <strong>Live reviews.</strong> Starting a room stores the displayed offer names, catches,
-          monthly amounts, dates, priorities, picks, recent room activity, shared comments,
-          proposals and review acknowledgements on our server. Anyone with the invitation link can
-          view the review. View-only rooms disable votes and comments. In interactive rooms anyone with the link can change the partner vote. End the review to delete it. Access expires after 24
-          hours and expired records are cleared on the next room request.
+          monthly amounts, dates, priorities, picks, recent room activity, reactions, shared
+          comments, proposals, any budget amounts you explicitly include and review acknowledgements
+          on our server. Anyone with the invitation link can view the review. View-only rooms
+          disable votes and comments. In interactive rooms anyone with the link can change the
+          partner vote. End the review to delete it. Access expires after 24 hours and expired
+          records are cleared on the next room request.
         </li>
         <li>
           <strong>On this device.</strong> An optional household shortcut stores only the adult and

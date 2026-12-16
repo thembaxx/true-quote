@@ -96,7 +96,11 @@ export function ComparisonLibrary() {
 
         {expanded && (
           <div className="space-y-2 pb-3">
-{items.some(a=>archivePreview(a).includes("Rate source changed"))&&<p className="text-catch">A saved comparison uses older rates. Recheck the marked offers before deciding.</p>}
+            {items.some((a) => archivePreview(a).includes("Rate source changed")) && (
+              <p className="text-catch">
+                A saved comparison uses older rates. Recheck the marked offers before deciding.
+              </p>
+            )}
             <label className="block">
               Search saved comparisons
               <input

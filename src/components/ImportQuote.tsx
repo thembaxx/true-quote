@@ -7,6 +7,10 @@ import { readQuoteFile, type Candidate } from "@/lib/import-quote";
 import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 
+import dynamic from "next/dynamic";
+const RedactPdf = dynamic(() => import("./RedactPdf"), {
+  loading: () => <p role="status">Opening local editor…</p>,
+});
 export function ImportQuote({
   embedded = false,
   initialFile,
@@ -18,12 +22,14 @@ export function ImportQuote({
   apply: (key: string, value: string) => void;
   charges: string[];
 }) {
+  const [masking, mask] = useState(false);
   const [note, setNote] = useState("");
   const { lite } = useReading();
   const [held, hold] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
   const [rows, setRows] = useState<Candidate[]>([]);
   const [edits, edit] = useState<Record<number, string>>({});
+  const [pdfSource, sourceFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [applied, setApplied] = useState<Record<string, number>>({});
   useEffect(
@@ -37,13 +43,19 @@ export function ImportQuote({
   const read = useCallback(
     async function read(file: File, approved = false) {
       hold(null);
+      mask(false);
       active.current?.abort();
       edit({});
       setApplied({});
+      sourceFile(null);
       setPreview("");
       const abort = new AbortController();
       active.current = abort;
       setRows([]);
+      if (/\.pdf$/i.test(file.name) && file.size <= 5 * 1024 * 1024) {
+        sourceFile(file);
+        setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
+      }
       setReading(true);
       setNote("Reading on this device…");
       try {
@@ -56,8 +68,6 @@ export function ImportQuote({
           !lite || approved,
         );
         if (abort.signal.aborted) return;
-        if (found.length && /\.pdf$/i.test(file.name))
-          setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
         setRows(found);
         setNote(
           found.length
@@ -95,6 +105,7 @@ export function ImportQuote({
           hold(null);
           active.current?.abort();
           setReading(false);
+          sourceFile(null);
           setPreview("");
           setRows([]);
           edit({});
@@ -164,6 +175,19 @@ export function ImportQuote({
           </button>
         )}
       </div>
+      {preview && !reading && (
+        <>
+          <button
+            type="button"
+            className="min-h-11 font-medium text-accent"
+            aria-expanded={masking}
+            onClick={() => mask(!masking)}
+          >
+            {masking ? "Close and discard masks" : "Redact a PDF copy"}
+          </button>
+          {masking && pdfSource && <RedactPdf key={preview} source={pdfSource} />}
+        </>
+      )}
       {held && (
         <button
           type="button"
@@ -172,6 +196,38 @@ export function ImportQuote({
         >
           Download reader and scan · about 7 MB
         </button>
+      )}
+      {rows.length > 0 && (
+        <details className="border-t border-line">
+          <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
+            Questions for the provider
+          </summary>
+          <p>
+            These prompts reflect the labels detected here. Other terms may appear elsewhere in the
+            document.
+          </p>
+          <ul className="list-disc space-y-2 pl-5">
+            {!rows.some((r) =>
+              /premium|repayment|instalment|contribution|payment per month/.test(r.label),
+            ) && <li>What is the full monthly payment including recurring fees?</li>}
+            {rows.some((r) => /premium|excess/.test(r.label)) && (
+              <li>Which claims are excluded and how much excess applies to each event?</li>
+            )}
+            {rows.some((r) => /repayment|instalment|initiation|service fee/.test(r.label)) && (
+              <li>
+                How much will I repay over the full term including interest, fees and required
+                cover?
+              </li>
+            )}
+            {rows.some((r) => /contribution|co-payment/.test(r.label)) && (
+              <li>Which providers are covered and when do co-payments apply?</li>
+            )}
+            {rows.some((r) =>
+              rows.some((t) => r.label === t.label && Number(r.amount) !== Number(t.amount)),
+            ) && <li>Which of the different amounts applies to my circumstances?</li>}
+            <li>When do these terms expire and which costs can change?</li>
+          </ul>
+        </details>
       )}
       {rows.map(({ label, amount, page, source, excerpt }, index) => {
         const input = edits[index] ?? amount;
@@ -280,7 +336,7 @@ export function ImportQuote({
           type="button"
           onClick={() => {
             setRows([]);
-            setPreview("");
+            setApplied({});
             edit({});
             setNote("");
           }}

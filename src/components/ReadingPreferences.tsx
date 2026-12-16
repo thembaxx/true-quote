@@ -1,4 +1,5 @@
 "use client";
+import { deskCopy } from "@/lib/desk-language";
 import { useSyncExternalStore } from "react";
 import { dispatchFillIntent } from "@/lib/refine-event";
 const languages = {
@@ -58,14 +59,24 @@ function snapshot() {
 }
 export function useReading() {
   const raw = useSyncExternalStore(listen, snapshot, () => "");
-  const [code, mode] = raw.split("/");
+  const [code, mode, size, contrast] = raw.split("/");
   const language = Object.hasOwn(languages, code) ? (code as keyof typeof languages) : "en-ZA";
   return {
     language,
+    copy: deskCopy[language],
+    large: size === "large",
+    contrast: contrast === "high",
     words: languages[language],
     lite: mode === "lite",
-    change: (lang: string, lite: boolean) => {
-      fallback = lang + "/" + (lite ? "lite" : "full");
+    change: (lang: string, lite: boolean, large = size === "large", high = contrast === "high") => {
+      fallback =
+        lang +
+        "/" +
+        (lite ? "lite" : "full") +
+        "/" +
+        (large ? "large" : "normal") +
+        "/" +
+        (high ? "high" : "normal");
       try {
         sessionStorage.setItem(event, fallback);
       } catch {
@@ -76,7 +87,7 @@ export function useReading() {
   };
 }
 export function ReadingPreferences() {
-  const { language, words, lite, change } = useReading();
+  const { language, words, lite, change, large, contrast } = useReading();
   return (
     <section className="space-y-3 text-body">
       <label className="block font-medium">
@@ -94,8 +105,25 @@ export function ReadingPreferences() {
         </select>
       </label>
       <p className="text-ink-muted">
-        Changes writing prompts and the term guide. Verified terms stay in English.
+        Changes writing prompts, shortcuts and key comparison controls. Verified terms and
+        explanations stay in English.
       </p>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          checked={large}
+          onChange={(e) => change(language, lite, e.target.checked)}
+        />
+        Larger text
+      </label>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          checked={contrast}
+          onChange={(e) => change(language, lite, large, e.target.checked)}
+        />
+        Stronger contrast
+      </label>
       <div lang={language}>
         {language !== "en-ZA" && (
           <>

@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { UIMessage } from "ai";
+import { CommitmentPlanner } from "./CommitmentPlanner";
+import { useReading } from "./ReadingPreferences";
 import { focusOf } from "@/lib/presentation";
 import { evidenceFor } from "@/lib/focused-evidence";
 import { formatZar } from "@/lib/engine/money";
@@ -30,6 +32,7 @@ export default function ComparisonCanvas({
   halted: ReadonlySet<string>;
   close: () => void;
 }) {
+  const { copy, language } = useReading();
   const desktop = useSyncExternalStore(
     watch,
     () => matchMedia(wide).matches,
@@ -97,6 +100,7 @@ export default function ComparisonCanvas({
         {[
           "Explore",
           "Pin offers",
+          "Household",
           "Budget",
           ...(row.offers[0].category === "medical" && row.offers.length > 1 ? ["GP visits"] : []),
         ].map((t) => (
@@ -107,13 +111,35 @@ export default function ComparisonCanvas({
             aria-pressed={tab === t}
             onClick={() => change(t)}
           >
-            {t}
+            <span lang={language}>
+              {(
+                {
+                  Explore: copy.explore,
+                  "Pin offers": copy.pin,
+                  Household: copy.house,
+                  Budget: copy.limit,
+                } as Record<string, string>
+              )[t] ?? t}
+            </span>
           </button>
         ))}
       </div>
+      <div hidden={tab !== "Household"}>
+        <CommitmentPlanner
+          items={all.filter((v) => pins.includes(v.id))}
+          close={close}
+          pin={() => change("Pin offers")}
+        />
+      </div>
       <div key={row.id}>
         <div hidden={tab !== "Explore"}>
-          <DecisionLab offers={row.offers} turn={row.id} scope={key + "." + row.id} close={close} />
+          <DecisionLab
+            months={row.months}
+            offers={row.offers}
+            turn={row.id}
+            scope={key + "." + row.id}
+            close={close}
+          />
         </div>
         <div hidden={tab !== "Budget"}>
           <Limits offers={row.offers} expanded />

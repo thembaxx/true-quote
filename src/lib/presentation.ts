@@ -1,3 +1,4 @@
+import { localQuestion } from "./desk-language";
 import type { UIMessage } from "ai";
 import type { ReplyTarget } from "./refine-event";
 
@@ -32,7 +33,7 @@ export function focusOf(message: UIMessage) {
 }
 /** Presentation requests only. A new input or an instruction to change cover goes to pricing. */
 export function presentation(question: string, turn?: string, reply?: ReplyTarget): Focus | null {
-  const q = question
+  const q = localQuestion(question)
     .toLowerCase()
     .trim()
     .replace(/[?.!]+$/, "");

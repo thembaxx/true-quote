@@ -1,5 +1,6 @@
 "use client";
 import type { UIMessage } from "ai";
+import { useReading } from "./ReadingPreferences";
 import { useMemo } from "react";
 import { evidenceFor } from "@/lib/focused-evidence";
 import { focusOf } from "@/lib/presentation";
@@ -42,13 +43,16 @@ export default function ComposerCommands({
   const options = rows
     .flatMap(({ offers, id }, i) => offers.map((o) => ({ o, id, i })))
     .filter(({ o }) => (o.provider + " " + o.name).toLowerCase().includes(q));
-  const choices = commands.filter(
-    ([k, v]) =>
-      (k + " " + v).toLowerCase().includes(q) &&
-      (!["gp", "network"].includes(k) || latest?.offers[0].category === "medical") &&
-      (!["gp", "compare", "decide"].includes(k) || (latest?.offers.length ?? 0) > 1) &&
-      (k !== "changes" || rows.length > 1),
-  );
+  const { copy, language } = useReading();
+  const choices = commands
+    .map(([key], i) => [key, copy.commands[i]])
+    .filter(
+      ([k, v]) =>
+        (k + " " + v).toLowerCase().includes(q) &&
+        (!["gp", "network"].includes(k) || latest?.offers[0].category === "medical") &&
+        (!["gp", "compare", "decide"].includes(k) || (latest?.offers.length ?? 0) > 1) &&
+        (k !== "changes" || rows.length > 1),
+    );
   return (
     <div
       className="max-h-[min(16rem,36dvh)] overflow-y-auto overscroll-contain rounded-input border border-line bg-shell p-2"
@@ -73,7 +77,7 @@ export default function ComposerCommands({
             </button>
           ))
         : choices.map(([k, v]) => (
-            <button type="button" key={k} className={tap} onClick={() => fill(v)}>
+            <button type="button" key={k} className={tap} lang={language} onClick={() => fill(v)}>
               <strong className="text-accent">/{k}</strong> · {v}
             </button>
           ))}

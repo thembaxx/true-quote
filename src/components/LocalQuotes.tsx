@@ -1,0 +1,139 @@
+"use client";
+import { useState } from "react";
+import { tabOnly } from "@/lib/branches";
+const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
+const database = "quotedesk-local-documents";
+type Item = { id: string; file: File };
+async function transaction(write?: (store: IDBObjectStore) => void) {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open(database, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("quotes", { keyPath: "id" });
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+  });
+  try {
+    return await new Promise<Item[]>((resolve, reject) => {
+      const tx = db.transaction("quotes", write ? "readwrite" : "readonly");
+      const store = tx.objectStore("quotes");
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+      write?.(store);
+      const rows = store.getAll();
+      tx.oncomplete = () =>
+        resolve(
+          rows.result.filter(
+            (row: Item) => typeof row?.id === "string" && row.file instanceof File,
+          ),
+        );
+    });
+  } finally {
+    db.close();
+  }
+}
+export default function LocalQuotes({
+  file,
+  reopen,
+}: {
+  file: File | null;
+  reopen: (file: File) => void;
+}) {
+  const [items, list] = useState<Item[]>([]);
+  const [notice, say] = useState("");
+  const [busy, working] = useState(false);
+  const [consent, agree] = useState<File | null>(null);
+  const [remove, ask] = useState("");
+  const [loaded, ready] = useState(false);
+  async function sync(operation?: (store: IDBObjectStore) => void) {
+    working(true);
+    say("");
+    try {
+      const next = await transaction(operation);
+      list(next);
+      ready(true);
+      agree(null);
+      ask("");
+      say(operation ? "Updated files on this device." : "");
+    } catch {
+      say("Could not access saved files. Check browser storage and try again.");
+    } finally {
+      working(false);
+    }
+  }
+  const eligible = file && file.size <= 5 * 1024 * 1024 && /\.(pdf|txt|csv)$/i.test(file.name);
+  return (
+    <details
+      className="border-y border-line py-1"
+      onToggle={(e) => {
+        if (e.currentTarget.open) void sync();
+        else {
+          agree(null);
+          ask("");
+          list([]);
+          ready(false);
+        }
+      }}
+    >
+      <summary className={action}>Files on this device</summary>
+      <p className="text-catch">
+        Anyone using this browser profile can open saved originals, including details you later
+        mask. Files remain here until deleted or browser storage is cleared.
+      </p>
+      {tabOnly() ? (
+        <p>Tab-only mode prevents new saves.</p>
+      ) : (
+        eligible && (
+          <>
+            <label className="flex min-h-11 items-center gap-2 wrap-anywhere">
+              <input
+                type="checkbox"
+                checked={consent === file}
+                onChange={(e) => agree(e.target.checked ? file : null)}
+              />
+              Keep the original {file.name} on this device
+            </label>
+            <button
+              className={action}
+              type="button"
+              disabled={busy || consent !== file}
+              onClick={() => {
+                if (!tabOnly() && file === consent)
+                  void sync((store) => store.add({ id: crypto.randomUUID(), file }));
+              }}
+            >
+              Save original
+            </button>
+          </>
+        )
+      )}
+      <p role="status">{busy ? "Checking local files…" : notice}</p>
+      {loaded && !items.length && <p>No files saved.</p>}
+      {items.map((row) => (
+        <div key={row.id} className="flex flex-wrap items-center gap-x-4 border-t border-line">
+          <button
+            className={action + " flex-1 wrap-anywhere"}
+            type="button"
+            disabled={busy}
+            onClick={() => reopen(row.file)}
+          >
+            Open {row.file.name}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="min-h-11 text-catch"
+            onClick={() =>
+              remove === row.id ? void sync((store) => store.delete(row.id)) : ask(row.id)
+            }
+          >
+            {remove === row.id ? "Confirm delete" : "Delete"}
+          </button>
+          {remove === row.id && (
+            <button type="button" className={action} onClick={() => ask("")}>
+              Cancel
+            </button>
+          )}
+        </div>
+      ))}
+    </details>
+  );
+}

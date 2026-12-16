@@ -136,9 +136,9 @@ export function switchBranch(
         changes.set("truequote.intake." + target + "." + m.id, saved(key));
       const scenarios = saved("truequote.gp." + chatId + "." + m.id);
       if (scenarios) changes.set("truequote.gp." + target + "." + m.id, scenarios);
-      for(const suffix of ["",".trials"]){
-        const value=saved("truequote.canvas."+chatId+"."+m.id+suffix)
-        if(value)changes.set("truequote.canvas."+target+"."+m.id+suffix,value)
+      for (const suffix of ["", ".trials"]) {
+        const value = saved("truequote.canvas." + chatId + "." + m.id + suffix);
+        if (value) changes.set("truequote.canvas." + target + "." + m.id + suffix, value);
       }
       const snapshot = "profile." + m.id;
       changes.set(next + snapshot, saved(prefix + snapshot) ?? "{}");
