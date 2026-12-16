@@ -470,7 +470,21 @@ try {
       check(await send.isDisabled(), "entry: send disabled while empty");
       const examples = page.getByRole("group", { name: "Example comparisons" });
       check(await examples.isVisible(), "entry: example group present");
-      check((await examples.getByRole("button").count()) >= 3, "entry: at least three examples");
+      // A one-shot count caught the tree mid-hydration on CI: poll until the
+      // tiles are all there instead of reading once.
+      const exampleCount = await poll(
+        () =>
+          examples
+            .getByRole("button")
+            .count()
+            .then((n) => n >= 3),
+        5000,
+      );
+      check(
+        exampleCount,
+        "entry: at least three examples",
+        `${await examples.getByRole("button").count()} tiles`,
+      );
 
       await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
       await poll(async () => /medical aid/i.test(await box.inputValue()), 5000);
