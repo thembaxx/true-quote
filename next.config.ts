@@ -11,7 +11,9 @@ const microphonePolicy =
 
 /**
  * Baseline security headers. Page routes get the stricter nonce CSP from src/proxy.ts
- * ('strict-dynamic', no inline scripts); this config CSP remains the policy for API
+ * ('self' plus a per-request nonce and a pinned sha256 for React's streaming reveal
+ * helper; see that file for why there is deliberately no 'strict-dynamic'); this
+ * config CSP remains the policy for API
  * responses, static assets, and prefetches the proxy skips, and browsers enforce the
  * intersection where both apply. Everything is same-origin: nothing may be framed,
  * embedded as an object, or submitted off-site. Development relaxes script evaluation

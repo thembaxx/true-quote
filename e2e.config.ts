@@ -22,7 +22,6 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   "src/components/EmptyState": ["desk"],
   "src/components/OnboardingFlow": ["desk"],
   "src/components/AssistantReply.tsx": ["cards", "saved", "followup", "desk"],
-  "src/components/RepeatCheckOffer": ["saved", "cards"],
   "src/components/CompareSavedSheet": ["saved"],
   "src/lib/saved-quotes": ["saved"],
   "src/lib/saved-checks": ["saved", "followup"],

@@ -21,7 +21,7 @@
     "test:tear": "tear test --runs 200",
     "test:pins": "bun test tests/tear-regressions/",
     "test:mutations": "node scripts/mutation-check.mjs",
-    "verify:local": "npm run typecheck && npm run lint && npm run format:check && npm run check && npm run test:e2e:fast && npm run test:tear && npm run test:pins",
+    "verify:local": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run check && pnpm run test:e2e:fast && pnpm run test:tear && pnpm run test:pins",
     "check:grounding": "vitest run tests/unit/grounding.test.js",
     "check:engines": "vitest run tests/unit/engines.test.js",
     "check:freshness": "vitest run tests/unit/freshness.test.js",
