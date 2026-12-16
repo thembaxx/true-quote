@@ -15,6 +15,7 @@ import { motion } from "motion/react";
 import { SPRING_TACTILE, TAP_SCALE } from "@/lib/motion";
 
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
+import { datasetScopeLine } from "@/lib/dataset-scope";
 import { dispatchFillIntent } from "@/lib/refine-event";
 const SUGGESTION_ICONS = {
   "medical-aid": Heartbeat,
@@ -150,6 +151,11 @@ export function EmptyState({
             );
           })}
         </div>
+        {/* What this desk actually prices, counted from the datasets: a
+            sorted list of five plans is never read as the whole market. */}
+        <p className="mt-4 text-center text-footnote text-ink-muted">
+          In this dataset: {datasetScopeLine()}
+        </p>
       </div>
     </section>
   );
