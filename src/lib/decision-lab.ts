@@ -81,3 +81,24 @@ export function claimThreshold(a: InlineOffer, b: InlineOffer) {
     leader: premium > 0 ? a : b,
   };
 }
+
+export function budgetTrial(offer: InlineOffer, limit: number, extra: number, claims: number) {
+  if (
+    ![limit, extra].every((n) => Number.isFinite(n) && n >= 0 && n <= 100_000_000) ||
+    !Number.isInteger(claims) ||
+    claims < 0 ||
+    claims > 12 ||
+    metricValue(offer, "monthlyZar") === null
+  )
+    return null;
+  const excess = offer.category === "insurance" ? metricValue(offer, "excessZar") : null;
+  if (claims && excess === null) return null;
+  const recurring = toCents(offer.monthlyZar) + toCents(extra);
+  const events = claims * toCents(excess ?? 0);
+  return {
+    monthly: toZar(recurring),
+    left: toZar(toCents(limit) - recurring),
+    events: toZar(events),
+    annual: offer.category === "insurance" ? toZar(recurring * 12 + events) : null,
+  };
+}

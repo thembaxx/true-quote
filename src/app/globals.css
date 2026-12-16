@@ -1663,3 +1663,9 @@ html[data-resume] main#main {
 [data-lite] .projection {
   display: none;
 }
+
+[data-located="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  scroll-margin-top: 6rem;
+}

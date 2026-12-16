@@ -59,6 +59,7 @@ import {
   readBranches,
   rememberProfile,
 } from "@/lib/branches";
+import { AskSelection } from "@/components/AskSelection";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { changedSources, rateCardFor } from "@/lib/rate-history";
 const LockQuoteSheet = dynamic(() =>
@@ -1548,6 +1549,7 @@ function DeskSession({ switched }: { switched: boolean }) {
               Skip to the comparison
             </a>
 
+            {!busy && !canvas && messages.length > 0 && <AskSelection />}
             {canvas && chatId && (
               <ComparisonCanvas
                 key={canvas}

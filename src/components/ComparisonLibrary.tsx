@@ -15,6 +15,10 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
     const scenarios = a.entries
       .filter(([k]) => k.startsWith("truequote.gp." + a.active + "."))
       .flatMap(([, v]) => JSON.parse(v));
+    const trials = a.entries
+      .filter(([k]) => k.startsWith("truequote.canvas." + a.active + ".") && k.endsWith(".trials"))
+      .flatMap(([, v]) => JSON.parse(v));
+    scenarios.push(...trials);
     const decisions = a.entries.filter(([k]) =>
       k.startsWith("truequote.review." + a.active + "."),
     ).length;
@@ -92,6 +96,7 @@ export function ComparisonLibrary() {
 
         {expanded && (
           <div className="space-y-2 pb-3">
+{items.some(a=>archivePreview(a).includes("Rate source changed"))&&<p className="text-catch">A saved comparison uses older rates. Recheck the marked offers before deciding.</p>}
             <label className="block">
               Search saved comparisons
               <input

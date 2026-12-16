@@ -30,6 +30,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
       return null;
     }
   });
+  const [readOnly, restrict] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!quotes.length && !invite) return null;
@@ -37,7 +38,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
     setBusy(true);
     setError("");
     try {
-      const res = await call({ action: "start", offers: sharedOffers(quotes) });
+      const res = await call({ action: "start", readOnly, offers: sharedOffers(quotes) });
       if (!res.ok) throw Error();
       const keys = (await res.json()) as Invite;
       setInvite(keys);
@@ -74,8 +75,18 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
           <p className="font-semibold">Decide together</p>
           <p>
             Share the saved offer names, prices, catches and dates for 24 hours. Anyone with the
-            link can view them and change the partner vote. Your chat and profile stay private.
+            link can view them{readOnly ? "" : " and change the partner vote"}. Your chat and
+            profile stay private.
           </p>
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={readOnly}
+              onChange={(e) => restrict(e.target.checked)}
+            />
+            View only · disable voting and comments for everyone
+          </label>
           <button type="button" disabled={busy} className={primary} onClick={start}>
             <UsersThree aria-hidden />
             {busy ? "Starting…" : "Start live review"}
@@ -240,7 +251,30 @@ export function LivePartner({
         </>
       )}
       <p role="status">{pending ? "Saving your choice…" : note}</p>
-      {view && mine && other && (
+      {view?.readOnly && (
+        <section aria-label="View-only comparison" className="space-y-3">
+          <strong>View only · saved offers</strong>
+          <p>
+            Voting and comments are disabled. Prices are indicative. Confirm the terms with the
+            provider.
+          </p>
+          {view.offers.map((o, i) => (
+            <div key={i} className="border-t border-line pt-3 wrap-anywhere">
+              <strong>
+                {o.provider} · {o.name}
+              </strong>
+              <p className="text-catch">
+                {o.finePrintCatch || "Full terms missing. Confirm the charges before deciding."}
+              </p>
+              <p>
+                {formatZar(o.monthlyZar)} monthly · saved{" "}
+                {new Date(o.savedAt).toLocaleDateString("en-ZA")}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+      {view && !view.readOnly && mine && other && (
         <>
           <p className="text-ink-muted">
             Shared snapshot · later changes to your saved offers stay separate. Anyone with the link
@@ -336,6 +370,18 @@ export function LivePartner({
             </select>
           </label>
           <p aria-live="polite" className="rounded-input bg-inset px-3 py-3">
+            {mine.priority && other.priority && (
+              <>
+                <strong>
+                  {mine.priority === other.priority
+                    ? "You agree on the priority."
+                    : mine.pick !== null && mine.pick === other.pick
+                      ? "Same pick, different priorities."
+                      : "Different priorities. Review the trade-offs together."}
+                </strong>
+                <br />
+              </>
+            )}
             Partner priority · {other.priority || "Waiting for a choice"}
             <br />
             Partner pick · {other.pick === null ? "Undecided" : view.offers[other.pick].name}

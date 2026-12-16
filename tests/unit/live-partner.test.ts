@@ -75,3 +75,22 @@ it("excludes private properties and expires rooms", async () => {
   store().exec("UPDATE partner_rooms SET expires=0");
   expect((await call({ action: "watch", key: guest })).status).toBe(410);
 });
+
+it("rejects changes from either side in view-only rooms and allows revocation", async () => {
+  vi.stubEnv("DATA_DIR", mkdtempSync(join(tmpdir(), "qd-room-")));
+  const { host, guest } = await (
+    await call({ action: "start", offers: [offer], readOnly: true })
+  ).json();
+  const reader = (await call({ action: "watch", key: guest })).body!.getReader();
+  try {
+    expect(JSON.parse(new TextDecoder().decode((await reader.read()).value)).readOnly).toBe(true);
+    for (const key of [guest, host])
+      expect(
+        (await call({ action: "vote", key, priority: "", pick: 0, comments: ["edit"] })).status,
+      ).toBe(403);
+    expect((await call({ action: "end", key: host })).status).toBe(204);
+    expect((await call({ action: "watch", key: guest })).status).toBe(410);
+  } finally {
+    await reader.cancel();
+  }
+});

@@ -101,7 +101,7 @@ export default function PrivacyPage() {
           <strong>Live reviews.</strong> Starting a room stores the displayed offer names, catches,
           monthly amounts, dates, priorities, picks, recent room activity, shared comments,
           proposals and review acknowledgements on our server. Anyone with the invitation link can
-          view the review and change the partner vote. End it to delete it. Access expires after 24
+          view the review. View-only rooms disable votes and comments. In interactive rooms anyone with the link can change the partner vote. End the review to delete it. Access expires after 24
           hours and expired records are cleared on the next room request.
         </li>
         <li>

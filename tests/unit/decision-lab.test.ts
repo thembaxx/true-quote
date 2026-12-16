@@ -1,5 +1,11 @@
 import { it, expect } from "vitest";
-import { claimThreshold, sharedMetrics, rankOptions, switching } from "@/lib/decision-lab";
+import {
+  budgetTrial,
+  claimThreshold,
+  sharedMetrics,
+  rankOptions,
+  switching,
+} from "@/lib/decision-lab";
 import type { InlineOffer } from "@/lib/inline-result";
 const a: InlineOffer = {
   category: "insurance",
@@ -26,4 +32,18 @@ it("requires comparable offers and preserves zero excess", () => {
   const tied = { ...b, monthlyZar: a.monthlyZar };
   expect(rankOptions([tied, a], ["monthlyZar"])).toEqual([tied, a]);
   expect(rankOptions([tied, a], ["monthlyZar", "excessZar"])).toEqual([a, tied]);
+});
+
+it("keeps monthly bills and claim costs separate and rejects incomplete trials", () => {
+  expect(budgetTrial(b, 12.01, 2, 2)).toEqual({
+    monthly: 12,
+    left: 0.01,
+    events: 0.24,
+    annual: 144.24,
+  });
+  expect(budgetTrial(a, 0, 0, 0)?.left).toBe(-10.01);
+  expect(budgetTrial({ ...a, attributes: {} }, 10, 0, 1)).toBeNull();
+  expect(budgetTrial({ ...a, category: "credit" }, 10, 0, 0)?.annual).toBeNull();
+  for (const claims of [-1, 13, 1.5, NaN]) expect(budgetTrial(a, 1, 0, claims)).toBeNull();
+  expect(budgetTrial(a, Infinity, 0, 0)).toBeNull();
 });

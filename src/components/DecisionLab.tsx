@@ -1,4 +1,5 @@
 "use client";
+import { ScenarioStudio } from "./ScenarioStudio";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
@@ -164,14 +165,30 @@ export function DecisionLab({
   const [pair, pick] = useState([initial, initial === 0 ? 1 : 0]);
   const [checked, mark] = useState<number[]>([]);
   const [mode, view] = useState<"Quick answer" | "Compare" | "Deep dive">("Compare");
+  const [onlyChanges, filter] = useState(false);
+  const [previous, restore] = useState<string[] | null>(null);
   const [claims, count] = useState(1);
   const a = offers[pair[0]],
     b = offers[pair[1]];
   if (!metrics.length || !a || !b)
     return <p>Select a verified comparison with at least two matching products.</p>;
   const ranked = rankOptions(offers, order);
+  const winner = ranked[0];
+  const runner = ranked[1];
+  const decisive = order.find(
+    (k) => toCents(metricValue(winner, k)!) !== toCents(metricValue(runner, k)!),
+  );
+  const alternatives = metrics.filter(
+    (m) =>
+      toCents(metricValue(winner, m.key)!) >
+      Math.min(...offers.map((o) => toCents(metricValue(o, m.key)!))),
+  );
+  const differences = metrics.filter(
+    (m) => toCents(metricValue(a, m.key)!) !== toCents(metricValue(b, m.key)!),
+  );
   const threshold = claimThreshold(a, b);
   function change(next: string[]) {
+    restore(order);
     sort(next);
     try {
       if (scope) sessionStorage.setItem(scope, JSON.stringify(next));
@@ -232,6 +249,52 @@ export function DecisionLab({
       <p className="text-ink-muted">
         Lowest first among these {offers.length} options. The original ranking stays in the answer.
       </p>
+
+      <div aria-live="polite">
+        <p className="text-catch">{winner.finePrintCatch}</p>
+        <p>
+          {decisive ? (
+            <>
+              {name(winner)} ranks first. {metrics.find((m) => m.key === decisive)?.label} is{" "}
+              {money(
+                toZar(
+                  toCents(metricValue(runner, decisive)!) - toCents(metricValue(winner, decisive)!),
+                ),
+              )}{" "}
+              lower than {runner.name}
+              {decisive !== order[0] ? " after a tie on your first priority" : ""}.
+            </>
+          ) : (
+            "The first two offers tie on your selected priorities. Original order breaks the tie."
+          )}
+        </p>
+      </div>
+      {previous && (
+        <button className={action} type="button" onClick={() => change(previous)}>
+          Restore previous priorities
+        </button>
+      )}
+      <details>
+        <summary className={action}>What could change the ranking?</summary>
+        <p>These checks use shared amounts only. Benefits and exclusions can still differ.</p>
+        {alternatives.length === 0 ? (
+          <p>No other offer has a lower amount on the shared measures.</p>
+        ) : (
+          alternatives.map((m) => {
+            const best = rankOptions(offers, [m.key])[0];
+            return (
+              <div key={m.key} className="border-t border-line py-2">
+                <strong>{name(best)}</strong>
+                <p className="text-catch">{best.finePrintCatch}</p>
+                <button type="button" className={action} onClick={() => change([m.key, order[0]])}>
+                  Prioritise {m.label.toLowerCase()} · {money(metricValue(best, m.key)!)}
+                </button>
+              </div>
+            );
+          })
+        )}
+      </details>
+      <ScenarioStudio offers={offers} scope={scope} close={close} />
       <ol className="divide-y divide-line">
         {ranked.slice(0, mode === "Quick answer" ? 1 : undefined).map((o, i) => (
           <motion.li
@@ -246,7 +309,27 @@ export function DecisionLab({
             {Array.from(new Set([...order, "monthlyZar"])).map((k) => (
               <p className="flex flex-wrap justify-between gap-1 tabular-nums" key={k}>
                 {metrics.find((m) => m.key === k)?.label}
-                <strong>{money(metricValue(o, k)!)}</strong>
+                <button
+                  type="button"
+                  className="min-h-11 text-accent underline decoration-dotted underline-offset-4"
+                  aria-label={
+                    "Ask about " + metrics.find((m) => m.key === k)!.label + " for " + name(o)
+                  }
+                  onClick={() => {
+                    close?.();
+                    requestAnimationFrame(() =>
+                      replyToOffer(
+                        o,
+                        metrics.find((m) => m.key === k)!.label,
+                        money(metricValue(o, k)!),
+                        turn,
+                        k,
+                      ),
+                    );
+                  }}
+                >
+                  <strong>{money(metricValue(o, k)!)}</strong>
+                </button>
               </p>
             ))}
             {mode === "Deep dive" && (
@@ -292,8 +375,15 @@ export function DecisionLab({
           Amounts for {a.name} relative to {b.name}. Charges can overlap or apply only to specific
           events. Do not add these rows together.
         </p>
+        <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" checked={onlyChanges} onChange={(e) => filter(e.target.checked)} />
+          Show differences only · {differences.length}
+        </label>
+        {onlyChanges && !differences.length && (
+          <p>All shared amounts match. Check the restrictions separately.</p>
+        )}{" "}
         <dl className="divide-y divide-line">
-          {metrics.map((m) => {
+          {(onlyChanges ? differences : metrics).map((m) => {
             const first = metricValue(a, m.key)!,
               second = metricValue(b, m.key)!;
             const delta = toCents(first) - toCents(second);

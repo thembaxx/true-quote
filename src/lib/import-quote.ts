@@ -1,5 +1,8 @@
 // Only labelled amounts are candidates. Never send document text to the chat.
-export function quoteAmounts(text: string) {
+export function quoteAmounts(
+  text: string,
+  record?: (key: string, start: number, match: string) => void,
+) {
   const matches = new Map<string, { label: string; amount: string }>();
   const labels =
     /\b(monthly (?:premium|payment|contribution|instalment|repayment|fee)|premium per month|instalment per month|excess|initiation fee|monthly service fee|gp co-payment)\b[\s:;,"-]*(?:ZAR|R)\s*((?:\d{1,3}(?:[ ,\u00a0]\d{3})+|\d+)(?:[.,]\d{2})?)(?![\d.,])/gi;
@@ -7,6 +10,7 @@ export function quoteAmounts(text: string) {
     const amount = match[2].replace(/[, ](?=\d{3}(?:\D|$))|\u00a0/g, "").replace(",", ".");
     if (Number(amount) > 100_000_000) continue;
     const label = match[1].toLowerCase();
+    record?.(label + amount, match.index, match[0]);
     matches.set(label + amount, { label, amount });
     if (matches.size >= 30) break;
   }
@@ -14,6 +18,7 @@ export function quoteAmounts(text: string) {
 }
 
 export type Candidate = {
+  excerpt?: { before: string; match: string; after: string };
   label: string;
   amount: string;
   page: number;
@@ -24,7 +29,20 @@ export function pageCandidates(
   page: number,
   source: Candidate["source"],
 ): Candidate[] {
-  return quoteAmounts(text).map((row) => ({ ...row, page, source }));
+  const passages = new Map<string, Candidate["excerpt"]>();
+  const rows = quoteAmounts(text, (key, start, match) => {
+    passages.set(key, {
+      before: text.slice(Math.max(0, start - 72), start),
+      match,
+      after: text.slice(start + match.length, start + match.length + 72),
+    });
+  });
+  return rows.map((row) => ({
+    ...row,
+    page,
+    source,
+    excerpt: passages.get(row.label + row.amount),
+  }));
 }
 export async function readQuoteFile(
   file: File,

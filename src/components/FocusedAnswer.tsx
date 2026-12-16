@@ -16,6 +16,10 @@ const DecisionLab = dynamic(() => import("./DecisionLab").then((m) => m.Decision
 import { GpComparison, Limits } from "./DecisionTools";
 
 const explanations: Record<string, string> = {
+  annualTotalZar:
+    "This is the estimated annual total for the assumptions in your original comparison.",
+  annualShortfallZar:
+    "This estimate covers the out-of-pocket amounts included in the comparison. Other expenses can still apply.",
   monthlyZar:
     "This is the monthly amount in the comparison. Check separate charges before budgeting.",
   excessZar: "The excess is the part of a claim you pay yourself. Ask which claims trigger it.",
@@ -36,7 +40,11 @@ function figure(o: InlineOffer, key: string) {
       ? o.monthlyZar
       : key === "annualShortfallZar"
         ? o.annualShortfallZar
-        : o.attributes?.[key];
+        : key === "annualTotalZar"
+          ? o.annualTotalZar
+          : key === "annualPremiumZar"
+            ? o.annualPremiumZar
+            : o.attributes?.[key];
   if (n === undefined) return null;
   return key.endsWith("Zar") ? formatZar(n) : key.endsWith("Pct") ? n + "%" : String(n);
 }
@@ -62,12 +70,25 @@ function Charge({
         catch: "catch",
         "monthly cost": "monthlyZar",
         monthlyzar: "monthlyZar",
+        annualtotalzar: "annualTotalZar",
+        annualshortfallzar: "annualShortfallZar",
+        annualpremiumzar: "annualPremiumZar",
         "annual premiums": "annualPremiumZar",
         "expected out-of-pocket": "annualShortfallZar",
       } as Record<string, string>
     )[field];
   const value = typeof key === "string" ? figure(offer, key) : null;
-  const label = attr?.label ?? (key === "monthlyZar" ? "Monthly cost" : raw);
+  const label =
+    attr?.label ??
+    (key === "monthlyZar"
+      ? "Monthly cost"
+      : key === "annualTotalZar"
+        ? "Estimated annual total"
+        : key === "annualShortfallZar"
+          ? "Expected annual out-of-pocket cost"
+          : key === "annualPremiumZar"
+            ? "Annual premiums"
+            : raw);
   const alternatives = offers.filter((o) => o !== offer);
   return (
     <>

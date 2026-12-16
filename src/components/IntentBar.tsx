@@ -162,6 +162,7 @@ export function IntentBar({
   const [drag, dragging] = useState(false);
   const [reply, setReply] = useState<ReplyTarget | null>(null);
   const referenceId = useId();
+  const [queue, enqueue] = useState<string[]>([]);
   const [value, setValue] = useState("");
   // An untouched draft restored from this tab: offered back, never sent, and
   // one tap clears it. Typing or filling hides the prompt on its own.
@@ -790,6 +791,51 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
+          {history && busy && value.trim() && !reply && queue.length < 4 && (
+            <button
+              type="button"
+              className="min-h-11 text-accent"
+              onClick={() => {
+                enqueue([...queue, value]);
+                setValue("");
+              }}
+            >
+              Queue draft for review
+            </button>
+          )}
+          {queue.length > 0 && (
+            <details className="bg-shell text-body">
+              <summary className="min-h-11 cursor-pointer py-2 text-accent">
+                {queue.length} queued · review before sending
+              </summary>
+              <div className="max-h-48 overflow-y-auto">
+                {queue.map((q, i) => (
+                  <div key={i} className="flex items-center gap-2 border-t border-line">
+                    <p className="line-clamp-2 flex-1 wrap-anywhere">{q}</p>
+                    <button
+                      type="button"
+                      className="min-h-11 text-accent"
+                      disabled={!!reply}
+                      onClick={() => {
+                        enqueue(queue.filter((_, j) => i !== j));
+                        setValue(value ? value + "\n" + q : q);
+                        fieldRef.current?.focus();
+                      }}
+                    >
+                      Add to draft
+                    </button>
+                    <button
+                      type="button"
+                      className="min-h-11 text-accent"
+                      onClick={() => enqueue(queue.filter((_, j) => i !== j))}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
           {reply && (
             <motion.div
               key={reply.provider + reply.name + reply.field}

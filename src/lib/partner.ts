@@ -73,6 +73,7 @@ export type Vote = {
 };
 
 export type RoomView = {
+  readOnly?: boolean;
   partnerActive?: boolean;
   offers: SharedOffer[];
   expires: number;

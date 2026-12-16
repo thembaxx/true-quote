@@ -173,7 +173,7 @@ export function ImportQuote({
           Download reader and scan · about 7 MB
         </button>
       )}
-      {rows.map(({ label, amount, page, source }, index) => {
+      {rows.map(({ label, amount, page, source, excerpt }, index) => {
         const input = edits[index] ?? amount;
         const parsed = readRand(input);
         const conflict = rows.some(
@@ -209,6 +209,26 @@ export function ImportQuote({
               · <span className="capitalize">{label}</span> ·{" "}
               <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
             </span>
+            {excerpt && (
+              <details className="w-full">
+                <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
+                  Show source passage · Page {page}
+                </summary>
+                {source === "Scan" && (
+                  <p className="text-catch">
+                    Machine reading can miss digits. Check the original page.
+                  </p>
+                )}
+                <blockquote className="border-l-2 border-line-strong pl-3 whitespace-pre-wrap wrap-anywhere">
+                  {excerpt.before}
+                  <mark className="bg-accent-soft font-semibold text-ink">{excerpt.match}</mark>
+                  {excerpt.after}
+                </blockquote>
+                {input !== amount && (
+                  <p>Edited locally. The highlighted passage shows the original reading.</p>
+                )}
+              </details>
+            )}
             {conflict && (
               <p className="w-full text-catch">
                 Different amounts found for this charge. Check which applies.

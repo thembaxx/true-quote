@@ -18,7 +18,13 @@ const offer = z
   .strict();
 const key = z.string().regex(/^[a-f0-9]{64}$/);
 const body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("start"), offers: z.array(offer).min(1).max(6) }).strict(),
+  z
+    .object({
+      action: z.literal("start"),
+      readOnly: z.boolean().optional(),
+      offers: z.array(offer).min(1).max(6),
+    })
+    .strict(),
   z.object({ action: z.literal("watch"), key }).strict(),
   z.object({ action: z.literal("end"), key }).strict(),
   z
@@ -57,9 +63,12 @@ function room(hash: string) {
   const owner = JSON.parse(row.owner),
     partner = JSON.parse(row.partner);
   const partnerActive = Number((row.host === hash ? partner : owner).seen) > Date.now() - 45000;
+  const readOnly = owner.readOnly === true;
+  delete owner.readOnly;
   delete owner.seen;
   delete partner.seen;
   const view: RoomView = {
+    readOnly,
     partnerActive,
     expires: row.expires,
     offers: JSON.parse(row.offers),
@@ -93,7 +102,7 @@ export async function POST(request: Request) {
       digest(guest),
       Date.now() + 86400000,
       JSON.stringify(input.offers),
-      blank,
+      input.readOnly ? JSON.stringify({ priority: "", pick: null, readOnly: true }) : blank,
       blank,
     );
     return Response.json({ host, guest }, { headers });
@@ -107,6 +116,7 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   }
   if (input.action === "vote") {
+    if (current.view.readOnly) return new Response(null, { status: 403 });
     if (input.pick !== null && input.pick >= current.view.offers.length)
       return new Response(null, { status: 400 });
     const other = current.host ? current.view.partner : current.view.owner;

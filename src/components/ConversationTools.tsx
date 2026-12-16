@@ -60,6 +60,29 @@ export function ConversationTools({
   disabled?: boolean;
 }) {
   const turns = messages.filter((m) => m.role === "user");
+  const [query, search] = useState("");
+  const [hits, find] = useState<Record<string, { id: string; snippet: string }>>({});
+  function lookup(text: string) {
+    search(text);
+    const q = text.trim().toLowerCase().replace(/\s+/g, " ");
+    const results: typeof hits = {};
+    if (q) {
+      let parent = "";
+      for (const message of messages) {
+        if (message.role === "user") parent = message.id;
+        if (!parent || results[parent] || message.role === "system") continue;
+        const id = (message.role === "user" ? "question-" : "answer-") + message.id;
+        const content = document.getElementById(id)?.innerText.replace(/\s+/g, " ") ?? "";
+        const index = content.toLowerCase().indexOf(q);
+        if (index >= 0)
+          results[parent] = {
+            id,
+            snippet: content.slice(Math.max(0, index - 28), index + q.length + 60),
+          };
+      }
+    }
+    find(results);
+  }
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -139,7 +162,21 @@ export function ConversationTools({
             />
           )}
           <p className="px-2 py-2 text-footnote font-medium text-ink-muted">In this conversation</p>
+          <input
+            type="search"
+            aria-label="Search this conversation"
+            placeholder="Find a question or amount"
+            className="w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 text-body"
+            value={query}
+            onChange={(e) => lookup(e.target.value)}
+          />
+          {query.trim() && (
+            <p role="status" className="px-2 py-2 text-body">
+              {Object.keys(hits).length || "No"} matching turns
+            </p>
+          )}
           {turns.map((turn, i) => {
+            if (query.trim() && !hits[turn.id]) return null;
             const title = userFacingText(
               turn.parts.map((p) => (p.type === "text" ? p.text : "")).join(""),
             );
@@ -150,7 +187,13 @@ export function ConversationTools({
                 className={action}
                 onClick={(e) => {
                   setOpen(false);
-                  const target = document.getElementById("question-" + turn.id);
+                  const target = document.getElementById(
+                    hits[turn.id]?.id ?? "question-" + turn.id,
+                  );
+                  if (target) {
+                    target.dataset.located = "true";
+                    setTimeout(() => delete target.dataset.located, 1600);
+                  }
                   target?.focus({ preventScroll: true });
                   target?.scrollIntoView({
                     block: "start",
@@ -162,7 +205,9 @@ export function ConversationTools({
                 }}
               >
                 <span className="self-start text-ink-muted tabular-nums">{i + 1}</span>
-                <span className="line-clamp-2 wrap-anywhere">{title || "Your details"}</span>
+                <span className="line-clamp-2 wrap-anywhere">
+                  {hits[turn.id]?.snippet || title || "Your details"}
+                </span>
               </button>
             );
           })}

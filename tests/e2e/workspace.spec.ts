@@ -16,7 +16,14 @@ test("explores verified offers and projects switching locally", async ({ page })
   await page.reload();
   await openReady(page);
   const composer = page.getByLabel("Ask a follow-up");
-  await composer.fill("/decide");
+await page.getByRole("button",{name:"Conversation tools",exact:true}).click()
+ const search=page.getByRole("searchbox",{name:"Search this conversation"})
+ await search.fill("zzzznosuchanswer")
+ await expect(page.getByText("No matching turns")).toBeVisible()
+ await search.fill("adults")
+ await expect(page.getByText(/1 matching turns?/)).toBeVisible()
+ await search.press("Escape")
+ await composer.fill("/decide");
   await page
     .getByRole("button", { name: /Help me decide/ })
     .filter({ hasText: "/decide" })
@@ -40,6 +47,24 @@ test("explores verified offers and projects switching locally", async ({ page })
   await page.getByRole("button", { name: "Pin offers", exact: true }).click();
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(page.getByLabel("Current monthly payment (R)")).toHaveValue("1");
+  await page.getByText(/Scenario Studio ·/).click();
+  const studio = page.getByRole("region", { name: "Decision explorer" });
+  await studio.getByLabel("Monthly budget (R)", { exact: true }).fill("2000");
+  await studio.getByLabel("Scenario name").fill("Baseline");
+  await studio.getByRole("button", { name: "Save scenario", exact: true }).click();
+  await studio.getByRole("button", { name: "Duplicate", exact: true }).click();
+  await studio.getByLabel("Other monthly costs (R)").fill("250");
+  await expect(studio.getByText(/Preview leaves/).first()).toContainText("250");
+  await studio.getByRole("button", { name: "Remove", exact: true }).click();
+  await studio.getByRole("button", { name: "Undo scenario change" }).click();
+  await expect(studio.getByText("Baseline", { exact: true })).toBeVisible();
+  await page.reload();
+  await openReady(page);
+  await page
+    .getByRole("button", { name: /Open comparison canvas/ })
+    .first()
+    .click();
+  await expect(page.getByText(/Scenario Studio · 1 saved/)).toBeVisible();
   expect(calls).toBe(0);
 });
 
@@ -56,6 +81,8 @@ test("review two quotes without sending a prompt", async ({ page }) => {
       buffer: Buffer.from("Monthly premium: R" + n),
     })),
   );
+  await dialog.getByText(/Show source passage/).click();
+  await expect(dialog.locator("mark")).toHaveText("Monthly premium: R123");
   const apply = dialog.getByRole("button", { name: "Use as current payment" });
   await apply.click();
   await dialog.getByRole("button", { name: /2 · 456/ }).click();
