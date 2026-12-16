@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { openReady } from "./open-ready";
 
 // No agent steps here: exact locators and assertions only, so the suite needs no model
 // key and gives the same result on every run.
@@ -11,18 +12,13 @@ test("the desk renders its empty state", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
     0,
   );
-  // The tap can land before hydration on slow engines and be swallowed;
-  // force-click (harmless once the dialog covers the button) and poll
-  // until the dialog actually opens instead of asserting on one click.
-  await expect
-    .poll(
-      async () => {
-        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
-      },
-      { timeout: 15_000 },
-    )
-    .toBeGreaterThan(0);
+  // A tap before the launch splash lifts is swallowed by hydration; wait
+  // until the desk is interactive, then click once.
+  await openReady(page);
+  await page.getByRole("button", { name: /Set defaults first/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "What would you like to compare?" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
@@ -46,6 +42,7 @@ async function seedTranscript(page: import("@playwright/test").Page) {
     return null;
   }, JSON.stringify(fixture));
   await page.goto("/");
+  await openReady(page);
 }
 
 // Seeds a turn whose intake card asks only for child ages, so the card must
@@ -63,6 +60,7 @@ async function seedIntakeTranscript(page: import("@playwright/test").Page) {
     return null;
   }, JSON.stringify(fixture));
   await page.goto("/");
+  await openReady(page);
 }
 
 // Seeds device saved-check state (repeat counts and kept checks) over a
@@ -74,6 +72,7 @@ async function seedSavedChecks(page: import("@playwright/test").Page, state: unk
     return null;
   }, JSON.stringify(state));
   await page.goto("/");
+  await openReady(page);
 }
 
 // Clicks a button inside a phone-deck card. The deck scales cards with
@@ -121,7 +120,8 @@ test("an ages-only intake card seeds its inputs from the counts the prompt state
 
   await firstAge.pressSequentially("7");
   await page.getByLabel("Child 2 age", { exact: true }).pressSequentially("9");
-  await page.getByRole("button", { name: "Review" }).click();
+  // Exact: the entry composer also has "Review a quote on this device".
+  await page.getByRole("button", { name: "Review", exact: true }).click();
 
   // The stated counts ride along as already-given context at review.
   await expect(page.getByText("Already given")).toBeVisible();
@@ -165,23 +165,16 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   // on shared CI runners the default 60s budget is not enough headroom.
   test.setTimeout(120_000);
   await page.goto("/");
+  await openReady(page);
 
   // Open the opt-in setup, then wait for the dialog itself before clicking
   // its tile: racing hydration resolves /Medical aid/ to the entry example
   // card behind the dialog, whose subtree then intercepts every click
   // retry until timeout.
-  // The tap can land before hydration on slow engines and be swallowed;
-  // force-click (harmless once the dialog covers the button) and poll
-  // until the dialog actually opens instead of asserting on one click.
-  await expect
-    .poll(
-      async () => {
-        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
-      },
-      { timeout: 15_000 },
-    )
-    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: /Set defaults first/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "What would you like to compare?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Medical aid/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
@@ -334,18 +327,13 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
   );
-  // The tap can land before hydration on slow engines and be swallowed;
-  // force-click (harmless once the dialog covers the button) and poll
-  // until the dialog actually opens instead of asserting on one click.
-  await expect
-    .poll(
-      async () => {
-        await page.getByRole("button", { name: /Set defaults first/ }).click({ force: true });
-        return page.getByRole("heading", { name: "What would you like to compare?" }).count();
-      },
-      { timeout: 15_000 },
-    )
-    .toBeGreaterThan(0);
+  // A tap before the launch splash lifts is swallowed by hydration; wait
+  // until the desk is interactive, then click once.
+  await openReady(page);
+  await page.getByRole("button", { name: /Set defaults first/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "What would you like to compare?" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Close setup" }).click();
 
   await expect(page.getByRole("heading", { name: "A smarter way to compare." })).toBeVisible();

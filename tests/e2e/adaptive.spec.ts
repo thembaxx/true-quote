@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fixture from "../fixtures/medical-transcript.json";
+import { openReady } from "./open-ready";
 test("composer updates only the chosen draft value", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
@@ -15,6 +16,7 @@ test("composer updates only the chosen draft value", async ({ page }) => {
 });
 test("a dropped quote stays local and preserves draft", async ({ page }) => {
   await page.goto("/");
+  await openReady(page);
   const box = page.getByLabel("What are you comparing?");
   await box.fill("Keep my question");
   await box.evaluate((el) => {
