@@ -469,7 +469,10 @@ try {
       const send = page.getByRole("button", { name: "Send and compare" });
       check(await send.isDisabled(), "entry: send disabled while empty");
       const examples = page.getByRole("group", { name: "Example comparisons" });
-      check(await examples.isVisible(), "entry: example group present");
+      // Same mid-hydration window as the tile count below: poll instead of
+      // reading visibility once.
+      const examplesPresent = await poll(() => examples.isVisible().catch(() => false), 5000);
+      check(examplesPresent, "entry: example group present");
       // A one-shot count caught the tree mid-hydration on CI: poll until the
       // tiles are all there instead of reading once.
       const exampleCount = await poll(
