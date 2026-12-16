@@ -171,9 +171,17 @@ for (const route of ["help", "privacy", "data-usage", "accessibility"]) {
 }
 
 section("Facts drift (same story on every surface)");
-const footerSrc = read("src/components/UnderwritingAuditFeed.tsx");
-const ratesYear = footerSrc.match(/Indicative (\d{4}) rates/)?.[1] ?? null;
-check("drift", "audit footer states its rates year", ratesYear !== null, ratesYear ?? "not found");
+// The rates year comes from the canonical dataset vintage, not a UI footer:
+// the audit feed that used to state it was removed, and the dataset metadata
+// (src/lib/data/rate-card.ts) is what every surface derives from.
+const rateMetaSrc = read("src/lib/data/rate-card.ts");
+const ratesYear = rateMetaSrc.match(/effectiveFrom:\s*"(\d{4})-/)?.[1] ?? null;
+check(
+  "drift",
+  "dataset vintage states its rates year",
+  ratesYear !== null,
+  ratesYear ?? "not found",
+);
 const fullRatesYear = full.match(/indicative[^.\n]*?\b(20\d\d)\b/i)?.[1] ?? null;
 check(
   "drift",

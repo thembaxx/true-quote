@@ -1,0 +1,100 @@
+{
+  "note": "Existing dead exports, not an allowance for new ones. Remove an entry when its export is used, deleted or wired in.",
+  "dead": [
+    {
+      "name": "AIResponseToolsSummary",
+      "file": "src/components/easyui/ai-response.tsx",
+      "reason": "Unused subcomponent of the AI response kit; delete with its styles when the kit is trimmed."
+    },
+    {
+      "name": "medicalRateCard",
+      "file": "src/components/RateCardNote.tsx",
+      "reason": "Rate-card reader kept for the detail drawer; no caller imports it today."
+    },
+    {
+      "name": "ContactConsent",
+      "file": "src/components/ui/ContactConsent.tsx",
+      "reason": "Proposed link-style approval sheet (docs/research/link-by-stripe/07) never wired; delete or use."
+    },
+    {
+      "name": "monthlyPremium",
+      "file": "src/lib/engine/medical.ts",
+      "reason": "Engine helper superseded by the option rows; kept for the next medical card change."
+    },
+    {
+      "name": "ENTRY_SAMPLE_NOTICE",
+      "file": "src/lib/entry-data.ts",
+      "reason": "Sample-prompt notice copy; the entry screen states the same thing inline."
+    },
+    {
+      "name": "graphViewport",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "fadeUp",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "staggerList",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "trackMarks",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "intensityLevel",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "intensityGlyph",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "intensityClass",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "seriesClass",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "seriesDim",
+      "file": "src/lib/graph-motion.ts",
+      "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."
+    },
+    {
+      "name": "dealDelay",
+      "file": "src/lib/motion.ts",
+      "reason": "Choreography delays from the deck entrance; the deck now staggers via staggerDelay."
+    },
+    {
+      "name": "chromeDelay",
+      "file": "src/lib/motion.ts",
+      "reason": "Choreography delays from the deck entrance; the deck now staggers via staggerDelay."
+    },
+    {
+      "name": "productById",
+      "file": "src/lib/products.ts",
+      "reason": "Registry lookup helper; callers use PRODUCTS directly."
+    },
+    {
+      "name": "profileSummary",
+      "file": "src/lib/profile.ts",
+      "reason": "Human profile line; the assumption bar reads the profile fields itself."
+    },
+    {
+      "name": "useMDXComponents",
+      "file": "src/mdx-components.tsx",
+      "reason": "Next.js MDX convention export, called by the framework at build time."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "note": "Gzipped client bundle under .next/static. Measured 2026-12-16: 1621KB total, 359KB largest chunk (pdf.worker). Raise only with a reason in the same change.",
+  "totalGzipKb": 1700,
+  "largestChunkGzipKb": 380,
+  "reportTop": 5
+}
