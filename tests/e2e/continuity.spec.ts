@@ -110,8 +110,14 @@ test("stores only a confirmed document and supports local deletion", async ({ pa
   await page.getByText("Files on this device", { exact: true }).click();
   await page.getByRole("button", { name: "Open local.txt" }).click();
   await expect(page.getByRole("button", { name: "Use as current payment" })).toBeVisible();
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await page.getByRole("button", { name: "Confirm delete" }).click();
+  const hold = page.getByRole("button", { name: "Hold to delete local.txt" });
+  await hold.scrollIntoViewIfNeeded();
+  const box = await hold.boundingBox();
+  if (!box) throw new Error("Hold-to-delete button is not visible");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1350);
+  await page.mouse.up();
   await expect(page.getByText("No files saved.")).toBeVisible();
 });
 

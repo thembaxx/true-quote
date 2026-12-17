@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { tabOnly } from "@/lib/branches";
 import { Checkbox } from "./ui/Checkbox";
+import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
 const database = "quotedesk-local-documents";
 type Item = { id: string; file: File };
@@ -73,7 +74,6 @@ export default function LocalQuotes({
   const [notice, say] = useState("");
   const [busy, working] = useState(false);
   const [consent, agree] = useState<File | null>(null);
-  const [remove, ask] = useState("");
   const [loaded, ready] = useState(false);
   async function sync(operation?: (store: IDBObjectStore) => void) {
     working(true);
@@ -83,7 +83,6 @@ export default function LocalQuotes({
       list(next);
       ready(true);
       agree(null);
-      ask("");
       say(operation ? "Updated files on this device." : "");
     } catch {
       say("Could not access saved files. Check browser storage and try again.");
@@ -99,7 +98,6 @@ export default function LocalQuotes({
         if (e.currentTarget.open) void sync();
         else {
           agree(null);
-          ask("");
           list([]);
           ready(false);
         }
@@ -161,21 +159,17 @@ export default function LocalQuotes({
           >
             Open {row.file.name}
           </button>
-          <button
-            type="button"
+          <HoldToConfirmButton
+            ariaLabel={`Hold to delete ${row.file.name}`}
+            idleLabel="Hold to delete"
+            holdingLabel="Keep holding…"
+            confirmedLabel="Deleting…"
+            dialogTitle={`Delete ${row.file.name}?`}
+            dialogDescription="This removes the saved original from this browser profile. It cannot be recovered."
+            dialogConfirmLabel="Delete file"
+            onConfirm={() => sync((store) => store.delete(row.id))}
             disabled={busy}
-            className="min-h-11 text-catch"
-            onClick={() =>
-              remove === row.id ? void sync((store) => store.delete(row.id)) : ask(row.id)
-            }
-          >
-            {remove === row.id ? "Confirm delete" : "Delete"}
-          </button>
-          {remove === row.id && (
-            <button type="button" className={action} onClick={() => ask("")}>
-              Cancel
-            </button>
-          )}
+          />
         </div>
       ))}
     </details>

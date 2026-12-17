@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { CaretDown, Check } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { duration, ease } from "@/lib/motion";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export interface SelectOption {
@@ -15,12 +24,20 @@ export interface SelectOption {
 const normalize = (options: readonly (SelectOption | string)[]): SelectOption[] =>
   options.map((option) => (typeof option === "string" ? { value: option, label: option } : option));
 
+const LIST_HEIGHT = 280;
+const GAP = 6;
+const EDGE = 8;
+const EDGE_GAP = 20;
+const SLOP = 10;
+const DRAG_OUT = 2;
+const FADE_EASE = [0, 0, 0.58, 1] as [number, number, number, number];
+
+type Placement = "aligned" | "down" | "up";
+type Anchor = { placement: Placement; top: number; maxHeight: number };
+type OpenVia = "pointer" | "touch" | "keyboard";
+
 /** Focus the nearest enabled row from `start`, wrapping in `direction`. */
-function focusEnabled(
-  nodes: Array<HTMLDivElement | null>,
-  start: number,
-  direction: 1 | -1 = 1,
-) {
+function focusEnabled(nodes: Array<HTMLDivElement | null>, start: number, direction: 1 | -1 = 1) {
   if (!nodes.length) return;
   let index = ((start % nodes.length) + nodes.length) % nodes.length;
   for (let tries = 0; tries < nodes.length; tries += 1) {
@@ -36,12 +53,14 @@ function focusEnabled(
 /**
  * The desk's one select: a trigger and a small listbox popover. Native
  * semantics stay ours to keep (listbox roles, roving focus, type-ahead,
- * Escape returns to the trigger), and the motion is a short scale-and-fade
- * that becomes a plain fade under reduced motion.
+ * Escape returns to the trigger).
  *
- * Promoted from intake/IntakeSelect so every select in the app shares one
- * control instead of 23 native selects with drifting class recipes. The
- * list opens upwards when below the field would run off the viewport.
+ * On a fine pointer the menu opens with the current option landing over the
+ * trigger value, its label on the same left edge. A mouse press opens it, so
+ * press-drag-release picks in one motion; a press that stays put leaves the
+ * menu open. Touch and pen always open below, because a finger covers the
+ * trigger. The menu fades in over 70ms and closes in one frame, so a pick
+ * shows the new value at once. Keyboard opens skip the fade.
  */
 export function Select({
   label,
@@ -65,81 +84,265 @@ export function Select({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  // Height cap for the chosen side's usable space (see openList); the
-  // listbox scrolls internally beyond it.
-  const [listMaxH, setListMaxH] = useState<number | undefined>(undefined);
-  // On a phone the card often sits near the bottom of the screen, so the list
-  // opens upwards when below the field would run off the viewport.
-  const [dropUp, setDropUp] = useState(false);
+  const [openVia, setOpenVia] = useState<OpenVia>("keyboard");
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const reduce = useReducedMotion();
   const listId = useId();
   const items = normalize(options);
   const selected = items.find((option) => option.value === value);
-  // The index to focus when the list opens, computed in the handler so the
-  // open effect stays keyed on `open` alone (options are often inline
-  // literals, and re-focusing on every render would fight arrow keys).
   const pendingFocus = useRef(0);
+  const lastTriggerPressRef = useRef<string | null>(null);
+  const pressingRef = useRef(false);
+  const downRef = useRef({ x: 0, y: 0 });
+  const travelRef = useRef(0);
+  const tappedRef = useRef(-1);
+  const pressedWithRef = useRef("mouse");
+  const placedRef = useRef({ left: 0, top: 0 });
+  const itemsRef = useRef(items);
+  const chooseRef = useRef<(option: SelectOption) => void>(() => {});
+
+  const closeList = useCallback(() => {
+    setOpen(false);
+    setAnchor(null);
+    pressingRef.current = false;
+    tappedRef.current = -1;
+  }, []);
 
   const focusOption = (index: number, direction: 1 | -1 = 1) =>
     focusEnabled(optionRefs.current, index, direction);
 
+  const choose = (option: SelectOption) => {
+    if (option.disabled) return;
+    onChange(option.value);
+    closeList();
+    triggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    itemsRef.current = items;
+    chooseRef.current = choose;
+  });
+
+  const openList = (via: OpenVia) => {
+    const selectedIndex = value ? items.findIndex((option) => option.value === value) : 0;
+    pendingFocus.current = selectedIndex >= 0 ? selectedIndex : 0;
+    setOpenVia(via);
+    setAnchor(null);
+    setOpen(true);
+  };
+
+  const optionIndex = useCallback((option: HTMLElement) => {
+    const menu = menuRef.current;
+    if (!menu) return -1;
+    return Array.from(menu.querySelectorAll<HTMLElement>('[role="option"]')).indexOf(option);
+  }, []);
+
+  // Place the menu after it mounts. Measuring the hidden list at full height
+  // lets the aligned option's text land on the trigger value's center, while
+  // the trigger and menu borders and paddings cancel out horizontally.
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (anchor) return;
+    const menu = menuRef.current;
+    const trigger = triggerRef.current;
+    const wrapper = wrapperRef.current;
+    if (!menu || !trigger || !wrapper) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const fullHeight = menu.getBoundingClientRect().height;
+    const headerRect = document.querySelector("header.sticky")?.getBoundingClientRect();
+    const safeTop = headerRect && headerRect.top < rect.top ? Math.max(0, headerRect.bottom) : 0;
+    let clippedTop = safeTop;
+    for (let node: HTMLElement | null = wrapper; node; node = node.parentElement) {
+      const overflow = getComputedStyle(node).overflowY;
+      if (
+        overflow === "hidden" ||
+        overflow === "clip" ||
+        overflow === "auto" ||
+        overflow === "scroll"
+      ) {
+        clippedTop = Math.max(clippedTop, node.getBoundingClientRect().top);
+        break;
+      }
+    }
+    const dockRect = document.querySelector('[data-material="chrome"]')?.getBoundingClientRect();
+    const safeBottom =
+      dockRect && dockRect.bottom > rect.bottom ? dockRect.top : window.innerHeight;
+
+    const selectedIndex = value ? items.findIndex((option) => option.value === value) : 0;
+    const selectedOption = selectedIndex >= 0 ? optionRefs.current[selectedIndex] : null;
+    let placement: Placement = "down";
+    let top = rect.height + GAP;
+    let maxHeight = Math.max(120, Math.min(256, safeBottom - rect.bottom - 14));
+
+    if (openVia !== "touch" && selectedOption) {
+      const viewTop = Math.max(clippedTop, EDGE);
+      const viewBottom = Math.min(safeBottom, window.innerHeight - EDGE);
+      const menuRect = menu.getBoundingClientRect();
+      const optionRect = selectedOption.getBoundingClientRect();
+      const optionCenter = optionRect.top - menuRect.top + optionRect.height / 2;
+      const desiredTop = rect.top + rect.height / 2 - optionCenter;
+      const nearEdge = rect.top < EDGE_GAP || window.innerHeight - rect.bottom < EDGE_GAP;
+      if (
+        !nearEdge &&
+        fullHeight > 0 &&
+        desiredTop >= viewTop &&
+        desiredTop + fullHeight <= viewBottom
+      ) {
+        placement = "aligned";
+        top = desiredTop - wrapperRect.top;
+        maxHeight = fullHeight;
+      }
+    }
+
+    if (placement !== "aligned") {
+      const below = safeBottom - rect.bottom;
+      const above = rect.top - clippedTop;
+      const up = below < LIST_HEIGHT && above > below;
+      placement = up ? "up" : "down";
+      maxHeight = Math.max(120, Math.min(256, (up ? above : below) - 14));
+      const renderedHeight = Math.min(fullHeight, maxHeight);
+      top = up ? -(renderedHeight + GAP) : rect.height + GAP;
+    }
+
+    placedRef.current = { left: rect.left, top: rect.top };
+    setAnchor({ placement, top, maxHeight });
+  }, [open, openVia, anchor, items, value]);
+
+  // Focus the initial option, close on outside presses, support press-drag-
+  // release on a pointer, and close when the trigger moves or the page hides.
   useEffect(() => {
     if (!open) return;
     const frame = window.requestAnimationFrame(() => {
       focusEnabled(optionRefs.current, pendingFocus.current);
     });
     const onPointerDown = (event: PointerEvent) => {
-      if (!triggerRef.current?.parentElement?.contains(event.target as Node)) setOpen(false);
+      pressedWithRef.current = event.pointerType;
+      if (!wrapperRef.current?.contains(event.target as Node)) closeList();
     };
-    document.addEventListener("pointerdown", onPointerDown);
+    const onPointerMove = (event: PointerEvent) => {
+      if (!pressingRef.current) return;
+      travelRef.current = Math.max(
+        travelRef.current,
+        Math.hypot(event.clientX - downRef.current.x, event.clientY - downRef.current.y),
+      );
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      window.setTimeout(() => {
+        lastTriggerPressRef.current = null;
+      }, 0);
+      if (!pressingRef.current || event.pointerType !== "mouse") return;
+      pressingRef.current = false;
+      const target = event.target instanceof Element ? event.target : null;
+      const option = target?.closest<HTMLElement>('[role="option"]');
+      const menu = menuRef.current;
+      if (option && menu?.contains(option)) {
+        const index = optionIndex(option);
+        if (index >= 0 && travelRef.current > SLOP) {
+          const picked = itemsRef.current[index];
+          if (picked) chooseRef.current(picked);
+        }
+        return;
+      }
+      const wrapper = wrapperRef.current;
+      if (target && wrapper && !wrapper.contains(target) && travelRef.current > DRAG_OUT) {
+        closeList();
+      }
+    };
+    const onPointerCancel = () => {
+      pressingRef.current = false;
+    };
+    const onScroll = (event: Event) => {
+      const menu = menuRef.current;
+      if (
+        menu &&
+        event.target instanceof Node &&
+        (event.target === menu || menu.contains(event.target))
+      ) {
+        return;
+      }
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      if (
+        Math.abs(rect.left - placedRef.current.left) > 1 ||
+        Math.abs(rect.top - placedRef.current.top) > 1
+      ) {
+        closeList();
+      }
+    };
+    const onResize = () => closeList();
+    const onVisibility = () => {
+      if (document.hidden) closeList();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("pointercancel", onPointerCancel);
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.cancelAnimationFrame(frame);
-      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("pointercancel", onPointerCancel);
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [open]);
+  }, [open, closeList, optionIndex]);
 
-  const openList = () => {
-    const LIST_HEIGHT = 280;
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (rect) {
-      // Same bounds as the calendar popover (IntakeDate): the sticky desk
-      // header and dock occlude the extremes, and the first
-      // overflow-hidden ancestor (the deck slot) clips the list at its top
-      // edge, so usable space ends where those begin.
-      const headerRect = document.querySelector("header.sticky")?.getBoundingClientRect();
-      const safeTop = headerRect && headerRect.top < rect.top ? Math.max(0, headerRect.bottom) : 0;
-      let clippedTop = safeTop;
-      for (let node = triggerRef.current?.parentElement; node; node = node.parentElement) {
-        const overflow = getComputedStyle(node).overflowY;
-        if (overflow === "hidden" || overflow === "clip") {
-          clippedTop = Math.max(clippedTop, node.getBoundingClientRect().top);
-          break;
-        }
-      }
-      const dockRect = document.querySelector('[data-material="chrome"]')?.getBoundingClientRect();
-      const safeBottom =
-        dockRect && dockRect.bottom > rect.bottom ? dockRect.top : window.innerHeight;
-      const below = safeBottom - rect.bottom;
-      const above = rect.top - clippedTop;
-      const up = below < LIST_HEIGHT && above > below;
-      setDropUp(up);
-      setListMaxH(Math.max(120, Math.min(256, (up ? above : below) - 14)));
+  const optionIndexFromTarget = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return -1;
+    const option = target.closest<HTMLElement>('[role="option"]');
+    return option ? optionIndex(option) : -1;
+  };
+
+  const onTriggerPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    lastTriggerPressRef.current = event.pointerType;
+    if (
+      event.pointerType !== "mouse" ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    ) {
+      return;
     }
-    const selectedIndex = value ? items.findIndex((option) => option.value === value) : 0;
-    pendingFocus.current = selectedIndex >= 0 ? selectedIndex : 0;
-    setOpen(true);
+    event.preventDefault();
+    triggerRef.current?.focus({ preventScroll: true });
+    if (open) {
+      closeList();
+      return;
+    }
+    pressingRef.current = true;
+    downRef.current = { x: event.clientX, y: event.clientY };
+    travelRef.current = 0;
+    openList("pointer");
   };
 
-  const choose = (option: SelectOption) => {
-    if (option.disabled) return;
-    onChange(option.value);
-    setOpen(false);
-    triggerRef.current?.focus();
+  const onTriggerClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const press = lastTriggerPressRef.current;
+    lastTriggerPressRef.current = null;
+    if (press === "mouse") return;
+    if (event.detail === 0) {
+      if (open) closeList();
+      else openList("keyboard");
+      return;
+    }
+    if (open) closeList();
+    else openList("touch");
   };
 
-  const onListKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+  const onListKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>) => {
     const index = optionRefs.current.findIndex((element) => element === document.activeElement);
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -159,10 +362,10 @@ export function Select({
       if (option) choose(option);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      setOpen(false);
+      closeList();
       triggerRef.current?.focus();
     } else if (event.key === "Tab") {
-      setOpen(false);
+      closeList();
     } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       // Type-ahead: a letter jumps to the next option starting with it, so
       // "K" lands on KwaZulu-Natal without nine arrow presses.
@@ -179,10 +382,10 @@ export function Select({
     }
   };
 
-  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const onTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "Escape" && open) {
       event.preventDefault();
-      setOpen(false);
+      closeList();
     } else if (
       !open &&
       !disabled &&
@@ -192,12 +395,50 @@ export function Select({
         event.key === " ")
     ) {
       event.preventDefault();
-      openList();
+      openList("keyboard");
+    }
+  };
+
+  const onListPointerDown = (event: ReactPointerEvent<HTMLUListElement>) => {
+    if (event.target === event.currentTarget) {
+      tappedRef.current = -1;
+      return;
+    }
+    event.preventDefault();
+    tappedRef.current = event.pointerType === "mouse" ? -1 : optionIndexFromTarget(event.target);
+  };
+
+  const onListPointerUp = (event: ReactPointerEvent<HTMLUListElement>) => {
+    const index = optionIndexFromTarget(event.target);
+    if (event.pointerType === "mouse") {
+      if (event.button === 0 && !pressingRef.current && index >= 0) {
+        const picked = items[index];
+        if (picked) choose(picked);
+      }
+    } else if (index >= 0 && index === tappedRef.current) {
+      const picked = items[index];
+      if (picked) choose(picked);
+    }
+    tappedRef.current = -1;
+  };
+
+  const onListClick = (event: ReactMouseEvent<HTMLUListElement>) => {
+    if (event.detail !== 0 && pressedWithRef.current === "mouse") return;
+    const index = optionIndexFromTarget(event.target);
+    if (index >= 0) {
+      const picked = items[index];
+      if (picked) choose(picked);
     }
   };
 
   return (
-    <div className={cn("relative", className)}>
+    <div
+      ref={wrapperRef}
+      className={cn("relative", className)}
+      onBlur={(event) => {
+        if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) closeList();
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -208,9 +449,13 @@ export function Select({
         aria-controls={open ? listId : undefined}
         aria-describedby={describedBy}
         data-invalid={invalid || undefined}
-        onClick={() => (open ? setOpen(false) : openList())}
+        onPointerDown={onTriggerPointerDown}
+        onClick={onTriggerClick}
         onKeyDown={onTriggerKeyDown}
-        className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-2 px-3 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn"
+        onKeyUp={(event) => {
+          if (event.key === " ") event.preventDefault();
+        }}
+        className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-2 px-3 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn aria-expanded:focus-visible:outline-none"
       >
         <span className={cn("truncate", selected ? "text-ink" : "text-ink-subtle")}>
           {selected?.label ?? placeholder}
@@ -224,55 +469,64 @@ export function Select({
         />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            id={listId}
-            role="listbox"
-            aria-label={label}
-            tabIndex={-1}
-            onKeyDown={onListKeyDown}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
-            transition={{ duration: duration.micro, ease: ease.out }}
-            style={{ maxHeight: listMaxH }}
-            className={cn(
-              "absolute z-30 max-h-64 w-full overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-2 p-1 shadow-overlay",
-              dropUp ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top",
-            )}
-          >
-            {items.map((option, index) => {
-              const isSelected = option.value === value;
-              return (
-                <li key={option.value} role="none">
-                  <div
-                    ref={(element) => {
-                      optionRefs.current[index] = element;
-                    }}
-                    role="option"
-                    aria-selected={isSelected}
-                    aria-disabled={option.disabled || undefined}
-                    tabIndex={-1}
-                    onClick={() => choose(option)}
-                    className={cn(
-                      "flex min-h-11 w-full items-center justify-between gap-3 rounded-xs px-3 text-left text-callout transition-colors duration-micro ease-ui",
-                      option.disabled
-                        ? "cursor-not-allowed text-ink-subtle opacity-60"
-                        : isSelected
-                          ? "cursor-pointer bg-accent-soft text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
-                          : "cursor-pointer text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
-                    )}
-                  >
-                    {option.label}
-                    {isSelected && <Check aria-hidden className="size-4 text-accent" weight="bold" />}
-                  </div>
-                </li>
-              );
-            })}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      {open && (
+        <motion.ul
+          ref={menuRef}
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          tabIndex={-1}
+          onKeyDown={onListKeyDown}
+          onPointerDown={onListPointerDown}
+          onPointerUp={onListPointerUp}
+          onPointerCancel={() => {
+            tappedRef.current = -1;
+          }}
+          onClick={onListClick}
+          initial={openVia === "keyboard" ? false : { opacity: 0 }}
+          animate={{ opacity: anchor ? 1 : 0 }}
+          transition={{
+            duration: openVia === "keyboard" ? 0 : 0.07,
+            ease: FADE_EASE,
+          }}
+          style={{
+            top: anchor?.top ?? 0,
+            left: anchor?.placement === "aligned" ? -4 : 0,
+            width: anchor?.placement === "aligned" ? "calc(100% + 8px)" : "100%",
+            maxHeight: anchor?.maxHeight,
+            visibility: anchor ? "visible" : "hidden",
+          }}
+          className="absolute z-30 overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-2 p-1 shadow-overlay"
+        >
+          {items.map((option, index) => {
+            const isSelected = option.value === value;
+            return (
+              <li key={option.value} role="none">
+                <div
+                  ref={(element) => {
+                    optionRefs.current[index] = element;
+                  }}
+                  role="option"
+                  aria-selected={isSelected}
+                  aria-disabled={option.disabled || undefined}
+                  tabIndex={-1}
+                  className={cn(
+                    "flex min-h-11 w-full items-center justify-between gap-3 rounded-xs px-3 text-left text-callout",
+                    option.disabled
+                      ? "cursor-not-allowed text-ink-subtle opacity-60"
+                      : isSelected
+                        ? "cursor-pointer bg-accent-soft text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                        : "cursor-pointer text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
+                  )}
+                >
+                  {option.label}
+                  {isSelected && <Check aria-hidden className="size-4 text-accent" weight="bold" />}
+                </div>
+              </li>
+            );
+          })}
+        </motion.ul>
+      )}
     </div>
   );
 }

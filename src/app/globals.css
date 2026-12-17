@@ -940,6 +940,153 @@
   }
 }
 
+/* ---- Hold to confirm ----
+ * The fill measures elapsed time: linear during the hold, fast ease-out on
+ * release. Uses the same 1200ms value as the timer in HoldToConfirmButton. */
+.hold-button {
+  --hold-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --hold-confirmed: 0;
+  --hold-state-duration: 0ms;
+  --hold-release-duration: 0ms;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 0 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-warn) 40%, transparent);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-warn);
+  font-family: inherit;
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+.hold-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.hold-button::before,
+.hold-layer-progress::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: transform 140ms var(--hold-ease);
+}
+.hold-button::before {
+  background: var(--color-surface-2);
+  transition:
+    background-color 150ms ease,
+    transform 140ms var(--hold-ease);
+}
+.hold-layer-progress::before {
+  background: var(--color-warn);
+}
+.hold-labels {
+  display: inline-grid;
+  justify-items: center;
+  opacity: calc(1 - var(--hold-confirmed));
+  transition: opacity var(--hold-state-duration) var(--hold-ease);
+}
+.hold-idle,
+.hold-waiting,
+.hold-sizer {
+  grid-area: 1 / 1;
+}
+.hold-sizer {
+  visibility: hidden;
+  /* Room for the 16px check and 8px gap in the confirmed layer. */
+  padding-inline-start: 1.5rem;
+}
+.hold-waiting {
+  visibility: hidden;
+}
+.hold-button:is([data-state="holding"], [data-state="confirmed"]) .hold-idle {
+  visibility: hidden;
+}
+.hold-button:is([data-state="holding"], [data-state="confirmed"]) .hold-waiting {
+  visibility: visible;
+}
+.hold-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: inherit;
+  color: var(--color-on-warn);
+  pointer-events: none;
+}
+.hold-layer-progress {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--hold-release-duration) var(--hold-ease);
+}
+.hold-layer-done {
+  opacity: var(--hold-confirmed);
+  transform: translateY(calc((1 - var(--hold-confirmed)) * -3px));
+  transition:
+    opacity var(--hold-state-duration) var(--hold-ease),
+    transform var(--hold-state-duration) var(--hold-ease);
+}
+.hold-button[data-state="holding"] .hold-layer-progress {
+  clip-path: inset(0);
+  transition: clip-path var(--hold-duration) linear;
+}
+.hold-button[data-state="confirmed"] .hold-layer-progress {
+  clip-path: inset(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hold-button:not(:disabled):hover::before {
+    background: var(--color-warn-soft);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hold-button[data-input="pointer"] {
+    --hold-state-duration: 160ms;
+    --hold-release-duration: 180ms;
+  }
+  .hold-button[data-pressed="true"]::before,
+  .hold-button[data-pressed="true"] .hold-layer-progress::before {
+    transform: scale(0.98);
+  }
+}
+@media (forced-colors: active) {
+  .hold-button {
+    color: ButtonText;
+    border-color: transparent;
+    outline: 1px solid ButtonText;
+    outline-offset: 0;
+  }
+  .hold-button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
+  .hold-button::before,
+  .hold-button:hover::before {
+    background: ButtonFace;
+  }
+  .hold-layer {
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .hold-layer-progress::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
 /* ---- Range ---- */
 
 .range-control {
@@ -1050,6 +1197,19 @@
   *::after {
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     transition-duration: 120ms !important;
+  }
+
+  /* The hold fill carries time, not decoration: keep it linear during the
+     hold while the confirmation labels and release snap. */
+  .hold-button .hold-labels,
+  .hold-button .hold-layer-done {
+    transition-duration: 0ms !important;
+  }
+
+  .hold-button[data-state="holding"] [data-hold-progress] {
+    transition-property: clip-path !important;
+    transition-duration: var(--hold-duration) !important;
+    transition-timing-function: linear !important;
   }
 
   .result-grid [data-deck-card] {

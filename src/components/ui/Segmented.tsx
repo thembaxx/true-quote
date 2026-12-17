@@ -75,8 +75,8 @@ export function Segmented<V extends string>({
             className={cn(
               "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               checked
-                ? "font-semibold text-accent"
-                : "font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
+                ? "text-accent"
+                : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
             )}
           >
             {checked && (
@@ -107,7 +107,22 @@ export function Segmented<V extends string>({
                   </motion.span>
                 </AnimatePresence>
               )}
-              {option.label}
+              {/* Shared grid cell with a hidden bold copy reserves the
+                  selected width, so changing weight never nudges the thumb
+                  or the neighbouring labels. */}
+              <span className="inline-grid">
+                <span
+                  className={cn(
+                    "col-start-1 row-start-1",
+                    checked ? "font-semibold" : "font-medium",
+                  )}
+                >
+                  {option.label}
+                </span>
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">
+                  {option.label}
+                </span>
+              </span>
             </span>
           </RadioGroup.Item>
         );

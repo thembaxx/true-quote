@@ -41,6 +41,8 @@ export function Sheet({
   open,
   onClose,
   returnFocus,
+  initialFocus,
+  onExitComplete,
   title,
   children,
   snap = "auto",
@@ -50,6 +52,10 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   returnFocus?: () => HTMLElement | null;
+  /** Focus this control instead of the first tabbable element when opening. */
+  initialFocus?: () => HTMLElement | null;
+  /** Runs after the exit motion unmounts the dialog, for live-region timing. */
+  onExitComplete?: () => void;
   /** Visible sheet title; also becomes the dialog's accessible name. */
   title: string;
   children: ReactNode;
@@ -207,7 +213,7 @@ export function Sheet({
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => (!next ? onClose() : undefined)}>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={onExitComplete}>
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
@@ -229,6 +235,12 @@ export function Sheet({
             <Dialog.Content
               forceMount
               aria-describedby={undefined}
+              onOpenAutoFocus={(event) => {
+                const target = initialFocus?.();
+                if (!target) return;
+                event.preventDefault();
+                target.focus();
+              }}
               onCloseAutoFocus={(event) => {
                 const opener = returnFocus?.() ?? openerRef.current;
                 if (opener && opener.isConnected) {
