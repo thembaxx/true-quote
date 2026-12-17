@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useId, useRef, useState } from "react";
 import type { UIMessage } from "ai";
+import { ReadAloud } from "./Voice";
+import { replySpeech, spokenText } from "@/lib/speech";
 import type { Focus } from "@/lib/presentation";
 import { evidenceFor } from "@/lib/focused-evidence";
 import type { InlineOffer } from "@/lib/inline-result";
@@ -51,15 +53,7 @@ function figure(o: InlineOffer, key: string) {
   if (n === undefined) return null;
   return key.endsWith("Zar") ? formatZar(n) : key.endsWith("Pct") ? n + "%" : String(n);
 }
-function Charge({
-  focus,
-  offer,
-  offers,
-}: {
-  focus: Focus;
-  offer: InlineOffer;
-  offers: InlineOffer[];
-}) {
+function chargeDetails(focus: Focus, offer: InlineOffer) {
   const raw = focus.field ?? "";
   const field = typeof raw === "string" ? raw.toLowerCase() : "";
   const attr = OFFER_NUMERIC_ATTRIBUTES.find(
@@ -92,6 +86,18 @@ function Charge({
           : key === "annualPremiumZar"
             ? "Annual premiums"
             : raw);
+  return { key, value, label };
+}
+function Charge({
+  focus,
+  offer,
+  offers,
+}: {
+  focus: Focus;
+  offer: InlineOffer;
+  offers: InlineOffer[];
+}) {
+  const { key, value, label } = chargeDetails(focus, offer);
   const alternatives = offers.filter((o) => o !== offer);
   return (
     <>
@@ -199,11 +205,13 @@ function Network() {
   );
 }
 export function FocusedAnswer({
+  id,
   focus,
   source,
   previous,
   chatId,
 }: {
+  id?: string;
   focus: Focus;
   source?: UIMessage;
   previous?: UIMessage;
@@ -231,6 +239,86 @@ export function FocusedAnswer({
   const offers = data?.offers ?? [];
   const first = offers[0];
   const delta = compareTurnSummaries(before?.summary, data?.summary);
+  function narration() {
+    if (!source || source.id !== focus.turn || !data?.comparable)
+      return "I can’t verify comparable offers here. Ask for a fresh comparison of one product.";
+    switch (focus.kind) {
+      case "charge": {
+        if (!focus.product && !focus.field)
+          return "Which charge do you mean? Select an offer and a charge.";
+        const offer = offers.find((o) => o.productId === focus.product);
+        if (!offer) return "This reference is unavailable. Select a charge in the original answer.";
+        const { key, value, label } = chargeDetails(focus, offer);
+        return spokenText(
+          [
+            name(offer),
+            offer.finePrintCatch,
+            !value
+              ? "I can’t confirm this figure. Check the original terms with the provider."
+              : key === "catch"
+                ? ""
+                : label + " " + value,
+            value && explanations[key],
+          ]
+            .filter(Boolean)
+            .join(". "),
+        );
+      }
+      case "network":
+        return first.category === "medical"
+          ? "I can’t confirm hospital membership from the rate table. Ask the scheme directly about your hospital and any out of network fees."
+          : "Ask for a medical plan comparison to check hospital terms.";
+      case "change": {
+        const old = before?.summary,
+          now = data.summary;
+        if (
+          !before?.comparable ||
+          before.tool !== data.tool ||
+          !old ||
+          !now ||
+          old.cadence !== now.cadence ||
+          old.headlineLabel !== now.headlineLabel
+        )
+          return "I need two verified comparisons on the same basis. Change one detail and compare again.";
+        return spokenText(
+          [
+            now.cheapest?.finePrintCatch ?? now.basis,
+            now.headlineLabel,
+            now.cadence,
+            "Previously " + formatZar(old.headlineZar) + ", now " + formatZar(now.headlineZar),
+          ].join(". "),
+        );
+      }
+      case "lowest": {
+        const low = Math.min(...offers.map((o) => o.monthlyZar));
+        return replySpeech(
+          "",
+          offers.filter((o) => o.monthlyZar === low),
+          ["Other costs can change the order. Lowest monthly amount.", ...data.caveats],
+        );
+      }
+      case "gp":
+        return first.category === "medical" && offers.length > 1
+          ? "Choose two plans and adjust the number of general practitioner visits to compare costs."
+          : "Compare at least two medical plans to explore general practitioner visits.";
+      case "budget":
+        return "Set your monthly limit to see which offers fit.";
+      case "pair":
+        return offers.length > 1
+          ? replySpeech("", offers.slice(0, 2), data.caveats)
+          : "Ask for two offers to compare the terms.";
+      case "explore": {
+        const position =
+          focus.ordinal ??
+          (focus.product ? offers.findIndex((o) => o.productId === focus.product) : 0);
+        return offers[position]
+          ? replySpeech("", [offers[position]], data.caveats)
+          : "Select an offer from the original ranking.";
+      }
+      case "brief":
+        return replySpeech("", offers, data.caveats);
+    }
+  }
   function body() {
     if (!source || source.id !== focus.turn || !data || !data.comparable)
       return (
@@ -377,6 +465,7 @@ export function FocusedAnswer({
       }
     >
       {body()}
+      <ReadAloud id={id} text={narration()} />
       {focus.network && data?.comparable && first.category === "medical" && <Network />}
       {data?.comparable && focus.panel !== "inputs" && (
         <details className="space-y-2">

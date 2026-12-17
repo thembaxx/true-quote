@@ -1,5 +1,7 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { ReadAloud } from "./Voice";
+import { spokenText } from "@/lib/speech";
 import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { sharedMetrics, metricValue } from "@/lib/decision-lab";
@@ -21,8 +23,6 @@ export default function ReadingRoom({
 }) {
   const [metric, choose] = useState("monthlyZar");
   const [speaking, set] = useState(false);
-  const [status, say] = useState("");
-  const active = useRef(false);
   const metrics = sharedMetrics(offers);
   const label = metrics.find((m) => m.key === metric)?.label ?? "Monthly payment";
   const statements = offers.map((o) => [
@@ -32,53 +32,15 @@ export default function ReadingRoom({
   ]);
   const text = [
     "QuoteDesk. Indicative comparison.",
-    ...statements.flat(),
     ...caveats,
+    ...statements.flat(),
     "Confirm the restrictions before choosing.",
   ].join("\n");
-  useEffect(
-    () => () => {
-      if (active.current) window.speechSynthesis?.cancel();
-    },
-    [],
-  );
-  function speak() {
-    const synth = window.speechSynthesis;
-    if (active.current) {
-      active.current = false;
-      synth.cancel();
-      set(false);
-      return;
-    }
-    const voice = synth?.getVoices().find((v) => v.localService && /^en[-_]/i.test(v.lang));
-    if (!voice) {
-      say("No local English voice available. Try again after installing a device voice.");
-      return;
-    }
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.voice = voice;
-    speech.lang = voice.lang;
-    speech.onend = () => {
-      active.current = false;
-      set(false);
-    };
-    speech.onerror = () => {
-      if (active.current) say("Playback stopped. You can download the text instead.");
-      active.current = false;
-      set(false);
-    };
-    active.current = true;
-    set(true);
-    say("");
-    synth.speak(speech);
-  }
   return (
     <Sheet title="Reading mode" open onClose={close}>
       <article className="mx-auto max-w-prose space-y-5 text-body leading-loose text-ink wrap-anywhere">
         <div className="flex flex-wrap gap-x-3">
-          <button type="button" className={action} onClick={speak}>
-            {speaking ? "Stop reading" : "Read aloud on device"}
-          </button>
+          <ReadAloud text={spokenText(text)} onActive={set} />
           <button
             type="button"
             className={action}
@@ -87,7 +49,7 @@ export default function ReadingRoom({
             Download text
           </button>
         </div>
-        <p role="status">{status}</p>
+
         {metrics.length > 1 && (
           <label className="block">
             Compare by

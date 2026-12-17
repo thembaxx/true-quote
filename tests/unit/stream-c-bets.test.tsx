@@ -13,6 +13,7 @@ vi.mock("@/lib/bets", async (importOriginal) => {
 });
 
 import { parseBetFlag } from "@/lib/bets";
+import { VoiceSession, ReadAloud } from "@/components/Voice";
 import { IntentBar } from "@/components/IntentBar";
 
 /** jsdom has no matchMedia; the composer compact query needs one to render. */
@@ -56,6 +57,7 @@ function stubSpeechRecognition() {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   window.sessionStorage.clear();
   StubRecognition.instances = [];
   delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
@@ -134,6 +136,7 @@ describe("voice intake prototype", () => {
     const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
     fireEvent.change(field, { target: { value: "Compare" } });
 
+    fireEvent.click(screen.getByRole("button", { name: "Voice input options" }));
     fireEvent.change(screen.getByLabelText("Voice input language"), {
       target: { value: "zu-ZA" },
     });
@@ -154,11 +157,51 @@ describe("voice intake prototype", () => {
     expect(recognition?.stop).toHaveBeenCalled();
   });
 
+  it("speaks only the new turn, then captures a follow-up for review", async () => {
+    stubMatchMedia();
+    stubSpeechRecognition();
+    const onSubmit = vi.fn();
+    const speak = vi.fn();
+    vi.stubGlobal("SpeechSynthesisUtterance", class {});
+    vi.stubGlobal("speechSynthesis", {
+      speak,
+      cancel: vi.fn(),
+      getVoices: () => [{ localService: true, lang: "en-ZA" }],
+    });
+    const desk = (id: string) => (
+      <VoiceSession latest={id}>
+        <ReadAloud id={id} text={id} />
+        <IntentBar busy={false} streaming={false} onSubmit={onSubmit} onStop={() => {}} />
+      </VoiceSession>
+    );
+    const { rerender } = render(desk("old"));
+    fireEvent.click(screen.getByLabelText("Voice input options"));
+    fireEvent.click(screen.getByLabelText("Voice mode"));
+    expect(speak).not.toHaveBeenCalled();
+    const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
+    fireEvent.change(field, { target: { value: "Compare" } });
+    fireEvent.submit(field.form!);
+    await act(async () => {
+      rerender(desk("new"));
+    });
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(StubRecognition.instances).toHaveLength(0);
+    act(() => speak.mock.calls[0][0].onend());
+    const mic = StubRecognition.instances.at(-1);
+    expect(mic?.start).toHaveBeenCalled();
+    act(() => mic?.onresult?.({ results: [[{ transcript: "another question" }]] }));
+    expect(field.value).toBe("another question");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText("Voice mode"));
+    expect(mic?.stop).toHaveBeenCalled();
+  });
+
   it("shows a denied microphone error in the status line", () => {
     stubMatchMedia();
     stubSpeechRecognition();
     render(<IntentBar busy={false} streaming={false} onSubmit={vi.fn()} onStop={() => {}} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Voice input options" }));
     fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
     const recognition = StubRecognition.instances.at(-1);
     act(() => {

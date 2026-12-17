@@ -141,6 +141,14 @@ export default function PrivacyPage() {
           from QuoteDesk&apos;s own rate tables, not the model.
         </li>
         <li>
+          Voice input may send audio to your browser’s speech service. Review the draft before
+          sending it. Read aloud uses a local device voice by default. If you opt into cloud
+          playback, your selected service (Microsoft Azure, Google Gemini or ElevenLabs) receives
+          the text for playback. This can include health and financial details. Previews use a
+          sample sentence. QuoteDesk stores monthly character counts per service. Hiding this tab
+          clears the cloud selection and stops automatic playback.
+        </li>
+        <li>
           A provider receives your callback details only when you request a callback, and only to
           make that call.
         </li>

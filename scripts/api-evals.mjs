@@ -166,8 +166,8 @@ for (const [label, res] of [
   const permissions = res.headers.get("permissions-policy") ?? "";
   check(
     "headers",
-    `${label}: camera and microphone closed`,
-    /camera=\(\)/.test(permissions) && /microphone=\(\)/.test(permissions),
+    `${label}: camera closed and microphone restricted`,
+    /camera=\(\)/.test(permissions) && /microphone=\((?:self)?\)/.test(permissions),
     permissions,
   );
   check("headers", `${label}: no x-powered-by`, res.headers.get("x-powered-by") === null);

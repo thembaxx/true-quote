@@ -105,6 +105,42 @@ request. Read the privacy note in `.env.example` and the Data Usage page before 
 it: while Flovia answers, comparison text is held by Flovia and OpenAI under their
 retention, not this server's 30 days.
 
+## Voice
+
+On a secure origin or localhost, open the microphone options and select Speak.
+Dictation appends to the draft for review. Browser support varies by language,
+and the browser may send audio to its recognition service. Voice mode reads
+new replies after you send and listens for one follow-up. Speak interrupts
+playback. Hiding the tab ends voice mode and clears the cloud voice selection.
+Set `NEXT_PUBLIC_BET_VOICE=0` before building to disable microphone access.
+
+Open **Voice settings** beside a completed reply or in the microphone panel.
+Choose an installed local voice or a configured service, set the speed, preview
+a fixed sentence and save for this session. Automatic reading works without
+a microphone. Conversational mode includes automatic reading. Hiding the tab
+resets playback preferences. Voices do not translate the text.
+
+### Optional cloud playback
+
+Set server-only variables in `.env.local` and restart the server. The listener
+must consent to sending playback text to the selected service. If playback
+fails or exceeds 4000 characters, only local device speech is tried.
+
+| Provider                         | Configuration                                                                                | Monthly input character limit                                     |
+| -------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Azure Speech                     | `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`                                                 | `AZURE_SPEECH_MONTHLY_LIMIT` defaults to 500000, also the maximum |
+| Google Gemini 3.8 Flash-Lite TTS | Set `GEMINI_TTS_API_KEY` or set `GEMINI_TTS_ENABLED=1` to reuse the existing Google chat key | `GEMINI_TTS_MONTHLY_LIMIT` defaults to 10000                      |
+| ElevenLabs Eleven v3             | `ELEVENLABS_API_KEY`                                                                         | `ELEVENLABS_MONTHLY_LIMIT` defaults to 10000                      |
+
+Use a paid Gemini project approved for sensitive data and a commercially
+licensed ElevenLabs plan for production. Review [Google's terms](https://aistudio.google.com/docs/terms)
+and [ElevenLabs licensing](https://elevenlabs.io/text-to-speech) before enabling them.
+The counters are local safeguards. Google bills by tokens and ElevenLabs uses
+credits. These limits cannot guarantee free usage. Set a provider limit to
+zero to disable it. Reservations include previews and failed requests and reset
+at the start of each UTC month. All instances must share a persistent SQLite
+store to enforce one budget. Temporary serverless storage disables cloud speech.
+
 ## The loop
 
 1. **Answer.** `/api/generate-ui` streams a json-render spec built from tool results and

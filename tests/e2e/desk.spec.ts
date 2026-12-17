@@ -45,6 +45,91 @@ async function seedTranscript(page: import("@playwright/test").Page) {
   await openReady(page);
 }
 
+// Opt in explicitly because each preview uses real ElevenLabs credits.
+if (process.env.TEST_LIVE_ELEVENLABS === "1") {
+  test.describe("Live ElevenLabs previews", () => {
+    for (const [name, voice] of [
+      ["Sarah", "EXAVITQu4vr4xnSDxMaL"],
+      ["George", "JBFqnCBsd6RMkjVDRZzb"],
+      ["Alice", "Xb7hH8MSUJpSbSDYk0k2"],
+    ] as const) {
+      test(name + " plays through the speech route", async ({ page }, testInfo) => {
+        await seedTranscript(page);
+        await page.getByRole("button", { name: "Voice settings" }).click();
+        const settings = page.getByRole("dialog", { name: "Voice settings" });
+        await settings.getByLabel("Voice provider").selectOption("elevenlabs");
+        const picker = settings.getByLabel("Playback voice");
+        // Leave the default untouched for Sarah.
+        if (name !== "Sarah") await picker.selectOption({ label: name });
+        await settings.getByLabel(/I agree to send/).check();
+        const response = page.waitForResponse(
+          (r) => r.url().endsWith("/api/speech") && r.request().method() === "POST",
+        );
+        await settings.getByRole("button", { name: "Preview voice" }).click();
+        const result = await response;
+        const bytes = await result.body();
+        await settings
+          .getByRole("button", { name: "Preview voice", exact: true })
+          .waitFor({ timeout: 20000 });
+        await testInfo.attach(name + ".mp3", { body: bytes, contentType: "audio/mpeg" });
+
+        expect(result.status()).toBe(200);
+        expect(result.request().postDataJSON()).toMatchObject({
+          provider: "elevenlabs",
+          voice,
+          consent: true,
+          text: "Welcome to QuoteDesk. Check the fees and exclusions before comparing monthly payments.",
+        });
+        expect(result.headers()["content-type"]).toBe("audio/mpeg");
+        expect(bytes.length).toBeGreaterThan(1000);
+        await expect(picker).toHaveValue(voice);
+        await expect(settings.getByRole("status")).toHaveCount(0);
+      });
+    }
+  });
+}
+
+test("a finished comparison can be paused and stopped on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await seedTranscript(page);
+  const read = page.getByRole("button", { name: "Read aloud on device" });
+  await read.waitFor();
+  await page.evaluate(() => {
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        getVoices: () => [
+          { lang: "en-ZA", localService: true, voiceURI: "local-za", name: "Test voice" },
+        ],
+        speak() {},
+        pause() {},
+        resume() {},
+        cancel() {},
+      },
+    });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      value: class {},
+    });
+  });
+  await page.getByRole("button", { name: "Voice settings" }).click();
+  await page.getByRole("button", { name: "Preview voice" }).click();
+  await page.getByRole("button", { name: "Stop preview" }).click();
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await read.click();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.getByRole("button", { name: "Resume", exact: true }).click();
+  await page.getByRole("button", { name: "Stop reading" }).click();
+
+  await expect(read).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop reading" })).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+});
+
 // Seeds a turn whose intake card asks only for child ages, so the card must
 // seed its inputs from the counts the prompt stated instead of re-asking.
 async function seedIntakeTranscript(page: import("@playwright/test").Page) {

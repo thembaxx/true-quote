@@ -17,6 +17,7 @@ import type { AppEvent } from "@/lib/events";
  */
 
 const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS speech_usage (month TEXT PRIMARY KEY, used INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS partner_rooms (host TEXT PRIMARY KEY, guest TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL, offers TEXT NOT NULL, owner TEXT NOT NULL, partner TEXT NOT NULL, revision INTEGER DEFAULT 0);
   CREATE INDEX IF NOT EXISTS partner_expiry ON partner_rooms(expires);
   CREATE TABLE IF NOT EXISTS events (

@@ -26,6 +26,51 @@ describe("desk", () => {
   }
 
   test(
+    "a finished comparison can be paused and stopped on mobile",
+    { tags: ["cards"] },
+    async ({ screen, app, browser }) => {
+      await browser.setViewport({ width: 320, height: 800 });
+      await seedTranscript({ app, browser });
+      const read = screen.getByRole("button", "Read aloud on device");
+      await read.waitFor();
+      await browser.evaluate(() => {
+        Object.defineProperty(window, "speechSynthesis", {
+          configurable: true,
+          value: {
+            getVoices: () => [
+              { lang: "en-ZA", localService: true, voiceURI: "local-za", name: "Test voice" },
+            ],
+            speak() {},
+            pause() {},
+            resume() {},
+            cancel() {},
+          },
+        });
+        Object.defineProperty(window, "SpeechSynthesisUtterance", {
+          configurable: true,
+          value: class {},
+        });
+        return null;
+      });
+      await screen.getByRole("button", "Voice settings").click();
+      await screen.getByRole("button", "Preview voice").click();
+      await screen.getByRole("button", "Stop preview").click();
+      await screen.getByRole("button", "Save settings").click();
+      await read.click();
+      await screen.getByRole("button", "Pause").click();
+      await screen.getByRole("button", "Resume").click();
+      await screen.getByRole("button", "Stop reading").click();
+
+      await expect(read).toBeVisible();
+      await expect(screen.getByRole("button", "Stop reading")).toHaveCount(0);
+      const overflow = await browser.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    },
+  );
+
+  test(
     "a charge reply returns focus to the draft",
     { tags: ["followup", "cards"] },
     async ({ app, browser, screen }) => {

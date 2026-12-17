@@ -66,6 +66,7 @@ import { changedSources, rateCardFor } from "@/lib/rate-history";
 const LockQuoteSheet = dynamic(() =>
   import("@/components/LockQuoteSheet").then((m) => m.LockQuoteSheet),
 );
+import { VoiceSession } from "@/components/Voice";
 import { DeskBusyScope } from "@/components/streaming-context";
 const OnboardingFlow = dynamic(() =>
   import("@/components/OnboardingFlow").then((m) => m.OnboardingFlow),
@@ -337,6 +338,21 @@ export default function QuoteDesk() {
     <QuoteDrop key={epoch}>
       <DeskSession switched={epoch > 0} />
     </QuoteDrop>
+  );
+}
+function DeskScope({
+  busy,
+  latest,
+  children,
+}: {
+  busy: boolean;
+  latest?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <DeskBusyScope busy={busy}>
+      <VoiceSession latest={latest}>{children}</VoiceSession>
+    </DeskBusyScope>
   );
 }
 function DeskSession({ switched }: { switched: boolean }) {
@@ -1558,7 +1574,7 @@ function DeskSession({ switched }: { switched: boolean }) {
           onSave={saveQuote}
           onUnsave={unsaveQuote}
         >
-          <DeskBusyScope busy={busy}>
+          <DeskScope busy={busy} latest={latestAssistant?.id}>
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-ink focus:px-4 focus:text-footnote focus:font-semibold focus:text-canvas"
@@ -1743,6 +1759,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                               >
                                 <ReplyRecovery>
                                   <FocusedAnswer
+                                    id={message.id}
                                     focus={focus}
                                     source={earlier[at]}
                                     previous={earlier[at - 1]}
@@ -2072,7 +2089,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                 />
               )}
             </AnimatePresence>
-          </DeskBusyScope>
+          </DeskScope>
         </QuoteProvider>
       </IntakeProvider>
     </MotionConfig>

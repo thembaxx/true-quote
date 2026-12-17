@@ -34,6 +34,7 @@ import {
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
+import { useVoice, VoiceSettings } from "./Voice";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import {
@@ -230,12 +231,11 @@ export function IntentBar({
   // reader focused into the field hears the complete prompt once instead
   // of every intermediate prefix; only this overlay (aria-hidden) animates.
   const [typedFill, setTypedFill] = useState<string | null>(null);
-  // Stream C bet prototypes, both off unless their build-time flag is set:
-  // voice appends a transcript to the draft (never sends it), and the photo
-  // panel only ever fills the draft from a rate-table row (never uploads).
+  const voiceSession = useVoice();
   const { words, language } = useReading();
   const [voiceOverride, setVoiceLang] = useState("");
   const voiceLang = voiceOverride || language;
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -261,24 +261,25 @@ export function IntentBar({
     [],
   );
 
-  // Stop voice capture on unmount: a prototype must not keep a microphone live
-  // after the composer is gone.
-  useEffect(
-    () => () => {
-      const recognition = recognitionRef.current;
-      if (!recognition) return;
-      recognitionRef.current = null;
-      recognition.onresult = null;
-      recognition.onerror = null;
-      recognition.onend = null;
-      try {
-        recognition.stop();
-      } catch {
-        // Already stopped; nothing to release.
-      }
-    },
-    [],
-  );
+  function endCapture() {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+    recognitionRef.current = null;
+    recognition.onresult = null;
+    recognition.onerror = null;
+    recognition.onend = null;
+    try {
+      if (recognition.abort) recognition.abort();
+      else recognition.stop();
+    } catch {
+      /* Already ended. */
+    }
+    setListening(false);
+  }
+  useEffect(() => () => endCapture(), []);
+  useEffect(() => {
+    if (busy) endCapture();
+  }, [busy]);
 
   const appendTranscript = (raw: string) => {
     const transcript = raw.trim();
@@ -298,16 +299,17 @@ export function IntentBar({
       try {
         recognitionRef.current?.stop();
       } catch {
-        setListening(false);
+        endCapture();
       }
       return;
     }
     const Ctor = speechRecognitionCtor();
     if (!Ctor) return;
+    voiceSession?.interrupt();
     setVoiceError("");
     const recognition = new Ctor();
     recognition.lang = voiceLang;
-    recognition.continuous = true;
+    recognition.continuous = !voiceSession?.conversation;
     recognition.interimResults = false;
     recognition.onresult = (event) => {
       const start = event.resultIndex ?? 0;
@@ -316,7 +318,7 @@ export function IntentBar({
       }
     };
     recognition.onerror = (event) => {
-      setListening(false);
+      endCapture();
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         setVoiceError("Microphone access was denied. Allow microphone access, then try again.");
       } else if (event.error === "no-speech") {
@@ -329,7 +331,12 @@ export function IntentBar({
         setVoiceError("Voice input did not work on this device. Type instead.");
       }
     };
-    recognition.onend = () => setListening(false);
+    recognition.onend = () => {
+      if (recognitionRef.current === recognition) {
+        recognitionRef.current = null;
+        setListening(false);
+      }
+    };
     recognitionRef.current = recognition;
     try {
       recognition.start();
@@ -339,6 +346,17 @@ export function IntentBar({
       setVoiceError("Voice input did not work on this device. Type instead.");
     }
   };
+
+  useEffect(() =>
+    voiceSession?.capture((start) => {
+      if (!start) {
+        endCapture();
+        return;
+      }
+      if (!busy && !value.trim() && !recognitionRef.current && BET_VOICE && voiceSupported)
+        toggleVoice();
+    }),
+  );
 
   // Wizard-of-Oz photo intake: the image itself is never uploaded, fetched or
   // sent anywhere. Selecting one only opens the panel below, where the person
@@ -505,6 +523,9 @@ export function IntentBar({
       reply && !reply.turn
         ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
         : trimmed;
+    setVoiceOpen(false);
+    voiceSession?.prepare();
+    endCapture();
     if (once) onSubmit(message, reply?.turn ? reply : undefined, true);
     else if (reply?.turn) onSubmit(message, reply);
     else onSubmit(message);
@@ -632,6 +653,9 @@ export function IntentBar({
   };
 
   const showCollapsed =
+    !voiceOpen &&
+    !listening &&
+    !voiceSession?.conversation &&
     dock === "docked" &&
     !busy &&
     !focused &&
@@ -1115,6 +1139,49 @@ export function IntentBar({
               </button>
             </div>
           )}
+          {BET_VOICE &&
+            voiceSupported &&
+            (voiceOpen || listening || voiceSession?.conversation) &&
+            !busy && (
+              <div className="flex flex-wrap items-center gap-x-3 text-body text-ink">
+                <button
+                  type="button"
+                  onClick={toggleVoice}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  aria-pressed={listening}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-accent hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
+                >
+                  {listening ? "Stop" : "Speak"}
+                </button>
+                <select
+                  aria-label="Voice input language"
+                  disabled={listening}
+                  value={voiceLang}
+                  onChange={(event) => setVoiceLang(event.target.value)}
+                  className="min-h-11 rounded-xs bg-shell px-1 text-field text-ink"
+                >
+                  <option value="en-ZA">SA English</option>
+                  <option value="af-ZA">Afrikaans</option>
+                  <option value="zu-ZA">isiZulu</option>
+                  <option value="xh-ZA">isiXhosa</option>
+                </select>
+                {voiceSession && (
+                  <label className="flex min-h-11 items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={voiceSession.conversation}
+                      onChange={(event) => voiceSession.changeMode(event.target.checked)}
+                    />
+                    Voice mode
+                  </label>
+                )}
+                {voiceSession && <VoiceSettings />}
+                <p className="basis-full text-ink-subtle">
+                  Your browser may send audio to its speech service. Review before sending.
+                  {voiceSession && " Voice mode reads replies and listens for your next question."}
+                </p>
+              </div>
+            )}
           <form
             onSubmit={handleForm}
             onClick={showCollapsed ? focusField : undefined}
@@ -1142,6 +1209,24 @@ export function IntentBar({
                 )}
               </button>
             )}
+            {BET_VOICE && voiceSupported && !busy && !showCollapsed && (
+              <button
+                type="button"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
+                aria-label="Voice input options"
+                aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
+                onClick={() => {
+                  if (voiceOpen || listening || voiceSession?.conversation) {
+                    endCapture();
+                    voiceSession?.changeMode(false);
+                    setVoiceOpen(false);
+                    setVoiceError("");
+                  } else setVoiceOpen(true);
+                }}
+              >
+                <Microphone aria-hidden className="size-5" />
+              </button>
+            )}
             {BET_PHOTO && !showCollapsed && (
               <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
                 <span className="sr-only">Add a photo of your current cover</span>
@@ -1158,37 +1243,6 @@ export function IntentBar({
                   }}
                 />
               </label>
-            )}
-
-            {BET_VOICE && voiceSupported && !showCollapsed && (
-              <>
-                <motion.button
-                  type="button"
-                  onClick={toggleVoice}
-                  aria-label={listening ? "Stop voice input" : "Start voice input"}
-                  aria-pressed={listening}
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xs transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    listening
-                      ? "bg-accent-fill text-on-accent"
-                      : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
-                  }`}
-                >
-                  <Microphone aria-hidden className="size-5" />
-                </motion.button>
-                <select
-                  aria-label="Voice input language"
-                  value={voiceLang}
-                  onChange={(event) => setVoiceLang(event.target.value)}
-                  className="min-h-11 w-[4.75rem] shrink-0 rounded-xs bg-transparent px-1 text-field text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <option value="en-ZA">en-ZA</option>
-                  <option value="af-ZA">af-ZA</option>
-                  <option value="zu-ZA">isiZulu</option>
-                  <option value="xh-ZA">isiXhosa</option>
-                </select>
-              </>
             )}
 
             {whatIfAvailable && onWhatIf && (

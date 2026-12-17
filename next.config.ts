@@ -3,11 +3,10 @@ import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// Stream C bet prototypes (plans/037): camera and microphone stay denied
-// unless the matching NEXT_PUBLIC_BET_* flag is "1" when this config loads.
+// Voice defaults to same-origin access. The browser still asks for permission.
 const cameraPolicy = process.env.NEXT_PUBLIC_BET_PHOTO === "1" ? "camera=(self)" : "camera=()";
 const microphonePolicy =
-  process.env.NEXT_PUBLIC_BET_VOICE === "1" ? "microphone=(self)" : "microphone=()";
+  (process.env.NEXT_PUBLIC_BET_VOICE ?? "1") === "1" ? "microphone=(self)" : "microphone=()";
 
 /**
  * Baseline security headers. Page routes get the stricter nonce CSP from src/proxy.ts
@@ -24,6 +23,7 @@ const CSP = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://www.google.com",
+  "media-src 'self' blob:",
   "font-src 'self' data:",
   // WebSocket allowances exist only for the dev client's HMR; in production a wildcard
   // socket policy would be an any-host exfiltration channel if script injection ever lands.

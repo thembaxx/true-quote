@@ -244,7 +244,12 @@ export function CatchBlock({
     },
     [],
   );
-  const { lead, rest } = splitCatch(text ?? "");
+  // A row without a published catch still states the gap in the catch's own
+  // slot, so the fine print never becomes a silent box beside a figure.
+  const published = (text ?? "").trim();
+  const { lead, rest } = splitCatch(
+    published || "Conditions unavailable. Check with the provider.",
+  );
   /** The expand control earns its place only when a sentence falls behind the cut. */
   const catchClamps = rest.length > 0;
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadAloud } from "./Voice";
+import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -342,6 +344,20 @@ export function AssistantReply({
               ) : (
                 showInline && inline && <InlineResult summary={inline} />
               )}
+              {!pending &&
+                !failedCheck &&
+                !changed.length &&
+                Boolean(text || inline?.offers.length) &&
+                (!renderedCheckable || checked) && (
+                  <ReadAloud
+                    id={message.id}
+                    text={replySpeech(
+                      text,
+                      showInline && inline ? inline.offers : [],
+                      caveats.flatMap((c) => c.items),
+                    )}
+                  />
+                )}
               {showInline && showDeck && inline && !pending && !blocked.has("*") && (
                 <div className="flex w-full flex-wrap items-center gap-2">
                   <button
