@@ -115,8 +115,8 @@ export function ConversationTools({
       ref={ref}
       className={
         rail
-          ? "fixed top-28 left-5 z-10 hidden max-h-[calc(100dvh-19rem)] w-[min(15rem,calc(50vw-34rem))] overflow-y-auto overscroll-contain min-[1440px]:block"
-          : "relative shrink-0 min-[1440px]:hidden"
+          ? "fixed top-28 left-5 z-10 hidden max-h-[calc(100dvh-19rem)] w-[min(15rem,calc(50vw-34rem))] overflow-y-auto overscroll-contain min-[1568px]:block"
+          : "relative shrink-0 min-[1568px]:hidden"
       }
     >
       {!rail && (
