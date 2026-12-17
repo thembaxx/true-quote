@@ -565,6 +565,18 @@ describe("live draft persistence during a scrub", () => {
 });
 
 describe("DeskMenu details", () => {
+  it("pins Done in the footer outside the settings scroller and closes on tap", () => {
+    stubMatchMedia();
+    const onClose = vi.fn();
+    render(
+      <DeskMenu open onClose={onClose} profile={DEFAULT_PROFILE} onProfileChange={() => {}} />,
+    );
+    const done = screen.getByRole("button", { name: "Done" });
+    expect(document.querySelector("[data-sheet-scroll]")?.contains(done)).toBe(false);
+    fireEvent.click(done);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("clearing a saved detail stays cleared when the form is saved", () => {
     stubMatchMedia();
     const onProfileChange = vi.fn();

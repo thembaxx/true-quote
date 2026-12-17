@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -77,7 +77,6 @@ export function Sheet({
   const scrimOpacity = useTransform(dragY, [0, 320], [1, 0.15]);
   const dragScale = useTransform(dragY, [0, 320], [1, 0.965]);
   const startedRef = useRef(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
   const openerRef = useRef<HTMLElement | null>(null);
   const [scrollEdges, setScrollEdges] = useState({ top: true, bottom: true });
@@ -105,40 +104,52 @@ export function Sheet({
     };
   }, [open]);
 
-  // Reset the drag position whenever the sheet opens fresh, and put the reader
-  // back where they were if the sheet was dismissed and reopened.
+  // Reset the drag position whenever the sheet opens fresh. Kept separate from
+  // the edge observer so a StrictMode remount still measures the open sheet.
   useEffect(() => {
-    if (open && !startedRef.current) {
+    if (!open) {
+      gesture.current = null;
+      startedRef.current = false;
+      return;
+    }
+    if (!startedRef.current) {
       startedRef.current = true;
       dragY.set(0);
-      const el = scrollRef.current;
+    }
+  }, [open, dragY]);
+
+  // Put the reader back where they were if the sheet was dismissed and
+  // reopened, and track whether more content remains below the fold. The ref
+  // callback (not a mount effect) is the hook that sees the scroller: Radix's
+  // portal mounts its content one commit after `open` flips, so an effect on
+  // `open` alone would run once against a null node.
+  const attachScroller = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || !open) return;
       const syncEdges = () => {
-        if (!el) return;
         const next = readScrollEdges(el);
         setScrollEdges((previous) =>
           previous.top === next.top && previous.bottom === next.bottom ? previous : next,
         );
       };
       const frame = window.requestAnimationFrame(() => {
-        if (el) el.scrollTop = lastScroll.current;
+        el.scrollTop = lastScroll.current;
         syncEdges();
       });
-      const observer =
-        el && typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
-      if (el && observer) {
+      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
+      if (observer) {
         observer.observe(el);
-        if (el.firstElementChild) observer.observe(el.firstElementChild);
+        for (const child of Array.from(el.children)) {
+          if (child instanceof Element) observer.observe(child);
+        }
       }
       return () => {
         window.cancelAnimationFrame(frame);
         observer?.disconnect();
       };
-    }
-    if (!open) {
-      gesture.current = null;
-      startedRef.current = false;
-    }
-  }, [open, dragY]);
+    },
+    [open],
+  );
 
   // Pointer capture keeps the sheet attached even when a fast drag outruns
   // the last painted frame. Measure release from the pointer, not the spring.
@@ -269,7 +280,7 @@ export function Sheet({
 
                   <div className="relative flex min-h-0 flex-1 flex-col">
                     <div
-                      ref={scrollRef}
+                      ref={attachScroller}
                       onScroll={(event) => {
                         const el = event.currentTarget;
                         lastScroll.current = el.scrollTop;

@@ -202,4 +202,52 @@ describe("SectionGrid provider filter pill row", () => {
     expect(allButton.getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
   });
+
+  it("keeps the provider filter to one tab stop and moves focus with arrow keys", () => {
+    render(
+      <SectionGrid title="Hospital plans" columns={3}>
+        <StubCard
+          category="medical"
+          provider="Discovery Health"
+          productId="discovery-essential"
+          monthlyZar={2200}
+          annualFigureZar={28400}
+        />
+        <StubCard
+          category="medical"
+          provider="Bonitas"
+          productId="bonitas-bonessential"
+          monthlyZar={1950}
+          annualFigureZar={25400}
+        />
+      </SectionGrid>,
+    );
+
+    const allButton = screen.getByRole("button", { name: /All\s*2/ }) as HTMLButtonElement;
+    const discoveryButton = screen.getByRole("button", {
+      name: /Discovery Health/,
+    }) as HTMLButtonElement;
+    const bonitasButton = screen.getByRole("button", { name: "Bonitas" }) as HTMLButtonElement;
+
+    expect(allButton.tabIndex).toBe(0);
+    expect(discoveryButton.tabIndex).toBe(-1);
+    expect(bonitasButton.tabIndex).toBe(-1);
+
+    allButton.focus();
+    fireEvent.keyDown(allButton, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(discoveryButton);
+    expect(discoveryButton.tabIndex).toBe(0);
+    expect(allButton.tabIndex).toBe(-1);
+    fireEvent.keyDown(discoveryButton, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(bonitasButton);
+    fireEvent.keyDown(bonitasButton, { key: "Home" });
+    expect(document.activeElement).toBe(allButton);
+    fireEvent.keyDown(allButton, { key: "End" });
+    expect(document.activeElement).toBe(bonitasButton);
+
+    fireEvent.click(bonitasButton);
+    expect(bonitasButton.tabIndex).toBe(0);
+    expect(allButton.tabIndex).toBe(-1);
+    expect(discoveryButton.tabIndex).toBe(-1);
+  });
 });

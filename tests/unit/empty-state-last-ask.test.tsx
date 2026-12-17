@@ -63,4 +63,11 @@ describe("EmptyState last ask", () => {
     render(<EmptyState composer={<textarea aria-label="What are you comparing?" />} />);
     expect(screen.queryByRole("button", { name: /Your last comparison/ })).toBeNull();
   });
+
+  it("puts the real rate-table specimen beside the entry choices", () => {
+    stubMatchMedia();
+    render(<EmptyState composer={<textarea aria-label="What are you comparing?" />} />);
+    expect(screen.getByRole("complementary", { name: "Rate-table specimen" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Example comparisons" })).toBeTruthy();
+  });
 });

@@ -60,11 +60,16 @@ export function draftPreview(text: string): DraftPreview | null {
     chips.push(amount === undefined ? { key, label } : { key, label, amount });
 
   const adults = whole(intent.args.adults);
-  if (adults !== null && adults >= 1) add("adults", `${adults} adult${adults === 1 ? "" : "s"}`, adults);
+  if (adults !== null && adults >= 1)
+    add("adults", `${adults} adult${adults === 1 ? "" : "s"}`, adults);
 
   const children = whole(intent.args.children);
   if (children !== null) {
-    add("children", children === 0 ? "no children" : `${children} ${children === 1 ? "child" : "children"}`, children);
+    add(
+      "children",
+      children === 0 ? "no children" : `${children} ${children === 1 ? "child" : "children"}`,
+      children,
+    );
   }
 
   const sumInsured = positiveMoney(intent.args.sumInsuredZar);

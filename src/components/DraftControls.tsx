@@ -196,39 +196,39 @@ export function DraftControls({
             </div>
           )}
           <div className="flex min-w-0 items-center">
-          <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-            {hint && (
-              <button type="button" className={tap} onClick={() => fill(hint)}>
-                <ArrowUpLeft aria-hidden />
-                {hint}
-              </button>
-            )}
-            {fields.map((f, i) => (
-              <button
-                key={f.start}
-                type="button"
-                className={tap}
-                onClick={() => {
-                  start(text);
-                  select(i);
-                  set(String(f.amount));
-                }}
-              >
-                <PencilSimple aria-hidden />
-                {f.money ? formatZar(f.amount) : text.slice(f.start, f.end)}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={tap}
-            onClick={() => {
-              hide(true);
-              fill(text);
-            }}
-          >
-            Hide
-          </button>
+            <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+              {hint && (
+                <button type="button" className={tap} onClick={() => fill(hint)}>
+                  <ArrowUpLeft aria-hidden />
+                  {hint}
+                </button>
+              )}
+              {fields.map((f, i) => (
+                <button
+                  key={f.start}
+                  type="button"
+                  className={tap}
+                  onClick={() => {
+                    start(text);
+                    select(i);
+                    set(String(f.amount));
+                  }}
+                >
+                  <PencilSimple aria-hidden />
+                  {f.money ? formatZar(f.amount) : text.slice(f.start, f.end)}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={tap}
+              onClick={() => {
+                hide(true);
+                fill(text);
+              }}
+            >
+              Hide
+            </button>
           </div>
         </div>
       )}

@@ -42,9 +42,7 @@ describe("draftPreview", () => {
   });
 
   it("reads household counts and cover from an unambiguous medical ask", () => {
-    const preview = draftPreview(
-      "Compare medical aid for 2 adults and 1 child, cover R8 000",
-    );
+    const preview = draftPreview("Compare medical aid for 2 adults and 1 child, cover R8 000");
     if (preview) {
       const labels = preview.chips.map((chip) => chip.label);
       assert.ok(labels.includes("2 adults"));
@@ -52,7 +50,10 @@ describe("draftPreview", () => {
     } else {
       // If the parser declined, the composer must stay silent instead of
       // guessing; both paths are safe, but a preview must never invent.
-      assert.equal(parseIntent(["Compare medical aid for 2 adults and 1 child, cover R8 000"]), null);
+      assert.equal(
+        parseIntent(["Compare medical aid for 2 adults and 1 child, cover R8 000"]),
+        null,
+      );
     }
   });
 

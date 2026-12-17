@@ -28,6 +28,70 @@ test("the desk renders its empty state", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeDisabled();
 });
 
+test("dark mode keeps the entry tiles and rate-table specimen readable", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("truequote.theme", "dark");
+  });
+  await page.goto("/");
+  await openReady(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const contrast = await page.evaluate(() => {
+    const parse = (value: string) => {
+      const match = value.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      return match[1]
+        .split(/[,\s/]+/)
+        .filter(Boolean)
+        .slice(0, 3)
+        .map(Number);
+    };
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.map((channel) => {
+        const value = channel / 255;
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (fg: number[], bg: number[]) => {
+      const a = luminance(fg);
+      const b = luminance(bg);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const tiles = [...document.querySelectorAll(".example-symbol")].map((el) => {
+      const style = getComputedStyle(el);
+      const fg = parse(style.color);
+      const bg = parse(style.backgroundColor);
+      return fg && bg ? ratio(fg, bg) : 0;
+    });
+    const brief = document.querySelector('aside[aria-label="Rate-table specimen"]');
+    const catchBox = brief?.querySelector('[class*="bg-catch-soft"]');
+    const catchText = catchBox?.querySelector("p.font-medium");
+    const price = brief?.querySelector(".text-figure");
+    const surface = brief?.querySelector(".bg-shell");
+    const catchRatio =
+      catchBox && catchText
+        ? ratio(
+            parse(getComputedStyle(catchText).color) ?? [],
+            parse(getComputedStyle(catchBox).backgroundColor) ?? [],
+          )
+        : 0;
+    const priceRatio =
+      price && surface
+        ? ratio(
+            parse(getComputedStyle(price).color) ?? [],
+            parse(getComputedStyle(surface).backgroundColor) ?? [],
+          )
+        : 0;
+    return { tiles, catchRatio, priceRatio };
+  });
+
+  expect(contrast.tiles.length).toBeGreaterThanOrEqual(3);
+  expect(contrast.tiles.every((value) => value >= 3)).toBe(true);
+  expect(contrast.catchRatio).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.priceRatio).toBeGreaterThanOrEqual(7);
+});
+
 // Seeds a finished turn so the desk renders its docked follow-up composer.
 async function seedTranscript(page: import("@playwright/test").Page) {
   const fixture = JSON.parse(readFileSync("tests/fixtures/medical-transcript.json", "utf8")) as {
@@ -563,6 +627,27 @@ test("provider filters form one scrollable row at phone width", async ({ page })
   await last.scrollIntoViewIfNeeded();
   await last.click();
   await expect(last).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the phone deck keeps only its visible card in the tab order", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedTranscript(page);
+
+  await expect(page.locator("[data-deck-card]")).toHaveCount(5);
+  const inertFlags = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-deck-card]")].map((el) =>
+        Boolean(el.closest("[inert]")),
+      ),
+    );
+  await expect.poll(async () => (await inertFlags()).filter(Boolean).length).toBe(4);
+  expect(await inertFlags()).toEqual([false, true, true, true, true]);
+
+  await page.getByRole("button", { name: "Next option" }).click();
+  await expect.poll(async () => (await inertFlags())[1]).toBe(false);
+  const after = await inertFlags();
+  expect(after[0]).toBe(true);
+  expect(after.slice(2)).toEqual([true, true, true]);
 });
 
 test("the follow-up starts collapsed at compact phone width", async ({ page }) => {

@@ -14,7 +14,11 @@ const noop = () => {};
 describe("DraftControls feedforward preview", () => {
   it("previews the deterministic run a draft will trigger", () => {
     render(
-      <DraftControls text="Personal loan of R150 000 over 60 months" followUp={false} fill={noop} />,
+      <DraftControls
+        text="Personal loan of R150 000 over 60 months"
+        followUp={false}
+        fill={noop}
+      />,
     );
     const preview = screen.getByRole("status", { name: "What this draft will price" });
     expect(preview.textContent).toContain("Will price");
@@ -34,7 +38,11 @@ describe("DraftControls feedforward preview", () => {
 
   it("opens the field editor when a chip is pressed", () => {
     render(
-      <DraftControls text="Personal loan of R150 000 over 60 months" followUp={false} fill={noop} />,
+      <DraftControls
+        text="Personal loan of R150 000 over 60 months"
+        followUp={false}
+        fill={noop}
+      />,
     );
     const preview = screen.getByRole("status", { name: "What this draft will price" });
     const termChip = Array.from(preview.querySelectorAll("button")).find((button) =>

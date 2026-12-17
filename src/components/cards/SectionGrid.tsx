@@ -178,6 +178,7 @@ export function SectionGrid({
   const scrollFrame = useRef<number | null>(null);
   const glideFrame = useRef<number | null>(null);
   const glidingRef = useRef(false);
+  const filterButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   // Provider-filter thumb: keyboard activation lands instantly (Segmented pattern).
@@ -187,6 +188,9 @@ export function SectionGrid({
   // breakpoint reads), so layout transitions follow the grid/deck switch
   // exactly rather than approximating it from the viewport.
   const [desktopGrid, setDesktopGrid] = useState(false);
+  // Only measured layouts switch inactive deck cards inert; jsdom and the
+  // first server paint (width 0) keep every card reachable.
+  const [gridReady, setGridReady] = useState(false);
   // The record form (a featured card across the row) and the column count the
   // grid actually has, both read from the rendered grid so the parity maths
   // below follows the CSS instead of guessing it.
@@ -246,6 +250,14 @@ export function SectionGrid({
     selectedProvider && providerOptions.some((option) => option.name === selectedProvider)
       ? selectedProvider
       : null;
+  // One tab stop for the whole filter row (roving tabindex, arrows move);
+  // it follows the focused pill, defaulting to the chosen provider or "All".
+  const [filterFocusIndex, setFilterFocusIndex] = useState<number | null>(null);
+  const activeFilterIndex =
+    filterFocusIndex ??
+    (activeProvider === null
+      ? 0
+      : Math.max(0, providerOptions.findIndex((option) => option.name === activeProvider) + 1));
 
   const visibleItems = useMemo(() => {
     if (!activeProvider) return items;
@@ -399,6 +411,7 @@ export function SectionGrid({
     // The section is the container the breakpoint reads; the scroller can be
     // narrower than it (a lone card caps at 34rem), so measure the section.
     const sectionWidth = el.closest(".section-grid")?.clientWidth ?? el.clientWidth;
+    if (sectionWidth > 0) setGridReady(true);
     setDesktopGrid(sectionWidth > DESKTOP_GRID_MIN_WIDTH_PX);
     setRecordGrid(sectionWidth >= RECORD_GRID_MIN_WIDTH_PX);
     const renderedColumns = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean);
@@ -782,13 +795,47 @@ export function SectionGrid({
             className="filter-row flex flex-wrap items-center gap-2 px-1"
             onPointerDownCapture={() => setFilterKeyboard(false)}
             onKeyDownCapture={(event) => {
-              if (event.key === "Enter" || event.key === " ") setFilterKeyboard(true);
+              if (event.key === "Enter" || event.key === " ") {
+                setFilterKeyboard(true);
+                return;
+              }
+              const count = providerOptions.length + 1;
+              if (count < 2) return;
+              const from = filterButtonRefs.current.findIndex(
+                (el) => el === document.activeElement,
+              );
+              if (from < 0) return;
+              let next: number;
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                next = (from + 1) % count;
+              } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                next = (from - 1 + count) % count;
+              } else if (event.key === "Home") {
+                next = 0;
+              } else if (event.key === "End") {
+                next = count - 1;
+              } else {
+                return;
+              }
+              event.preventDefault();
+              setFilterKeyboard(true);
+              setFilterFocusIndex(next);
+              const target = filterButtonRefs.current[next];
+              target?.focus();
+              target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
             }}
           >
             <motion.button
+              ref={(el) => {
+                filterButtonRefs.current[0] = el;
+              }}
               type="button"
+              tabIndex={activeFilterIndex === 0 ? 0 : -1}
               aria-pressed={activeProvider === null}
-              onClick={() => selectProvider(null)}
+              onClick={() => {
+                setFilterFocusIndex(0);
+                selectProvider(null);
+              }}
               whileTap={reducedMotion ? undefined : press}
               transition={spring.snappy}
               className={
@@ -818,14 +865,21 @@ export function SectionGrid({
                 </span>
               </span>
             </motion.button>
-            {providerOptions.map((option) => {
+            {providerOptions.map((option, index) => {
               const selected = activeProvider === option.name;
               return (
                 <motion.button
                   key={option.name}
+                  ref={(el) => {
+                    filterButtonRefs.current[index + 1] = el;
+                  }}
                   type="button"
+                  tabIndex={activeFilterIndex === index + 1 ? 0 : -1}
                   aria-pressed={selected}
-                  onClick={() => selectProvider(option.name)}
+                  onClick={() => {
+                    setFilterFocusIndex(index + 1);
+                    selectProvider(option.name);
+                  }}
                   whileTap={reducedMotion ? undefined : press}
                   transition={spring.snappy}
                   className={
@@ -1005,21 +1059,32 @@ export function SectionGrid({
                   breakpoint cards carry no layout or exit, so the phone deck
                   keeps swapping instantly as before. */}
               <AnimatePresence initial={false} mode="popLayout">
-                {keyedVisibleItems.map(({ child, key }, index) => (
-                  <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                    <MobileDeckCard
-                      containerRef={scroller}
-                      index={index}
-                      enabled={!desktopGrid && !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")}
-                      className="min-w-0"
-                      data-featured={index === featuredIndex ? "" : undefined}
-                      data-lone-last={index === loneLastIndex ? "" : undefined}
-                      data-lone-cols={index === loneLastIndex ? String(gridColumnCount) : undefined}
-                    >
-                      {child}
-                    </MobileDeckCard>
-                  </DeckSlotStaggerProvider>
-                ))}
+                {keyedVisibleItems.map(({ child, key }, index) => {
+                  const deckCard = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
+                  // On the phone deck only the card in view is in the tab
+                  // order; the pager and swipe move to the next one, so the
+                  // five cards do not add ten hidden stops before the dock.
+                  const offscreenDeckCard =
+                    gridReady && !desktopGrid && cardCount > 1 && deckCard && index !== active;
+                  return (
+                    <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
+                      <MobileDeckCard
+                        containerRef={scroller}
+                        index={index}
+                        enabled={!desktopGrid && deckCard}
+                        inert={offscreenDeckCard || undefined}
+                        className="min-w-0"
+                        data-featured={index === featuredIndex ? "" : undefined}
+                        data-lone-last={index === loneLastIndex ? "" : undefined}
+                        data-lone-cols={
+                          index === loneLastIndex ? String(gridColumnCount) : undefined
+                        }
+                      >
+                        {child}
+                      </MobileDeckCard>
+                    </DeckSlotStaggerProvider>
+                  );
+                })}
               </AnimatePresence>
             </StaggerDeck>
           </>
