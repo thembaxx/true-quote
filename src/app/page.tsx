@@ -1715,7 +1715,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                       <section
                         id="comparison"
                         aria-label="Comparison results"
-                        className="flex min-w-0 flex-col gap-4 scroll-mt-4"
+                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
                         data-working={busy || undefined}
                       >
                         {messages.map((message, index) => {
@@ -1866,7 +1866,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-md"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md"
                   >
                     <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-8 lg:px-12 xl:max-w-[68rem]">
                       <p className="sr-only" role="status" aria-live="polite">

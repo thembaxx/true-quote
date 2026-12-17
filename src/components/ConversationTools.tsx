@@ -35,6 +35,7 @@ function ManageRoom() {
 }
 import { Branches } from "./Branches";
 import type { SummaryCategory, TurnSummary } from "@/lib/turn-summary";
+import { Input } from "./ui/Input";
 
 const questions: Record<SummaryCategory, string[]> = {
   medical: ["Which co-payments should I plan for?", "Which plans restrict my choice of hospital?"],
@@ -162,11 +163,10 @@ export function ConversationTools({
             />
           )}
           <p className="px-2 py-2 text-footnote font-medium text-ink-muted">In this conversation</p>
-          <input
+          <Input
             type="search"
             aria-label="Search this conversation"
             placeholder="Search this conversation"
-            className="w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 text-body"
             value={query}
             onChange={(e) => lookup(e.target.value)}
           />

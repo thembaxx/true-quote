@@ -121,10 +121,13 @@ if (process.env.TEST_LIVE_ELEVENLABS === "1") {
         await seedTranscript(page);
         await page.getByRole("button", { name: "Voice settings" }).click();
         const settings = page.getByRole("dialog", { name: "Voice settings" });
-        await settings.getByLabel("Voice provider").selectOption("elevenlabs");
-        const picker = settings.getByLabel("Playback voice");
+        await settings.getByRole("button", { name: "Voice provider" }).click();
+        await settings.getByRole("option", { name: "ElevenLabs" }).click();
         // Leave the default untouched for Sarah.
-        if (name !== "Sarah") await picker.selectOption({ label: name });
+        if (name !== "Sarah") {
+          await settings.getByRole("button", { name: "Playback voice" }).click();
+          await settings.getByRole("option", { name }).click();
+        }
         await settings.getByLabel(/I agree to send/).check();
         const response = page.waitForResponse(
           (r) => r.url().endsWith("/api/speech") && r.request().method() === "POST",
@@ -146,7 +149,7 @@ if (process.env.TEST_LIVE_ELEVENLABS === "1") {
         });
         expect(result.headers()["content-type"]).toBe("audio/mpeg");
         expect(bytes.length).toBeGreaterThan(1000);
-        await expect(picker).toHaveValue(voice);
+        await expect(settings.getByRole("button", { name: "Playback voice" })).toContainText(name);
         await expect(settings.getByRole("status")).toHaveCount(0);
       });
     }

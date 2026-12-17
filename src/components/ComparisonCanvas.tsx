@@ -9,6 +9,8 @@ import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { replyToOffer } from "@/lib/refine-event";
 import { Sheet } from "./ui/Sheet";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
 import { DecisionLab } from "./DecisionLab";
 import { RateCardNote } from "./RateCardNote";
 import { Limits, GpComparison } from "./DecisionTools";
@@ -78,24 +80,23 @@ export default function ComparisonCanvas({
   }
   const content = row ? (
     <div className="space-y-4 text-body wrap-anywhere text-ink">
-      <label className="block">
-        Comparison
-        <select
-          className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
+      <div className="block">
+        <span className="text-ink-muted">Comparison</span>
+        <Select
+          label="Comparison"
           value={row.id}
-          onChange={(e) => {
-            select(e.target.value);
+          onChange={(value) => {
+            select(value);
             change("Explore");
           }}
-        >
-          {rows.map((r, i) => (
-            <option key={r.id} value={r.id}>
-              {i + 1} · {r.offers[0].provider} ·{" "}
-              {r.chips.map((c) => c.label).join(" · ") || r.offers[0].name}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={rows.map((r, i) => ({
+            value: r.id,
+            label: `${i + 1} · ${r.offers[0].provider} · ${
+              r.chips.map((c) => c.label).join(" · ") || r.offers[0].name
+            }`,
+          }))}
+        />
+      </div>
       <div className="flex flex-wrap gap-x-4 border-b border-line">
         {[
           "Explore",
@@ -157,12 +158,10 @@ export default function ComparisonCanvas({
               .filter((item) => item.row === row)
               .map(({ offer: o, id }) => (
                 <label key={id} className="flex min-h-11 items-center gap-3">
-                  <input
-                    className="size-5 shrink-0 accent-accent"
-                    type="checkbox"
+                  <Checkbox
                     checked={pins.includes(id)}
                     disabled={pins.length >= 6 && !pins.includes(id)}
-                    onChange={() => toggle(id)}
+                    onCheckedChange={() => toggle(id)}
                   />
                   {o.provider} · {o.name}
                 </label>

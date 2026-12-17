@@ -46,6 +46,7 @@ export const ALLOWED_PACKAGES = new Set([
   // Operator-installed web analytics in the root layout (Vercel, PR #3): a counter
   // component only, no UI primitives. Recorded here so the allowlist stays the policy.
   "@vercel/analytics",
+  "@radix-ui/react-checkbox",
   "@radix-ui/react-dialog",
   "@radix-ui/react-radio-group",
   "@radix-ui/react-switch",

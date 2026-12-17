@@ -251,15 +251,15 @@ export function AssistantReply({
 
   return (
     <OfferDetailProvider>
-      <article className="assistant-turn relative flex flex-col gap-4">
+      <article className="assistant-turn relative flex flex-col gap-5">
         {changed.length > 0 && (
           <p role="status" className="text-body text-catch">
             Rate source changed · {changed.join(", ")}. These figures belong to an earlier
             comparison. Ask again for current terms before choosing.
           </p>
         )}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0 empty:hidden">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 empty:hidden">
             {(!streaming || !hasToolActivity) && (
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -329,7 +329,7 @@ export function AssistantReply({
           <StreamingScope streaming={streaming}>
             {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-            <div className="reply-column empty:hidden">
+            <div className="reply-column space-y-4 empty:hidden">
               {text ? (
                 <AIResponse
                   content={keepMoneyTogether(text)}
@@ -359,7 +359,7 @@ export function AssistantReply({
                   />
                 )}
               {showInline && showDeck && inline && !pending && !blocked.has("*") && (
-                <div className="flex w-full flex-wrap items-center gap-2">
+                <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-4">
                   <button
                     type="button"
                     className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

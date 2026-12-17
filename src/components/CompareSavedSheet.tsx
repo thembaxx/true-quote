@@ -196,7 +196,7 @@ function ShortlistDuel({ group }: { group: SavedGroup }) {
   const catchLine = (quote: SavedQuote) =>
     quote.finePrintCatch ? (
       <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
@@ -687,7 +687,7 @@ export function CompareSavedSheet({
 
                             {quote.finePrintCatch && (
                               <div className="mt-3 rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
-                                <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+                                <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
                                   <WarningCircle
                                     aria-hidden
                                     className="size-3.5 shrink-0"

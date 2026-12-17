@@ -10,6 +10,9 @@ import { keepTree, tabOnly } from "@/lib/branches";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { formatZar } from "@/lib/engine/money";
 import { PlanPicker } from "./PlanPicker";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
+import { Textarea } from "./ui/Textarea";
 const button = "min-h-11 text-left font-medium text-accent hover:underline disabled:opacity-60";
 const input =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-3 text-body";
@@ -157,22 +160,19 @@ export function DecisionReview({
       <p className="text-ink-muted">
         Your notes stay private and are excluded from reports and partner reviews.
       </p>
-      <label className="block">
-        Compare by
-        <select
-          className={input}
+      <div className="block">
+        <span className="text-ink-muted">Compare by</span>
+        <Select
+          label="Compare by"
           value={state.field}
-          onChange={(e) => change({ ...state, field: e.target.value })}
-        >
-          <option value="monthlyZar">Monthly cost</option>
-          <option value="catch">Restrictions</option>
-          {chargesFor(pair).map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(value) => change({ ...state, field: value })}
+          options={[
+            { value: "monthlyZar", label: "Monthly cost" },
+            { value: "catch", label: "Restrictions" },
+            ...chargesFor(pair).map((c) => ({ value: c.key, label: c.label })),
+          ]}
+        />
+      </div>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         {pair.map((o, i) => (
           <div key={o.productId} className="min-w-0 space-y-2">
@@ -210,9 +210,9 @@ export function DecisionReview({
               </summary>
               <label className="block">
                 Note for {o.name}
-                <textarea
+                <Textarea
                   maxLength={600}
-                  className={input + " min-h-24 py-2"}
+                  className="min-h-24"
                   value={state.notes[o.productId] ?? ""}
                   onChange={(e) =>
                     change({ ...state, notes: { ...state.notes, [o.productId]: e.target.value } })
@@ -244,25 +244,25 @@ export function DecisionReview({
           Decision journal{state.savedAt ? " · " + state.savedAt : ""}
         </summary>
         <p>These entries stay private with your saved decision. Save after editing to keep them.</p>
-        <label className="block">
-          My preference
-          <select
-            className={input}
+        <div className="block">
+          <span className="text-ink-muted">My preference</span>
+          <Select
+            label="My preference"
             value={state.choice ?? ""}
-            onChange={(e) => change({ ...state, choice: e.target.value })}
-          >
-            <option value="">Still deciding</option>
-            {pair.map((o) => (
-              <option key={o.productId} value={o.productId}>
-                {o.provider} · {o.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(value) => change({ ...state, choice: value })}
+            options={[
+              { value: "", label: "Still deciding" },
+              ...pair.map((o) => ({
+                value: o.productId,
+                label: `${o.provider} · ${o.name}`,
+              })),
+            ]}
+          />
+        </div>
         <label className="block">
           Why I prefer it over the alternative
-          <textarea
-            className={input + " min-h-20 py-2"}
+          <Textarea
+            className="min-h-20"
             value={state.reason ?? ""}
             maxLength={600}
             onChange={(e) => change({ ...state, reason: e.target.value })}
@@ -270,8 +270,8 @@ export function DecisionReview({
         </label>
         <label className="block">
           What I still need to confirm
-          <textarea
-            className={input + " min-h-20 py-2"}
+          <Textarea
+            className="min-h-20"
             value={state.unknown ?? ""}
             maxLength={600}
             onChange={(e) => change({ ...state, unknown: e.target.value })}
@@ -355,18 +355,13 @@ export function DecisionReview({
       {preview && lines && (
         <div className="space-y-3">
           <label className="flex min-h-11 items-center gap-2">
-            <input
-              className="size-5"
-              type="checkbox"
-              checked={include}
-              onChange={(e) => consent(e.target.checked)}
-            />
+            <Checkbox checked={include} onCheckedChange={consent} />
             Include comparison inputs in the report
           </label>
           <label className="block">
             Report preview
-            <textarea
-              className={input + " min-h-64 py-3"}
+            <Textarea
+              className="min-h-64"
               readOnly
               value={lines.join("\n")}
               onFocus={(e) => e.target.select()}

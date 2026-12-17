@@ -15,6 +15,9 @@ import {
 import { type TurnSummary, compareTurnSummaries } from "@/lib/turn-summary";
 import { formatZar } from "@/lib/engine/money";
 import { userFacingText } from "@/lib/intake";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
+import { Textarea } from "./ui/Textarea";
 
 const button = "min-h-11 px-2 text-left text-body font-medium text-accent hover:underline";
 const field =
@@ -108,14 +111,12 @@ export function Branches({
       </summary>
       <div className="space-y-3 px-2 pb-2 text-body">
         <label className="flex min-h-11 items-center gap-2">
-          <input
-            type="checkbox"
-            className="size-5 shrink-0"
+          <Checkbox
             checked={session}
-            onChange={(e) => {
+            onCheckedChange={(checked) => {
               try {
-                sessionStorage.setItem(TAB_ONLY, e.target.checked ? "1" : "0");
-                setSession(e.target.checked);
+                sessionStorage.setItem(TAB_ONLY, checked ? "1" : "0");
+                setSession(checked);
                 window.dispatchEvent(new Event("truequote:rename"));
               } catch {
                 setError("Could not change storage settings.");
@@ -128,20 +129,16 @@ export function Branches({
           disabled={disabled || switching || !selected}
           className="min-w-0 space-y-3 disabled:opacity-60"
         >
-          <label className="block">
-            Branch from
-            <select
-              className={field}
+          <div className="block">
+            <span className="text-ink-muted">Branch from</span>
+            <Select
+              label="Branch from"
+              placeholder="Choose a branch"
               value={selected?.id ?? ""}
-              onChange={(e) => setAfter(e.target.value)}
-            >
-              {choices.map((c, i) => (
-                <option key={c.id} value={c.id}>
-                  {i + 1} · {c.text}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setAfter}
+              options={choices.map((c, i) => ({ value: c.id, label: `${i + 1} · ${c.text}` }))}
+            />
+          </div>
           <label className="block">
             Branch name
             <input
@@ -170,8 +167,8 @@ export function Branches({
               </p>
               <label className="block">
                 Revised question
-                <textarea
-                  className={field + " min-h-24 py-2"}
+                <Textarea
+                  className="min-h-24"
                   value={edited}
                   onChange={(e) => revise({ id: next.id, text: e.target.value })}
                 />

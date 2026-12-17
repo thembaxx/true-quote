@@ -9,6 +9,7 @@ import { PaymentPreview } from "./PaymentPreview";
 import { ScenarioStudio } from "./ScenarioStudio";
 import { Benefits, Switching } from "./DecisionLab";
 import { RateCardNote } from "./RateCardNote";
+import { Select } from "./ui/Select";
 export default function FollowUpPanel({
   focus,
   offers,
@@ -36,7 +37,7 @@ export default function FollowUpPanel({
   if (focus.panel === "studio") return <ScenarioStudio expanded offers={offers} scope={scope} />;
   if (focus.panel === "inputs")
     return (
-      <div className="space-y-2">
+      <div className="space-y-3">
         <strong>Inputs used for this answer</strong>
         <p>
           These details come from the pricing calculation. Income and dates of birth are hidden.
@@ -70,10 +71,10 @@ export default function FollowUpPanel({
     );
   if (focus.panel === "risks")
     return (
-      <div className="space-y-3">
+      <div className="space-y-4">
         <strong>Restrictions to check first</strong>
         {offers.map((o) => (
-          <section key={o.productId} className="border-t border-line pt-2">
+          <section key={o.productId} className="space-y-1.5 border-t border-line pt-3">
             <strong>{label(o)}</strong>
             <p className="text-catch">{o.finePrintCatch}</p>
             <RateCardNote productId={o.productId} />
@@ -100,20 +101,15 @@ export default function FollowUpPanel({
     );
   return (
     <section className="space-y-3">
-      <label className="block">
-        Offer to explore
-        <select
-          className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
-          value={index}
-          onChange={(e) => pick(Number(e.target.value))}
-        >
-          {offers.map((o, i) => (
-            <option key={o.productId} value={i}>
-              {label(o)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="block">
+        <span className="text-ink-muted">Offer to explore</span>
+        <Select
+          label="Offer to explore"
+          value={String(index)}
+          onChange={(value) => pick(Number(value))}
+          options={offers.map((o, i) => ({ value: String(i), label: label(o) }))}
+        />
+      </div>
       <p className="text-catch">{current.finePrintCatch}</p>
       <strong>{formatZar(current.monthlyZar)} per month</strong>
       {focus.panel === "switching" ? (

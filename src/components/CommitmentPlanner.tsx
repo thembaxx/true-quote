@@ -6,6 +6,7 @@ import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { readRand } from "@/lib/entry-values";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { useReading } from "./ReadingPreferences";
+import { Checkbox } from "./ui/Checkbox";
 const input =
   "block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body tabular-nums";
 const button = "min-h-11 text-left font-medium text-accent hover:underline";
@@ -52,13 +53,12 @@ export function CommitmentPlanner({
       </p>
       {items.map(({ id, offer: o, number }) => (
         <label key={id} className="flex min-h-11 items-start gap-2 border-t border-line py-2">
-          <input
-            type="checkbox"
-            className="mt-1 size-5 shrink-0"
+          <Checkbox
+            className="mt-1"
             checked={!exclude.includes(id)}
-            onChange={(e) => {
+            onCheckedChange={(checked) => {
               confirm("");
-              ignore(e.target.checked ? exclude.filter((x) => x !== id) : [...exclude, id]);
+              ignore(checked ? exclude.filter((x) => x !== id) : [...exclude, id]);
             }}
           />
           <span>
@@ -87,10 +87,9 @@ export function CommitmentPlanner({
         </label>
       ))}
       <label className="flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={confirmed === scope}
-          onChange={(e) => confirm(e.target.checked ? scope : "")}
+          onCheckedChange={(checked) => confirm(checked ? scope : "")}
         />
         I checked that these payments can apply in the same month.
       </label>

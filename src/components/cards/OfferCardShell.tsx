@@ -329,7 +329,7 @@ export function OfferCardShell({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col pt-1">
+      <div data-card-body="" className="flex flex-col pt-2">
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}

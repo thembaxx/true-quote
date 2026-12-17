@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
+import { Select } from "./ui/Select";
 
 const guides = {
   en: {
@@ -68,20 +69,16 @@ export function OfferGuide({ offer }: { offer: InlineOffer }) {
   return (
     <details>
       <summary className="cursor-pointer min-h-11 py-2 font-medium">Explain in my language</summary>
-      <label>
-        Short guide
-        <select
-          className="ml-2 min-h-11 rounded-input border border-line-strong bg-shell px-3"
+      <div className="flex min-h-14 items-center gap-2">
+        <span className="shrink-0">Short guide</span>
+        <Select
+          label="Short guide"
+          className="min-w-0 flex-1"
           value={lang}
-          onChange={(e) => setLang(e.target.value as keyof typeof guides)}
-        >
-          {Object.entries(guides).map(([code, g]) => (
-            <option key={code} value={code}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(value) => setLang(value as keyof typeof guides)}
+          options={Object.entries(guides).map(([code, g]) => ({ value: code, label: g.name }))}
+        />
+      </div>
       <div className="space-y-2 py-2" lang={lang} aria-live="polite">
         <p>{guide[offer.category]}</p>
         {amount !== undefined && (

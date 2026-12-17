@@ -4,6 +4,8 @@ import { HostRoom } from "./LivePartner";
 import { useState } from "react";
 import { calendarFile, partnerBrief, priorities } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
+import { Select } from "./ui/Select";
+import { Textarea } from "./ui/Textarea";
 const action = "min-h-11 text-left font-medium text-accent";
 const field =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 text-body";
@@ -47,22 +49,21 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
             Only the preview is shared. The full chat and your household details stay out of it.
           </p>
           {["My priority", "Partner’s reply"].map((label, i) => (
-            <label key={label} className="my-2 block">
-              {label}
-              <select
-                className={field}
+            <div key={label} className="my-2 block">
+              <span className="text-ink-muted">{label}</span>
+              <Select
+                label={label}
                 value={i ? theirs : mine}
-                onChange={(e) => {
+                onChange={(value) => {
                   setStatus("");
-                  (i ? setTheirs : setMine)(e.target.value);
+                  (i ? setTheirs : setMine)(value);
                 }}
-              >
-                <option value="">{i ? "Record their priority here" : "Choose a priority"}</option>
-                {priorities.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
+                options={[
+                  { value: "", label: i ? "Record their priority here" : "Choose a priority" },
+                  ...priorities.map((p) => ({ value: p, label: p })),
+                ]}
+              />
+            </div>
           ))}
           {mine && theirs && (
             <p role="status">
@@ -71,12 +72,11 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
                 : "Your priorities differ. Compare both against the charges and restrictions above."}
             </p>
           )}
-          <textarea
+          <Textarea
             aria-label="Partner preview"
             readOnly
             value={brief}
             rows={7}
-            className={field + " py-2"}
             onFocus={(e) => e.target.select()}
           />
           <div className="flex flex-wrap gap-4">

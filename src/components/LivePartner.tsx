@@ -7,6 +7,9 @@ import { Check, LinkSimple, UsersThree } from "@phosphor-icons/react";
 import { commonGround, priorities, sharedOffers, type RoomView, type Vote } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import { formatZar, toZar, toCents } from "@/lib/engine/money";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
+import { Textarea } from "./ui/Textarea";
 const primary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60";
 const action = "min-h-11 px-2 text-body font-medium text-accent disabled:opacity-60";
@@ -86,22 +89,12 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
             profile stay private.
           </p>
           <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={readOnly}
-              onChange={(e) => restrict(e.target.checked)}
-            />
+            <Checkbox disabled={busy} checked={readOnly} onCheckedChange={restrict} />
             View only · disable voting and comments for everyone
           </label>
           {!readOnly && (
             <label className="flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={blind}
-                disabled={busy}
-                onChange={(e) => hide(e.target.checked)}
-              />
+              <Checkbox checked={blind} disabled={busy} onCheckedChange={hide} />
               Reveal priorities only when both people have chosen
             </label>
           )}
@@ -123,7 +116,7 @@ function SharedBudget({ plan, view }: { plan: NonNullable<Vote["proposal"]>; vie
     expenses = plan.expenses;
   const limit = adjust ? readRand(adjust) : toZar(budget);
   return (
-    <div className="my-2 space-y-2 border-l-2 border-line-strong pl-3">
+    <div className="my-3 space-y-3 border-l-2 border-line-strong pl-3">
       <p>
         Proposed monthly budget {formatZar(toZar(budget))} · other costs{" "}
         {formatZar(toZar(expenses))}. Check exclusions and separate fees on each offer.
@@ -477,11 +470,7 @@ export function LivePartner({
               />
             </label>
             <label className="flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={includeBudget}
-                onChange={(e) => include(e.target.checked)}
-              />
+              <Checkbox checked={includeBudget} onCheckedChange={include} />
               Share a budget scenario with everyone who has the link
             </label>
             {includeBudget && (
@@ -539,17 +528,17 @@ export function LivePartner({
                 immediately.
               </span>
             )}{" "}
-            <select
+            <Select
+              label="Your priority"
+              className="mt-2"
               disabled={pending || connection !== "Live"}
               value={mine.priority}
-              className={field + " mt-2"}
-              onChange={(e) => void update({ ...mine, priority: e.target.value })}
-            >
-              <option value="">Choose a priority</option>
-              {priorities.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
+              onChange={(value) => void update({ ...mine, priority: value })}
+              options={[
+                { value: "", label: "Choose a priority" },
+                ...priorities.map((p) => ({ value: p, label: p })),
+              ]}
+            />
           </label>
           <p aria-live="polite" className="rounded-input bg-inset px-3 py-3">
             {mine.priority && other.priority && (
@@ -607,31 +596,33 @@ export function LivePartner({
                     )}
                   </button>
                 </div>
-                <details>
+                <details className="space-y-3 pb-2">
                   <summary className="min-h-11 cursor-pointer py-2 text-accent">
                     Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}
                   </summary>
-                  <label className="block">
-                    Your reaction
-                    <select
-                      className={field}
+                  <div className="block">
+                    <span className="text-ink-muted">Your reaction</span>
+                    <Select
+                      label="Your reaction"
                       disabled={pending || connection !== "Live"}
                       value={mine.reactions?.[i] ?? ""}
-                      onChange={(e) =>
+                      onChange={(value) =>
                         void update({
                           ...mine,
                           reactions: view.offers.map((_, n) =>
-                            i === n ? e.target.value : (mine.reactions?.[n] ?? ""),
+                            i === n ? value : (mine.reactions?.[n] ?? ""),
                           ),
                         })
                       }
-                    >
-                      <option value="">No reaction</option>
-                      {["Interested", "Concerned", "Need details"].map((r) => (
-                        <option key={r}>{r}</option>
-                      ))}
-                    </select>
-                  </label>
+                      options={[
+                        { value: "", label: "No reaction" },
+                        ...["Interested", "Concerned", "Need details"].map((r) => ({
+                          value: r,
+                          label: r,
+                        })),
+                      ]}
+                    />
+                  </div>
                   {other.reactions?.[i] && <p>Partner reaction · {other.reactions[i]}</p>}
                   {other.comments?.[i] && (
                     <p className="rounded-input bg-inset p-3 wrap-anywhere">
@@ -641,14 +632,13 @@ export function LivePartner({
                   )}
                   {mine.comments?.[i] && (
                     <label className="flex min-h-11 items-center gap-2">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={!!mine.resolved?.includes(i)}
                         disabled={pending || connection !== "Live"}
-                        onChange={(e) =>
+                        onCheckedChange={(checked) =>
                           void update({
                             ...mine,
-                            resolved: e.target.checked
+                            resolved: checked
                               ? [...(mine.resolved ?? []), i]
                               : mine.resolved?.filter((n) => n !== i),
                           })
@@ -676,8 +666,7 @@ export function LivePartner({
                   >
                     <label>
                       Shared question or comment
-                      <textarea
-                        className={field + " py-2"}
+                      <Textarea
                         name="comment"
                         maxLength={300}
                         defaultValue={mine.comments?.[i] ?? ""}
@@ -696,15 +685,13 @@ export function LivePartner({
                     </button>
                   </form>
                   <label className="flex min-h-11 items-center gap-2">
-                    <input
-                      className="size-5 accent-accent"
-                      type="checkbox"
+                    <Checkbox
                       disabled={pending || connection !== "Live"}
                       checked={mine.reviewed?.includes(i) ?? false}
-                      onChange={(e) =>
+                      onCheckedChange={(checked) =>
                         void update({
                           ...mine,
-                          reviewed: e.target.checked
+                          reviewed: checked
                             ? [...(mine.reviewed ?? []), i]
                             : mine.reviewed?.filter((v) => v !== i),
                         })

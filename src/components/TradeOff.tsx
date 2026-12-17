@@ -5,6 +5,7 @@ import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { useReading } from "./ReadingPreferences";
 import { useWorkingLimit } from "./WorkingArea";
+import { Select } from "./ui/Select";
 const button = "min-h-11 text-left font-medium text-accent";
 export default function TradeOff({
   offers,
@@ -41,23 +42,18 @@ export default function TradeOff({
   return (
     <details className="border-y border-line py-1">
       <summary className={button}>Explore trade-offs</summary>
-      <p className="text-catch">
+      <p className="pt-2 text-catch">
         Lower amounts can mean different restrictions. Compare the terms before deciding.
       </p>
-      <label className="block">
-        Compare monthly payment with
-        <select
-          className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
+      <div className="block pt-2">
+        <span className="text-ink-muted">Compare monthly payment with</span>
+        <Select
+          label="Compare monthly payment with"
           value={field.key}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {metrics.map((m) => (
-            <option key={m.key} value={m.key}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={choose}
+          options={metrics.map((m) => ({ value: m.key, label: m.label }))}
+        />
+      </div>
       {!lite && (
         <figure className="my-3">
           <figcaption>

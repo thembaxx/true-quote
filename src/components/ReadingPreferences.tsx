@@ -2,6 +2,8 @@
 import { deskCopy } from "@/lib/desk-language";
 import { useSyncExternalStore } from "react";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
 const languages = {
   "en-ZA": [
     "English",
@@ -125,43 +127,33 @@ export function ReadingPreferences() {
               This browser
             </span>
           </span>
-          <select
-            className="min-h-11 min-w-32 rounded-input border border-line-strong bg-shell px-2.5 text-callout text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          <Select
+            label="Writing language"
+            className="min-w-32"
             value={language}
-            onChange={(e) => change(e.target.value, lite)}
-          >
-            {Object.entries(languages).map(([code, labels]) => (
-              <option key={code} value={code}>
-                {labels[0]}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => change(value, lite)}
+            options={Object.entries(languages).map(([code, labels]) => ({
+              value: code,
+              label: labels[0],
+            }))}
+          />
         </label>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <input
-            className="size-5 shrink-0 accent-accent"
-            type="checkbox"
+          <Checkbox
             checked={large}
-            onChange={(e) => change(language, lite, e.target.checked)}
+            onCheckedChange={(checked) => change(language, lite, checked)}
           />
           <span className="flex-1 text-callout font-medium text-ink">Larger text</span>
         </label>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <input
-            className="size-5 shrink-0 accent-accent"
-            type="checkbox"
+          <Checkbox
             checked={contrast}
-            onChange={(e) => change(language, lite, large, e.target.checked)}
+            onCheckedChange={(checked) => change(language, lite, large, checked)}
           />
           <span className="flex-1 text-callout font-medium text-ink">Stronger contrast</span>
         </label>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <input
-            className="size-5 shrink-0 accent-accent"
-            type="checkbox"
-            checked={lite}
-            onChange={(e) => change(language, e.target.checked)}
-          />
+          <Checkbox checked={lite} onCheckedChange={(checked) => change(language, checked)} />
           <span className="flex-1 text-callout font-medium text-ink">
             Save data and reduce motion
           </span>

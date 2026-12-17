@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { monthlyGap, compareGp } from "@/lib/engine/explore";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { eventShareCents } from "@/lib/engine/medical";
@@ -70,7 +70,8 @@ it("keeps the draft and refers to the selected offer without making the amount a
   const input = screen.getByLabelText("Ask a follow-up");
   fireEvent.change(input, { target: { value: "Explain this." } });
   fireEvent.click(screen.getByText("Ask about a figure or check my budget"));
-  fireEvent.change(screen.getByLabelText("Offer"), { target: { value: offers[1].productId } });
+  fireEvent.click(screen.getByRole("button", { name: "Offer" }));
+  fireEvent.click(screen.getByRole("option", { name: `${offers[1].provider} · ${offers[1].name}` }));
   fireEvent.click(await screen.findByRole("button", { name: /Monthly cost/ }));
   expect(send).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(input);
@@ -134,22 +135,33 @@ it("reopens a named GP scenario after remount", async () => {
   expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("9");
 });
 it("uses the original charge in each language", () => {
-  render(<OfferGuide offer={{ ...offers[0], attributes: { gpCopayZar: 123 } }} />);
-  fireEvent.click(screen.getByText("Explain in my language"));
-  for (const lang of ["af", "zu", "xh", "en"]) {
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: lang } });
+  for (const [lang, name] of [
+    ["af", "Afrikaans"],
+    ["zu", "isiZulu"],
+    ["xh", "isiXhosa"],
+    ["en", "English"],
+  ] as const) {
+    const { unmount } = render(
+      <OfferGuide offer={{ ...offers[0], attributes: { gpCopayZar: 123 } }} />,
+    );
+    fireEvent.click(screen.getByText("Explain in my language"));
+    fireEvent.click(screen.getByRole("button", { name: "Short guide" }));
+    fireEvent.click(screen.getByRole("option", { name }));
     expect(screen.getByText(/R123/).closest("[lang]")?.getAttribute("lang")).toBe(lang);
+    unmount();
   }
 });
 it("keeps the partner's recorded response out of the shared preview", () => {
   render(<PartnerReview quotes={[{ ...offers[0], savedAt: 123 }]} />);
   fireEvent.click(screen.getByText("Review with a partner"));
   fireEvent.click(screen.getByText("Share a text copy instead"));
-  const [mine, theirs] = screen.getAllByRole("combobox");
-  fireEvent.change(mine, { target: { value: "Lower monthly payment" } });
+  fireEvent.click(screen.getByRole("button", { name: "My priority" }));
+  fireEvent.click(screen.getByRole("option", { name: "Lower monthly payment" }));
   const preview = screen.getByLabelText("Partner preview") as HTMLTextAreaElement;
   const initial = preview.value;
-  fireEvent.change(theirs, { target: { value: "Fewer restrictions" } });
+  fireEvent.click(screen.getByRole("button", { name: "Partner’s reply" }));
+  const replyList = screen.getByRole("listbox", { name: "Partner’s reply" });
+  fireEvent.click(within(replyList).getByRole("option", { name: "Fewer restrictions" }));
   expect(screen.getByText(/Your priorities differ/)).toBeTruthy();
   expect(preview.value).toBe(initial);
 });

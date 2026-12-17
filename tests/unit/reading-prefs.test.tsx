@@ -19,16 +19,20 @@ afterEach(() => {
 describe("reading preferences persistence", () => {
   it("writes language and contrast to localStorage and restores both", () => {
     const first = render(<ReadingPreferences />);
-    const select = screen.getByLabelText(/Writing language/) as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: "af-ZA" } });
+    fireEvent.click(screen.getByRole("button", { name: "Writing language" }));
+    fireEvent.click(screen.getByRole("option", { name: "Afrikaans" }));
     expect(localStorage.getItem("truequote:reading")).toContain("af-ZA/full/");
     const contrast = screen.getByLabelText(/Stronger contrast/) as HTMLInputElement;
     fireEvent.click(contrast);
     expect(localStorage.getItem("truequote:reading")).toContain("/high");
     first.unmount();
     render(<ReadingPreferences />);
-    expect((screen.getByLabelText(/Writing language/) as HTMLSelectElement).value).toBe("af-ZA");
-    expect((screen.getByLabelText(/Stronger contrast/) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("button", { name: "Writing language" }).textContent).toContain(
+      "Afrikaans",
+    );
+    expect(
+      screen.getByRole("checkbox", { name: /Stronger contrast/ }).getAttribute("aria-checked"),
+    ).toBe("true");
   });
 });
 

@@ -9,6 +9,8 @@ import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { Checkbox } from "./ui/Checkbox";
+import { Textarea } from "./ui/Textarea";
 
 const nameOf = (offer: InlineOffer) => offer.provider + " · " + offer.name;
 const amount = (value?: number) => (value == null ? "Unavailable" : formatZar(value));
@@ -115,12 +117,7 @@ export function OfferPair({
             ))}
           </div>
           <label className="inline-flex min-h-11 items-center gap-2 text-callout">
-            <input
-              type="checkbox"
-              className="size-5 accent-accent"
-              checked={different}
-              onChange={(e) => setDifferent(e.target.checked)}
-            />
+            <Checkbox checked={different} onCheckedChange={setDifferent} />
             Differences only
           </label>
           <dl className="divide-y divide-line">
@@ -200,10 +197,10 @@ export function OfferPair({
             </button>
           </div>
           {copy === "manual" && (
-            <textarea
+            <Textarea
               readOnly
               aria-label="Select and copy summary"
-              className="mt-3 w-full rounded-input bg-shell p-3 text-body"
+              className="mt-3 border-0 bg-shell p-3 text-body"
               rows={6}
               onFocus={(e) => e.target.select()}
               value={summary}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { Checkbox } from "./ui/Checkbox";
 type Box = { x: number; y: number; width: number; height: number };
 const button = "min-h-11 px-2 font-medium text-accent disabled:text-ink-muted disabled:opacity-60";
 async function draw(doc: PDFDocumentProxy, page: number, boxes: Box[]) {
@@ -246,12 +247,11 @@ export default function RedactPdf({ source }: { source: File }) {
             Undo last box
           </button>
           <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
+            <Checkbox
               disabled={ready !== page}
               checked={reviewed.includes(page)}
-              onChange={(e) =>
-                check(e.target.checked ? [...reviewed, page] : reviewed.filter((n) => n !== page))
+              onCheckedChange={(checked) =>
+                check(checked ? [...reviewed, page] : reviewed.filter((n) => n !== page))
               }
             />
             I checked this page · {reviewed.length} of {doc.numPages}

@@ -188,7 +188,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
     <dl className="mt-3.5 grid divide-y divide-line/60 border-t border-line/80 pt-1">
       {rows.map((row) =>
         row.stack ? (
-          <div key={row.label} className="flex flex-col gap-0.5 py-2">
+          <div key={row.label} className="flex flex-col gap-1 py-2.5">
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
@@ -197,7 +197,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
         ) : (
           <div
             key={row.label}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2.5"
           >
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
@@ -286,11 +286,11 @@ export function CatchBlock({
   if (variant === "inline") {
     return (
       <div data-catch-block className="text-left">
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>
-        <p className="mt-1.5 max-w-wide text-pretty text-callout text-ink">
+        <p className="mt-2 max-w-wide text-pretty text-callout text-ink">
           <CatchText text={lead} />
           {catchClamps && (
             <span id={catchId} className={catchExpanded ? "" : "hidden sm:inline"}>
@@ -320,7 +320,7 @@ export function CatchBlock({
         className="mb-3.5 rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+        <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>

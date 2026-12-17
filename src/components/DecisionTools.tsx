@@ -33,6 +33,9 @@ import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { duration, ease } from "@/lib/motion";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
+import { Textarea } from "./ui/Textarea";
 
 const action =
   "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
@@ -108,22 +111,21 @@ function ScenarioDiff({
       <div className="grid gap-3 sm:grid-cols-2">
         {selected.map((row, i) => (
           <div key={i} className="min-w-0">
-            <label>
-              Scenario {i + 1}
-              <select
-                className={field}
-                value={indices[i]}
-                onChange={(e) =>
-                  choose(indices.map((x, j) => (i === j ? Number(e.target.value) : x)))
+            <div>
+              <span className="text-ink-muted">Scenario {i + 1}</span>
+              <Select
+                label={`Scenario ${i + 1}`}
+                value={String(indices[i])}
+                onChange={(value) =>
+                  choose(indices.map((x, j) => (i === j ? Number(value) : x)))
                 }
-              >
-                {saved.map((item, n) => (
-                  <option key={n} value={n} disabled={indices[1 - i] === n}>
-                    {n + 1} · {item.name} · {item.visits} visits
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={saved.map((item, n) => ({
+                  value: String(n),
+                  label: `${n + 1} · ${item.name} · ${item.visits} visits`,
+                  disabled: indices[1 - i] === n,
+                }))}
+              />
+            </div>
             <button type="button" className={action} onClick={() => restore(row)}>
               Restore scenario {i + 1}
             </button>
@@ -639,6 +641,7 @@ function Decision({
         <summary className="min-h-11 cursor-pointer py-2 font-medium">
           Decision summary and provider questions
         </summary>
+        <div className="space-y-3 pt-1">
         <p>
           {productLabel(o.category, o.productId)} · {productSource(o.category, o.productId)}
         </p>
@@ -648,13 +651,11 @@ function Decision({
         ))}
         {prompts.map((q) => (
           <label key={q} className="flex min-h-11 items-center gap-3 py-2">
-            <input
-              type="checkbox"
-              className="size-5 shrink-0"
+            <Checkbox
               checked={done.includes(q)}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 setCopy("");
-                setDone(e.target.checked ? [...done, q] : done.filter((x) => x !== q));
+                setDone(checked ? [...done, q] : done.filter((x) => x !== q));
               }}
             />
             {q}
@@ -676,14 +677,14 @@ function Decision({
         </button>
         <p role="status">{copy}</p>
         {copy.startsWith("Select") && (
-          <textarea
+          <Textarea
             aria-label="Decision summary"
             readOnly
-            className={field}
             value={summary}
             onFocus={(e) => e.currentTarget.select()}
           />
         )}
+        </div>
       </details>
     </div>
   );
@@ -730,6 +731,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
       <summary className="min-h-11 cursor-pointer py-2 font-medium">
         Compare with what I pay and set limits
       </summary>
+      <div className="space-y-3 pt-1">
       <p>
         Compare the same cover or loan term. These checks compare monthly prices only. A missing
         charge cannot pass a limit. Your entries stay in this reply.
@@ -760,7 +762,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
           else setLimits({ ...limits, [key]: value });
         }}
       />
-      <label className="mt-3 block">
+      <label className="block">
         What I pay now per month (R)
         <input
           className={field}
@@ -769,7 +771,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
           onChange={(e) => setBaseline(e.target.value)}
         />
       </label>
-      <div className="grid grid-cols-1 gap-3 py-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {options.map(({ key, label }) => (
           <label key={key}>
             {label} limit (R)
@@ -782,7 +784,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
           </label>
         ))}
       </div>
-      <div role="status">
+      <div role="status" className="space-y-3">
         {invalid
           ? "Enter amounts from zero to 100 000 000 with up to two decimal places."
           : (baseline || selected.length > 0) && (
@@ -842,7 +844,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                   matches.map((o) => {
                     const gap = monthlyGap(o.monthlyZar, baseline);
                     return (
-                      <div key={o.productId} className="border-b border-line py-3">
+                      <div key={o.productId} className="space-y-1.5 border-b border-line py-3">
                         <p className="font-medium">{offerName(o)}</p>
                         <p className="text-catch">{o.finePrintCatch}</p>
                         {options
@@ -884,6 +886,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
       >
         Clear filters
       </button>
+      </div>
     </details>
   );
 }
@@ -906,7 +909,7 @@ function ReviewDisclosure({
     >
       <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">{summary}</summary>
       {picker}
-      {seen && children}
+      {seen && <div className="space-y-3 pt-1">{children}</div>}
     </details>
   );
 }
@@ -952,20 +955,15 @@ export function DecisionTools({
       picker={
         offers.length > 1 &&
         (offers.length <= 3 ? (
-          <label className="block">
-            Offer
-            <select
-              className={field}
+          <div className="block">
+            <span className="text-ink-muted">Offer</span>
+            <Select
+              label="Offer"
               value={offer.productId}
-              onChange={(e) => choose(e.target.value)}
-            >
-              {offers.map((o) => (
-                <option value={o.productId} key={o.productId}>
-                  {offerName(o)}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={choose}
+              options={offers.map((o) => ({ value: o.productId, label: offerName(o) }))}
+            />
+          </div>
         ) : (
           <PlanPicker label="Offer" selected={offer} offers={offers} choose={choose} />
         ))

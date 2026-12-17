@@ -6,6 +6,7 @@ import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { sharedMetrics, metricValue } from "@/lib/decision-lab";
 import { Sheet } from "./ui/Sheet";
+import { Select } from "./ui/Select";
 import { RateCardNote } from "./RateCardNote";
 import { downloadText } from "@/lib/desk-export";
 import { dispatchFillIntent } from "@/lib/refine-event";
@@ -51,25 +52,20 @@ export default function ReadingRoom({
         </div>
 
         {metrics.length > 1 && (
-          <label className="block">
-            Compare by
-            <select
+          <div className="block">
+            <span className="text-ink-muted">Compare by</span>
+            <Select
+              label="Compare by"
               disabled={speaking}
-              className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
               value={metric}
-              onChange={(e) => choose(e.target.value)}
-            >
-              {metrics.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={choose}
+              options={metrics.map((m) => ({ value: m.key, label: m.label }))}
+            />
+          </div>
         )}
         <p>Indicative amounts. Confirm terms with each provider before deciding.</p>
         {statements.map(([title, catchText, amount], i) => (
-          <section key={offers[i].productId} className="border-t border-line pt-4">
+          <section key={offers[i].productId} className="space-y-2 border-t border-line pt-4">
             <h3 className="font-semibold">{title}</h3>
             <p className="text-catch">{catchText}</p>
             <strong className="text-title-3 tabular-nums">{amount}</strong>
@@ -81,7 +77,9 @@ export default function ReadingRoom({
         ))}
         <details>
           <summary className={action}>Inputs used</summary>
-          {inputs.join(" · ") || "Review the original question for details."}
+          <p className="pt-2">
+            {inputs.join(" · ") || "Review the original question for details."}
+          </p>
         </details>
         <button
           className={action}

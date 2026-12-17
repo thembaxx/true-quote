@@ -9,7 +9,7 @@ import { OfferCardShell } from "@/components/cards/OfferCardShell";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
-import { IntakeSelect } from "@/components/intake/IntakeSelect";
+import { Select } from "@/components/ui/Select";
 import { IntakeProvider } from "@/components/quote-context";
 import { Slider } from "@/components/ui/Slider";
 import { usePersistLiveDraft } from "@/components/live/useLiveDraft";
@@ -716,7 +716,7 @@ describe("exact entry and limits on intake fields", () => {
 
   it("jumps to the next option by first letter in the select list", () => {
     render(
-      <IntakeSelect
+      <Select
         label="Province"
         options={["Eastern Cape", "Gauteng", "KwaZulu-Natal", "Limpopo"]}
         value={undefined}
@@ -724,7 +724,7 @@ describe("exact entry and limits on intake fields", () => {
         placeholder="Choose your province"
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Choose your province/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Province" }));
     const focused = document.activeElement as HTMLElement;
     fireEvent.keyDown(focused, { key: "k" });
     expect(document.activeElement?.textContent).toContain("KwaZulu-Natal");

@@ -6,6 +6,8 @@ import { signal } from "@/lib/quality";
 import { useState } from "react";
 import { activateDesk, labelArchive, archives, removeTree, restoreTree } from "@/lib/branches";
 import { ArrowRight, GitBranch, Trash } from "@phosphor-icons/react";
+import { Select } from "./ui/Select";
+import { Input } from "./ui/Input";
 function archivePreview(a: ReturnType<typeof archives>[number]) {
   try {
     const history = JSON.parse(
@@ -108,7 +110,7 @@ export function ComparisonLibrary() {
         </summary>
 
         {expanded && (
-          <div className="space-y-2 pb-3">
+          <div className="space-y-3 pb-4">
             {items.some((a) => archivePreview(a).includes("Rate source changed")) && (
               <p className="text-catch">
                 A saved comparison uses older rates. Recheck the marked offers before deciding.
@@ -116,26 +118,22 @@ export function ComparisonLibrary() {
             )}
             <label className="block">
               Search saved comparisons
-              <input
-                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
-                type="search"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
+              <Input type="search" value={query} onChange={(e) => search(e.target.value)} />
             </label>
-            <label className="block">
-              Product
-              <select
-                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
+            <div className="block">
+              <span className="text-ink-muted">Product</span>
+              <Select
+                label="Product"
                 value={category}
-                onChange={(e) => filter(e.target.value)}
-              >
-                <option value="">All products</option>
-                <option value="medical">Medical aid</option>
-                <option value="insurance">Insurance</option>
-                <option value="credit">Loans and cards</option>
-              </select>
-            </label>
+                onChange={filter}
+                options={[
+                  { value: "", label: "All products" },
+                  { value: "medical", label: "Medical aid" },
+                  { value: "insurance", label: "Insurance" },
+                  { value: "credit", label: "Loans and cards" },
+                ]}
+              />
+            </div>
           </div>
         )}
         {expanded &&
@@ -224,6 +222,7 @@ export function ComparisonLibrary() {
                       Organise comparison
                     </summary>
                     <form
+                      className="space-y-2 py-2"
                       onSubmit={(e) => {
                         e.preventDefault();
                         label(

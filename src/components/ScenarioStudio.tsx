@@ -9,6 +9,8 @@ import { readRand } from "@/lib/entry-values";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { keepTree, tabOnly } from "@/lib/branches";
 import { useQuoteDrop } from "./QuoteDrop";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
 const field =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 tabular-nums";
 const action = "min-h-11 text-left font-medium text-accent hover:underline disabled:text-ink-muted";
@@ -188,24 +190,24 @@ export function ScenarioStudio({
             {(["limit", "extra", "claims"] as const)
               .filter((k) => insurance || k !== "claims")
               .map((k) => (
-                <label key={k} className="block">
-                  {k === "limit" ? copy.budget : k === "extra" ? copy.other : "Claims"}
-                  <select
-                    className={field}
+                <div key={k} className="block">
+                  <span className="text-ink-muted">
+                    {k === "limit" ? copy.budget : k === "extra" ? copy.other : "Claims"}
+                  </span>
+                  <Select
+                    label={k === "limit" ? copy.budget : k === "extra" ? copy.other : "Claims"}
                     value=""
-                    onChange={(e) => {
-                      if (e.target.value !== "")
-                        edit({ ...draft, name: "", [k]: saved[Number(e.target.value)][k] });
+                    placeholder={`Keep current value · ${draft[k]}`}
+                    onChange={(value) => {
+                      if (value !== "")
+                        edit({ ...draft, name: "", [k]: saved[Number(value)][k] });
                     }}
-                  >
-                    <option value="">Keep current value · {draft[k]}</option>
-                    {saved.map((t, i) => (
-                      <option value={i} key={t.name}>
-                        {t.name} · {t[k]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={saved.map((t, i) => ({
+                      value: String(i),
+                      label: `${t.name} · ${t[k]}`,
+                    }))}
+                  />
+                </div>
               ))}
           </details>
         )}
@@ -234,7 +236,7 @@ export function ScenarioStudio({
         <div aria-live="polite" className="divide-y divide-line">
           {!live.length && <p>Enter both amounts in rand. Use zero for no added costs.</p>}
           {live.map(({ o, left, monthly, events, annual }) => (
-            <div key={o.productId} className="py-2">
+            <div key={o.productId} className="space-y-1 py-3">
               <strong>
                 {o.provider} · {o.name}
               </strong>
@@ -326,12 +328,12 @@ export function ScenarioStudio({
         )}
         {saved.length > 0 && (
           <label className="flex min-h-11 items-center gap-2">
-            <input type="checkbox" checked={locked} onChange={(e) => lock(e.target.checked)} />
+            <Checkbox checked={locked} onCheckedChange={lock} />
             Keep current budget when loading
           </label>
         )}
         {saved.map((t, i) => (
-          <section key={t.name} className="border-t border-line pt-2">
+          <section key={t.name} className="space-y-2 border-t border-line pt-3">
             <strong>{t.name}</strong>
             <p>
               {money(readRand(t.limit)!)} budget · {money(readRand(t.extra)!)} other costs

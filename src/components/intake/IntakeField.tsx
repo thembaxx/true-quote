@@ -7,7 +7,7 @@ import { formatZar } from "@/lib/engine/money";
 import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
 import { Segmented } from "@/components/ui/Segmented";
 import { IntakeDate } from "./IntakeDate";
-import { IntakeSelect } from "./IntakeSelect";
+import { Select } from "@/components/ui/Select";
 import { FIELD_INPUT } from "./field-styles";
 import { press, spring } from "@/lib/motion";
 
@@ -414,7 +414,7 @@ export function IntakeField({
   if (field.control === "select") {
     return (
       <div ref={shakeRef} className={shake}>
-        <IntakeSelect
+        <Select
           label={field.label}
           options={field.options ?? []}
           value={typeof value === "string" ? value : undefined}

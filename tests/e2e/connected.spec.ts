@@ -33,9 +33,12 @@ test("connects the working budget, answer and canvas without a model", async ({ 
 test("journal stays private in text and CSV downloads", async ({ page }) => {
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
+  await page.getByRole("button", { name: "My preference", exact: true }).click();
   await page
-    .getByRole("combobox", { name: "My preference", exact: true })
-    .selectOption({ index: 1 });
+    .getByRole("listbox", { name: "My preference" })
+    .getByRole("option")
+    .nth(1)
+    .click();
   await page.getByLabel(/Why I prefer/).fill("Private detail");
   await page.getByLabel("Review or renewal date").fill("2030-05-01");
   await page.getByRole("button", { name: "Save decision", exact: true }).click();
@@ -73,7 +76,8 @@ test("reading mode preserves restrictions and allows a different comparison lens
 }) => {
   await page.getByRole("button", { name: "Reading mode", exact: true }).first().click();
   const reader = page.getByRole("dialog", { name: "Reading mode" });
-  await reader.getByLabel("Compare by").selectOption({ index: 1 });
+  await reader.getByRole("button", { name: "Compare by" }).click();
+  await reader.getByRole("listbox", { name: "Compare by" }).getByRole("option").nth(1).click();
   await expect(reader.getByText(/Indicative amounts/)).toBeVisible();
   await expect(reader.getByRole("button", { name: /Read aloud/ })).toBeVisible();
   await page.keyboard.press("Escape");

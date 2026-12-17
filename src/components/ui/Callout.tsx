@@ -57,7 +57,7 @@ export function Callout({
   return (
     <div role="note" className={`flex flex-col gap-1.5 ${style.surface} ${className}`}>
       <span
-        className={`flex items-center gap-1.5 text-caption font-semibold leading-none ${labelTone}`}
+        className={`flex items-center gap-1.5 text-caption font-semibold leading-snug ${labelTone}`}
       >
         {style.icon}
         {label ?? style.label}

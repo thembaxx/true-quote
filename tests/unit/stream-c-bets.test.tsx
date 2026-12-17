@@ -3,7 +3,7 @@
 // panel never uploads and only fills the composer from a rate-table row, and
 // voice appends a transcript to the draft without ever sending it. The bets
 // module is mocked on here; parseBetFlag itself stays the real function.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 
@@ -89,14 +89,17 @@ describe("photo intake prototype", () => {
       target: { files: [new File(["card"], "card.jpg", { type: "image/jpeg" })] },
     });
 
-    const select = screen.getByLabelText("Current cover in the photo") as HTMLSelectElement;
-    const labels = [...select.options].map((option) => option.textContent);
+    fireEvent.click(screen.getByRole("button", { name: "Current cover in the photo" }));
+    const list = screen.getByRole("listbox", { name: "Current cover in the photo" });
+    const labels = within(list)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
     expect(labels).toEqual([
       ...MEDICAL_PLANS.map((plan) => `${plan.scheme} ${plan.plan}`),
       "Not in these tables",
     ]);
 
-    fireEvent.change(select, { target: { value: "medihelp-medmove" } });
+    fireEvent.click(within(list).getByRole("option", { name: "Medihelp MedMove" }));
     fireEvent.click(screen.getByRole("button", { name: "Fill the composer with this cover" }));
 
     const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
@@ -137,9 +140,8 @@ describe("voice intake prototype", () => {
     fireEvent.change(field, { target: { value: "Compare" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Voice input options" }));
-    fireEvent.change(screen.getByLabelText("Voice input language"), {
-      target: { value: "zu-ZA" },
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Voice input language" }));
+    fireEvent.click(screen.getByRole("option", { name: "isiZulu" }));
     fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
 
     const recognition = StubRecognition.instances.at(-1);

@@ -19,7 +19,7 @@ import { Figure } from "@/components/ui/Figure";
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <p className={`text-caption font-semibold leading-none text-ink-muted ${className}`}>
+    <p className={`text-caption font-semibold leading-snug text-ink-muted ${className}`}>
       {children}
     </p>
   );
@@ -43,7 +43,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
   return (
     <div className="mt-3.5 border-t border-line/80 pt-3">
       <WidgetLabel>Scheme pays</WidgetLabel>
-      <ul className="mt-2.5 grid gap-2.5">
+      <ul className="mt-3 grid gap-3">
         {rows.map((row) => (
           <li
             key={row.label}
@@ -137,7 +137,7 @@ export function InstalmentBreakdown({
           />
         ))}
       </div>
-      <ul className="mt-2.5 grid gap-1.5">
+      <ul className="mt-3 grid gap-2">
         {segments.map((segment) => (
           <li
             key={segment.label}

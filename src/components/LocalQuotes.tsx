@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { tabOnly } from "@/lib/branches";
+import { Checkbox } from "./ui/Checkbox";
 const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
 const database = "quotedesk-local-documents";
 type Item = { id: string; file: File };
@@ -115,10 +116,9 @@ export default function LocalQuotes({
         eligible && (
           <>
             <label className="flex min-h-11 items-center gap-2 wrap-anywhere">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={consent === file}
-                onChange={(e) => agree(e.target.checked ? file : null)}
+                onCheckedChange={(checked) => agree(checked ? file : null)}
               />
               Keep the original {file.name} on this device
             </label>

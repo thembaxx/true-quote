@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/graph-frame";
 import { toneClass, type GraphPalette } from "@/lib/graph-motion";
 import { cn } from "@/lib/utils";
+import { Input } from "./ui/Input";
 
 type FaqEntry = {
   question: string;
@@ -98,11 +99,11 @@ function Faq({
     <Graph className={className} corner={corner} frame={frame} title={title}>
       <GraphBody>
         <div className="mb-6 flex items-center gap-2">
-          <input
+          <Input
             type="search"
             aria-label="Search help"
             placeholder="Search questions and answers"
-            className="min-h-12 min-w-0 flex-1 rounded-input border border-edge bg-shell px-4 text-body text-ink placeholder:text-ink-muted"
+            className="min-h-12 min-w-0 flex-1 bg-shell px-4 text-body placeholder:text-ink-muted"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

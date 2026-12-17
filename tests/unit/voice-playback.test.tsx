@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
-import { act, render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
 import { ReadAloud, VoiceSession, useVoice } from "@/components/Voice";
 import { replySpeech, spokenText } from "@/lib/speech";
 
@@ -88,11 +88,10 @@ it("only sends text after Azure selection and falls back on quota failure", asyn
     </VoiceSession>,
   );
   fireEvent.click(screen.getByText("Voice settings"));
-  await screen.findByRole("option", { name: "Azure Speech" });
-  fireEvent.change(screen.getByLabelText("Voice provider"), { target: { value: "azure" } });
-  fireEvent.change(await screen.findByLabelText("Playback voice"), {
-    target: { value: "en-ZA-LeahNeural" },
-  });
+  fireEvent.click(screen.getByRole("button", { name: "Voice provider" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Azure Speech" }));
+  fireEvent.click(screen.getByRole("button", { name: "Playback voice" }));
+  fireEvent.click(screen.getByRole("option", { name: "Leah (SA English)" }));
   expect(network).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByLabelText(/I agree to send/));
   fireEvent.click(screen.getByText("Save settings"));
@@ -116,12 +115,12 @@ it("previews only the sample and requires fresh consent when switching services"
     </VoiceSession>,
   );
   fireEvent.click(screen.getByText("Voice settings"));
-  await screen.findByRole("option", { name: "Google Gemini" });
-  const select = screen.getByLabelText("Voice provider");
-  fireEvent.change(select, { target: { value: "gemini" } });
+  fireEvent.click(screen.getByRole("button", { name: "Voice provider" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Google Gemini" }));
   expect((screen.getByText("Preview voice") as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByLabelText(/I agree to send/));
-  fireEvent.change(screen.getByLabelText("Playback voice"), { target: { value: "Puck" } });
+  fireEvent.click(screen.getByRole("button", { name: "Playback voice" }));
+  fireEvent.click(screen.getByRole("option", { name: "Puck" }));
   fireEvent.change(screen.getByLabelText("Speaking speed"), { target: { value: "1.3" } });
   fireEvent.click(screen.getByText("Preview voice"));
   await waitFor(() => expect(synth.speak).toHaveBeenCalledTimes(1));
@@ -129,10 +128,18 @@ it("previews only the sample and requires fresh consent when switching services"
   const sent = JSON.parse(network.mock.calls[1][1].body);
   expect(sent).toMatchObject({ provider: "gemini", voice: "Puck" });
   expect(sent.text).not.toContain("Private details");
-  fireEvent.change(select, { target: { value: "elevenlabs" } });
-  const picker = screen.getByLabelText("Playback voice") as HTMLSelectElement;
-  expect(Array.from(picker.options, (o) => o.text)).toEqual(["Sarah", "George", "Alice"]);
-  expect(picker.value).toBe("EXAVITQu4vr4xnSDxMaL");
+  fireEvent.click(screen.getByRole("button", { name: "Voice provider" }));
+  fireEvent.click(screen.getByRole("option", { name: "ElevenLabs" }));
+  fireEvent.click(screen.getByRole("button", { name: "Playback voice" }));
+  const playback = screen.getByRole("listbox", { name: "Playback voice" });
+  expect(within(playback).getAllByRole("option").map((o) => o.textContent)).toEqual([
+    "Sarah",
+    "George",
+    "Alice",
+  ]);
+  expect(within(playback).getByRole("option", { name: "Sarah" }).getAttribute("aria-selected")).toBe(
+    "true",
+  );
   expect((screen.getByText("Save settings") as HTMLButtonElement).disabled).toBe(true);
   expect(network).toHaveBeenCalledTimes(2);
 });

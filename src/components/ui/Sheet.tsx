@@ -325,7 +325,7 @@ export function Sheet({
                           </motion.button>
                         </Dialog.Close>
                       </div>
-                      <div className={hideHeaderTitle ? "pt-1" : "pt-4"}>{children}</div>
+                      <div className={hideHeaderTitle ? "pt-2" : "pt-5"}>{children}</div>
                     </div>
                     <div
                       aria-hidden

@@ -10,6 +10,8 @@ import {
 } from "react";
 import { SpeakerHigh, Pause, Play, Stop } from "@phosphor-icons/react";
 import { Sheet } from "./ui/Sheet";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
 import { BET_VOICE } from "@/lib/bets";
 import {
   defaultPlayback,
@@ -195,7 +197,7 @@ export function ReadAloud({
     [text],
   );
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-body text-ink">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 text-body text-ink">
       {active ? (
         <>
           {state !== "loading" && (
@@ -252,8 +254,6 @@ export function VoiceSettings() {
   );
 }
 
-const field =
-  "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-3 text-field text-ink";
 function Settings({
   session,
   close,
@@ -349,14 +349,14 @@ function Settings({
       }
     >
       <div className="space-y-4 text-body text-ink">
-        <label className="block space-y-1">
+        <div className="block space-y-1">
           <span className="font-medium">Voice provider</span>
-          <select
-            className={field}
+          <Select
+            label="Voice provider"
             value={provider}
-            onChange={(event) => {
+            onChange={(value) => {
               stop();
-              const next = event.target.value as Provider;
+              const next = value as Provider;
               setConsent(false);
               setOptions({
                 provider: next,
@@ -364,17 +364,14 @@ function Settings({
                 speed,
               });
             }}
-          >
-            <option value="device">On this device</option>
-            {(Object.keys(cloudVoices) as Provider[])
-              .filter((p) => providers?.includes(p) || p === provider)
-              .map((p) => (
-                <option key={p} value={p}>
-                  {providerNames[p]}
-                </option>
-              ))}
-          </select>
-        </label>
+            options={[
+              { value: "device", label: "On this device" },
+              ...(Object.keys(cloudVoices) as Provider[])
+                .filter((p) => providers?.includes(p) || p === provider)
+                .map((p) => ({ value: p, label: providerNames[p] })),
+            ]}
+          />
+        </div>
         {!providers ? (
           <p role="status">Checking cloud voices…</p>
         ) : !providers.length ? (
@@ -382,13 +379,12 @@ function Settings({
         ) : null}
         {!local && (
           <label className="flex min-h-11 items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-1 size-5 shrink-0"
+            <Checkbox
+              className="mt-1"
               checked={consent}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 stop();
-                setConsent(e.target.checked);
+                setConsent(checked);
               }}
             />
             <span>
@@ -398,34 +394,28 @@ function Settings({
             </span>
           </label>
         )}
-        <label className="block space-y-1">
+        <div className="block space-y-1">
           <span className="font-medium">Playback voice</span>
-          <select
-            className={field}
+          <Select
+            label="Playback voice"
             value={voice}
-            onChange={(e) => {
+            onChange={(value) => {
               stop();
-              setOptions({ ...options, voice: e.target.value });
+              setOptions({ ...options, voice: value });
             }}
-          >
-            {local ? (
-              <>
-                <option value="">Automatic (prefer SA English)</option>
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.voiceURI}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </>
-            ) : (
-              Object.entries(cloudVoices[provider]).map(([key, name]) => (
-                <option key={key} value={key}>
-                  {name}
-                </option>
-              ))
-            )}
-          </select>
-        </label>
+            options={
+              local
+                ? [
+                    { value: "", label: "Automatic (prefer SA English)" },
+                    ...voices.map((v) => ({ value: v.voiceURI, label: `${v.name} (${v.lang})` })),
+                  ]
+                : Object.entries(cloudVoices[provider]).map(([key, name]) => ({
+                    value: key,
+                    label: name,
+                  }))
+            }
+          />
+        </div>
         <label className="block">
           <span className="flex justify-between font-medium">
             Speaking speed <span className="tabular-nums">{speed.toFixed(1)}×</span>
@@ -460,22 +450,18 @@ function Settings({
         {note && <p role="status">{note}</p>}
         <div className="border-t border-line pt-2">
           <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className="size-5"
+            <Checkbox
               checked={automatic || conversation}
               disabled={conversation}
-              onChange={(e) => setAutomatic(e.target.checked)}
+              onCheckedChange={setAutomatic}
             />
             Automatically read replies
           </label>
           <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className="size-5"
+            <Checkbox
               checked={conversation}
               disabled={!canListen}
-              onChange={(e) => setConversation(e.target.checked)}
+              onCheckedChange={setConversation}
             />
             Conversational voice mode
           </label>

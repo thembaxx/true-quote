@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { CaretDown, Check } from "@phosphor-icons/react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { Sheet } from "./ui/Sheet";
+import { RadioGroup, RadioOption } from "./ui/RadioGroup";
+import { Input } from "./ui/Input";
 
 export function PlanPicker({
   label,
@@ -52,8 +54,8 @@ export function PlanPicker({
           {offers.length > 6 && (
             <label className="block">
               Find a provider or plan
-              <input
-                className="mt-1 block min-h-11 w-full rounded-input border border-line-strong bg-shell px-3"
+              <Input
+                className="mt-1"
                 type="search"
                 value={query}
                 onChange={(e) => search(e.target.value)}
@@ -61,35 +63,32 @@ export function PlanPicker({
             </label>
           )}
           {!filtered.length && <p role="status">No matches. Try part of the provider’s name.</p>}
-          <fieldset className="divide-y divide-line">
-            <legend className="sr-only">{label}</legend>
+          <RadioGroup
+            label={label}
+            value={selected.productId}
+            onValueChange={(id) => {
+              choose(id);
+              close();
+            }}
+            className="divide-y divide-line"
+          >
             {filtered.map((o) => (
-              <label
+              <RadioOption
                 key={o.productId}
-                className="flex min-h-11 items-center gap-3 py-3 wrap-anywhere"
-              >
-                <input
-                  type="radio"
-                  name={label}
-                  className="size-5 shrink-0 accent-accent"
-                  disabled={exclude === o.productId}
-                  checked={selected.productId === o.productId}
-                  onChange={() => {
-                    choose(o.productId);
-                    close();
-                  }}
-                />
-                <span>
-                  <strong>{o.provider}</strong> · {o.name}
-                  {exclude === o.productId && (
-                    <span className="block text-ink-muted">
-                      Already selected alongside this plan
-                    </span>
-                  )}
-                </span>
-              </label>
+                value={o.productId}
+                disabled={exclude === o.productId}
+                label={
+                  <>
+                    <strong>{o.provider}</strong> · {o.name}
+                  </>
+                }
+                description={
+                  exclude === o.productId ? "Already selected alongside this plan" : undefined
+                }
+                className="py-3"
+              />
             ))}
-          </fieldset>
+          </RadioGroup>
           <button
             type="button"
             onClick={close}

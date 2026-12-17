@@ -2,6 +2,8 @@
 import { useState } from "react";
 import type { Candidate } from "@/lib/import-quote";
 import { downloadText } from "@/lib/desk-export";
+import { Input } from "./ui/Input";
+import { Textarea } from "./ui/Textarea";
 export default function SecondOpinion({
   pages,
   rows,
@@ -100,7 +102,7 @@ export default function SecondOpinion({
         </p>
       )}
       {dates.length > 0 && (
-        <div>
+        <div className="space-y-1.5">
           <strong>Dates to confirm</strong>
           {dates.map((d, i) => (
             <p key={i}>
@@ -111,11 +113,10 @@ export default function SecondOpinion({
       )}
       <label className="block">
         Search document text
-        <input
+        <Input
           type="search"
           maxLength={100}
           value={query}
-          className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
           onChange={(e) => search(e.target.value)}
         />
       </label>
@@ -162,9 +163,9 @@ export default function SecondOpinion({
         <>
           <label className="block">
             Editable draft · nothing is sent
-            <textarea
+            <Textarea
               rows={8}
-              className="block w-full rounded-input border border-line-strong bg-shell p-2"
+              className="bg-shell p-2"
               value={draft}
               onChange={(e) => write(e.target.value)}
             />

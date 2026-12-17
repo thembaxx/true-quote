@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { juxtaposeParts, type CrossCategoryPart } from "@/lib/cross-category-mock";
 
 /**
@@ -28,14 +29,14 @@ export function CrossCategoryMock({ parts }: { parts: readonly CrossCategoryPart
           What do you value most?
         </label>
         <div className="flex flex-wrap items-start gap-2">
-          <input
+          <Input
             id={inputId}
             type="text"
             autoComplete="off"
             value={objective}
             onChange={(event) => setObjective(event.target.value)}
             onBlur={() => setSubmitted(objective)}
-            className="min-h-11 min-w-0 flex-1 rounded-input border border-line bg-shell/80 px-4 text-callout text-ink shadow-rest placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-w-0 flex-1 border-line bg-shell/80 px-4 text-callout shadow-rest"
           />
           <Button type="submit" variant="secondary" size="sm">
             Show side by side

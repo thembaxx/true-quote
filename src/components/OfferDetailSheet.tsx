@@ -208,7 +208,7 @@ export function OfferDetailSheet() {
           initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={instant ? { duration: 0 } : spring.gentle}
-          className="flex flex-col gap-3.5 pb-1 pt-2"
+          className="flex flex-col gap-4 pb-1 pt-2"
         >
           <header className="flex items-center gap-3 py-1">
             <ProviderTile
@@ -232,7 +232,7 @@ export function OfferDetailSheet() {
           </header>
 
           <div className="rounded-row bg-catch-soft px-4 py-3.5">
-            <p className="flex items-center gap-1.5 text-caption font-semibold leading-none text-catch">
+            <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
@@ -246,7 +246,7 @@ export function OfferDetailSheet() {
             {!blocked && offer.finePrintCatch && (
               <button
                 type="button"
-                className="min-h-11 text-callout font-medium text-catch"
+                className="mt-1 min-h-11 text-callout font-medium text-catch"
                 onClick={() => ask("the catch", offer.finePrintCatch)}
               >
                 Ask about this catch

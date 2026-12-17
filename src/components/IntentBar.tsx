@@ -47,6 +47,8 @@ import {
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { Select } from "@/components/ui/Select";
+import { Checkbox } from "@/components/ui/Checkbox";
 
 /** The unsent follow-up in this tab, kept in session storage like the transcript it becomes. */
 export const COMPOSER_DRAFT_KEY = "truequote.composer";
@@ -1107,11 +1109,7 @@ export function IntentBar({
                     .join(" · ")}
                 </p>
                 <label className="flex min-h-11 items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={once}
-                    onChange={(e) => onlyOnce(e.target.checked)}
-                  />
+                  <Checkbox checked={once} onCheckedChange={onlyOnce} />
                   Skip the profile for this question and leave it unchanged
                 </label>
               </div>
@@ -1159,24 +1157,24 @@ export function IntentBar({
                 >
                   {listening ? "Stop" : "Speak"}
                 </button>
-                <select
-                  aria-label="Voice input language"
+                <Select
+                  label="Voice input language"
+                  className="w-40"
                   disabled={listening}
                   value={voiceLang}
-                  onChange={(event) => setVoiceLang(event.target.value)}
-                  className="min-h-11 rounded-xs bg-shell px-1 text-field text-ink"
-                >
-                  <option value="en-ZA">SA English</option>
-                  <option value="af-ZA">Afrikaans</option>
-                  <option value="zu-ZA">isiZulu</option>
-                  <option value="xh-ZA">isiXhosa</option>
-                </select>
+                  onChange={setVoiceLang}
+                  options={[
+                    { value: "en-ZA", label: "SA English" },
+                    { value: "af-ZA", label: "Afrikaans" },
+                    { value: "zu-ZA", label: "isiZulu" },
+                    { value: "xh-ZA", label: "isiXhosa" },
+                  ]}
+                />
                 {voiceSession && (
                   <label className="flex min-h-11 items-center gap-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={voiceSession.conversation}
-                      onChange={(event) => voiceSession.changeMode(event.target.checked)}
+                      onCheckedChange={voiceSession.changeMode}
                     />
                     Voice mode
                   </label>
@@ -1417,22 +1415,21 @@ export function IntentBar({
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">
               <p className="text-field text-ink">Nothing was uploaded.</p>
-              <label htmlFor="photo-current-cover" className="text-field font-medium text-ink">
+              <span className="text-field font-medium text-ink">
                 Current cover in the photo
-              </label>
-              <select
-                id="photo-current-cover"
+              </span>
+              <Select
+                label="Current cover in the photo"
                 value={photoChoice}
-                onChange={(event) => setPhotoChoice(event.target.value)}
-                className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-2 text-field text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                {MEDICAL_PLANS.map((plan) => (
-                  <option key={plan.id} value={plan.id}>
-                    {plan.scheme} {plan.plan}
-                  </option>
-                ))}
-                <option value={PHOTO_NOT_IN_TABLES}>Not in these tables</option>
-              </select>
+                onChange={setPhotoChoice}
+                options={[
+                  ...MEDICAL_PLANS.map((plan) => ({
+                    value: plan.id,
+                    label: `${plan.scheme} ${plan.plan}`,
+                  })),
+                  { value: PHOTO_NOT_IN_TABLES, label: "Not in these tables" },
+                ]}
+              />
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"

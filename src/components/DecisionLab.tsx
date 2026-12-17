@@ -21,6 +21,8 @@ import { readRand } from "@/lib/entry-values";
 import { replyToOffer } from "@/lib/refine-event";
 import { RateCardNote } from "./RateCardNote";
 import { useQuoteDrop } from "./QuoteDrop";
+import { Select } from "./ui/Select";
+import { Checkbox } from "./ui/Checkbox";
 const control =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-2 text-body";
 const action = "min-h-11 text-left font-medium text-accent hover:underline";
@@ -248,40 +250,30 @@ export function DecisionLab({
           </button>
         ))}
       </div>
-      <label className="block font-medium">
-        {copy.priority}
-        <select
-          className={control}
+      <div className="block font-medium">
+        <span>{copy.priority}</span>
+        <Select
+          label={copy.priority}
           value={order[0]}
-          onChange={(e) =>
-            change([e.target.value, ...order.filter((k) => k !== e.target.value)].slice(0, 2))
-          }
-        >
-          {metrics.map((m) => (
-            <option key={m.key} value={m.key}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(value) => change([value, ...order.filter((k) => k !== value)].slice(0, 2))}
+          options={metrics.map((m) => ({ value: m.key, label: m.label }))}
+        />
+      </div>
       {metrics.length > 1 && mode !== "Quick answer" && (
-        <label className="block">
-          If tied, use
-          <select
-            className={control}
+        <div className="block">
+          <span className="text-ink-muted">If tied, use</span>
+          <Select
+            label="If tied, use"
             value={order[1] ?? ""}
-            onChange={(e) => change([order[0], e.target.value].filter(Boolean))}
-          >
-            <option value="">Original order</option>
-            {metrics
-              .filter((m) => m.key !== order[0])
-              .map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-          </select>
-        </label>
+            onChange={(value) => change([order[0], value].filter(Boolean))}
+            options={[
+              { value: "", label: "Original order" },
+              ...metrics
+                .filter((m) => m.key !== order[0])
+                .map((m) => ({ value: m.key, label: m.label })),
+            ]}
+          />
+        </div>
       )}
       <p className="text-ink-muted">
         Lowest first among these {offers.length} options. The original ranking stays in the answer.
@@ -393,23 +385,22 @@ export function DecisionLab({
       <div hidden={mode === "Quick answer"} className="space-y-3">
         <h3 className="font-semibold">What explains the difference?</h3>
         {pair.map((index, i) => (
-          <label key={i} className="block">
-            {i ? "Compare with" : "Explore"}
-            <select
-              className={control}
-              value={index}
-              onChange={(e) => {
-                pick(pair.map((p, j) => (j === i ? Number(e.target.value) : p)));
+          <div key={i} className="block">
+            <span className="text-ink-muted">{i ? "Compare with" : "Explore"}</span>
+            <Select
+              label={i ? "Compare with" : "Explore"}
+              value={String(index)}
+              onChange={(value) => {
+                pick(pair.map((p, j) => (j === i ? Number(value) : p)));
                 mark([]);
               }}
-            >
-              {offers.map((o, j) => (
-                <option key={o.productId} value={j} disabled={pair[1 - i] === j}>
-                  {name(o)}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={offers.map((o, j) => ({
+                value: String(j),
+                label: name(o),
+                disabled: pair[1 - i] === j,
+              }))}
+            />
+          </div>
         ))}
         {a.category === "medical" && <Benefits offers={[a, b]} />}
         <p>
@@ -417,7 +408,7 @@ export function DecisionLab({
           events. Do not add these rows together.
         </p>
         <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" checked={onlyChanges} onChange={(e) => filter(e.target.checked)} />
+          <Checkbox checked={onlyChanges} onCheckedChange={filter} />
           {copy.differences} · {differences.length}
         </label>
         {onlyChanges && !differences.length && (
@@ -483,12 +474,10 @@ export function DecisionLab({
           <p>Mark what you have confirmed for this pair. These checks stay in this view.</p>
           {questions.map((q, i) => (
             <label key={q} className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                className="size-5 shrink-0 accent-accent"
+              <Checkbox
                 checked={checked.includes(i)}
-                onChange={(e) =>
-                  mark(e.target.checked ? [...checked, i] : checked.filter((n) => n !== i))
+                onCheckedChange={(isChecked) =>
+                  mark(isChecked ? [...checked, i] : checked.filter((n) => n !== i))
                 }
               />
               {q}

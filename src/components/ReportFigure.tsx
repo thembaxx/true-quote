@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Flag } from "@phosphor-icons/react";
 import { useIntake } from "@/components/quote-context";
 import { useTurnId } from "@/components/verify-context";
+import { RadioGroup, RadioOption } from "@/components/ui/RadioGroup";
 
 const REASONS = [
   { value: "amount", label: "The amount looks wrong" },
@@ -77,24 +78,15 @@ export function ReportFigure({
       {open && (
         <fieldset className="mt-1 rounded-row border border-line bg-inset px-3.5 py-3">
           <legend className="px-1 text-caption font-semibold text-ink">What looks wrong?</legend>
-          <div className="flex flex-col gap-1">
+          <RadioGroup
+            value={reason}
+            onValueChange={(value) => setReason(value as Reason)}
+            className="gap-1"
+          >
             {REASONS.map((option) => (
-              <label
-                key={option.value}
-                className="flex min-h-11 cursor-pointer items-center gap-3 text-callout text-ink"
-              >
-                <input
-                  className="size-5 shrink-0 accent-accent"
-                  type="radio"
-                  name={`report-reason-${productId}`}
-                  value={option.value}
-                  checked={reason === option.value}
-                  onChange={() => setReason(option.value)}
-                />
-                <span>{option.label}</span>
-              </label>
+              <RadioOption key={option.value} value={option.value} label={option.label} />
             ))}
-          </div>
+          </RadioGroup>
           <button
             type="button"
             onClick={() => void submit()}
