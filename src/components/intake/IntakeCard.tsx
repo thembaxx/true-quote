@@ -2,7 +2,15 @@
 import { signal } from "@/lib/quality";
 
 import { createPortal } from "react-dom";
-import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
@@ -123,6 +131,30 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
   return String(value);
 }
 
+/** Phone widths: the card sits in the conversation flow instead of the dock,
+ * so its fields and buttons scroll with the page and never sit inside a
+ * short inner scroller over the composer. */
+const NARROW_QUERY = "(max-width: 767px)";
+function subscribeNarrow(onChange: () => void): () => void {
+  try {
+    const query = window.matchMedia(NARROW_QUERY);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  } catch {
+    return () => {};
+  }
+}
+function getNarrow(): boolean {
+  try {
+    return window.matchMedia(NARROW_QUERY).matches;
+  } catch {
+    return false;
+  }
+}
+function getNarrowServer(): boolean {
+  return false;
+}
+
 const stepVariants = {
   enter: (direction: number) => ({
     opacity: 0,
@@ -158,6 +190,9 @@ export function IntakeCard({
 }) {
   const { chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText } = useIntake();
   const slot = useContext(ComposerSlot);
+  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowServer);
+  // Phones keep the card inline; wider screens fill the docked composer slot.
+  const docked = Boolean(slot) && !narrow;
   const [typing, setTyping] = useState(false);
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
@@ -225,9 +260,9 @@ export function IntakeCard({
     // Reveal the step's controls above the docked composer (the section's
     // scroll margin reserves that height), instead of leaving the primary
     // button sitting under the frosted bar until the person scrolls.
-    if (slot) sectionRef.current?.scrollTo?.({ top: 0 });
+    if (docked) sectionRef.current?.scrollTo?.({ top: 0 });
     else sectionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [focusKey, slot]);
+  }, [focusKey, docked]);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
     setBusyNotice(false);
@@ -415,7 +450,7 @@ export function IntakeCard({
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
       className={
-        slot
+        docked
           ? "relative flex max-h-[min(50dvh,28rem)] w-full flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-2"
           : "relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card shadow-rest sm:p-card-md"
       }
@@ -479,7 +514,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="text-title-3 font-bold text-ink outline-none"
+                className="scroll-mt-24 text-title-3 font-bold text-ink outline-none"
               >
                 {FIELDS[currentId].question}
               </h3>
@@ -587,7 +622,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="text-title-3 font-bold text-ink outline-none"
+                className="scroll-mt-24 text-title-3 font-bold text-ink outline-none"
               >
                 Check your details
               </h3>
@@ -743,6 +778,26 @@ export function IntakeCard({
     </motion.section>
   );
   if (!slot) return controls;
+  if (narrow) {
+    return (
+      <div className="flex w-full max-w-[36rem] flex-col gap-1">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-accent underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-expanded={!typing}
+          onClick={() => {
+            setTyping(!typing);
+            if (!typing) document.getElementById("intent")?.focus();
+          }}
+        >
+          {typing ? "Resume details · " + title : "Type instead"}
+        </button>
+        <div className="detail-resume" hidden={typing}>
+          {controls}
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <button

@@ -1187,7 +1187,7 @@
   }
 }
 .dots-breathe {
-  animation: dot-breathe 1.4s ease-in-out infinite;
+  animation: dot-breathe 1.4s var(--ease-inout) infinite;
 }
 
 @keyframes caret-blink {
@@ -1200,7 +1200,7 @@
   }
 }
 .caret-blink {
-  animation: caret-blink 1.1s ease-in-out infinite;
+  animation: caret-blink 1.1s var(--ease-inout) infinite;
 }
 
 @keyframes text-shimmer-pulse {
@@ -1213,7 +1213,7 @@
   }
 }
 .text-shimmer-pulse {
-  animation: text-shimmer-pulse 1.8s ease-in-out infinite;
+  animation: text-shimmer-pulse 1.8s var(--ease-inout) infinite;
 }
 
 @keyframes orb-spin {
@@ -1235,7 +1235,7 @@
   }
 }
 .loading-bar-pulse {
-  animation: loading-bar-pulse 1.6s ease-in-out infinite;
+  animation: loading-bar-pulse 1.6s var(--ease-inout) infinite;
 }
 
 @utility graph-frame {
@@ -1326,7 +1326,7 @@
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45);
 }
 .example-tile .example-symbol {
-  transition: transform 235ms cubic-bezier(0.21, 1.6, 0.38, 1);
+  transition: transform var(--duration-micro) var(--ease-ui);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .example-tile:hover .example-symbol {
@@ -1389,29 +1389,21 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .example-grid > div {
-    animation: example-enter 220ms cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation: example-enter var(--duration-short) var(--ease-editorial) backwards;
   }
   .example-grid > :nth-child(2) {
-    animation-delay: 30ms;
+    animation-delay: 55ms;
   }
   .example-grid > :nth-child(3) {
-    animation-delay: 60ms;
+    animation-delay: 110ms;
   }
   .example-grid > :nth-child(4) {
-    animation-delay: 90ms;
+    animation-delay: 165ms;
   }
   @keyframes example-enter {
     from {
       opacity: 0;
       transform: translateY(8px);
-    }
-  }
-  .skiff {
-    animation: drift 8s ease-in-out both;
-  }
-  @keyframes drift {
-    from {
-      transform: translateX(-26px);
     }
   }
 }
@@ -1487,7 +1479,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pair-view {
-    transition: opacity 190ms var(--ease-strong-out);
+    transition: opacity var(--duration-micro) var(--ease-ui);
     @starting-style {
       opacity: 0;
     }
@@ -1537,7 +1529,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(.review-tools > details, .review-disclosure) > summary::after {
-    transition: transform var(--duration-micro) ease-out;
+    transition: transform var(--duration-micro) var(--ease-ui);
   }
 }
 
@@ -1560,7 +1552,7 @@
   }
 }
 [data-cold] .launch-mark {
-  animation: q-launch-out var(--duration-short) ease-out 3s forwards;
+  animation: q-launch-out var(--duration-short) var(--ease-ui) 3s forwards;
 }
 
 /* Returning-visit geometry reserve. The inline script sets data-resume
@@ -1631,7 +1623,7 @@ html[data-resume] main#main {
 /* The text field stays mounted while its editing controls change. */
 @media (prefers-reduced-motion: no-preference) {
   .draft-controls > div {
-    animation: draft-reveal 150ms ease-out;
+    animation: draft-reveal var(--duration-micro) var(--ease-ui);
   }
   .draft-controls button:active {
     transform: scale(0.97);
@@ -1674,17 +1666,6 @@ html[data-resume] main#main {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .comparison-canvas {
-    animation: canvas-reveal 180ms ease-out;
-  }
-}
-@keyframes canvas-reveal {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-}
 [data-lite] *,
 [data-lite] *::after,
 [data-lite] *::before {
@@ -1726,10 +1707,10 @@ html:has([data-contrast]) :focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   .working-change {
-    animation: working-change 0.6s ease-out;
+    animation: working-change var(--duration-medium) var(--ease-ui);
   }
   .comparison-canvas {
-    animation: canvas-enter 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: canvas-enter var(--duration-micro) var(--ease-ui);
   }
   @keyframes canvas-enter {
     from {
