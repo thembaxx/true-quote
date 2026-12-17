@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
-import { PencilSimple, ArrowUpLeft } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
+import { PencilSimple, ArrowUpLeft, Lightning } from "@phosphor-icons/react";
 import { draftFields, applyDraftField, draftHint } from "@/lib/draft-fields";
+import { draftPreview } from "@/lib/feedforward";
 import { formatZar } from "@/lib/engine/money";
 const tap =
   "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-body font-medium text-accent hover:bg-accent-soft active:bg-accent-soft";
@@ -42,7 +43,12 @@ export function DraftControls({
   );
   const hint = draftHint(text, followUp, medicalPlans);
   const [hidden, hide] = useState(false);
-  if (hidden || (!fields.length && !hint)) return null;
+  // The feedforward preview: the deterministic run this draft will trigger,
+  // read from the same fail-closed parser the fast path uses on submit. It
+  // exists only when a deterministic run exists, so it never promises a
+  // figure the engine did not read from these words.
+  const preview = useMemo(() => draftPreview(text), [text]);
+  if (hidden || (!fields.length && !hint && !preview)) return null;
   const next = field ? applyDraftField(text, field, typed) : null;
   function step(delta: number) {
     if (!field) return null;
@@ -151,7 +157,45 @@ export function DraftControls({
           )}
         </div>
       ) : (
-        <div className="flex min-w-0 items-center">
+        <div className="flex min-w-0 flex-col gap-1">
+          {preview && (
+            <div
+              className="flex min-w-0 flex-wrap items-center gap-1 rounded-input bg-inset px-2 py-1"
+              role="status"
+              aria-label="What this draft will price"
+            >
+              <span className="inline-flex items-center gap-1 text-caption font-semibold text-ink-muted">
+                <Lightning aria-hidden className="size-3.5" />
+                Will price
+              </span>
+              <span className="text-caption font-medium text-ink">{preview.product}</span>
+              {preview.chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className={tap + " text-caption"}
+                  aria-label={`${chip.label}. Edit in the draft`}
+                  onClick={() => {
+                    if (chip.amount === undefined) return;
+                    // Match the value and the unit: an amount chip must not
+                    // open the editor for a people or term count of the same
+                    // number, and vice versa.
+                    const money = chip.key.endsWith("Zar");
+                    const index = fields.findIndex(
+                      (f) => f.amount === chip.amount && (money ? f.unit === "R" : f.unit !== "R"),
+                    );
+                    if (index === -1) return;
+                    start(text);
+                    select(index);
+                    set(String(chip.amount));
+                  }}
+                >
+                  · {chip.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex min-w-0 items-center">
           <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
             {hint && (
               <button type="button" className={tap} onClick={() => fill(hint)}>
@@ -185,6 +229,7 @@ export function DraftControls({
           >
             Hide
           </button>
+          </div>
         </div>
       )}
     </div>
