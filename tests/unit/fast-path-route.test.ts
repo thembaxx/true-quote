@@ -98,6 +98,17 @@ describe("deterministic fast path", () => {
     assert.ok(r.elapsedMs < 2000, `local deterministic answer under 2s (took ${r.elapsedMs}ms)`);
   });
 
+  it("prices a car-insurance ask naming the vehicle make on the deterministic path", async () => {
+    const r = await post(["Car insurance for my Toyota Corolla worth R350 000, I am 41"]);
+    assert.equal(r.status, 200, r.body.slice(0, 300));
+    assert.equal(r.factoryUsed, false, "model factory must not be invoked");
+    assert.equal(r.turn?.path, "deterministic");
+    assert.equal(r.turn?.category, "insurance");
+    assert.equal(r.turn?.ok, true);
+    assert.ok((r.turn?.figures ?? 0) > 0, "priced figures on the turn");
+    assert.ok((r.turn?.rows.length ?? 0) > 0, "rate rows journalled for locks");
+  });
+
   it("a paused category answers with the gate card and prices nothing", async () => {
     process.env.PAUSED_CATEGORIES = "medical";
     try {

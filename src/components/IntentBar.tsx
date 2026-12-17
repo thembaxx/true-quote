@@ -1006,7 +1006,7 @@ export function IntentBar({
             >
               <button
                 type="button"
-                className="min-h-11"
+                className="min-h-11 min-w-11"
                 title="Insert / for tools"
                 onClick={() => {
                   setValue("/");
@@ -1017,7 +1017,7 @@ export function IntentBar({
               </button>
               <button
                 type="button"
-                className="min-h-11"
+                className="min-h-11 min-w-11"
                 title="Insert @ for an offer"
                 onClick={() => {
                   setValue("@");

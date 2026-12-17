@@ -261,6 +261,11 @@ export function hasUnregisteredInsuranceKind(text: string): boolean {
   for (const match of lower.matchAll(
     /(?:insurance|cover|insure|insuring)\s+for\s+(?:my|our|a|an|the)?\s*([a-z][a-z-]*)/g,
   )) {
+    // "Car insurance for my Toyota Corolla": a registered kind already names
+    // the product, so the possessive phrase identifies the insured asset
+    // (often a make or model) rather than introducing another kind.
+    const modifier = lower.slice(0, match.index).match(/([a-z][a-z-]*)\s+$/)?.[1];
+    if (modifier && REGISTERED_INSURANCE_MODIFIERS.has(modifier)) continue;
     if (!REGISTERED_INSURANCE_OBJECTS.has(match[1])) return true;
   }
   for (const match of lower.matchAll(

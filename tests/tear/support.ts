@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 import type { Spec } from "@json-render/core";
 
-import { closeStore } from "@/lib/db";
+import { resetSpendGuardForTests } from "@/lib/spend-guard";
 import { buildSpecFromToolParts } from "@/lib/deterministic-spec";
 import { searchMedical } from "@/lib/engine/medical";
 import { recordTurn, type RunChunk } from "@/lib/runs";
@@ -27,13 +27,15 @@ export class TrialStore {
   dir = "";
 
   async open(prefix: string): Promise<void> {
-    closeStore();
-    this.dir = await mkdtemp(join(tmpdir(), prefix));
+    resetSpendGuardForTests();
+    await mkdtemp(join(tmpdir(), prefix)).then((dir) => {
+      this.dir = dir;
+    });
     process.env.DATA_DIR = this.dir;
   }
 
   async close(): Promise<void> {
-    closeStore();
+    resetSpendGuardForTests();
     if (this.dir) await rm(this.dir, { recursive: true, force: true });
     this.dir = "";
   }

@@ -1666,6 +1666,7 @@ const CASES = [
       // purpose-agnostic personal loans stay priced.
       for (const ask of [
         "Comprehensive car insurance worth R300 000, I am 40 years old",
+        "Car insurance for my Toyota Corolla worth R350 000, I am 41",
         "Life insurance for my wife for R1 million, she is 35 years old",
         "Short term insurance for my car worth R300 000, I am 40 years old",
         "Insurance for my phone worth R12 000",
