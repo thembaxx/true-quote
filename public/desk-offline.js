@@ -11,13 +11,18 @@ self.addEventListener("fetch", (event) => {
         new Response(
           `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · QuoteDesk</title>
-<style>body{color-scheme:light dark;font:1.1rem/1.55 system-ui;background:Canvas;color:CanvasText;margin:auto;padding:10vh 6vw;max-width:34rem}textarea,button{display:block;font:inherit;color:inherit;background:Canvas;border:1px solid;border-radius:.65rem;padding:.8rem;width:100%;box-sizing:border-box;margin:1rem 0}button{background:#203dbb;color:white}h1{font-size:1.8rem}</style>
-<main><strong>QuoteDesk</strong><h1>You're offline</h1><p>Keep writing here. Your question stays in this tab. Reopen the desk to review it before sending.</p>
+<style>body{color-scheme:light dark;font:1.1rem/1.55 system-ui;background:Canvas;color:CanvasText;margin:auto;padding:8vh 6vw;max-width:34rem}textarea,button{display:block;font:inherit;color:inherit;background:Canvas;border:1px solid;border-radius:.65rem;padding:.8rem;width:100%;box-sizing:border-box;margin:1rem 0}button{background:#203dbb;color:white}h1{font-size:1.8rem}h2{font-size:1.2rem;margin-top:2rem}ul{list-style:none;padding:0;margin:0}li{border:1px solid;border-radius:.65rem;padding:.8rem;margin:.6rem 0}li strong{display:block}.catch{color:#8a4a1a;margin:.35rem 0}.note{font-size:.9rem;opacity:.85}</style>
+<main><strong>QuoteDesk</strong><h1>You're offline</h1><p>Saved comparisons on this device are readable below. Their figures are not rechecked while offline: reopen the desk to re-check them against the current rate tables. Keep writing here; your question stays in this tab.</p>
+<section aria-labelledby="shelf-heading"><h2 id="shelf-heading">Saved on this device</h2><ul id="shelf"></ul><p id="shelf-note" class="note"></p></section>
 <label>Your draft<textarea id="draft" rows="6" autocomplete="off"></textarea></label>
 <p role="status" id="state"></p><button id="retry">Reopen QuoteDesk</button></main>
 <script>
 const draft=document.getElementById("draft"),state=document.getElementById("state"),key="truequote.composer"
+const shelf=document.getElementById("shelf"),shelfNote=document.getElementById("shelf-note")
 function failed(){state.textContent="Storage unavailable. Copy the draft before leaving this page."}
+function money(n){try{return new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:n%1?2:0}).format(n)}catch{return "R"+n}}
+function showShelf(){try{const rows=JSON.parse(localStorage.getItem("truequote.saved")||"[]");if(!Array.isArray(rows)||!rows.length){shelfNote.textContent="No saved comparisons on this device. Reopen the desk when you are online.";return}rows.slice(0,6).forEach(function(row){if(!row||typeof row.provider!=="string"||typeof row.name!=="string"||typeof row.monthlyZar!=="number")return;const li=document.createElement("li");const title=document.createElement("strong");title.textContent=row.provider+" · "+row.name;const price=document.createElement("span");price.textContent=money(row.monthlyZar)+" a month · indicative";li.appendChild(title);if(typeof row.finePrintCatch==="string"&&row.finePrintCatch){const c=document.createElement("p");c.className="catch";c.textContent="The catch: "+row.finePrintCatch;li.appendChild(c)}li.appendChild(price);if(typeof row.savedAt==="number"&&row.savedAt>0){const d=document.createElement("p");d.className="note";d.textContent="Saved "+new Date(row.savedAt).toLocaleDateString("en-ZA")+" · not rechecked offline";li.appendChild(d)}shelf.appendChild(li)});if(!shelf.children.length)shelfNote.textContent="No readable saved comparisons on this device."}catch{shelfNote.textContent="Saved comparisons could not be read on this device."}}
+showShelf()
 try{draft.value=sessionStorage.getItem(key)||""}catch{failed()}
 draft.addEventListener("input",()=>{try{sessionStorage.setItem(key,draft.value);state.textContent="Draft saved in this tab."}catch{failed()}})
 window.addEventListener("online",()=>{state.textContent="Connection detected. Reopen the desk when ready."})

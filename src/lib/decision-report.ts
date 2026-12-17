@@ -2,6 +2,7 @@ import type { InlineOffer } from "./inline-result";
 import { formatZar, toCents, toZar } from "./engine/money";
 import { productLabel } from "./categories";
 import { OFFER_NUMERIC_ATTRIBUTES } from "./verify/fields";
+import { providerQuestionsFor } from "./provider-questions";
 export type Source = { publisher: string; date: string; published: boolean; current: boolean };
 export const chargesFor = (pair: InlineOffer[]) =>
   OFFER_NUMERIC_ATTRIBUTES.filter(
@@ -89,6 +90,9 @@ export function reportLines(
         (sources[i]!.published ? " rate card" : " indicative dataset") +
         " · effective " +
         sources[i]!.date,
+      ...providerQuestionsFor(o.productId, o.category, o.finePrintCatch)
+        .slice(0, 2)
+        .map(({ topic, question }) => "Ask the provider · " + topic + ": " + question),
     ]),
     "",
     result.difference,

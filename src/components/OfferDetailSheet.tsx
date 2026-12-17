@@ -14,6 +14,8 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { RateCardNote, WhyThisPrice } from "@/components/RateCardNote";
 import { KnownGaps } from "@/components/KnownGaps";
+import { ProviderQuestions } from "@/components/ProviderQuestions";
+import { ReportFigure } from "@/components/ReportFigure";
 import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { productLabel } from "@/lib/categories";
@@ -83,7 +85,9 @@ export function OfferDetailSheet() {
   const shareSummary = async () => {
     if (!offer) return;
     try {
-      await navigator.clipboard.writeText(planShareText(offer));
+      await navigator.clipboard.writeText(
+        planShareText({ ...offer, annualTotalZar: offer.annualTotalZar }),
+      );
       setShared({ productId: offer.productId, state: "copied" });
     } catch {
       setShared({ productId: offer.productId, state: "failed" });
@@ -334,8 +338,15 @@ export function OfferDetailSheet() {
           </div>
 
           <WhyThisPrice productId={offer.productId} className="px-1" />
+          <ProviderQuestions
+            productId={offer.productId}
+            category={offer.category}
+            finePrintCatch={offer.finePrintCatch}
+            className="px-1"
+          />
           <KnownGaps productId={offer.productId} category={offer.category} className="px-1" />
           <RateCardNote productId={offer.productId} className="px-1" />
+          <ReportFigure productId={offer.productId} className="px-1" />
         </motion.div>
       )}
     </Sheet>

@@ -40,6 +40,8 @@ import {
   parseRevertPauseWindow,
 } from "@/lib/kill-switch";
 import { rollingRevertRate } from "@/lib/events";
+import { staleCategories } from "@/lib/freshness-guard";
+import { readSpend, tryReserveModelTurn } from "@/lib/spend-guard";
 import { readEvents } from "@/lib/event-store";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
@@ -296,20 +298,27 @@ export function createGenerateHandler(
       ),
     ];
     const pausedCategories = parsePausedCategories();
-    const pausedCategory =
+    const staleAtRuntime = staleCategories();
+    const manualPaused =
       selectedCategories.find((category) => pausedCategories.has(category)) ?? null;
+    const staleCategory =
+      manualPaused === null
+        ? (selectedCategories.find((category) => staleAtRuntime.has(category)) ?? null)
+        : null;
+    const pausedCategory = manualPaused ?? staleCategory;
 
     // Turns the gate has already decided (missing details, unpriceable asks)
     // emit their card deterministically server-side instead of spending a
-    // model call on a fixed form whose emission varied by run. A paused
-    // category takes the same path, before intake asks.
+    // model call on a fixed form whose emission varied by run. A paused or
+    // stale category takes the same path, before intake asks.
     const gateCard = gateCardFor({
       missing,
       unpriceable,
       beyondRange,
       network: networkQuestion(latestUserText),
       tools: selectedTools,
-      pausedLabel: pausedCategory ? CATEGORY_LABEL[pausedCategory] : undefined,
+      pausedLabel: manualPaused ? CATEGORY_LABEL[manualPaused] : undefined,
+      staleLabel: staleCategory ? CATEGORY_LABEL[staleCategory] : undefined,
     });
 
     let journalBreached = false;
@@ -324,10 +333,11 @@ export function createGenerateHandler(
         journalBreached = false;
       }
     }
+    const effectivePaused = new Set<DeskCategory>([...pausedCategories, ...staleAtRuntime]);
     const surface =
       selectedCategories.length === 1
         ? modelSurfaceFor(selectedCategories[0], {
-            paused: pausedCategories,
+            paused: effectivePaused,
             builderOnly: parseBuilderOnlyCategories(),
             journalBreached,
           })
@@ -354,6 +364,34 @@ export function createGenerateHandler(
         },
         { status: 503 },
       );
+    }
+    // Spend guardrail (brainstorm improvement 8): count provider-backed
+    // model turns before the call. Gate and deterministic turns above cost
+    // nothing and must keep working when the cap is reached.
+    if (!gateCard && !intent) {
+      const spend = readSpend();
+      if (spend.blocked) {
+        return Response.json(
+          {
+            error:
+              "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
+            code: "model_spend_limited",
+            window: spend.window,
+          },
+          { status: 429, headers: { "Retry-After": "3600" } },
+        );
+      }
+      if (!tryReserveModelTurn()) {
+        return Response.json(
+          {
+            error:
+              "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
+            code: "model_spend_limited",
+            window: "day",
+          },
+          { status: 429, headers: { "Retry-After": "3600" } },
+        );
+      }
     }
     const model = gateCard
       ? createGateCardModel(gateCard)

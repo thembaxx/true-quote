@@ -66,6 +66,7 @@ export type OpsFindingCode =
   | "unverified_turns_present"
   | "aborted_turns_present"
   | "rolling_revert_breach"
+  | "figure_reports_present"
   | "empty_journal";
 
 export interface OpsFinding {
@@ -339,6 +340,20 @@ export function buildOpsReport(input: {
       "warning",
       "rolling_revert_breach",
       `Rolling revert rate ${(rolling.rate * 100).toFixed(1)}% over the last ${rolling.windowTurns} turns exceeds the ${(DEFAULT_REVERT_PAUSE_RATE * 100).toFixed(0)}% pause threshold (${rolling.unverifiedTurns} unverified). The model path pauses to builder-only per category above this line; convert the unverified turn ids into grounding fixtures.`,
+    );
+  }
+  const figureReports = uniqueEvents.filter((event) => event.name === "report_figure");
+  if (figureReports.length > 0) {
+    const reportIds = listed(
+      figureReports.map(
+        (event) =>
+          `${event.turnId ?? event.id}:${event.productId ?? "unknown"}${event.field ? `:${event.field}` : ""}`,
+      ),
+    );
+    add(
+      "warning",
+      "figure_reports_present",
+      `${figureReports.length} reader figure report(s) await review: ${reportIds.shown.join(", ")}${reportIds.truncated ? ", ..." : ""}. Check the named source row before changing anything; a report is a lead, not proof.`,
     );
   }
   if (sortedTurns.length === 0) {

@@ -28,10 +28,22 @@ export function gateCardFor(input: {
   tools: readonly ToolName[];
   /** Category label when the plan 037 kill switch has paused this surface. */
   pausedLabel?: string;
+  /** Category label when a rate card has passed its review date at runtime. */
+  staleLabel?: string;
 }): GateCard | null {
   // A paused category answers before anything else, including intake asks:
   // collecting details for a surface that cannot price wastes the person's
   // effort. Copy carries no digits, like every gate card.
+  if (input.staleLabel) {
+    return {
+      kind: "unavailable",
+      title: "Rate card out of date",
+      reason: `${input.staleLabel} comparisons are paused because their dated rate card has passed its review date, so nothing is being priced from it until it is checked.`,
+      canStill:
+        "Other comparisons here still work, and any quote you already shortlisted stays in your saved records.",
+      nextStep: "Try another comparison, or confirm the provider's current rates directly.",
+    };
+  }
   if (input.pausedLabel) {
     return {
       kind: "unavailable",

@@ -5,6 +5,7 @@ import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
 import { providerInitials, providerTileColors } from "@/lib/provider-brand";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
+import { providerQuestionsFor } from "@/lib/provider-questions";
 
 export interface QuoteScheduleBound {
   reference: string;
@@ -377,7 +378,43 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   );
   y += 5;
 
+  // Provider question pack: derived from the declared gaps and the catch,
+  // so a person leaves with what to confirm, never an invented answer.
+  const questions = providerQuestionsFor(quote.productId, quote.category, details.catchLine);
+  if (questions.length > 0) {
+    if (y > 238) {
+      doc.addPage();
+      y = 24;
+    }
+    y += 4;
+    eyebrow(doc, "Ask the provider", y);
+    y += 5;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...INK);
+    for (const { topic, question } of questions) {
+      const lines = doc.splitTextToSize(`${topic}: ${question}`, W - 4) as string[];
+      if (y + lines.length * 4 > 270) {
+        doc.addPage();
+        y = 24;
+        eyebrow(doc, "Ask the provider (continued)", y);
+        y += 5;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...INK);
+      }
+      lines.forEach((line, index) => {
+        doc.text(line, M + 2, y + index * 4);
+      });
+      y += lines.length * 4 + 1.4;
+    }
+  }
+
   // Closing note
+  if (y > 250) {
+    doc.addPage();
+    y = 24;
+  }
   y += 4;
   eyebrow(doc, "What this is", y);
   y += 4.5;
@@ -398,27 +435,31 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
   });
   y += noteLines.length * 4;
 
-  // Footer
-  rule(doc, 282, 0.25);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...SUBTLE);
-  doc.text(
-    bound
-      ? `QuoteDesk \u00b7 Shortlisted quote ${bound.reference}`
-      : "QuoteDesk \u00b7 Indicative rates \u00b7 Not a live quote",
-    M,
-    287,
-  );
-  doc.text("Page 1 of 1", RIGHT, 287, { align: "right" });
-  // The operator channel, when the build configures one: the schedule is the
-  // document a person keeps, so it is where a rights request starts.
-  if (CONTACT_EMAIL) {
+  // Footer on every page with the true page count after any flow.
+  const totalPages = doc.getNumberOfPages();
+  for (let page = 1; page <= totalPages; page += 1) {
+    doc.setPage(page);
+    rule(doc, 282, 0.25);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...SUBTLE);
     doc.text(
-      `Questions or a POPIA request: ${CONTACT_EMAIL}${CONTACT_PHONE ? ` \u00b7 ${CONTACT_PHONE}` : ""}`,
+      bound
+        ? `QuoteDesk \u00b7 Shortlisted quote ${bound.reference}`
+        : "QuoteDesk \u00b7 Indicative rates \u00b7 Not a live quote",
       M,
-      291.5,
+      287,
     );
+    doc.text(`Page ${page} of ${totalPages}`, RIGHT, 287, { align: "right" });
+    // The operator channel, when the build configures one: the schedule is the
+    // document a person keeps, so it is where a rights request starts.
+    if (CONTACT_EMAIL) {
+      doc.text(
+        `Questions or a POPIA request: ${CONTACT_EMAIL}${CONTACT_PHONE ? ` \u00b7 ${CONTACT_PHONE}` : ""}`,
+        M,
+        291.5,
+      );
+    }
   }
 }
 

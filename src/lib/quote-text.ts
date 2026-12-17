@@ -4,6 +4,7 @@ import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { formatZar } from "@/lib/engine/money";
 import type { QuoteScheduleData } from "@/lib/quote-pdf";
+import { providerQuestionsFor } from "@/lib/provider-questions";
 
 const CATEGORY_TERMS: Record<LockedQuote["category"], string> = {
   medical: "Final terms are subject to the scheme's rules, waiting periods and underwriting.",
@@ -132,6 +133,13 @@ export function buildShareText({ quote, bound }: QuoteScheduleData): string {
   ];
   if (bound) {
     lines.push(`Shortlist reference: ${bound.reference}`, `Shortlisted on: ${shareDate(bound.at)}`);
+  }
+  const questions = providerQuestionsFor(quote.productId, quote.category, catchLineFor(quote));
+  if (questions.length > 0) {
+    lines.push("", "ASK THE PROVIDER");
+    for (const { question } of questions) {
+      lines.push(...wrapText(`- ${question}`, INNER));
+    }
   }
   lines.push("", ...wrapText(terms, INNER));
 

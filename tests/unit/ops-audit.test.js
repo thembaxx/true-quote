@@ -91,6 +91,30 @@ const CASES = [
     },
   ],
   [
+    "a reader figure report is a warning lead, naming no prompt or figure value",
+    () => {
+      const r = report({
+        events: [
+          {
+            id: "report:turn_1:plan-a:monthlyZar",
+            name: "report_figure",
+            at: 2_000,
+            turnId: "turn_1",
+            productId: "plan-a",
+            field: "monthlyZar",
+            reason: "amount",
+          },
+        ],
+      });
+      assert.equal(r.exitCode, 0);
+      assert.ok(codes(r).includes("figure_reports_present"));
+      const finding = r.findings.find((f) => f.code === "figure_reports_present");
+      assert.equal(finding.severity, "warning");
+      assert.match(finding.message, /report is a lead, not proof/);
+      assert.match(formatOpsReport(r), /figure report/i);
+    },
+  ],
+  [
     "a stale published row breaches and drafts a blank five-field checklist",
     () => {
       const r = report({

@@ -16,7 +16,7 @@ import { SPRING_TACTILE, TAP_SCALE } from "@/lib/motion";
 
 import { EntryProofReceipt } from "@/components/EntryProofReceipt";
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
-import { datasetScopeLine } from "@/lib/dataset-scope";
+import { datasetFreshnessLine, datasetScopeLine } from "@/lib/dataset-scope";
 import { dispatchFillIntent } from "@/lib/refine-event";
 const SUGGESTION_ICONS = {
   "medical-aid": Heartbeat,
@@ -165,6 +165,9 @@ export function EmptyState({
                 sorted list of five plans is never read as the whole market. */}
             <p className="mt-4 text-center text-footnote text-ink-muted lg:text-left">
               In this dataset: {datasetScopeLine()}
+            </p>
+            <p className="mt-1 text-center text-footnote text-ink-muted lg:text-left">
+              {datasetFreshnessLine()}
             </p>
           </div>
         </div>

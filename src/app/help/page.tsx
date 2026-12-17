@@ -65,8 +65,14 @@ export default function HelpPage() {
           >
             Data Usage
           </Link>{" "}
-          pages cover what is kept and who sees it. For anything else,{" "}
-          <ContactNote variant="help" />
+          pages cover what is kept and who sees it. See also{" "}
+          <Link
+            href="/limits"
+            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            what QuoteDesk cannot answer yet
+          </Link>
+          . For anything else, <ContactNote variant="help" />
         </p>
 
         <CreditLine className="mt-12" />

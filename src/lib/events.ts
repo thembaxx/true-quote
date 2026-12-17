@@ -1,4 +1,4 @@
-export type EventName = "turn_end" | "lock_quote" | "lock_blocked" | "bind_cover";
+export type EventName = "turn_end" | "lock_quote" | "lock_blocked" | "bind_cover" | "report_figure";
 
 export interface AppEvent {
   id: string;
@@ -23,6 +23,10 @@ export interface AppEvent {
   chatId?: string;
   /** Decision the event belongs to, for the same erasure reach. */
   decisionId?: string;
+  /** Figure field a reader reported as wrong. An allowlisted key, never free text. */
+  field?: string;
+  /** Allowlisted reason category for a figure report. Never free text. */
+  reason?: string;
 }
 
 export interface Signals {

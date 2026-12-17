@@ -50,11 +50,34 @@ const listen = (cb: () => void) => {
   return () => window.removeEventListener(event, cb);
 };
 let fallback = "";
-function snapshot() {
+function readStored(): string | null {
   try {
-    return sessionStorage.getItem(event) ?? fallback;
+    const local = localStorage.getItem(event);
+    if (local !== null) return local;
   } catch {
-    return fallback;
+    /* Storage may be unavailable or blocked. */
+  }
+  try {
+    return sessionStorage.getItem(event);
+  } catch {
+    return null;
+  }
+}
+function snapshot() {
+  return readStored() ?? fallback;
+}
+function writeStored(value: string) {
+  fallback = value;
+  try {
+    localStorage.setItem(event, value);
+    return;
+  } catch {
+    /* Fall back to the tab when the browser refuses local storage. */
+  }
+  try {
+    sessionStorage.setItem(event, value);
+  } catch {
+    /* In memory only. */
   }
 }
 export function useReading() {
@@ -69,19 +92,15 @@ export function useReading() {
     words: languages[language],
     lite: mode === "lite",
     change: (lang: string, lite: boolean, large = size === "large", high = contrast === "high") => {
-      fallback =
+      writeStored(
         lang +
-        "/" +
-        (lite ? "lite" : "full") +
-        "/" +
-        (large ? "large" : "normal") +
-        "/" +
-        (high ? "high" : "normal");
-      try {
-        sessionStorage.setItem(event, fallback);
-      } catch {
-        /* In memory only. */
-      }
+          "/" +
+          (lite ? "lite" : "full") +
+          "/" +
+          (large ? "large" : "normal") +
+          "/" +
+          (high ? "high" : "normal"),
+      );
       window.dispatchEvent(new Event(event));
     },
   };
@@ -95,7 +114,7 @@ export function ReadingPreferences() {
           Reading &amp; language
         </h3>
         <p className="mt-1 text-footnote text-ink-muted">
-          Saved in this tab only. Verified terms and explanations stay in English.
+          Saved in this browser only. Verified terms and explanations stay in English.
         </p>
       </div>
       <div className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
@@ -103,7 +122,7 @@ export function ReadingPreferences() {
           <span className="inline-flex items-center gap-2 text-callout font-medium text-ink">
             Writing language
             <span className="rounded-full bg-shell px-2 py-0.5 text-caption font-normal text-ink-muted">
-              This tab
+              This browser
             </span>
           </span>
           <select
