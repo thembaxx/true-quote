@@ -755,7 +755,7 @@ export function IntakeCard({
           );
         }}
       >
-        {title} · Answer below
+        {title} · Add a few details
       </button>
       {createPortal(
         <motion.div

@@ -13,6 +13,7 @@ import {
   Lock,
   Minus,
   Plus,
+  Receipt,
   X,
 } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -906,6 +907,71 @@ export function OnboardingFlow({
     return step === 1 && !category;
   };
 
+  const categoryCard = CATEGORY_CARDS.find((card) => card.id === category);
+  const selectedCatches = category
+    ? CATCHES_FOR_CATEGORY[category]
+        .filter((catchId: CatchId) => draft.catches.includes(catchId))
+        .map((catchId: CatchId) => CATCH_LABELS[catchId])
+    : [];
+  const priorityLabel =
+    category === "medical"
+      ? PRIORITIES.find((priority) => priority.id === draft.priority)?.label
+      : undefined;
+  // The live brief: every line restates a choice already on screen, so it can
+  // never promise a figure the rate tables do not carry. Desktop keeps it
+  // beside the choices; phones keep the pinned footer summary instead.
+  const briefPreview = (
+    <aside
+      aria-label="Your brief"
+      className="hidden w-full self-start rounded-card border border-line bg-shell/70 p-4 shadow-rest lg:sticky lg:top-2 lg:flex lg:flex-col lg:gap-4"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-muted">
+          <Receipt aria-hidden className="size-4.5 text-accent" weight="duotone" />
+          Your brief
+        </p>
+        <span className="rounded-full bg-inset px-2 py-0.5 text-caption text-ink-muted">
+          This tab
+        </span>
+      </div>
+      <div className="flex flex-col gap-1 border-b border-line pb-3">
+        <p className="text-caption text-ink-muted">Comparing</p>
+        <p className="text-callout font-semibold text-ink">
+          {categoryCard ? categoryCard.label : "Not chosen yet"}
+        </p>
+      </div>
+      <div className="flex flex-col gap-1 border-b border-line pb-3">
+        <p className="text-caption text-ink-muted">What we will price</p>
+        <p className="text-pretty text-callout font-medium text-ink">{baselineSummary}</p>
+        {priorityLabel && <p className="mt-1 text-caption text-ink-muted">{priorityLabel}</p>}
+      </div>
+      <div className="flex flex-col gap-2 border-b border-line pb-3">
+        <p className="text-caption text-ink-muted">Catches to lead with</p>
+        {selectedCatches.length > 0 ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {selectedCatches.map((label) => (
+              <li
+                key={label}
+                className="rounded-full bg-catch-soft px-2.5 py-1 text-caption font-medium text-catch"
+              >
+                {label}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-pretty text-callout text-ink-muted">
+            {category
+              ? "None picked yet. Every card still shows its catch first."
+              : "Pick a category to see the catches."}
+          </p>
+        )}
+      </div>
+      <p className="text-pretty text-caption text-ink-muted">
+        Nothing is sent until you tap Show side-by-side quotes.
+      </p>
+    </aside>
+  );
+
   return (
     <Dialog.Root open onOpenChange={(next) => (!next ? dismiss() : undefined)}>
       <Dialog.Portal>
@@ -943,10 +1009,10 @@ export function OnboardingFlow({
             }
             transition={spring.gentle}
             data-material="surface"
-            className="flex h-full max-h-[52rem] w-full max-w-2xl flex-col overflow-hidden sm:rounded-sheet border border-line bg-shell shadow-overlay"
+            className="flex h-full max-h-[52rem] w-full max-w-2xl flex-col overflow-hidden border border-line bg-shell shadow-overlay sm:h-auto sm:max-h-[min(52rem,92dvh)] sm:rounded-sheet lg:max-w-4xl"
           >
             <header className="shrink-0 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-              <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3">
+              <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 lg:max-w-4xl">
                 <span className="text-callout font-medium text-ink-muted">Quick setup</span>
                 <span className="flex items-center gap-2">
                   <span className="text-caption text-ink-subtle">Step {step} of 3</span>
@@ -968,7 +1034,7 @@ export function OnboardingFlow({
                 aria-valuemin={1}
                 aria-valuemax={3}
                 aria-valuenow={step}
-                className="mx-auto mt-2 flex w-full max-w-xl gap-1.5"
+                className="mx-auto mt-2 flex w-full max-w-xl gap-1.5 lg:max-w-4xl"
               >
                 {STEPS.map((segment) => (
                   <button
@@ -1013,31 +1079,34 @@ export function OnboardingFlow({
                 className="flex min-h-0 flex-1 flex-col"
               >
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                  <div className="flex min-h-full flex-col px-6 sm:px-8">
-                    <StepTransition
-                      step={step}
-                      direction={direction}
-                      instant={keyboardSteps}
-                      onEntered={focusStepHeading}
-                      className="mx-auto w-full max-w-xl py-3 [@media(max-height:700px)]:py-2"
-                    >
-                      <h2
-                        ref={(el) => {
-                          headingRefs.current[step] = el;
-                        }}
-                        tabIndex={-1}
-                        className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                  <div className="px-6 sm:px-8">
+                    <div className="mx-auto grid w-full max-w-xl gap-6 py-3 lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8 [@media(max-height:700px)]:py-2">
+                      <StepTransition
+                        step={step}
+                        direction={direction}
+                        instant={keyboardSteps}
+                        onEntered={focusStepHeading}
+                        className="w-full"
                       >
-                        {slideTitle(step)}
-                      </h2>
-                      {renderSlide(step)}
-                    </StepTransition>
+                        <h2
+                          ref={(el) => {
+                            headingRefs.current[step] = el;
+                          }}
+                          tabIndex={-1}
+                          className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                        >
+                          {slideTitle(step)}
+                        </h2>
+                        {renderSlide(step)}
+                      </StepTransition>
+                      {briefPreview}
+                    </div>
                   </div>
                 </div>
               </div>
 
               <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8 [@media(max-height:700px)]:pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:700px)]:pt-2">
-                <div className="mx-auto flex w-full max-w-xl flex-col gap-1">
+                <div className="mx-auto flex w-full max-w-xl flex-col gap-1 lg:max-w-4xl">
                   {/* Decorative restatement of the choices above: dropped on
                       short phones, where step 1's four rows need the height. */}
                   <div

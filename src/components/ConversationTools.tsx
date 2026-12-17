@@ -165,7 +165,7 @@ export function ConversationTools({
           <input
             type="search"
             aria-label="Search this conversation"
-            placeholder="Find a question or amount"
+            placeholder="Search this conversation"
             className="w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 text-body"
             value={query}
             onChange={(e) => lookup(e.target.value)}

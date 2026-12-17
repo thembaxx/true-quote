@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -20,6 +20,13 @@ import {
   projectMomentum,
   spring,
 } from "@/lib/motion";
+
+function readScrollEdges(el: HTMLElement): { top: boolean; bottom: boolean } {
+  return {
+    top: el.scrollTop <= 1,
+    bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
+  };
+}
 
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
@@ -73,6 +80,7 @@ export function Sheet({
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastScroll = useRef(0);
   const openerRef = useRef<HTMLElement | null>(null);
+  const [scrollEdges, setScrollEdges] = useState({ top: true, bottom: true });
 
   // These sheets are controlled (context state), so no Radix Trigger exists
   // for focus restore to return to: close would drop focus on <body> and a
@@ -103,10 +111,28 @@ export function Sheet({
     if (open && !startedRef.current) {
       startedRef.current = true;
       dragY.set(0);
+      const el = scrollRef.current;
+      const syncEdges = () => {
+        if (!el) return;
+        const next = readScrollEdges(el);
+        setScrollEdges((previous) =>
+          previous.top === next.top && previous.bottom === next.bottom ? previous : next,
+        );
+      };
       const frame = window.requestAnimationFrame(() => {
-        if (scrollRef.current) scrollRef.current.scrollTop = lastScroll.current;
+        if (el) el.scrollTop = lastScroll.current;
+        syncEdges();
       });
-      return () => window.cancelAnimationFrame(frame);
+      const observer =
+        el && typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
+      if (el && observer) {
+        observer.observe(el);
+        if (el.firstElementChild) observer.observe(el.firstElementChild);
+      }
+      return () => {
+        window.cancelAnimationFrame(frame);
+        observer?.disconnect();
+      };
     }
     if (!open) {
       gesture.current = null;
@@ -241,44 +267,62 @@ export function Sheet({
                     <span className="h-1 w-10 rounded-full bg-line-strong" />
                   </div>
 
-                  <div
-                    ref={scrollRef}
-                    onScroll={(event) => {
-                      lastScroll.current = event.currentTarget.scrollTop;
-                    }}
-                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
-                    data-sheet-scroll=""
-                  >
+                  <div className="relative flex min-h-0 flex-1 flex-col">
                     <div
-                      data-material="surface"
-                      onPointerDown={(event) => {
-                        if (window.matchMedia("(max-width: 639.98px)").matches) {
-                          beginDrag(event);
-                        }
+                      ref={scrollRef}
+                      onScroll={(event) => {
+                        const el = event.currentTarget;
+                        lastScroll.current = el.scrollTop;
+                        const next = readScrollEdges(el);
+                        setScrollEdges((previous) =>
+                          previous.top === next.top && previous.bottom === next.bottom
+                            ? previous
+                            : next,
+                        );
                       }}
-                      className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
-                        hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
-                      }`}
+                      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8"
+                      data-sheet-scroll=""
                     >
-                      <Dialog.Title
-                        className={hideHeaderTitle ? "sr-only" : "text-title-3 font-bold text-ink"}
+                      <div
+                        data-material="surface"
+                        onPointerDown={(event) => {
+                          if (window.matchMedia("(max-width: 639.98px)").matches) {
+                            beginDrag(event);
+                          }
+                        }}
+                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                          hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
+                        }`}
                       >
-                        {title}
-                      </Dialog.Title>
-                      <Dialog.Close asChild>
-                        <motion.button
-                          type="button"
-                          aria-label="Close"
-                          title="Close"
-                          whileTap={press}
-                          transition={spring.snappy}
-                          className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        <Dialog.Title
+                          className={
+                            hideHeaderTitle ? "sr-only" : "text-title-3 font-bold text-ink"
+                          }
                         >
-                          <X aria-hidden className="size-4.5" />
-                        </motion.button>
-                      </Dialog.Close>
+                          {title}
+                        </Dialog.Title>
+                        <Dialog.Close asChild>
+                          <motion.button
+                            type="button"
+                            aria-label="Close"
+                            title="Close"
+                            whileTap={press}
+                            transition={spring.snappy}
+                            className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            <X aria-hidden className="size-4.5" />
+                          </motion.button>
+                        </Dialog.Close>
+                      </div>
+                      <div className={hideHeaderTitle ? "pt-1" : "pt-4"}>{children}</div>
                     </div>
-                    <div className={hideHeaderTitle ? "pt-1" : "pt-4"}>{children}</div>
+                    <div
+                      aria-hidden
+                      data-scroll-fade=""
+                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-shell to-transparent transition-opacity duration-short ease-ui ${
+                        scrollEdges.bottom ? "opacity-0" : "opacity-100"
+                      }`}
+                    />
                   </div>
                   {footer && (
                     <div className="shrink-0 border-t border-line bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">

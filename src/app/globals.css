@@ -1350,6 +1350,38 @@
   background: #eee8ff;
   color: #6535bb;
 }
+/* Dark mode keeps the same three category tints but lowers their luminance
+   and lifts the glyph, so the tiles sit in the near-black canvas instead of
+   reading like light-mode assets dropped onto it. */
+[data-theme="dark"]
+  :is(.example-grid, [data-choices])
+  > :first-child
+  :is(.example-symbol, .choice-symbol) {
+  background: #3a1f2a;
+  color: #ffa3bb;
+}
+[data-theme="dark"]
+  :is(.example-grid, [data-choices])
+  > :nth-child(3)
+  :is(.example-symbol, .choice-symbol) {
+  background: #123027;
+  color: #6fe0b3;
+}
+[data-theme="dark"]
+  :is(.example-grid, [data-choices])
+  > :nth-child(4)
+  :is(.example-symbol, .choice-symbol) {
+  background: #282345;
+  color: #c9b8ff;
+}
+[data-theme="dark"] .entry-field {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.04),
+    0 18px 48px -18px rgb(0 0 0 / 0.6);
+}
+[data-theme="dark"] .example-symbol::after {
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.08);
+}
 @media (min-width: 720px) {
   .entry-field :is(textarea, .intent-content > div) {
     font-size: 1.125rem;

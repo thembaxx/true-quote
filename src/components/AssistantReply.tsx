@@ -244,7 +244,7 @@ export function AssistantReply({
       : report && !report.ok
         ? "Match failed"
         : awaitingDetails
-          ? "Waiting for details"
+          ? "One quick detail"
           : checked
             ? "Matched"
             : "Answer only";

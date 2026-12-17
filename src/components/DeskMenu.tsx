@@ -329,7 +329,22 @@ export function DeskMenu({
   );
 
   return (
-    <Sheet open={open} onClose={onClose} title="Settings">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Settings"
+      footer={
+        <motion.button
+          type="button"
+          onClick={onClose}
+          whileTap={press}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Done
+        </motion.button>
+      }
+    >
       <div className="flex flex-col gap-7 pb-2">
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>

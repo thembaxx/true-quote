@@ -993,7 +993,11 @@ export function IntentBar({
               Use saved household for medical aid
             </button>
           )}
-          {history && !reply && !busy && !value && (
+          {/* Once the dock collapses on a regular phone, drop the helper row
+              so the follow-up pill is the whole dock. At the 320px compact
+              breakpoint the row stays mounted: swapping it out mid-tap shifts
+              the pill under the finger and the tap lands off the field. */}
+          {history && !reply && !busy && !value && !(showCollapsed && !compact) && (
             <div
               className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
               onMouseDown={(e) => {
@@ -1003,22 +1007,24 @@ export function IntentBar({
               <button
                 type="button"
                 className="min-h-11"
+                title="Insert / for tools"
                 onClick={() => {
                   setValue("/");
                   focusField();
                 }}
               >
-                / Tools
+                Tools
               </button>
               <button
                 type="button"
                 className="min-h-11"
+                title="Insert @ for an offer"
                 onClick={() => {
                   setValue("@");
                   focusField();
                 }}
               >
-                @ Offer
+                Offer
               </button>
               {chatId && (
                 <WorkingArea
