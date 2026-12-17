@@ -11,6 +11,7 @@ import {
 import { SpeakerHigh, Pause, Play, Stop } from "@phosphor-icons/react";
 import { Sheet } from "./ui/Sheet";
 import { Select } from "./ui/Select";
+import { Slider } from "./ui/Slider";
 import { Checkbox } from "./ui/Checkbox";
 import { BET_VOICE } from "@/lib/bets";
 import {
@@ -416,28 +417,18 @@ function Settings({
             }
           />
         </div>
-        <label className="block">
-          <span className="flex justify-between font-medium">
-            Speaking speed <span className="tabular-nums">{speed.toFixed(1)}×</span>
-          </span>
-          <input
-            aria-label="Speaking speed"
-            className="block min-h-11 w-full"
-            type="range"
-            min="0.6"
-            max="1.6"
-            step="0.1"
-            value={speed}
-            onChange={(e) => {
-              stop();
-              setOptions({ ...options, speed: Number(e.target.value) });
-            }}
-          />
-          <span className="flex justify-between text-ink-subtle">
-            <span>Slower</span>
-            <span>Faster</span>
-          </span>
-        </label>
+        <Slider
+          label="Speaking speed"
+          value={speed}
+          min={0.6}
+          max={1.6}
+          step={0.1}
+          format={(value) => `${value.toFixed(1)}×`}
+          onChange={(value) => {
+            stop();
+            setOptions({ ...options, speed: value });
+          }}
+        />
         <button
           type="button"
           disabled={!ready}

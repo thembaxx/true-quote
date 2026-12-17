@@ -2,6 +2,7 @@
 
 import { readRand } from "@/lib/entry-values";
 import { useId, useState } from "react";
+import { EdgeAwareTooltip } from "./EdgeAwareTooltip";
 
 /**
  * Native range input, styled as one crisp track with a tactile accent thumb
@@ -46,7 +47,9 @@ export function Slider({
   // over the caret. Blur reverts the box to the committed value.
   const [draft, setDraft] = useState<string | null>(null);
   const text = format(value);
-  const pct = Math.min(Math.max(((value - min) / Math.max(max - min, 1)) * 100, 0), 100);
+  const fraction = Math.min(Math.max((value - min) / Math.max(max - min, 1), 0), 1);
+  const pct = fraction * 100;
+  const widestText = [format(min), format(max)].reduce((a, b) => (b.length > a.length ? b : a));
 
   return (
     <div className="group/slider flex flex-col gap-1">
@@ -59,6 +62,8 @@ export function Slider({
         </label>
         {numericConfig ? (
           <span className="flex items-center gap-2">
+            {/* Numeric sliders keep the exact entry; the edge-aware value label
+                is for the read-only output, where it replaces the header text. */}
             {numericConfig.prefix && (
               <span aria-hidden className="text-field text-ink-muted">
                 {numericConfig.prefix}
@@ -107,31 +112,35 @@ export function Slider({
               </span>
             )}
           </span>
-        ) : (
-          <output htmlFor={id} className="figure text-figure-row font-semibold text-ink">
-            {text}
-          </output>
-        )}
+        ) : null}
       </div>
-      <div className="relative flex h-11 items-center">
-        <span aria-hidden className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line">
+      <div className={numericConfig ? "relative" : "relative pt-8"}>
+        {!numericConfig && (
+          <EdgeAwareTooltip valueText={text} widestText={widestText} x={fraction} />
+        )}
+        <div className="relative flex h-11 items-center">
           <span
-            className="block h-full w-full rounded-full bg-accent-fill"
-            style={{ transform: `translateX(-${100 - pct}%)` }}
+            aria-hidden
+            className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line"
+          >
+            <span
+              className="block h-full w-full rounded-full bg-accent-fill"
+              style={{ transform: `translateX(-${100 - pct}%)` }}
+            />
+          </span>
+          <input
+            id={id}
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(event) => onChange(Number(event.target.value))}
+            aria-valuetext={text}
+            aria-describedby={hint ? hintId : undefined}
+            className="range-control relative z-10"
           />
-        </span>
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(event) => onChange(Number(event.target.value))}
-          aria-valuetext={text}
-          aria-describedby={hint ? hintId : undefined}
-          className="range-control relative z-10"
-        />
+        </div>
       </div>
       <div
         id={rangeId}

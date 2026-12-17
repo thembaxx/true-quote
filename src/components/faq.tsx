@@ -13,7 +13,7 @@ import {
   type GraphFrame,
 } from "@/components/ui/graph-frame";
 import { toneClass, type GraphPalette } from "@/lib/graph-motion";
-import { cn } from "@/lib/utils";
+import { FaqPanel, type FaqPanelItem } from "./ui/FaqPanel";
 import { Input } from "./ui/Input";
 
 type FaqEntry = {
@@ -94,6 +94,19 @@ function Faq({
         [entry.question, textOf(entry.answer)].join(" ").toLowerCase().includes(query),
       )
     : entries;
+  const items: FaqPanelItem[] = visible.map((entry) => {
+    const tone = entry.accent ? toneClass(palette, "primary") : "text-foreground";
+    return {
+      value: entry.question,
+      question: <span className={tone}>{entry.question}</span>,
+      answer: entry.answer ? (
+        <GraphProse className="text-body text-ink-muted">{entry.answer}</GraphProse>
+      ) : null,
+    };
+  });
+  const defaultOpen = query
+    ? (visible[0]?.question ?? null)
+    : (visible.find((entry) => entry.accent)?.question ?? visible[0]?.question ?? null);
 
   return (
     <Graph className={className} corner={corner} frame={frame} title={title}>
@@ -124,24 +137,11 @@ function Faq({
               : "No matches. Try a shorter phrase or clear the search."
             : ""}
         </p>
-        <ol role="list" className="divide-y divide-line">
-          {visible.map((entry) => {
-            const tone = entry.accent ? toneClass(palette, "primary") : "text-foreground";
-
-            return (
-              <li className="py-5 first:pt-0" key={entry.question}>
-                <div className="flex flex-col gap-2">
-                  <h3 className={cn("text-pretty text-title-3 font-semibold", tone)}>
-                    {entry.question}
-                  </h3>
-                  {entry.answer ? (
-                    <GraphProse className="text-body text-ink-muted">{entry.answer}</GraphProse>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <FaqPanel
+          key={`${query}|${visible.map((entry) => entry.question).join("\u0000")}`}
+          items={items}
+          defaultValue={defaultOpen}
+        />
       </GraphBody>
     </Graph>
   );
