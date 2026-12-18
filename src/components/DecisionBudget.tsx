@@ -23,7 +23,7 @@ export function DecisionBudget({
   const key = liveDraftKey(turnId, "decision-budget");
   const saved = useScenarioDraft(key);
   const [budget, setBudget] = useState(() =>
-    typeof saved?.budget === "number" ? readRand(String(saved.budget)) ?? initial : initial,
+    typeof saved?.budget === "number" ? (readRand(String(saved.budget)) ?? initial) : initial,
   );
   const [draft, setDraft] = useState(budget === undefined ? "" : String(budget));
   const [invalid, setInvalid] = useState(false);
@@ -56,9 +56,16 @@ export function DecisionBudget({
             }}
           />
         </label>
-        {invalid && <p className="text-catch" role="alert">Enter a budget in rand, for example 5 000.</p>}
+        {invalid && (
+          <p className="text-catch" role="alert">
+            Enter a budget in rand, for example 5 000.
+          </p>
+        )}
         <div className="flex flex-wrap gap-x-4">
-          <button type="submit" className="min-h-11 rounded-control border border-line-strong px-4 font-medium text-ink">
+          <button
+            type="submit"
+            className="min-h-11 rounded-control border border-line-strong px-4 font-medium text-ink"
+          >
             Check budget
           </button>
           {(budget !== initial || draft !== (initial === undefined ? "" : String(initial))) && (
@@ -76,10 +83,15 @@ export function DecisionBudget({
           )}
         </div>
       </form>
-      <p role="status" className={gap !== null && gap < 0 ? "font-semibold text-catch" : "font-semibold text-ink"}>
-        {gap !== null && budget !== undefined && keepMoneyTogether(
-          `${partial ? "Priced items only: " : ""}${gap === 0 ? "Exactly at" : `${formatZar(Math.abs(gap))} ${gap < 0 ? "over" : "under"}`} your ${formatZar(budget)} monthly budget.`,
-        )}
+      <p
+        role="status"
+        className={gap !== null && gap < 0 ? "font-semibold text-catch" : "font-semibold text-ink"}
+      >
+        {gap !== null &&
+          budget !== undefined &&
+          keepMoneyTogether(
+            `${partial ? "Priced items only: " : ""}${gap === 0 ? "Exactly at" : `${formatZar(Math.abs(gap))} ${gap < 0 ? "over" : "under"}`} your ${formatZar(budget)} monthly budget.`,
+          )}
       </p>
     </div>
   );

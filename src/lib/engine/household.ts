@@ -133,7 +133,9 @@ export function householdOptions(input: HouseholdInput) {
 
   const loan = input.loan;
   if (loan) {
-    options.credit = searchCredit(loan).options.map((option) => creditPart(option, loan.termMonths));
+    options.credit = searchCredit(loan).options.map((option) =>
+      creditPart(option, loan.termMonths),
+    );
     if (!options.credit.length) {
       unpriced.push({ category: "credit", reason: "No loan offer matched this amount and term." });
       caveats.push("No loan offer matched, so the total omits credit.");

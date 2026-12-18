@@ -2,10 +2,6 @@
   "name": "true-quote",
   "version": "0.1.0",
   "private": true,
-  "elyx": {
-    "root": "./design/preview/Root.tsx#QuoteDeskPreviewRoot",
-    "adapters": ["./design/preview/controls.adapter.ts"]
-  },
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
@@ -135,5 +131,11 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "elyx": {
+    "root": "./design/preview/Root.tsx#QuoteDeskPreviewRoot",
+    "adapters": [
+      "./design/preview/controls.adapter.ts"
+    ]
+  }
 }

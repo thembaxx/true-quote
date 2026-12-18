@@ -44,13 +44,13 @@ same engine row.
 Seeded medical transcript (`tests/fixtures/medical-transcript.json`), current uncommitted
 build from plan 043:
 
-| Viewport | Inline answer h / w | Figure | Primary CTA | Secondary | Composer top | Document height | First deck card | Defects |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 320 | 907 / 288 | 32px | top 684, bottom 728, 219w | top 736, bottom 780 | 778 | 3740 | - | secondary overlaps dock; composer placeholder wraps and clips; GP names truncate to 25px |
-| 360 | - | 32px | - | - | - | - | - | Medihelp GP row 65/67px |
-| 390 | 863 / 358 | 32px | top 660, bottom 704, 219w | top 712, 44px | 778 | 3291 | 1361 | catch text appears 2x; deck repeats answer; secondary is filled `#EDF0FF` |
-| 430 | - | 32px | top 635 | same row | - | - | - | primary and secondary share a row |
-| 1280 | 658 / 784 | 36px | right column | right column | - | 4607 | 1130 | 20rem right column truncates both GP names to 24px |
+| Viewport | Inline answer h / w | Figure | Primary CTA               | Secondary           | Composer top | Document height | First deck card | Defects                                                                                  |
+| -------- | ------------------- | ------ | ------------------------- | ------------------- | ------------ | --------------- | --------------- | ---------------------------------------------------------------------------------------- |
+| 320      | 907 / 288           | 32px   | top 684, bottom 728, 219w | top 736, bottom 780 | 778          | 3740            | -               | secondary overlaps dock; composer placeholder wraps and clips; GP names truncate to 25px |
+| 360      | -                   | 32px   | -                         | -                   | -            | -               | -               | Medihelp GP row 65/67px                                                                  |
+| 390      | 863 / 358           | 32px   | top 660, bottom 704, 219w | top 712, 44px       | 778          | 3291            | 1361            | catch text appears 2x; deck repeats answer; secondary is filled `#EDF0FF`                |
+| 430      | -                   | 32px   | top 635                   | same row            | -            | -               | -               | primary and secondary share a row                                                        |
+| 1280     | 658 / 784           | 36px   | right column              | right column        | -            | 4607            | 1130            | 20rem right column truncates both GP names to 24px                                       |
 
 Other confirmed facts:
 
@@ -285,7 +285,7 @@ Files: `src/components/AssistantReply.tsx`, `src/components/OfferPair.tsx`,
 
 - At 390: primary width equals answer content width, height >= 48, bottom <= 700px;
   composer top >= 778px. At 320: primary and secondary both fully above composer with
-  >= 12px gap (no overlap, no clipped secondary).
+  > = 12px gap (no overlap, no clipped secondary).
 - Exactly one filled `bg-accent-fill` control inside the answer before opening
   comparison; secondaries have transparent background.
 - Cadence toggle is below the primary in DOM and visually; ReadAloud is not between the

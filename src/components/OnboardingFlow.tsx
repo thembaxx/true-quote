@@ -890,9 +890,9 @@ export function OnboardingFlow({
             <Lock aria-hidden className="size-5" weight="bold" />
           </IconTile>
           <p className="text-footnote text-ink">
-            <span className="font-medium"> Optional, kept on this device.</span> You do not need an account or
-            phone number. These figures are sent only when you tap Show side-by-side quotes or
-            open a shared link.
+            <span className="font-medium"> Optional, kept on this device.</span> You do not need an
+            account or phone number. These figures are sent only when you tap Show side-by-side
+            quotes or open a shared link.
           </p>
         </div>
         {renderBaseline()}

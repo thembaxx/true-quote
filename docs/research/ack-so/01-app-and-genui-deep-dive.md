@@ -29,7 +29,7 @@ and the mobile layout.
 - Two surfaces shown side by side:
   - **Agents** (the chat itself) and
   - **Updates** (an inbox of agent posts that need you, are running, or are done).
-  - The Updates phone is actually a snapshot of the *same* state as the chat: "Chat and
+  - The Updates phone is actually a snapshot of the _same_ state as the chat: "Chat and
     Updates share a single receipt so either surface can undo a decision."
 - The audience is phone-first. Each section is one phone-height (`100svh`), with a
   single phone on mobile and a two-phone iMessage/Ack comparison on desktop.
@@ -38,11 +38,11 @@ and the mobile layout.
 
 **Fixed vocabulary, typed engines, model arranges.**
 
-- The LLM never emits raw HTML. It *arranges a fixed card vocabulary*, and each
+- The LLM never emits raw HTML. It _arranges a fixed card vocabulary_, and each
   agent has one `render(state)` function in `widgets.js`. That function is typed,
   deterministic code (`instinct`, `rollout`, `codex`, `flightChoices`, `boardy`,
   `grok`, `groceryList`, `research`, `devin`, `muse`).
-- Every number on screen is *computed* from a small data object, never written in
+- Every number on screen is _computed_ from a small data object, never written in
   prose by the model:
   - dinner: `pickup 8:00`, `drive 18`, `show 9:00` → arrival 8:18, buffer 42 min;
   - cart: `guests/6` multiplier → per-line cents → total;
@@ -66,18 +66,18 @@ the task detail sheet and the iOS-style message list.
 Each is a card inside the assistant turn, at the reply's surface, with no app chrome
 or frame around it.
 
-| Agent | Card | Interactions |
-| --- | --- | --- |
-| Instinct | Restaurant card: photo, name, ★4.4 → Google Maps, "Italian · $$$", address + Instagram links, "Mission · Tonight · Table for 4", 6:15/6:30/6:45 chips, "90 min to eat · Arrive 42 min early" | Time-slot chips change the derived "min to eat" line; primary button "Book table & 8 PM ride" |
-| Claude Code | Deploy card: status dot "Live at 5%", metric 0.2%, area chart with "Stop at 1%" dashed threshold, "Holding at 5% until you approve 25%" | "Deploy to 25%" (primary), "Roll back…" (secondary, opens a confirm step) |
-| Zuzu | Flight card: route art SEA→SFO, two nonstop options with extra cost, "Slide to pay $48" slider | Slide knob ≥90% completes; confirmation screen with the total before paying |
-| Boardy | Three founders: portrait, role/company, "Via X", checkbox per person; profile drill-in | Review intros, editable intro note, "Send 2 intros" |
-| Grok Bot | 386 replies → topic counts (184/126/76), tone chips (Friendly/Direct/Technical), one draft per topic | Tone chips swap the drafts; "View all drafts" expander |
-| Fo | Taco-night card: guest stepper, dish photos with servings, "4 items" receipt expander with line prices, "Order groceries · $54.68" | Stepper recomputes servings, line items and total |
-| Perplexity | Price table: Tool / Seat/mo / Monthly, 1 mo ↔ 12 mo toggle, finding sentence, "Download CSV", per-row source drill-in with the arithmetic "× 20 seats × 12 months" | Row → source screen with URL and "checked Dec 15, 2026" |
-| Devin | Sign-in fix: a real mini form rendered at two widths, Before/After toggle, "3 of 3 checks passed · Fits at 320, 390 and 430 px" | Merge… (disabled until checks pass), Request changes |
-| Muse | Listing carousel: photos + floor plan, heart save, counter "2 / 5", rent, "Keep looking" / "Ask for a tour" | Swipe + arrow keys; tour form with a disabled-until-typed Send |
-| Codex | PR list with status pills (Approved / In review) and an expander per row | Disclosure expand |
+| Agent       | Card                                                                                                                                                                                         | Interactions                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Instinct    | Restaurant card: photo, name, ★4.4 → Google Maps, "Italian · $$$", address + Instagram links, "Mission · Tonight · Table for 4", 6:15/6:30/6:45 chips, "90 min to eat · Arrive 42 min early" | Time-slot chips change the derived "min to eat" line; primary button "Book table & 8 PM ride" |
+| Claude Code | Deploy card: status dot "Live at 5%", metric 0.2%, area chart with "Stop at 1%" dashed threshold, "Holding at 5% until you approve 25%"                                                      | "Deploy to 25%" (primary), "Roll back…" (secondary, opens a confirm step)                     |
+| Zuzu        | Flight card: route art SEA→SFO, two nonstop options with extra cost, "Slide to pay $48" slider                                                                                               | Slide knob ≥90% completes; confirmation screen with the total before paying                   |
+| Boardy      | Three founders: portrait, role/company, "Via X", checkbox per person; profile drill-in                                                                                                       | Review intros, editable intro note, "Send 2 intros"                                           |
+| Grok Bot    | 386 replies → topic counts (184/126/76), tone chips (Friendly/Direct/Technical), one draft per topic                                                                                         | Tone chips swap the drafts; "View all drafts" expander                                        |
+| Fo          | Taco-night card: guest stepper, dish photos with servings, "4 items" receipt expander with line prices, "Order groceries · $54.68"                                                           | Stepper recomputes servings, line items and total                                             |
+| Perplexity  | Price table: Tool / Seat/mo / Monthly, 1 mo ↔ 12 mo toggle, finding sentence, "Download CSV", per-row source drill-in with the arithmetic "× 20 seats × 12 months"                           | Row → source screen with URL and "checked Dec 15, 2026"                                       |
+| Devin       | Sign-in fix: a real mini form rendered at two widths, Before/After toggle, "3 of 3 checks passed · Fits at 320, 390 and 430 px"                                                              | Merge… (disabled until checks pass), Request changes                                          |
+| Muse        | Listing carousel: photos + floor plan, heart save, counter "2 / 5", rent, "Keep looking" / "Ask for a tour"                                                                                  | Swipe + arrow keys; tour form with a disabled-until-typed Send                                |
+| Codex       | PR list with status pills (Approved / In review) and an expander per row                                                                                                                     | Disclosure expand                                                                             |
 
 Patterns across every card:
 
@@ -115,8 +115,8 @@ Patterns across every card:
   ink `#071E3D`, mist `#F2FAF9`; pill radius `999px`; Inter with body weight 450,
   heading 570, body leading 1.48 / tracking `-0.016em`, heading leading 1.08 /
   tracking `-0.046em`.
-- **Italic emphasis inside headings** for the second clause ("ready to *text*",
-  "Just tap what *needs you*", "Answer *with a tap*").
+- **Italic emphasis inside headings** for the second clause ("ready to _text_",
+  "Just tap what _needs you_", "Answer _with a tap_").
 - **The phone bezel is the only frame**; content inside is flat cards separated by
   hairline rules, not nested boxes.
 - The reply host is a Shadow DOM with a `ResizeObserver`-driven `--chat-scale`, so
@@ -177,15 +177,15 @@ Patterns across every card:
    card pattern rather than prose.
 8. **Expanders for the fine print** (checks, line items, waiting periods) with
    `aria-expanded`, opening scrolled into view.
-17. **A comparison strip that mirrors our cards side by side** (iMessage vs Ack
-    style), useful for marketing pages: same scenario, plain text vs generative
-    card, always paired with the source of each figure.
-9. **A "slide to confirm" affordance** only for genuinely consequential actions
-   (e.g. sharing contact details); typed forms stay typed forms.
-10. **A CSV download** of any comparison table with an explicit header row
+9. **A comparison strip that mirrors our cards side by side** (iMessage vs Ack
+   style), useful for marketing pages: same scenario, plain text vs generative
+   card, always paired with the source of each figure.
+10. **A "slide to confirm" affordance** only for genuinely consequential actions
+    (e.g. sharing contact details); typed forms stay typed forms.
+11. **A CSV download** of any comparison table with an explicit header row
     (Tool, Plan, Seats, rate, month total, 12-month total, Source, Checked,
     Assumptions) and a BOM for Excel.
-11. **State-aware status language** in the thread header ("Needs you", "Running",
+12. **State-aware status language** in the thread header ("Needs you", "Running",
     "Ready for review", "On the phone"), derived from card state, not written copy.
 
 **Later / design-system**
@@ -203,7 +203,7 @@ Patterns across every card:
 
 - **Slide-to-pay / payment completion UI.** Out of scope for QuoteDesk and against
   the "contact is never the price of admission" posture.
-- **Fake iMessage chrome inside a web page.** Ack can do it because it *is* a
+- **Fake iMessage chrome inside a web page.** Ack can do it because it _is_ a
   messenger; for us it would read as decoration. Our cards belong in the
   assistant turn, not inside a mock phone.
 - **Heavy illustrated scenery for its own sake.** It is beautiful but costs

@@ -71,7 +71,9 @@ it("keeps the draft and refers to the selected offer without making the amount a
   fireEvent.change(input, { target: { value: "Explain this." } });
   fireEvent.click(screen.getByText("Ask about a figure or check my budget"));
   fireEvent.click(screen.getByRole("button", { name: "Offer" }));
-  fireEvent.click(screen.getByRole("option", { name: `${offers[1].provider} · ${offers[1].name}` }));
+  fireEvent.click(
+    screen.getByRole("option", { name: `${offers[1].provider} · ${offers[1].name}` }),
+  );
   fireEvent.click(await screen.findByRole("button", { name: /Monthly cost/ }));
   expect(send).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(input);

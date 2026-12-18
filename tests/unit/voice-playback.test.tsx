@@ -132,14 +132,14 @@ it("previews only the sample and requires fresh consent when switching services"
   fireEvent.click(screen.getByRole("option", { name: "ElevenLabs" }));
   fireEvent.click(screen.getByRole("button", { name: "Playback voice" }));
   const playback = screen.getByRole("listbox", { name: "Playback voice" });
-  expect(within(playback).getAllByRole("option").map((o) => o.textContent)).toEqual([
-    "Sarah",
-    "George",
-    "Alice",
-  ]);
-  expect(within(playback).getByRole("option", { name: "Sarah" }).getAttribute("aria-selected")).toBe(
-    "true",
-  );
+  expect(
+    within(playback)
+      .getAllByRole("option")
+      .map((o) => o.textContent),
+  ).toEqual(["Sarah", "George", "Alice"]);
+  expect(
+    within(playback).getByRole("option", { name: "Sarah" }).getAttribute("aria-selected"),
+  ).toBe("true");
   expect((screen.getByText("Save settings") as HTMLButtonElement).disabled).toBe(true);
   expect(network).toHaveBeenCalledTimes(2);
 });

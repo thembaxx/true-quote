@@ -199,8 +199,7 @@ export function ScenarioStudio({
                     value=""
                     placeholder={`Keep current value · ${draft[k]}`}
                     onChange={(value) => {
-                      if (value !== "")
-                        edit({ ...draft, name: "", [k]: saved[Number(value)][k] });
+                      if (value !== "") edit({ ...draft, name: "", [k]: saved[Number(value)][k] });
                     }}
                     options={saved.map((t, i) => ({
                       value: String(i),

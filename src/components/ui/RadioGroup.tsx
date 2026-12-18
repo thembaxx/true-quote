@@ -50,11 +50,7 @@ export function RadioOption({
   const id = useId();
   return (
     <div
-      className={cn(
-        "flex min-h-11 items-center gap-3 py-2",
-        disabled && "opacity-60",
-        className,
-      )}
+      className={cn("flex min-h-11 items-center gap-3 py-2", disabled && "opacity-60", className)}
     >
       <RadioGroupPrimitive.Item
         id={id}

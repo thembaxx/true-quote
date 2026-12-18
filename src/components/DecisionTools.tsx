@@ -116,9 +116,7 @@ function ScenarioDiff({
               <Select
                 label={`Scenario ${i + 1}`}
                 value={String(indices[i])}
-                onChange={(value) =>
-                  choose(indices.map((x, j) => (i === j ? Number(value) : x)))
-                }
+                onChange={(value) => choose(indices.map((x, j) => (i === j ? Number(value) : x)))}
                 options={saved.map((item, n) => ({
                   value: String(n),
                   label: `${n + 1} · ${item.name} · ${item.visits} visits`,
@@ -642,48 +640,48 @@ function Decision({
           Decision summary and provider questions
         </summary>
         <div className="space-y-3 pt-1">
-        <p>
-          {productLabel(o.category, o.productId)} · {productSource(o.category, o.productId)}
-        </p>
-        <p>{inputs.join(" · ")}</p>
-        {caveats.map((c, i) => (
-          <p key={i}>{c}</p>
-        ))}
-        {prompts.map((q) => (
-          <label key={q} className="flex min-h-11 items-center gap-3 py-2">
-            <Checkbox
-              checked={done.includes(q)}
-              onCheckedChange={(checked) => {
-                setCopy("");
-                setDone(checked ? [...done, q] : done.filter((x) => x !== q));
-              }}
+          <p>
+            {productLabel(o.category, o.productId)} · {productSource(o.category, o.productId)}
+          </p>
+          <p>{inputs.join(" · ")}</p>
+          {caveats.map((c, i) => (
+            <p key={i}>{c}</p>
+          ))}
+          {prompts.map((q) => (
+            <label key={q} className="flex min-h-11 items-center gap-3 py-2">
+              <Checkbox
+                checked={done.includes(q)}
+                onCheckedChange={(checked) => {
+                  setCopy("");
+                  setDone(checked ? [...done, q] : done.filter((x) => x !== q));
+                }}
+              />
+              {q}
+            </label>
+          ))}
+          <button
+            type="button"
+            className={action}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(summary);
+                setCopy("Copied");
+              } catch {
+                setCopy("Select the text to copy it.");
+              }
+            }}
+          >
+            Copy summary and questions
+          </button>
+          <p role="status">{copy}</p>
+          {copy.startsWith("Select") && (
+            <Textarea
+              aria-label="Decision summary"
+              readOnly
+              value={summary}
+              onFocus={(e) => e.currentTarget.select()}
             />
-            {q}
-          </label>
-        ))}
-        <button
-          type="button"
-          className={action}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(summary);
-              setCopy("Copied");
-            } catch {
-              setCopy("Select the text to copy it.");
-            }
-          }}
-        >
-          Copy summary and questions
-        </button>
-        <p role="status">{copy}</p>
-        {copy.startsWith("Select") && (
-          <Textarea
-            aria-label="Decision summary"
-            readOnly
-            value={summary}
-            onFocus={(e) => e.currentTarget.select()}
-          />
-        )}
+          )}
         </div>
       </details>
     </div>
@@ -732,160 +730,160 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
         Compare with what I pay and set limits
       </summary>
       <div className="space-y-3 pt-1">
-      <p>
-        Compare the same cover or loan term. These checks compare monthly prices only. A missing
-        charge cannot pass a limit. Your entries stay in this reply.
-      </p>
-      {Object.entries(quote.values).map(([key, value]) => {
-        const label =
-          key === "baseline" ? "current payment" : options.find((o) => o.key === key)?.label;
-        return (
-          label && (
-            <button
-              key={key}
-              type="button"
-              className={action}
-              onClick={() => {
-                if (key === "baseline") setBaseline(value);
-                else setLimits({ ...limits, [key]: value });
-              }}
-            >
-              Use reviewed {label} · {formatZar(Number(value))}
-            </button>
-          )
-        );
-      })}
-      <ImportQuote
-        charges={options.map((o) => o.key)}
-        apply={(key, value) => {
-          if (key === "baseline") setBaseline(value);
-          else setLimits({ ...limits, [key]: value });
-        }}
-      />
-      <label className="block">
-        What I pay now per month (R)
-        <input
-          className={field}
-          inputMode="decimal"
-          value={baseline}
-          onChange={(e) => setBaseline(e.target.value)}
+        <p>
+          Compare the same cover or loan term. These checks compare monthly prices only. A missing
+          charge cannot pass a limit. Your entries stay in this reply.
+        </p>
+        {Object.entries(quote.values).map(([key, value]) => {
+          const label =
+            key === "baseline" ? "current payment" : options.find((o) => o.key === key)?.label;
+          return (
+            label && (
+              <button
+                key={key}
+                type="button"
+                className={action}
+                onClick={() => {
+                  if (key === "baseline") setBaseline(value);
+                  else setLimits({ ...limits, [key]: value });
+                }}
+              >
+                Use reviewed {label} · {formatZar(Number(value))}
+              </button>
+            )
+          );
+        })}
+        <ImportQuote
+          charges={options.map((o) => o.key)}
+          apply={(key, value) => {
+            if (key === "baseline") setBaseline(value);
+            else setLimits({ ...limits, [key]: value });
+          }}
         />
-      </label>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {options.map(({ key, label }) => (
-          <label key={key}>
-            {label} limit (R)
-            <input
-              inputMode="decimal"
-              className={field}
-              value={limits[key] ?? ""}
-              onChange={(e) => setLimits({ ...limits, [key]: e.target.value })}
-            />
-          </label>
-        ))}
-      </div>
-      <div role="status" className="space-y-3">
-        {invalid
-          ? "Enter amounts from zero to 100 000 000 with up to two decimal places."
-          : (baseline || selected.length > 0) && (
-              <>
-                <p>
-                  {matches.length} of {offers.length} options match.{" "}
-                  {matches.length === 0 && "Adjust a limit or clear your filters."}
-                </p>
-                {lower !== null && matches.length > 0 && (
-                  <p className="my-2 font-medium">
-                    {lower === 0
-                      ? "No matching option has a lower monthly payment."
-                      : lower === 1
-                        ? "One matching option costs less per month."
-                        : lower + " matching options cost less per month."}{" "}
-                    Check separate fees and restrictions before switching.
+        <label className="block">
+          What I pay now per month (R)
+          <input
+            className={field}
+            inputMode="decimal"
+            value={baseline}
+            onChange={(e) => setBaseline(e.target.value)}
+          />
+        </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {options.map(({ key, label }) => (
+            <label key={key}>
+              {label} limit (R)
+              <input
+                inputMode="decimal"
+                className={field}
+                value={limits[key] ?? ""}
+                onChange={(e) => setLimits({ ...limits, [key]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+        <div role="status" className="space-y-3">
+          {invalid
+            ? "Enter amounts from zero to 100 000 000 with up to two decimal places."
+            : (baseline || selected.length > 0) && (
+                <>
+                  <p>
+                    {matches.length} of {offers.length} options match.{" "}
+                    {matches.length === 0 && "Adjust a limit or clear your filters."}
                   </p>
-                )}
-                {ceiling !== null && ceiling > 0 && !baseline && selected.length === 1 && (
-                  <div className="my-3 space-y-3">
-                    <p>
-                      Monthly payment against your limit · {formatZar(ceiling)}. Separate charges
-                      still apply.
+                  {lower !== null && matches.length > 0 && (
+                    <p className="my-2 font-medium">
+                      {lower === 0
+                        ? "No matching option has a lower monthly payment."
+                        : lower === 1
+                          ? "One matching option costs less per month."
+                          : lower + " matching options cost less per month."}{" "}
+                      Check separate fees and restrictions before switching.
                     </p>
-                    {offers.map((o) => {
-                      const gap = monthlyGap(o.monthlyZar, limits.monthly)!;
-                      return (
-                        <div key={o.productId}>
-                          <p className="font-medium">{offerName(o)}</p>
-                          <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
-                          <div
-                            className="my-2 h-2 overflow-hidden rounded-full bg-inset"
-                            aria-hidden
-                          >
+                  )}
+                  {ceiling !== null && ceiling > 0 && !baseline && selected.length === 1 && (
+                    <div className="my-3 space-y-3">
+                      <p>
+                        Monthly payment against your limit · {formatZar(ceiling)}. Separate charges
+                        still apply.
+                      </p>
+                      {offers.map((o) => {
+                        const gap = monthlyGap(o.monthlyZar, limits.monthly)!;
+                        return (
+                          <div key={o.productId}>
+                            <p className="font-medium">{offerName(o)}</p>
+                            <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
                             <div
-                              className={
-                                "h-full origin-left rounded-full motion-safe:transition-transform duration-short " +
-                                (gap > 0 ? "bg-catch" : "bg-accent-fill")
-                              }
-                              style={{
-                                transform: "scaleX(" + Math.min(1, o.monthlyZar / ceiling) + ")",
-                              }}
-                            />
+                              className="my-2 h-2 overflow-hidden rounded-full bg-inset"
+                              aria-hidden
+                            >
+                              <div
+                                className={
+                                  "h-full origin-left rounded-full motion-safe:transition-transform duration-short " +
+                                  (gap > 0 ? "bg-catch" : "bg-accent-fill")
+                                }
+                                style={{
+                                  transform: "scaleX(" + Math.min(1, o.monthlyZar / ceiling) + ")",
+                                }}
+                              />
+                            </div>
+                            <p className="tabular-nums">
+                              {formatZar(o.monthlyZar)} a month ·{" "}
+                              {gap === 0
+                                ? "At limit"
+                                : formatZar(Math.abs(gap)) + (gap > 0 ? " over" : " left")}
+                            </p>
                           </div>
-                          <p className="tabular-nums">
-                            {formatZar(o.monthlyZar)} a month ·{" "}
-                            {gap === 0
-                              ? "At limit"
-                              : formatZar(Math.abs(gap)) + (gap > 0 ? " over" : " left")}
+                        );
+                      })}
+                    </div>
+                  )}
+                  {(ceiling === null || ceiling === 0 || !!baseline || selected.length > 1) &&
+                    matches.map((o) => {
+                      const gap = monthlyGap(o.monthlyZar, baseline);
+                      return (
+                        <div key={o.productId} className="space-y-1.5 border-b border-line py-3">
+                          <p className="font-medium">{offerName(o)}</p>
+                          <p className="text-catch">{o.finePrintCatch}</p>
+                          {options
+                            .filter(
+                              (x) =>
+                                x.key !== "monthly" &&
+                                (limits[x.key] ||
+                                  (x.key === "initiationFeeZar" &&
+                                    o.attributes?.[x.key] !== undefined)),
+                            )
+                            .map(({ key, label }) => (
+                              <p key={key}>
+                                {label} · {formatZar(o.attributes![key]!)}
+                              </p>
+                            ))}
+                          <p>
+                            {formatZar(o.monthlyZar)} a month
+                            {gap !== null &&
+                              (gap === 0
+                                ? " · Same as now"
+                                : " · " +
+                                  formatZar(Math.abs(gap)) +
+                                  (gap > 0 ? " more" : " less") +
+                                  " than now")}
                           </p>
                         </div>
                       );
                     })}
-                  </div>
-                )}
-                {(ceiling === null || ceiling === 0 || !!baseline || selected.length > 1) &&
-                  matches.map((o) => {
-                    const gap = monthlyGap(o.monthlyZar, baseline);
-                    return (
-                      <div key={o.productId} className="space-y-1.5 border-b border-line py-3">
-                        <p className="font-medium">{offerName(o)}</p>
-                        <p className="text-catch">{o.finePrintCatch}</p>
-                        {options
-                          .filter(
-                            (x) =>
-                              x.key !== "monthly" &&
-                              (limits[x.key] ||
-                                (x.key === "initiationFeeZar" &&
-                                  o.attributes?.[x.key] !== undefined)),
-                          )
-                          .map(({ key, label }) => (
-                            <p key={key}>
-                              {label} · {formatZar(o.attributes![key]!)}
-                            </p>
-                          ))}
-                        <p>
-                          {formatZar(o.monthlyZar)} a month
-                          {gap !== null &&
-                            (gap === 0
-                              ? " · Same as now"
-                              : " · " +
-                                formatZar(Math.abs(gap)) +
-                                (gap > 0 ? " more" : " less") +
-                                " than now")}
-                        </p>
-                      </div>
-                    );
-                  })}
-              </>
-            )}
-      </div>
-      <button
-        type="button"
-        className={action}
-        onClick={() => {
-          setBaseline("");
-          setLimits({});
-        }}
-      >
-        Clear filters
-      </button>
+                </>
+              )}
+        </div>
+        <button
+          type="button"
+          className={action}
+          onClick={() => {
+            setBaseline("");
+            setLimits({});
+          }}
+        >
+          Clear filters
+        </button>
       </div>
     </details>
   );

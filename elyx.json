@@ -1,17 +1,10 @@
 {
   "name": "QuoteDesk",
   "files": {
-    "include": [
-      ".",
-      ".next/elyx-preview.css"
-    ]
+    "include": [".", ".next/elyx-preview.css"]
   },
   "assets": {
-    "include": [
-      "design/assets",
-      "public",
-      "src/app"
-    ]
+    "include": ["design/assets", "public", "src/app"]
   },
   "fonts": {
     "include": [
@@ -20,9 +13,7 @@
     ]
   },
   "code": {
-    "include": [
-      "src/components/ui"
-    ]
+    "include": ["src/components/ui"]
   },
   "git": {
     "flow": "relaxed"
