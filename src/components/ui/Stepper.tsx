@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 
 /**
@@ -37,6 +37,7 @@ export function Stepper({
   inline?: boolean;
   format?: (value: number) => string;
 }) {
+  const reduce = useReducedMotion();
   const text = format(value);
   const [draft, setDraft] = useState<string | null>(null);
   const buttonClass =
@@ -45,13 +46,16 @@ export function Stepper({
   return (
     <div className={inline ? "flex items-center justify-between gap-1" : "flex flex-col gap-1"}>
       <span className="text-caption text-ink-subtle">{label}</span>
-      <div className={inline ? "flex w-36 shrink-0 items-center gap-1" : "flex items-center gap-2"}>
+      <div
+        data-stepper=""
+        className={inline ? "flex w-36 shrink-0 items-center gap-1" : "flex items-center gap-2"}
+      >
         <motion.button
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, value - step))}
-          whileTap={press}
+          whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           className={buttonClass}
         >
@@ -86,7 +90,7 @@ export function Stepper({
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + step))}
-          whileTap={press}
+          whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           className={buttonClass}
         >

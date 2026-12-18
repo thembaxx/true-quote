@@ -1,5 +1,9 @@
 "use client";
 
+import { CaretDown } from "@phosphor-icons/react";
+import { ProviderTile } from "./ui/ProviderMark";
+import { Figure } from "./ui/Figure";
+import { WhyThisPrice } from "./RateCardNote";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { CatchBlock } from "@/components/cards/CardExtras";
@@ -105,84 +109,110 @@ export function DecisionAnswer({
     return [{ label, value: display }];
   });
 
+  const ordered = [...offers].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+  function choose(productId: string) {
+    signal("decision-option-changed");
+    setId(productId);
+  }
+  const excess = selected.attributes?.excessZar;
+  const includesExcess =
+    excess !== undefined &&
+    selected.finePrintCatch
+      .match(/excess(?: of)? R[\d\s]+(?:\.\d+)?/i)?.[0]
+      .replace(/^excess(?: of)? /i, "")
+      .replace(/\s/g, "") === formatZar(excess).replace(/\s/g, "");
+
   return (
-    <section aria-label="Compare options" className="space-y-4 text-body">
-      {offers.length > 1 && (
-        <fieldset className="min-w-0">
-          <legend className="mb-2 font-semibold text-ink">Compare options</legend>
-          <div
-            className={
-              offers.length === 2
-                ? "grid grid-cols-1 gap-2 min-[360px]:grid-cols-2"
-                : "divide-y divide-line border-y border-line"
-            }
-          >
-            {[...offers]
-              .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity))
-              .map((offer) => (
+    <section
+      data-surface="reply"
+      aria-label="Compare options"
+      className="flex w-full max-w-[34rem] flex-col gap-3 rounded-card border border-line/80 bg-shell p-4 text-body"
+    >
+      {offers.length > 2 ? (
+        <div className="-my-2 flex flex-wrap items-center justify-between gap-x-2">
+          <span className="text-caption text-ink-subtle">{offers.length} options</span>
+          <label className="relative flex min-h-11 items-center gap-1 rounded-control font-medium text-accent focus-within:outline-2">
+            Change offer <CaretDown aria-hidden weight="bold" />
+            <select
+              aria-label="Change offer"
+              className="absolute inset-0 w-full cursor-pointer opacity-0"
+              value={selected.productId}
+              onChange={(event) => choose(event.target.value)}
+            >
+              {ordered.map((offer) => (
+                <option key={offer.productId} value={offer.productId}>
+                  {offerLabel(offer)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : (
+        offers.length === 2 && (
+          <fieldset className="min-w-0">
+            <legend className="sr-only">Compare options</legend>
+            <div className="grid gap-1 rounded-input bg-inset p-1 min-[360px]:grid-cols-2">
+              {ordered.map((offer) => (
                 <label
                   key={offer.productId}
-                  className={`flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control px-2.5 py-2 text-ink transition-colors duration-micro ease-ui has-checked:bg-accent-soft has-focus-visible:outline-2 has-focus-visible:outline-accent ${offers.length === 2 ? "border border-line has-checked:border-accent/40" : ""}`}
+                  className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-ink has-checked:bg-shell has-focus-visible:outline-2 has-focus-visible:outline-accent"
                 >
                   <input
                     type="radio"
                     name={optionGroup}
                     checked={selected.productId === offer.productId}
                     className="size-4 shrink-0 accent-accent-fill"
-                    onChange={() => {
-                      signal("decision-option-changed");
-                      setId(offer.productId);
-                    }}
+                    onChange={() => choose(offer.productId)}
                   />
-                  {offers.length > 2 && offer.rank !== undefined && (
-                    <span className="text-ink-muted">{offer.rank}.</span>
-                  )}
                   <span className="min-w-0 break-words">{offerLabel(offer)}</span>
                 </label>
               ))}
-          </div>
-        </fieldset>
+            </div>
+          </fieldset>
+        )
       )}
-      <div className="space-y-2" aria-live="polite">
-        <h2 className="text-provider font-semibold text-ink">{offerLabel(selected)}</h2>
-        <CatchBlock
-          variant="inline"
-          full
-          text={selected.finePrintCatch}
-          provider={selected.provider}
-          name={selected.name}
-        />
-        {selected.attributes?.excessZar !== undefined && (
-          <p className="font-semibold text-catch">
-            {formatZar(selected.attributes.excessZar)} excess per claim
-          </p>
-        )}
-        {hasAnnual && (
-          <Segmented
-            label="Price period"
-            value={cadence}
-            onValueChange={setCadence}
-            options={[
-              { value: "monthly", label: "Monthly" },
-              { value: "annual", label: "Annual" },
-            ]}
+      <div className="space-y-3" aria-live="polite">
+        <div key={selected.productId} className="flex items-center gap-3">
+          <ProviderTile name={selected.provider} size="md" />
+          <div className="min-w-0 break-words">
+            <h2 aria-label={offerLabel(selected)} className="text-provider font-semibold text-ink">
+              {selected.provider}
+            </h2>
+            <p className="text-callout text-ink-muted">{selected.name}</p>
+          </div>
+        </div>
+        <div className="rounded-input bg-catch-soft/60 px-3 py-2.5">
+          <CatchBlock
+            variant="inline"
+            full
+            text={selected.finePrintCatch}
+            provider={selected.provider}
+            name={selected.name}
           />
-        )}
-        <p className="figure text-figure font-semibold tabular-nums text-ink">
-          {formatZar(
-            annual ? (selected.annualTotalZar ?? selected.monthlyZar) : selected.monthlyZar,
+          {excess !== undefined && !includesExcess && (
+            <p className="font-semibold text-catch">{formatZar(excess)} excess per claim</p>
           )}
+        </div>
+        <div className="flex flex-wrap items-baseline gap-x-2" data-inline-figure>
+          <Figure
+            size="figure"
+            value={formatZar(
+              annual ? (selected.annualTotalZar ?? selected.monthlyZar) : selected.monthlyZar,
+            )}
+          />
           <span className="text-footnote font-normal text-ink-muted">
             {" "}
             / {annual ? "year" : "month"}
           </span>
-        </p>
+        </div>
         {annual && selected.annualShortfallZar !== undefined ? (
           <p className="text-ink-muted">
             Includes {formatZar(selected.annualShortfallZar)} in expected out-of-pocket care.
           </p>
         ) : !annual ? (
-          <p className="text-ink-muted">{priceScopeNote(selected.category).short}</p>
+          <p className="-mt-2 text-callout text-ink-muted">
+            {priceScopeNote(selected.category).short}
+          </p>
         ) : null}
       </div>
       {pair && second && (
@@ -219,10 +249,11 @@ export function DecisionAnswer({
       {checkBudget && (
         <DecisionBudget monthlyZar={selected.monthlyZar} initial={budget} turnId={turnId} />
       )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="flex flex-col items-center gap-1">
         <button
           type="button"
-          className={`min-h-11 rounded-control text-callout font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${loan ? "text-accent" : "bg-accent-fill px-4 text-on-accent"}`}
+          data-primary-action=""
+          className="min-h-12 w-full bg-accent-fill px-4 text-callout font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={(event) =>
             openOffer({
               ...selected,
@@ -234,7 +265,7 @@ export function DecisionAnswer({
             })
           }
         >
-          {loan ? "Review original offer" : "Review selected offer"}
+          {loan || insurance ? "Review original offer" : "Review selected offer"}
         </button>
         <button
           type="button"
@@ -243,9 +274,25 @@ export function DecisionAnswer({
             replyToOffer(selected, "selected offer", undefined, turnId, "selected-offer")
           }
         >
-          {loan ? "Ask about original offer" : "Ask about this offer"}
+          {loan || insurance ? "Ask about original offer" : "Ask about this offer"}
         </button>
       </div>
+      {hasAnnual && (
+        <Segmented
+          label="Price period"
+          value={cadence}
+          onValueChange={setCadence}
+          options={[
+            { value: "monthly", label: "Monthly" },
+            { value: "annual", label: "Annual" },
+          ]}
+        />
+      )}
+      <WhyThisPrice
+        offer={selected}
+        productId={selected.productId}
+        className="border-t border-line"
+      />
     </section>
   );
 }

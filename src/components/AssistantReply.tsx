@@ -177,6 +177,7 @@ export function AssistantReply({
   // The short answer above the deck carries the same price-period toggle when
   // every offer has an annual figure. The deck then drops its duplicate toggle.
   const inlineHasCadence = Boolean(
+    showInline &&
     inline?.best &&
     inline.offers.length > 0 &&
     inline.offers.every((offer) => offer.annualTotalZar !== undefined),
@@ -307,11 +308,9 @@ export function AssistantReply({
   const collapsibleDeck = Boolean(inlineActionsReady && inline.best);
   const [openTurn, setOpenTurn] = useState<string | null>(null);
   const comparisonOpen = collapsibleDeck && openTurn === message.id;
+  if (openTurn !== null && !comparisonOpen) setOpenTurn(null);
   useEffect(() => {
-    if (!comparisonOpen) {
-      setOpenTurn(null);
-      return;
-    }
+    if (!comparisonOpen) return;
     const deck = document.getElementById(deckId);
     deck?.focus({ preventScroll: true });
     deck?.scrollIntoView?.({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
@@ -319,7 +318,7 @@ export function AssistantReply({
   const compareAllAction = inlineActionsReady ? (
     <button
       type="button"
-      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 motion-safe:active:scale-[0.98] text-callout font-medium text-on-accent transition-[scale,background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 text-callout font-medium text-on-accent transition-[scale,background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       data-primary-action=""
       aria-expanded={comparisonOpen}
       aria-controls={comparisonOpen ? deckId : undefined}
@@ -452,12 +451,12 @@ export function AssistantReply({
                   gp={singleCall?.tool === "searchMedicalPlans" && !checkBudget && !comparePair}
                   initialVisits={initialVisits}
                   pair={comparePair}
-                  loan={loan}
+                  loan={!checkBudget && !comparePair ? loan : undefined}
                   insurance={
                     adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
                   }
                   budget={budget}
-                  checkBudget={checkBudget}
+                  checkBudget={checkBudget && !comparePair}
                   onSelectedOffer={onSelectedOffer}
                 />
               ) : null}

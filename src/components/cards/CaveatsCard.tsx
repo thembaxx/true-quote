@@ -1,6 +1,6 @@
 "use client";
 
-import { WarningCircle } from "@phosphor-icons/react";
+import { CaretDown, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -12,7 +12,7 @@ import {
 } from "@/lib/motion";
 
 /**
- * A tool's own assumptions and caveats, copied verbatim into the open. The
+ * A tool’s assumptions and caveats, copied verbatim. The
  * verifier refuses any item a tool in this turn did not return, so the card
  * can only restate the table's terms, never add new ones.
  */
@@ -29,6 +29,16 @@ export function CaveatsCard({
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
   if (items.length === 0) return null;
+  const long = items.length > 3;
+  const list = (rows: string[]) => (
+    <ul className="mt-3 flex list-disc flex-col gap-3 pl-5 text-callout text-ink-muted marker:text-accent">
+      {rows.map((item, index) => (
+        <li key={index} className="text-pretty">
+          {keepMoneyTogether(item)}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <motion.article
       data-surface="card"
@@ -45,13 +55,20 @@ export function CaveatsCard({
           <WarningCircle aria-hidden className="size-5 shrink-0 text-catch" weight="fill" />
           {title}
         </p>
-        <ul className="mt-3 flex list-disc flex-col gap-3 pl-5 text-callout text-ink-muted marker:text-accent">
-          {items.map((item, index) => (
-            <li key={index} className="text-pretty">
-              {keepMoneyTogether(item)}
-            </li>
-          ))}
-        </ul>
+        {list(long ? items.slice(0, 1) : items)}
+        {long && (
+          <details className="group mt-1">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-callout font-medium text-accent">
+              <span className="group-open:hidden">See {items.length - 1} more assumptions</span>
+              <span className="hidden group-open:inline">Show fewer assumptions</span>
+              <CaretDown
+                aria-hidden
+                className="motion-safe:transition-transform group-open:rotate-180"
+              />
+            </summary>
+            {list(items.slice(1))}
+          </details>
+        )}
       </div>
     </motion.article>
   );

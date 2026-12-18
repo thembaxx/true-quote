@@ -26,10 +26,12 @@ Rank and lowest price use neutral ink. Green identifies matched or confirmed inf
 
 | Viewport | Original document height | Collapsed height | Primary action bottom |
 | --- | ---: | ---: | ---: |
-| 320 × 720 | 3,740 px | 2,185 px | 578 px |
-| 360 × 780 | | 2,133 px | 578 px |
-| 390 × 844 | 3,291 px | 2,064 px | 639 px |
-| 430 × 932 | | 1,918 px | 613 px |
-| 1280 × 900 | 4,607 px | 1,771 px | 464 px |
+| 320 × 720 | 3,740 px | 1,528 px | 601 px |
+| 360 × 780 | | 1,524 px | 601 px |
+| 390 × 844 | 3,291 px | 1,546 px | 667 px |
+| 430 × 932 | | 1,521 px | 642 px |
+| 1280 × 900 | 4,607 px | 1,505 px | 488 px |
 
-Measured in Chromium with reduced motion and monthly prices. All five widths fit the page before and after expansion. The 390 px catch block measured 76 px. The 320 px secondary action ended 32 px above the composer.
+Measured in Chromium with reduced motion and monthly prices. All five widths fit the page before and after expansion. The 390 px catch block measured 76 px. The 320 px secondary action ended 9 px above the composer.
+
+The medical preview starts with the yearly plan’s GP visit count. Its comparison includes premiums and GP visits only. The annual price uses the full care mix. Long lists under **Worth knowing** show the first assumption and disclose the remaining items together. The catch stays ahead of the price.

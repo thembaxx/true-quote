@@ -616,7 +616,7 @@ export function LockQuoteSheet({
                   stamped
                 />
                 {bound.details && Object.keys(bound.details).length > 0 && (
-                  <dl className="mt-3 flex flex-col gap-1.5 rounded-row border border-line bg-shell px-4 py-3.5 shadow-rest">
+                  <dl className="mt-3 flex flex-col gap-1.5 rounded-row border border-line bg-shell px-4 py-3.5">
                     {Object.entries(bound.details).map(([id, value]) => (
                       <div key={id} className="flex items-baseline justify-between gap-3">
                         <dt className="text-caption text-ink-subtle">
@@ -699,7 +699,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-row border border-line bg-shell px-4 py-3.5 text-footnote text-ink shadow-rest"
+              className="flex items-start gap-2 rounded-row border border-line bg-shell px-4 py-3.5 text-footnote text-ink"
             >
               {callbackRecorded ? (
                 <CheckCircle

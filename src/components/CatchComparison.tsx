@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretDown } from "@phosphor-icons/react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { keepMoneyTogether } from "@/lib/keep-money";
 
@@ -13,7 +14,8 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
   return (
     <details data-catch-comparison="" className="w-full text-left">
       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        Compare catches across all {offers.length} options
+        Compare catches across all {offers.length} options{" "}
+        <CaretDown aria-hidden className="shrink-0" />
       </summary>
       <ul className="mt-1 flex flex-col divide-y divide-catch/20 rounded-input bg-catch-soft/55 px-3.5">
         {offers.map((offer) => (

@@ -30,6 +30,8 @@ export function InlineGpAdjustment({
   if (!result) return null;
   const equal = result.first === result.second;
   const cheaper = result.first < result.second ? best : second;
+  const label = (offer: InlineOffer) =>
+    best.provider === second.provider ? offer.name : offer.provider;
   const gap = Math.abs(result.first - result.second);
 
   return (
@@ -43,17 +45,18 @@ export function InlineGpAdjustment({
           max={MAX_GP_VISITS}
           onChange={setVisits}
         />
-        <dl className="grid min-w-0 flex-1 gap-0.5">
+        <span className="text-caption text-ink-muted">Premiums and GP visits only</span>
+        <dl className="grid min-w-0 grid-cols-2 divide-x divide-line">
           {[
             { offer: best, amount: result.first },
             { offer: second, amount: result.second },
           ].map(({ offer, amount }) => (
-            <div
-              key={offer.productId}
-              className="flex flex-wrap items-baseline justify-between gap-x-2"
-            >
-              <dt className="min-w-0 break-words text-footnote text-ink-muted">{offer.provider}</dt>
-              <dd className="figure shrink-0 text-footnote font-semibold text-ink">
+            <div key={offer.productId} className="min-w-0 first:pr-2 last:pl-3">
+              <dt className="min-w-0 break-words text-caption text-ink-muted">{label(offer)}</dt>
+              <dd
+                key={amount}
+                className="figure wrap-anywhere text-figure-row font-semibold text-ink"
+              >
                 {formatZar(amount)}
               </dd>
             </div>
@@ -63,7 +66,7 @@ export function InlineGpAdjustment({
       <p role="status" className="mt-1 text-footnote text-ink">
         {equal
           ? `Equal annual cost at ${visits} ${visits === 1 ? "visit" : "visits"}.`
-          : `${cheaper.provider}: ${formatZar(gap)} less a year`}
+          : `${label(cheaper)}: ${formatZar(gap)} less a year`}
       </p>
     </div>
   );

@@ -46,7 +46,7 @@ export function SimulateLivePanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5">
+      <div className="flex flex-col gap-4 rounded-row border border-line/60 bg-shell p-4 sm:p-5">
         <div>
           <p className="text-footnote font-medium text-ink">
             {plan.scheme} {plan.plan}

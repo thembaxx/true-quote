@@ -87,7 +87,7 @@ export function OfferPair({
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={open ? id : undefined}
         data-secondary-action=""
         className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-callout font-medium text-accent active:bg-inset"
         onClick={() => setOpen(!open)}

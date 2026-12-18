@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Check } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Segmented } from "@/components/ui/Segmented";
@@ -78,6 +78,17 @@ export function InlineResult({
   const [cadence, setCadence] = useCadencePreference();
   const view: FigureView = cadence === "annual" ? "year" : "month";
 
+  // Keep the tapped segment under the finger when the annual care line appears.
+  const period = useRef<HTMLDivElement>(null);
+  const previousTop = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (period.current && previousTop.current !== undefined) {
+      const delta = period.current.getBoundingClientRect().top - previousTop.current;
+      if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+    }
+    previousTop.current = undefined;
+  }, [cadence]);
+
   const best = summary.best;
 
   if (!best) {
@@ -153,7 +164,7 @@ export function InlineResult({
       animate={settled}
       transition={spring.gentle}
       data-surface="reply"
-      className="flex w-full max-w-[34rem] flex-col rounded-card border border-line/80 bg-shell p-4 shadow-rest gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 @min-[48rem]:py-5"
+      className="flex w-full max-w-[34rem] flex-col rounded-card border border-line/80 bg-shell p-4 shadow-rest gap-3 max-[379px]:gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 @min-[48rem]:py-5"
     >
       <div
         data-rank-caption=""
@@ -181,7 +192,7 @@ export function InlineResult({
       {/* Who the option is and what its catch says sit in one column; the
           figure, one adjustment and the primary action sit in the other. */}
       <div className="flex flex-col gap-2 @min-[48rem]:col-start-1 @min-[48rem]:row-start-2">
-        <div className="flex flex-col items-start gap-2 text-left">
+        <div className="flex flex-col items-start gap-3 max-[379px]:gap-2 text-left">
           <div className="flex w-full items-center gap-3.5">
             <ProviderTile name={best.provider} size="md" />
             <div className="min-w-0">
@@ -207,7 +218,7 @@ export function InlineResult({
         </div>
       </div>
 
-      <div className="flex flex-col min-w-0 gap-2 max-[379px]:gap-1 border-t border-line/70 pt-2 max-[379px]:pt-1 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-2 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
+      <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-2 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
         <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
           {/* The digits roll; the unit crossfades on the same beat so the
@@ -225,7 +236,7 @@ export function InlineResult({
             </motion.span>
           </AnimatePresence>
         </div>
-        <AnimatePresence initial={false}>
+        <AnimatePresence mode="popLayout" initial={false}>
           {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
             <motion.p
               key="annual-care"
@@ -252,7 +263,7 @@ export function InlineResult({
         )}
 
         {hasActions && (
-          <div className="flex w-full flex-col gap-2 max-[379px]:gap-0">
+          <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
             {primaryAction}
             {secondaryAction && (
               <div className="flex flex-wrap items-center justify-center">{secondaryAction}</div>
@@ -261,7 +272,7 @@ export function InlineResult({
         )}
         {hasAnnual && (
           <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
-            <div className="mt-1 shrink-0">
+            <div ref={period} className="shrink-0">
               {/* The same Segmented radio control (and the same words:
                   Monthly/Annual, label "Price period") the deck cadence
                   toggle uses, so the short answer and the cards it
@@ -269,7 +280,11 @@ export function InlineResult({
               <Segmented
                 label="Price period"
                 value={cadence}
-                onValueChange={setCadence}
+                onValueChange={(next) => {
+                  if (next === cadence) return;
+                  previousTop.current = period.current?.getBoundingClientRect().top;
+                  setCadence(next);
+                }}
                 options={[
                   { value: "monthly", label: "Monthly" },
                   { value: "annual", label: "Annual" },
@@ -280,7 +295,7 @@ export function InlineResult({
         )}
       </div>
 
-      <div className="border-t border-line/70 pt-3 @min-[48rem]:col-span-2 @min-[48rem]:row-start-3">
+      <div className="border-t border-line/70 pt-1 @min-[48rem]:col-span-2 @min-[48rem]:row-start-3">
         <CatchComparison offers={summary.offers} />
       </div>
 
@@ -299,10 +314,11 @@ export function InlineResult({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 text-callout text-ink-subtle @min-[48rem]:col-span-2 @min-[48rem]:row-start-6">
-        <WhyThisPrice productId={best.productId} />
-        <span>{productSource(best.category, best.productId)}</span>
-        {medicalAdjustment && <span>Annual premiums plus benchmark GP costs only.</span>}
+      <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2 @min-[48rem]:row-start-6">
+        <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
+        <span className="first-letter:uppercase">
+          {productSource(best.category, best.productId)}
+        </span>
       </div>
     </motion.section>
   );

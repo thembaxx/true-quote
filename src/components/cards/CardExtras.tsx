@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { WarningCircle } from "@phosphor-icons/react";
+import { CaretDown, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
@@ -297,7 +297,7 @@ export function CatchBlock({
               type="button"
               aria-expanded={catchExpanded}
               aria-controls={catchId}
-              className="relative text-footnote font-semibold text-accent after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 sm:hidden"
+              className="-my-2.5 inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-accent sm:hidden"
               onClick={toggleCatch}
             >
               {catchExpanded ? (
@@ -310,6 +310,7 @@ export function CatchBlock({
                   </span>
                 </>
               )}
+              <CaretDown aria-hidden className="shrink-0" />
             </button>
           )}
         </div>

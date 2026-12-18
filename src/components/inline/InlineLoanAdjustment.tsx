@@ -45,7 +45,9 @@ export function InlineLoanAdjustment({
             {termMonths !== inputs.termMonths && <p className="text-catch">{row.finePrintCatch}</p>}
             <p>Cost of credit {formatZar(row.totalCostZar)}</p>
             <strong>
-              Estimated {formatZar(row.monthlyTotalZar)} a month ·{" "}
+              {termMonths !== inputs.termMonths && (
+                <>Estimated {formatZar(row.monthlyTotalZar)} a month · </>
+              )}
               {formatZar(row.totalRepayableZar)} total repayable
             </strong>
           </>

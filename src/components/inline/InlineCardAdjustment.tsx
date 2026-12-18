@@ -26,8 +26,8 @@ export function InlineCardAdjustment({
       }).options.find((o) => o.offerId === offer.productId);
       return (
         <>
-          {row ? "Within" : "Outside"} this card’s published range of {formatZar(card.minLimitZar)}{" "}
-          to {formatZar(card.maxLimitZar)}.{" "}
+          {row ? "Within" : "Outside"} this table’s range of {formatZar(card.minLimitZar)} to{" "}
+          {formatZar(card.maxLimitZar)}.{" "}
           {row ? "Approval depends on the issuer." : "Try another limit."}
         </>
       );

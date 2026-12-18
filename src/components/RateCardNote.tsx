@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
+import type { InlineOffer } from "@/lib/inline-result";
+import { formatZar } from "@/lib/engine/money";
+import { ArrowSquareOut, CaretDown, SealCheck } from "@phosphor-icons/react";
 import { MEDICAL_PLANS, type MedicalPlan } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
@@ -83,9 +85,11 @@ export function savedCheckDueNote(
  */
 export function WhyThisPrice({
   productId,
+  offer,
   className = "",
 }: {
   productId: string;
+  offer?: InlineOffer;
   className?: string;
 }) {
   const source = rateCardFor(productId);
@@ -93,14 +97,24 @@ export function WhyThisPrice({
   if (!source || facts.length === 0) return null;
   return (
     <details data-why-price="" className={className}>
-      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-caption font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        Why this price?
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        Why this price? <CaretDown aria-hidden className="shrink-0" />
       </summary>
       <div className="mt-1 rounded-input bg-inset/60 px-3 py-3">
-        <p className="text-caption font-semibold text-ink">
+        <p className="text-callout font-semibold text-ink">
           The rate-table row behind every figure for {source.publisher}.
         </p>
-        <dl className="mt-2 flex flex-col divide-y divide-line/70 text-caption">
+        {offer?.productId === productId &&
+          offer.annualPremiumZar !== undefined &&
+          offer.annualShortfallZar !== undefined &&
+          offer.annualTotalZar !== undefined && (
+            <p className="mt-2 tabular-nums">
+              {formatZar(offer.annualPremiumZar)} in premiums +{" "}
+              {formatZar(offer.annualShortfallZar)} in expected care ={" "}
+              {formatZar(offer.annualTotalZar)} a year
+            </p>
+          )}
+        <dl className="mt-2 flex flex-col divide-y divide-line/70 text-callout">
           {facts.map((fact) => (
             <div key={fact.label} className="flex items-baseline justify-between gap-3 py-1.5">
               <dt className="text-ink-muted">{fact.label}</dt>
@@ -115,15 +129,14 @@ export function WhyThisPrice({
             href={source.meta.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-caption font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open the publisher&apos;s rate table
             <ArrowSquareOut aria-hidden className="size-3.5" />
           </a>
         )}
-        <p className="mt-1 text-caption text-ink-muted">
-          Figures are copied from this row and checked against it. Final terms sit with the
-          provider.
+        <p className="mt-1 text-callout text-ink-muted">
+          Estimates use the rates in this row. The provider confirms final terms.
         </p>
       </div>
     </details>

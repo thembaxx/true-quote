@@ -27,7 +27,11 @@ export function InlineInsuranceAdjustment({
         onChange={setCover}
       />
       <div role="status" className="mt-2 text-callout">
-        {row ? (
+        {row && cover === inputs.sumInsuredZar ? (
+          <p className="text-ink-muted">
+            {formatZar(row.annualPremiumZar)} a year for {formatZar(cover)} cover
+          </p>
+        ) : row ? (
           <>
             {row.finePrintCatch !== offer.finePrintCatch && (
               <p className="text-catch">{row.finePrintCatch}</p>

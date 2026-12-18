@@ -116,6 +116,13 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
+    // jsPDF imports these optional renderers dynamically. Our exports draw
+    // text, paths and JPEGs directly. Restore the relevant renderer before
+    // using doc.html() or doc.addSvgAsImage() in the browser.
+    resolveAlias: {
+      html2canvas: { browser: "./src/lib/unsupported-pdf-renderer.ts" },
+      canvg: { browser: "./src/lib/unsupported-pdf-renderer.ts" },
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

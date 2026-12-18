@@ -1,3 +1,4 @@
+import { DEFAULT_EVENT_MIX } from "./engine/medical";
 import type { Spec } from "@json-render/core";
 import { OFFER_NUMERIC_ATTRIBUTES, OFFER_CARD_TYPES } from "@/lib/verify/fields";
 
@@ -30,7 +31,9 @@ export function adjustmentFor(
     offers.length > 1 &&
     (tool === "planMedicalYear" || tool === "searchMedicalPlans")
   ) {
-    const visits = inputs.gpVisitsPerYear;
+    const visits =
+      inputs.gpVisitsPerYear ??
+      (tool === "planMedicalYear" ? DEFAULT_EVENT_MIX.gpVisitsPerYear : undefined);
     return {
       kind: "medical",
       gpVisitsPerYear: typeof visits === "number" && Number.isInteger(visits) ? visits : undefined,

@@ -41,10 +41,10 @@ export function EmptyState({
             type="button"
             disabled={!ready}
             onClick={() => dispatchFillIntent(prompt)}
-            className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xs py-2 text-left text-body text-ink-muted hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left text-body text-ink-muted transition-colors duration-micro hover:text-accent active:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span>{prompt}</span>
-            <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+            <ArrowUpRight aria-hidden className="size-4 shrink-0 text-ink-subtle" />
           </button>
         ))}
       </div>

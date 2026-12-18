@@ -61,10 +61,7 @@ export function RiskBalance({
   const max = Math.max(left.amountZar, right.amountZar, 1);
 
   return (
-    <section
-      aria-label={title}
-      className="rounded-row border border-line/60 bg-shell p-4 shadow-link-widget"
-    >
+    <section aria-label={title} className="rounded-row border border-line/60 bg-shell p-4">
       <p className="text-caption font-medium text-ink-subtle">{title}</p>
 
       {mode === "split" ? (

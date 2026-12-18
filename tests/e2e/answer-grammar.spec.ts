@@ -126,7 +126,14 @@ test.describe("Answer grammar", () => {
         );
       });
       test("changes the annual view without clipping", async ({ page }) => {
-        await page.getByRole("radio", { name: "Annual", exact: true }).click();
+        const annual = page.getByRole("radio", { name: "Annual", exact: true });
+        await annual.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        const before = (await annual.boundingBox())!.y;
+        await annual.click();
+        await expect(annual).toBeFocused();
+        await expect
+          .poll(async () => Math.abs((await annual.boundingBox())!.y - before))
+          .toBeLessThan(2);
         const hero = page.locator("[data-inline-figure]");
         await expect(hero).toContainText(/75\s?318/);
         await expect(hero).toContainText("/ year");
@@ -264,6 +271,19 @@ test.describe("Answer grammar", () => {
         },
       ]);
       await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+      if (tool === "searchInsuranceQuotes") {
+        const picker = page.getByRole("combobox", { name: "Change offer" });
+        const next = searchInsurance(car).quotes[1];
+        await picker.focus();
+        await picker.selectOption(next.planId);
+        await expect(picker).toBeFocused();
+        const reply = page.locator('[data-surface="reply"]');
+        await expect(reply.locator("[data-catch-block]")).toContainText(next.finePrintCatch);
+        await expect(reply.locator("[data-inline-figure]")).toContainText(
+          formatZar(next.monthlyPremiumZar),
+        );
+        await expect(reply.locator("[data-primary-action]")).toHaveText("Review original offer");
+      }
       await expect(page.locator("[data-catch-block]").first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     });

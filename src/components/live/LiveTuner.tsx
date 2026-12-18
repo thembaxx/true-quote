@@ -104,7 +104,7 @@ function LivePanelLoading({ cells }: { cells: PanelCell[] }) {
     <div
       role="status"
       aria-label="Loading adjustment controls"
-      className="flex flex-col gap-4 rounded-card border border-line/60 bg-shell p-4 shadow-link-widget sm:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line/60 bg-shell p-4 sm:p-5"
     >
       <span className="sr-only">Loading adjustment controls</span>
       <div className="flex items-start justify-between gap-3 sm:border-b sm:border-line/60 sm:pb-3">

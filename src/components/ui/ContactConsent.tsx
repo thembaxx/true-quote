@@ -30,7 +30,7 @@ export function ContactConsent({
     <div>
       <p className="text-title-3 font-bold text-ink">{heading}</p>
 
-      <dl className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface-raised shadow-link-widget">
+      <dl className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface-raised">
         {lines.map((line) => (
           <div key={line.label} className="flex items-baseline justify-between gap-4 px-4 py-3">
             <dt className="shrink-0 text-callout text-ink-muted">{line.label}</dt>

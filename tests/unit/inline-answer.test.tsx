@@ -52,6 +52,7 @@ describe("short answer", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(card.querySelectorAll("[data-inline-adjustment] dt.truncate")).toHaveLength(0);
     expect(card.querySelector("[data-rank-caption] .text-verify")).toBeNull();
+    expect((screen.getByLabelText("GP visits a year") as HTMLInputElement).value).toBe("4");
     const before = card.querySelector("[data-inline-adjustment] dl")!.textContent;
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
     expect(card.querySelector("[data-inline-adjustment] dl")!.textContent).not.toBe(before);

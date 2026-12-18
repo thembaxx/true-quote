@@ -19,38 +19,38 @@
   --color-brand-mark: #ffffff;
   --color-mark-bg: #203dbb;
   --color-mark-ink: #203dbb;
-  --color-canvas: #f8f8f5;
-  --color-canvas-light: #f8f8f5;
-  --color-canvas-deep: #efefeb;
+  --color-canvas: #f5f8f7;
+  --color-canvas-light: #f5f8f7;
+  --color-canvas-deep: #edf2f0;
   --color-surface: #ffffff;
-  --color-surface-1: #efefeb;
+  --color-surface-1: #edf2f0;
   --color-surface-2: #f4f4f1;
   --color-surface-raised: #ffffff;
-  --color-page: #f8f8f5;
+  --color-page: #f5f8f7;
   --color-shell: #ffffff;
-  --color-inset: #efefeb;
-  --color-muted: #efefeb;
-  --color-line: #dfdfd9;
+  --color-inset: #edf2f0;
+  --color-muted: #edf2f0;
+  --color-line: #dfe6e3;
   --color-line-strong: #828680;
-  --color-hairline: #dfdfd9;
+  --color-hairline: #dfe6e3;
   --color-hairline-mute: #99a7bc;
-  --color-divider-soft: #dfdfd9;
-  --color-surface-app: #efefeb;
+  --color-divider-soft: #dfe6e3;
+  --color-surface-app: #edf2f0;
   --color-link: #203dbb;
   --color-edge: #70756e;
-  --color-ink: #171918;
-  --color-ink-muted: #42473f;
-  --color-ink-subtle: #464b46;
+  --color-ink: #12201f;
+  --color-ink-muted: #3c4b48;
+  --color-ink-subtle: #404c4a;
   --color-ink-soft: #2d3432;
   --color-ls-gray: #99a7bc;
   --color-ink-faint: #99a7bc;
   --color-ink-mute: #56647b;
   --color-ink-disabled: #99a7bc;
   --color-accent: #203dbb;
-  --color-accent-fill: #203dbb;
+  --color-accent-fill: #103b68;
   --color-accent-deep: #102f8c;
   --color-accent-soft: #edf0ff;
-  --color-message: #edf0ff;
+  --color-message: #dcefe9;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
@@ -175,14 +175,14 @@
   --spacing-turn: 1.75rem; /* conversation turns */
   --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
+  --shadow-rest: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
   --shadow-lift: 0 2px 8px rgb(20 56 46 / 0.08);
   --shadow-overlay:
-    0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07),
+    0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16),
     0 22px 38px -20px rgb(35 71 53 / 0.157), 0 0 0 1px rgb(25 51 44 / 0.043);
-  --shadow-composer: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
+  --shadow-composer: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
+  --shadow-link-widget: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -238,7 +238,7 @@
   --color-ink-mute: #a9bad6;
   --color-ink-faint: #8295b4;
   --color-accent: #a4c5ff;
-  --color-accent-fill: #203dbb;
+  --color-accent-fill: #103b68;
   --color-accent-deep: #102f8c;
   --color-accent-soft: #222d4c;
   --color-message: #29343e;
@@ -1892,4 +1892,65 @@ html:has([data-lite]) .working-change {
 
 [data-surface="reply"] [data-primary-action] {
   border-radius: var(--radius-pill, 999px);
+}
+
+[data-surface="reply"] .text-provider {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+[data-surface="reply"] :is(.text-callout, .text-footnote) {
+  letter-spacing: -0.012em;
+}
+[data-surface="reply"] [role="radiogroup"][aria-label="Price period"] {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-input);
+  & [role="radio"] {
+    flex: 1;
+    padding-inline: 0.25rem;
+    border-radius: var(--radius-control);
+    & > span:first-child {
+      border-radius: inherit;
+    }
+  }
+}
+[data-inline-adjustment] [data-stepper] {
+  background: var(--color-shell);
+  border-radius: var(--radius-pill);
+  & button {
+    border: 0;
+    background: transparent;
+    border-radius: inherit;
+    color: var(--color-accent);
+    &:active {
+      background: var(--color-accent-soft);
+    }
+  }
+}
+[data-surface="reply"] summary {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-surface="reply"] :is(summary, button[aria-expanded]) > svg:last-child {
+    transition: transform var(--duration-short) var(--ease-ui);
+  }
+  [data-surface="reply"] details[open] > :not(summary),
+  [data-inline-adjustment] dd {
+    animation: draft-reveal var(--duration-short) var(--ease-ui);
+  }
+  [data-surface="reply"] button[data-primary-action] {
+    transition:
+      transform var(--duration-micro) var(--ease-ui),
+      background-color var(--duration-short) var(--ease-ui);
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+}
+:is([data-why-price], [data-catch-comparison])[open] > summary > svg,
+[data-catch-block] button[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
 }
