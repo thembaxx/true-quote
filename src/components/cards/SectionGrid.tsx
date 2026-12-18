@@ -988,10 +988,7 @@ export function SectionGrid({
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </motion.button>
                   </Tooltip>
-                  <div
-                    aria-hidden
-                    className="flex items-center gap-2.5 px-2 py-2"
-                  >
+                  <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
                     <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
                       {Math.min(active + 1, cardCount)} / {cardCount}
                     </span>

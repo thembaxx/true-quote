@@ -460,6 +460,12 @@ export function IntakeCard({
         {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
       </header>
 
+      {phase === "form" && (
+        <p className="max-w-wide text-footnote text-ink-subtle">
+          Used for this comparison only. Nothing is sent to a provider.
+        </p>
+      )}
+
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
         {phase === "form" && currentId ? (
           <motion.div

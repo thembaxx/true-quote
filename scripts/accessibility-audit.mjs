@@ -70,7 +70,7 @@ const summary = { base: BASE, checks: [], failures: [] };
   // Reading order on the first card: provider/plan, then the catch, then the
   // hero price — the catch is never after the flattering number.
   const firstCardText = await page
-    .locator('article[data-surface="card"]')
+    .locator('section[data-surface="reply"]')
     .first()
     .innerText()
     .catch(() => "");
@@ -115,7 +115,10 @@ const summary = { base: BASE, checks: [], failures: [] };
 
   const bodyText = await page.locator("body").innerText();
   check(/Step 1 of/.test(bodyText) || /Optional/.test(bodyText), "intake: step progress stated");
-  check(/Used only to price this comparison/.test(bodyText), "intake: trust line present");
+  check(
+    /Used for this comparison only\. Nothing is sent to a provider\./.test(bodyText),
+    "intake: trust line present",
+  );
 
   const controlCount = await page
     .locator(

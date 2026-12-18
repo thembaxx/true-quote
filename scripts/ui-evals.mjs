@@ -1382,7 +1382,9 @@ try {
         height: 800,
       });
       await openSeeded(page, freshTranscript(INTAKE));
-      await page.getByText(/Used only to price this comparison/).waitFor({ timeout: 25000 });
+      await page
+        .getByText(/Used for this comparison only\. Nothing is sent to a provider\./)
+        .waitFor({ timeout: 25000 });
       check(true, "intake: trust line present");
       const body = await bodyText(page);
       check(/Step \d of|Optional/.test(body), "intake: progress is stated");

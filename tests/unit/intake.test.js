@@ -1752,10 +1752,7 @@ const CASES = [
 
       // Generic "insurance" with no product named asks which kind first.
       const generic = missingRequiredDetails("insurance");
-      assert.ok(
-        generic.includes("insuranceProduct"),
-        "generic insurance asks which type",
-      );
+      assert.ok(generic.includes("insuranceProduct"), "generic insurance asks which type");
 
       // "cheap car insurance" is still a pricing request for car, not a picker.
       const cheap = missingRequiredDetails("cheap car insurance");
