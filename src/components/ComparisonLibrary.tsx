@@ -100,6 +100,7 @@ export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean
         <Button
           variant="primary"
           fullWidth
+          onClick={() => open(recent)}
           icon={<ArrowRight aria-hidden className="size-4 shrink-0" />}
         >
           Continue saved comparison

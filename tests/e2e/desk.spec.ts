@@ -693,7 +693,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
 
   await clickSettledCardButton(viewDetails);
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Shortlist quote/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Review offer/ })).toBeVisible();
   // The sheet carries the catch whole, the highlight, and the cover shares
   // the phone card withholds — Bonitas pays 89% of GP cover in the fixture.
   const sheetHasFullCatch = await page.evaluate(() => {

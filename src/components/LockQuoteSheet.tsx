@@ -318,7 +318,7 @@ export function LockQuoteSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Shortlist quote"
+      title="Review your offer"
       snap="tall"
       footer={
         bound ? undefined : (

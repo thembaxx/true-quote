@@ -807,7 +807,7 @@ describe("desk", () => {
       await viewDetails.click();
 
       await expect(screen.getByRole("dialog")).toBeVisible();
-      await expect(screen.getByRole("button", /Shortlist quote/)).toBeVisible();
+      await expect(screen.getByRole("button", /Review offer/)).toBeVisible();
       // The sheet carries the catch whole, the highlight, and the cover shares
       // the phone card withholds — Bonitas pays 89% of GP cover in the fixture.
       await expect

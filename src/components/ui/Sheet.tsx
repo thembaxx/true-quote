@@ -65,7 +65,7 @@ export function Sheet({
    * stays as the dialog's accessible name but is not drawn in the header. */
   hideHeaderTitle?: boolean;
   /** Pinned action bar at the sheet's foot, below the scroll area, so the
-   * one commit action (Shortlist quote) stays reachable at any scroll depth. */
+   * one commit action (Review this offer) stays reachable at any scroll depth. */
   footer?: ReactNode;
 }) {
   const gesture = useRef<{

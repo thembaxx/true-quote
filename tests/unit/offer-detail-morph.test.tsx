@@ -79,7 +79,7 @@ const viewDetails = () =>
 
 async function openAndExpect(probe: string) {
   await waitFor(() => expect(screen.getByTestId("offer-probe").textContent).toBe(probe));
-  expect(screen.getByRole("button", { name: /Shortlist quote for/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /Review offer for/ })).toBeTruthy();
 }
 
 async function closeSheet() {

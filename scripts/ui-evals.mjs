@@ -804,7 +804,7 @@ try {
       check(sheetText.includes("The catch"), "sheet: carries the catch");
       check(/rate card|rate table|indicative/i.test(sheetText), "sheet: carries provenance");
       check(
-        (await sheet.getByRole("button", { name: /Shortlist quote/i }).count()) > 0,
+        (await sheet.getByRole("button", { name: /Review offer/i }).count()) > 0,
         "sheet: shortlist action present",
       );
       await sheet.getByText("Why this price?").click();
@@ -870,7 +870,7 @@ try {
       // Unjournalled turn cannot lock: the server refusal is shown, no decision minted.
       await details.click();
       await sheet.waitFor({ timeout: 15000 });
-      await sheet.getByRole("button", { name: /Shortlist quote for/i }).click();
+      await sheet.getByRole("button", { name: /Review offer for/i }).click();
       const refusal = await poll(
         async () =>
           /not on the server record|did not approve|nothing was (locked|recorded)/i.test(

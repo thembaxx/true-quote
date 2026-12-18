@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { planShareText } from "@/lib/share-plan";
-import { ArrowBendUpLeft, Check, Copy, Lock, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowBendUpLeft, ArrowRight, Check, Copy, WarningCircle, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
@@ -173,16 +173,20 @@ export function OfferDetailSheet() {
             </motion.button>
           </p>
         )}
+        <p className="text-footnote text-ink-muted">
+          Review the offer and save a dated summary next. No callback is requested unless you choose
+          one.
+        </p>
         <Button
           fullWidth
           className="h-14"
           onClick={() => void lock()}
           loading={opening}
           disabled={opening}
-          icon={<Lock aria-hidden className="size-4" />}
-          aria-label={`Shortlist quote for ${offer.provider} ${offer.name}`}
+          icon={<ArrowRight aria-hidden className="size-4" />}
+          aria-label={`Review offer for ${offer.provider} ${offer.name}`}
         >
-          {opening ? "Checking against the rate table…" : "Shortlist quote"}
+          {opening ? "Checking against the rate table…" : "Review this offer"}
         </Button>
       </div>
     )

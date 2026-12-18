@@ -40,6 +40,27 @@ test.describe("Verified decisions", () => {
     await expect.poll(() => calls.length).toBe(1);
     expect(JSON.parse(calls[0]).messages.at(-1).parts[0].text).toContain("adults: 3");
   });
+  test("the preferred offer is visible before opening the decision journal", async ({ page }) => {
+    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByText("Review decision", { exact: true }).click();
+    await expect(page.getByRole("button", { name: "Preferred offer" })).toBeVisible();
+  });
+  test("a preferred offer survives reload after saving the decision", async ({ page }) => {
+    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByText("Review decision", { exact: true }).click();
+    await page.getByRole("button", { name: "Preferred offer" }).click();
+    await page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1).click();
+    await page.getByRole("button", { name: "Save decision" }).click();
+    await page.getByText("Decision saved on this device.").waitFor();
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.getByRole("button", { name: /Continue saved comparison/ }).click();
+    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByText("Review decision", { exact: true }).click();
+    await expect(page.getByRole("button", { name: "Preferred offer" })).not.toHaveText(
+      "Still deciding",
+    );
+  });
   test("a private decision survives reload and is excluded from the report", async ({ page }) => {
     await page.getByText("More comparison tools", { exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();

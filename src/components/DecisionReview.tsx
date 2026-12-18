@@ -10,6 +10,7 @@ import { keepTree, tabOnly } from "@/lib/branches";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { formatZar } from "@/lib/engine/money";
 import { PlanPicker } from "./PlanPicker";
+import { Button } from "./ui/Button";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
@@ -160,105 +161,114 @@ export function DecisionReview({
       <p className="text-ink-muted">
         Your notes stay private and are excluded from reports and partner reviews.
       </p>
-      <div className="block">
-        <span className="text-ink-muted">Compare by</span>
+      <section className="space-y-3">
+        <h3 className="font-semibold">Compare two offers</h3>
+        <div className="block">
+          <span className="text-ink-muted">Compare by</span>
+          <Select
+            label="Compare by"
+            value={state.field}
+            onChange={(value) => change({ ...state, field: value })}
+            options={[
+              { value: "monthlyZar", label: "Monthly cost" },
+              { value: "catch", label: "Restrictions" },
+              ...chargesFor(pair).map((c) => ({ value: c.key, label: c.label })),
+            ]}
+          />
+        </div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+          {pair.map((o, i) => (
+            <div key={o.productId} className="min-w-0 space-y-2">
+              <PlanPicker
+                label={"Offer " + (i + 1)}
+                offers={offers}
+                selected={o}
+                exclude={pair[1 - i].productId}
+                choose={(id) => {
+                  const next = state.pair.map((k, j) => (i === j ? id : k));
+                  change({
+                    ...state,
+                    pair: next,
+                    choice: "",
+                    field: compareDecision(
+                      next.map((k) => offers.find((o) => o.productId === k)!),
+                      state.field,
+                    )
+                      ? state.field
+                      : "monthlyZar",
+                  });
+                }}
+              />
+              <p className="rounded-input bg-catch-soft px-3 py-2 text-callout font-medium text-catch">
+                {keepMoneyTogether(o.finePrintCatch)}
+              </p>
+              {result.values.length > 0 && (
+                <p className="font-semibold tabular-nums">
+                  {result.label} · {formatZar(result.values[i])}
+                </p>
+              )}
+              {state.field !== "monthlyZar" && <p>{formatZar(o.monthlyZar)} a month</p>}
+              <details>
+                <summary className={button}>
+                  Private note · {o.name}
+                  {state.notes[o.productId] ? " (1)" : ""}
+                </summary>
+                <label className="block">
+                  Note for {o.name}
+                  <Textarea
+                    maxLength={600}
+                    className="min-h-24"
+                    value={state.notes[o.productId] ?? ""}
+                    onChange={(e) =>
+                      change({ ...state, notes: { ...state.notes, [o.productId]: e.target.value } })
+                    }
+                  />
+                </label>
+                {state.notes[o.productId] && (
+                  <button
+                    type="button"
+                    className={button}
+                    onClick={() => {
+                      const notes = { ...state.notes };
+                      delete notes[o.productId];
+                      set({ ...state, notes });
+                      restore({ id: o.productId, note: state.notes[o.productId] });
+                      say("Note removed. Save the decision to keep this change.");
+                    }}
+                  >
+                    Remove note
+                  </button>
+                )}
+              </details>
+            </div>
+          ))}
+        </div>
+        <p className="border-t border-line pt-3 font-semibold">{result.difference}</p>
+      </section>
+      <section className="space-y-2 border-t border-line pt-3">
+        <h3 className="font-semibold">Which offer fits you better?</h3>
+        <p className="text-ink-muted">
+          You can leave this as “Still deciding.” This preference is saved with your decision and
+          does not contact a provider.
+        </p>
         <Select
-          label="Compare by"
-          value={state.field}
-          onChange={(value) => change({ ...state, field: value })}
+          label="Preferred offer"
+          value={state.choice ?? ""}
+          onChange={(value) => change({ ...state, choice: value })}
           options={[
-            { value: "monthlyZar", label: "Monthly cost" },
-            { value: "catch", label: "Restrictions" },
-            ...chargesFor(pair).map((c) => ({ value: c.key, label: c.label })),
+            { value: "", label: "Still deciding" },
+            ...pair.map((o) => ({
+              value: o.productId,
+              label: `${o.provider} · ${o.name}`,
+            })),
           ]}
         />
-      </div>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        {pair.map((o, i) => (
-          <div key={o.productId} className="min-w-0 space-y-2">
-            <PlanPicker
-              label={"Choice " + (i + 1)}
-              offers={offers}
-              selected={o}
-              exclude={pair[1 - i].productId}
-              choose={(id) => {
-                const next = state.pair.map((k, j) => (i === j ? id : k));
-                change({
-                  ...state,
-                  pair: next,
-                  choice: "",
-                  field: compareDecision(
-                    next.map((k) => offers.find((o) => o.productId === k)!),
-                    state.field,
-                  )
-                    ? state.field
-                    : "monthlyZar",
-                });
-              }}
-            />
-            <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
-            {result.values.length > 0 && (
-              <p className="font-semibold tabular-nums">
-                {result.label} · {formatZar(result.values[i])}
-              </p>
-            )}
-            {state.field !== "monthlyZar" && <p>{formatZar(o.monthlyZar)} a month</p>}
-            <details>
-              <summary className={button}>
-                Private note · {o.name}
-                {state.notes[o.productId] ? " (1)" : ""}
-              </summary>
-              <label className="block">
-                Note for {o.name}
-                <Textarea
-                  maxLength={600}
-                  className="min-h-24"
-                  value={state.notes[o.productId] ?? ""}
-                  onChange={(e) =>
-                    change({ ...state, notes: { ...state.notes, [o.productId]: e.target.value } })
-                  }
-                />
-              </label>
-              {state.notes[o.productId] && (
-                <button
-                  type="button"
-                  className={button}
-                  onClick={() => {
-                    const notes = { ...state.notes };
-                    delete notes[o.productId];
-                    set({ ...state, notes });
-                    restore({ id: o.productId, note: state.notes[o.productId] });
-                    say("Note removed. Save the decision to keep this change.");
-                  }}
-                >
-                  Remove note
-                </button>
-              )}
-            </details>
-          </div>
-        ))}
-      </div>
-      <p className="border-t border-line pt-3 font-semibold">{result.difference}</p>
+      </section>
       <details className="space-y-3">
         <summary className={button}>
           Decision journal{state.savedAt ? " · " + state.savedAt : ""}
         </summary>
         <p>These entries stay private with your saved decision. Save after editing to keep them.</p>
-        <div className="block">
-          <span className="text-ink-muted">My preference</span>
-          <Select
-            label="My preference"
-            value={state.choice ?? ""}
-            onChange={(value) => change({ ...state, choice: value })}
-            options={[
-              { value: "", label: "Still deciding" },
-              ...pair.map((o) => ({
-                value: o.productId,
-                label: `${o.provider} · ${o.name}`,
-              })),
-            ]}
-          />
-        </div>
         <label className="block">
           Why I prefer it over the alternative
           <Textarea
@@ -317,17 +327,17 @@ export function DecisionReview({
           ? "Save the comparison and notes in this tab only."
           : "Saving keeps the conversation, selected pair and notes on this device. Delete the saved copy from the start screen."}
       </p>
-      <div className="flex flex-wrap gap-x-5">
-        <button
-          type="button"
-          className={button}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button
+          fullWidth
+          className="sm:w-auto"
           onClick={() => {
             save(state);
             restore(null);
           }}
         >
           Save decision
-        </button>
+        </Button>
         {undo && (
           <button
             type="button"
