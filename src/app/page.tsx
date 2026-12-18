@@ -1689,7 +1689,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                       <section
                         id="comparison"
                         aria-label="Comparison results"
-                        className="flex min-w-0 flex-col gap-7 scroll-mt-4"
+                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
                         data-working={busy || undefined}
                       >
                         {messages.map((message, index) => {

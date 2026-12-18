@@ -176,6 +176,7 @@
   --spacing-gutter: 1rem; /* mobile page gutter */
 
   --shadow-rest: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
+  --shadow-card: 0 1px 2px rgb(20 56 46 / 0.05), 0 10px 18px -14px rgb(20 56 46 / 0.2);
   --shadow-lift: 0 2px 8px rgb(20 56 46 / 0.08);
   --shadow-overlay:
     0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16),
@@ -255,6 +256,7 @@
   --color-on-verify: #0d2f1c;
   --color-sun: #ffffff;
   --color-scrim: rgb(0 0 0 / 0.68);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.18), 0 10px 18px -14px rgb(0 0 0 / 0.42);
   --shadow-rest: none;
   --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.35);
   --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
@@ -1284,14 +1286,11 @@
   background: var(--color-canvas-deep);
 }
 
-/* Flat by design: cards sit inside the conversation, so the surface is
- * carried by the canvas contrast and a hairline, not a drop shadow. */
-.card-specular {
-  box-shadow: none;
-}
-
-[data-theme="dark"] .card-specular {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+/* A restrained lift separates the card from the conversation without
+ * turning the answer into a detached deck. */
+.card-specular,
+[data-surface="card"] {
+  box-shadow: var(--shadow-card);
 }
 
 /* No hover lift on .card-specular: cards are not controls (their footer

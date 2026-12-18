@@ -401,17 +401,19 @@ export function AssistantReply({
   return (
     <OfferDetailProvider>
       <article className="assistant-turn relative flex flex-col gap-4">
-        {showInline && inline?.best && (
-          <div
-            data-quote-byline={inline.best.category}
-            className="flex max-w-[34rem] items-center gap-2 text-footnote text-ink-muted"
-          >
-            <BrandMark className="size-6" />
-            <span className="font-semibold text-ink">QuoteDesk</span>
-            <span aria-hidden>·</span>
-            <span>{inline.best.category === "credit" ? "Credit estimate" : "Comparison"}</span>
-          </div>
-        )}
+        <div
+          data-quote-byline={showInline ? inline?.best?.category : undefined}
+          className="flex max-w-[34rem] items-center gap-2 text-footnote text-ink-muted"
+        >
+          <BrandMark className="size-6" />
+          <span className="font-semibold text-ink">QuoteDesk</span>
+          {showInline && inline?.best && (
+            <>
+              <span aria-hidden>·</span>
+              <span>{inline.best.category === "credit" ? "Credit estimate" : "Comparison"}</span>
+            </>
+          )}
+        </div>
         {showInline &&
           inline?.best?.category === "credit" &&
           /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
