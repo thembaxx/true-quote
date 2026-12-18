@@ -21,6 +21,8 @@ import { readRand } from "@/lib/entry-values";
 import { replyToOffer } from "@/lib/refine-event";
 import { RateCardNote } from "./RateCardNote";
 import { useQuoteDrop } from "./QuoteDrop";
+import { Disclosure } from "./ui/Accordion";
+import { Button } from "./ui/Button";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 const control =
@@ -35,8 +37,12 @@ const questions = [
 ];
 export function Benefits({ offers, expanded }: { offers: InlineOffer[]; expanded?: boolean }) {
   return (
-    <details open={expanded}>
-      <summary className={action}>Compare benefit cover</summary>
+    <Disclosure
+      label="Compare benefit cover"
+      triggerClassName={action}
+      contentClassName="pb-0"
+      defaultOpen={expanded}
+    >
       <p className="text-catch">
         The listed shares can depend on networks, limits and provider charges. A missing share means
         the comparison cannot confirm it.
@@ -59,7 +65,7 @@ export function Benefits({ offers, expanded }: { offers: InlineOffer[]; expanded
           </div>
         ))}
       </dl>
-    </details>
+    </Disclosure>
   );
 }
 export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: boolean }) {
@@ -71,17 +77,22 @@ export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: 
     cost = readRand(fees);
   const result = now === null || cost === null ? null : switching(now, offer.monthlyZar, cost);
   return (
-    <details open={expanded} className="border-t border-line py-1">
-      <summary className={action}>Is switching worth it?</summary>
+    <Disclosure
+      label="Is switching worth it?"
+      triggerClassName={action}
+      className="border-t border-line py-1"
+      contentClassName="pb-0"
+      defaultOpen={expanded}
+    >
       <div className="space-y-3">
         <p>
           Compare equivalent cover at constant monthly prices. Include all cancellation and joining
           costs. Claims, increases and benefit changes are excluded.
         </p>
         {values.baseline && (
-          <button className={action} type="button" onClick={() => set(values.baseline)}>
+          <Button variant="primary" onClick={() => set(values.baseline)}>
             Use reviewed payment · {money(Number(values.baseline))}
-          </button>
+          </Button>
         )}
         <label className="block">
           Current monthly payment (R)
@@ -168,7 +179,7 @@ export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: 
           </p>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 export function DecisionLab({
@@ -303,8 +314,11 @@ export function DecisionLab({
           Restore previous priorities
         </button>
       )}
-      <details>
-        <summary className={action}>What could change the ranking?</summary>
+      <Disclosure
+        label="What could change the ranking?"
+        triggerClassName={action}
+        contentClassName="pb-0"
+      >
         <p>These checks use shared amounts only. Benefits and exclusions can still differ.</p>
         {alternatives.length === 0 ? (
           <p>No other offer has a lower amount on the shared measures.</p>
@@ -322,7 +336,7 @@ export function DecisionLab({
             );
           })
         )}
-      </details>
+      </Disclosure>
       <LimitInsight scope={scope} offers={offers} />
       {mode !== "Quick answer" && <TradeOff offers={offers} scope={scope} prioritise={change} />}
       <ScenarioStudio offers={offers} scope={scope} close={close} />
@@ -467,10 +481,15 @@ export function DecisionLab({
           </>
         )}
         {a.category !== "credit" && <Switching key={a.productId} offer={a} />}
-        <details>
-          <summary className={action}>
-            Before choosing · {checked.length} of {questions.length} checked
-          </summary>
+        <Disclosure
+          label={
+            <>
+              Before choosing · {checked.length} of {questions.length} checked
+            </>
+          }
+          triggerClassName={action}
+          contentClassName="pb-0"
+        >
           <p>Mark what you have confirmed for this pair. These checks stay in this view.</p>
           {questions.map((q, i) => (
             <label key={q} className="flex min-h-11 items-center gap-3">
@@ -483,7 +502,7 @@ export function DecisionLab({
               {q}
             </label>
           ))}
-        </details>
+        </Disclosure>
       </div>
     </section>
   );

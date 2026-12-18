@@ -1,18 +1,18 @@
 "use client";
 
 import { CaretDown } from "@phosphor-icons/react";
-import { ProviderTile } from "./ui/ProviderMark";
+import { QuoteLead } from "./QuoteLead";
 import { Figure } from "./ui/Figure";
 import { WhyThisPrice } from "./RateCardNote";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useState } from "react";
-import { CatchBlock } from "@/components/cards/CardExtras";
+import { useEffect, useState, useId } from "react";
+
 import { DecisionBudget } from "@/components/DecisionBudget";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Segmented } from "@/components/ui/Segmented";
-import { Stepper } from "@/components/ui/Stepper";
+import { InlineGpAdjustment } from "./InlineGpAdjustment";
 import { productSource } from "@/lib/categories";
-import { compareGp, MAX_GP_VISITS } from "@/lib/engine/explore";
+import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import type { InlineOffer } from "@/lib/inline-result";
 import { useCadencePreference } from "@/lib/ui-preferences";
@@ -67,6 +67,7 @@ export function DecisionAnswer({
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const optionGroup = useId();
+  const askDescription = useId();
   const draftKey = liveDraftKey(turnId, "decision-option");
   const draft = useScenarioDraft(draftKey);
   const [id, setId] = useState(() => draftString(draft, "id", first.productId) ?? first.productId);
@@ -94,7 +95,7 @@ export function DecisionAnswer({
     return () => onSelectedOffer?.(turnId, null);
   }, [first.productId, onSelectedOffer, selected, turnId]);
   const second = offers.find((offer) => offer.productId !== selected.productId);
-  const care = gp && second ? compareGp(selected, second, visits) : null;
+
   const hasAnnual = offers.every((offer) => offer.annualTotalZar !== undefined);
   const annual = hasAnnual && cadence === "annual";
   const source = productSource(selected.category, selected.productId);
@@ -114,85 +115,54 @@ export function DecisionAnswer({
     signal("decision-option-changed");
     setId(productId);
   }
-  const excess = selected.attributes?.excessZar;
-  const includesExcess =
-    excess !== undefined &&
-    selected.finePrintCatch
-      .match(/excess(?: of)? R[\d\s]+(?:\.\d+)?/i)?.[0]
-      .replace(/^excess(?: of)? /i, "")
-      .replace(/\s/g, "") === formatZar(excess).replace(/\s/g, "");
-
   return (
     <section
       data-surface="reply"
       aria-label="Compare options"
       className="flex w-full max-w-[34rem] flex-col gap-3 rounded-card border border-line/80 bg-shell p-4 text-body"
     >
-      {offers.length > 2 ? (
-        <div className="-my-2 flex flex-wrap items-center justify-between gap-x-2">
-          <span className="text-caption text-ink-subtle">{offers.length} options</span>
-          <label className="relative flex min-h-11 items-center gap-1 rounded-control font-medium text-accent focus-within:outline-2">
-            Change offer <CaretDown aria-hidden weight="bold" />
-            <select
-              aria-label="Change offer"
-              className="absolute inset-0 w-full cursor-pointer opacity-0"
-              value={selected.productId}
-              onChange={(event) => choose(event.target.value)}
-            >
-              {ordered.map((offer) => (
-                <option key={offer.productId} value={offer.productId}>
-                  {offerLabel(offer)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      ) : (
-        offers.length === 2 && (
-          <fieldset className="min-w-0">
-            <legend className="sr-only">Compare options</legend>
-            <div className="grid gap-1 rounded-input bg-inset p-1 min-[360px]:grid-cols-2">
-              {ordered.map((offer) => (
-                <label
-                  key={offer.productId}
-                  className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-ink has-checked:bg-shell has-focus-visible:outline-2 has-focus-visible:outline-accent"
-                >
-                  <input
-                    type="radio"
-                    name={optionGroup}
-                    checked={selected.productId === offer.productId}
-                    className="size-4 shrink-0 accent-accent-fill"
-                    onChange={() => choose(offer.productId)}
-                  />
-                  <span className="min-w-0 break-words">{offerLabel(offer)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )
+      {offers.length === 2 && (
+        <fieldset className="min-w-0">
+          <legend className="sr-only">Compare options</legend>
+          <div className="grid gap-1 rounded-input bg-inset p-1 min-[360px]:grid-cols-2">
+            {ordered.map((offer) => (
+              <label
+                key={offer.productId}
+                className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 py-2 text-ink has-checked:bg-shell has-focus-visible:outline-2 has-focus-visible:outline-accent"
+              >
+                <input
+                  type="radio"
+                  name={optionGroup}
+                  checked={selected.productId === offer.productId}
+                  className="size-4 shrink-0 accent-accent-fill"
+                  onChange={() => choose(offer.productId)}
+                />
+                <span className="min-w-0 break-words">{offerLabel(offer)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       )}
       <div className="space-y-3" aria-live="polite">
-        <div key={selected.productId} className="flex items-center gap-3">
-          <ProviderTile name={selected.provider} size="md" />
-          <div className="min-w-0 break-words">
-            <h2 aria-label={offerLabel(selected)} className="text-provider font-semibold text-ink">
-              {selected.provider}
-            </h2>
-            <p className="text-callout text-ink-muted">{selected.name}</p>
-          </div>
-        </div>
-        <div className="rounded-input bg-catch-soft/60 px-3 py-2.5">
-          <CatchBlock
-            variant="inline"
-            full
-            text={selected.finePrintCatch}
-            provider={selected.provider}
-            name={selected.name}
-          />
-          {excess !== undefined && !includesExcess && (
-            <p className="font-semibold text-catch">{formatZar(excess)} excess per claim</p>
+        <QuoteLead offer={selected} heading={offerLabel(selected)}>
+          {offers.length > 2 && (
+            <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-inset px-3 text-caption font-semibold text-verify focus-within:outline-2 focus-within:outline-accent">
+              {offers.length} offers <CaretDown className="size-3.5" aria-hidden weight="bold" />
+              <select
+                aria-label="Change offer"
+                className="absolute inset-0 w-full cursor-pointer opacity-0"
+                value={selected.productId}
+                onChange={(event) => choose(event.target.value)}
+              >
+                {ordered.map((offer) => (
+                  <option key={offer.productId} value={offer.productId}>
+                    {offerLabel(offer)}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </div>
+        </QuoteLead>
         <div className="flex flex-wrap items-baseline gap-x-2" data-inline-figure>
           <Figure
             size="figure"
@@ -218,27 +188,16 @@ export function DecisionAnswer({
       {pair && second && (
         <OfferPair key={selected.productId} offers={offers} first={selected} expanded />
       )}
-      {care && second && (
-        <div className="space-y-2 border-t border-line pt-3">
-          <Stepper
-            label="GP visits per year"
-            value={visits}
-            min={0}
-            max={MAX_GP_VISITS}
-            onChange={(next) => {
-              if (next !== visits) signal("decision-gp-changed");
-              setVisits(next);
-            }}
-          />
-          <p className="text-ink-muted">
-            Estimated annual premiums and benchmark GP costs only. Other care is not included.
-          </p>
-          <p role="status">
-            {offerLabel(selected)}: <strong>{formatZar(care.first)}</strong>
-            <br />
-            {offerLabel(second)}: <strong>{formatZar(care.second)}</strong>
-          </p>
-        </div>
+      {gp && second && (
+        <InlineGpAdjustment
+          best={selected}
+          offers={offers}
+          initial={visits}
+          onVisitsChange={(next) => {
+            if (next !== visits) signal("decision-gp-changed");
+            setVisits(next);
+          }}
+        />
       )}
       {insurance && !pair && (
         <InlineInsuranceAdjustment key={selected.productId} inputs={insurance} offer={selected} />
@@ -267,15 +226,25 @@ export function DecisionAnswer({
         >
           {loan || insurance ? "Review original offer" : "Review selected offer"}
         </button>
-        <button
-          type="button"
-          className="min-h-11 rounded-xs text-callout font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          onClick={() =>
-            replyToOffer(selected, "selected offer", undefined, turnId, "selected-offer")
-          }
-        >
-          {loan || insurance ? "Ask about original offer" : "Ask about this offer"}
-        </button>
+        <div className="quote-actions">
+          {!pair && second && (
+            <OfferPair key={selected.productId} offers={offers} first={selected} />
+          )}
+          <button
+            type="button"
+            aria-describedby={askDescription}
+            className="min-h-11 rounded-xs text-callout font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={() =>
+              replyToOffer(selected, "selected offer", undefined, turnId, "selected-offer")
+            }
+          >
+            Ask about it
+          </button>
+          <span id={askDescription} hidden>
+            {loan || insurance ? "Original offer · " : ""}
+            {offerLabel(selected)}
+          </span>
+        </div>
       </div>
       {hasAnnual && (
         <Segmented

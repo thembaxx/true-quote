@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/brand";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
@@ -8,6 +9,12 @@ import { useReducedMotion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ArrowClockwise, CaretDown, ChatCircleDots, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/Accordion";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
@@ -49,17 +56,21 @@ function ResultDetails({ label, children }: { label?: string; children: ReactNod
   const [visited, setVisited] = useState(false);
   if (!label) return <>{children}</>;
   return (
-    <details
+    <Accordion
+      type="single"
+      collapsible
       className="review-disclosure"
-      onToggle={(event) => {
-        if (event.currentTarget.open) setVisited(true);
+      onValueChange={(value) => {
+        if (value) setVisited(true);
       }}
     >
-      <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-accent">
-        {label}
-      </summary>
-      {visited && children}
-    </details>
+      <AccordionItem value="result">
+        <AccordionTrigger className="py-3 text-body font-medium text-accent">
+          {label}
+        </AccordionTrigger>
+        <AccordionContent>{visited && children}</AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
@@ -390,6 +401,24 @@ export function AssistantReply({
   return (
     <OfferDetailProvider>
       <article className="assistant-turn relative flex flex-col gap-4">
+        {showInline && inline?.best && (
+          <div
+            data-quote-byline={inline.best.category}
+            className="flex max-w-[34rem] items-center gap-2 text-footnote text-ink-muted"
+          >
+            <BrandMark className="size-6" />
+            <span className="font-semibold text-ink">QuoteDesk</span>
+            <span aria-hidden>·</span>
+            <span>{inline.best.category === "credit" ? "Credit estimate" : "Comparison"}</span>
+          </div>
+        )}
+        {showInline &&
+          inline?.best?.category === "credit" &&
+          /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
+            <p className="max-w-[34rem] text-callout text-catch">
+              This estimate uses personal loan rates. We don’t have vehicle finance rates.
+            </p>
+          )}
         {changed.length > 0 && (
           <p role="status" className="text-body text-catch">
             Rate source changed · {changed.join(", ")}. These figures belong to an earlier
@@ -399,7 +428,11 @@ export function AssistantReply({
         {statusText && (
           <p
             role="status"
-            className={`flex items-center gap-2 text-body ${halted ? "text-catch" : "text-ink-muted"}`}
+            className={
+              awaitingDetails && !halted
+                ? "sr-only"
+                : `flex items-center gap-2 text-body ${halted ? "text-catch" : "text-ink-muted"}`
+            }
           >
             {pending ? (
               <Dots tone="accent" />
@@ -461,20 +494,24 @@ export function AssistantReply({
                 />
               ) : null}
               {composed && text ? (
-                <details className="review-disclosure">
-                  <summary className="min-h-11 cursor-pointer py-3 text-body text-accent">
-                    Read the written reply
-                  </summary>
-                  <AIResponse
-                    content={keepMoneyTogether(text)}
-                    status="complete"
-                    className="min-w-0"
-                    onRegenerate={onRetry && !retrying ? onRetry : undefined}
-                  >
-                    <AIResponseContent />
-                    <AIResponseActions />
-                  </AIResponse>
-                </details>
+                <Accordion type="single" collapsible className="review-disclosure">
+                  <AccordionItem value="written">
+                    <AccordionTrigger className="py-3 text-body text-accent">
+                      Read the written reply
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <AIResponse
+                        content={keepMoneyTogether(text)}
+                        status="complete"
+                        className="min-w-0"
+                        onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                      >
+                        <AIResponseContent />
+                        <AIResponseActions />
+                      </AIResponse>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               ) : !composed && text ? (
                 <AIResponse
                   content={keepMoneyTogether(text)}

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { calendarFile, partnerBrief, priorities } from "@/lib/partner";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import { Select } from "./ui/Select";
+import { Disclosure } from "./ui/Accordion";
 import { Textarea } from "./ui/Textarea";
 const action = "min-h-11 text-left font-medium text-accent";
 const field =
@@ -35,16 +36,22 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
   }
   return (
     <div className="review-tools divide-y divide-line text-body">
-      <details>
-        <summary className={"cursor-pointer py-2 " + action}>
-          <UsersThree aria-hidden className="size-5 shrink-0" />
-          <span>Review with a partner</span>
-        </summary>
+      <Disclosure
+        label={
+          <>
+            <UsersThree aria-hidden className="size-5 shrink-0" />
+            <span>Review with a partner</span>
+          </>
+        }
+        triggerClassName={"cursor-pointer py-2 " + action}
+        contentClassName="pb-0"
+      >
         <HostRoom quotes={quotes} />
-        <details>
-          <summary className="min-h-11 cursor-pointer py-2 font-medium">
-            Share a text copy instead
-          </summary>
+        <Disclosure
+          label="Share a text copy instead"
+          triggerClassName="py-2 font-medium"
+          contentClassName="pb-0"
+        >
           <p>
             Only the preview is shared. The full chat and your household details stay out of it.
           </p>
@@ -90,13 +97,18 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
             )}
           </div>
           <p role="status">{status}</p>
-        </details>
-      </details>
-      <details>
-        <summary className={"cursor-pointer py-2 " + action}>
-          <CalendarBlank aria-hidden className="size-5 shrink-0" />
-          <span>Set a renewal reminder</span>
-        </summary>
+        </Disclosure>
+      </Disclosure>
+      <Disclosure
+        label={
+          <>
+            <CalendarBlank aria-hidden className="size-5 shrink-0" />
+            <span>Set a renewal reminder</span>
+          </>
+        }
+        triggerClassName={"cursor-pointer py-2 " + action}
+        contentClassName="pb-0"
+      >
         <p>The event contains no quote details.</p>
         <form
           onSubmit={(e) => {
@@ -137,7 +149,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
           </button>
           <p role="status">{download}</p>
         </form>
-      </details>
+      </Disclosure>
     </div>
   );
 }

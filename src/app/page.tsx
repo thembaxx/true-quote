@@ -69,7 +69,7 @@ const OnboardingFlow = dynamic(() =>
   import("@/components/OnboardingFlow").then((m) => m.OnboardingFlow),
 );
 import {
-  ComposerSlot,
+  ActiveIntake,
   IntakeProvider,
   QuoteProvider,
   type LockEvidence,
@@ -497,7 +497,6 @@ function DeskSession({ switched }: { switched: boolean }) {
   // Measured height of the sticky dock, so the main column's bottom padding
   // tracks the real dock (verdict, toasts, lock error, safe-area) instead of
   // the fixed pb-40/pb-48 guess that drifted whenever dock chrome appeared.
-  const [composerSlot, setComposerSlot] = useState<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const [dockHeight, setDockHeight] = useState(0);
 
@@ -1766,12 +1765,8 @@ function DeskSession({ switched }: { switched: boolean }) {
                               animate={{ opacity: 1 }}
                               className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
                             >
-                              <ComposerSlot
-                                value={
-                                  isLatest && !busy && !error && !haltedIds.has(message.id)
-                                    ? composerSlot
-                                    : null
-                                }
+                              <ActiveIntake
+                                value={isLatest && !busy && !error && !haltedIds.has(message.id)}
                               >
                                 <ReplyRecovery
                                   pending={status === "streaming" && isLatest}
@@ -1799,7 +1794,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     }
                                   />
                                 </ReplyRecovery>
-                              </ComposerSlot>
+                              </ActiveIntake>
                             </motion.div>
                           );
                         })}
@@ -1970,11 +1965,6 @@ function DeskSession({ switched }: { switched: boolean }) {
                             <div>
                               {" "}
                               <div className="min-w-0 flex-1">
-                                <div
-                                  ref={setComposerSlot}
-                                  data-composer-slot=""
-                                  className="empty:hidden"
-                                />
                                 <IntentBar
                                   chatId={chatId}
                                   profile={profile}

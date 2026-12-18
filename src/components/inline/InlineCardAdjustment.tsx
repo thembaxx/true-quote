@@ -49,20 +49,28 @@ export function InlineCardAdjustment({
     return (
       <>
         {amount !== inputs.monthlyPaymentZar && <p className="text-catch">{row.finePrintCatch}</p>}
-        <p>
-          Estimated cost {formatZar(row.totalCostZar)} · {formatZar(row.totalRepayableZar)} total
-          repayable
-        </p>
-        <strong>
+        <dl className="space-y-1 tabular-nums">
+          <div className="flex flex-wrap justify-between gap-x-2 text-ink-muted">
+            <dt>Estimated cost</dt>
+            <dd>{formatZar(row.totalCostZar)}</dd>
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
+            <dt>Total repayable</dt>
+            <dd>{formatZar(row.totalRepayableZar)}</dd>
+          </div>
+        </dl>
+        <p className="mt-2 border-t border-line pt-2 text-ink-muted">
           Balance {formatZar(inputs.balanceZar)} {end && <>to {formatZar(end.balanceZar)}</>} in{" "}
           {row.monthsToSettle} {row.monthsToSettle === 1 ? "month" : "months"}
-        </strong>
+        </p>
       </>
     );
   }
   return (
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 p-3">
       <Stepper
+        format={formatZar}
+        displayFormatted
         label={limit ? "Desired limit in rand" : "Monthly payment in rand"}
         min={100}
         max={1000000}

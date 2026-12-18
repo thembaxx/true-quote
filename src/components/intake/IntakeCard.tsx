@@ -1,25 +1,18 @@
 "use client";
 import { signal } from "@/lib/quality";
 
-import { createPortal } from "react-dom";
-import {
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-} from "react";
+import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
-import { ComposerSlot, useIntake } from "@/components/quote-context";
+import { ActiveIntake, useIntake } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
 import {
   ageFromDateOfBirth,
   deriveSteps,
   FIELDS,
+  isPickerField,
+  choiceLabel,
   formatIsoDateLong,
   validateStep,
   type FieldId,
@@ -28,6 +21,7 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { termOptions } from "@/lib/entry-values";
+import { BrandMark } from "@/components/brand";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -126,33 +120,10 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
       .map((age, index) => `Child ${index + 1}: ${typeof age === "number" ? age : "no age"}`)
       .join(" · ");
   }
+  if (isPickerField(id)) return choiceLabel(id, value) ?? String(value);
   if (id === "loanTerm") return `${Number(value)} months`;
   if (id === "selfEmployed") return value === true ? "Yes" : "No";
   return String(value);
-}
-
-/** Phone widths: the card sits in the conversation flow instead of the dock,
- * so its fields and buttons scroll with the page and never sit inside a
- * short inner scroller over the composer. */
-const NARROW_QUERY = "(max-width: 767px)";
-function subscribeNarrow(onChange: () => void): () => void {
-  try {
-    const query = window.matchMedia(NARROW_QUERY);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  } catch {
-    return () => {};
-  }
-}
-function getNarrow(): boolean {
-  try {
-    return window.matchMedia(NARROW_QUERY).matches;
-  } catch {
-    return false;
-  }
-}
-function getNarrowServer(): boolean {
-  return false;
 }
 
 const stepVariants = {
@@ -189,10 +160,8 @@ export function IntakeCard({
   submitLabel: string;
 }) {
   const { chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText } = useIntake();
-  const slot = useContext(ComposerSlot);
-  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowServer);
-  // Phones keep the card inline; wider screens fill the docked composer slot.
-  const docked = Boolean(slot) && !narrow;
+  const active = useContext(ActiveIntake);
+  const picker = fields.find(isPickerField);
   const [typing, setTyping] = useState(false);
   const draftKey = chatId && messageId ? `truequote.intake.${chatId}.${messageId}` : null;
   const safeFields = fields.filter((id) => Boolean(FIELDS[id]));
@@ -218,8 +187,14 @@ export function IntakeCard({
   const lastIndex = Math.max(steps.length - 1, 0);
   const stepIndex = Math.min(Math.max(step, 0), lastIndex);
   const currentId = phase === "form" ? steps[stepIndex] : undefined;
+  const selectedLabel = picker && choiceLabel(picker, answers[picker]);
+  const comparisonTitle = selectedLabel
+    ? selectedLabel + (picker === "insuranceProduct" ? " cover" : "")
+    : title;
+  const picking = currentId && isPickerField(currentId);
+  const productQuestion = selectedLabel ?? refillText;
   const currentValue = currentId ? answers[currentId] : undefined;
-  const { min, max } = termOptions(refillText);
+  const { min, max } = termOptions(productQuestion);
   const checkField = (id: FieldId, value: IntakeValue) =>
     id === "loanTerm" && typeof value === "number" && (value < min || value > max)
       ? { message: "Enter a term between " + min + " and " + max + " months." }
@@ -260,14 +235,17 @@ export function IntakeCard({
     // Reveal the step's controls above the docked composer (the section's
     // scroll margin reserves that height), instead of leaving the primary
     // button sitting under the frosted bar until the person scrolls.
-    if (docked) sectionRef.current?.scrollTo?.({ top: 0 });
-    else sectionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [focusKey, docked]);
+    sectionRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [focusKey]);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
     setBusyNotice(false);
     setAnswers((previous) => {
       const next: IntakeAnswers = { ...previous };
+      if ((id === "loanProduct" || id === "creditProduct") && value !== previous[id]) {
+        delete next.loanAmount;
+        delete next.loanTerm;
+      }
       if (value === undefined || value === null || value === "") delete next[id];
       else (next as Record<string, unknown>)[id] = value;
 
@@ -395,7 +373,11 @@ export function IntakeCard({
     advance();
   };
 
-  const progress = ((stepIndex + 1) / Math.max(steps.length, 1)) * 100;
+  // The loan term appears once a valid amount is entered. Keep the
+  // progress and action stable while a person types the first digit.
+  const stepCount =
+    steps.length + Number(currentId === "loanAmount" && !steps.includes("loanTerm"));
+  const progress = ((stepIndex + 1) / Math.max(stepCount, 1)) * 100;
   // An optional step left blank is a choice, not an unfinished answer, so the
   // primary control says what it will do. Nothing is hidden: the decline link
   // stays below the card.
@@ -405,7 +387,6 @@ export function IntakeCard({
     currentValue === "" ||
     (Array.isArray(currentValue) && currentValue.length === 0);
   const canSkip = Boolean(currentId && !FIELDS[currentId].required && currentEmpty);
-  const hasDraft = Boolean(draftKey) && Object.keys(answers).length > 0;
 
   // Once the answers are sent (or the person declines), the card has done its
   // work: it collapses to one line in the transcript instead of keeping the
@@ -418,11 +399,11 @@ export function IntakeCard({
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="flex w-full max-w-[36rem] flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5"
+        className="flex w-full max-w-[36rem] flex-wrap items-center gap-x-2 gap-y-1 py-1"
       >
         <h2 id={titleId} className="flex items-center gap-2 text-callout font-semibold text-ink">
           <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
-          {title}
+          {comparisonTitle}
         </h2>
         <p role="status" className="text-footnote text-ink-muted">
           {declined
@@ -449,21 +430,34 @@ export function IntakeCard({
       // level must carry them above it (measured: the user bubble otherwise
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
-      className={
-        docked
-          ? "relative flex max-h-[min(50dvh,28rem)] w-full flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-2"
-          : "relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card  sm:p-card-md"
-      }
+      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest sm:p-5"
     >
-      <header className="flex flex-col gap-1">
-        <h2 id={titleId} className="text-title-3 font-bold text-ink">
-          {title}
-        </h2>
+      <header className={picking || phase === "review" ? "sr-only" : "flex flex-col gap-2"}>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h2 id={titleId} className="text-footnote font-medium text-ink-muted">
+            {comparisonTitle}
+          </h2>
+          {currentId && (stepCount > 1 || !FIELDS[currentId].required) && (
+            <span className="text-caption tabular-nums text-ink-muted">
+              {stepCount > 1 && (
+                <>
+                  Step {stepIndex + 1} of {stepCount}
+                </>
+              )}
+              {!FIELDS[currentId].required && (stepCount > 1 ? " · Optional" : "Optional")}
+            </span>
+          )}
+        </div>
+        {phase === "form" && stepCount > 1 && (
+          <div aria-hidden className="h-1 overflow-hidden rounded-full bg-inset">
+            <motion.div
+              className="h-full origin-left rounded-full bg-accent-fill"
+              animate={{ scaleX: progress / 100 }}
+              transition={reduce ? { duration: 0 } : spring.snappy}
+            />
+          </div>
+        )}
         {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
-        <p className="text-caption text-ink-subtle">
-          Used only to price this comparison. No account or phone number needed, and nothing is sent
-          to a provider.
-        </p>
       </header>
 
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
@@ -479,53 +473,25 @@ export function IntakeCard({
             className="flex flex-col gap-4"
             onKeyDown={onKeyDown}
           >
-            {(steps.length > 1 || !FIELDS[currentId].required) && (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3 text-caption text-ink-subtle">
-                  <span className="tabular-nums">
-                    {steps.length > 1 && (
-                      <>
-                        Step {stepIndex + 1} of {steps.length}
-                        {!FIELDS[currentId].required && " · Optional"}
-                      </>
-                    )}
-                    {steps.length <= 1 && !FIELDS[currentId].required && <span>Optional</span>}
-                  </span>
-                  {hasDraft && (
-                    <span className="inline-flex shrink-0 items-center gap-1">
-                      <Check aria-hidden className="size-3" weight="bold" />
-                      Saved in this tab
-                    </span>
-                  )}
-                </div>
-                {steps.length > 1 && (
-                  <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                    <motion.div
-                      className="h-full w-full origin-left rounded-full bg-accent-fill"
-                      animate={{ scaleX: progress / 100 }}
-                      transition={reduce ? { duration: 0 } : spring.snappy}
-                    />
-                  </div>
-                )}
-              </div>
-            )}
-
             <div className="flex flex-col">
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="scroll-mt-24 text-title-3 font-bold text-ink outline-none"
+                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-tight text-ink outline-none"
               >
                 {FIELDS[currentId].question}
               </h3>
-              <p id={helperId} className="mt-1 max-w-[58ch] text-footnote text-ink-muted">
+              <p
+                id={helperId}
+                className={picking ? "sr-only" : "mt-1 max-w-[58ch] text-footnote text-ink-muted"}
+              >
                 {FIELDS[currentId].helper}
               </p>
 
               <div className="mt-3.5">
                 <IntakeField
                   key={currentId}
-                  question={refillText}
+                  question={productQuestion}
                   id={currentId}
                   value={currentValue}
                   answers={answers}
@@ -553,10 +519,11 @@ export function IntakeCard({
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className={picking && !currentValue ? "hidden" : "flex items-center gap-2"}>
               {stepIndex > 0 && (
                 <Button
                   variant="ghost"
+                  className="px-2 sm:px-4"
                   onClick={back}
                   disabled={declined || submitted}
                   icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
@@ -568,10 +535,10 @@ export function IntakeCard({
                 fullWidth
                 onClick={advance}
                 disabled={declined || submitted}
-                className="flex-1"
+                className="flex-1 rounded-full px-3 font-semibold"
                 icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
               >
-                {canSkip ? "Skip for now" : stepIndex === steps.length - 1 ? "Review" : "Continue"}
+                {canSkip ? "Skip for now" : stepIndex === stepCount - 1 ? "Review" : "Continue"}
               </Button>
             </div>
           </motion.div>
@@ -594,7 +561,7 @@ export function IntakeCard({
                   setDirection(1);
                   setPhase("review");
                 }}
-                className="flex-1"
+                className="flex-1 rounded-full px-3 font-semibold"
                 icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
               >
                 Review
@@ -622,7 +589,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="scroll-mt-24 text-title-3 font-bold text-ink outline-none"
+                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-tight text-ink outline-none"
               >
                 Check your details
               </h3>
@@ -697,6 +664,7 @@ export function IntakeCard({
             <div className="flex items-center gap-2 pt-1">
               <Button
                 variant="ghost"
+                className="px-2 sm:px-4"
                 onClick={back}
                 disabled={declined || submitted}
                 icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
@@ -707,7 +675,7 @@ export function IntakeCard({
                 fullWidth
                 onClick={submit}
                 disabled={submitted || declined || !allValid}
-                className="flex-1"
+                className="flex-1 rounded-full px-2 font-semibold"
               >
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
@@ -748,6 +716,12 @@ export function IntakeCard({
         ) : null}
       </AnimatePresence>
 
+      {!picking && phase === "form" && (
+        <p className="border-t border-line pt-3 text-caption text-ink-muted">
+          No account or phone number needed. Nothing goes to a provider.
+        </p>
+      )}
+
       {busyNotice && !submitted && !declined && (
         <p role="status" className="flex items-start gap-1.5 text-footnote text-ink-muted">
           <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-catch" weight="fill" />
@@ -770,17 +744,21 @@ export function IntakeCard({
             onClick={decline}
             whileTap={press}
             transition={spring.snappy}
-            className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="-my-1 inline-flex min-h-11 items-center self-center rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            I can&apos;t share these
+            {picking ? "Skip this question" : <>I can&apos;t share these</>}
           </motion.button>
         ))}
     </motion.section>
   );
-  if (!slot) return controls;
-  if (narrow) {
-    return (
-      <div className="flex w-full max-w-[36rem] flex-col gap-1">
+  if (!active) return controls;
+  return (
+    <div className="flex w-full max-w-[36rem] flex-col gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-footnote font-semibold text-ink">
+          <BrandMark className="size-6" />
+          QuoteDesk
+        </span>
         <button
           type="button"
           className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-accent underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -792,51 +770,10 @@ export function IntakeCard({
         >
           {typing ? "Resume details · " + title : "Type instead"}
         </button>
-        <div className="detail-resume" hidden={typing}>
-          {controls}
-        </div>
       </div>
-    );
-  }
-  return (
-    <>
-      <button
-        type="button"
-        className="min-h-11 text-left text-body font-medium text-accent"
-        onClick={() => {
-          setTyping(false);
-          requestAnimationFrame(() =>
-            sectionRef.current?.querySelector<HTMLElement>("input,button")?.focus(),
-          );
-        }}
-      >
-        {title} · Add a few details
-      </button>
-      {createPortal(
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={spring.gentle}
-          className="mb-1 rounded-input border border-line bg-shell"
-          data-docked-intake=""
-        >
-          <button
-            type="button"
-            className="min-h-11 w-full px-3 text-left text-callout font-medium text-accent"
-            aria-expanded={!typing}
-            onClick={() => {
-              setTyping(!typing);
-              if (!typing) document.getElementById("intent")?.focus();
-            }}
-          >
-            {typing ? "Resume details · " + title : "Type instead"}
-          </button>
-          <div className="detail-resume" hidden={typing}>
-            {controls}
-          </div>
-        </motion.div>,
-        slot,
-      )}
-    </>
+      <div className="detail-resume" hidden={typing}>
+        {controls}
+      </div>
+    </div>
   );
 }

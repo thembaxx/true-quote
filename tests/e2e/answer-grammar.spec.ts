@@ -283,6 +283,15 @@ test.describe("Answer grammar", () => {
           formatZar(next.monthlyPremiumZar),
         );
         await expect(reply.locator("[data-primary-action]")).toHaveText("Review original offer");
+        const cover = page.getByLabel(label, { exact: true });
+        const adjusted = { ...car, sumInsuredZar: 150000 };
+        const estimate = searchInsurance(adjusted).quotes.find((q) => q.planId === next.planId)!;
+        await cover.fill(String(adjusted.sumInsuredZar));
+        await cover.blur();
+        await expect(cover).toHaveValue(formatZar(adjusted.sumInsuredZar));
+        await expect(reply.locator("[data-inline-adjustment]")).toContainText(
+          formatZar(estimate.monthlyPremiumZar),
+        );
       }
       await expect(page.locator("[data-catch-block]").first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);

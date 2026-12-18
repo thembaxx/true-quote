@@ -293,7 +293,7 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card bg-shell p-4 sm:p-5"
+      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/80 bg-shell p-4 sm:p-5"
     >
       <header
         data-card-header=""
@@ -315,10 +315,10 @@ export function OfferCardShell({
           {rank ? (
             <span
               aria-hidden
-              className={`shrink-0 self-start rounded-md px-2 py-0.5 text-caption tabular-nums ${
+              className={`shrink-0 self-start rounded-full px-2.5 py-1 text-caption tabular-nums ${
                 rank === 1
-                  ? "border border-accent/20 bg-accent-soft font-semibold text-accent dark:border-accent/25"
-                  : "border border-line bg-inset/70 font-medium text-ink-subtle"
+                  ? "bg-inset font-semibold text-ink-muted"
+                  : "bg-inset font-medium text-ink-subtle"
               }`}
             >
               {String(rank).padStart(2, "0")}
@@ -329,7 +329,12 @@ export function OfferCardShell({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col pt-2">
+      <div data-card-body="" className="flex flex-col">
+        {kinds.includes("impact") && (
+          <div className="mb-3">
+            <ImpactSpotlight label={impactLabel ?? "Impact"} amountZar={impactZar} />
+          </div>
+        )}
         <MoneyPair
           primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
           cadence={showAnnual ? "/ year" : "/ month"}
@@ -344,11 +349,7 @@ export function OfferCardShell({
           </div>
         )}
         {kinds.map((kind) => {
-          if (kind === "impact") {
-            return (
-              <ImpactSpotlight key={kind} label={impactLabel ?? "Impact"} amountZar={impactZar} />
-            );
-          }
+          if (kind === "impact") return null;
           if (kind === "limit-range") {
             return (
               <LimitRangeBar
@@ -501,7 +502,7 @@ export function OfferCardShell({
           whileTap={press}
           transition={spring.snappy}
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
               : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"

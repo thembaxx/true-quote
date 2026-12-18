@@ -1,0 +1,103 @@
+"use client";
+import * as React from "react";
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { CaretDown } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+/**
+ * The desk's accordion: Radix owns the disclosure semantics (button trigger,
+ * aria-expanded, roving focus), the height motion and the tokens are ours.
+ * Use one root per disclosure group; a single standalone disclosure is a
+ * `type="single"` root with one item and `collapsible`.
+ */
+function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+  return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
+}
+function AccordionItem({
+  className,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+  return (
+    <AccordionPrimitive.Item
+      data-slot="accordion-item"
+      className={cn("min-w-0", className)}
+      {...props}
+    />
+  );
+}
+function AccordionTrigger({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  return (
+    <AccordionPrimitive.Header className="flex">
+      <AccordionPrimitive.Trigger
+        data-slot="accordion-trigger"
+        className={cn(
+          "group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-control py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <CaretDown
+          aria-hidden
+          className="size-4 shrink-0 transition-transform duration-short ease-ui group-data-[state=open]:rotate-180"
+        />
+      </AccordionPrimitive.Trigger>
+    </AccordionPrimitive.Header>
+  );
+}
+function AccordionContent({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  return (
+    <AccordionPrimitive.Content
+      data-slot="accordion-content"
+      className="overflow-hidden text-body"
+      {...props}
+    >
+      <div className={cn("pb-3", className)}>{children}</div>
+    </AccordionPrimitive.Content>
+  );
+}
+/**
+ * One standalone disclosure, the shape most inline `details` blocks had:
+ * a single collapsible item with a text trigger. Reach for the compound
+ * parts when a group shares state or the trigger is not plain text.
+ */
+function Disclosure({
+  label,
+  children,
+  className,
+  triggerClassName,
+  contentClassName,
+  defaultOpen = false,
+  onOpenChange,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  triggerClassName?: string;
+  contentClassName?: string;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  return (
+    <Accordion
+      type="single"
+      collapsible
+      defaultValue={defaultOpen ? "content" : undefined}
+      onValueChange={(value) => onOpenChange?.(Boolean(value))}
+      className={className}
+    >
+      <AccordionItem value="content">
+        <AccordionTrigger className={triggerClassName}>{label}</AccordionTrigger>
+        <AccordionContent className={contentClassName}>{children}</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent, Disclosure };

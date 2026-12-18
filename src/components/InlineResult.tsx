@@ -6,11 +6,11 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { CatchBlock } from "@/components/cards/CardExtras";
+import { QuoteLead } from "./QuoteLead";
 import { CatchComparison } from "@/components/CatchComparison";
 import { InlineGpAdjustment } from "@/components/InlineGpAdjustment";
 import { WhyThisPrice } from "@/components/RateCardNote";
-import { productLabel, productSource } from "@/lib/categories";
+import { productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, spring } from "@/lib/motion";
@@ -166,59 +166,22 @@ export function InlineResult({
       data-surface="reply"
       className="flex w-full max-w-[34rem] flex-col rounded-card border border-line/80 bg-shell p-4 shadow-rest gap-3 max-[379px]:gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 @min-[48rem]:py-5"
     >
-      <div
-        data-rank-caption=""
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 @min-[48rem]:col-span-2 @min-[48rem]:row-start-1"
-      >
-        <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
-          <span className="font-semibold tabular-nums">
-            {summary.count > 1
-              ? summary.basis === "rank"
-                ? "Top ranked"
-                : "Lowest price"
-              : "Short answer"}
-          </span>
-          <span aria-hidden>·</span>
-          <span className="break-words">{productLabel(best.category, best.productId)}</span>
-        </div>
-        {summary.count > 1 && (
-          <p className="text-caption tabular-nums text-ink-subtle">
-            {String(rank).padStart(2, "0")} <span className="text-ink-subtle/60">/</span>{" "}
-            {String(summary.count).padStart(2, "0")}
-          </p>
-        )}
-      </div>
-
-      {/* Who the option is and what its catch says sit in one column; the
-          figure, one adjustment and the primary action sit in the other. */}
-      <div className="flex flex-col gap-2 @min-[48rem]:col-start-1 @min-[48rem]:row-start-2">
-        <div className="flex flex-col items-start gap-3 max-[379px]:gap-2 text-left">
-          <div className="flex w-full items-center gap-3.5">
-            <ProviderTile name={best.provider} size="md" />
-            <div className="min-w-0">
-              {/* h2, not h3: this is the turn's first heading under the
-                  page h1, and the deck's own h2 follows as its sibling. */}
-              <h2 className="break-words font-sans text-provider font-semibold leading-snug text-ink">
-                {best.provider}
-              </h2>
-              <p className="break-words text-callout text-ink-muted">{best.name}</p>
+      <div className="flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
+        <QuoteLead offer={best}>
+          {summary.count > 1 && (
+            <div data-rank-caption="" className="text-right text-caption text-ink-muted">
+              <span className="block font-medium">
+                {summary.basis === "rank" ? "Top ranked" : "Lowest price"}
+              </span>
+              <span className="tabular-nums">
+                {rank} of {summary.count}
+              </span>
             </div>
-          </div>
-
-          {/* The catch precedes the figure itself: the flattering number
-            never outruns the fine print (same order as the full card). */}
-          <div className="w-full rounded-input bg-catch-soft/60 px-3 py-2.5 max-[379px]:px-2 max-[379px]:py-2">
-            <CatchBlock
-              variant="inline"
-              text={best.finePrintCatch || "Conditions unavailable. Check with the provider."}
-              provider={best.provider}
-              name={best.name}
-            />
-          </div>
-        </div>
+          )}
+        </QuoteLead>
       </div>
 
-      <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-2 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
+      <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
         <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
           {/* The digits roll; the unit crossfades on the same beat so the
@@ -265,9 +228,7 @@ export function InlineResult({
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
             {primaryAction}
-            {secondaryAction && (
-              <div className="flex flex-wrap items-center justify-center">{secondaryAction}</div>
-            )}
+            {secondaryAction && <div className="quote-actions">{secondaryAction}</div>}
           </div>
         )}
         {hasAnnual && (
@@ -295,12 +256,12 @@ export function InlineResult({
         )}
       </div>
 
-      <div className="border-t border-line/70 pt-1 @min-[48rem]:col-span-2 @min-[48rem]:row-start-3">
+      <div className="border-t border-line/70 pt-1 @min-[48rem]:col-span-2">
         <CatchComparison offers={summary.offers} />
       </div>
 
       {summary.metrics.length > 0 && (
-        <dl className="flex flex-col divide-y divide-line/70 @min-[48rem]:col-span-2 @min-[48rem]:row-start-4">
+        <dl className="flex flex-col divide-y divide-line/70 @min-[48rem]:col-span-2">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
           ))}
@@ -308,13 +269,13 @@ export function InlineResult({
       )}
 
       {best.highlight && (
-        <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2 @min-[48rem]:row-start-5">
+        <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2 @min-[48rem]:row-start-6">
+      <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2">
         <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
         <span className="first-letter:uppercase">
           {productSource(best.category, best.productId)}

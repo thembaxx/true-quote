@@ -8,6 +8,7 @@ import { commonGround, priorities, sharedOffers, type RoomView, type Vote } from
 import type { SavedQuote } from "@/lib/saved-quotes";
 import { formatZar, toZar, toCents } from "@/lib/engine/money";
 import { Select } from "./ui/Select";
+import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 const primary =
@@ -349,8 +350,12 @@ export function LivePartner({
       )}
       {view && !view.readOnly && mine && other && (
         <>
-          <details className="border-b border-line">
-            <summary className={action}>Find common ground · {commonGround(view).length}</summary>
+          <Disclosure
+            label={<>Find common ground · {commonGround(view).length}</>}
+            triggerClassName={action}
+            className="border-b border-line"
+            contentClassName="pb-0"
+          >
             <p>
               Includes offers you both picked or marked Interested with no outstanding concerns in
               reactions. Check the actual terms together.
@@ -389,16 +394,15 @@ export function LivePartner({
             {!commonGround(view).length && (
               <p>Review the same offer together and mark your reactions below.</p>
             )}
-          </details>
+          </Disclosure>
           {!!view.changes?.length && (
-            <details>
-              <summary className={action}>Recent activity</summary>
+            <Disclosure label="Recent activity" triggerClassName={action} contentClassName="pb-0">
               {view.changes.map((c, i) => (
                 <p key={i}>
                   {c.by} · {c.what} · {new Date(c.at).toLocaleTimeString("en-ZA")}
                 </p>
               ))}
-            </details>
+            </Disclosure>
           )}
           <p className="text-ink-muted">
             Shared snapshot · later changes to your saved offers stay separate. Anyone with the link
@@ -412,10 +416,12 @@ export function LivePartner({
                 ? "Partner active recently"
                 : "Waiting for partner activity"}
           </p>
-          <details className="border-y border-line">
-            <summary className="min-h-11 cursor-pointer py-2 text-accent">
-              Agree on a change
-            </summary>
+          <Disclosure
+            label="Agree on a change"
+            triggerClassName="py-2 text-accent"
+            className="border-y border-line"
+            contentClassName="pb-0"
+          >
             <p>
               Agree on an assumption for a new comparison. The shared prices stay unchanged. The
               other person can read what you post. Leave out private details.
@@ -519,7 +525,7 @@ export function LivePartner({
             >
               Share proposal
             </button>
-          </details>
+          </Disclosure>
           <label className="block font-medium">
             Your priority
             {view.blind && (
@@ -598,10 +604,12 @@ export function LivePartner({
                     )}
                   </button>
                 </div>
-                <details className="space-y-3 pb-2">
-                  <summary className="min-h-11 cursor-pointer py-2 text-accent">
-                    Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}
-                  </summary>
+                <Disclosure
+                  label={<>Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}</>}
+                  className="space-y-3 pb-2"
+                  triggerClassName="py-2 text-accent"
+                  contentClassName="pb-0"
+                >
                   <div className="block">
                     <span className="text-ink-muted">Your reaction</span>
                     <Select
@@ -706,7 +714,7 @@ export function LivePartner({
                       ? "Partner checked these terms"
                       : "Partner has not checked these terms yet."}
                   </p>
-                </details>
+                </Disclosure>
               </section>
             ))}
           </div>

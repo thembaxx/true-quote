@@ -49,6 +49,7 @@ import { buildComposerPicker, type ComposerOption } from "@/lib/composer-picker"
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { Disclosure } from "@/components/ui/Accordion";
 import { Select } from "@/components/ui/Select";
 import { Checkbox } from "@/components/ui/Checkbox";
 
@@ -701,7 +702,7 @@ export function IntentBar({
             ? "Open check…"
             : "Ask or open a check…"
           : "Follow up…"
-      : "Ask…";
+      : "Ask about a loan, cover or medical aid…";
   const hasExtras =
     checksOpen ||
     (BET_VOICE && voiceSupported) ||
@@ -889,10 +890,12 @@ export function IntentBar({
             <p role="alert">Tab storage unavailable. Keep this page open to retain your drafts.</p>
           )}
           {queue.length > 0 && (
-            <details className="bg-shell text-body">
-              <summary className="min-h-11 cursor-pointer py-2 text-accent">
-                {queue.length} queued · review before sending
-              </summary>
+            <Disclosure
+              label={<>{queue.length} queued · review before sending</>}
+              triggerClassName="py-2 text-accent"
+              className="bg-shell text-body"
+              contentClassName="pb-0"
+            >
               <div className="max-h-48 overflow-y-auto">
                 {queue.map((q, i) => (
                   <div key={i} className="flex items-center gap-2 border-t border-line">
@@ -919,7 +922,7 @@ export function IntentBar({
                   </div>
                 ))}
               </div>
-            </details>
+            </Disclosure>
           )}
           {reply && (
             <motion.div
@@ -1042,10 +1045,12 @@ export function IntentBar({
           )}
           {dock === "inline" && !value && !busy && <LanguageStarters />}
           {profile && !!value.trim() && !busy && !choosing && (
-            <details className="text-body">
-              <summary className="min-h-11 cursor-pointer py-2 text-accent">
-                {once ? "This question only" : "Profile and context"}
-              </summary>
+            <Disclosure
+              label={once ? "This question only" : "Profile and context"}
+              triggerClassName="py-2 text-accent"
+              className="text-body"
+              contentClassName="pb-0"
+            >
               <div className="max-h-44 overflow-y-auto">
                 <p>
                   Profile values come from saved details and previous answers. Change them in
@@ -1067,7 +1072,7 @@ export function IntentBar({
                   Skip the profile for this question and leave it unchanged
                 </label>
               </div>
-            </details>
+            </Disclosure>
           )}
           {restoredDraft && value === restoredDraft && !busy && (
             <div

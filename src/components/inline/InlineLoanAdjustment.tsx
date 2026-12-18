@@ -1,4 +1,5 @@
 "use client";
+import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
 import { useState } from "react";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
@@ -43,12 +44,17 @@ export function InlineLoanAdjustment({
         {row ? (
           <>
             {termMonths !== inputs.termMonths && <p className="text-catch">{row.finePrintCatch}</p>}
-            <p>Cost of credit {formatZar(row.totalCostZar)}</p>
-            <strong>
-              {termMonths !== inputs.termMonths && (
-                <>Estimated {formatZar(row.monthlyTotalZar)} a month · </>
-              )}
-              {formatZar(row.totalRepayableZar)} total repayable
+            {termMonths !== inputs.termMonths && (
+              <dl className="my-2 space-y-1 tabular-nums">
+                <AdjustedMonthly original={offer.monthlyZar} adjusted={row.monthlyTotalZar} />
+              </dl>
+            )}
+            <p className="flex flex-wrap justify-between gap-x-2 text-ink-muted">
+              Cost of credit <span className="tabular-nums">{formatZar(row.totalCostZar)}</span>
+            </p>
+            <strong className="mt-1 flex flex-wrap justify-between gap-x-2 font-semibold">
+              Total repayable{" "}
+              <span className="tabular-nums">{formatZar(row.totalRepayableZar)}</span>
             </strong>
           </>
         ) : (

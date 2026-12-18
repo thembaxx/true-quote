@@ -274,10 +274,10 @@ export function ImpactSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="mt-3 border-t border-line/80 pt-3">
+    <div className="border-b border-line pb-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <WidgetLabel>{label}</WidgetLabel>
-        <Figure value={formatZar(amountZar)} size="figure" className="shrink-0" />
+        <Figure value={formatZar(amountZar)} size="row" className="shrink-0" />
       </div>
       {hint && <p className="mt-1.5 text-footnote text-ink-muted">{hint}</p>}
     </div>

@@ -212,6 +212,38 @@ function caveatsFor(builder: Builder, parts: readonly CheckPart[]): string | nul
 }
 
 /**
+ * A priced ask whose tool returned no usable plans: one UnavailableCard naming
+ * the gap and the supported insurance types, so the person is told what to ask
+ * next instead of seeing an empty grid or nothing. No figures — the card
+ * copies none from the tool output.
+ */
+function noMatchesSection(builder: Builder, output: unknown): string {
+  // The tool result wraps its inputs under `inputs`; the product names the gap.
+  const inner = isRecord(output) && isRecord(output.inputs) ? output.inputs : output;
+  const product = isRecord(inner) ? str(inner, "product") : "";
+  const id = nextId(builder, "section");
+  const cardId = nextId(builder, "unavailable");
+  builder.elements[cardId] = {
+    type: "UnavailableCard",
+    props: {
+      title: "No plans matched that search",
+      reason: product
+        ? `No plan in the tables covers ${product} at those details.`
+        : "No plan in the tables matched those details.",
+      canStill:
+        "We can compare car, home/building, contents, life and phone/gadget insurance. Try one of those, or change the amount, age or provider.",
+      nextStep: "Tell me a type and amount and I will compare it.",
+    },
+  };
+  builder.elements[id] = {
+    type: "SectionGrid",
+    props: { title: "No results", columns: 1 },
+    children: [cardId],
+  };
+  return id;
+}
+
+/**
  * Builds a complete spec from one turn's tool results, or null when the turn
  * priced nothing the builder knows. Sections follow tool order; cards are
  * cheapest-first on the figure the card heroes.
@@ -273,7 +305,13 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         ),
         "monthlyPremiumZar",
       );
-      if (rows.length === 0) continue;
+      if (rows.length === 0) {
+        // A priced ask that matched nothing is not an empty grid and not a
+        // silent skip: name the gap and the supported types so the person can
+        // re-ask. No figures — the card copies none from the tool.
+        sectionIds.push(noMatchesSection(builder, output));
+        continue;
+      }
       const ids = rows.map((row, index) => {
         const props = baseOfferProps(
           row,

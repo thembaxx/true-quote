@@ -16,6 +16,7 @@ import { type TurnSummary, compareTurnSummaries } from "@/lib/turn-summary";
 import { formatZar } from "@/lib/engine/money";
 import { userFacingText } from "@/lib/intake";
 import { Select } from "./ui/Select";
+import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
@@ -104,11 +105,17 @@ export function Branches({
     }
   }
   return (
-    <details className="review-disclosure mb-2 border-b border-line pb-2">
-      <summary className="min-h-11 cursor-pointer px-2 py-3 text-body font-medium text-ink">
-        <GitBranch aria-hidden className="size-5 shrink-0 text-accent" />
-        <span className="min-w-0 flex-1 truncate">Branches · {current.name}</span>
-      </summary>
+    <Disclosure
+      label={
+        <>
+          <GitBranch aria-hidden className="size-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1 truncate">Branches · {current.name}</span>
+        </>
+      }
+      triggerClassName="px-2 py-3 text-body font-medium text-ink"
+      className="review-disclosure mb-2 border-b border-line pb-2"
+      contentClassName="pb-0"
+    >
       <div className="space-y-3 px-2 pb-2 text-body">
         <label className="flex min-h-11 items-center gap-2">
           <Checkbox
@@ -158,8 +165,11 @@ export function Branches({
             Create branch
           </button>
           {selected && original && (
-            <details>
-              <summary className={button}>Edit the next question in a branch</summary>
+            <Disclosure
+              label="Edit the next question in a branch"
+              triggerClassName={button}
+              contentClassName="pb-0"
+            >
               <p>
                 This keeps everything through the selected answer. The next{" "}
                 {choices.length - choices.indexOf(selected) - 1} replies stay in the original
@@ -181,7 +191,7 @@ export function Branches({
               >
                 Branch with this draft
               </button>
-            </details>
+            </Disclosure>
           )}
           {name.trim() && (
             <button type="button" className={button} onClick={() => act(chatId)}>
@@ -249,6 +259,6 @@ export function Branches({
           </p>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }

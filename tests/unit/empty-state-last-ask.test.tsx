@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toolsForText } from "@/lib/requirements";
+import { gateCardFor } from "@/lib/gate-card";
 import { EmptyState } from "@/components/EmptyState";
 import { FILL_INTENT_EVENT, REFINE_QUERY_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
@@ -41,4 +43,29 @@ describe("comparison entry", () => {
     expect(screen.queryByRole("button", { name: /defaults|last question/ })).toBeNull();
     expect(screen.queryByRole("complementary")).toBeNull();
   });
+});
+
+it("routes credit starters to distinct forms with product-specific headings", () => {
+  render(<EmptyState composer={composer} />);
+  fireEvent.click(screen.getByRole("radio", { name: "Credit" }));
+  const starters = within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole(
+    "button",
+  );
+  const routes = starters.map((button) => {
+    const tools = toolsForText(button.textContent);
+    const card = gateCardFor({
+      tools,
+      missing: ["loanAmount"],
+      unpriceable: false,
+      beyondRange: false,
+      network: false,
+    });
+    return [tools, card?.title];
+  });
+  expect(routes).toEqual([
+    [["calculateCreditOptions"], "Compare personal loans"],
+    [["calculateHomeLoanOptions"], "Compare home loans"],
+    [["searchCreditCards"], "Compare credit cards by limit"],
+    [["calculateCreditCardOptions"], "Pay off a credit card balance"],
+  ]);
 });

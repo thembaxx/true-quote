@@ -2,7 +2,7 @@
 
 import { PlanPicker } from "./PlanPicker";
 import { useId, useState } from "react";
-import { Copy, Scales, ArrowUpRight } from "@phosphor-icons/react";
+import { Copy, Scales, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
 import type { InlineOffer } from "@/lib/inline-result";
 import { productLabel, productSource } from "@/lib/categories";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
@@ -38,12 +38,26 @@ export function OfferPair({
   const [left, right] = ids.map((key) => choices.find((o) => o.productId === key));
   if (!left || !right || left === right) return null;
   const pair = [left, right];
+  const attributes = OFFER_NUMERIC_ATTRIBUTES.filter(
+    ({ key }) =>
+      key !== "impactZar" && !(key === "annualPremiumZar" && first.category === "medical"),
+  ).map(({ key, label }) => ({
+    upfront: key === "excessZar" || key === "initiationFeeZar",
+    title: label,
+    values: pair.map((o) => {
+      const value = o.attributes?.[key];
+      if (value === undefined) return "Unavailable";
+      if (key.endsWith("Zar")) return formatZar(value);
+      return key.endsWith("Pct") ? value + "%" : String(value);
+    }),
+  }));
   const fields: { title: string; values: string[]; catch?: boolean }[] = [
     {
       title: "What to watch for",
       values: pair.map((o) => o.finePrintCatch || "Check the provider’s terms"),
       catch: true,
     },
+    ...attributes.filter((row) => row.upfront),
     {
       title: first.category === "credit" ? "Monthly amount" : "Monthly premium",
       values: pair.map((o) => amount(o.monthlyZar)),
@@ -58,18 +72,7 @@ export function OfferPair({
           { title: "Estimated annual cost", values: pair.map((o) => amount(o.annualTotalZar)) },
         ]
       : []),
-    ...OFFER_NUMERIC_ATTRIBUTES.filter(
-      ({ key }) =>
-        key !== "impactZar" && !(key === "annualPremiumZar" && first.category === "medical"),
-    ).map(({ key, label }) => ({
-      title: label,
-      values: pair.map((o) => {
-        const value = o.attributes?.[key];
-        if (value === undefined) return "Unavailable";
-        if (key.endsWith("Zar")) return formatZar(value);
-        return key.endsWith("Pct") ? value + "%" : String(value);
-      }),
-    })),
+    ...attributes.filter((row) => !row.upfront),
   ];
   const rows = fields.filter(
     (row) => row.catch || row.values.some((value) => value !== "Unavailable"),
@@ -89,8 +92,12 @@ export function OfferPair({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         data-secondary-action=""
-        className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-callout font-medium text-accent active:bg-inset"
-        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control text-callout font-medium text-verify active:bg-inset"
+        onClick={(event) => {
+          const trigger = event.currentTarget;
+          setOpen(!open);
+          if (!open) requestAnimationFrame(() => trigger.scrollIntoView?.({ block: "start" }));
+        }}
       >
         <Scales aria-hidden className="size-5" />
         {open ? "Close comparison" : "Side by side"}
@@ -99,12 +106,13 @@ export function OfferPair({
         <section
           id={id}
           aria-label="Compare two offers"
-          className="pair-view basis-full min-w-0 py-3"
+          className="pair-view w-full min-w-0 border-t border-line pb-2"
         >
-          <div className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-3 bg-page py-2 sm:top-[calc(4.75rem+env(safe-area-inset-top))]">
+          <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-2 bg-shell py-2 sm:top-[calc(4rem+env(safe-area-inset-top))]">
             {pair.map((offer, index) => (
               <PlanPicker
                 key={index}
+                compact
                 label={index ? "Second offer" : "First offer"}
                 offers={choices}
                 selected={offer}
@@ -117,7 +125,7 @@ export function OfferPair({
               />
             ))}
           </div>
-          <label className="inline-flex min-h-11 items-center gap-2 text-callout">
+          <label className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-ink-muted">
             <Checkbox checked={different} onCheckedChange={setDifferent} />
             Differences only
           </label>
@@ -127,10 +135,27 @@ export function OfferPair({
               .map((row) => (
                 <div
                   key={row.title}
-                  className={row.catch ? "rounded-row bg-catch-soft p-3 text-catch" : "py-3"}
+                  className={
+                    row.catch ? "rounded-input bg-catch-soft/60 px-3 py-2.5 text-catch" : "py-3"
+                  }
                 >
-                  <dt className="mb-1 text-footnote font-medium">{row.title}</dt>
-                  <dd className="grid grid-cols-2 gap-4">
+                  <dt
+                    className={
+                      row.catch
+                        ? "mb-2 flex items-center gap-1.5 text-callout font-semibold"
+                        : "mb-1 text-caption font-medium text-ink-muted"
+                    }
+                  >
+                    {row.catch && <WarningCircle aria-hidden className="size-4" weight="fill" />}
+                    {row.title}
+                  </dt>
+                  <dd
+                    className={
+                      row.catch
+                        ? "pair-conditions grid gap-2"
+                        : "pair-figures grid grid-cols-2 gap-2"
+                    }
+                  >
                     {row.values.map((value, i) => (
                       <span
                         key={i}
@@ -139,7 +164,15 @@ export function OfferPair({
                           (row.catch ? "text-callout" : "figure text-figure-row font-semibold")
                         }
                       >
-                        <span className="sr-only">{nameOf(pair[i])} </span>
+                        <span
+                          className={
+                            row.catch ? "pair-name block font-semibold text-catch" : "sr-only"
+                          }
+                        >
+                          {row.catch && left.provider !== right.provider
+                            ? pair[i].provider
+                            : nameOf(pair[i])}{" "}
+                        </span>
                         {row.catch && !full ? splitCatch(value, 85).lead : value}
                       </span>
                     ))}
@@ -148,10 +181,11 @@ export function OfferPair({
                     <button
                       type="button"
                       aria-expanded={full}
-                      className="mt-1 min-h-11 text-callout font-semibold text-accent"
+                      className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-verify"
                       onClick={() => setFull(!full)}
                     >
-                      {full ? "Show less" : "Read all conditions"}
+                      {full ? "Show less" : "Read all conditions"}{" "}
+                      <CaretDown aria-hidden className={full ? "rotate-180" : ""} />
                     </button>
                   )}
                 </div>
@@ -160,14 +194,14 @@ export function OfferPair({
           {different && rows.every((row) => row.catch || row.values[0] === row.values[1]) && (
             <p className="py-3 text-body">The amounts shown are the same.</p>
           )}
-          <p className="my-3 text-footnote text-ink-muted">
+          <p className="border-t border-line py-3 text-caption text-ink-muted">
             Indicative amounts from the {productSource(first.category, first.productId)}. Check
             current terms with the provider.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-fill px-4 text-callout text-on-accent"
+              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent"
               onClick={() =>
                 dispatchFillIntent(
                   "What are the main trade-offs between " +
@@ -184,7 +218,7 @@ export function OfferPair({
             <button
               type="button"
               aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-inset px-4 text-callout"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(summary);

@@ -1,6 +1,12 @@
+import { personalLoanLimitZar } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 import { PROVINCES, type Profile } from "@/lib/profile";
-import { isUnregisteredKindAsk, isUnsupportedProductAsk, productsForText } from "@/lib/products";
+import {
+  isUnregisteredKindAsk,
+  isUnsupportedProductAsk,
+  productsForText,
+  INSURANCE_PRODUCTS,
+} from "@/lib/products";
 
 /**
  * Intake field registry.
@@ -14,6 +20,10 @@ import { isUnregisteredKindAsk, isUnsupportedProductAsk, productsForText } from 
  */
 
 export const FIELD_IDS = [
+  "insuranceProduct",
+  "creditProduct",
+  "loanProduct",
+  "medicalPlanType",
   "dateOfBirth",
   "children",
   "childAges",
@@ -38,6 +48,10 @@ export type IntakeValue = string | number | boolean | number[] | null | undefine
 
 export interface IntakeAnswers {
   dateOfBirth?: string;
+  insuranceProduct?: string;
+  creditProduct?: string;
+  loanProduct?: string;
+  medicalPlanType?: string;
   children?: number;
   childAges?: number[];
   adults?: number;
@@ -89,8 +103,8 @@ export interface FieldDefinition {
   question: string;
   helper: string;
   control: ControlKind;
-  /** Select options, when `control` is "select". */
-  options?: readonly string[];
+  /** Select options, when `control` is "select". Strings or {value,label} pairs. */
+  options?: readonly (string | { value: string; label: string })[];
   /** Short placeholder for text-like controls: an example, not a limit. */
   placeholder?: string;
   /** The priced range a money answer accepts, shown while the field is empty. */
@@ -330,6 +344,7 @@ function validateSelfEmployed(value: IntakeValue): IntakeError | null {
 }
 
 function validateSumInsured(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return fail("sumInsured", "required", "Enter the amount of cover you need.");
   return validateNumberRange("sumInsured", value, {
     min: 1_000,
     max: 100_000_000,
@@ -337,17 +352,20 @@ function validateSumInsured(value: IntakeValue): IntakeError | null {
   });
 }
 
-function validateLoanAmount(value: IntakeValue): IntakeError | null {
-  // One amount field serves personal loans and home loans; each tool schema
-  // applies its own ceiling when the turn is priced.
+function validateLoanAmount(value: IntakeValue, answers?: IntakeAnswers): IntakeError | null {
+  if (isEmpty(value)) return fail("loanAmount", "required", "Enter the amount you want to borrow.");
   return validateNumberRange("loanAmount", value, {
     min: 1_000,
-    max: 12_000_000,
+    max:
+      (answers?.creditProduct ?? answers?.loanProduct) === "personal"
+        ? personalLoanLimitZar
+        : 12_000_000,
     label: "Loan amount",
   });
 }
 
 function validateLoanTerm(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return fail("loanTerm", "required", "Choose a repayment term.");
   return validateNumberRange("loanTerm", value, {
     min: 6,
     max: 360,
@@ -357,6 +375,7 @@ function validateLoanTerm(value: IntakeValue): IntakeError | null {
 }
 
 function validateCardBalance(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return fail("cardBalance", "required", "Enter the balance on your card.");
   return validateNumberRange("cardBalance", value, {
     min: 100,
     max: 1_000_000,
@@ -365,6 +384,7 @@ function validateCardBalance(value: IntakeValue): IntakeError | null {
 }
 
 function validateCardLimit(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return fail("cardLimit", "required", "Enter the credit limit you need.");
   return validateNumberRange("cardLimit", value, {
     min: 100,
     max: 1_000_000,
@@ -373,11 +393,94 @@ function validateCardLimit(value: IntakeValue): IntakeError | null {
 }
 
 function validateCardPayment(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return fail("cardPayment", "required", "Enter what you can pay each month.");
   return validateNumberRange("cardPayment", value, {
     min: 100,
     max: 1_000_000,
     label: "Monthly card payment",
   });
+}
+
+const INSURANCE_PRODUCT_LABELS: Record<string, string> = {
+  car: "Car",
+  building: "Home building",
+  contents: "Home contents",
+  life: "Life",
+  phone: "Phone or gadget",
+};
+
+export const INSURANCE_PRODUCT_OPTIONS = INSURANCE_PRODUCTS.map((id) => ({
+  value: id,
+  label: INSURANCE_PRODUCT_LABELS[id] ?? id,
+}));
+
+const loanOptions = [
+  { value: "personal", label: "Personal loan", terms: "borrow cash unsecured" },
+  { value: "home", label: "Home loan", terms: "mortgage bond house property" },
+];
+
+export const comparisonChoices = {
+  loanProduct: loanOptions,
+  creditProduct: [
+    ...loanOptions,
+    { value: "limit", label: "Credit card by limit", terms: "new card compare fees" },
+    {
+      value: "payoff",
+      label: "Pay off a credit card",
+      terms: "payoff debt outstanding balance repay settle",
+    },
+  ],
+  medicalPlanType: [
+    { value: "all", label: "Compare all plans", terms: "any unsure not sure everything all plans" },
+    { value: "hospital", label: "Hospital-only plans", terms: "hospital only admission" },
+    { value: "saver", label: "Saver plans", terms: "medical savings day to day day-to-day" },
+  ],
+};
+export type ComparisonField = keyof typeof comparisonChoices;
+export function isComparisonField(id: FieldId): id is ComparisonField {
+  return Object.hasOwn(comparisonChoices, id);
+}
+export type PickerField = ComparisonField | "insuranceProduct";
+export function isPickerField(id: FieldId): id is PickerField {
+  return id === "insuranceProduct" || isComparisonField(id);
+}
+export function choiceLabel(id: FieldId, value: IntakeValue) {
+  const options =
+    id === "insuranceProduct"
+      ? INSURANCE_PRODUCT_OPTIONS
+      : isComparisonField(id)
+        ? comparisonChoices[id]
+        : [];
+  return options.find((item) => item.value === value)?.label;
+}
+
+function comparisonField(
+  id: ComparisonField,
+  label: string,
+  question: string,
+  placeholder: string,
+): FieldDefinition {
+  return {
+    id,
+    label,
+    question,
+    placeholder,
+    control: "select",
+    required: true,
+    helper: "Choose an option to continue.",
+    options: comparisonChoices[id],
+    profileKey: null,
+    toolMappings: [],
+    validate: (value) =>
+      choiceLabel(id, value) ? null : fail(id, "required", "Choose an option to continue."),
+  };
+}
+
+function validateInsuranceProduct(value: IntakeValue): IntakeError | null {
+  if (typeof value !== "string" || !INSURANCE_PRODUCTS.includes(value as never)) {
+    return fail("insuranceProduct", "required", "Choose a type of insurance.");
+  }
+  return null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -518,6 +621,37 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     toolMappings: [],
     validate: validateSelfEmployed,
   },
+  creditProduct: comparisonField(
+    "creditProduct",
+    "Type of credit",
+    "What kind of credit do you need?",
+    "Search credit options",
+  ),
+  loanProduct: comparisonField(
+    "loanProduct",
+    "Type of loan",
+    "What kind of loan do you need?",
+    "Search loan types",
+  ),
+  medicalPlanType: comparisonField(
+    "medicalPlanType",
+    "Medical aid plans",
+    "Which medical aid plans should we compare?",
+    "Search plan types",
+  ),
+  insuranceProduct: {
+    id: "insuranceProduct",
+    label: "Type of insurance",
+    question: "What kind of insurance do you need?",
+    helper: "Choose from the cover we can compare.",
+    control: "select",
+    options: INSURANCE_PRODUCT_OPTIONS,
+    placeholder: "Search insurance types",
+    required: true,
+    profileKey: null,
+    toolMappings: [{ input: "product", tools: ["searchInsuranceQuotes"] }],
+    validate: validateInsuranceProduct,
+  },
   sumInsured: {
     id: "sumInsured",
     label: "Sum insured",
@@ -526,7 +660,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "money",
     placeholder: "350 000",
     range: { min: 1_000, max: 100_000_000 },
-    required: false,
+    required: true,
     profileKey: null,
     toolMappings: [{ input: "sumInsuredZar", tools: ["searchInsuranceQuotes", "planHousehold"] }],
     validate: validateSumInsured,
@@ -539,7 +673,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     control: "money",
     placeholder: "150 000",
     range: { min: 1_000, max: 12_000_000 },
-    required: false,
+    required: true,
     profileKey: null,
     toolMappings: [
       {
@@ -552,10 +686,10 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
   loanTerm: {
     id: "loanTerm",
     label: "Loan term",
-    question: "Over how many months?",
-    helper: "Months to repay over. Personal loans run to 72 months; home loans to 360.",
+    question: "How long do you need to repay it?",
+    helper: "Choose a term or enter your own.",
     control: "stepper",
-    required: false,
+    required: true,
     profileKey: null,
     toolMappings: [
       {
@@ -632,6 +766,12 @@ function dependentStepHidden(
   fields: readonly FieldId[],
   answers: IntakeAnswers,
 ): boolean {
+  if (
+    id === "dateOfBirth" &&
+    answers.insuranceProduct === "phone" &&
+    fields.includes("insuranceProduct")
+  )
+    return true;
   if (id === "childAges") {
     if (answers.children !== undefined) return (toNumber(answers.children) ?? 0) <= 0;
     return fields.includes("children");
@@ -661,6 +801,17 @@ export function deriveSteps(fields: readonly FieldId[], answers: IntakeAnswers):
   for (const id of fields) {
     if (dependentStepHidden(id, fields, answers)) continue;
     push(id);
+    if (id === "creditProduct" || id === "loanProduct") {
+      const product = answers[id];
+      if (product === "personal" || product === "home") {
+        push("loanAmount");
+        push("loanTerm");
+      } else if (id === "creditProduct" && product === "limit") push("cardLimit");
+      else if (id === "creditProduct" && product === "payoff") {
+        push("cardBalance");
+        push("cardPayment");
+      }
+    }
     if (id === "children" && (toNumber(answers.children) ?? 0) > 0) push("childAges");
     if (id === "loanAmount" && isPositiveNumber(answers.loanAmount)) push("loanTerm");
   }
@@ -687,6 +838,15 @@ export function suggestedMonthlyBudgetZar(monthlyIncomeZar: number): number {
  */
 export function composeDetailsMessage(answers: IntakeAnswers): string {
   const lines: string[] = [];
+
+  // Use registry labels only. The explicit product takes precedence over
+  // the broad question when routing this submission and later corrections.
+  for (const id of ["creditProduct", "loanProduct", "medicalPlanType"] as const) {
+    const selected = choiceLabel(id, answers[id]);
+    if (!selected) continue;
+    const scope = id === "medicalPlanType" ? "Medical aid - " : "";
+    lines.push(`- comparison: ${scope}${selected}`);
+  }
 
   if (!isEmpty(answers.dateOfBirth)) {
     const age = ageFromDateOfBirth(answers.dateOfBirth as string);
@@ -730,6 +890,10 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
     lines.push(
       `- selfEmployed: ${answers.selfEmployed ? "yes" : "no"} (affordability caveat only)`,
     );
+  }
+
+  if (!isEmpty(answers.insuranceProduct)) {
+    lines.push(`- product: ${answers.insuranceProduct}`);
   }
 
   if (isPositiveNumber(answers.sumInsured)) {
@@ -822,9 +986,18 @@ export function userFacingText(text: string): string {
   }
 
   const phrases: string[] = [];
+  const hasSelection = withoutProfile.includes("- comparison: ");
   for (const line of withoutProfile.split("\n")) {
     const match = /^-\s+([A-Za-z]+):\s+(.+)$/.exec(line.trim());
     if (!match) continue;
+    if (match[1] === "comparison") {
+      phrases.unshift(match[2].replace(/^Medical aid - /, ""));
+      continue;
+    }
+    if (hasSelection && match[1] === "principalZar") {
+      phrases.push(match[2]);
+      continue;
+    }
     const phrase = detailPhrase(match[1], match[2]);
     if (!phrase) continue;
     if (match[1] === "adults") phrases.unshift(phrase);

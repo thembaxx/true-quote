@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { readRand } from "@/lib/entry-values";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
@@ -62,16 +63,15 @@ export function DecisionBudget({
           </p>
         )}
         <div className="flex flex-wrap gap-x-4">
-          <button
-            type="submit"
-            className="min-h-11 rounded-control border border-line-strong px-4 font-medium text-ink"
-          >
+          <Button type="submit" variant="secondary" size="sm" className="font-medium">
             Check budget
-          </button>
+          </Button>
           {(budget !== initial || draft !== (initial === undefined ? "" : String(initial))) && (
-            <button
+            <Button
               type="button"
-              className="min-h-11 text-accent underline"
+              variant="ghost"
+              size="sm"
+              className="px-0 text-accent underline"
               onClick={() => {
                 setBudget(initial);
                 setDraft(initial === undefined ? "" : String(initial));
@@ -79,7 +79,7 @@ export function DecisionBudget({
               }}
             >
               Reset budget
-            </button>
+            </Button>
           )}
         </div>
       </form>

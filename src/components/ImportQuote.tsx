@@ -6,6 +6,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { readQuoteFile, type Candidate } from "@/lib/import-quote";
 import { readRand } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Disclosure,
+} from "./ui/Accordion";
 
 import dynamic from "next/dynamic";
 const SecondOpinion = dynamic(() => import("./SecondOpinion"));
@@ -24,6 +31,7 @@ export function ImportQuote({
   charges: string[];
 }) {
   const [masking, mask] = useState(false);
+  const [open, setOpen] = useState(initialFile !== undefined);
   const [note, setNote] = useState("");
   const { lite } = useReading();
   const [held, hold] = useState<File | null>(null);
@@ -105,27 +113,29 @@ export function ImportQuote({
     const task = requestAnimationFrame(() => void read(initialFile));
     return () => cancelAnimationFrame(task);
   }, [initialFile, read]);
+  const closeImport = () => {
+    hold(null);
+    active.current?.abort();
+    setReading(false);
+    sourceFile(null);
+    setPreview("");
+    setRows([]);
+    capture([]);
+    edit({});
+    setNote("");
+  };
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) closeImport();
+    else if (initialFile && active.current?.signal.aborted) void read(initialFile);
+  };
   return (
-    <details
-      open={initialFile !== undefined ? true : undefined}
-      onToggle={(e) => {
-        if (!e.currentTarget.open) {
-          hold(null);
-          active.current?.abort();
-          setReading(false);
-          sourceFile(null);
-          setPreview("");
-          setRows([]);
-          capture([]);
-          edit({});
-          setNote("");
-        } else if (initialFile && active.current?.signal.aborted) void read(initialFile);
-      }}
+    <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
         if (embedded) return;
-        e.currentTarget.open = true;
+        setOpen(true);
         const file = e.dataTransfer.files[0];
         if (file) void read(file);
       }}
@@ -134,228 +144,249 @@ export function ImportQuote({
         if (file) {
           e.preventDefault();
           if (embedded) return;
-          e.currentTarget.open = true;
+          setOpen(true);
           void read(file);
         }
       }}
-      className="review-disclosure my-2 rounded-input bg-inset px-3 open:pb-3"
     >
-      <summary className="cursor-pointer min-h-11 py-2 font-medium text-accent">
-        <FilePdf className="size-5 shrink-0" aria-hidden />
-        <span>Import an existing quote</span>
-      </summary>
-      <p>
-        Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader on
-        demand (about 7 MB). Your document stays on this device. Check the digits against the
-        original.
-      </p>
-      {!embedded && (
-        <input
-          type="file"
-          aria-label="Existing quote"
-          className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-accent"
-          accept=".pdf,.txt,.csv"
-          disabled={reading}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) void read(file);
-          }}
-        />
-      )}
-      <div className="flex items-center gap-3 text-body">
-        {reading && (
-          <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-accent" />
-        )}
-        <p role="status" className="flex-1">
-          {note}
-        </p>
-        {reading && (
-          <button
-            type="button"
-            className="min-h-11 text-accent"
-            onClick={() => {
-              active.current?.abort();
-              setReading(false);
-              setNote("Import cancelled.");
-            }}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
-      {preview && !reading && (
-        <>
-          <button
-            type="button"
-            className="min-h-11 font-medium text-accent"
-            aria-expanded={masking}
-            onClick={() => mask(!masking)}
-          >
-            {masking ? "Close and discard masks" : "Redact a PDF copy"}
-          </button>
-          {masking && pdfSource && <RedactPdf key={preview} source={pdfSource} />}
-        </>
-      )}
-      {pages.length > 0 && <SecondOpinion pages={pages} rows={rows} preview={preview} />}
-      {held && (
-        <button
-          type="button"
-          className="min-h-11 text-accent"
-          onClick={() => void read(held, true)}
-        >
-          Download reader and scan · about 7 MB
-        </button>
-      )}
-      {rows.length > 0 && (
-        <details className="border-t border-line">
-          <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-            Questions for the provider
-          </summary>
-          <p>
-            These prompts reflect the labels detected here. Other terms may appear elsewhere in the
-            document.
-          </p>
-          <ul className="list-disc space-y-2 pl-5">
-            {!rows.some((r) =>
-              /premium|repayment|instalment|contribution|payment per month/.test(r.label),
-            ) && <li>What is the full monthly payment including recurring fees?</li>}
-            {rows.some((r) => /premium|excess/.test(r.label)) && (
-              <li>Which claims are excluded and how much excess applies to each event?</li>
-            )}
-            {rows.some((r) => /repayment|instalment|initiation|service fee/.test(r.label)) && (
-              <li>
-                How much will I repay over the full term including interest, fees and required
-                cover?
-              </li>
-            )}
-            {rows.some((r) => /contribution|co-payment/.test(r.label)) && (
-              <li>Which providers are covered and when do co-payments apply?</li>
-            )}
-            {rows.some((r) =>
-              rows.some((t) => r.label === t.label && Number(r.amount) !== Number(t.amount)),
-            ) && <li>Which of the different amounts applies to my circumstances?</li>}
-            <li>When do these terms expire and which costs can change?</li>
-          </ul>
-        </details>
-      )}
-      {rows.map(({ label, amount, page, source, excerpt }, index) => {
-        const input = edits[index] ?? amount;
-        const parsed = readRand(input);
-        const conflict = rows.some(
-          (row) => row.label === label && Number(row.amount) !== Number(amount),
-        );
-        const key =
-          (
-            {
-              excess: "excessZar",
-              "initiation fee": "initiationFeeZar",
-              "monthly fee": "monthlyFeeZar",
-              "monthly service fee": "monthlyServiceFeeZar",
-              "gp co-payment": "gpCopayZar",
-            } as Record<string, string>
-          )[label] ?? "baseline";
-        return (
-          <div
-            key={index}
-            className="flex flex-wrap items-center justify-between gap-2 border-b border-line"
-          >
-            <span>
-              {preview ? (
-                <a
-                  href={preview + "#page=" + page}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center text-accent underline"
-                >
-                  {source} · Page {page}
-                </a>
-              ) : (
-                source
-              )}{" "}
-              · <span className="capitalize">{label}</span> ·{" "}
-              <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
+      <Accordion
+        type="single"
+        collapsible
+        value={open ? "import" : ""}
+        onValueChange={(value) => changeOpen(Boolean(value))}
+        className="review-disclosure my-2 rounded-input bg-inset px-3"
+      >
+        <AccordionItem value="import">
+          <AccordionTrigger className="py-2 font-medium text-accent">
+            <span className="flex items-center gap-2">
+              <FilePdf className="size-5 shrink-0" aria-hidden />
+              <span>Import an existing quote</span>
             </span>
-            {excerpt && (
-              <details className="w-full">
-                <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-                  Show source passage · Page {page}
-                </summary>
-                {source === "Scan" && (
-                  <p className="text-catch">
-                    Machine reading can miss digits. Check the original page.
-                  </p>
-                )}
-                <blockquote className="border-l-2 border-line-strong pl-3 whitespace-pre-wrap wrap-anywhere">
-                  {excerpt.before}
-                  <mark className="bg-accent-soft font-semibold text-ink">{excerpt.match}</mark>
-                  {excerpt.after}
-                </blockquote>
-                {input !== amount && (
-                  <p>Edited locally. The highlighted passage shows the original reading.</p>
-                )}
-              </details>
-            )}
-            {conflict && (
-              <p className="w-full text-catch">
-                Different amounts found for this charge. Check which applies.
-              </p>
-            )}
-            <label className="min-w-0 flex-1 basis-36 py-2">
-              {input === amount ? "Confirm" : "Edited"} rand amount
+          </AccordionTrigger>
+          <AccordionContent className="pb-3">
+            <p>
+              Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader
+              on demand (about 7 MB). Your document stays on this device. Check the digits against
+              the original.
+            </p>
+            {!embedded && (
               <input
-                inputMode="decimal"
-                aria-invalid={parsed === null}
-                className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 tabular-nums"
-                value={input}
+                type="file"
+                aria-label="Existing quote"
+                className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-accent"
+                accept=".pdf,.txt,.csv"
+                disabled={reading}
                 onChange={(e) => {
-                  edit({ ...edits, [index]: e.target.value });
-                  setApplied({ ...applied, [key]: -1 });
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void read(file);
                 }}
               />
-            </label>
-            {parsed === null ? (
-              <p className="text-catch">Enter rand and up to two decimal places.</p>
-            ) : key === "baseline" || charges.includes(key) ? (
+            )}
+            <div className="flex items-center gap-3 text-body">
+              {reading && (
+                <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-accent" />
+              )}
+              <p role="status" className="flex-1">
+                {note}
+              </p>
+              {reading && (
+                <button
+                  type="button"
+                  className="min-h-11 text-accent"
+                  onClick={() => {
+                    active.current?.abort();
+                    setReading(false);
+                    setNote("Import cancelled.");
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+            {preview && !reading && (
+              <>
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-accent"
+                  aria-expanded={masking}
+                  onClick={() => mask(!masking)}
+                >
+                  {masking ? "Close and discard masks" : "Redact a PDF copy"}
+                </button>
+                {masking && pdfSource && <RedactPdf key={preview} source={pdfSource} />}
+              </>
+            )}
+            {pages.length > 0 && <SecondOpinion pages={pages} rows={rows} preview={preview} />}
+            {held && (
               <button
                 type="button"
-                className="min-h-11 font-medium text-accent"
+                className="min-h-11 text-accent"
+                onClick={() => void read(held, true)}
+              >
+                Download reader and scan · about 7 MB
+              </button>
+            )}
+            {rows.length > 0 && (
+              <Disclosure
+                label="Questions for the provider"
+                className="border-t border-line"
+                triggerClassName="py-2 font-medium text-accent"
+                contentClassName="pb-0"
+              >
+                <p>
+                  These prompts reflect the labels detected here. Other terms may appear elsewhere
+                  in the document.
+                </p>
+                <ul className="list-disc space-y-2 pl-5">
+                  {!rows.some((r) =>
+                    /premium|repayment|instalment|contribution|payment per month/.test(r.label),
+                  ) && <li>What is the full monthly payment including recurring fees?</li>}
+                  {rows.some((r) => /premium|excess/.test(r.label)) && (
+                    <li>Which claims are excluded and how much excess applies to each event?</li>
+                  )}
+                  {rows.some((r) =>
+                    /repayment|instalment|initiation|service fee/.test(r.label),
+                  ) && (
+                    <li>
+                      How much will I repay over the full term including interest, fees and required
+                      cover?
+                    </li>
+                  )}
+                  {rows.some((r) => /contribution|co-payment/.test(r.label)) && (
+                    <li>Which providers are covered and when do co-payments apply?</li>
+                  )}
+                  {rows.some((r) =>
+                    rows.some((t) => r.label === t.label && Number(r.amount) !== Number(t.amount)),
+                  ) && <li>Which of the different amounts applies to my circumstances?</li>}
+                  <li>When do these terms expire and which costs can change?</li>
+                </ul>
+              </Disclosure>
+            )}
+            {rows.map(({ label, amount, page, source, excerpt }, index) => {
+              const input = edits[index] ?? amount;
+              const parsed = readRand(input);
+              const conflict = rows.some(
+                (row) => row.label === label && Number(row.amount) !== Number(amount),
+              );
+              const key =
+                (
+                  {
+                    excess: "excessZar",
+                    "initiation fee": "initiationFeeZar",
+                    "monthly fee": "monthlyFeeZar",
+                    "monthly service fee": "monthlyServiceFeeZar",
+                    "gp co-payment": "gpCopayZar",
+                  } as Record<string, string>
+                )[label] ?? "baseline";
+              return (
+                <div
+                  key={index}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-line"
+                >
+                  <span>
+                    {preview ? (
+                      <a
+                        href={preview + "#page=" + page}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center text-accent underline"
+                      >
+                        {source} · Page {page}
+                      </a>
+                    ) : (
+                      source
+                    )}{" "}
+                    · <span className="capitalize">{label}</span> ·{" "}
+                    <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
+                  </span>
+                  {excerpt && (
+                    <Disclosure
+                      label={<>Show source passage · Page {page}</>}
+                      className="w-full"
+                      triggerClassName="py-2 font-medium text-accent"
+                      contentClassName="pb-0"
+                    >
+                      {source === "Scan" && (
+                        <p className="text-catch">
+                          Machine reading can miss digits. Check the original page.
+                        </p>
+                      )}
+                      <blockquote className="border-l-2 border-line-strong pl-3 whitespace-pre-wrap wrap-anywhere">
+                        {excerpt.before}
+                        <mark className="bg-accent-soft font-semibold text-ink">
+                          {excerpt.match}
+                        </mark>
+                        {excerpt.after}
+                      </blockquote>
+                      {input !== amount && (
+                        <p>Edited locally. The highlighted passage shows the original reading.</p>
+                      )}
+                    </Disclosure>
+                  )}
+                  {conflict && (
+                    <p className="w-full text-catch">
+                      Different amounts found for this charge. Check which applies.
+                    </p>
+                  )}
+                  <label className="min-w-0 flex-1 basis-36 py-2">
+                    {input === amount ? "Confirm" : "Edited"} rand amount
+                    <input
+                      inputMode="decimal"
+                      aria-invalid={parsed === null}
+                      className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 tabular-nums"
+                      value={input}
+                      onChange={(e) => {
+                        edit({ ...edits, [index]: e.target.value });
+                        setApplied({ ...applied, [key]: -1 });
+                      }}
+                    />
+                  </label>
+                  {parsed === null ? (
+                    <p className="text-catch">Enter rand and up to two decimal places.</p>
+                  ) : key === "baseline" || charges.includes(key) ? (
+                    <button
+                      type="button"
+                      className="min-h-11 font-medium text-accent"
+                      onClick={() => {
+                        if (source === "Scan")
+                          signal(parsed === Number(amount) ? "scan-accepted" : "scan-corrected");
+                        apply(key, String(parsed));
+                        setApplied({ ...applied, [key]: index });
+                        setNote(
+                          "Applied " +
+                            label +
+                            (initialFile === undefined ? ". You can edit it below." : "."),
+                        );
+                      }}
+                    >
+                      {applied[key] === index && <span className="confirmed inline-block">✓ </span>}
+                      {key === "baseline" ? "Use as current payment" : "Use as my limit"}
+                    </button>
+                  ) : (
+                    <span>No matching charge in these offers</span>
+                  )}
+                </div>
+              );
+            })}
+            {rows.length > 0 && (
+              <button
+                className="min-h-11 text-accent"
+                type="button"
                 onClick={() => {
-                  if (source === "Scan")
-                    signal(parsed === Number(amount) ? "scan-accepted" : "scan-corrected");
-                  apply(key, String(parsed));
-                  setApplied({ ...applied, [key]: index });
-                  setNote(
-                    "Applied " +
-                      label +
-                      (initialFile === undefined ? ". You can edit it below." : "."),
-                  );
+                  setRows([]);
+                  capture([]);
+                  setApplied({});
+                  edit({});
+                  setNote("");
                 }}
               >
-                {applied[key] === index && <span className="confirmed inline-block">✓ </span>}
-                {key === "baseline" ? "Use as current payment" : "Use as my limit"}
+                Discard extracted list
               </button>
-            ) : (
-              <span>No matching charge in these offers</span>
             )}
-          </div>
-        );
-      })}
-      {rows.length > 0 && (
-        <button
-          className="min-h-11 text-accent"
-          type="button"
-          onClick={() => {
-            setRows([]);
-            capture([]);
-            setApplied({});
-            edit({});
-            setNote("");
-          }}
-        >
-          Discard extracted list
-        </button>
-      )}
-    </details>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
   );
 }

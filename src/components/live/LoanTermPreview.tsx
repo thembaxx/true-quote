@@ -1,5 +1,6 @@
 "use client";
 
+import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
 import { useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { formatZar } from "@/lib/engine/money";
@@ -57,19 +58,23 @@ export function LoanTermPreview({
         {adjusted && option ? (
           <>
             <p className="text-catch">{option.finePrintCatch}</p>
-            <p>
-              Original: {formatZar(offer.monthlyZar)} a month over {inputs.termMonths} months.
-            </p>
-            <p className="font-semibold">
-              {formatZar(option.monthlyTotalZar)} a month · {formatZar(option.totalRepayableZar)}{" "}
-              total repayable
-            </p>
-            {offer.attributes?.totalCostZar !== undefined && (
-              <p className="text-ink-muted">
-                Cost of credit: {formatZar(offer.attributes.totalCostZar)} originally;{" "}
-                {formatZar(option.totalCostZar)} at {term} months.
-              </p>
-            )}
+            <dl className="space-y-1 text-callout tabular-nums">
+              <AdjustedMonthly original={offer.monthlyZar} adjusted={option.monthlyTotalZar} />
+              {offer.attributes?.totalCostZar !== undefined && (
+                <div className="mt-2 flex flex-wrap justify-between gap-x-2 border-t border-line pt-2 text-ink-muted">
+                  <dt>Credit cost · {inputs.termMonths} months</dt>
+                  <dd>{formatZar(offer.attributes.totalCostZar)}</dd>
+                </div>
+              )}
+              <div className="flex flex-wrap justify-between gap-x-2">
+                <dt>Credit cost · {term} months</dt>
+                <dd>{formatZar(option.totalCostZar)}</dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
+                <dt>Total repayable · {term} months</dt>
+                <dd>{formatZar(option.totalRepayableZar)}</dd>
+              </div>
+            </dl>
           </>
         ) : adjusted ? (
           <p className="text-catch">
@@ -79,10 +84,18 @@ export function LoanTermPreview({
         ) : (
           <div className="text-callout">
             {offer.attributes?.totalCostZar !== undefined && (
-              <p>Cost of credit {formatZar(offer.attributes.totalCostZar)}</p>
+              <p className="flex flex-wrap justify-between gap-x-2 text-ink-muted">
+                Cost of credit{" "}
+                <span className="tabular-nums">{formatZar(offer.attributes.totalCostZar)}</span>
+              </p>
             )}
             {offer.attributes?.totalRepayableZar !== undefined && (
-              <strong>{formatZar(offer.attributes.totalRepayableZar)} total repayable</strong>
+              <strong className="mt-1 flex flex-wrap justify-between gap-x-2 font-semibold">
+                Total repayable{" "}
+                <span className="tabular-nums">
+                  {formatZar(offer.attributes.totalRepayableZar)}
+                </span>
+              </strong>
             )}
           </div>
         )}

@@ -1613,6 +1613,9 @@
 #comparison[data-working] > [data-user-turn]:not(:first-child):nth-last-child(2) + div {
   min-height: max(0px, calc(100svh - var(--dock-clearance, 8rem) - 12rem));
 }
+#comparison:has(.detail-resume) {
+  row-gap: 1rem;
+}
 .assistant-turn {
   overflow-wrap: anywhere;
 }
@@ -1642,15 +1645,6 @@
       opacity: 0;
     }
   }
-}
-
-/* In a scrollable composer the picker expands in flow so every option remains reachable. */
-[data-docked-intake] :is([role="listbox"], [role="dialog"]) {
-  position: static;
-  max-height: 34dvh;
-}
-[data-docked-intake] section > * {
-  flex-shrink: 0;
 }
 
 /* The expandable tools follow the text column, including inside the saved quote sheet. */
@@ -1872,10 +1866,7 @@ html:has([data-lite]) .working-change {
   }
   [data-surface="reply"] {
     padding: 0.75rem;
-    row-gap: 0.375rem;
-  }
-  [data-surface="reply"] [data-catch-block] p {
-    line-height: 1.25;
+    row-gap: 0.75rem;
   }
   [data-surface="reply"] [data-inline-adjustment] :is(dt, dd, p) {
     line-height: 1.25;
@@ -1953,4 +1944,157 @@ html:has([data-lite]) .working-change {
 :is([data-why-price], [data-catch-comparison])[open] > summary > svg,
 [data-catch-block] button[aria-expanded="true"] > svg {
   transform: rotate(180deg);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+[data-slot="accordion-content"][data-state="open"] {
+  animation: accordion-down var(--duration-short) var(--ease-ui);
+}
+[data-slot="accordion-content"][data-state="closed"] {
+  animation: accordion-up var(--duration-short) var(--ease-ui);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="accordion-content"][data-state] {
+    animation: none;
+  }
+}
+
+.entry-categories {
+  border: 0;
+  border-radius: var(--radius-input);
+}
+.entry-categories [role="radio"] {
+  flex: 1;
+  padding-inline: 0.25rem;
+  font-weight: 500;
+}
+.entry-categories [role="radio"],
+.entry-categories [role="radio"] > span[aria-hidden] {
+  border-radius: calc(var(--radius-input) - 3px);
+}
+.entry-categories [aria-checked="true"] {
+  color: var(--color-verify);
+}
+.entry-field {
+  border-radius: var(--radius-card);
+}
+[data-user-turn] p,
+[data-surface="reply"] {
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+}
+[data-surface="reply"] [data-inline-figure] .figure {
+  font-size: var(--text-figure);
+  letter-spacing: -0.045em;
+}
+
+/* The provider, material terms and price share a left edge on every quote. */
+.quote-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.625rem;
+}
+.quote-heading .text-callout,
+.quote-conditions [data-catch-block] p,
+[data-deck-card] [data-catch] {
+  line-height: 1.375;
+  letter-spacing: -0.012em;
+}
+.quote-heading select {
+  height: 100%;
+}
+[data-surface="reply"] [data-inline-figure] {
+  row-gap: 0.125rem;
+}
+[data-surface="reply"] [data-inline-adjustment] {
+  font-size: var(--text-callout);
+  letter-spacing: -0.012em;
+}
+[data-surface="reply"] [data-primary-action] {
+  font-weight: 600;
+}
+.quote-actions {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.quote-actions > button {
+  min-height: 2.75rem;
+  color: var(--color-verify);
+  scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
+}
+.quote-actions > .pair-view {
+  flex-basis: 100%;
+  order: 1;
+}
+.pair-view {
+  container-type: inline-size;
+}
+.pair-view .pair-figures {
+  font-variant-numeric: tabular-nums;
+}
+.pair-view .pair-figures > span {
+  font-size: clamp(1rem, 5.2cqi, 1.1875rem);
+  letter-spacing: -0.025em;
+}
+.pair-view .pair-conditions {
+  line-height: 1.375;
+}
+@container (min-width: 27rem) {
+  .pair-conditions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair-conditions .pair-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (min-width: 44rem) {
+  [data-surface="reply"] [data-inline-figure] .figure {
+    font-size: var(--text-figure-hero);
+  }
+}
+
+/* On short phones the app header already identifies the desk. Keep the
+   credit estimate disclosure and reserve space for the comparison actions. */
+@media (max-height: 46.5rem) and (max-width: 30rem) {
+  [data-quote-byline="medical"],
+  [data-quote-byline="insurance"] {
+    display: none;
+  }
+}
+@media (max-width: 23.75rem) {
+  [data-inline-result] > :first-child {
+    gap: 0.5rem;
+  }
+  .quote-heading {
+    column-gap: 0.5rem;
+  }
+  .quote-heading label {
+    padding-inline: 0.5rem;
+  }
 }

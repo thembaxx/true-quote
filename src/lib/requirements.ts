@@ -12,7 +12,13 @@ import {
 } from "@/lib/intake";
 import { tools } from "@/lib/tools";
 import { providerQuoteFields, providersInText } from "@/lib/providers";
-import { isUnregisteredKindAsk, isUnsupportedProductAsk, productsForText } from "@/lib/products";
+import {
+  INSURANCE_PRODUCTS,
+  broadComparison,
+  isUnregisteredKindAsk,
+  isUnsupportedProductAsk,
+  productsForText,
+} from "@/lib/products";
 
 /**
  * What a turn needs before it can be priced.
@@ -186,8 +192,50 @@ export function toolsForText(text: string): ToolName[] {
  * Only a pricing request gets the guard. A conceptual question about a plan is
  * answered in prose and must never be turned into a form.
  */
+/**
+ * A bare insurance ask: the product named and nothing else that would make it
+ * a statement ("I have car insurance") or a conceptual question ("what is
+ * car insurance"). Those are gated by isConceptualOnly/declinedDetails before
+ * this runs, so only a genuine pricing request reaches here. Anchored so a
+ * clause ("car insurance for my dog") is not mistaken for a bare ask.
+ */
+const BARE_INSURANCE_ASK =
+  /^(?:(?:cheap(?:est)?|cheaper|best|affordable|most affordable|good|fair|quick|fast)\s+)?(?:(?:car|vehicle|auto|motor|home|building|house|contents|life|term|phone|cellphone|gadget)\s+)?(?:insurance|cover|insured|insuring)\b\s*(?:quotes?|quotations?|now|please|asap)?\s*$/i;
+
+/**
+ * The specific insurance product the person's words name, if any. Generic
+ * "insurance" and an unregistered kind return undefined so the caller asks
+ * which kind instead of guessing. A submitted card line `- product: car` is
+ * the chosen value and counts as named.
+ */
+export function namedInsuranceProduct(
+  text: string,
+  evidenceTexts?: readonly string[],
+): string | undefined {
+  const sources = evidenceTexts?.length ? [...evidenceTexts, text] : [text];
+  for (const source of sources) {
+    const chosen = /^\s*-\s*product\s*:\s*([a-z]+)\s*$/im.exec(source);
+    if (chosen && (INSURANCE_PRODUCTS as readonly string[]).includes(chosen[1])) return chosen[1];
+  }
+  const specific = productsForText(text).find(
+    (product) => product.insuranceProduct !== undefined && product.id !== "generic-insurance",
+  );
+  return specific?.insuranceProduct;
+}
+
 function isPricingRequest(text: string): boolean {
   const lower = text.toLowerCase();
+  const ask = text
+    .split("\n\nProfile: ")[0]
+    .trim()
+    .replace(/[.!?]+$/, "");
+  if (BARE_INSURANCE_ASK.test(ask)) return true;
+  if (
+    /^(?:personal loans?|home loans?|credit cards?|hospital[- ]only medical aid|saver medical aid|hospital plans?)$/i.test(
+      ask,
+    )
+  )
+    return true;
   return (
     /\b(compare|quote|quotes|cheapest|price|pricing|cost|premium|options?|how much|afford|looking for|need|vergelyk|goedkoopste|qhathanisa)\b/.test(
       lower,
@@ -262,12 +310,66 @@ function addStatedToKnown(known: Set<FieldId>, stated: StatedDetails): void {
   if (stated.province !== undefined) known.add("province");
 }
 
+/** Keys the intake card emits as "- key: value" (composeDetailsMessage),
+ * mapped to the intake field they satisfy. A submitted card line marks its
+ * field known so the gate never re-asks what the person just answered: the
+ * loose evidence patterns never read a "termMonths:" line, and card lines use
+ * tool-input names (principalZar, balanceZar, …) not field ids. */
+const SUBMITTED_KEY_FIELD: Record<string, { field: FieldId; valid: (rest: string) => boolean }> = {
+  product: {
+    field: "insuranceProduct",
+    valid: (rest) => INSURANCE_PRODUCTS.includes(rest.trim() as never),
+  },
+  sumInsuredZar: { field: "sumInsured", valid: amountPresent },
+  principalZar: { field: "loanAmount", valid: amountPresent },
+  termMonths: {
+    field: "loanTerm",
+    valid: (rest) => {
+      const value = Number.parseInt(rest.trim(), 10);
+      return Number.isFinite(value) && value > 0;
+    },
+  },
+  balanceZar: { field: "cardBalance", valid: amountPresent },
+  monthlyPaymentZar: { field: "cardPayment", valid: amountPresent },
+  desiredLimitZar: { field: "cardLimit", valid: amountPresent },
+  monthlyIncomeZar: { field: "monthlyIncome", valid: amountPresent },
+  chronicMonthlyZar: { field: "chronicSpend", valid: amountPresent },
+  selfEmployed: { field: "selfEmployed", valid: () => true },
+};
+
+/** Whether the rest of a submitted card line carries a positive rand amount.
+ * More permissive than RAND_AMOUNT: small amounts such as R800 are amounts too. */
+function amountPresent(rest: string): boolean {
+  const m = /R?\s?(\d[\d\s,]*)/.exec(rest);
+  if (!m) return false;
+  const raw = m[1].replace(/[\s,]/g, "");
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0;
+}
+
+function submittedKnown(text: string): Set<FieldId> {
+  const known = new Set<FieldId>();
+  if (!text.trimStart().startsWith("Details from the intake card:")) return known;
+  for (const line of text.split("\n")) {
+    const match = /^\s*-\s*([A-Za-z]+)\s*:\s*(.+)$/.exec(line.trim());
+    if (!match) continue;
+    const [, key, rest] = match;
+    const mapping = SUBMITTED_KEY_FIELD[key];
+    if (mapping && mapping.valid(rest)) known.add(mapping.field);
+  }
+  return known;
+}
+
 /** The fields the message already supplies, read from its wording. */
 export function knownFields(text: string): Set<FieldId> {
   const known = new Set<FieldId>();
   for (const [id, patterns] of Object.entries(EVIDENCE) as [FieldId, readonly RegExp[]][]) {
     if (patterns.some((pattern) => pattern.test(text))) known.add(id);
   }
+  // A named insurance product supplies the product the engine needs, so the
+  // gate does not re-ask it when the person already said "car insurance".
+  const named = namedInsuranceProduct(text);
+  if (named !== undefined) known.add("insuranceProduct");
   // The structured extraction is stricter than the evidence patterns: a count
   // or a complete child-age list read from the words supplies its field even
   // when the looser patterns above would miss it ("children aged 7 and 9").
@@ -300,6 +402,7 @@ export function missingFields(
   const known = new Set<FieldId>();
   for (const evidenceText of [...evidence, text]) {
     for (const field of knownFields(evidenceText)) known.add(field);
+    for (const field of submittedKnown(evidenceText)) known.add(field);
   }
   const stated = mergeStatedDetails(evidence);
   addStatedToKnown(known, stated);
@@ -325,8 +428,9 @@ export function missingFields(
       (product) => product.category === "insurance",
     );
     const needsAge =
-      insuranceProducts.length === 0 ||
-      insuranceProducts.some((product) => product.insuranceProduct !== "phone");
+      insuranceProducts.length === 0
+        ? namedInsuranceProduct(text) !== "phone"
+        : insuranceProducts.some((product) => product.insuranceProduct !== "phone");
     if (needsAge) missing.add("dateOfBirth");
   }
 
@@ -386,7 +490,7 @@ export function missingRequiredDetails(text: string, evidenceTexts?: readonly st
   // An unregistered kind with no supported product beside it is refused by
   // the route, never intake-gated into a neighbouring product's form.
   if (isUnregisteredKindAsk(text) && productsForText(text).length === 0) return [];
-  // A submitted details message names no product itself. When the card's
+  // A submitted details message may omit the product. When the card's
   // answers skipped a field the schemas require (a loan term, a sum insured),
   // the ask it answers is in the earlier evidence: re-ask just that field
   // instead of leaving the model to price without it. The skippable child
@@ -399,6 +503,10 @@ export function missingRequiredDetails(text: string, evidenceTexts?: readonly st
   if (selected.length === 0) return [];
   if (declinedDetails(text)) return [];
   if (!submitted && isConceptualOnly(text)) return [];
+  const picker = broadComparison(text);
+  if (picker === "medicalPlanType")
+    return [picker, ...missingFields(selected, text, evidenceTexts)];
+  if (picker) return [picker];
   if (!submitted && !isPricingRequest(text)) return [];
   return missingFields(selected, text, evidenceTexts);
 }

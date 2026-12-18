@@ -27,6 +27,7 @@ export function Stepper({
   onChange,
   inline = false,
   format = defaultFormat,
+  displayFormatted = false,
 }: {
   label: string;
   value: number;
@@ -36,6 +37,7 @@ export function Stepper({
   onChange: (value: number) => void;
   inline?: boolean;
   format?: (value: number) => string;
+  displayFormatted?: boolean;
 }) {
   const reduce = useReducedMotion();
   const text = format(value);
@@ -68,8 +70,11 @@ export function Stepper({
           autoComplete="off"
           placeholder={String(min)}
           aria-label={label}
-          value={draft ?? String(value)}
+          value={draft ?? (displayFormatted ? text : String(value))}
           onFocus={(event) => {
+            // Select the editable digits. Replacing a formatted value after
+            // selection would move the caret to the end on the first edit.
+            if (displayFormatted) event.currentTarget.value = String(value);
             setDraft(String(value));
             event.currentTarget.select();
           }}

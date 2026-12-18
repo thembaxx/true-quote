@@ -1350,6 +1350,32 @@ const CASES = [
     },
   ],
   [
+    "a submitted car-loan term is not re-asked",
+    () => {
+      const ask = "Car loan for a R300 000 car";
+      const submitted =
+        "Details from the intake card:\n- principalZar: R300 000\n- termMonths: 60\nUse these values when calling the tools. Income is a budget ceiling, not a premium.";
+      assert.deepEqual(missingRequiredDetails(submitted, [ask, submitted]), []);
+    },
+  ],
+  [
+    "every submitted intake-card field is known and not re-asked",
+    () => {
+      const ask = "Personal loan for R50 000";
+      const submitted =
+        "Details from the intake card:\n- monthlyIncomeZar: R25 000 -> maxMonthlyBudgetZar: R5 000 (budget ceiling only, never a premium)\n- chronicMonthlyZar: R800\n- province: Gauteng (network note only, no rate change)\n- selfEmployed: yes (affordability caveat only)\n- sumInsuredZar: R350 000\n- principalZar: R300 000\n- termMonths: 60\n- balanceZar: R12 000\n- monthlyPaymentZar: R1 500\n- desiredLimitZar: R20 000\nUse these values when calling the tools. Income is a budget ceiling, not a premium.";
+      assert.deepEqual(missingRequiredDetails(submitted, [ask, submitted]), []);
+    },
+  ],
+  [
+    "a submitted small chronic spend is still known",
+    () => {
+      const submitted =
+        "Details from the intake card:\n- chronicMonthlyZar: R800\nUse these values when calling the tools. Income is a budget ceiling, not a premium.";
+      assert.deepEqual(missingRequiredDetails(submitted, [submitted]), []);
+    },
+  ],
+  [
     "a declined-details message is not a pricing request",
     () => {
       assert.deepEqual(
@@ -1712,6 +1738,37 @@ const CASES = [
           }
         }
       }
+    },
+  ],
+  [
+    "a bare insurance ask is gated, not priced or ignored",
+    () => {
+      // A specific product with no amount/age now asks for those instead of
+      // being left un-gated (the old hole let the model invent figures).
+      const car = missingRequiredDetails("car insurance");
+      assert.ok(car.includes("dateOfBirth"), "car insurance asks for a date of birth");
+      assert.ok(car.includes("sumInsured"), "car insurance asks for a sum insured");
+      assert.ok(!car.includes("insuranceProduct"), "a named product does not re-ask the type");
+
+      // Generic "insurance" with no product named asks which kind first.
+      const generic = missingRequiredDetails("insurance");
+      assert.ok(
+        generic.includes("insuranceProduct"),
+        "generic insurance asks which type",
+      );
+
+      // "cheap car insurance" is still a pricing request for car, not a picker.
+      const cheap = missingRequiredDetails("cheap car insurance");
+      assert.ok(!cheap.includes("insuranceProduct"), "cheap car insurance keeps its product");
+      assert.ok(cheap.includes("dateOfBirth"));
+    },
+  ],
+  [
+    "a submitted intake product is known, so the gate does not re-ask it",
+    () => {
+      const submitted =
+        "Details from the intake card:\n- product: car\n- sumInsuredZar: R200 000\n- ageYears: 35 (date of birth 1990-05-15)\nUse these values when calling the tools.";
+      assert.deepEqual(missingRequiredDetails(submitted, ["insurance"]), []);
     },
   ],
   [

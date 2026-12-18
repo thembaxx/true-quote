@@ -332,7 +332,7 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="mb-3 rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3"
+        className="mb-3 rounded-input bg-catch-soft/60 px-3 py-2.5"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">

@@ -9,6 +9,7 @@ import { readRand } from "@/lib/entry-values";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { keepTree, tabOnly } from "@/lib/branches";
 import { useQuoteDrop } from "./QuoteDrop";
+import { Disclosure } from "./ui/Accordion";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 const field =
@@ -114,8 +115,13 @@ export function ScenarioStudio({
   const valid = live.length === offers.length && !!draft.name.trim();
   const existing = saved.findIndex((t) => t.name.toLowerCase() === draft.name.trim().toLowerCase());
   return (
-    <details open={expanded} className="border-t border-line">
-      <summary className={action}>Scenario Studio · {saved.length} saved</summary>
+    <Disclosure
+      label={<>Scenario Studio · {saved.length} saved</>}
+      triggerClassName={action}
+      className="border-t border-line"
+      contentClassName="pb-0"
+      defaultOpen={expanded}
+    >
       <div className="space-y-3 py-2">
         <p>
           Preview each offer against the same budget. Only the displayed monthly payment and your
@@ -181,8 +187,11 @@ export function ScenarioStudio({
           </div>
         )}
         {saved.length > 1 && (
-          <details>
-            <summary className={action}>Merge saved assumptions</summary>
+          <Disclosure
+            label="Merge saved assumptions"
+            triggerClassName={action}
+            contentClassName="pb-0"
+          >
             <p>
               Choose individual inputs to build a new scenario. The original scenarios stay
               unchanged.
@@ -208,7 +217,7 @@ export function ScenarioStudio({
                   />
                 </div>
               ))}
-          </details>
+          </Disclosure>
         )}
         {values.baseline && (
           <button
@@ -264,8 +273,11 @@ export function ScenarioStudio({
                   {money(annual)} yearly including {money(events)} in excesses
                 </p>
               )}
-              <details>
-                <summary className={action}>{copy.calculation}</summary>
+              <Disclosure
+                label={copy.calculation}
+                triggerClassName={action}
+                contentClassName="pb-0"
+              >
                 <p>
                   {money(o.monthlyZar)} payment + {money(readRand(draft.extra)!)} other costs ={" "}
                   {money(monthly)} each month.
@@ -275,7 +287,7 @@ export function ScenarioStudio({
                     12 × {money(monthly)} + {money(events)} in excesses = {money(annual)}.
                   </p>
                 )}
-              </details>
+              </Disclosure>
             </div>
           ))}
         </div>
@@ -339,8 +351,11 @@ export function ScenarioStudio({
               {insurance ? " · " + t.claims + " claims" : ""}
             </p>
             {!!t.versions?.length && (
-              <details>
-                <summary className={action}>Earlier versions · {t.versions.length}</summary>
+              <Disclosure
+                label={<>Earlier versions · {t.versions.length}</>}
+                triggerClassName={action}
+                contentClassName="pb-0"
+              >
                 <p>
                   Load an earlier version to preview it. Update the scenario to keep that version.
                 </p>
@@ -356,7 +371,7 @@ export function ScenarioStudio({
                     {insurance ? " · " + v.claims + " claims" : ""}
                   </button>
                 ))}
-              </details>
+              </Disclosure>
             )}
             {results(t).map(({ o, left, annual }, j) => {
               const delta = live[j] ? toZar(toCents(live[j].left) - toCents(left)) : 0;
@@ -418,6 +433,6 @@ export function ScenarioStudio({
           </section>
         ))}
       </div>
-    </details>
+    </Disclosure>
   );
 }

@@ -19,6 +19,7 @@ import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/househo
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { Disclosure } from "@/components/ui/Accordion";
 import { Sheet } from "@/components/ui/Sheet";
 import {
   FIELDS,
@@ -355,19 +356,23 @@ export function DeskMenu({
       <div className="flex flex-col gap-7 pb-2">
         <div className="divide-y divide-line border-y border-line">
           {conversationTools && (
-            <details className="review-disclosure">
-              <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-ink">
-                Conversation tools
-              </summary>
+            <Disclosure
+              label="Conversation tools"
+              triggerClassName="py-3 text-body font-medium text-ink"
+              className="review-disclosure"
+              contentClassName="pb-0"
+            >
               {conversationTools}
-            </details>
+            </Disclosure>
           )}
-          <details className="review-disclosure">
-            <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-ink">
-              Comparison history
-            </summary>
+          <Disclosure
+            label="Comparison history"
+            triggerClassName="py-3 text-body font-medium text-ink"
+            className="review-disclosure"
+            contentClassName="pb-0"
+          >
             <ComparisonLibrary />
-          </details>
+          </Disclosure>
         </div>
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>

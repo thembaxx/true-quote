@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { Button } from "./ui/Button";
 import { PencilSimple, ArrowUpLeft, Lightning } from "@phosphor-icons/react";
 import { draftFields, applyDraftField, draftHint } from "@/lib/draft-fields";
 import { draftPreview } from "@/lib/feedforward";
@@ -54,15 +55,13 @@ export function DraftControls({
     if (!field) return null;
     const amount = Number(typed) + delta;
     return (
-      <button
-        type="button"
-        className={tap + " min-w-11 justify-center disabled:opacity-60"}
-        aria-label={(delta < 0 ? "Decrease " : "Increase ") + field.label.toLowerCase()}
+      <Button
+        variant="ghost"
         disabled={!/^\d+$/.test(typed) || amount < field.min || amount > field.max}
         onClick={() => set(String(amount))}
       >
         {delta < 0 ? "−" : "+"}
-      </button>
+      </Button>
     );
   }
   function close(value: string) {

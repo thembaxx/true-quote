@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/PC/Documents/true-quote
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  17:16:07
+   Duration  8.44s (import 82%, environment 8%, tests 7%, transform 3%)
+

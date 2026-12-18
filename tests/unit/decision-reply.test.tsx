@@ -76,10 +76,17 @@ describe("decision replies", () => {
         />,
       );
       fireEvent.click(screen.getByRole("radio", { name: "Provider 1 · Plan 1" }));
-      fireEvent.click(screen.getByRole("button", { name: "Ask about this offer" }));
+      fireEvent.click(screen.getByRole("button", { name: "Ask about it" }));
       const target = reply.mock.calls[0][0].detail;
       expect(screen.getByRole("heading", { name: "Provider 1 · Plan 1" })).toBeTruthy();
       expect(screen.getByText("Condition 1")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Side by side" }));
+      expect(
+        screen.getByRole("button", { name: "First offer · Provider 1 · Plan 1" }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: "Second offer · Provider 0 · Plan 0" }),
+      ).toBeTruthy();
       expect(target).toMatchObject({
         productId: "test-1",
         turn: "offer-test",

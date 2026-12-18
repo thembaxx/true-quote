@@ -23,7 +23,10 @@ import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
 import { Scales, Stethoscope, ArrowBendUpLeft } from "@phosphor-icons/react";
+import { Button } from "./ui/Button";
+import { Disclosure } from "./ui/Accordion";
 import { motion, useReducedMotion } from "motion/react";
+import { duration, ease } from "@/lib/motion";
 import { type InlineOffer } from "@/lib/inline-result";
 import { productSource, productLabel } from "@/lib/categories";
 import { SCENARIOS } from "@/lib/data/medical-schemes";
@@ -32,7 +35,6 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
-import { duration, ease } from "@/lib/motion";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
@@ -106,8 +108,12 @@ function ScenarioDiff({
   });
   const ids = [...new Set([...left.pair, ...right.pair])];
   return (
-    <details className="review-disclosure">
-      <summary className={action}>Compare saved scenarios</summary>
+    <Disclosure
+      label="Compare saved scenarios"
+      triggerClassName={action}
+      className="review-disclosure"
+      contentClassName="pb-0"
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         {selected.map((row, i) => (
           <div key={i} className="min-w-0">
@@ -162,7 +168,7 @@ function ScenarioDiff({
           </section>
         );
       })}
-    </details>
+    </Disclosure>
   );
 }
 function VisitChart({
@@ -635,10 +641,11 @@ function Decision({
           </button>
         ))}
       </div>
-      <details>
-        <summary className="min-h-11 cursor-pointer py-2 font-medium">
-          Decision summary and provider questions
-        </summary>
+      <Disclosure
+        label="Decision summary and provider questions"
+        triggerClassName="py-2 font-medium"
+        contentClassName="pb-0"
+      >
         <div className="space-y-3 pt-1">
           <p>
             {productLabel(o.category, o.productId)} · {productSource(o.category, o.productId)}
@@ -683,7 +690,7 @@ function Decision({
             />
           )}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }
@@ -725,10 +732,12 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
       ? matches.filter((o) => (monthlyGap(o.monthlyZar, baseline) ?? 0) < 0).length
       : null;
   return (
-    <details open={expanded}>
-      <summary className="min-h-11 cursor-pointer py-2 font-medium">
-        Compare with what I pay and set limits
-      </summary>
+    <Disclosure
+      label="Compare with what I pay and set limits"
+      triggerClassName="py-2 font-medium"
+      contentClassName="pb-0"
+      defaultOpen={expanded}
+    >
       <div className="space-y-3 pt-1">
         <p>
           Compare the same cover or loan term. These checks compare monthly prices only. A missing
@@ -885,7 +894,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
           Clear filters
         </button>
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -900,15 +909,17 @@ function ReviewDisclosure({
 }) {
   const [seen, show] = useState(false);
   return (
-    <details
-      onToggle={(e) => {
-        if (e.currentTarget.open) show(true);
+    <Disclosure
+      label={summary}
+      triggerClassName="py-2 font-medium text-accent"
+      contentClassName="pb-0"
+      onOpenChange={(open) => {
+        if (open) show(true);
       }}
     >
-      <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">{summary}</summary>
       {picker}
       {seen && <div className="space-y-3 pt-1">{children}</div>}
-    </details>
+    </Disclosure>
   );
 }
 const ReadingRoom = dynamic(() => import("./ReadingRoom"));

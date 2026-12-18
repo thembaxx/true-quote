@@ -19,6 +19,7 @@ const FollowUpPanel = dynamic(() => import("./FollowUpPanel"), {
 });
 const DecisionLab = dynamic(() => import("./DecisionLab").then((m) => m.DecisionLab));
 import { GpComparison, Limits } from "./DecisionTools";
+import { Disclosure } from "./ui/Accordion";
 
 const explanations: Record<string, string> = {
   annualTotalZar:
@@ -120,16 +121,21 @@ function Charge({
                 : "The table only confirms the terms shown here. Ask the provider about exceptions and when a charge applies.")}
           </p>
           {alternatives.length > 0 && (
-            <details open={focus.compare} className="review-disclosure">
-              <summary className={action}>
-                Compare {key === "catch" ? "catches" : label.toLowerCase()} across options
-              </summary>
+            <Disclosure
+              label={
+                <>Compare {key === "catch" ? "catches" : label.toLowerCase()} across options</>
+              }
+              triggerClassName={action}
+              className="review-disclosure"
+              contentClassName="pb-0"
+              defaultOpen={focus.compare}
+            >
               {alternatives.map((o) => (
                 <p className="border-t border-line py-3" key={o.productId}>
                   {name(o)} · {keepMoneyTogether(figure(o, key) ?? "Not listed")}
                 </p>
               ))}
-            </details>
+            </Disclosure>
           )}
         </>
       )}
@@ -469,17 +475,19 @@ export function FocusedAnswer({
       <ReadAloud id={id} text={narration()} />
       {focus.network && data?.comparable && first.category === "medical" && <Network />}
       {data?.comparable && focus.panel !== "inputs" && (
-        <details className="space-y-2">
-          <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
-            Assumptions and exclusions
-          </summary>
+        <Disclosure
+          label="Assumptions and exclusions"
+          className="space-y-2"
+          triggerClassName="py-2 font-medium text-accent"
+          contentClassName="pb-0"
+        >
           <p className="text-ink-muted">{data.chips.map((c) => c.label).join(" · ")}</p>
           {data.caveats.map((item, i) => (
             <p className="text-ink-muted" key={i}>
               {keepMoneyTogether(item)}
             </p>
           ))}
-        </details>
+        </Disclosure>
       )}
       {source && (
         <button

@@ -299,7 +299,8 @@ const UNREGISTERED_CREDIT_PATTERNS: readonly RegExp[] = [
   /\bleasing\b/i,
 ];
 
-const SPECIFIC_LOAN_PHRASE = /\b(?:personal loan|car loan|vehicle finance|persoonlike lening)\b/i;
+const SPECIFIC_LOAN_PHRASE =
+  /\b(?:personal loans?|car loans?|vehicle finance|persoonlike lening)\b/i;
 const REGISTERED_CREDIT_MODIFIERS = new Set([
   "personal",
   "car",
@@ -330,13 +331,35 @@ const REGISTERED_CREDIT_OBJECTS = new Set([
   "family",
 ]);
 
+// Match only a standalone category request. A purpose, amount, provider,
+// specific product or explanatory question must follow the normal route.
+export function broadComparison(text: string) {
+  const ask = text
+    .split("\n\nProfile: ")[0]
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]+$/, "")
+    .replace(/\s+/g, " ")
+    .replace(/^(?:can you )?help me (?:with |compare )/, "")
+    .replace(/^(?:i (?:want|need) |can i get )?a quote for /, "");
+  const match =
+    /^(?:please )?(?:(?:i(?:'m| am)? )?(?:want|need|looking for|compare|show me|find me|get me|can i get|can you compare|quotes? for) )?(?:a |some )?(?:best |affordable |cheap |cheapest )?(credit|loans?|medical aid|medical schemes?)(?: options?| products?| quotes?| plans?)?(?: please)?$/.exec(
+      ask,
+    );
+  if (!match) return null;
+  if (match[1] === "credit") return "creditProduct";
+  if (match[1].startsWith("loan")) return "loanProduct";
+  return "medicalPlanType";
+}
+
 export function hasUnregisteredCreditKind(text: string): boolean {
+  if (broadComparison(text) === "loanProduct") return false;
   if (UNREGISTERED_CREDIT_PATTERNS.some((pattern) => pattern.test(text))) return true;
   // A registered loan phrase prices by amount and term whatever the money
   // is for; only structural asks with no such phrase can be another kind.
   if (SPECIFIC_LOAN_PHRASE.test(text)) return false;
   const lower = text.toLowerCase();
-  for (const match of lower.matchAll(/([a-z][a-z-]*)\s+(?:loan|finance|financing)\b/g)) {
+  for (const match of lower.matchAll(/([a-z][a-z-]*)\s+(?:loans?|finance|financing)\b/g)) {
     if (!REGISTERED_CREDIT_MODIFIERS.has(match[1])) return true;
   }
   for (const match of lower.matchAll(

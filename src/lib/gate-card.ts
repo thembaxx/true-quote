@@ -1,6 +1,6 @@
 import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 
-import type { FieldId, ToolName } from "@/lib/intake";
+import { isPickerField, type FieldId, type ToolName } from "@/lib/intake";
 
 /**
  * Deterministic gate cards, emitted server-side for turns the gate has
@@ -91,20 +91,27 @@ export function gateCardFor(input: {
     (tool) =>
       tool === "searchMedicalPlans" || tool === "planMedicalYear" || tool === "planHousehold",
   );
-  const credit = input.tools.some(
-    (tool) =>
-      tool === "calculateCreditOptions" ||
-      tool === "calculateCreditCardOptions" ||
-      tool === "searchCreditCards" ||
-      tool === "calculateHomeLoanOptions",
-  );
+  const creditTitles: Partial<Record<ToolName, string>> = {
+    calculateCreditOptions: "Compare personal loans",
+    calculateHomeLoanOptions: "Compare home loans",
+    searchCreditCards: "Compare credit cards by limit",
+    calculateCreditCardOptions: "Pay off a credit card balance",
+  };
+  const pickerTitles = {
+    creditProduct: "Credit options",
+    loanProduct: "Loan options",
+    medicalPlanType: "Medical aid plans",
+    insuranceProduct: "Insurance options",
+  };
+  const picker = input.missing.find(isPickerField);
+  const single = input.tools.length === 1 ? input.tools[0] : undefined;
   return {
     kind: "intake",
-    title: medical
-      ? "Medical aid for your household"
-      : credit
-        ? "A few details to price this loan"
-        : "A few details to price this",
+    title: picker
+      ? pickerTitles[picker]
+      : medical
+        ? "Medical aid for your household"
+        : (single && creditTitles[single]) || "A few details to price this",
     fields: [...input.missing].slice(0, 8),
     submitLabel: "Compare options",
   };

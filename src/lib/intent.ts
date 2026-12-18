@@ -164,6 +164,7 @@ function tiersIn(text: string): string[] | undefined {
  */
 function tiersInTexts(texts: readonly string[]): string[] | undefined {
   for (let index = texts.length - 1; index >= 0; index -= 1) {
+    if (/^- comparison: Medical aid - Compare all plans$/m.test(texts[index])) return undefined;
     const tiers = tiersIn(texts[index]);
     if (tiers) return tiers;
   }
@@ -273,7 +274,16 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
   }
 
   if (tool === "searchInsuranceQuotes") {
-    const product = productsForText(latest).find((def) => def.insuranceProduct)?.insuranceProduct;
+    // A picked type from the intake card arrives as a `- product: car` line,
+    // which product keywords in prose do not match; read it back before
+    // falling back to the words in the latest text.
+    const submittedProduct = [...texts]
+      .reverse()
+      .map((text) => /^\s*-\s*product\s*:\s*([a-z]+)\s*$/im.exec(text)?.[1])
+      .find((id) => id !== undefined);
+    const product =
+      submittedProduct ??
+      productsForText(latest).find((def) => def.insuranceProduct)?.insuranceProduct;
     if (!product) return null;
     // Latest prose anchors outrank an older card value (a correction);
     // detail lines in the latest text parse to the submitted value itself.

@@ -192,4 +192,4 @@ export function useIntake(): IntakeContextValue {
   return useContext(IntakeContext);
 }
 
-export const ComposerSlot = createContext<HTMLElement | null>(null);
+export const ActiveIntake = createContext(false);

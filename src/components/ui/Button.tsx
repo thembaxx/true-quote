@@ -4,6 +4,7 @@ import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline";
 export type ButtonSize = "sm" | "md";
@@ -79,7 +80,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       whileTap={blocked || reduceMotion ? undefined : press}
       transition={spring.snappy}
-      className={`relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${SIZE[size]} ${VARIANT[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={cn(
+        "relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        SIZE[size],
+        VARIANT[variant],
+        fullWidth && "w-full",
+        className,
+      )}
       {...props}
     >
       {(loading || (icon != null && icon !== false)) && (
@@ -105,7 +112,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           </motion.span>
         </AnimatePresence>
       )}
-      {children != null && children !== false && <span>{children}</span>}
+      {children != null && children !== false && <span className="contents">{children}</span>}
     </motion.button>
   );
 });

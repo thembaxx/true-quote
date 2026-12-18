@@ -4,14 +4,21 @@ import { useId, useRef } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
-import { FIELDS, type FieldId, type IntakeAnswers, type IntakeValue } from "@/lib/intake";
+import {
+  FIELDS,
+  isPickerField,
+  type FieldId,
+  type IntakeAnswers,
+  type IntakeValue,
+} from "@/lib/intake";
 import { Segmented } from "@/components/ui/Segmented";
+import { ProductPicker } from "./ProductPicker";
 import { IntakeDate } from "./IntakeDate";
 import { Select } from "@/components/ui/Select";
 import { FIELD_INPUT } from "./field-styles";
 import { press, spring } from "@/lib/motion";
 
-import { readRand, termOptions } from "@/lib/entry-values";
+import { personalLoanLimitZar, readRand, termOptions, terms } from "@/lib/entry-values";
 import { useState } from "react";
 const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number; unit: string }>> =
   {
@@ -78,7 +85,7 @@ export function IntakeField({
   const shake = invalid ? "field-error-shake" : "";
   const shakeRef = useRef<HTMLDivElement | null>(null);
 
-  const [years, setYears] = useState(false);
+  const [years, setYears] = useState(() => termOptions(question) === terms.home);
   const [raw, setRaw] = useState<string | null>(null);
   if (id === "loanTerm") {
     const { min, max, choices } = termOptions(question);
@@ -87,7 +94,9 @@ export function IntakeField({
     const inYears = years && exact;
     return (
       <div className={"space-y-3 " + shake} ref={shakeRef}>
-        <div className="flex flex-wrap gap-2">
+        <div
+          className={choices.length === 5 ? "grid grid-cols-5 gap-1.5" : "flex flex-wrap gap-1.5"}
+        >
           {choices.map((option) => (
             <button
               key={option}
@@ -97,7 +106,7 @@ export function IntakeField({
                 if (option % 12) setYears(false);
                 onChange(option);
               }}
-              className="min-h-11 rounded-control border border-line px-3 text-body aria-pressed:border-accent aria-pressed:bg-accent-soft"
+              className="min-h-11 min-w-11 flex-1 rounded-control border border-line px-1 text-callout font-medium tabular-nums aria-pressed:border-verify aria-pressed:bg-verify-soft aria-pressed:text-verify"
             >
               {quickLabel(id, option)}
             </button>
@@ -116,21 +125,24 @@ export function IntakeField({
               if (/^\d{0,4}$/.test(v)) onChange(v ? Number(v) * (inYears ? 12 : 1) : undefined);
             }}
           />
-          {["Months", "Years"].map((unit, i) => (
-            <button
-              key={unit}
-              type="button"
-              disabled={!!i && !exact}
-              aria-pressed={!!i === inYears}
-              onClick={() => setYears(!!i)}
-              className="min-h-11 rounded-control px-3 text-body aria-pressed:bg-inset aria-pressed:font-semibold disabled:opacity-60"
-            >
-              {unit}
-            </button>
-          ))}
+          <div className="flex rounded-input bg-inset p-1">
+            {["Months", "Years"].map((unit, i) => (
+              <button
+                key={unit}
+                type="button"
+                disabled={!!i && !exact}
+                aria-pressed={!!i === inYears}
+                onClick={() => setYears(!!i)}
+                className="min-h-11 rounded-control px-2 text-callout aria-pressed:bg-shell aria-pressed:font-semibold aria-pressed:text-verify disabled:opacity-60"
+              >
+                {unit}
+              </button>
+            ))}
+          </div>
         </div>
-        <p className="text-body text-ink-muted">
-          {min} to {max} months.
+        <p className="text-footnote text-ink-muted">
+          {inYears ? Math.ceil(min / 12) : min} to {inYears ? max / 12 : max}{" "}
+          {inYears ? "years" : "months"}.
           {!exact
             ? " Use months for a partial year."
             : inYears && months
@@ -170,7 +182,7 @@ export function IntakeField({
           aria-describedby={describedBy}
           data-invalid={invalid || undefined}
           ref={shakeRef}
-          className={`flex flex-wrap gap-2 ${shake}`}
+          className={`flex flex-wrap gap-1.5 ${shake}`}
         >
           {quick.map((option) => (
             <motion.button
@@ -179,7 +191,7 @@ export function IntakeField({
               onClick={() => onChange(option)}
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-4 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {quickLabel(id, option)}
             </motion.button>
@@ -200,7 +212,7 @@ export function IntakeField({
               whileTap={press}
               transition={spring.snappy}
               aria-label={`More ${config.unit || field.label.toLowerCase()}`}
-              className="inline-flex min-h-11 items-center rounded-control border border-dashed border-line bg-surface px-4 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               More
             </motion.button>
@@ -411,6 +423,18 @@ export function IntakeField({
     );
   }
 
+  if (isPickerField(id)) {
+    return (
+      <ProductPicker
+        field={id}
+        value={value}
+        onChange={onChange}
+        describedBy={describedBy}
+        invalid={invalid}
+      />
+    );
+  }
+
   if (field.control === "select") {
     return (
       <div ref={shakeRef} className={shake}>
@@ -454,7 +478,12 @@ export function IntakeField({
   // the same early warning the date field gives for an unpriceable age.
 
   const amount = typeof value === "number" ? value : undefined;
-  const range = field.range;
+  const range =
+    id === "loanAmount" &&
+    (answers?.creditProduct ?? answers?.loanProduct) === "personal" &&
+    field.range
+      ? { ...field.range, max: personalLoanLimitZar }
+      : field.range;
   const rangeId = `${baseId}-range`;
   const rangeText = range
     ? range.min > 0
