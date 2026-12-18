@@ -8,7 +8,7 @@ import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
