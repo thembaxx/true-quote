@@ -100,7 +100,12 @@ export function CompareTableCard({
           No published differences between these offers.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          role="region"
+          aria-label="Attribute comparison of the priced offers. Scroll sideways to see every offer."
+          tabIndex={0}
+          className="overflow-x-auto overscroll-x-contain rounded-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
           <table className="w-full min-w-[30rem] border-collapse">
             <caption className="sr-only">Attribute comparison of the priced offers</caption>
             <thead>
