@@ -37,19 +37,58 @@ describe("LockQuoteSheet consent", () => {
   it("defaults callback consent off and says so", () => {
     renderSheet();
     expect(screen.getByText("One callback, only if you ask")).toBeTruthy();
-    expect(
-      screen.getByText("Off by default. Saving the summary records this choice."),
-    ).toBeTruthy();
-    const toggle = screen.getByRole("switch");
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    const help = screen.getByText("Off by default. Saving the summary records this choice.");
+    const checkbox = screen.getByRole("checkbox", { name: "I want one callback" });
+    expect(checkbox.getAttribute("aria-checked")).toBe("false");
+    expect(checkbox.getAttribute("aria-describedby")?.split(" ")).toContain(help.id);
+    expect(screen.getByText("Saving records: no callback.")).toBeTruthy();
   });
 
-  it("places the callback choice before the save button that records it", () => {
+  it("places the callback choice after the save explanation, just before the save button", () => {
     renderSheet();
-    const heading = screen.getByText("One callback, only if you ask");
+    const heading = screen.getByRole("heading", { name: "Save a dated summary" });
+    const checkbox = screen.getByRole("checkbox", { name: "I want one callback" });
     const save = screen.getByRole("button", { name: /Save dated summary/ });
-    const position = heading.compareDocumentPosition(save);
-    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      heading.compareDocumentPosition(checkbox) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(checkbox.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const recap = screen.getByText("Saving records: no callback.");
+    expect(save.getAttribute("aria-describedby")).toBe(recap.id);
+  });
+
+  it("ticks once from the row or the checkbox and recaps the provider in the footer", () => {
+    renderSheet();
+    const checkbox = screen.getByRole("checkbox", { name: "I want one callback" });
+    fireEvent.click(screen.getByText("I want one callback"));
+    expect(checkbox.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("Saving records: one callback request to Medihelp.")).toBeTruthy();
+    expect(
+      checkbox.getAttribute("aria-describedby")?.split(" ").includes("lock-callback-consent"),
+    ).toBe(true);
+    fireEvent.click(checkbox);
+    expect(checkbox.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText("Saving records: no callback.")).toBeTruthy();
+  });
+
+  it("sends callbackRequested=true only after the checkbox is ticked", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => ({
+      ok: true,
+      json: async () => ({
+        reference: "CC-2026-TEST02",
+        at: 1_700_000_000_000,
+        callbackRequested: true,
+        details: {},
+      }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    renderSheet();
+    fireEvent.click(screen.getByRole("checkbox", { name: "I want one callback" }));
+    fireEvent.click(screen.getByRole("button", { name: /Save dated summary/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+    expect(body.callbackRequested).toBe(true);
+    await waitFor(() => expect(screen.getByText(/Callback requested/)).toBeTruthy());
   });
 
   it("sends callbackRequested=false when the person never turned it on", async () => {

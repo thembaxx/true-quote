@@ -16,6 +16,8 @@ export function Checkbox({
   className = "",
   id,
   "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
 }: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
@@ -23,11 +25,15 @@ export function Checkbox({
   className?: string;
   id?: string;
   "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
 }) {
   return (
     <CheckboxPrimitive.Root
       id={id}
       aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
       checked={checked}
       onCheckedChange={(value) => onCheckedChange(value === true)}
       disabled={disabled}
