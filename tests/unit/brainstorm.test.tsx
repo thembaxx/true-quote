@@ -2,7 +2,7 @@
 // New planning tools: the rate-row trail, known gaps, catch-first sharing,
 // household move previews, shelf keep-one/offline/rate notices, the calm
 // figure update marker, and the restored-draft prompt.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompareSavedSheet } from "@/components/CompareSavedSheet";
 import { IntentBar, COMPOSER_DRAFT_KEY } from "@/components/IntentBar";
@@ -282,6 +282,31 @@ describe("saved shelf keep-one, rate notice and offline state", () => {
     expect(
       screen.getByText("Kept Saver Plan. Removed 2 other quotes from the shelf."),
     ).toBeTruthy();
+  });
+
+  it("keeps the side-by-side matrix for a six-quote group and names its scroll region", () => {
+    const six: SavedQuote[] = Array.from({ length: 6 }, (_, index) => ({
+      productId: `plan-${index + 1}`,
+      category: "medical" as const,
+      provider: `Provider ${index + 1}`,
+      name: `Plan ${index + 1}`,
+      monthlyZar: (index + 1) * 1000,
+      finePrintCatch: `Catch ${index + 1} stays visible on its card.`,
+      savedAt: 6000 - index,
+    }));
+    renderShelf(six);
+
+    const region = screen.getByRole("region", {
+      name: /Side-by-side figures for these saved quotes/,
+    });
+    expect(region.tabIndex).toBe(0);
+    const table = within(region).getByRole("table", {
+      name: "Side-by-side figures for these saved quotes",
+    });
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(6);
+    expect(within(table).getByRole("columnheader", { name: "Provider 6" })).toBeTruthy();
+    expect(within(table).getByText(/R6\s000/)).toBeTruthy();
+    expect(screen.getByText("Catch 6 stays visible on its card.")).toBeTruthy();
   });
 
   it("stays readable offline, disables Reopen, dates each check and flags old rates", () => {

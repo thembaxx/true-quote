@@ -25,13 +25,13 @@ test("explores verified offers and projects switching locally", async ({ page })
   await search.press("Escape");
   await composer.fill("/decide");
   await page
-    .getByRole("button", { name: /Help me decide/ })
-    .filter({ hasText: "/decide" })
+    .getByRole("listbox", { name: "Follow-up tools" })
+    .getByRole("option", { name: /Help me decide/ })
     .click();
   await expect(composer).toHaveValue("Help me decide");
   await composer.fill("@");
   await expect(
-    page.getByRole("group", { name: "Follow-up tools" }).getByRole("button").first(),
+    page.getByRole("listbox", { name: "Follow-up tools" }).getByRole("option").first(),
   ).toContainText("#1");
   await composer.press("Escape");
   await page

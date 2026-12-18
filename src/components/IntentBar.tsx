@@ -15,6 +15,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -43,7 +44,9 @@ import {
   dispatchFillIntent,
   FILL_INTENT_EVENT,
   type FillIntentDetail,
+  replyToOffer,
 } from "@/lib/refine-event";
+import { buildComposerPicker, type ComposerOption } from "@/lib/composer-picker";
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -226,6 +229,8 @@ export function IntentBar({
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const draftLoaded = useRef(false);
   const statusId = useId();
+  const pickerListId = useId();
+  const [pickerActive, setPickerActive] = useState<{ key: string; id: string } | null>(null);
   const reduceMotion = useReducedMotion();
   const fillTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Visual-only typewriter prefix while a fill types in. The textarea
@@ -234,7 +239,7 @@ export function IntentBar({
   // of every intermediate prefix; only this overlay (aria-hidden) animates.
   const [typedFill, setTypedFill] = useState<string | null>(null);
   const voiceSession = useVoice();
-  const { words, language } = useReading();
+  const { copy, words, language } = useReading();
   const [voiceOverride, setVoiceLang] = useState("");
   const voiceLang = voiceOverride || language;
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -506,9 +511,45 @@ export function IntentBar({
     };
   }, [dock, busy]);
 
-  const choosing =
-    history && !reply && !busy && (/^\/[^\n]*$/.test(value) || /(?:^|\s)@[^@\n]*$/.test(value));
+  const picker = useMemo(
+    () =>
+      history && !reply && !busy
+        ? buildComposerPicker(value, history, copy.commands, halted)
+        : null,
+    [busy, copy.commands, halted, history, reply, value],
+  );
+  const choosing = picker !== null;
+  const pickerKey = picker
+    ? `${picker.kind}:${picker.query}:${picker.options
+        .map((option) => `${option.id}:${option.label}`)
+        .join("|")}`
+    : "";
+  const activePickerIndex =
+    picker && pickerActive?.key === pickerKey
+      ? picker.options.findIndex((option) => option.id === pickerActive.id)
+      : -1;
+  const activePickerOption =
+    picker && activePickerIndex >= 0 ? picker.options[activePickerIndex] : null;
+  const activePickerDomId =
+    activePickerIndex >= 0 ? `${pickerListId}-option-${activePickerIndex}` : undefined;
   const [undo, remember] = useState<{ before: string; after: string } | null>(null);
+  const chooseComposerOption = (option: ComposerOption) => {
+    if (!picker) return;
+    stopFill();
+    setPickerActive(null);
+    setValue(option.kind === "command" ? option.label : picker.offerPrefix);
+    if (option.kind === "offer") {
+      replyToOffer(option.offer, "the catch", option.offer.finePrintCatch, option.turnId, "catch");
+    }
+    fieldRef.current?.focus();
+  };
+  const dismissComposer = () => {
+    if (!picker) return;
+    stopFill();
+    setPickerActive(null);
+    setValue(picker.dismissText);
+    fieldRef.current?.focus();
+  };
   const submit = (text: string) => {
     if (choosing) return;
     remember(null);
@@ -551,9 +592,33 @@ export function IntentBar({
     // Any key is the user taking over mid-fill: stop the overlay so caret
     // navigation is visible again (arrow/Home keys never fire onChange).
     stopFill();
-    if (choosing && event.key === "Escape") {
-      setValue(value.startsWith("/") ? "" : value.slice(0, value.lastIndexOf("@")));
-      return;
+    if (picker) {
+      if (event.key === "Escape") {
+        setPickerActive(null);
+        setValue(picker.dismissText);
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (picker.options.length > 0) {
+          event.preventDefault();
+          const count = picker.options.length;
+          const next =
+            event.key === "ArrowDown"
+              ? activePickerIndex < 0
+                ? 0
+                : (activePickerIndex + 1) % count
+              : activePickerIndex < 0
+                ? count - 1
+                : (activePickerIndex - 1 + count) % count;
+          setPickerActive({ key: pickerKey, id: picker.options[next].id });
+        }
+        return;
+      }
+      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        if (activePickerOption) chooseComposerOption(activePickerOption);
+        return;
+      }
     }
     if (!busy && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -1054,15 +1119,14 @@ export function IntentBar({
               {value === undo.before ? "Redo edit" : "Undo edit"}
             </button>
           )}
-          {choosing && history ? (
+          {picker ? (
             <ComposerCommands
-              history={history}
-              halted={halted}
-              text={value}
-              fill={(v) => {
-                setValue(v);
-                focusField();
-              }}
+              picker={picker}
+              activeIndex={activePickerIndex}
+              listboxId={pickerListId}
+              language={language}
+              onChoose={chooseComposerOption}
+              onDismiss={dismissComposer}
             />
           ) : drag ? (
             <p className="rounded-input bg-accent-soft p-3 text-body text-accent">
@@ -1323,12 +1387,19 @@ export function IntentBar({
                   // overlay ticks never touch this field's value), so the
                   // fill stops and their edit stands.
                   stopFill();
+                  setPickerActive(null);
                   setValue(event.target.value);
                 }}
                 onPointerDown={() => stopFill()}
                 onKeyDown={handleKeyDown}
                 onFocus={handleFocus}
                 onBlur={() => setFocused(false)}
+                role={choosing ? "combobox" : undefined}
+                aria-expanded={choosing ? true : undefined}
+                aria-controls={choosing ? pickerListId : undefined}
+                aria-autocomplete={choosing ? "list" : undefined}
+                aria-haspopup={choosing ? "listbox" : undefined}
+                aria-activedescendant={choosing ? activePickerDomId : undefined}
                 aria-keyshortcuts="Enter"
                 aria-describedby={
                   [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
@@ -1415,9 +1486,7 @@ export function IntentBar({
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">
               <p className="text-field text-ink">Nothing was uploaded.</p>
-              <span className="text-field font-medium text-ink">
-                Current cover in the photo
-              </span>
+              <span className="text-field font-medium text-ink">Current cover in the photo</span>
               <Select
                 label="Current cover in the photo"
                 value={photoChoice}

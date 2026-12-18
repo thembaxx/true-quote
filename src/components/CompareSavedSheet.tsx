@@ -37,11 +37,12 @@ import { useQuote } from "@/components/quote-context";
  * amount when every quote in the group carries one. Values are copied from
  * the saved quotes exactly as kept; the full catch stays on each card
  * below, so the matrix never hides a material term behind a column.
- * Groups of more than four fall back to the cards alone.
+ * The matrix covers every kept group up to the shelf limit, so a fifth or
+ * sixth quote does not silently lose the at-a-glance comparison.
  */
 function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boolean }) {
   const quotes = group.quotes;
-  if (quotes.length < 2 || quotes.length > 4) return null;
+  if (quotes.length < 2) return null;
 
   const hasRisk = quotes.every((quote) => typeof quote.riskZar === "number" && quote.riskZar > 0);
   const riskLabel = hasRisk ? (quotes[0].riskLabel ?? "Risk amount") : null;
@@ -61,7 +62,12 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
   const rows = diffOnly ? allRows.filter((row) => new Set(row.values).size > 1) : allRows;
 
   return (
-    <div className="overflow-x-auto overscroll-x-contain rounded-row border border-line p-3">
+    <div
+      role="region"
+      aria-label="Side-by-side figures for these saved quotes. Scroll sideways to see every quote."
+      tabIndex={0}
+      className="overflow-x-auto overscroll-x-contain rounded-row border border-line p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
       <table className="w-full min-w-[26rem] border-collapse">
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
