@@ -442,7 +442,7 @@ try {
       check((await home.count()) > 0, "not-found: link back to desk");
       await home.click();
       await page
-        .getByRole("heading", { name: /A smarter way to compare/i })
+        .getByRole("heading", { name: /What are you comparing/i })
         .waitFor({ timeout: 20000 });
       check(true, "not-found: link returns to entry");
       check(errors.length === 0, "not-found: no page errors", errors.join("; "));
@@ -461,7 +461,7 @@ try {
         height: 900,
       });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-      const heading = page.getByRole("heading", { name: /A smarter way to compare/i });
+      const heading = page.getByRole("heading", { name: /What are you comparing/i });
       await heading.waitFor({ timeout: 12000 });
       check(await heading.isVisible(), "entry: headline visible");
       const box = page.getByLabel("What are you comparing?");
@@ -489,7 +489,7 @@ try {
         `${await examples.getByRole("button").count()} tiles`,
       );
 
-      await page.getByRole("button", { name: /Medical aid 2 adults/ }).click();
+      await page.getByRole("button", { name: /Compare medical aid for my family/ }).click();
       await poll(async () => /medical aid/i.test(await box.inputValue()), 5000);
       const value = await box.inputValue();
       check(/medical aid/i.test(value), "entry: example fills the composer", value.slice(0, 42));
@@ -606,11 +606,11 @@ try {
       });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /A smarter way to compare/i })
+        .getByRole("heading", { name: /What are you comparing/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
 
-      const openSettings = page.getByRole("button", { name: "Open settings" });
+      const openSettings = page.getByRole("button", { name: "Open settings and history" });
       await openSettings.click();
       const dialog = page.getByRole("dialog");
       await dialog.waitFor({ timeout: 25000 });
@@ -634,7 +634,8 @@ try {
       const focusReturned = await poll(
         () =>
           page.evaluate(
-            () => document.activeElement?.getAttribute("aria-label") === "Open settings",
+            () =>
+              document.activeElement?.getAttribute("aria-label") === "Open settings and history",
           ),
         3000,
       );
@@ -642,7 +643,7 @@ try {
 
       await page.reload({ waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /A smarter way to compare/i })
+        .getByRole("heading", { name: /What are you comparing/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
       check(
@@ -652,7 +653,7 @@ try {
       await page.screenshot({ path: join(OUT, "entry-dark-390.png") });
 
       // Back to light for the rest of this context.
-      await page.getByRole("button", { name: "Open settings" }).click();
+      await page.getByRole("button", { name: "Open settings and history" }).click();
       await page.getByRole("dialog").getByRole("radio", { name: "Light" }).click();
       await page.keyboard.press("Escape");
       await poll(
@@ -665,7 +666,8 @@ try {
       );
 
       // Onboarding starts on request only and can be closed without any API call.
-      await page.getByRole("button", { name: /Set defaults first/ }).click();
+      await openSettings.click();
+      await page.getByRole("button", { name: "Set comparison defaults" }).click();
       await page
         .getByRole("heading", { name: /What would you like to compare/i })
         .waitFor({ timeout: 25000 });
@@ -713,7 +715,9 @@ try {
         height: 900,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      const firstCard = page.locator('article[data-surface="card"]').first();
+      await page.getByRole("button", { name: "Compare all 5 options" }).click();
+      const deck = page.locator("[data-answer-comparison]");
+      const firstCard = deck.locator("[data-deck-card]").first();
       await firstCard.waitFor({ timeout: 25000 });
       await settle(page, 500);
       check(
@@ -722,11 +726,11 @@ try {
         `${requests.length} calls`,
       );
       check(
-        (await page.getByText("Matched", { exact: true }).count()) > 0,
-        "results: verified pill reads Matched",
+        (await page.getByText(/\d+ figures matched/i).count()) > 0,
+        "results: source summary reports matched figures",
       );
-      const cards = await page.locator('article[data-surface="card"]').count();
-      check(cards >= 3, "results: priced cards render", `${cards} cards`);
+      const cards = await deck.locator("[data-deck-card]").count();
+      check(cards === 5, "results: priced cards render", `${cards} cards`);
       const cardText = await firstCard.innerText();
       const catchIndex = cardText.indexOf("The catch");
       const priceMatch = /R[\d\s]+/.exec(cardText);
@@ -959,10 +963,11 @@ try {
     {
       const { context, page, errors } = await launchPage(browser, { width: 320, height: 800 });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
 
       // Conversation tools: the phone trigger opens the menu and a prompt fills the draft.
-      await page.getByRole("button", { name: "Conversation tools" }).first().click();
+      await page.getByRole("button", { name: "Open settings and history" }).click();
+      await page.getByText("Conversation tools", { exact: true }).click();
       const toolsNav = page.getByRole("navigation", { name: "Conversation tools" });
       await toolsNav.waitFor({ timeout: 10000 });
       check(
@@ -985,6 +990,7 @@ try {
         check(false, "conversation tools: suggestion available");
       }
 
+      await page.getByText("More comparison tools", { exact: true }).click();
       await page.getByText("Can GP visits change which plan costs less?").click();
       const visits = page.getByLabel("Exact visits per year");
       await visits.waitFor({ timeout: 15000 });
@@ -1024,7 +1030,7 @@ try {
       check(true, "decision: private note saves");
 
       await page.reload({ waitUntil: "domcontentloaded" });
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.getByText("More comparison tools", { exact: true }).click();
       await page.getByText("Review decision", { exact: true }).click();
       await page
         .getByText(/^Private note ·/)
@@ -1065,7 +1071,7 @@ try {
         height: 844,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
 
       const tabTo = async (matches, limit = 180) => {
         for (let step = 0; step < limit; step += 1) {
@@ -1076,6 +1082,11 @@ try {
         return false;
       };
 
+      const reachedComparison = await tabTo(() =>
+        document.activeElement?.hasAttribute("data-primary-action"),
+      );
+      check(reachedComparison, "keyboard: Tab reaches full comparison");
+      if (reachedComparison) await page.keyboard.press("Enter");
       const reachedDetails = await tabTo(() => {
         const label = document.activeElement?.getAttribute("aria-label") ?? "";
         return /^View details for .*Bonitas/.test(label);
@@ -1108,6 +1119,11 @@ try {
         check(focusBack, "keyboard: focus returns to the details button");
       }
 
+      const reachedTools = await tabTo(
+        () => document.activeElement?.textContent?.trim() === "More comparison tools",
+      );
+      check(reachedTools, "keyboard: Tab reaches comparison tools");
+      if (reachedTools) await page.keyboard.press("Enter");
       const reachedReview = await tabTo(
         () => (document.activeElement?.textContent ?? "").trim() === "Review decision",
       );
@@ -1173,7 +1189,7 @@ try {
         storage: { "truequote.saved": saved },
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
       const compare = page.getByRole("button", { name: /Compare 1 saved quote/i });
       await compare.waitFor({ timeout: 15000 });
       check(await compare.isVisible(), "shelf: header shows the kept count");
@@ -1236,7 +1252,7 @@ try {
         storage: { "truequote.saved": quotes },
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
       const compare = page.getByRole("button", { name: /Compare 2 saved quotes/i });
       await compare.waitFor({ timeout: 15000 });
       await compare.click();
@@ -1334,6 +1350,7 @@ try {
       await openSeeded(page, freshTranscript(MEDICAL));
       const composer = page.getByLabel("Ask a follow-up");
       await composer.waitFor({ timeout: 25000 });
+      await page.getByRole("button", { name: "Composer options" }).click();
       await page.getByRole("button", { name: "Saved checks" }).click();
       await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
       const filled = await poll(
@@ -1377,7 +1394,7 @@ try {
       );
       await firstAge.fill("8");
       await secondAge.fill("9");
-      const next = page.getByRole("button", { name: "Review" });
+      const next = page.getByRole("button", { name: "Review", exact: true });
       check(await next.isEnabled(), "intake: valid ages enable review");
       await next.click();
       const reviewVisible = await poll(
@@ -1416,7 +1433,7 @@ try {
         theme,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
       await settle(page, 600);
       const where = `results-${theme} @ 390`;
       check(
@@ -1425,7 +1442,7 @@ try {
       );
       const overflow = await overflowPx(page);
       check(overflow <= 1, `${where}: no horizontal overflow`, `${overflow}px`);
-      const cardText = await page.locator('article[data-surface="card"]').first().innerText();
+      const cardText = await page.locator('[data-surface="reply"]').first().innerText();
       check(cardText.includes("The catch"), `${where}: catch is on the card`);
       const small = await smallTextFailures(page);
       check(small.length === 0, `${where}: no text under 13px`, small.join("; "));
@@ -1443,7 +1460,7 @@ try {
       );
       if (theme === "dark") {
         const cardBg = await page
-          .locator('article[data-surface="card"]')
+          .locator('[data-surface="reply"]')
           .first()
           .evaluate((el) => getComputedStyle(el).backgroundColor);
         check(
@@ -1462,7 +1479,7 @@ try {
       const { context, page } = await launchPage(browser, { width: 390, height: 844, theme });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /A smarter way to compare/i })
+        .getByRole("heading", { name: /What are you comparing/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 600);
       const where = `entry-${theme} @ 390`;
@@ -1496,7 +1513,7 @@ try {
         reducedMotion: "reduce",
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
       await settle(page, 500);
       const motion = await page.evaluate(() => {
         const running = document
@@ -1511,7 +1528,7 @@ try {
           })
           .filter((entry) => Number.isFinite(entry.duration) && entry.duration > 200);
         const shift = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-        const sample = document.querySelector("article[data-surface=card]");
+        const sample = document.querySelector("[data-surface=reply]");
         const transition = sample ? getComputedStyle(sample).transitionProperty : "";
         return { running, shift, transition };
       });
@@ -1534,11 +1551,11 @@ try {
       const { context, page, errors } = await launchPage(browser, { width: 390, height: 844 });
       await page.emulateMedia({ forcedColors: "active" });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.locator('article[data-surface="card"]').first().waitFor({ timeout: 25000 });
+      await page.locator('[data-surface="reply"]').first().waitFor({ timeout: 25000 });
       await settle(page, 400);
       check((await overflowPx(page)) <= 1, "forced colours: no horizontal overflow");
       check(
-        (await page.locator('article[data-surface="card"]').count()) >= 1,
+        (await page.locator('[data-surface="reply"]').count()) >= 1,
         "forced colours: cards remain readable",
       );
       check(errors.length === 0, "forced colours: no page errors", errors.join("; "));
@@ -1552,7 +1569,7 @@ try {
       });
       await page.goto(`${BASE}/`, { waitUntil: "load" });
       await page
-        .getByRole("heading", { name: /A smarter way to compare/i })
+        .getByRole("heading", { name: /What are you comparing/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 500);
       const resources = await page.evaluate(() =>
