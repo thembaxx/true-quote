@@ -90,7 +90,7 @@ export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: 
           costs. Claims, increases and benefit changes are excluded.
         </p>
         {values.baseline && (
-          <Button variant="primary" onClick={() => set(values.baseline)}>
+          <Button variant="primary" className="h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90" onClick={() => set(values.baseline)}>
             Use reviewed payment · {money(Number(values.baseline))}
           </Button>
         )}

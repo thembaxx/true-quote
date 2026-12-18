@@ -100,6 +100,7 @@ export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean
         <Button
           variant="primary"
           fullWidth
+          className="h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90"
           onClick={() => open(recent)}
           icon={<ArrowRight aria-hidden className="size-4 shrink-0" />}
         >

@@ -331,7 +331,7 @@ export function LockQuoteSheet({
               onClick={() => void bind()}
               loading={binding}
               fullWidth
-              className="h-14"
+              className="h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90"
               icon={<SealCheck aria-hidden className="size-4" />}
               aria-describedby="lock-save-recap"
             >
@@ -481,6 +481,19 @@ export function LockQuoteSheet({
         </div>
 
         <RateCardNote productId={quote.productId} className="px-1" />
+
+        {bound && (
+          <button
+            type="button"
+            className="mt-1 min-h-11 text-callout font-medium text-accent"
+            onClick={() => {
+              setBound(null);
+              setCallbackRecorded(false);
+            }}
+          >
+            Edit &amp; re-save
+          </button>
+        )}
 
         {!bound && lockFields.length > 0 && (
           <section

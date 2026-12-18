@@ -179,7 +179,7 @@ export function OfferDetailSheet() {
         </p>
         <Button
           fullWidth
-          className="h-14"
+          className="h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90"
           onClick={() => void lock()}
           loading={opening}
           disabled={opening}
@@ -235,7 +235,7 @@ export function OfferDetailSheet() {
             </p>
           </header>
 
-          <div className="rounded-row bg-catch-soft px-3.5 py-3">
+          <div className="rounded-[20px] border border-[rgba(17,19,21,0.05)] bg-catch-soft px-4 py-3.5 shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)]">
             <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
@@ -248,13 +248,15 @@ export function OfferDetailSheet() {
               )}
             </p>
             {!blocked && offer.finePrintCatch && (
-              <button
+              <motion.button
                 type="button"
                 className="mt-1 min-h-11 text-callout font-medium text-catch"
+                whileTap={press}
+                transition={spring.snappy}
                 onClick={() => ask("the catch", offer.finePrintCatch)}
               >
                 Ask about this catch
-              </button>
+              </motion.button>
             )}
           </div>
 
@@ -264,13 +266,15 @@ export function OfferDetailSheet() {
           </div>
 
           {!blocked && (
-            <button
+            <motion.button
               type="button"
               className="min-h-11 text-left text-callout font-medium text-accent"
+              whileTap={press}
+              transition={spring.snappy}
               onClick={() => ask("monthly cost", formatZar(hero))}
             >
               Ask about the monthly cost
-            </button>
+            </motion.button>
           )}
           {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
           {rows.length > 0 && (
@@ -285,15 +289,17 @@ export function OfferDetailSheet() {
                     {blocked ? (
                       row.value
                     ) : (
-                      <button
+                      <motion.button
                         type="button"
                         aria-label={"Ask about " + row.label + " " + row.value}
                         className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2 text-accent"
+                        whileTap={press}
+                        transition={spring.snappy}
                         onClick={() => ask(row.label, row.value)}
                       >
                         {row.value}
                         <ArrowBendUpLeft aria-hidden />
-                      </button>
+                      </motion.button>
                     )}
                   </dd>
                 </div>

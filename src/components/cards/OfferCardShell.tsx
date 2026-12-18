@@ -293,7 +293,7 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/80 bg-shell p-4 sm:p-5"
+      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-[rgba(17,19,21,0.05)] bg-shell p-4 shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] sm:p-5"
     >
       <header
         data-card-header=""

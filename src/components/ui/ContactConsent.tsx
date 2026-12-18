@@ -54,7 +54,7 @@ export function ContactConsent({
         <Button variant="secondary" size="md" className="h-14 flex-1" onClick={onDecline}>
           Decline
         </Button>
-        <Button variant="primary" size="md" className="h-14 flex-1" onClick={onApprove}>
+        <Button variant="primary" size="md" className="h-12 flex-1 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90" onClick={onApprove}>
           Approve
         </Button>
       </div>
