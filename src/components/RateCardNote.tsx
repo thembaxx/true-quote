@@ -96,7 +96,7 @@ export function WhyThisPrice({
       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-caption font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         Why this price?
       </summary>
-      <div className="mt-1 rounded-row border border-line bg-inset px-3.5 py-3">
+      <div className="mt-1 rounded-input bg-inset/60 px-3 py-3">
         <p className="text-caption font-semibold text-ink">
           The rate-table row behind every figure for {source.publisher}.
         </p>
@@ -104,7 +104,7 @@ export function WhyThisPrice({
           {facts.map((fact) => (
             <div key={fact.label} className="flex items-baseline justify-between gap-3 py-1.5">
               <dt className="text-ink-muted">{fact.label}</dt>
-              <dd className="min-w-0 text-right font-medium wrap-anywhere text-ink tabular-nums">
+              <dd className="min-w-0 px-0.5 text-right font-medium wrap-anywhere text-ink tabular-nums">
                 {fact.value}
               </dd>
             </div>

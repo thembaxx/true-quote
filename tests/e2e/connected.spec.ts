@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
   await openReady(page);
 });
 test("connects the working budget, answer and canvas without a model", async ({ page }) => {
+  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Adjust +", exact: true }).click();
   await page.getByRole("textbox", { name: "Monthly budget (R)", exact: true }).fill("4000");
   await page.getByRole("button", { name: "Use in this answer" }).click();
@@ -31,14 +33,11 @@ test("connects the working budget, answer and canvas without a model", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 test("journal stays private in text and CSV downloads", async ({ page }) => {
+  await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
   await page.getByRole("button", { name: "My preference", exact: true }).click();
-  await page
-    .getByRole("listbox", { name: "My preference" })
-    .getByRole("option")
-    .nth(1)
-    .click();
+  await page.getByRole("listbox", { name: "My preference" }).getByRole("option").nth(1).click();
   await page.getByLabel(/Why I prefer/).fill("Private detail");
   await page.getByLabel("Review or renewal date").fill("2030-05-01");
   await page.getByRole("button", { name: "Save decision", exact: true }).click();
@@ -74,6 +73,7 @@ test("local document search finds a term and flags duplicate labels", async ({ p
 test("reading mode preserves restrictions and allows a different comparison lens", async ({
   page,
 }) => {
+  await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByRole("button", { name: "Reading mode", exact: true }).first().click();
   const reader = page.getByRole("dialog", { name: "Reading mode" });
   await reader.getByRole("button", { name: "Compare by" }).click();

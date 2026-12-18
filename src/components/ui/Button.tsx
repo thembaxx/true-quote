@@ -10,7 +10,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent shadow-rest [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent  [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
     "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:

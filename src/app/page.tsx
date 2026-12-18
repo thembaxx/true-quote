@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import Link from "next/link";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Check, WarningCircle, X } from "@phosphor-icons/react";
@@ -38,8 +37,6 @@ const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
 import { BrandMark, Wordmark } from "@/components/brand";
-import { CreditLine } from "@/components/CreditLine";
-import { ConversationTools } from "@/components/ConversationTools";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -112,7 +109,6 @@ import {
   type OnboardingMetricEvent,
 } from "@/lib/onboarding";
 import { formatZar } from "@/lib/engine/money";
-import { ENTRY_LEGAL_LINKS } from "@/lib/entry-data";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
@@ -1211,15 +1207,32 @@ function DeskSession({ switched }: { switched: boolean }) {
     setProfile((current) => profileWithAnswers(current, statedAnswers));
   }, []);
 
-  // Sending from the top of a long page should reveal the answer instead of leaving the
-  // user to discover that the conversation continued below the fold.
+  const selectedOffers = useRef(new Map<string, ReplyTarget>());
+  const rememberSelectedOffer = useCallback((turnId: string, target: ReplyTarget | null) => {
+    if (target) selectedOffers.current.set(turnId, target);
+    else selectedOffers.current.delete(turnId);
+  }, []);
+
+  // A typed question that can be answered locally for the selected offer may
+  // use that selection. Named offers, new prices and explicit references win.
   const submitIntent = useCallback(
     (question: string, reply?: ReplyTarget, once = false) => {
-      const text = reply
-        ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + question
-        : question;
       const source = [...messages].reverse().find((m) => m.role === "assistant" && !focusOf(m));
-      const focus = presentation(question, source?.id, reply);
+      const selected = !reply && source ? selectedOffers.current.get(source.id) : undefined;
+      const selectedFocus = selected ? presentation(question, source?.id, selected) : null;
+      const focus = selectedFocus ?? presentation(question, source?.id, reply);
+      const textFor = (target?: ReplyTarget) =>
+        target
+          ? "Regarding " +
+            target.provider +
+            " " +
+            target.name +
+            " (" +
+            target.field +
+            ")\n" +
+            question
+          : question;
+      const text = textFor(reply);
       if (
         focus &&
         source &&
@@ -1236,7 +1249,7 @@ function DeskSession({ switched }: { switched: boolean }) {
             id: crypto.randomUUID(),
             role: "user",
             metadata: { focus },
-            parts: [{ type: "text", text }],
+            parts: [{ type: "text", text: selectedFocus ? textFor(selected) : text }],
           },
           {
             id: crypto.randomUUID(),
@@ -1543,17 +1556,9 @@ function DeskSession({ switched }: { switched: boolean }) {
       root.style.removeProperty("--dock-clearance");
     };
   }, [dockHeight, hasMessages]);
-  // One desk width, shared with the header so the chrome never stretches
-  // past the column it frames: 52rem beside the phone and laptop measures,
-  // 68rem from xl up, where the wider container lets a three-option deck sit
-  // three-above at a card's width (~317px) instead of squeezing to 275px
-  // (globals.css). The dock below stays narrower — a composer does not need
-  // the comparison deck's full measure. Before the first message the main
-  // column instead carries the full-bleed green hero band edge to edge (the
-  // canvas-as-voltage rule), with its own inset container in the render.
+
   const mainClass = hasMessages
-    ? "mx-auto flex w-full flex-1 flex-col px-4 pb-6 pt-2 outline-none sm:px-8 sm:pt-5 lg:px-12 " +
-      "max-w-[52rem] xl:max-w-[68rem]"
+    ? "desk-thread mx-auto flex w-full flex-1 flex-col outline-none"
     : "flex w-full flex-1 flex-col outline-none";
 
   return (
@@ -1629,93 +1634,63 @@ function DeskSession({ switched }: { switched: boolean }) {
                   profile={profile}
                   onProfileChange={setProfile}
                   onReplayOnboarding={replayOnboarding}
+                  conversationTools={
+                    hasMessages
+                      ? {
+                          chatId,
+                          summary: annualSummary,
+                          disabled: busy || !!error || stoppedTurn || !!openingProductId,
+                          messages,
+                          category: annualSummary?.category,
+                        }
+                      : undefined
+                  }
                 />
-
-                {hasMessages && !busy && (
-                  <ConversationTools
-                    chatId={chatId}
-                    summary={annualSummary}
-                    disabled={busy || !!error || stoppedTurn || !!openingProductId}
-                    rail
-                    messages={messages}
-                    category={annualSummary?.category}
-                  />
-                )}
                 <main id="main" tabIndex={-1} className={mainClass}>
                   {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                   {!hasMessages && (
-                    <>
-                      <div className="welcome relative isolate flex flex-1 flex-col bg-page text-ink">
-                        <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-8">
-                          {restored === null && (
-                            <div role="alert" className="relative mx-auto max-w-prose text-body">
-                              Could not open your saved conversation. New messages here won’t be
-                              saved.
-                              <button className="min-h-11 px-2 text-accent" onClick={activateDesk}>
-                                Retry restore
-                              </button>
-                              <button className="min-h-11 px-2 text-accent" onClick={newComparison}>
-                                Start fresh
-                              </button>
-                            </div>
-                          )}
-                          <EmptyState
-                            ready={Boolean(chatId)}
-                            lastAsk={lastAsk}
-                            onSetDefaults={replayOnboarding}
-                            composer={(setup) => (
-                              <IntentBar
-                                chatId={chatId}
-                                profile={profile}
-                                online={online}
-                                setup={setup}
-                                busy={busy}
-                                streaming={status === "streaming"}
-                                onSubmit={submitIntent}
-                                onStop={halt}
-                                dock="inline"
-                                savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
-                                onInvokeSavedCheck={invokeSavedCheck}
-                                onRemoveSavedCheck={undoSavedCheckForKey}
-                                onClearSavedChecks={clearSavedChecks}
-                              />
-                            )}
-                          />
-                          {chatId && <ComparisonLibrary />}
+                    <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-6">
+                      {restored === null && (
+                        <div role="alert" className="relative mx-auto max-w-prose text-body">
+                          Could not open your saved conversation. New messages here won’t be saved.
+                          <button className="min-h-11 px-2 text-accent" onClick={activateDesk}>
+                            Retry restore
+                          </button>
+                          <button className="min-h-11 px-2 text-accent" onClick={newComparison}>
+                            Start fresh
+                          </button>
                         </div>
-                      </div>
-                      <footer className="border-t border-line bg-hero px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-on-hero sm:px-8">
-                        <nav
-                          aria-label="Legal"
-                          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-caption text-on-hero-soft"
-                        >
-                          {ENTRY_LEGAL_LINKS.map((link, index) => (
-                            <span key={link.href} className="inline-flex items-center gap-2">
-                              {index > 0 ? (
-                                <span aria-hidden className="text-line-strong">
-                                  ·
-                                </span>
-                              ) : null}
-                              <Link
-                                href={link.href}
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-1.5 underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-hero [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-hero"
-                              >
-                                {link.label}
-                              </Link>
-                            </span>
-                          ))}
-                        </nav>
-                        <CreditLine tone="hero" className="mt-2" />
-                      </footer>
-                    </>
+                      )}
+                      <EmptyState
+                        ready={Boolean(chatId)}
+                        lastAsk={lastAsk}
+                        recent={chatId ? <ComparisonLibrary recentOnly /> : undefined}
+                        composer={
+                          <IntentBar
+                            chatId={chatId}
+                            profile={profile}
+                            online={online}
+                            busy={busy}
+                            streaming={status === "streaming"}
+                            onSubmit={submitIntent}
+                            onStop={halt}
+                            dock="inline"
+                            savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
+                            onInvokeSavedCheck={invokeSavedCheck}
+                            onRemoveSavedCheck={undoSavedCheckForKey}
+                            onClearSavedChecks={clearSavedChecks}
+                          />
+                        }
+                      />
+                    </div>
                   )}
 
                   <div className={hasMessages ? "mt-2" : ""}>
-                    <div className="flex min-w-0 flex-col gap-6">
+                    <div className="flex min-w-0 flex-col gap-7">
                       <section
                         id="comparison"
                         aria-label="Comparison results"
-                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
+                        className="flex min-w-0 flex-col gap-7 scroll-mt-4"
                         data-working={busy || undefined}
                       >
                         {messages.map((message, index) => {
@@ -1733,9 +1708,9 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 initial={isLatest ? { opacity: 0, y: 6 } : false}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 transition={spring.snappy}
-                                className={`flex w-full scroll-mt-4 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                                className={`flex w-full scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                               >
-                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-inset px-5 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
+                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
                                   {keepMoneyTogether(userFacingText(text))}
                                 </p>
                               </motion.div>
@@ -1803,6 +1778,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   question={refillText}
                                 >
                                   <AssistantReply
+                                    onSelectedOffer={rememberSelectedOffer}
                                     message={message}
                                     isLatest={isLatest}
                                     streaming={status === "streaming" && isLatest}
@@ -1834,7 +1810,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                           !stoppedEmpty && (
                             <p
                               role="status"
-                              className="rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted shadow-rest"
+                              className="rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted "
                             >
                               Stopped before the check finished. Nothing from this turn can be
                               shortlisted.
@@ -1866,9 +1842,9 @@ function DeskSession({ switched }: { switched: boolean }) {
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
                   >
-                    <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-8 lg:px-12 xl:max-w-[68rem]">
+                    <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-6">
                       <p className="sr-only" role="status" aria-live="polite">
                         {annualSummary
                           ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
@@ -1991,16 +1967,8 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 </motion.div>
                               )}
                             </AnimatePresence>
-                            <div className="flex items-end gap-2">
-                              {!busy && (
-                                <ConversationTools
-                                  chatId={chatId}
-                                  summary={annualSummary}
-                                  disabled={busy || !!error || stoppedTurn || !!openingProductId}
-                                  messages={messages}
-                                  category={annualSummary?.category}
-                                />
-                              )}
+                            <div>
+                              {" "}
                               <div className="min-w-0 flex-1">
                                 <div
                                   ref={setComposerSlot}

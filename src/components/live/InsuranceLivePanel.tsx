@@ -148,7 +148,7 @@ export function InsuranceLivePanel({
               <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
               <span className="text-ink-subtle">/mo</span>
               <span className="text-ink-subtle"> · </span>
-              <span className="figure text-warn">{formatZar(selected.excessZar)}</span>
+              <span className="figure text-catch">{formatZar(selected.excessZar)}</span>
               <span className="text-ink-subtle"> excess</span>
             </>
           ) : null

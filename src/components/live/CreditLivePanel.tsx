@@ -133,7 +133,7 @@ export function CreditLivePanel({
               <span className="figure text-ink">{formatZar(selected.monthlyTotalZar)}</span>
               <span className="text-ink-subtle">/mo</span>
               <span className="text-ink-subtle"> · </span>
-              <span className="figure text-warn">{formatZar(selected.totalCostZar)}</span>
+              <span className="figure text-catch">{formatZar(selected.totalCostZar)}</span>
               <span className="text-ink-subtle"> cost of credit</span>
             </>
           ) : null

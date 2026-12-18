@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
-export type FigureTone = "ink" | "accent" | "warn" | "verify";
+export type FigureTone = "ink" | "accent" | "warn" | "catch" | "verify";
 
 const SIZE: Record<FigureSize, string> = {
   hero: "text-figure-hero",
@@ -19,6 +19,7 @@ const TONE_CLASS: Record<FigureTone, string> = {
   ink: "text-ink",
   accent: "text-accent",
   warn: "text-warn",
+  catch: "text-catch",
   verify: "text-verify",
 };
 
@@ -145,7 +146,7 @@ export function Figure({
       >
         {changed ? `Updated to ${value}` : ""}
       </span>
-      {post && <span className="font-sans text-caption text-ink-subtle">{post}</span>}
+      {post && <span className="font-sans text-footnote text-ink-subtle">{post}</span>}
     </span>
   );
 }

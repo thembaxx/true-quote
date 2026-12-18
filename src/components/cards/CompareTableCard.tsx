@@ -62,13 +62,14 @@ export function CompareTableCard({
   return (
     <motion.article
       data-surface="card"
+      data-attribute-comparison=""
       data-entrance-delay={arriveDelay}
       layout={layoutTransitions}
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3.5 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -84,7 +85,7 @@ export function CompareTableCard({
               onClick={() => setShowDiffsOnly(!showDiffsOnly)}
               whileTap={press}
               transition={spring.snappy}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
                   ? "border-accent/30 bg-accent-soft/65 text-accent"
                   : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
@@ -102,24 +103,42 @@ export function CompareTableCard({
       ) : (
         <div
           role="region"
-          aria-label="Attribute comparison of the priced offers. Scroll sideways to see every offer."
-          tabIndex={0}
-          className="overflow-x-auto overscroll-x-contain rounded-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label="Attribute comparison of the priced offers"
+          className="@container min-w-0 wrap-anywhere"
         >
-          <table className="w-full min-w-[30rem] border-collapse">
+          <div className="divide-y divide-line @min-[40rem]:hidden">
+            {views.map((view) => (
+              <section key={view.id} aria-label={view.provider + " " + view.name} className="py-3">
+                <h4 className="font-semibold">
+                  {view.provider} · {view.name}
+                </h4>
+                <dl>
+                  {rows.map((row) => (
+                    <div key={row.key} className="flex flex-wrap justify-between gap-x-3 py-1">
+                      <dt className="text-ink-muted">{row.label}</dt>
+                      <dd data-label={row.label} className="tabular-nums">
+                        {formatValue(row.key, row.format, row.values[view.id] ?? null)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+          <table className="hidden w-full table-fixed border-collapse @min-[40rem]:table">
             <caption className="sr-only">Attribute comparison of the priced offers</caption>
             <thead>
               <tr className="border-b border-line/80">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 w-[9rem] bg-shell pb-2.5 align-bottom"
+                  className="sticky left-0 z-10 w-[10rem] bg-shell pb-2.5 align-bottom"
                   aria-hidden
                 />
                 {views.map((view) => (
-                  <th key={view.id} scope="col" className="min-w-[7.5rem] px-1.5 pb-3 align-top">
+                  <th key={view.id} scope="col" className="min-w-0 px-1.5 pb-3 align-top">
                     <span className="flex flex-col items-end gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-right text-caption font-semibold text-ink">
+                      <span className="text-right text-footnote font-semibold text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>
@@ -147,8 +166,8 @@ export function CompareTableCard({
                         <span
                           className={
                             value === null
-                              ? "text-caption text-ink-subtle"
-                              : "figure text-caption text-ink"
+                              ? "text-footnote text-ink-subtle"
+                              : "figure text-footnote text-ink"
                           }
                         >
                           {formatValue(row.key, row.format, value)}

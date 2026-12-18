@@ -68,7 +68,7 @@ export default function ReadingRoom({
           <section key={offers[i].productId} className="space-y-2 border-t border-line pt-4">
             <h3 className="font-semibold">{title}</h3>
             <p className="text-catch">{catchText}</p>
-            <strong className="text-title-3 tabular-nums">{amount}</strong>
+            <strong className="figure text-figure-row font-semibold tabular-nums">{amount}</strong>
             <RateCardNote productId={offers[i].productId} />
           </section>
         ))}

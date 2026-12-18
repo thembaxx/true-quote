@@ -173,14 +173,14 @@ export function AnnualCostCard({
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3.5"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
       >
         <ProviderTile
           name={provider}
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-callout font-semibold leading-snug text-ink">
+        <h3 className="min-w-0 font-sans text-provider font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
             {name}
@@ -202,7 +202,7 @@ export function AnnualCostCard({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-3.5">
+      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-3">
         <MoneyPair
           primary={formatZar(annualTotalZar)}
           cadence="/ year"
@@ -219,16 +219,19 @@ export function AnnualCostCard({
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
         <div className="mt-3">
-          <div aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-warn-soft">
+          <div
+            aria-hidden
+            className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-catch-soft"
+          >
             <motion.span
-              className="h-full rounded-full bg-accent-fill"
+              className="h-full rounded-full bg-ink-subtle"
               style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ ...spring.gentle, delay: arriveDelay }}
             />
             <motion.span
-              className="h-full rounded-full bg-warn"
+              className="h-full rounded-full bg-catch"
               style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -255,7 +258,7 @@ export function AnnualCostCard({
 
       {/* Provenance and the highlight are their own child, so the featured card
           can set them in its left column under the catch (globals.css). */}
-      <div data-card-more className="mt-3.5 border-t border-line/70 pt-3">
+      <div data-card-more className="mt-3 border-t border-line/70 pt-3">
         <div className="flex flex-col gap-1">
           <CoverLine
             cover={{
@@ -276,7 +279,7 @@ export function AnnualCostCard({
         )}
       </div>
 
-      <div data-card-action="" className="mt-4 border-t border-line/80 pt-3.5">
+      <div data-card-action="" className="mt-3 border-t border-line/80 pt-3">
         <motion.button
           type="button"
           onClick={open}

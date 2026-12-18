@@ -1,0 +1,78 @@
+"use client";
+import { useState } from "react";
+import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
+import { formatZar } from "@/lib/engine/money";
+import { Stepper } from "@/components/ui/Stepper";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
+import { cardPayoff, searchCreditCard, searchCreditCards } from "@/lib/engine/credit-card";
+
+export function InlineCardAdjustment({
+  inputs,
+  offer,
+}: {
+  inputs: Extract<InlineAdjustmentContext, { kind: "credit-card-limit" | "credit-card-payoff" }>;
+  offer: InlineOffer;
+}) {
+  const limit = inputs.kind === "credit-card-limit";
+  const [amount, setAmount] = useState(limit ? inputs.desiredLimitZar : inputs.monthlyPaymentZar);
+  const card = CREDIT_CARD_OFFERS.find((c) => c.id === offer.productId);
+  function estimate() {
+    if (!card) return "This card is no longer priced in these tables.";
+    if (inputs.kind === "credit-card-limit") {
+      const row = searchCreditCards({
+        ...inputs,
+        desiredLimitZar: amount,
+        limit: undefined,
+      }).options.find((o) => o.offerId === offer.productId);
+      return (
+        <>
+          {row ? "Within" : "Outside"} this card’s published range of {formatZar(card.minLimitZar)}{" "}
+          to {formatZar(card.maxLimitZar)}.{" "}
+          {row ? "Approval depends on the issuer." : "Try another limit."}
+        </>
+      );
+    }
+    const row = searchCreditCard({
+      ...inputs,
+      monthlyPaymentZar: amount,
+      limit: undefined,
+    }).options.find((o) => o.offerId === offer.productId);
+    if (!row) {
+      const payoff = cardPayoff(card, inputs.balanceZar, amount);
+      if (!payoff.settleable)
+        return payoff.months === 0
+          ? "This payment won’t reduce the balance after interest and fees. Increase the payment."
+          : "The balance does not settle within the modelled period. Increase the payment.";
+      return "This balance isn’t priced for this card in these tables.";
+    }
+    const end = row.balanceTrend.at(-1);
+    return (
+      <>
+        {amount !== inputs.monthlyPaymentZar && <p className="text-catch">{row.finePrintCatch}</p>}
+        <p>
+          Estimated cost {formatZar(row.totalCostZar)} · {formatZar(row.totalRepayableZar)} total
+          repayable
+        </p>
+        <strong>
+          Balance {formatZar(inputs.balanceZar)} {end && <>to {formatZar(end.balanceZar)}</>} in{" "}
+          {row.monthsToSettle} {row.monthsToSettle === 1 ? "month" : "months"}
+        </strong>
+      </>
+    );
+  }
+  return (
+    <div data-inline-adjustment="" className="rounded-input bg-inset/60 p-3">
+      <Stepper
+        label={limit ? "Desired limit in rand" : "Monthly payment in rand"}
+        min={100}
+        max={1000000}
+        step={limit ? 1000 : 100}
+        value={amount}
+        onChange={setAmount}
+      />
+      <div role="status" className="mt-2 text-callout">
+        {estimate()}
+      </div>
+    </div>
+  );
+}

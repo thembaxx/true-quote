@@ -84,7 +84,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-line bg-shell shadow-rest"
+                className="absolute inset-0 rounded-pill border border-line bg-shell"
               />
             )}
             {/* Press feedback lives on the item itself (active:scale above):

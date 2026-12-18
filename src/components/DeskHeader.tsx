@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
 import { Brand } from "@/components/brand";
+import { ConversationTools } from "@/components/ConversationTools";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
+import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
-
-import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
-/**
- * Quiet single-row sticky navigation on frosted warm chrome. Provenance lives
- * inside the entry hero so the top bar keeps a compact 56px footprint on phones.
- */
+const control =
+  "grid size-11 place-items-center rounded-full text-ink-muted hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 export function DeskHeader({
   onNewComparison,
   hasMessages = false,
@@ -24,191 +22,111 @@ export function DeskHeader({
   profile,
   onProfileChange,
   onReplayOnboarding,
+  conversationTools,
 }: {
   onNewComparison: () => void;
   hasMessages?: boolean;
-  /** Quotes on the compare shelf; the compare control appears once there is one. */
   savedCount?: number;
   onCompare?: () => void;
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
-  /** Reopen the opening setup from Settings. */
   onReplayOnboarding?: () => void;
+  conversationTools?: Omit<ComponentProps<typeof ConversationTools>, "afterClose">;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
-  const confirmRef = useRef<HTMLDivElement>(null);
-  const newButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!confirmNew) return;
-    confirmRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setConfirmNew(false);
-        newButtonRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [confirmNew]);
+  const next = useRef<(() => void) | null>(null);
+  function afterClose(action: () => void) {
+    next.current = action;
+    setMenuOpen(false);
+  }
+  function runNext() {
+    const action = next.current;
+    next.current = null;
+    action?.();
+  }
 
   return (
     <header
       data-material="chrome"
-      className="sticky top-0 z-40 bg-page/85 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md"
+      className="sticky top-0 z-40 bg-page/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md"
     >
-      <div className="mx-auto flex w-full max-w-[90rem] items-center justify-between gap-3 px-5 py-3 sm:px-8 sm:py-4 lg:px-12">
+      <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
           aria-label="QuoteDesk home"
-          className="inline-flex min-h-11 items-center rounded-control transition-transform duration-micro ease-strong-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <Brand crowded={(savedCount > 0 && !!onCompare) || hasMessages} />
+          <Brand crowded />
         </Link>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {!hasMessages && (
-            <nav aria-label="Primary" className="mr-1 hidden items-center gap-1 md:flex">
-              <Link
-                href="/help"
-                className="inline-flex min-h-11 items-center rounded-full px-3.5 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        <div className="flex shrink-0 items-center">
+          {savedCount > 0 && onCompare && (
+            <Tooltip label="Compare saved quotes">
+              <button
+                type="button"
+                onClick={onCompare}
+                aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
+                className={control}
               >
-                How it works
-              </Link>
-              <Link
-                href="/data-usage"
-                className="inline-flex min-h-11 items-center rounded-full px-3.5 text-caption font-medium text-ink-muted transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                Data &amp; privacy
-              </Link>
-            </nav>
+                <Scales aria-hidden className="size-5" />
+              </button>
+            </Tooltip>
           )}
-          <AnimatePresence initial={false}>
-            {savedCount > 0 && onCompare && (
-              <Tooltip
-                key="compare-saved"
-                label={`Compare saved quotes. ${savedCount} kept on this device`}
+          {hasMessages && (
+            <Tooltip label="New comparison">
+              <button
+                type="button"
+                onClick={() => setConfirmNew(true)}
+                aria-label="New comparison"
+                aria-haspopup="dialog"
+                className={control}
               >
-                <motion.button
-                  type="button"
-                  onClick={onCompare}
-                  aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
-                  initial={{ opacity: 0, scale: 0.9, x: 6 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6, transition: spring.snappy }}
-                  style={{ transformOrigin: "right center" }}
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Scales aria-hidden className="size-4 text-accent" weight="bold" />
-                  <span className="hidden whitespace-nowrap min-[430px]:inline">Compare</span>
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent-fill px-1.5 py-0.5 text-caption font-semibold leading-none tabular-nums text-on-accent">
-                    {savedCount}
-                  </span>
-                </motion.button>
-              </Tooltip>
-            )}
-            {hasMessages && (
-              <Tooltip
-                key="new-comparison"
-                label="Start a new comparison. Clears this conversation in this tab; kept quotes stay"
-              >
-                <motion.button
-                  ref={newButtonRef}
-                  type="button"
-                  onClick={() => setConfirmNew(true)}
-                  aria-label="New comparison"
-                  initial={{ opacity: 0, scale: 0.9, x: 6 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, x: 6, transition: spring.snappy }}
-                  style={{ transformOrigin: "right center" }}
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <Plus aria-hidden className="size-4" weight="bold" />
-                  <span className="hidden whitespace-nowrap min-[430px]:inline">New</span>
-                </motion.button>
-              </Tooltip>
-            )}
-          </AnimatePresence>
-          <Tooltip label="Settings. Your details and appearance">
-            <motion.button
+                <Plus aria-hidden className="size-5" />
+              </button>
+            </Tooltip>
+          )}
+          <Tooltip label="History, settings and help">
+            <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open settings"
+              aria-label="Open settings and history"
               aria-haspopup="dialog"
-              whileTap={press}
-              transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-ink transition-[background-color,border-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={control}
             >
-              <List aria-hidden className="size-5" weight="bold" />
-              <span className="hidden whitespace-nowrap min-[430px]:inline">Settings</span>
-            </motion.button>
+              <List aria-hidden className="size-5" />
+            </button>
           </Tooltip>
         </div>
       </div>
-      <AnimatePresence initial={false}>
-        {confirmNew && (
-          <motion.div
-            key="confirm-new"
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4, transition: spring.snappy }}
-            transition={spring.gentle}
-            className="mx-auto w-full max-w-[52rem] px-5 pb-3 pt-1 sm:px-8 lg:px-12 xl:max-w-[68rem]"
+      <Sheet open={confirmNew} onClose={() => setConfirmNew(false)} title="Start a new comparison?">
+        <p className="text-body text-ink-muted">
+          Start a fresh conversation in this tab. Quotes you kept stay on this device.
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setConfirmNew(false)}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() => {
+              setConfirmNew(false);
+              onNewComparison();
+            }}
           >
-            <div
-              ref={confirmRef}
-              role="region"
-              aria-label="Confirm new comparison"
-              tabIndex={-1}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-row border border-line bg-shell px-4 py-3.5 shadow-rest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <p className="max-w-prose text-footnote text-ink-muted">
-                Start a new comparison? This clears the conversation in this tab. Quotes you kept
-                stay on this device.
-              </p>
-              <div className="flex flex-1 items-center gap-1.5 sm:flex-none">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setConfirmNew(false);
-                    newButtonRef.current?.focus();
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  size="sm"
-                  className="ml-auto sm:ml-0"
-                  onClick={() => {
-                    setConfirmNew(false);
-                    onNewComparison();
-                  }}
-                >
-                  Start new
-                </Button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            Start new
+          </Button>
+        </div>
+      </Sheet>
       <DeskMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
+        onExitComplete={runNext}
         profile={profile}
         onProfileChange={onProfileChange}
-        onReplayOnboarding={
-          onReplayOnboarding
-            ? () => {
-                setMenuOpen(false);
-                onReplayOnboarding();
-              }
-            : undefined
+        onReplayOnboarding={onReplayOnboarding ? () => afterClose(onReplayOnboarding) : undefined}
+        conversationTools={
+          conversationTools ? (
+            <ConversationTools {...conversationTools} afterClose={afterClose} />
+          ) : undefined
         }
       />
     </header>

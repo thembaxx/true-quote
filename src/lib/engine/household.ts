@@ -95,13 +95,13 @@ function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPa
   };
 }
 
-/**
- * One total for a household across medical aid, insurance and credit. Each line is
- * the cheapest option a search tool returned, so the total is as honest as the
- * tables behind it and nothing more.
- */
-export function householdTotal(input: HouseholdInput): HouseholdResult {
-  const parts: HouseholdPart[] = [];
+/** Eligible alternatives in the same order the original household quote uses. */
+export function householdOptions(input: HouseholdInput) {
+  const options: Record<HouseholdPart["category"], HouseholdPart[]> = {
+    medical: [],
+    insurance: [],
+    credit: [],
+  };
   const unpriced: HouseholdResult["unpriced"] = [];
   const caveats: string[] = [];
 
@@ -115,45 +115,53 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     specialistVisitsPerYear: input.specialistVisitsPerYear,
     chronicMonthlyZar: input.chronicMonthlyZar,
     admissionsPerYear: input.admissionsPerYear,
-  }).options[0];
+  }).options;
+  options.medical = medical.map(medicalPart);
 
-  if (medical) {
-    parts.push(medicalPart(medical));
-  } else {
+  if (!medical.length) {
     unpriced.push({ category: "medical", reason: "No medical plan matched this household." });
     caveats.push("No medical plan matched this household, so the total omits medical aid.");
   }
 
   if (input.insurance) {
-    const quote = searchInsurance(input.insurance).quotes[0];
-    if (quote) {
-      parts.push(insurancePart(quote));
-    } else {
+    options.insurance = searchInsurance(input.insurance).quotes.map(insurancePart);
+    if (!options.insurance.length) {
       unpriced.push({ category: "insurance", reason: "No insurance quote matched this cover." });
       caveats.push("No insurance quote matched, so the total omits insurance.");
     }
   }
 
-  if (input.loan) {
-    const option = searchCredit(input.loan).options[0];
-    if (option) {
-      parts.push(creditPart(option, input.loan.termMonths));
-    } else {
+  const loan = input.loan;
+  if (loan) {
+    options.credit = searchCredit(loan).options.map((option) => creditPart(option, loan.termMonths));
+    if (!options.credit.length) {
       unpriced.push({ category: "credit", reason: "No loan offer matched this amount and term." });
       caveats.push("No loan offer matched, so the total omits credit.");
     }
   }
 
+  return { options, unpriced, caveats };
+}
+
+export function sumHouseholdParts(parts: readonly HouseholdPart[], monthlyBudgetZar: number) {
   const monthlyTotalCents = parts.reduce((sum, part) => sum + toCents(part.monthlyZar), 0);
   const annualTotalCents = parts.reduce((sum, part) => sum + toCents(part.annualZar), 0);
-  const budgetGapCents = toCents(input.monthlyBudgetZar) - monthlyTotalCents;
-
+  const budgetGapCents = toCents(monthlyBudgetZar) - monthlyTotalCents;
   return {
-    parts,
     monthlyTotalZar: toZar(monthlyTotalCents),
     annualTotalZar: toZar(annualTotalCents),
     withinBudget: budgetGapCents >= 0,
     budgetGapZar: toZar(budgetGapCents),
+  };
+}
+
+/** The original tool result still returns one option per category, not every alternative. */
+export function householdTotal(input: HouseholdInput): HouseholdResult {
+  const { options, unpriced, caveats } = householdOptions(input);
+  const parts = Object.values(options).flatMap(([first]) => (first ? [first] : []));
+  return {
+    parts,
+    ...sumHouseholdParts(parts, input.monthlyBudgetZar),
     unpriced,
     caveats: [
       "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",

@@ -144,7 +144,7 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-medium text-on-accent shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-medium text-on-accent  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
@@ -185,7 +185,7 @@ function ChoiceRow({
       transition={SPRING_TACTILE}
       className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
         selected
-          ? "border-accent bg-accent-soft/50 shadow-rest"
+          ? "border-accent bg-accent-soft/50 "
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       }`}
     >
@@ -240,7 +240,7 @@ function OptionTile({
       transition={SPRING_TACTILE}
       className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-callout font-medium transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
-          ? "border-transparent bg-accent-fill text-on-accent shadow-rest"
+          ? "border-transparent bg-accent-fill text-on-accent "
           : "border-line bg-shell/70 text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       } ${className}`}
     >
@@ -274,7 +274,7 @@ function ZarInput({
           const digits = event.target.value.replace(/[^\d]/g, "");
           onChange(digits === "" ? 0 : Number(digits));
         }}
-        className={`min-h-12 w-full rounded-input border border-line bg-shell/80 px-4 text-body text-ink shadow-rest placeholder:text-ink-subtle ${FOCUS_RING}`}
+        className={`min-h-12 w-full rounded-input border border-line bg-shell/80 px-4 text-body text-ink  placeholder:text-ink-subtle ${FOCUS_RING}`}
       />
     </div>
   );
@@ -295,7 +295,7 @@ function StepperRow({
   onChange: (next: number) => void;
 }) {
   const buttonClass =
-    "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shell text-ink shadow-rest transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:cursor-not-allowed disabled:opacity-40";
+    "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shell text-ink  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-2">
       <span className="text-body font-medium text-ink">{label}</span>
@@ -816,7 +816,7 @@ export function OnboardingFlow({
     // slide is unreachable forwards, so this also covers the cold-start draft.
     return (
       <div className="mt-7 flex flex-col gap-6">
-        <EditorialReveal className="overflow-hidden rounded-3xl border border-line bg-shell/70 shadow-rest">
+        <EditorialReveal className="overflow-hidden rounded-3xl border border-line bg-shell/70">
           <div className="divide-y divide-line">
             <StepperRow
               label="Adults"
@@ -922,7 +922,7 @@ export function OnboardingFlow({
   const briefPreview = (
     <aside
       aria-label="Your brief"
-      className="hidden w-full self-start rounded-card border border-line bg-shell/70 p-4 shadow-rest lg:sticky lg:top-2 lg:flex lg:flex-col lg:gap-4"
+      className="hidden w-full self-start rounded-card border border-line bg-shell/70 p-4 lg:sticky lg:top-2 lg:flex lg:flex-col lg:gap-4"
     >
       <div className="flex items-center justify-between gap-2">
         <p className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-muted">

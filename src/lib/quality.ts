@@ -12,7 +12,11 @@ type EventName =
   | "term-accepted"
   | "term-corrected"
   | "detail-accepted"
-  | "detail-corrected";
+  | "detail-corrected"
+  | "decision-option-changed"
+  | "decision-budget-checked"
+  | "decision-gp-changed"
+  | "decision-term-changed";
 export function signal(name: EventName) {
   try {
     const label = "quotedesk." + name;

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-// The main comparison card keeps its native table inside a named, focusable
-// horizontal scroll region, matching the saved-quotes matrix.
-import { cleanup, render, screen, within } from "@testing-library/react";
+
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompareTableCard } from "@/components/cards/CompareTableCard";
 
@@ -25,7 +24,7 @@ afterEach(() => {
 });
 
 describe("CompareTableCard scroll region", () => {
-  it("keeps the native table inside a named, focusable horizontal scroll region", () => {
+  it("shares terms between stacked descriptions and the wide table", () => {
     render(
       <CompareTableCard
         category="medical"
@@ -36,7 +35,13 @@ describe("CompareTableCard scroll region", () => {
     const region = screen.getByRole("region", {
       name: /Attribute comparison of the priced offers/,
     });
-    expect(region.tabIndex).toBe(0);
+    expect(region.innerHTML).not.toContain("min-w-[30rem]");
+    expect(region.querySelectorAll("dl")).toHaveLength(2);
+    const toggle = screen.getByRole("button");
+    const before = region.querySelectorAll("dd").length;
+    fireEvent.click(toggle);
+    expect(region.querySelectorAll("dd").length).not.toBe(before);
+    expect(region.querySelectorAll("dd").length).toBe(region.querySelectorAll("td").length);
     const table = within(region).getByRole("table", {
       name: "Attribute comparison of the priced offers",
     });

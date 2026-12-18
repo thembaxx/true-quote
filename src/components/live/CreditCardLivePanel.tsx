@@ -130,7 +130,7 @@ export function CreditCardLivePanel({
               <span className="text-ink-subtle"> · </span>
               <span className="figure text-ink">{selected.monthsToSettle} months</span>
               <span className="text-ink-subtle"> to settle · </span>
-              <span className="figure text-warn">{formatZar(selected.totalCostZar)}</span>
+              <span className="figure text-catch">{formatZar(selected.totalCostZar)}</span>
               <span className="text-ink-subtle"> cost</span>
             </>
           ) : null

@@ -257,7 +257,7 @@ export function MedicalLivePanel({
                   <span className="figure text-ink">{formatZar(selectedMonthly ?? 0)}</span>
                   <span className="text-ink-subtle"> / mo</span>
                   <span className="text-ink-subtle"> · </span>
-                  <span className="figure text-warn">{formatZar(annualCareZar)}</span>
+                  <span className="figure text-catch">{formatZar(annualCareZar)}</span>
                   <span className="whitespace-nowrap text-ink-subtle"> a year out-of-pocket</span>
                 </>
               )}

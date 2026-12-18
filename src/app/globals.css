@@ -50,6 +50,7 @@
   --color-accent-fill: #203dbb;
   --color-accent-deep: #102f8c;
   --color-accent-soft: #edf0ff;
+  --color-message: #edf0ff;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
@@ -96,9 +97,12 @@
   --text-title-2: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
   --text-title-2--line-height: 1.4;
   --text-title-2--letter-spacing: -0.035em;
-  --text-title-3: 1.25rem;
+  --text-title-3: 1.375rem;
   --text-title-3--line-height: 1.4;
   --text-title-3--letter-spacing: -0.035em;
+  --text-provider: 1.125rem;
+  --text-provider--line-height: 1.3;
+  --text-provider--letter-spacing: -0.02em;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.5;
   --text-body--letter-spacing: 0;
@@ -114,10 +118,10 @@
   --text-micro: 0.875rem;
   --text-micro--line-height: 1.43;
   --text-micro--letter-spacing: 0;
-  --text-figure-hero: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
-  --text-figure-hero--line-height: 1.02;
+  --text-figure-hero: clamp(2rem, 1.8rem + 0.8vw, 2.25rem);
+  --text-figure-hero--line-height: 1.1;
   --text-figure-hero--letter-spacing: -0.03em;
-  --text-figure: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  --text-figure: clamp(2.125rem, 1.8rem + 0.8vw, 2.25rem);
   --text-figure--line-height: 1.15;
   --text-figure--letter-spacing: -0.025em;
   --text-figure-row: 1.125rem;
@@ -140,7 +144,7 @@
   /* Concentric corners for nested sheets, cards, and controls. */
   --radius-pill: 9999px;
   --radius-card-mid: 1.25rem;
-  --radius-control: 16px;
+  --radius-control: 12px;
   --radius-input: 16px;
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -151,9 +155,9 @@
   --radius-card: 24px;
   --radius-sheet: 32px;
   --radius-card-sm: 16px;
-  --radius-row: 18px;
+  --radius-row: 16px;
   --radius-tile: 50%;
-  --radius-xs: 10px;
+  --radius-xs: 12px;
   --radius-mini: 9999px;
   --radius-pill-tab: 36px; /* spec tab-toggle pill */
 
@@ -163,12 +167,22 @@
   --spacing-band-y: 3rem; /* spec scale macro step: 48px section bands */
   --spacing-band-x: 3rem; /* spec scale macro step: 48px container gutter */
   --spacing-cta-x: 1rem; /* spec button horizontal padding step: 16px */
+  --spacing-label: 0.25rem; /* label and value */
+  --spacing-tight: 0.5rem; /* closely related elements */
+  --spacing-controls: 0.75rem; /* related controls */
+  --spacing-section: 1rem; /* answer sections */
+  --spacing-group: 1.5rem; /* separate content groups */
+  --spacing-turn: 1.75rem; /* conversation turns */
+  --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 2px 4px rgb(22 53 101 / 0.035), 0 8px 24px rgb(22 53 101 / 0.055);
-  --shadow-lift: 0 4px 16px rgb(22 53 101 / 0.09);
-  --shadow-overlay: 0 24px 80px rgb(7 28 72 / 0.19);
+  --shadow-rest: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
+  --shadow-lift: 0 2px 8px rgb(20 56 46 / 0.08);
+  --shadow-overlay:
+    0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07),
+    0 22px 38px -20px rgb(35 71 53 / 0.157), 0 0 0 1px rgb(25 51 44 / 0.043);
+  --shadow-composer: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 2px 4px rgb(22 53 101 / 0.04), 0 8px 24px rgb(22 53 101 / 0.07);
+  --shadow-link-widget: 0 1px 2px rgb(20 56 46 / 0.04), 0 6px 16px -6px rgb(20 56 46 / 0.07);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -227,6 +241,7 @@
   --color-accent-fill: #203dbb;
   --color-accent-deep: #102f8c;
   --color-accent-soft: #222d4c;
+  --color-message: #29343e;
   --color-mark-bg: #203dbb;
   --color-mark-ink: #203dbb;
   --color-on-accent: #ffffff;
@@ -234,15 +249,16 @@
   --color-warn-soft: #381422;
   --color-on-warn: #33101f;
   --color-catch: #fbbf24;
-  --color-catch-soft: #2e2113;
+  --color-catch-soft: #30261c;
   --color-verify: #3dd68c;
   --color-verify-soft: #0f2d1e;
   --color-on-verify: #0d2f1c;
   --color-sun: #ffffff;
   --color-scrim: rgb(0 0 0 / 0.68);
   --shadow-rest: none;
-  --shadow-lift: 0 4px 16px rgb(0 0 0 / 0.4);
-  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-composer: none;
   --shadow-link-card: none;
   --shadow-link-widget: none;
 }
@@ -436,10 +452,10 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    /* Display at the spec's weight 700 with normal tracking: headings
-     * carry emphasis by size and weight together, never by tightening. */
+    /* Headings carry emphasis by size and weight together, with the
+     * tight display tracking the financial hierarchy uses. */
     font-weight: 700;
-    letter-spacing: normal;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -475,7 +491,7 @@
 @layer components {
   .figure {
     font-family: var(--font-sans);
-    font-weight: 500;
+    font-weight: 600;
     font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.025em;
     word-spacing: normal;
@@ -654,6 +670,7 @@
  * grid owns its width (and its own cap above), so the wrapper must span
  * the desk or the inner deck would be squeezed into the card measure. */
 .result-grid[data-columns="1"]:has(> .section-grid),
+.result-grid[data-columns="1"]:has(> :only-child > [data-attribute-comparison]),
 .result-grid[data-columns="1"]:has(> * > .section-grid) {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -700,6 +717,7 @@
 }
 
 .result-grid > .section-grid,
+.result-grid > *:has(> [data-attribute-comparison]),
 .result-grid > *:has(> .section-grid) {
   grid-column: 1 / -1;
 }
@@ -799,12 +817,16 @@
    and scroll with the page — side-by-side at 86% they read as a squashed
    sliver peeking in at the edge, with the next section undiscoverable. */
 @container (max-width: 40rem) {
-  .result-grid[data-columns="2"]:not(:has(> [data-mobile-deck-card] > .section-grid)),
-  .result-grid[data-columns="3"]:not(:has(> [data-mobile-deck-card] > .section-grid)),
-  .result-grid[data-columns="1"]:has(> [data-deck-card]):not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="2"]:not(
       :has(> [data-mobile-deck-card] > .section-grid)
     ),
-  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]):not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="3"]:not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    ),
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"]:has(> [data-deck-card]):not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    ),
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"]:has(> [data-mobile-deck-card]):not(
       :has(> [data-mobile-deck-card] > .section-grid)
     ) {
     display: flex;
@@ -818,25 +840,31 @@
     overscroll-behavior-x: contain;
   }
 
-  .result-grid[data-columns="2"]:not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="2"]:not(
       :has(> [data-mobile-deck-card] > .section-grid)
     )::-webkit-scrollbar,
-  .result-grid[data-columns="3"]:not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="3"]:not(
       :has(> [data-mobile-deck-card] > .section-grid)
     )::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-deck-card]):not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"]:has(> [data-deck-card]):not(
       :has(> [data-mobile-deck-card] > .section-grid)
     )::-webkit-scrollbar,
-  .result-grid[data-columns="1"]:has(> [data-mobile-deck-card]):not(
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"]:has(> [data-mobile-deck-card]):not(
       :has(> [data-mobile-deck-card] > .section-grid)
     )::-webkit-scrollbar {
     display: none;
   }
 
-  .result-grid[data-columns="2"]:not(:has(> [data-mobile-deck-card] > .section-grid)) > *,
-  .result-grid[data-columns="3"]:not(:has(> [data-mobile-deck-card] > .section-grid)) > *,
-  .result-grid[data-columns="1"] > [data-deck-card],
-  .result-grid[data-columns="1"] > [data-mobile-deck-card] {
+  .result-grid:not([data-answer-comparison] *)[data-columns="2"]:not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )
+    > *,
+  .result-grid:not([data-answer-comparison] *)[data-columns="3"]:not(
+      :has(> [data-mobile-deck-card] > .section-grid)
+    )
+    > *,
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"] > [data-deck-card],
+  .result-grid:not([data-answer-comparison] *)[data-columns="1"] > [data-mobile-deck-card] {
     flex: 0 0 86%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -1256,17 +1284,14 @@
   background: var(--color-canvas-deep);
 }
 
-/* Flat by design: the specular/shadow tokens are none (see Elevation), so
- * this hook renders no shadow in either theme. Kept as the named surface
- * class interactive cards already carry. */
+/* Flat by design: cards sit inside the conversation, so the surface is
+ * carried by the canvas contrast and a hairline, not a drop shadow. */
 .card-specular {
-  box-shadow: var(--shadow-rest);
+  box-shadow: none;
 }
 
 [data-theme="dark"] .card-specular {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    var(--shadow-rest);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
 /* No hover lift on .card-specular: cards are not controls (their footer
@@ -1440,31 +1465,21 @@
   line-height: var(--text-micro--line-height);
   letter-spacing: var(--text-micro--letter-spacing);
 }
-.welcome {
-  min-height: calc(100svh - 4.75rem);
-}
 .welcome-body {
-  padding-block: clamp(1.75rem, 5vh, 5rem);
+  padding-block: clamp(2rem, 7svh, 5rem) max(3rem, env(safe-area-inset-bottom));
 }
 .entry-field {
-  padding: 0.75rem;
-  border-radius: 1.75rem;
+  padding: 0.5rem;
   flex-wrap: wrap;
-  align-items: center;
-  box-shadow:
-    0 2px 5px rgb(29 60 128 / 0.06),
-    0 16px 48px -12px rgb(35 38 30 / 0.14);
 }
 .entry-field .intent-content {
   order: -1;
   flex: 1 0 100%;
-  min-height: 3.5rem;
+  min-height: 3.75rem;
 }
 .entry-field .intent-content textarea {
+  min-height: 3.75rem;
   white-space: pre-wrap;
-}
-.entry-field > :last-child {
-  margin-left: auto;
 }
 
 .example-symbol::before {
@@ -1534,11 +1549,6 @@
   background: #282345;
   color: #c9b8ff;
 }
-[data-theme="dark"] .entry-field {
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.04),
-    0 18px 48px -18px rgb(0 0 0 / 0.6);
-}
 [data-theme="dark"] .example-symbol::after {
   box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.08);
 }
@@ -1581,24 +1591,12 @@
   }
 }
 @media (max-width: 719px) {
-  .welcome-body {
-    padding-block: 1.25rem 8rem;
-  }
   .coast {
     height: 9rem;
   }
   .example-symbol {
     width: 2.25rem;
     height: 2.25rem;
-  }
-  .entry-field .intent-content {
-    min-height: 3rem;
-  }
-  .entry-field :is(.composer-field, .intent-content > div) {
-    padding-inline: 0.5rem;
-  }
-  .entry-field .setup-trigger {
-    padding-inline: 0.75rem;
   }
 }
 @media (max-width: 359px) {
@@ -1715,32 +1713,15 @@
   animation: q-launch-out var(--duration-short) var(--ease-ui) 3s forwards;
 }
 
-/* Returning-visit geometry reserve. The inline script sets data-resume
- * when this tab already has a chat; the server cannot know that, so it
- * renders the full-bleed welcome main, and hydration would swap in the
- * narrower conversation column (measured CLS 0.113 on desktop). Reserve
- * the conversation column's exact box from first paint — invisible
- * behind the splash — and DeskSession clears the attribute in the same
- * commit that swaps the class, so the box never moves. Values mirror
- * the hasMessages mainClass in page.tsx (max-w + paddings per breakpoint). */
-html[data-resume] main#main {
+/* Returning tabs reserve the same reading column before hydration. */
+:is(.desk-thread, html[data-resume] main#main) {
   margin-inline: auto;
   max-width: 52rem;
-  padding: 0.5rem 1rem 1.5rem;
+  padding: 0.75rem 1rem 1.5rem;
 }
 @media (min-width: 40rem) {
-  html[data-resume] main#main {
-    padding: 1.25rem 2rem 1.5rem;
-  }
-}
-@media (min-width: 64rem) {
-  html[data-resume] main#main {
-    padding-inline: 3rem;
-  }
-}
-@media (min-width: 80rem) {
-  html[data-resume] main#main {
-    max-width: 68rem;
+  :is(.desk-thread, html[data-resume] main#main) {
+    padding: 1.25rem 1.5rem 1.5rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1793,36 +1774,6 @@ html[data-resume] main#main {
   from {
     opacity: 0.4;
     transform: translateY(3px);
-  }
-}
-
-@media (max-width: 440px) {
-  .entry-field {
-    column-gap: 0.25rem;
-  }
-  .entry-field .setup-trigger {
-    padding-inline: 0.625rem;
-  }
-  .entry-field .setup-trigger svg {
-    display: none;
-  }
-}
-@media (max-width: 520px) {
-  .conversation-dock form[data-writing] {
-    flex-wrap: wrap;
-    row-gap: 0;
-    padding: 0.375rem 0.625rem;
-  }
-  .conversation-dock form[data-writing] .intent-content {
-    order: -1;
-    flex: 1 0 100%;
-  }
-  .conversation-dock form[data-writing] > :last-child {
-    margin-inline-start: auto;
-  }
-  .conversation-dock form[data-writing] textarea {
-    padding-inline: 0.5rem;
-    max-height: 5rem;
   }
 }
 
@@ -1886,4 +1837,59 @@ html:has([data-contrast]) :focus-visible {
 html:has([data-lite]) .comparison-canvas,
 html:has([data-lite]) .working-change {
   animation: none;
+}
+
+@container (max-width: 40rem) {
+  [data-answer-comparison] .result-grid[data-columns] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    scroll-snap-type: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  [data-answer-comparison] .result-grid[data-columns] > * {
+    width: 100%;
+    min-width: 0;
+  }
+  [data-answer-comparison] .filter-row {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    mask-image: none;
+    scroll-snap-type: none;
+  }
+}
+
+@media (max-width: 379px) {
+  #comparison:has([data-surface="reply"]) {
+    row-gap: 0.75rem;
+  }
+  [data-user-turn] p {
+    padding-block: 0.375rem;
+    line-height: 1.25;
+  }
+  [data-surface="reply"] {
+    padding: 0.75rem;
+    row-gap: 0.375rem;
+  }
+  [data-surface="reply"] [data-catch-block] p {
+    line-height: 1.25;
+  }
+  [data-surface="reply"] [data-inline-adjustment] :is(dt, dd, p) {
+    line-height: 1.25;
+  }
+  [data-surface="reply"] [data-primary-action] {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Read elevation at the reply surface so theme changes also clear Tailwind's composed shadow. */
+[data-surface="reply"] {
+  box-shadow: var(--shadow-rest);
+}
+
+[data-surface="reply"] [data-primary-action] {
+  border-radius: var(--radius-pill, 999px);
 }

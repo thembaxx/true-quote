@@ -33,6 +33,7 @@ import { MobileDeckCard, StaggerDeck } from "@/components/motion/primitives";
 
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
+import { useInlineAnswerAbove } from "@/components/inline-answer-context";
 import { useIntake } from "@/components/quote-context";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
@@ -216,6 +217,8 @@ export function SectionGrid({
   // One remembered cadence for every section and inline answer on this
   // device, instead of each section resetting to monthly on its own.
   const [cadence, setCadence] = useCadencePreference();
+  // The short answer above the deck may already carry the price-period toggle.
+  const inlineAnswer = useInlineAnswerAbove();
   // Empty/malformed recovery: refill the composer with the person's own ask
   // for this turn so they edit it (raise the budget, change a detail)
   // instead of retyping from an empty box; focus alone when unknown.
@@ -302,6 +305,7 @@ export function SectionGrid({
     sourceRows.every(
       (row) => row.annualFigureZar !== undefined && row.annualTotalZar === undefined,
     );
+  const showCadence = cadenceToggle && !inlineAnswer.hasCadence;
   const showingAnnual = cadence === "annual" && cadenceToggle;
   // A medical annual figure also carries expected out-of-pocket care, so the
   // visible definition under the toggle differs by family (below).
@@ -629,7 +633,7 @@ export function SectionGrid({
     return (
       <div
         role="note"
-        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+        className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
       >
         <div className="flex w-full flex-col gap-3">
           <p className="text-callout font-semibold text-ink">
@@ -641,7 +645,7 @@ export function SectionGrid({
           onClick={adjustAndAskAgain}
           whileTap={press}
           transition={spring.snappy}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </motion.button>
@@ -660,7 +664,7 @@ export function SectionGrid({
         className={
           wrapsGrid
             ? "section-grid relative flex w-full scroll-mt-4 flex-col gap-3"
-            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-2.5 sm:gap-4"
+            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-3 sm:gap-4"
         }
       >
         {wrapsGrid ? (
@@ -715,7 +719,7 @@ export function SectionGrid({
           </header>
         )}
 
-        {cadenceToggle && (
+        {showCadence && (
           <div className="flex flex-col gap-1.5">
             <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
               <div className="px-1">
@@ -769,17 +773,15 @@ export function SectionGrid({
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                      tick.cheapest
-                        ? "h-4 w-2 bg-verify ring-2 ring-shell"
-                        : "h-3 w-1.5 bg-ink-subtle"
+                      tick.cheapest ? "h-4 w-2 bg-ink ring-2 ring-shell" : "h-3 w-1.5 bg-ink-subtle"
                     }`}
-                    style={{ left: `${Math.min(100, Math.max(0, tick.fraction * 100))}%` }}
+                    style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
                   />
                 ))}
               </motion.div>
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
-                  <span className="font-semibold text-verify">Lowest:</span>{" "}
+                  <span className="font-semibold text-ink">Lowest:</span>{" "}
                   {priceSummary.cheapest.join(" · ")} at {formatZar(priceSummary.min)}{" "}
                   {priceSummary.cadence === "month" ? "a month" : "a year"}
                 </p>
@@ -842,7 +844,7 @@ export function SectionGrid({
                 "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                 (activeProvider === null
                   ? "border-transparent text-canvas"
-                  : "border-line bg-shell text-ink-muted shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                  : "border-line bg-shell text-ink-muted  [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
               }
             >
               {activeProvider === null && (
@@ -886,7 +888,7 @@ export function SectionGrid({
                     "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                     (selected
                       ? "border-transparent text-canvas"
-                      : "border-line bg-shell text-ink-muted shadow-rest [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                      : "border-line bg-shell text-ink-muted  [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
                   }
                 >
                   {selected && (
@@ -949,7 +951,7 @@ export function SectionGrid({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring.gentle}
-            className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+            className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
@@ -960,14 +962,17 @@ export function SectionGrid({
               onClick={adjustAndAskAgain}
               whileTap={press}
               transition={spring.snappy}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink shadow-rest transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
             </motion.button>
           </motion.div>
         ) : visibleItems.length > 0 ? (
           <>
-            {cardCount > 1 && (
+            {inlineAnswer.stacked && !priceSummary && cardCount > 1 && (
+              <p className="text-footnote text-ink-muted">{cardCount} priced options</p>
+            )}
+            {!inlineAnswer.stacked && cardCount > 1 && (
               <>
                 <div className="hidden items-center justify-between gap-2.5 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
@@ -978,14 +983,14 @@ export function SectionGrid({
                       aria-label="Previous option"
                       whileTap={active <= 0 || reducedMotion ? undefined : press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </motion.button>
                   </Tooltip>
                   <div
                     aria-hidden
-                    className="flex items-center gap-2.5 rounded-full border border-line bg-shell px-3.5 py-2 shadow-rest"
+                    className="flex items-center gap-2.5 rounded-full border border-line bg-shell px-3.5 py-2"
                   >
                     <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
                       {Math.min(active + 1, cardCount)} / {cardCount}
@@ -999,7 +1004,7 @@ export function SectionGrid({
                       aria-label="Next option"
                       whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink shadow-rest transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretRight aria-hidden className="size-4" weight="bold" />
                     </motion.button>
@@ -1016,7 +1021,7 @@ export function SectionGrid({
               data-columns={columns}
               // A single card has nowhere to scroll, so it is not a tab stop.
               // The deck keeps the focusable group for keyboard scrolling.
-              tabIndex={cardCount > 1 ? 0 : undefined}
+              tabIndex={!inlineAnswer.stacked && cardCount > 1 ? 0 : undefined}
               role={cardCount > 1 ? "group" : undefined}
               aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
               onPointerDown={() => {
@@ -1029,7 +1034,8 @@ export function SectionGrid({
                 cancelGlide();
               }}
               onKeyDown={(event) => {
-                if (event.target !== event.currentTarget || cardCount <= 1) return;
+                if (inlineAnswer.stacked || event.target !== event.currentTarget || cardCount <= 1)
+                  return;
                 if (event.key === "ArrowRight") {
                   event.preventDefault();
                   scrollDeck(1, true);
@@ -1060,6 +1066,12 @@ export function SectionGrid({
                   keeps swapping instantly as before. */}
               <AnimatePresence initial={false} mode="popLayout">
                 {keyedVisibleItems.map(({ child, key }, index) => {
+                  if (inlineAnswer.stacked && !desktopGrid)
+                    return (
+                      <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
+                        <div className="min-w-0">{child}</div>
+                      </DeckSlotStaggerProvider>
+                    );
                   const deckCard = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
                   // On the phone deck only the card in view is in the tab
                   // order; the pager and swipe move to the next one, so the

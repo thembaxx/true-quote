@@ -14,9 +14,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export function DeckCardSkeleton({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`grid grid-rows-[auto_auto_1fr_auto] rounded-card bg-shell px-5 py-4 shadow-rest ${className}`}
+      className={`grid grid-rows-[auto_auto_1fr_auto] rounded-card bg-shell px-5 py-4 ${className}`}
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3">
         <Skeleton className="size-12 shrink-0 rounded-tile" />
         <div className="flex min-w-0 flex-col">
           <Skeleton className="h-[22px] w-3/5" />
@@ -24,14 +24,14 @@ export function DeckCardSkeleton({ className = "" }: { className?: string }) {
         </div>
         <Skeleton className="h-[26px] w-[35px] self-start rounded-md" />
       </div>
-      <div className="mb-3.5 flex min-h-[168px] flex-col rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3 md:min-h-[286px] lg:min-h-[262px]">
+      <div className="mb-3 flex min-h-[168px] flex-col rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3 md:min-h-[286px] lg:min-h-[262px]">
         <Skeleton className="mb-1.5 h-4 w-16" />
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-11/12" />
         <Skeleton className="h-6 w-4/5" />
         <Skeleton className="mt-1.5 h-11 w-[124px] md:hidden" />
       </div>
-      <div className="flex flex-col gap-3 border-t border-line/80 pt-3.5">
+      <div className="flex flex-col gap-3 border-t border-line/80 pt-3">
         <div className="flex items-baseline gap-2.5">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-2.5 w-12" />
@@ -40,7 +40,7 @@ export function DeckCardSkeleton({ className = "" }: { className?: string }) {
         <Skeleton className="h-3 w-5/6" />
         <Skeleton className="h-3 w-2/3" />
       </div>
-      <div className="mt-4 border-t border-line/80 pt-3.5">
+      <div className="mt-3 border-t border-line/80 pt-3">
         <Skeleton className="h-11 w-full rounded-control" />
       </div>
     </div>

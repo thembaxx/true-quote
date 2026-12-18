@@ -16,7 +16,8 @@ test("explores verified offers and projects switching locally", async ({ page })
   await page.reload();
   await openReady(page);
   const composer = page.getByLabel("Ask a follow-up");
-  await page.getByRole("button", { name: "Conversation tools", exact: true }).click();
+  await page.getByRole("button", { name: "Open settings and history" }).click();
+  await page.getByText("Conversation tools", { exact: true }).click();
   const search = page.getByRole("searchbox", { name: "Search this conversation" });
   await search.fill("zzzznosuchanswer");
   await expect(page.getByText("No matching turns")).toBeVisible();
@@ -34,6 +35,7 @@ test("explores verified offers and projects switching locally", async ({ page })
     page.getByRole("listbox", { name: "Follow-up tools" }).getByRole("option").first(),
   ).toContainText("#1");
   await composer.press("Escape");
+  await page.getByText("More comparison tools", { exact: true }).click();
   await page
     .getByRole("button", { name: /Open comparison canvas/ })
     .first()
@@ -60,6 +62,7 @@ test("explores verified offers and projects switching locally", async ({ page })
   await expect(studio.getByText("Baseline", { exact: true })).toBeVisible();
   await page.reload();
   await openReady(page);
+  await page.getByText("More comparison tools", { exact: true }).click();
   await page
     .getByRole("button", { name: /Open comparison canvas/ })
     .first()

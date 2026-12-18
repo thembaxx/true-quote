@@ -1,0 +1,30 @@
+{
+  "name": "QuoteDesk",
+  "files": {
+    "include": [
+      ".",
+      ".next/elyx-preview.css"
+    ]
+  },
+  "assets": {
+    "include": [
+      "design/assets",
+      "public",
+      "src/app"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "node_modules/geist/dist/fonts/geist-sans",
+      "node_modules/geist/dist/fonts/geist-mono"
+    ]
+  },
+  "code": {
+    "include": [
+      "src/components/ui"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

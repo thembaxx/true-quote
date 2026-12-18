@@ -3,30 +3,27 @@
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
-import { useMemo } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { spring } from "@/lib/motion";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useReducedMotion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
-import {
-  ArrowClockwise,
-  ArrowDown,
-  ChatCircleDots,
-  Check,
-  Info,
-  WarningCircle,
-} from "@phosphor-icons/react";
+import { ArrowClockwise, CaretDown, ChatCircleDots, WarningCircle } from "@phosphor-icons/react";
 import { Dots } from "@/components/ui/Dots";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
 import { changedSources } from "@/lib/rate-history";
-import { dispatchRefineQuery } from "@/lib/refine-event";
+import { dispatchRefineQuery, type ReplyTarget } from "@/lib/refine-event";
 import { OfferPair } from "./OfferPair";
 import { DecisionTools } from "@/components/DecisionTools";
 import { InlineResult } from "@/components/InlineResult";
+import { InlineAnswerProvider } from "@/components/inline-answer-context";
+import { DecisionAnswer } from "@/components/DecisionAnswer";
+import { HouseholdDecision, householdDecisionOutput } from "@/components/HouseholdDecision";
+import { productLabel } from "@/lib/categories";
+import { terms } from "@/lib/entry-values";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
-import { readInlineSummary } from "@/lib/inline-result";
+import { adjustmentFor, readInlineSummary } from "@/lib/inline-result";
 import { assumptionChips } from "@/lib/assumptions";
 import { AssumptionBar } from "@/components/AssumptionBar";
 import { NextMoves } from "@/components/NextMoves";
@@ -48,6 +45,24 @@ import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
 import type { ToolCallInputs } from "@/lib/saved-checks";
 
+function ResultDetails({ label, children }: { label?: string; children: ReactNode }) {
+  const [visited, setVisited] = useState(false);
+  if (!label) return <>{children}</>;
+  return (
+    <details
+      className="review-disclosure"
+      onToggle={(event) => {
+        if (event.currentTarget.open) setVisited(true);
+      }}
+    >
+      <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-accent">
+        {label}
+      </summary>
+      {visited && children}
+    </details>
+  );
+}
+
 /** One assistant turn: a short answer, the rate-table work, the cards, the receipt. */
 export function AssistantReply({
   message,
@@ -61,6 +76,7 @@ export function AssistantReply({
   onChangeDetails,
   stated,
   refillText,
+  onSelectedOffer,
 }: {
   message: UIMessage;
   /** The newest turn: the only one whose what-if panel stays on the desk. */
@@ -78,6 +94,7 @@ export function AssistantReply({
   stated?: IntakeAnswers;
   /** The person's ask for this turn, so an empty deck can refill the composer with it. */
   refillText?: string;
+  onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const intake = useIntake();
   const reduceMotion = useReducedMotion();
@@ -157,7 +174,13 @@ export function AssistantReply({
     renderedSpec && renderedCheckable && (!showInline || (inline?.best && inline.count > 1)),
   );
   const deckId = `options-${message.id}`;
-
+  // The short answer above the deck carries the same price-period toggle when
+  // every offer has an annual figure. The deck then drops its duplicate toggle.
+  const inlineHasCadence = Boolean(
+    inline?.best &&
+    inline.offers.length > 0 &&
+    inline.offers.every((offer) => offer.annualTotalZar !== undefined),
+  );
   // The server refuses a turn that fails the check, so the UI must not leave a
   // valid-looking card live. Warnings can stay scoped to their product; errors
   // block every lock on the turn.
@@ -214,101 +237,185 @@ export function AssistantReply({
     return next;
   }, [halted, pending, report, changed]);
 
+  const singleCall = toolCalls.length === 1 ? toolCalls[0] : undefined;
+  const household = useMemo(() => {
+    if (!checked || blocked.has("*") || singleCall?.tool !== "planHousehold") return null;
+    const part = message.parts.find((entry) => entry.type === "tool-planHousehold");
+    if (!part || !isToolUIPart(part) || part.state !== "output-available") return null;
+    const result = householdDecisionOutput.safeParse(part.output);
+    return result.success ? result.data : null;
+  }, [checked, blocked, singleCall, message.parts]);
+  const first = inline?.best;
+  // A mixed reply may have independent caveats and result groups. Keep that
+  // in the general renderer instead of treating its rows as interchangeable.
+  const comparison =
+    checked &&
+    !blocked.has("*") &&
+    first &&
+    inline &&
+    singleCall &&
+    ["searchMedicalPlans", "searchInsuranceQuotes", "calculateCreditOptions"].includes(
+      singleCall.tool,
+    ) &&
+    inline.offers.every(
+      (offer) =>
+        offer.finePrintCatch &&
+        !blocked.has(offer.productId) &&
+        offer.category === first.category &&
+        productLabel(offer.category, offer.productId) ===
+          productLabel(first.category, first.productId),
+    )
+      ? { first, offers: inline.offers }
+      : null;
+  const principalZar = singleCall?.inputs.principalZar;
+  const termMonths = singleCall?.inputs.termMonths;
+  const loan =
+    singleCall?.tool === "calculateCreditOptions" &&
+    typeof principalZar === "number" &&
+    Number.isFinite(principalZar) &&
+    principalZar > 0 &&
+    typeof termMonths === "number" &&
+    Number.isInteger(termMonths) &&
+    termMonths >= terms.personal.min &&
+    termMonths <= terms.personal.max
+      ? { principalZar, termMonths }
+      : undefined;
+  const budgetValue = singleCall?.inputs.monthlyBudgetZar ?? singleCall?.inputs.maxMonthlyBudgetZar;
+  const budget =
+    typeof budgetValue === "number" && Number.isFinite(budgetValue) && budgetValue >= 0
+      ? budgetValue
+      : undefined;
+  const checkBudget = budget !== undefined || /\b(afford|budget)\b/i.test(refillText ?? "");
+  const comparePair = /\b(side by side|trade-offs?|compare these two)\b/i.test(refillText ?? "");
+  const statedVisits = singleCall?.inputs.gpVisitsPerYear;
+  const initialVisits =
+    typeof statedVisits === "number" && Number.isFinite(statedVisits) ? statedVisits : undefined;
+  const composed = Boolean(household || comparison);
+  const adjustmentContext =
+    checked &&
+    isLatest &&
+    !checkBudget &&
+    !household &&
+    singleCall &&
+    inline &&
+    inline.offers.every((o) => !blocked.has(o.productId)) &&
+    !blocked.has("*")
+      ? adjustmentFor(singleCall, inline.offers)
+      : undefined;
+  const inlineActionsReady =
+    !composed && showInline && showDeck && inline && !pending && !blocked.has("*");
+  const collapsibleDeck = Boolean(inlineActionsReady && inline.best);
+  const [openTurn, setOpenTurn] = useState<string | null>(null);
+  const comparisonOpen = collapsibleDeck && openTurn === message.id;
+  useEffect(() => {
+    if (!comparisonOpen) {
+      setOpenTurn(null);
+      return;
+    }
+    const deck = document.getElementById(deckId);
+    deck?.focus({ preventScroll: true });
+    deck?.scrollIntoView?.({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
+  }, [comparisonOpen, deckId, reduceMotion]);
+  const compareAllAction = inlineActionsReady ? (
+    <button
+      type="button"
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 motion-safe:active:scale-[0.98] text-callout font-medium text-on-accent transition-[scale,background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      data-primary-action=""
+      aria-expanded={comparisonOpen}
+      aria-controls={comparisonOpen ? deckId : undefined}
+      onClick={() => setOpenTurn(comparisonOpen ? null : message.id)}
+    >
+      {comparisonOpen ? "Hide full comparison" : `Compare all ${inline.count} options`}
+      <CaretDown
+        aria-hidden
+        className={`size-4 shrink-0 motion-safe:transition-transform ${comparisonOpen ? "rotate-180" : ""}`}
+        weight="bold"
+      />
+    </button>
+  ) : null;
+  // A live adjustment takes the place of a generic follow-up.
+  const suggestionAction =
+    inlineActionsReady &&
+    !adjustmentContext &&
+    !medical &&
+    checked &&
+    isLatest &&
+    !working &&
+    toolCalls.length === 1 &&
+    toolCalls[0].tool !== "planHousehold" &&
+    inline.offers.every((o) => o.finePrintCatch && o.category === inline.best?.category) ? (
+      <button
+        type="button"
+        data-secondary-action=""
+        className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        onClick={() => dispatchRefineQuery(suggestion[1])}
+      >
+        {suggestion[0]}
+      </button>
+    ) : null;
+  const sideBySideAction =
+    inlineActionsReady && checked && inline.best ? (
+      <OfferPair
+        key={inline.offers.map((o) => o.productId).join("|")}
+        offers={inline.offers}
+        first={inline.best}
+      />
+    ) : null;
+  const inlineSecondaryAction =
+    suggestionAction || sideBySideAction ? (
+      <>
+        {suggestionAction}
+        {sideBySideAction}
+      </>
+    ) : undefined;
+
   // A settled turn that streamed nothing (no text, no spec, no tool activity)
   // shows only the badge and an empty column. It is never a checked turn, so
   // it does not belong on the verified path — it gets the retry affordance.
   const emptyTurn = !pending && !text && !spec && !renderedSpec;
 
-  const statusKey = pending
-    ? streaming
-      ? "streaming"
-      : "working"
-    : halted
-      ? "halted"
-      : report && !report.ok
-        ? "failed"
-        : awaitingDetails
-          ? "awaiting"
-          : checked
-            ? "checked"
-            : "answer";
-
   const statusText = pending
-    ? text
-      ? "Writing your reply"
-      : spec
+    ? hasToolActivity
+      ? toolCalls.length > 0
         ? "Preparing your comparison"
+        : "Checking the rate tables"
+      : text
+        ? "Writing your reply"
         : "Reading your question"
     : halted
       ? "Stopped early"
-      : report && !report.ok
-        ? "Match failed"
-        : awaitingDetails
-          ? "One quick detail"
-          : checked
-            ? "Matched"
-            : "Answer only";
+      : awaitingDetails
+        ? "A few details are needed"
+        : null;
 
   return (
     <OfferDetailProvider>
-      <article className="assistant-turn relative flex flex-col gap-5">
+      <article className="assistant-turn relative flex flex-col gap-4">
         {changed.length > 0 && (
           <p role="status" className="text-body text-catch">
             Rate source changed · {changed.join(", ")}. These figures belong to an earlier
             comparison. Ask again for current terms before choosing.
           </p>
         )}
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 empty:hidden">
-            {(!streaming || !hasToolActivity) && (
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={statusKey}
-                  aria-live="polite"
-                  initial={{ opacity: 0, y: reduceMotion ? 0 : 3 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={spring.snappy}
-                  className={
-                    "inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-caption font-semibold " +
-                    (failedCheck
-                      ? "bg-warn-soft text-warn"
-                      : checked
-                        ? "bg-verify-soft text-verify"
-                        : "bg-inset text-ink-muted")
-                  }
-                >
-                  {checked ? (
-                    <Check aria-hidden className="size-3.5" weight="bold" />
-                  ) : failedCheck ? (
-                    <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-                  ) : pending ? (
-                    <Dots tone="accent" />
-                  ) : awaitingDetails ? (
-                    <ChatCircleDots aria-hidden className="size-3.5 text-accent" weight="duotone" />
-                  ) : (
-                    <Info aria-hidden className="size-3.5" />
-                  )}
-                  {statusText}
-                </motion.span>
-              </AnimatePresence>
+        {statusText && (
+          <p
+            role="status"
+            className={`flex items-center gap-2 text-body ${halted ? "text-catch" : "text-ink-muted"}`}
+          >
+            {pending ? (
+              <Dots tone="accent" />
+            ) : halted ? (
+              <WarningCircle aria-hidden className="size-4" />
+            ) : (
+              <ChatCircleDots aria-hidden className="size-4" />
             )}
-            <AssumptionBar
-              call={
-                checked &&
-                !halted &&
-                isLatest &&
-                toolCalls.length === 1 &&
-                toolCalls[0].tool !== "planHousehold"
-                  ? toolCalls[0]
-                  : undefined
-              }
-              chips={chips}
-              onChange={onChangeDetails}
-              offers={inline?.offers}
-            />
-          </div>
-        </div>
+            {statusText}
+          </p>
+        )}
+
+        {report && !report.ok && (
+          <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />
+        )}
 
         {emptyTurn && onRetry ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
@@ -330,7 +437,46 @@ export function AssistantReply({
             {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
             <div className="reply-column space-y-4 empty:hidden">
-              {text ? (
+              {household ? (
+                <HouseholdDecision
+                  key={message.id}
+                  output={household}
+                  turnId={message.id}
+                  onRecheck={isLatest && !retrying ? onRetry : undefined}
+                />
+              ) : comparison ? (
+                <DecisionAnswer
+                  key={message.id}
+                  {...comparison}
+                  turnId={message.id}
+                  gp={singleCall?.tool === "searchMedicalPlans" && !checkBudget && !comparePair}
+                  initialVisits={initialVisits}
+                  pair={comparePair}
+                  loan={loan}
+                  insurance={
+                    adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
+                  }
+                  budget={budget}
+                  checkBudget={checkBudget}
+                  onSelectedOffer={onSelectedOffer}
+                />
+              ) : null}
+              {composed && text ? (
+                <details className="review-disclosure">
+                  <summary className="min-h-11 cursor-pointer py-3 text-body text-accent">
+                    Read the written reply
+                  </summary>
+                  <AIResponse
+                    content={keepMoneyTogether(text)}
+                    status="complete"
+                    className="min-w-0"
+                    onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                  >
+                    <AIResponseContent />
+                    <AIResponseActions />
+                  </AIResponse>
+                </details>
+              ) : !composed && text ? (
                 <AIResponse
                   content={keepMoneyTogether(text)}
                   status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
@@ -338,74 +484,38 @@ export function AssistantReply({
                   onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
                 >
                   <AIResponseContent />
-                  {showInline && inline && <InlineResult summary={inline} />}
+                  {showInline && inline && (
+                    <InlineResult
+                      summary={inline}
+                      adjustmentContext={adjustmentContext}
+                      primaryAction={compareAllAction}
+                      secondaryAction={inlineSecondaryAction}
+                    />
+                  )}
                   {!pending && <AIResponseActions />}
                 </AIResponse>
               ) : (
-                showInline && inline && <InlineResult summary={inline} />
-              )}
-              {!pending &&
-                !failedCheck &&
-                !changed.length &&
-                Boolean(text || inline?.offers.length) &&
-                (!renderedCheckable || checked) && (
-                  <ReadAloud
-                    id={message.id}
-                    text={replySpeech(
-                      text,
-                      showInline && inline ? inline.offers : [],
-                      caveats.flatMap((c) => c.items),
-                    )}
+                !composed &&
+                showInline &&
+                inline && (
+                  <InlineResult
+                    summary={inline}
+                    adjustmentContext={adjustmentContext}
+                    primaryAction={compareAllAction}
+                    secondaryAction={inlineSecondaryAction}
                   />
-                )}
-              {showInline && showDeck && inline && !pending && !blocked.has("*") && (
-                <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-4">
-                  <button
-                    type="button"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    onClick={() => {
-                      const deck = document.getElementById(deckId);
-                      deck?.focus({ preventScroll: true });
-                      deck?.scrollIntoView({
-                        block: "start",
-                        behavior: reduceMotion ? "auto" : "smooth",
-                      });
-                    }}
-                  >
-                    Compare all {inline.count} options{" "}
-                    <ArrowDown aria-hidden className="size-4" weight="bold" />
-                  </button>
-                  {checked &&
-                    isLatest &&
-                    !working &&
-                    toolCalls.length === 1 &&
-                    toolCalls[0].tool !== "planHousehold" &&
-                    inline.offers.every(
-                      (o) => o.finePrintCatch && o.category === inline.best?.category,
-                    ) && (
-                      <button
-                        type="button"
-                        className="min-h-11 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                        onClick={() => dispatchRefineQuery(suggestion[1])}
-                      >
-                        {suggestion[0]}
-                      </button>
-                    )}
-                  {checked && inline.best && (
-                    <OfferPair
-                      key={inline.offers.map((o) => o.productId).join("|")}
-                      offers={inline.offers}
-                      first={inline.best}
-                    />
-                  )}
-                </div>
+                )
               )}
               {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
-              {checked && isLatest && !working && showInline && inline && !blocked.has("*") && (
-                <NextMoves summary={inline} />
-              )}
+              {!composed &&
+                checked &&
+                isLatest &&
+                !working &&
+                showInline &&
+                inline &&
+                !blocked.has("*") && <NextMoves summary={inline} />}
             </div>
 
             {/* One measured slot for placeholder and deck: the height springs
@@ -415,77 +525,125 @@ export function AssistantReply({
                 any spec streams, then a spec still resolving — and stays
                 away from prose-only turns and decks suppressed for an
                 inline summary (checkable specs render or summarise directly). */}
-            <DeckSlot skeleton={streaming && (spec || hasToolActivity) ? <ResultSkeleton /> : null}>
-              {showDeck && renderedSpec && (
-                <div id={deckId} tabIndex={-1} className="scroll-mt-4 focus-visible:outline-accent">
-                  <IntakeProvider
-                    chatId={intake.chatId}
-                    messageId={message.id}
-                    onSubmit={intake.onSubmit}
-                    onDecline={intake.onDecline}
-                    profile={intake.profile}
-                    busy={intake.busy}
-                    stated={stated}
-                    refillText={refillText}
+            <DeckSlot skeleton={pending && (spec || hasToolActivity) ? <ResultSkeleton /> : null}>
+              {(showDeck || composed) && (!collapsibleDeck || comparisonOpen) && renderedSpec && (
+                <ResultDetails
+                  label={
+                    household
+                      ? "See the original household breakdown"
+                      : comparison
+                        ? "See all offer details"
+                        : undefined
+                  }
+                >
+                  <div
+                    id={deckId}
+                    data-answer-comparison={collapsibleDeck ? "" : undefined}
+                    tabIndex={-1}
+                    className="scroll-mt-4 focus-visible:outline-accent"
                   >
-                    <ReplyRecovery pending={streaming} question={refillText}>
-                      <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
-                        <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
-                      </JSONUIProvider>
-                    </ReplyRecovery>
-                  </IntakeProvider>
-                </div>
+                    <IntakeProvider
+                      chatId={intake.chatId}
+                      messageId={message.id}
+                      onSubmit={intake.onSubmit}
+                      onDecline={intake.onDecline}
+                      profile={intake.profile}
+                      busy={intake.busy}
+                      stated={stated}
+                      refillText={refillText}
+                    >
+                      <ReplyRecovery pending={streaming} question={refillText}>
+                        <InlineAnswerProvider
+                          value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
+                        >
+                          <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
+                            <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
+                          </JSONUIProvider>
+                        </InlineAnswerProvider>
+                      </ReplyRecovery>
+                    </IntakeProvider>
+                  </div>
+                </ResultDetails>
               )}
             </DeckSlot>
           </StreamingScope>
+          {!pending &&
+            !failedCheck &&
+            !changed.length &&
+            Boolean(text || inline?.offers.length) &&
+            (!renderedCheckable || checked) && (
+              <ReadAloud
+                id={message.id}
+                text={replySpeech(
+                  text,
+                  showInline && inline ? inline.offers : [],
+                  caveats.flatMap((c) => c.items),
+                )}
+              />
+            )}
+
           {checked &&
             !failedCheck &&
             inline?.best &&
             inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
-              <DecisionTools
-                priority={
-                  suggestion[1] === "Side by side"
-                    ? "pair"
-                    : suggestion[1] === "Can GP visits change the ranking?"
-                      ? "gp"
-                      : "budget"
-                }
-                key={message.id + inline.offers.map((o) => o.productId).join("|")}
-                storageKey={
-                  intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
-                }
-                offers={inline.offers}
-                comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
-                inputs={chips.map((chip) => chip.label)}
-                caveats={caveats.flatMap((c) => c.items)}
-              />
+              <ResultDetails
+                label={composed || collapsibleDeck ? "More comparison tools" : undefined}
+              >
+                {comparison && isLatest && <NextMoves summary={inline} />}
+                <DecisionTools
+                  priority={
+                    suggestion[1] === "Side by side"
+                      ? "pair"
+                      : suggestion[1] === "Can GP visits change the ranking?"
+                        ? "gp"
+                        : "budget"
+                  }
+                  key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                  storageKey={
+                    intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
+                  }
+                  offers={inline.offers}
+                  comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
+                  inputs={chips.map((chip) => chip.label)}
+                  caveats={caveats.flatMap((c) => c.items)}
+                />
+              </ResultDetails>
             )}
           <OfferDetailSheet />
         </VerifiedScope>
 
-        {/* The verified pill's slot is reserved while pending (44px, its
-            own height) so its arrival at settle fills the space instead of
-            pushing the what-if panel down; a failed-check card is taller
-            than the reservation and still announces itself by arriving. */}
-        {report ? (
+        {caveats.map((props, index) => (
+          <CaveatsCard key={index} title={props.title} items={props.items} />
+        ))}
+        {report?.ok && (
           <VerificationPill
             report={report}
             onRetry={onRetry}
             retrying={retrying}
-            offers={inline?.offers ?? []}
+            stale={changed.length > 0}
+            offers={household?.parts ?? inline?.offers ?? []}
           />
-        ) : pending ? (
-          <div aria-hidden className="min-h-11" />
-        ) : null}
-        {caveats.map((props, index) => (
-          <CaveatsCard key={index} title={props.title} items={props.items} />
-        ))}
+        )}
+        {chips.length > 0 && (
+          <ResultDetails label="Inputs used">
+            <AssumptionBar
+              call={
+                checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
+                  ? singleCall
+                  : undefined
+              }
+              chips={chips}
+              onChange={onChangeDetails}
+              offers={inline?.offers}
+            />
+          </ResultDetails>
+        )}
         <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
           <LiveTuner
             message={message}
             profile={profile}
             latest={isLatest}
-            verified={!halted && !streaming && (report ? report.ok : true)}
+            verified={checked && !blocked.has("*")}
           />
         </div>
       </article>

@@ -1,0 +1,271 @@
+import { test, expect, type Page } from "@playwright/test";
+import { searchCreditCards, searchCreditCard } from "../../src/lib/engine/credit-card";
+import { searchInsurance } from "../../src/lib/engine/insurance";
+import { searchCredit } from "../../src/lib/engine/credit";
+import { searchHomeLoan } from "../../src/lib/engine/home-loan";
+import { formatZar } from "../../src/lib/engine/money";
+import fixture from "../fixtures/medical-transcript.json";
+import { openReady } from "./open-ready";
+
+async function openReply(page: Page, messages: unknown = fixture.messages) {
+  await page.route("**/api/generate-ui/resume**", (r) => r.fulfill({ status: 204 }));
+  await page.addInitScript(
+    ({ chatId, messages }) => {
+      sessionStorage.setItem("truequote.chat", chatId);
+      sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
+    },
+    { chatId: fixture.chatId, messages },
+  );
+  await page.goto("/");
+  await openReady(page);
+  await page.locator("[data-catch-block]").first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test.describe("Answer grammar", () => {
+  test.use({ reducedMotion: "reduce" });
+  for (const [width, height] of [
+    [320, 720],
+    [360, 780],
+    [390, 844],
+    [430, 932],
+    [1280, 900],
+  ]) {
+    test.describe(width + "px", () => {
+      test.use({ viewport: { width, height } });
+      test.beforeEach(async ({ page }) => openReply(page));
+      test("keeps the answer above the composer", async ({ page }) => {
+        const reply = page.locator('[data-surface="reply"]');
+        const primary = reply.locator("[data-primary-action]");
+        await expect(primary).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator("[data-answer-comparison]")).toHaveCount(0);
+        await expect(
+          page.getByText(/Network GP visits unlimited/).filter({ visible: true }),
+        ).toHaveCount(1);
+        await expect(reply.locator("[data-inline-adjustment] dt")).toHaveText([
+          "Bonitas",
+          "Medihelp",
+        ]);
+        await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS(
+          "font-size",
+          width === 1280 ? "36px" : "34px",
+        );
+        const m = await reply.evaluate((el) => {
+          const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+          const field = document.querySelector("textarea[data-composer-field]")!;
+          const button = rect("[data-primary-action]");
+          const style = getComputedStyle(el);
+          return {
+            height: document.documentElement.scrollHeight,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            wide: [el, ...el.querySelectorAll("*")]
+              .filter((e) => e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1)
+              .map((e) => e.tagName),
+            gap:
+              field.closest("form")!.getBoundingClientRect().top -
+              Math.max(rect("[data-secondary-action]").bottom, button.bottom),
+            field: field.scrollHeight - field.clientHeight,
+            catchHeight: rect("[data-catch-block]").height,
+            bottom: button.bottom,
+            primaryHeight: button.height,
+            unused: el.clientWidth - 2 * parseFloat(style.paddingLeft) - button.width,
+          };
+        });
+        expect(m.wide).toEqual([]);
+        expect(m.overflow).toBe(0);
+        expect(m.field).toBeLessThanOrEqual(1);
+        expect(m.gap).toBeGreaterThanOrEqual(8);
+        expect(m.primaryHeight).toBeGreaterThanOrEqual(48);
+        if (width < 768) expect(m.unused).toBeLessThanOrEqual(1);
+        if (width === 390) {
+          expect(m.catchHeight).toBeLessThanOrEqual(132);
+          expect(m.bottom).toBeLessThanOrEqual(700);
+        }
+        if ([320, 390, 1280].includes(width))
+          expect(m.height).toBeLessThanOrEqual(width === 320 ? 2400 : width === 390 ? 2100 : 2900);
+      });
+      test("opens five keyboard-accessible offers", async ({ page }) => {
+        const primary = page.locator("[data-primary-action]");
+        await primary.click();
+        const deck = page.locator("[data-answer-comparison]");
+        await expect(deck).toBeFocused();
+        await expect(primary).toHaveText("Hide full comparison");
+        await expect(primary).toHaveAttribute("aria-expanded", "true");
+        await expect(deck.locator("[data-deck-card]")).toHaveCount(5);
+        if (width < 768) await expect(deck.locator("[data-mobile-deck-card]")).toHaveCount(0);
+        expect(
+          await deck.evaluate((el) =>
+            Math.max(
+              document.documentElement.scrollWidth - innerWidth,
+              el.scrollWidth - el.clientWidth,
+            ),
+          ),
+        ).toBe(0);
+        if (width < 768)
+          expect(
+            await deck
+              .locator("[data-deck-card]")
+              .evaluateAll((cards) =>
+                cards.every(
+                  (card, i) =>
+                    !i ||
+                    card.getBoundingClientRect().top >=
+                      cards[i - 1].getBoundingClientRect().bottom - 1,
+                ),
+              ),
+          ).toBe(true);
+      });
+      test("closes the full comparison", async ({ page }) => {
+        await page.locator("[data-primary-action]").click();
+        await page.locator("[data-answer-comparison] [data-deck-card]").first().waitFor();
+        await page.getByRole("button", { name: "Hide full comparison" }).click();
+        await expect(page.locator("[data-answer-comparison]")).toHaveCount(0);
+        await expect(page.locator("[data-primary-action]")).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        );
+      });
+      test("changes the annual view without clipping", async ({ page }) => {
+        await page.getByRole("radio", { name: "Annual", exact: true }).click();
+        const hero = page.locator("[data-inline-figure]");
+        await expect(hero).toContainText(/75\s?318/);
+        await expect(hero).toContainText("/ year");
+        await expect(page.getByText(/R906 expected care/)).toBeVisible();
+        expect(await hero.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      });
+      test("copies both offers or exposes the manual summary", async ({ page }) => {
+        await page.locator("[data-secondary-action]").click();
+        const pair = page.getByRole("region", { name: "Compare two offers" });
+        await pair.getByRole("button", { name: "Copy full summary" }).click();
+        await expect(
+          pair.getByText("Summary copied").or(pair.getByLabel("Select and copy summary")),
+        ).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(
+          0,
+        );
+      });
+    });
+  }
+  test("updates GP costs in dark mode", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));
+    await openReply(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const gp = page.locator("[data-inline-adjustment]");
+    const costs = gp.locator("dd, p");
+    const initial = await costs.allTextContents();
+    await gp.getByRole("button", { name: /Increase gp visits/i }).click();
+    await expect(page.locator('[data-surface="reply"]')).toHaveCSS("box-shadow", "none");
+    for (const [i, old] of initial.entries()) await expect(costs.nth(i)).not.toHaveText(old);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+  test("recalculates a verified home loan term", async ({ page }) => {
+    const inputs = { principalZar: 1000000, termMonths: 240 };
+    const output = { inputs, ...searchHomeLoan(inputs) };
+    await openReply(page, [
+      { id: "ask", role: "user", parts: [{ type: "text", text: "Compare home loans" }] },
+      {
+        id: "home",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-calculateHomeLoanOptions",
+            toolCallId: "bond",
+            state: "output-available",
+            input: inputs,
+            output,
+          },
+        ],
+      },
+    ]);
+    const widget = page.locator("[data-inline-adjustment]");
+    await widget.getByRole("combobox").selectOption("180");
+    const row = searchHomeLoan({ ...inputs, termMonths: 180 }).options.find(
+      (r) => r.offerId === output.options[0].offerId,
+    )!;
+    await expect(widget).toContainText(formatZar(row.totalRepayableZar));
+    await expect(widget).toContainText(row.finePrintCatch);
+  });
+
+  test("shows all conditions on a narrow phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await openReply(page);
+    const catchBlock = page.locator("[data-inline-result] [data-catch-block]");
+    await catchBlock.getByRole("button", { name: "See all conditions" }).click();
+    await expect(catchBlock.getByRole("button", { name: "Show less" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(catchBlock.getByText(/Chronic medicine from DSP/)).toBeVisible();
+  });
+  test("stacks compared attributes without losing regulated rows", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    const messages = structuredClone(fixture.messages);
+    const parts = messages[1].parts.filter((part) => part.type !== "data-spec");
+    const patches = [
+      ["/root", "main"],
+      [
+        "/elements/main",
+        { type: "SectionGrid", props: { title: "Comparison", columns: 1 }, children: ["terms"] },
+      ],
+      [
+        "/elements/terms",
+        {
+          type: "CompareTableCard",
+          props: { category: "medical", productIds: ["bonitas-bonstart-plus", "medihelp-medmove"] },
+        },
+      ],
+    ].map(([path, value]) => ({
+      type: "data-spec",
+      data: { type: "patch", patch: { op: "add", path, value } },
+    }));
+    await openReply(page, [messages[0], { ...messages[1], parts: [...parts, ...patches] }]);
+    await page.locator("[data-primary-action]").click();
+    const terms = page.getByRole("region", { name: /Attribute comparison/ });
+    await terms.waitFor();
+    await expect(terms.locator("dl")).toHaveCount(2);
+    await expect(terms.locator("table")).toBeHidden();
+    expect(
+      await terms.evaluate((el) =>
+        [el, ...el.querySelectorAll("*")]
+          .filter((e) => e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1)
+          .map((e) => e.tagName),
+      ),
+    ).toEqual([]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(terms.getByRole("table")).toBeVisible();
+  });
+  const car = { product: "car" as const, ageYears: 40, sumInsuredZar: 200000 };
+  const loan = { principalZar: 50000, termMonths: 36 };
+  const limit = { desiredLimitZar: 20000 };
+  const payoff = { balanceZar: 20000, monthlyPaymentZar: 1000 };
+  for (const [tool, inputs, results, label] of [
+    ["searchInsuranceQuotes", car, searchInsurance(car), "Cover amount in rand"],
+    ["calculateCreditOptions", loan, searchCredit(loan), "Repayment term"],
+    ["searchCreditCards", limit, searchCreditCards(limit), "Desired limit in rand"],
+    ["calculateCreditCardOptions", payoff, searchCreditCard(payoff), "Monthly payment in rand"],
+  ] as const) {
+    test("offers one live adjustment for " + tool, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 720 });
+      await openReply(page, [
+        { id: "ask", role: "user", parts: [{ type: "text", text: "Compare my options" }] },
+        {
+          id: "result",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-" + tool,
+              toolCallId: "search",
+              state: "output-available",
+              input: inputs,
+              output: { inputs, ...results },
+            },
+          ],
+        },
+      ]);
+      await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+      await expect(page.locator("[data-catch-block]").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    });
+  }
+});

@@ -94,7 +94,7 @@ export function Receipt({
   return (
     <div
       onPointerMove={trackSheen}
-      className="relative overflow-hidden rounded-card border border-line bg-shell p-5 shadow-rest"
+      className="relative overflow-hidden rounded-card border border-line bg-shell p-5"
     >
       <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
       <div className="relative flex items-center gap-3">

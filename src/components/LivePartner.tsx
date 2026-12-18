@@ -576,7 +576,9 @@ export function LivePartner({
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    <strong className="text-title-3 tabular-nums">{formatZar(q.monthlyZar)}</strong>{" "}
+                    <strong className="figure text-figure-row font-semibold tabular-nums">
+                      {formatZar(q.monthlyZar)}
+                    </strong>{" "}
                     / month
                   </span>
                   <button

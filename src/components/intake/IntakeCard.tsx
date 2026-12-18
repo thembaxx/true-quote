@@ -418,7 +418,7 @@ export function IntakeCard({
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
         transition={spring.gentle}
-        className="flex w-full max-w-[36rem] flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5 shadow-rest"
+        className="flex w-full max-w-[36rem] flex-col gap-1 rounded-row border border-line/60 bg-shell px-4 py-3.5"
       >
         <h2 id={titleId} className="flex items-center gap-2 text-callout font-semibold text-ink">
           <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
@@ -452,7 +452,7 @@ export function IntakeCard({
       className={
         docked
           ? "relative flex max-h-[min(50dvh,28rem)] w-full flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-2"
-          : "relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card shadow-rest sm:p-card-md"
+          : "relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-4 rounded-card border border-line bg-shell p-card  sm:p-card-md"
       }
     >
       <header className="flex flex-col gap-1">

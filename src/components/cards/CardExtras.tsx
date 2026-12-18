@@ -39,7 +39,7 @@ export function ProvenanceLine({
   if (!source) return null;
   const { meta, published } = source;
   return (
-    <p data-card-provenance className={`text-callout text-ink-subtle ${className}`}>
+    <p data-card-provenance className={`text-caption text-ink-subtle ${className}`}>
       {published ? "Rate card" : "Indicative rates, not a live quote from this provider"} ·{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
@@ -65,7 +65,7 @@ export function CoverLine({ cover }: { cover: CoverShares }) {
     parts.push(`Chronic meds ${cover.chronicMedsCoverPct}%`);
   if (parts.length === 0) return null;
   return (
-    <p className="text-callout text-ink-muted">
+    <p className="text-footnote text-ink-muted">
       Scheme pays: <span className="tabular-nums">{parts.join(" · ")}</span>
     </p>
   );
@@ -185,10 +185,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-3.5 grid divide-y divide-line/60 border-t border-line/80 pt-1">
+    <dl className="mt-3 grid divide-y divide-line/60 border-t border-line/80 pt-1">
       {rows.map((row) =>
         row.stack ? (
-          <div key={row.label} className="flex flex-col gap-1 py-2.5">
+          <div key={row.label} className="flex flex-col gap-1 py-2">
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
@@ -197,7 +197,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
         ) : (
           <div
             key={row.label}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2.5"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
           >
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
@@ -225,10 +225,12 @@ export function CatchBlock({
   provider,
   name,
   variant = "card",
+  full = false,
 }: {
   text: string;
   provider: string;
   name: string;
+  full?: boolean;
   /** `card` is the boxed callout on an offer card; `inline` is the plain
    *  block inside the short-answer panel, which is not a card. */
   variant?: "card" | "inline";
@@ -247,16 +249,15 @@ export function CatchBlock({
   // A row without a published catch still states the gap in the catch's own
   // slot, so the fine print never becomes a silent box beside a figure.
   const published = (text ?? "").trim();
-  const { lead, rest } = splitCatch(
-    published || "Conditions unavailable. Check with the provider.",
-  );
+  const conditions = published || "Conditions unavailable. Check with the provider.";
+  const { lead, rest } = full ? { lead: conditions, rest: "" } : splitCatch(conditions);
   /** The expand control earns its place only when a sentence falls behind the cut. */
   const catchClamps = rest.length > 0;
 
   const toggleCatch = () => {
     const wrap = wrapRef.current;
     const next = !catchExpanded;
-    if (!wrap || reduce) {
+    if (!wrap || reduce || !wrap.animate) {
       setCatchExpanded(next);
       return;
     }
@@ -285,12 +286,36 @@ export function CatchBlock({
   // The inline result keeps the first complete condition visible on a phone.
   if (variant === "inline") {
     return (
-      <div data-catch-block className="text-left">
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
-          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-          The catch
-        </p>
-        <p className="mt-2 max-w-wide text-pretty text-callout text-ink">
+      <div ref={wrapRef} data-catch-block className="text-left">
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
+            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+            The catch
+          </p>
+          {catchClamps && (
+            <button
+              type="button"
+              aria-expanded={catchExpanded}
+              aria-controls={catchId}
+              className="relative text-footnote font-semibold text-accent after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 sm:hidden"
+              onClick={toggleCatch}
+            >
+              {catchExpanded ? (
+                "Show less"
+              ) : (
+                <>
+                  <span className="max-[379px]:sr-only">See all conditions</span>
+                  <span aria-hidden className="min-[380px]:hidden">
+                    Conditions
+                  </span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+        <p
+          className={`mt-1 max-w-wide text-pretty text-ink ${full ? "text-body" : "text-callout"}`}
+        >
           <CatchText text={lead} />
           {catchClamps && (
             <span id={catchId} className={catchExpanded ? "" : "hidden sm:inline"}>
@@ -299,17 +324,6 @@ export function CatchBlock({
             </span>
           )}
         </p>
-        {catchClamps && (
-          <button
-            type="button"
-            aria-expanded={catchExpanded}
-            aria-controls={catchId}
-            className="mt-1 min-h-11 text-callout font-semibold text-accent sm:hidden"
-            onClick={() => setCatchExpanded(!catchExpanded)}
-          >
-            {catchExpanded ? "Show less" : "See all conditions"}
-          </button>
-        )}
       </div>
     );
   }
@@ -317,10 +331,10 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="mb-3.5 rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3"
+        className="mb-3 rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
-        <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
+        <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
         </p>

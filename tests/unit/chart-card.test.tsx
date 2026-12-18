@@ -17,6 +17,22 @@ const points: ChartPoint[] = Array.from({ length: 24 }, (_, index) => ({
 }));
 
 describe("ChartCard tap targets", () => {
+  it("marks a supplied threshold without changing the series", () => {
+    const { container, rerender } = render(<ChartCard points={points} />);
+    expect(container.querySelector("[data-chart-threshold]")).toBeNull();
+    const series = container.querySelector("ul")?.textContent;
+    rerender(
+      <ChartCard
+        points={points}
+        threshold={{ label: "Benchmark", valueZar: 225000 }}
+        showEndpoint
+      />,
+    );
+    expect(container.querySelector("[data-chart-threshold]")).toBeTruthy();
+    expect(screen.getByText(/Benchmark/).textContent).toContain(formatZar(225000));
+    expect(container.querySelector("ul")?.textContent).toBe(series);
+  });
+
   it("thins a long series to the default tap budget with endpoints kept", () => {
     render(<ChartCard points={points} />);
     // jsdom measures no width, so the initial budget of 8 bars stands.

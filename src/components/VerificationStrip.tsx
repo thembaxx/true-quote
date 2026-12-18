@@ -65,8 +65,6 @@ function sourceLines(offers: readonly ReceiptOffer[]): SourceLine[] {
   return lines;
 }
 
-const MAX_SOURCES = 4;
-
 /**
  * The receipt on a finished turn: a compact, tappable line. The sheet holds the
  * detail; an unverified turn states the gap in the open instead of hiding it.
@@ -75,17 +73,20 @@ export function VerificationPill({
   report,
   onRetry,
   retrying = false,
+  stale = false,
   offers = [],
 }: {
   report: VerificationReport;
   onRetry?: () => void;
   retrying?: boolean;
+  stale?: boolean;
   /** Verified offers in this turn, so the receipt can name their rate tables. */
   offers?: readonly ReceiptOffer[];
 }) {
   const [open, setOpen] = useState(false);
   const { ok, figures, traced, calls, errors, warnings } = report;
   const sources = sourceLines(offers);
+  const unmatchedProse = warnings.some((warning) => warning.code === "untraced_prose");
   const findings = [...errors, ...warnings].filter(
     (finding, index, all) =>
       all.findIndex((item) => item.code === finding.code && item.message === finding.message) ===
@@ -148,21 +149,28 @@ export function VerificationPill({
         transition={spring.gentle}
         className="w-full"
       >
-        <Tooltip label="See the rate tables these figures were matched to">
+        <Tooltip label="Inspect the rate tables and matching notes">
           <motion.button
             type="button"
             onClick={() => setOpen(true)}
             whileTap={press}
             transition={spring.snappy}
-            className="group inline-flex min-h-11 w-full items-center gap-2.5 rounded-row bg-verify-soft px-4 py-3 text-caption text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 w-fit flex-wrap items-center gap-x-2 gap-y-0 rounded-xs py-2 text-body text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <SealCheck aria-hidden className="size-4 shrink-0 text-verify" weight="fill" />
+            {!stale && !unmatchedProse && (
+              <SealCheck aria-hidden className="size-4 shrink-0 text-verify" />
+            )}
             <span className="text-left tabular-nums">
-              <span className="font-medium text-ink">Matched {plural(traced, "figure")}</span>
-              <span> · {plural(calls, "source")}</span>
-              {warnings.length > 0 && (
-                <span className="font-medium text-warn"> · {warnings.length} note</span>
-              )}
+              <span className="font-medium text-ink">{stale ? "Original sources" : "Sources"}</span>
+              {!stale && !unmatchedProse && <span> · {plural(traced, "figure")} matched</span>}
+              {unmatchedProse ? (
+                <span className="font-medium text-warn">
+                  {" "}
+                  · Unmatched figures in the written reply
+                </span>
+              ) : warnings.length > 0 ? (
+                <span className="font-medium text-warn"> · {plural(warnings.length, "note")}</span>
+              ) : null}
             </span>
             <CaretRight
               aria-hidden
@@ -172,12 +180,24 @@ export function VerificationPill({
         </Tooltip>
       </motion.div>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="What was matched">
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={stale ? "Original sources" : "Sources and checks"}
+      >
         <div className="flex flex-col gap-4 pb-2">
           <div className="flex items-center gap-2.5 rounded-row border border-verify/30 bg-verify-soft/60 px-4 py-3.5">
-            <SealCheck aria-hidden className="size-5 shrink-0 text-verify" weight="fill" />
+            {!stale && !unmatchedProse && (
+              <SealCheck aria-hidden className="size-5 shrink-0 text-verify" />
+            )}
             <div>
-              <p className="text-callout text-ink">Every figure matches the dataset behind it.</p>
+              <p className="text-body text-ink">
+                {stale
+                  ? "The rate source has changed since this comparison."
+                  : unmatchedProse
+                    ? "Some figures in the written reply could not be matched."
+                    : "The figures match the datasets behind them."}
+              </p>
               <p className="text-caption tabular-nums text-ink-muted">
                 {plural(traced, "figure")} re-derived from {plural(calls, "tool result")}.
               </p>
@@ -187,26 +207,24 @@ export function VerificationPill({
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">Source</p>
             <ul className="flex flex-col divide-y divide-line/70">
-              {sources.slice(0, MAX_SOURCES).map((source) => (
+              {sources.map((source) => (
                 <li
                   key={source.key}
-                  className="flex items-center justify-between gap-4 py-2 text-footnote"
+                  className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 text-body"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {source.publisher && <ProviderTile name={source.publisher} size="sm" />}
                     <span className="font-medium text-ink">{source.label}</span>
                   </span>
                   {source.detail && (
-                    <span className="shrink-0 text-right tabular-nums text-ink-muted">
-                      {source.detail}
-                    </span>
+                    <span className="tabular-nums text-ink-muted">{source.detail}</span>
                   )}
                 </li>
               ))}
             </ul>
-            {sources.length > MAX_SOURCES && (
-              <p className="text-caption text-ink-subtle">
-                and {sources.length - MAX_SOURCES} more
+            {!sources.length && (
+              <p className="text-body text-ink-muted">
+                No named rate card was recorded for this reply.
               </p>
             )}
           </div>

@@ -1,6 +1,70 @@
 import type { Spec } from "@json-render/core";
 import { OFFER_NUMERIC_ATTRIBUTES, OFFER_CARD_TYPES } from "@/lib/verify/fields";
 
+import type { z } from "zod";
+import {
+  creditCardLimitSearchSchema,
+  creditCardSearchSchema,
+  creditSearchSchema,
+  homeLoanSearchSchema,
+  insuranceSearchSchema,
+} from "./inputs";
+
+export type InlineAdjustmentContext =
+  | { kind: "medical"; gpVisitsPerYear?: number }
+  | ({ kind: "insurance" } & z.infer<typeof insuranceSearchSchema>)
+  | ({ kind: "credit" } & z.infer<typeof creditSearchSchema>)
+  | ({ kind: "home-loan" } & z.infer<typeof homeLoanSearchSchema>)
+  | ({ kind: "credit-card-payoff" } & z.infer<typeof creditCardSearchSchema>)
+  | ({ kind: "credit-card-limit" } & z.infer<typeof creditCardLimitSearchSchema>);
+
+export function adjustmentFor(
+  call: { tool: string; inputs: Record<string, unknown> },
+  offers: InlineOffer[],
+): InlineAdjustmentContext | undefined {
+  const { tool, inputs } = call;
+  const category = offers[0]?.category;
+  if (!category || !offers.every((o) => o.category === category)) return;
+  if (
+    category === "medical" &&
+    offers.length > 1 &&
+    (tool === "planMedicalYear" || tool === "searchMedicalPlans")
+  ) {
+    const visits = inputs.gpVisitsPerYear;
+    return {
+      kind: "medical",
+      gpVisitsPerYear: typeof visits === "number" && Number.isInteger(visits) ? visits : undefined,
+    };
+  }
+  if (category === "insurance" && tool === "searchInsuranceQuotes") {
+    const result = insuranceSearchSchema.safeParse(inputs);
+    if (result.success) return { kind: "insurance", ...result.data };
+  }
+  if (category !== "credit") return;
+  switch (tool) {
+    case "calculateCreditOptions": {
+      const result = creditSearchSchema.safeParse(inputs);
+      if (result.success) return { kind: "credit", ...result.data };
+      break;
+    }
+    case "calculateHomeLoanOptions": {
+      const result = homeLoanSearchSchema.safeParse(inputs);
+      if (result.success) return { kind: "home-loan", ...result.data };
+      break;
+    }
+    case "calculateCreditCardOptions": {
+      const result = creditCardSearchSchema.safeParse(inputs);
+      if (result.success) return { kind: "credit-card-payoff", ...result.data };
+      break;
+    }
+    case "searchCreditCards": {
+      const result = creditCardLimitSearchSchema.safeParse(inputs);
+      if (result.success) return { kind: "credit-card-limit", ...result.data };
+      break;
+    }
+  }
+}
+
 export type InlineCategory = "medical" | "insurance" | "credit";
 
 export interface InlineOffer {

@@ -1,6 +1,6 @@
 "use client";
 
-import { SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
@@ -20,8 +20,8 @@ const CADENCE_LABEL = {
 } as const;
 
 const TONE = {
-  emerald: "verify",
-  amber: "warn",
+  emerald: "ink",
+  amber: "catch",
   neutral: "ink",
 } as const;
 
@@ -82,24 +82,19 @@ export function MetricCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-caption font-medium text-ink-subtle">{label}</p>
-          {tone !== "neutral" && (
+          <p className="text-footnote font-medium text-ink-subtle">{label}</p>
+          {tone === "amber" && (
             <span
               className={
-                "inline-flex shrink-0 items-center gap-1 text-caption font-semibold " +
-                (tone === "emerald" ? "text-verify" : "text-warn")
+                "inline-flex shrink-0 items-center gap-1 text-footnote font-semibold " +
+                "text-catch"
               }
             >
-              {tone === "emerald" ? (
-                <SealCheck aria-hidden className="size-3.5" weight="fill" />
-              ) : (
-                <WarningCircle aria-hidden className="size-3.5" weight="fill" />
-              )}
-              {tone === "emerald" ? "Good" : "Watch"}
+              <WarningCircle aria-hidden className="size-3.5" weight="fill" /> Watch
             </span>
           )}
         </div>

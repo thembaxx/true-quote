@@ -55,9 +55,9 @@ export function Callout({
     tone === "catch" ? "text-catch" : tone === "verified" ? "text-verify" : "text-accent";
 
   return (
-    <div role="note" className={`flex flex-col gap-1.5 ${style.surface} ${className}`}>
+    <div role="note" className={`flex flex-col gap-1 ${style.surface} ${className}`}>
       <span
-        className={`flex items-center gap-1.5 text-caption font-semibold leading-snug ${labelTone}`}
+        className={`flex items-center gap-1.5 text-footnote font-semibold leading-snug ${labelTone}`}
       >
         {style.icon}
         {label ?? style.label}

@@ -1,73 +1,44 @@
 // @vitest-environment jsdom
-// The entry fast path (flexibility P4): a returning reader's last ask is
-// offered back as a fill-not-send row, so carried details stay visible and
-// editable; with no remembered ask the entry surface is unchanged.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EmptyState } from "@/components/EmptyState";
-import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import { FILL_INTENT_EVENT, REFINE_QUERY_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
-/** jsdom has no matchMedia; motion helpers query it to render. */
-function stubMatchMedia() {
-  (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn(() => ({
-    matches: false,
-    media: "",
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(() => false),
-  }));
-}
-
-afterEach(() => {
-  cleanup();
-});
+afterEach(cleanup);
 
 const ASK = "Compare car cover for a car worth R250 000.";
+const composer = <textarea aria-label="What are you comparing?" />;
 
-describe("EmptyState last ask", () => {
-  it("offers the last comparison and fills the composer without sending", () => {
-    stubMatchMedia();
-    const filled: string[] = [];
-    const onFill = (event: Event) => {
-      filled.push((event as CustomEvent<FillIntentDetail>).detail.promptText);
-    };
-    window.addEventListener(FILL_INTENT_EVENT, onFill);
+describe("comparison entry", () => {
+  it.each([
+    ["Reuse your last question", ASK],
+    ["Can I afford a car loan?", "Can I afford a car loan?"],
+  ])("fills the composer without sending when choosing %s", (label, prompt) => {
+    const fill = vi.fn();
+    const send = vi.fn();
+    window.addEventListener(FILL_INTENT_EVENT, fill);
+    window.addEventListener(REFINE_QUERY_EVENT, send);
     try {
-      render(
-        <EmptyState lastAsk={ASK} composer={<textarea aria-label="What are you comparing?" />} />,
+      render(<EmptyState lastAsk={ASK} composer={composer} />);
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect((fill.mock.calls[0][0] as CustomEvent<FillIntentDetail>).detail.promptText).toBe(
+        prompt,
       );
-      fireEvent.click(screen.getByRole("button", { name: /Your last comparison/ }));
-      expect(filled).toEqual([ASK]);
+      expect(send).not.toHaveBeenCalled();
     } finally {
-      window.removeEventListener(FILL_INTENT_EVENT, onFill);
+      window.removeEventListener(FILL_INTENT_EVENT, fill);
+      window.removeEventListener(REFINE_QUERY_EVENT, send);
     }
   });
 
-  it("offers optional defaults as an explicit tap, never auto-opened", () => {
-    stubMatchMedia();
-    const onSetDefaults = vi.fn();
-    render(
-      <EmptyState
-        composer={<textarea aria-label="What are you comparing?" />}
-        onSetDefaults={onSetDefaults}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Set defaults first/ }));
-    expect(onSetDefaults).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows no fast-path row without a remembered ask", () => {
-    stubMatchMedia();
-    render(<EmptyState composer={<textarea aria-label="What are you comparing?" />} />);
-    expect(screen.queryByRole("button", { name: /Your last comparison/ })).toBeNull();
-  });
-
-  it("puts the real rate-table specimen beside the entry choices", () => {
-    stubMatchMedia();
-    render(<EmptyState composer={<textarea aria-label="What are you comparing?" />} />);
-    expect(screen.getByRole("complementary", { name: "Rate-table specimen" })).toBeTruthy();
-    expect(screen.getByRole("group", { name: "Example comparisons" })).toBeTruthy();
+  it("shows the question, the composer and three prompts without setup or a specimen", () => {
+    render(<EmptyState composer={composer} />);
+    expect(screen.getByRole("heading", { name: "What are you comparing?" })).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+    expect(
+      within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
+    ).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /defaults|last question/ })).toBeNull();
+    expect(screen.queryByRole("complementary")).toBeNull();
   });
 });

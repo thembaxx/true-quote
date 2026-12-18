@@ -3,7 +3,7 @@ import { reminderStatus } from "@/lib/desk-export";
 import { changedSources } from "@/lib/rate-history";
 import type { UIMessage } from "ai";
 import { signal } from "@/lib/quality";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { activateDesk, labelArchive, archives, removeTree, restoreTree } from "@/lib/branches";
 import { ArrowRight, GitBranch, Trash } from "@phosphor-icons/react";
 import { Select } from "./ui/Select";
@@ -34,7 +34,7 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
       .map((row) => (typeof row?.name === "string" ? row.name : ""))
       .filter(Boolean)
       .slice(-2);
-    return [
+    const description = [
       answers.length + " replies",
       decisions ? decisions + " saved " + (decisions === 1 ? "decision" : "decisions") : "",
       ...names,
@@ -43,18 +43,28 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
     ]
       .filter(Boolean)
       .join(" · ");
+    return { description, needsRecheck: changed, hasDecision: decisions > 0 };
   } catch {
-    return "Open to review";
+    return { description: "Open to review", needsRecheck: false, hasDecision: false };
   }
 }
-export function ComparisonLibrary() {
+export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean }) {
   const [query, search] = useState("");
   const [category, filter] = useState("");
   const [items, setItems] = useState(archives);
   const [expanded, expand] = useState(false);
+  const [status, setStatus] = useState("");
+  const previews = useMemo(
+    () => new Map(expanded ? items.map((item) => [item.root, archivePreview(item)] as const) : []),
+    [expanded, items],
+  );
   const [removing, setRemoving] = useState("");
   const [error, setError] = useState("");
-  if (!items.length) return error ? <p role="alert">{error}</p> : null;
+  if (!items.length) {
+    return recentOnly ? null : (
+      <p className="text-body text-ink-muted">No saved comparisons. Start one from the desk.</p>
+    );
+  }
   function open(a: (typeof items)[number]) {
     try {
       if (a.version !== undefined && a.version !== 1) {
@@ -81,6 +91,24 @@ export function ComparisonLibrary() {
     setItems(archives());
   }
   const recent = items[0];
+  if (recentOnly) {
+    return (
+      <div className="mt-4 border-t border-line pt-2">
+        <button
+          type="button"
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xs py-2 text-left text-body text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          onClick={() => open(recent)}
+        >
+          Continue saved comparison
+          <ArrowRight aria-hidden className="size-4 shrink-0" />
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
+  }
+  const needsRecheck = Array.from(previews.values()).filter((item) => item.needsRecheck).length;
+  const hasDecision = Array.from(previews.values()).filter((item) => item.hasDecision).length;
+  const filtered = Boolean(query || category || status);
   return (
     <div className="mx-auto mt-4 w-full max-w-[36rem]">
       <button
@@ -111,11 +139,24 @@ export function ComparisonLibrary() {
 
         {expanded && (
           <div className="space-y-3 pb-4">
-            {items.some((a) => archivePreview(a).includes("Rate source changed")) && (
+            {needsRecheck > 0 && (
               <p className="text-catch">
                 A saved comparison uses older rates. Recheck the marked offers before deciding.
               </p>
             )}
+            <div>
+              <span className="text-ink-muted">Decision status</span>
+              <Select
+                label="Decision status"
+                value={status}
+                onChange={setStatus}
+                options={[
+                  { value: "", label: `All comparisons · ${items.length}` },
+                  { value: "recheck", label: `Needs rechecking · ${needsRecheck}` },
+                  { value: "decision", label: `Has a saved decision · ${hasDecision}` },
+                ]}
+              />
+            </div>
             <label className="block">
               Search saved comparisons
               <Input type="search" value={query} onChange={(e) => search(e.target.value)} />
@@ -134,6 +175,19 @@ export function ComparisonLibrary() {
                 ]}
               />
             </div>
+            {filtered && (
+              <button
+                type="button"
+                className="min-h-11 text-accent underline"
+                onClick={() => {
+                  search("");
+                  filter("");
+                  setStatus("");
+                }}
+              >
+                Clear all filters
+              </button>
+            )}
           </div>
         )}
         {expanded &&
@@ -141,6 +195,9 @@ export function ComparisonLibrary() {
             .slice()
             .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))
             .map((a) => {
+              const preview = previews.get(a.root);
+              if (status === "recheck" && !preview?.needsRecheck) return null;
+              if (status === "decision" && !preview?.hasDecision) return null;
               const transcripts = a.entries
                 .filter(([key]) => key.startsWith("truequote.messages."))
                 .map(([, v]) => v)
@@ -158,7 +215,7 @@ export function ComparisonLibrary() {
                 return null;
               if (
                 query.trim() &&
-                ![a.title, a.name, archivePreview(a), transcripts]
+                ![a.title, a.name, preview?.description, transcripts]
                   .join(" ")
                   .toLowerCase()
                   .includes(query.toLowerCase().trim())
@@ -178,7 +235,9 @@ export function ComparisonLibrary() {
                           {a.pinned ? "Pinned · " : ""}
                           {a.title || a.name}
                         </strong>
-                        <span className="block text-body wrap-anywhere">{archivePreview(a)}</span>
+                        <span className="block text-body wrap-anywhere">
+                          {preview?.description}
+                        </span>
                         <span className="text-callout text-ink-muted">
                           {a.count} {a.count === 1 ? "branch" : "branches"} ·{" "}
                           {new Date(a.at).toLocaleString("en-ZA")}
@@ -259,7 +318,7 @@ export function ComparisonLibrary() {
             })}
         {expanded && (
           <p className="[.library-item~&]:hidden">
-            No matches. Clear the search or change the product.
+            No matching comparisons. Clear all filters to see the full list.
           </p>
         )}
       </details>

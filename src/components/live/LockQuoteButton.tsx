@@ -18,6 +18,7 @@ export function LockQuoteButton({
   riskZar,
   turnId,
   disabled = false,
+  label = "Shortlist this quote",
 }: {
   productId: string;
   category: QuoteCategory;
@@ -34,6 +35,7 @@ export function LockQuoteButton({
   riskZar?: number;
   turnId?: string | null;
   disabled?: boolean;
+  label?: string;
 }) {
   const { openQuote, openingProductId } = useQuote();
   const opening = openingProductId === productId;
@@ -72,10 +74,10 @@ export function LockQuoteButton({
           ? "Unverified, cannot shortlist"
           : opening
             ? "Checking against the rate table"
-            : "Shortlist this quote"
+            : label
       }
     >
-      {disabled ? "Unverified, cannot shortlist" : opening ? "Checking…" : "Shortlist this quote"}
+      {disabled ? "Unverified, cannot shortlist" : opening ? "Checking…" : label}
     </Button>
   );
 }

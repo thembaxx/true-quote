@@ -297,14 +297,14 @@ export function OfferCardShell({
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
       >
         <ProviderTile
           name={provider}
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-title-3 font-semibold leading-snug text-ink">
+        <h3 className="min-w-0 font-sans text-provider font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
             {name}
@@ -465,7 +465,7 @@ export function OfferCardShell({
           Provenance is a sibling named part, not part of that group: phone
           decks hide [data-card-more], and the source/date line stays on the
           card next to the figure it prices instead of waiting in the sheet. */}
-      <div data-card-more className="mt-4 border-t border-line/70 pt-3">
+      <div data-card-more className="mt-3 border-t border-line/70 pt-3">
         <CoverLine
           cover={
             kinds.includes("cover-bars")
@@ -486,9 +486,9 @@ export function OfferCardShell({
           </p>
         )}
       </div>
-      <ProvenanceLine productId={productId} className="mt-4 border-t border-line/70 pt-3" />
+      <ProvenanceLine productId={productId} className="mt-3 border-t border-line/70 pt-3" />
 
-      <div data-card-action="" className="mt-4 border-t border-line/80 pt-4">
+      <div data-card-action="" className="mt-3 border-t border-line/80 pt-3">
         <motion.button
           type="button"
           onClick={open}

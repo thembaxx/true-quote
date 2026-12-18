@@ -109,7 +109,8 @@ function Charge({
         <>
           {key !== "catch" && (
             <p>
-              {label} · <strong className="text-title-3 tabular-nums">{value}</strong>
+              {label} ·{" "}
+              <strong className="figure text-figure-row font-semibold tabular-nums">{value}</strong>
             </p>
           )}
           <p>

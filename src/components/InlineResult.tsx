@@ -1,18 +1,23 @@
 "use client";
 
-import { Check, SealCheck } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { Check } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchBlock } from "@/components/cards/CardExtras";
 import { CatchComparison } from "@/components/CatchComparison";
+import { InlineGpAdjustment } from "@/components/InlineGpAdjustment";
 import { WhyThisPrice } from "@/components/RateCardNote";
 import { productLabel, productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { duration, ease, spring } from "@/lib/motion";
-import type { InlineMetric, InlineSummary } from "@/lib/inline-result";
+import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
+import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
+import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
+import type { InlineAdjustmentContext, InlineMetric, InlineSummary } from "@/lib/inline-result";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 
@@ -24,10 +29,10 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
   return (
     <div className="flex flex-col gap-1 py-2">
       <div className="flex items-baseline justify-between gap-4">
-        <dt className="text-footnote text-ink-muted">{metric.label}</dt>
+        <dt className="text-callout text-ink-muted">{metric.label}</dt>
         <dd className="text-right text-callout font-semibold text-ink">{metric.value}</dd>
       </div>
-      {metric.hint && <p className="text-footnote text-ink-muted">{metric.hint}</p>}
+      {metric.hint && <p className="text-callout text-ink-muted">{metric.hint}</p>}
     </div>
   );
 }
@@ -37,14 +42,28 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  *
  * It is a projection of the verified cards, not a second source of truth: every
  * number and catch here is copied from a card that verifySpec has already read.
- * Presented as a left aligned packet like the full card — provider tile and
+ * Presented as a left aligned packet like the full card: provider tile and
  * name, then the catch, then the amount, in the same order.
  *
- * The wide form is a container query on the reply column (`.reply-column`), not
- * a viewport breakpoint: the panel takes the row whenever the column it sits in
+ * The reading order is the answer, the catch, the principal figure, one
+ * relevant adjustment, one primary action, then supporting details. The wide
+ * form is a container query on the reply column (`.reply-column`), not a
+ * viewport breakpoint: the panel takes the row whenever the column it sits in
  * is wide enough, so a 1024px laptop gets the same record as a 1440px desk.
  */
-export function InlineResult({ summary }: { summary: InlineSummary }) {
+export function InlineResult({
+  summary,
+  adjustmentContext: context,
+  primaryAction,
+  secondaryAction,
+}: {
+  summary: InlineSummary;
+  adjustmentContext?: InlineAdjustmentContext;
+  /** The one primary action for this answer, placed after the figure. */
+  primaryAction?: ReactNode;
+  /** Supporting actions sit below the primary action. */
+  secondaryAction?: ReactNode;
+}) {
   const reduce = useReducedMotion();
   const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
   const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
@@ -99,14 +118,14 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               </p>
               <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
-                <span className="text-caption text-ink-subtle">out of pocket</span>
+                <span className="text-callout text-ink-subtle">out of pocket</span>
               </div>
-              <p className="mt-1 text-footnote text-ink-muted">
+              <p className="mt-1 text-callout text-ink-muted">
                 on a {formatZar(summary.scenario.typicalCostZar)} benchmark bill
               </p>
             </div>
             {summary.scenario.caveat && (
-              <p className="max-w-prose text-pretty text-footnote text-ink-muted">
+              <p className="max-w-prose text-pretty text-callout text-ink-muted">
                 {keepMoneyTogether(summary.scenario.caveat)}
               </p>
             )}
@@ -120,6 +139,11 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
   const rank = best.rank ?? 1;
+  const medicalAdjustment =
+    context?.kind === "medical" && best.category === "medical" && summary.offers.length > 1 ? (
+      <InlineGpAdjustment initial={context.gpVisitsPerYear} offers={summary.offers} best={best} />
+    ) : null;
+  const hasActions = Boolean(primaryAction || secondaryAction);
 
   return (
     <motion.section
@@ -128,12 +152,15 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
       initial={enter}
       animate={settled}
       transition={spring.gentle}
-      className="my-1 flex w-full max-w-[34rem] flex-col gap-3 py-3 @min-[44rem]:grid @min-[44rem]:max-w-none @min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @min-[44rem]:items-start @min-[44rem]:gap-x-10 @min-[44rem]:gap-y-4 @min-[44rem]:py-5"
+      data-surface="reply"
+      className="flex w-full max-w-[34rem] flex-col rounded-card border border-line/80 bg-shell p-4 shadow-rest gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 @min-[48rem]:py-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 @min-[44rem]:col-span-2 @min-[44rem]:row-start-1">
+      <div
+        data-rank-caption=""
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 @min-[48rem]:col-span-2 @min-[48rem]:row-start-1"
+      >
         <div className="flex min-w-0 items-center gap-2 text-caption text-ink-subtle">
-          <SealCheck aria-hidden className="size-3.5 shrink-0 text-verify" weight="fill" />
-          <span className="font-semibold text-verify">
+          <span className="font-semibold tabular-nums">
             {summary.count > 1
               ? summary.basis === "rank"
                 ? "Top ranked"
@@ -141,7 +168,7 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               : "Short answer"}
           </span>
           <span aria-hidden>·</span>
-          <span className="truncate">{productLabel(best.category, best.productId)}</span>
+          <span className="break-words">{productLabel(best.category, best.productId)}</span>
         </div>
         {summary.count > 1 && (
           <p className="text-caption tabular-nums text-ink-subtle">
@@ -151,27 +178,25 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
         )}
       </div>
 
-      {/* Who the option is and what it costs sit in one column; the catch keeps
-          the other at a reading measure. At desk width the whole panel takes the
-          row instead of a 34rem card in a mostly empty one. */}
-      <div className="flex flex-col gap-2 @min-[44rem]:col-start-1 @min-[44rem]:row-start-2">
-        <div className="flex flex-col items-start gap-2 py-2 text-left">
+      {/* Who the option is and what its catch says sit in one column; the
+          figure, one adjustment and the primary action sit in the other. */}
+      <div className="flex flex-col gap-2 @min-[48rem]:col-start-1 @min-[48rem]:row-start-2">
+        <div className="flex flex-col items-start gap-2 text-left">
           <div className="flex w-full items-center gap-3.5">
-            <ProviderTile name={best.provider} size="lg" />
+            <ProviderTile name={best.provider} size="md" />
             <div className="min-w-0">
               {/* h2, not h3: this is the turn's first heading under the
-                  page h1, and the deck's own h2 follows as its sibling.
-                  The classes keep the card-title look either way. */}
-              <h2 className="break-words font-sans text-title-3 font-semibold leading-snug text-ink">
+                  page h1, and the deck's own h2 follows as its sibling. */}
+              <h2 className="break-words font-sans text-provider font-semibold leading-snug text-ink">
                 {best.provider}
               </h2>
-              <p className="break-words text-footnote text-ink-muted">{best.name}</p>
+              <p className="break-words text-callout text-ink-muted">{best.name}</p>
             </div>
           </div>
 
           {/* The catch precedes the figure itself: the flattering number
             never outruns the fine print (same order as the full card). */}
-          <div className="mt-1 w-full rounded-row bg-catch-soft p-3 sm:p-4">
+          <div className="w-full rounded-input bg-catch-soft/60 px-3 py-2.5 max-[379px]:px-2 max-[379px]:py-2">
             <CatchBlock
               variant="inline"
               text={best.finePrintCatch || "Conditions unavailable. Check with the provider."}
@@ -179,19 +204,64 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
               name={best.name}
             />
           </div>
-          <CatchComparison offers={summary.offers} />
         </div>
       </div>
 
-      {/* justify-center only bites when this column is shorter than the
-          catch column beside it (a summary with no metric rows): the
-          figure then sits opposite the middle of the catch instead of
-          pinning to the top over a dead lower half. When metrics fill
-          the column the centering has nothing to distribute. */}
-      <div className="flex flex-col gap-2 @min-[44rem]:col-start-2 @min-[44rem]:row-start-2 @min-[44rem]:self-stretch @min-[44rem]:justify-center @min-[44rem]:border-l @min-[44rem]:border-line/70 @min-[44rem]:pl-8">
+      <div className="flex flex-col min-w-0 gap-2 max-[379px]:gap-1 border-t border-line/70 pt-2 max-[379px]:pt-1 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-2 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
+        <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
+          <Figure value={formatZar(price)} size="figure" className="text-ink" />
+          {/* The digits roll; the unit crossfades on the same beat so the
+              whole figure changes as one. */}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={unit}
+              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -4 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="text-callout text-ink-subtle"
+            >
+              / {unit}
+            </motion.span>
+          </AnimatePresence>
+        </div>
+        <AnimatePresence initial={false}>
+          {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
+            <motion.p
+              key="annual-care"
+              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -2 }}
+              transition={{ duration: duration.short, ease: ease.out }}
+              className="text-callout tabular-nums text-ink-muted"
+            >
+              incl. {formatZar(best.annualShortfallZar)} expected care
+            </motion.p>
+          )}
+        </AnimatePresence>
+
+        {medicalAdjustment}
+        {context?.kind === "insurance" && (
+          <InlineInsuranceAdjustment key={best.productId} inputs={context} offer={best} />
+        )}
+        {(context?.kind === "credit" || context?.kind === "home-loan") && (
+          <InlineLoanAdjustment key={best.productId} inputs={context} offer={best} />
+        )}
+        {(context?.kind === "credit-card-payoff" || context?.kind === "credit-card-limit") && (
+          <InlineCardAdjustment key={best.productId} inputs={context} offer={best} />
+        )}
+
+        {hasActions && (
+          <div className="flex w-full flex-col gap-2 max-[379px]:gap-0">
+            {primaryAction}
+            {secondaryAction && (
+              <div className="flex flex-wrap items-center justify-center">{secondaryAction}</div>
+            )}
+          </div>
+        )}
         {hasAnnual && (
           <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
-            <div className="mt-2 shrink-0">
+            <div className="mt-1 shrink-0">
               {/* The same Segmented radio control (and the same words:
                   Monthly/Annual, label "Price period") the deck cadence
                   toggle uses, so the short answer and the cards it
@@ -208,63 +278,31 @@ export function InlineResult({ summary }: { summary: InlineSummary }) {
             </div>
           </Tooltip>
         )}
-        <div className="relative mt-1.5 flex items-baseline gap-2" data-inline-figure>
-          <Figure value={formatZar(price)} size="figure" className="text-ink" />
-          {/* The digits roll; the unit crossfades on the same beat so the
-              whole figure changes as one. */}
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={unit}
-              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -4 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-              className="text-caption text-ink-subtle"
-            >
-              / {unit}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-        {/* The expected-care line only exists on the yearly view, so its
-            height is held open: switching tabs must not move the metrics. */}
-        {hasAnnual && (
-          <div className={best.annualShortfallZar !== undefined ? "min-h-[1.3125rem]" : undefined}>
-            <AnimatePresence initial={false}>
-              {view === "year" && best.annualShortfallZar !== undefined && (
-                <motion.p
-                  key="annual-care"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -2 }}
-                  transition={{ duration: duration.short, ease: ease.out }}
-                  className="text-caption tabular-nums text-ink-muted"
-                >
-                  incl. {formatZar(best.annualShortfallZar)} expected care
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
-
-        {summary.metrics.length > 0 && (
-          <dl className="flex flex-col divide-y divide-line/70">
-            {summary.metrics.map((item, index) => (
-              <MetricRow key={`${item.label}-${index}`} metric={item} />
-            ))}
-          </dl>
-        )}
       </div>
 
+      <div className="border-t border-line/70 pt-3 @min-[48rem]:col-span-2 @min-[48rem]:row-start-3">
+        <CatchComparison offers={summary.offers} />
+      </div>
+
+      {summary.metrics.length > 0 && (
+        <dl className="flex flex-col divide-y divide-line/70 @min-[48rem]:col-span-2 @min-[48rem]:row-start-4">
+          {summary.metrics.map((item, index) => (
+            <MetricRow key={`${item.label}-${index}`} metric={item} />
+          ))}
+        </dl>
+      )}
+
       {best.highlight && (
-        <p className="flex items-start gap-2 text-footnote text-ink-muted @min-[44rem]:col-start-1 @min-[44rem]:row-start-3">
+        <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2 @min-[48rem]:row-start-5">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 text-caption text-ink-subtle @min-[44rem]:col-span-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 text-callout text-ink-subtle @min-[48rem]:col-span-2 @min-[48rem]:row-start-6">
         <WhyThisPrice productId={best.productId} />
         <span>{productSource(best.category, best.productId)}</span>
+        {medicalAdjustment && <span>Annual premiums plus benchmark GP costs only.</span>}
       </div>
     </motion.section>
   );

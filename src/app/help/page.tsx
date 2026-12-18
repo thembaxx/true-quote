@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
+import { datasetFreshnessLine, datasetScopeLine } from "@/lib/dataset-scope";
 import HelpFaq from "./faq.mdx";
 
 export const metadata: Metadata = {
@@ -49,6 +50,17 @@ export default function HelpPage() {
             <HelpFaq />
           </div>
         </div>
+
+        <section
+          aria-labelledby="help-rate-tables"
+          className="mt-8 space-y-2 text-body text-ink-muted"
+        >
+          <h2 id="help-rate-tables" className="text-title-3 font-semibold text-ink">
+            What’s in the rate tables
+          </h2>
+          <p>{datasetScopeLine()}. These tables do not cover the whole market.</p>
+          <p>{datasetFreshnessLine()}</p>
+        </section>
 
         <p className="mt-8 text-body text-ink-muted">
           Still stuck? The{" "}

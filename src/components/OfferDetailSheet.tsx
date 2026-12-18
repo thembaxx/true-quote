@@ -217,10 +217,10 @@ export function OfferDetailSheet() {
               layoutId={morph ? tileLayoutId : undefined}
             />
             <div className="min-w-0 flex-1 wrap-anywhere">
-              <h2 className="text-balance font-sans text-title-2 font-bold text-ink">
+              <h2 className="text-balance font-sans text-provider font-semibold text-ink">
                 {offer.provider}
               </h2>
-              <p className="text-callout text-ink-muted">{offer.name}</p>
+              <p className="text-footnote text-ink-muted">{offer.name}</p>
             </div>
             <p className="text-caption font-medium">
               {offer.rank ? (
@@ -231,8 +231,8 @@ export function OfferDetailSheet() {
             </p>
           </header>
 
-          <div className="rounded-row bg-catch-soft px-4 py-3.5">
-            <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
+          <div className="rounded-row bg-catch-soft px-3.5 py-3">
+            <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
               <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
@@ -256,7 +256,7 @@ export function OfferDetailSheet() {
 
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1">
             <Figure value={formatZar(hero)} size="hero" className="justify-center text-ink" />
-            <span className="text-caption text-ink-subtle">/ month · indicative</span>
+            <span className="text-footnote text-ink-subtle">/ month · indicative</span>
           </div>
 
           {!blocked && (

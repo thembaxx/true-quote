@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ComparisonLibrary } from "@/components/ComparisonLibrary";
+import { CreditLine } from "@/components/CreditLine";
 import {
   ArrowCounterClockwise,
   ArrowRight,
@@ -296,9 +298,13 @@ export function DeskMenu({
   profile,
   onProfileChange,
   onReplayOnboarding,
+  onExitComplete,
+  conversationTools,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
+  conversationTools?: ReactNode;
   profile: Profile;
   onProfileChange: (profile: Profile) => void;
   /** Reopen the opening setup with the saved calibration pre-filled. */
@@ -332,7 +338,8 @@ export function DeskMenu({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Settings"
+      title="Desk menu"
+      onExitComplete={onExitComplete}
       footer={
         <motion.button
           type="button"
@@ -346,6 +353,22 @@ export function DeskMenu({
       }
     >
       <div className="flex flex-col gap-7 pb-2">
+        <div className="divide-y divide-line border-y border-line">
+          {conversationTools && (
+            <details className="review-disclosure">
+              <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-ink">
+                Conversation tools
+              </summary>
+              {conversationTools}
+            </details>
+          )}
+          <details className="review-disclosure">
+            <summary className="min-h-11 cursor-pointer py-3 text-body font-medium text-ink">
+              Comparison history
+            </summary>
+            <ComparisonLibrary />
+          </details>
+        </div>
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
             <h3 id="menu-details" className="font-sans text-title-3 font-bold text-ink">
@@ -418,7 +441,7 @@ export function DeskMenu({
                 <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
                   <ArrowCounterClockwise aria-hidden weight="bold" className="size-4.5" />
                 </span>
-                Replay getting started
+                Set comparison defaults
               </span>
             </motion.button>
           </section>
@@ -464,6 +487,7 @@ export function DeskMenu({
             className="self-start"
           />
         </section>
+        <CreditLine />
       </div>
     </Sheet>
   );

@@ -88,7 +88,8 @@ export function OfferPair({
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-soft px-4 text-callout font-medium text-accent active:bg-inset"
+        data-secondary-action=""
+        className="inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-callout font-medium text-accent active:bg-inset"
         onClick={() => setOpen(!open)}
       >
         <Scales aria-hidden className="size-5" />
@@ -135,7 +136,7 @@ export function OfferPair({
                         key={i}
                         className={
                           "min-w-0 wrap-anywhere tabular-nums text-ink " +
-                          (row.catch ? "text-callout" : "text-title-3 font-semibold")
+                          (row.catch ? "text-callout" : "figure text-figure-row font-semibold")
                         }
                       >
                         <span className="sr-only">{nameOf(pair[i])} </span>
@@ -182,6 +183,7 @@ export function OfferPair({
             </button>
             <button
               type="button"
+              aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
               className="inline-flex min-h-11 items-center gap-2 rounded-control bg-inset px-4 text-callout"
               onClick={async () => {
                 try {

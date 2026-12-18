@@ -47,6 +47,21 @@ export function presentation(question: string, turn?: string, reply?: ReplyTarge
   )
     return null;
   const base = { turn: source, product: reply?.productId };
+  if (reply?.fieldKey === "selected-offer") {
+    // A whole-offer reference is not a charge reference. Only questions the
+    // local renderer can answer for this offer should bypass the chat request.
+    if (/^(?:what is the catch|what's the catch|explain the catch)$/.test(q)) {
+      return { ...base, kind: "charge", field: "catch" };
+    }
+    if (
+      /^(?:help me decide|why is this cheaper|why is this more expensive|explore differences)$/.test(
+        q,
+      )
+    ) {
+      return { ...base, kind: "explore" };
+    }
+    return null;
+  }
   const panels = [
     [
       "studio",

@@ -50,6 +50,8 @@ export function ChartCard({
   caption,
   comparisonPoints,
   comparisonLabel,
+  threshold,
+  showEndpoint = false,
 }: {
   title?: string;
   subtitle?: string;
@@ -58,6 +60,8 @@ export function ChartCard({
   caption?: string;
   comparisonPoints?: ChartPoint[];
   comparisonLabel?: string;
+  threshold?: ChartPoint;
+  showEndpoint?: boolean;
 }) {
   const reduce = useReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
@@ -95,6 +99,7 @@ export function ChartCard({
   const comparison =
     comparisonPoints && comparisonPoints.length >= 2 ? comparisonPoints : undefined;
   const max = Math.max(
+    threshold?.valueZar ?? 0,
     ...points.map((point) => point.valueZar),
     ...(comparison ? comparison.map((point) => point.valueZar) : []),
     1,
@@ -121,7 +126,7 @@ export function ChartCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
       <div>
         <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
@@ -148,7 +153,7 @@ export function ChartCard({
           <div
             role="group"
             aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
-            className="absolute inset-0 flex items-end gap-1"
+            className="absolute inset-0 flex items-end"
           >
             {visibleIndices.map((index) => {
               const point = points[index];
@@ -168,11 +173,11 @@ export function ChartCard({
                   }
                   onClick={() => setSelected(index)}
                   onFocus={() => setSelected(index)}
-                  className="flex min-w-0 flex-1 origin-bottom cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs transition-transform duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex min-w-0 flex-1 px-0.5 origin-bottom cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs transition-transform duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <motion.span
                     aria-hidden
-                    className="min-w-0 flex-1 rounded-t-xs bg-accent-fill"
+                    className={`relative min-w-0 flex-1 rounded-t-xs bg-ink-muted ${showEndpoint && index === points.length - 1 ? "after:absolute after:-top-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full after:bg-ink after:ring-2 after:ring-shell" : ""}`}
                     style={{ height: `${barHeight(point.valueZar)}%` }}
                     initial={false}
                     animate={{ opacity: barOpacity }}
@@ -184,7 +189,7 @@ export function ChartCard({
                   {other && (
                     <motion.span
                       aria-hidden
-                      className="min-w-0 flex-1 rounded-t-xs bg-warn/70"
+                      className="min-w-0 flex-1 rounded-t-xs bg-catch/70"
                       style={{ height: `${barHeight(other.valueZar)}%` }}
                       initial={false}
                       animate={{ opacity: barOpacity }}
@@ -198,15 +203,28 @@ export function ChartCard({
               );
             })}
           </div>
+          {threshold && (
+            <div
+              data-chart-threshold=""
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 border-t border-dashed border-ink"
+              style={{ bottom: `${(100 * threshold.valueZar) / max}%` }}
+            />
+          )}
         </div>
+        {threshold && (
+          <p className="mt-2 text-ink-muted">
+            {threshold.label} · {formatZar(threshold.valueZar)}
+          </p>
+        )}
         {comparison && (
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-accent-fill" />
+              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-ink-muted" />
               {seriesLabel ?? "Outstanding balance"}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-warn/70" />
+              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-catch/70" />
               {comparisonLabel ?? "Comparison"}
             </span>
           </p>

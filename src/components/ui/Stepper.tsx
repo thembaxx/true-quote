@@ -25,6 +25,7 @@ export function Stepper({
   max,
   step = 1,
   onChange,
+  inline = false,
   format = defaultFormat,
 }: {
   label: string;
@@ -33,6 +34,7 @@ export function Stepper({
   max: number;
   step?: number;
   onChange: (value: number) => void;
+  inline?: boolean;
   format?: (value: number) => string;
 }) {
   const text = format(value);
@@ -41,9 +43,9 @@ export function Stepper({
     "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={inline ? "flex items-center justify-between gap-1" : "flex flex-col gap-1"}>
       <span className="text-caption text-ink-subtle">{label}</span>
-      <div className="flex items-center gap-2">
+      <div className={inline ? "flex w-36 shrink-0 items-center gap-1" : "flex items-center gap-2"}>
         <motion.button
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
@@ -77,7 +79,7 @@ export function Stepper({
             if (parsed > max) onChange(max);
             else if (parsed >= min) onChange(parsed);
           }}
-          className="figure min-w-0 flex-1 rounded-input bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="figure min-h-11 min-w-0 flex-1 rounded-input bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <motion.button
           type="button"

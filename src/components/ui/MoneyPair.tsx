@@ -32,7 +32,7 @@ export function MoneyPair({
     <span className={`flex min-w-0 flex-col gap-1 ${className}`}>
       <span className="flex flex-wrap items-baseline gap-x-2">
         <Figure value={primary} size="figure" tone={tone} />
-        {cadence && <span className="text-caption text-ink-subtle">{cadence}</span>}
+        {cadence && <span className="text-footnote text-ink-subtle">{cadence}</span>}
       </span>
 
       {secondary && (
@@ -40,11 +40,13 @@ export function MoneyPair({
           <span className="figure text-figure-row font-semibold text-ink-muted tabular-nums">
             {secondary}
           </span>
-          {secondaryLabel && <span className="text-caption text-ink-subtle">{secondaryLabel}</span>}
+          {secondaryLabel && (
+            <span className="text-footnote text-ink-subtle">{secondaryLabel}</span>
+          )}
         </span>
       )}
 
-      {caption && <span className="text-caption text-ink-subtle">{caption}</span>}
+      {caption && <span className="text-footnote text-ink-subtle">{caption}</span>}
     </span>
   );
 }

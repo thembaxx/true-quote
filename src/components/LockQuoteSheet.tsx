@@ -335,7 +335,11 @@ export function LockQuoteSheet({
               icon={<SealCheck aria-hidden className="size-4" />}
               aria-describedby="lock-save-recap"
             >
-              {binding ? "Saving record" : "Save dated summary"}
+              {binding
+                ? "Saving record"
+                : callback
+                  ? "Save dated summary · request 1 callback"
+                  : "Save dated summary · no callback"}
             </Button>
             {error && (
               <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">

@@ -75,6 +75,7 @@ describe("desk", () => {
     { tags: ["followup", "cards"] },
     async ({ app, browser, screen }) => {
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
       await screen
         .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
         .click();
@@ -107,6 +108,7 @@ describe("desk", () => {
   test("a catch question keeps its evidence after refresh", async ({ screen, app, browser }) => {
     await browser.setViewport({ width: 360, height: 800 });
     await seedTranscript({ app, browser });
+    await screen.getByRole("button", "Compare all 5 options").click();
     await screen
       .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
       .click();
@@ -116,6 +118,7 @@ describe("desk", () => {
     await expect(screen.getByText("Compare catches across options")).toBeVisible();
     await app.open("/");
     await screen.getByRole("button", "Back to original answer ↑").click();
+    await screen.getByRole("button", "Compare all 5 options").click();
     await expect(
       screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
     ).toBeVisible();
@@ -126,20 +129,25 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      const tools = screen.getByRole("button", "Conversation tools");
-      await tools.click();
+      const openTools = async () => {
+        await screen.getByRole("button", "Open settings and history").click();
+        await screen.getByText("Conversation tools", { exact: true }).click();
+      };
+      await openTools();
       const menu = screen.getByRole("navigation", "Conversation tools");
       await menu.getByText("Branches · Original").click();
       await menu.getByLabel("Branch name").fill("Hospital only");
       await menu.getByRole("button", "Create branch").click();
 
-      await tools.click();
+      await openTools();
       await menu.getByText("Branches · Hospital only").click();
       await expect(menu.getByRole("button", "Open Original")).toBeVisible();
-      await tools.click();
+      await screen.getByRole("button", "Close").click();
       await screen.getByRole("button", "Back to original").click();
-      await tools.click();
+      await openTools();
       await expect(menu.getByText("Branches · Original")).toBeVisible();
+      await screen.getByRole("button", "Close").click();
+      await screen.getByRole("button", "Compare all 5 options").click();
       await expect(
         screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
       ).toBeVisible();
@@ -151,6 +159,7 @@ describe("desk", () => {
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await seedTranscript({ app, browser });
+      await screen.getByText("More comparison tools").click();
       const gp = screen.getByText("Can GP visits change which plan costs less?");
       await gp.click();
       await screen.getByLabel("Scenario name").fill("Winter visits");
@@ -161,8 +170,11 @@ describe("desk", () => {
         return null;
       });
       await app.open("/");
+      await screen.getByRole("button", "Open settings and history").click();
+      await screen.getByText("Comparison history", { exact: true }).click();
       await screen.getByText(/Saved comparisons on this device/).click();
       await screen.getByRole("button", /^GP scenarios/).click();
+      await screen.getByText("More comparison tools").click();
       await gp.click();
       await expect(screen.getByLabel("Rename scenario 1")).toHaveValue("Winter visits");
     },
@@ -176,6 +188,7 @@ describe("desk", () => {
       const doc = new jsPDF();
       doc.text("Monthly premium: R1 234.56", 10, 20);
       await seedTranscript({ app, browser });
+      await screen.getByText("More comparison tools").click();
       await screen.getByText("Ask about a figure or check my budget").click();
       await screen.getByText("Compare with what I pay and set limits").click();
       await screen.getByText("Import an existing quote").click();
@@ -196,6 +209,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       const { jsPDF } = await import("jspdf");
       await seedTranscript({ app, browser });
+      await screen.getByText("More comparison tools").click();
       const scan = await browser.evaluate(() => {
         const canvas = document.createElement("canvas");
         canvas.width = 1400;
@@ -297,12 +311,13 @@ describe("desk", () => {
 
     // First visit lands on the hero; the setup is opt-in, never auto-opened.
     await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
-    await screen.getByRole("button", /Set defaults first/).click();
+    await screen.getByRole("button", "Open settings and history").click();
+    await screen.getByRole("button", "Set comparison defaults").click();
     await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
 
     await screen.getByRole("button", "Close setup").click();
 
-    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+    await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
     await expect(screen.getByLabel("What are you comparing?")).toBeVisible();
     await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
     await expect(screen.getByRole("button", "Send and compare")).toBeDisabled();
@@ -316,12 +331,14 @@ describe("desk", () => {
 
       await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
 
-      await screen.getByRole("button", /Medical aid 2 adults/).click();
+      await screen.getByRole("button", "Compare medical aid for my family").click();
 
       // The full worked prompt lands in the composer for editing; nothing is sent.
-      await expect(screen.getByLabel("What are you comparing?")).toHaveValue(/Gauteng/);
+      await expect(screen.getByLabel("What are you comparing?")).toHaveValue(
+        "Compare medical aid for my family",
+      );
       await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
-      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
     },
   );
 
@@ -337,14 +354,14 @@ describe("desk", () => {
         return null;
       });
       await app.open("/");
-      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
 
-      await screen.getByRole("button", /Your last comparison/).click();
+      await screen.getByRole("button", /Reuse your last question/).click();
 
       // The remembered ask lands in the composer for editing; nothing sends.
       await expect(screen.getByLabel("What are you comparing?")).toHaveValue(/R250 000/);
       await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
-      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
     },
   );
 
@@ -358,7 +375,8 @@ describe("desk", () => {
       // its tile: racing hydration resolves /Medical aid/ to the entry example
       // card behind the dialog, whose subtree then intercepts every click
       // retry until timeout.
-      await screen.getByRole("button", /Set defaults first/).click();
+      await screen.getByRole("button", "Open settings and history").click();
+      await screen.getByRole("button", "Set comparison defaults").click();
       await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
       await screen.getByRole("button", /Medical aid/).click();
       await screen.getByRole("button", "Continue").click();
@@ -432,9 +450,9 @@ describe("desk", () => {
         document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
         return null;
       });
-      await screen.getByRole("button", "Open settings").click();
+      await screen.getByRole("button", "Open settings and history").click();
       await expect(screen.getByRole("heading", "Getting started")).toBeVisible();
-      await screen.getByRole("button", /Replay getting started/).click();
+      await screen.getByRole("button", /Set comparison defaults/).click();
 
       // Pre-filled from the saved calibration: car is already chosen.
       await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
@@ -512,47 +530,40 @@ describe("desk", () => {
     await app.open("/");
 
     // A phone visitor lands on the hero; the setup opens only on tap.
-    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+    await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
     // The dev overlay badge parks over the header corner at phone widths.
     await browser.evaluate(() => {
       document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
       return null;
     });
-    await screen.getByRole("button", /Set defaults first/).click();
+    await screen.getByRole("button", "Open settings and history").click();
+    await screen.getByRole("button", "Set comparison defaults").click();
     await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();
     await screen.getByRole("button", "Close setup").click();
 
-    await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+    await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
     await expect(screen.getByLabel("What are you comparing?")).toBeVisible();
   });
 
   test(
-    "the docked follow-up pill is the field itself and keeps focus on a phone",
+    "the docked follow-up field keeps focus while scrolling on a phone",
     { tags: ["followup", "cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
 
-      // Scrolling down the results collapses the docked bar to its pill. The
-      // pill must be the textarea itself, already in the document: a real
-      // phone only raises its keyboard for a tap on an existing editable
-      // element, never for a field mounted after the tap and focused by script.
-      // An instant jump, like the end of a touch fling: the page's smooth
-      // scroll-behaviour would otherwise smear the delta under the bar's
-      // collapse threshold.
+      // The editable field must survive scrolling without losing native focus.
       const field = screen.getByLabel("Ask a follow-up");
       await expect(field).toBeVisible();
       await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
-      // The deck chunk loads lazily now: wait until the results have their
-      // full height before the jump, or 600px lands short of the collapse
-      // threshold on a still-growing page.
-      await expect(screen.getByRole("heading", "Bonitas BonStart Plus")).toBeVisible();
+      // Wait for the seeded reply before scrolling.
+      await expect(screen.getByRole("heading", "Bonitas")).toBeVisible();
       await browser.evaluate(() => {
         window.scrollTo({ top: 600, behavior: "instant" });
         return null;
       });
-      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
-      await expect(screen.getByRole("button", "Send and compare")).toHaveCount(0);
+      await expect(field).toHaveAttribute("placeholder", "Follow up…");
+      await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
 
       // The dev server's overlay badge parks over the bottom corner at phone
       // widths and intercepts the tap point; production has no overlay.
@@ -565,7 +576,7 @@ describe("desk", () => {
       // The same node now holds focus, wears the expanded follow-up dress (not
       // the entry placeholder) and offers the send button.
       await expect(field).toBeFocused();
-      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+      await expect(field).toHaveAttribute("placeholder", "Follow up…");
       await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
 
       // Focus and the keyboard opening scroll the page on a phone. That scroll
@@ -588,7 +599,7 @@ describe("desk", () => {
   );
 
   test(
-    "the follow-up starts collapsed at compact phone width",
+    "the follow-up stays editable at compact phone width",
     { tags: ["followup", "cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 320, height: 568 });
@@ -596,7 +607,7 @@ describe("desk", () => {
 
       const field = screen.getByLabel("Ask a follow-up");
       await expect(field).toBeVisible();
-      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up");
+      await expect(field).toHaveAttribute("placeholder", "Follow up…");
 
       // Same dev-overlay badge as above: it covers the bottom corner here.
       await browser.evaluate(() => {
@@ -606,7 +617,7 @@ describe("desk", () => {
       await field.click();
 
       await expect(field).toBeFocused();
-      await expect(field).toHaveAttribute("placeholder", "Ask a follow-up…");
+      await expect(field).toHaveAttribute("placeholder", "Follow up…");
       await expect(screen.getByRole("button", "Send and compare")).toBeVisible();
     },
   );
@@ -618,7 +629,8 @@ describe("desk", () => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
 
-      await screen.getByRole("button", "Adjust details").first().click();
+      await screen.getByRole("button", "Composer options").click();
+      await screen.getByRole("button", "Open adjust details controls").click();
       await expect(screen.getByRole("dialog")).toBeVisible();
 
       // Every control in the sheet sits inside the sheet's own box: the
@@ -643,20 +655,21 @@ describe("desk", () => {
   );
 
   test(
-    "sections stack at phone width and worth knowing sits below the matched pill",
+    "sections stack at phone width and caveats precede sources",
     { tags: ["desk", "cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
 
       // The comparison root wraps whole sections: on a phone those panels
       // stack full-width and scroll with the page, not side-by-side swipe
-      // items, and "Worth knowing" reads below the matched-figures pill.
-      await expect(screen.getByRole("button", /Matched \d+ figures/)).toBeVisible();
+      // items, and "Worth knowing" reads before the source row.
+      await expect(screen.getByRole("button", /\d+ figures matched/)).toBeVisible();
       const layout = await browser.evaluate(() => {
         const root = document.querySelector(".result-grid");
         const pill = [...document.querySelectorAll("button")].find((b) =>
-          /Matched \d+ figures/.test(b.textContent),
+          /\d+ figures matched/.test(b.textContent),
         );
         const caveats = [...document.querySelectorAll('article[data-surface="card"]')].find((a) =>
           a.textContent.includes("Worth knowing"),
@@ -665,29 +678,27 @@ describe("desk", () => {
         return {
           rootDisplay: getComputedStyle(root).display,
           rootWidth: Math.round(root.getBoundingClientRect().width),
-          pillBottom: Math.round(pill.getBoundingClientRect().bottom + window.scrollY),
-          caveatsTop: Math.round(caveats.getBoundingClientRect().top + window.scrollY),
+          sourcesTop: Math.round(pill.getBoundingClientRect().top + window.scrollY),
+          caveatsBottom: Math.round(caveats.getBoundingClientRect().bottom + window.scrollY),
           caveatsWidth: Math.round(caveats.getBoundingClientRect().width),
         };
       });
       expect(layout).not.toBeNull();
       expect(layout!.rootDisplay).toBe("grid");
       expect(layout!.rootWidth).toBeGreaterThan(300);
-      expect(layout!.caveatsTop).toBeGreaterThanOrEqual(layout!.pillBottom);
+      expect(layout!.sourcesTop).toBeGreaterThanOrEqual(layout!.caveatsBottom);
       expect(layout!.caveatsWidth).toBeGreaterThan(300);
     },
   );
 
   test(
-    "provider filters form one scrollable row at phone width",
+    "provider filters wrap at phone width",
     { tags: ["desk", "cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
 
-      // One row, not wrapped pill lines: every pill shares a baseline and
-      // the row overflows its box, so later providers are reached by
-      // swiping — and the pill swiped to stays tappable.
       const row = screen.getByRole("group", "Filter by provider");
       await expect(row).toBeVisible();
       const geometry = await browser.evaluate(() => {
@@ -701,8 +712,8 @@ describe("desk", () => {
         };
       });
       expect(geometry).not.toBeNull();
-      expect(geometry!.sameRow).toBe(true);
-      expect(geometry!.scrollWidth).toBeGreaterThan(geometry!.clientWidth);
+      expect(geometry!.sameRow).toBe(false);
+      expect(geometry!.scrollWidth).toBeLessThanOrEqual(geometry!.clientWidth);
 
       const last = row.getByRole("button", /Discovery Health/);
       await last.click();
@@ -718,6 +729,7 @@ describe("desk", () => {
       // A captured finished turn (details + priced assistant reply) seeded into
       // tab storage, so the deck renders identically on every run with no model.
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
 
       // One details surface: the phone footer offers View details directly —
       // no expand toggle to tap first, and no second "details" button after.
@@ -820,6 +832,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
 
       const readFull = screen.getByRole("button", "Read full catch for Bonitas BonStart Plus");
       await expect(readFull).toBeVisible();
@@ -862,6 +875,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 1280, height: 900 });
       await seedTranscript({ app, browser });
+      await screen.getByRole("button", "Compare all 5 options").click();
       await expect(screen.getByRole("group", "Filter by provider")).toBeVisible();
       // Let the card entrances settle so the recorder starts from rest.
       await browser.evaluate(
@@ -965,7 +979,7 @@ describe("desk", () => {
         document.querySelectorAll("nextjs-portal").forEach((el) => el.remove());
         return null;
       });
-      await screen.getByRole("button", "Open settings").click();
+      await screen.getByRole("button", "Open settings and history").click();
       await expect(screen.getByRole("dialog")).toBeVisible();
       await expect(screen.getByRole("heading", "Your details")).toBeVisible();
 
@@ -1078,6 +1092,7 @@ describe("desk", () => {
         },
       );
 
+      await screen.getByRole("button", "Composer options").click();
       await screen.getByRole("button", "Saved checks").click();
       await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
       await screen.getByRole("menuitem", /Medical aid for a year/).click();
@@ -1123,6 +1138,7 @@ describe("desk", () => {
         },
       );
 
+      await screen.getByRole("button", "Composer options").click();
       await screen.getByRole("button", "Saved checks").click();
       await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
       await screen.getByRole("button", "Remove Medical aid for a year").click();
@@ -1167,8 +1183,9 @@ describe("desk", () => {
       );
       await app.open("/");
 
-      await expect(screen.getByRole("heading", "A smarter way to compare.")).toBeVisible();
+      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
 
+      await screen.getByRole("button", "Composer options").click();
       await screen.getByRole("button", "Saved checks").click();
       await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
       await screen.getByRole("menuitem", /Medical aid for a year/).click();

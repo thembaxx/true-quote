@@ -32,18 +32,18 @@ export function ScenarioSimulatorCard({
 }) {
   const rows = [
     { label: "Benchmark cost", value: formatZar(typicalCostZar), tone: "ink" as const },
-    { label: "Scheme pays", value: formatZar(medicalAidPaysZar), tone: "verify" as const },
+    { label: "Scheme pays", value: formatZar(medicalAidPaysZar), tone: "ink" as const },
     {
       label: "Your share",
       value: formatZar(outOfPocketZar),
-      tone: outOfPocketZar > 0 ? ("warn" as const) : ("verify" as const),
+      tone: outOfPocketZar > 0 ? ("catch" as const) : ("verify" as const),
     },
     ...(outOfPocketSharePct !== undefined
       ? [
           {
             label: "Your share of the bill",
             value: `${outOfPocketSharePct}%`,
-            tone: outOfPocketSharePct > 0 ? ("warn" as const) : ("verify" as const),
+            tone: outOfPocketSharePct > 0 ? ("catch" as const) : ("verify" as const),
           },
         ]
       : []),
@@ -65,14 +65,14 @@ export function ScenarioSimulatorCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4 shadow-rest"
+      className="flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
       {/* Logo first (plans/022), as on the offer cards. */}
       <header>
         <ProviderTile name={plan} size="lg" />
         <div className="mt-2.5 min-w-0">
           <p className="text-caption text-ink-subtle">{scenario}</p>
-          <h3 className="mt-1 font-sans text-title-3 font-bold text-ink">{plan}</h3>
+          <h3 className="mt-1 font-sans text-provider font-semibold text-ink">{plan}</h3>
         </div>
       </header>
 

@@ -37,7 +37,8 @@ export const { registry } = defineRegistry(uiCatalog, {
     // deck. The element stays in the spec so the verifier still checks its
     // items against the tool results; only the in-deck slot is empty.
     CaveatsCard: () => null,
-    ChartCard: ({ props }) => <ChartCard {...props} />,
+    // Balance series have no verified benchmark yet. Never pass a model-supplied threshold.
+    ChartCard: ({ props }) => <ChartCard {...props} threshold={undefined} showEndpoint />,
     RefineButton: ({ props, emit, on }) => {
       const bound = on?.("press")?.bound ?? false;
       return <RefineButton {...props} onPress={bound ? () => emit("press") : undefined} />;

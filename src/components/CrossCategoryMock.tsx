@@ -36,7 +36,7 @@ export function CrossCategoryMock({ parts }: { parts: readonly CrossCategoryPart
             value={objective}
             onChange={(event) => setObjective(event.target.value)}
             onBlur={() => setSubmitted(objective)}
-            className="min-w-0 flex-1 border-line bg-shell/80 px-4 text-callout shadow-rest"
+            className="min-w-0 flex-1 border-line bg-shell/80 px-4 text-callout"
           />
           <Button type="submit" variant="secondary" size="sm">
             Show side by side

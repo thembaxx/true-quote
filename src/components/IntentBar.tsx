@@ -20,7 +20,6 @@ import {
   useState,
   useSyncExternalStore,
   type FormEvent,
-  type ReactNode,
   type KeyboardEvent,
 } from "react";
 import {
@@ -28,7 +27,7 @@ import {
   BookmarkSimple,
   Camera,
   Microphone,
-  PencilSimpleLine,
+  DotsThree,
   SlidersHorizontal,
   Stop,
   X,
@@ -117,13 +116,7 @@ const PHOTO_NOT_IN_TABLES = "not-in-tables";
  * flight a stop control takes the leading edge (never Send's slot, so a
  * repeat tap on Send cannot halt the run it started).
  *
- * The docked bar collapses to an "Ask a follow-up" pill while the results are
- * scrolled, but the textarea itself never unmounts: collapsing only changes
- * its dress (placeholder, icons, no send button). A real phone raises its
- * keyboard only for a tap that lands on an editable element that already
- * exists, so the pill is the textarea — the tap focuses it natively. The
- * previous swap (button out, textarea in, focus deferred to a rAF) left the
- * tap with nothing to focus, and the keyboard never came up.
+ * Keep the textarea mounted during scrolling so a tap can open the native keyboard.
  */
 export function IntentBar({
   busy,
@@ -134,7 +127,6 @@ export function IntentBar({
   profile,
   online = true,
   dock = "inline",
-  setup,
   history,
   halted,
   medicalPlans,
@@ -153,7 +145,6 @@ export function IntentBar({
   streaming: boolean;
   onSubmit: (text: string, reply?: ReplyTarget, once?: boolean) => void;
   onStop?: () => void;
-  setup?: ReactNode;
   dock?: "inline" | "docked";
   history?: UIMessage[];
   halted?: ReadonlySet<string>;
@@ -216,10 +207,9 @@ export function IntentBar({
   // An untouched draft restored from this tab: offered back, never sent, and
   // one tap clears it. Typing or filling hides the prompt on its own.
   const [restoredDraft, setRestoredDraft] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  const [compactOpen, setCompactOpen] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [checksOpen, setChecksOpen] = useState(false);
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const extrasId = useId();
   // One clock reading at mount: the age and due notes in the menu only need
   // day-level truth, and render stays free of impure calls.
   const [mountedAt] = useState(() => Date.now());
@@ -292,8 +282,6 @@ export function IntentBar({
     const transcript = raw.trim();
     if (!transcript) return;
     stopFill();
-    setCollapsed(false);
-    setCompactOpen(true);
     setValue((previous) => {
       const base = previous.trimEnd();
       return base ? `${base} ${transcript}` : transcript;
@@ -401,8 +389,6 @@ export function IntentBar({
       if (draft) {
         setValue(draft);
         setRestoredDraft(draft);
-        setCollapsed(false);
-        setCompactOpen(true);
       }
     } catch {
       // A refused store only costs the restored draft, not this view.
@@ -432,8 +418,6 @@ export function IntentBar({
     const onReply = (event: Event) => {
       stopFill();
       setReply((event as CustomEvent<ReplyTarget>).detail);
-      setCollapsed(false);
-      setCompactOpen(true);
       fieldRef.current?.focus();
     };
     const onFill = (event: Event) => {
@@ -442,8 +426,6 @@ export function IntentBar({
       if (!text) return;
       if (!detail.append) setReply(null);
       stopFill();
-      setCollapsed(false);
-      setCompactOpen(true);
       setValue((previous) =>
         detail.append && previous.trim() ? previous.trimEnd() + "\n" + text : text,
       );
@@ -483,33 +465,6 @@ export function IntentBar({
     field.style.height = "auto";
     field.style.height = `${Math.min(field.scrollHeight, MAX_FIELD_HEIGHT)}px`;
   }, [value]);
-
-  useEffect(() => {
-    if (dock !== "docked" || busy) return;
-    let last = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const next = window.scrollY;
-        // Focusing the field scrolls the page to bring it into view, and the
-        // keyboard opening scrolls it again. Collapsing on those scrolls
-        // would swap the pill back in mid-tap and drop the keyboard, so a
-        // focused field never collapses.
-        if (document.activeElement !== fieldRef.current) {
-          if (next > last + 28 && next > 320) setCollapsed(true);
-          if (next < last - 28) setCollapsed(false);
-        }
-        last = next;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, [dock, busy]);
 
   const picker = useMemo(
     () =>
@@ -567,6 +522,7 @@ export function IntentBar({
         ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
         : trimmed;
     setVoiceOpen(false);
+    setExtrasOpen(false);
     voiceSession?.prepare();
     endCapture();
     if (once) onSubmit(message, reply?.turn ? reply : undefined, true);
@@ -576,8 +532,6 @@ export function IntentBar({
     setReply(null);
     setValue("");
     setRestoredDraft(null);
-    setCollapsed(false);
-    setCompactOpen(false);
     // Give touch users the full viewport to read the reply.
     if (compact || window.matchMedia("(pointer: coarse)").matches) fieldRef.current?.blur();
     else fieldRef.current?.focus();
@@ -628,9 +582,6 @@ export function IntentBar({
 
   const handleFocus = () => {
     refreshHouse(tabOnly() ? null : readHousehold());
-    setFocused(true);
-    setCollapsed(false);
-    setCompactOpen(true);
   };
 
   // Taps on the pill's icon and padding land on the form, not the textarea;
@@ -712,24 +663,11 @@ export function IntentBar({
   const pickSavedCheck = (check: SavedCheck) => {
     if (busy) return;
     setValue(check.fillText);
-    setCollapsed(false);
-    setCompactOpen(true);
     setChecksOpen(false);
+    setExtrasOpen(false);
     onInvokeSavedCheck?.(check.key);
     fieldRef.current?.focus();
   };
-
-  const showCollapsed =
-    !voiceOpen &&
-    !listening &&
-    !voiceSession?.conversation &&
-    dock === "docked" &&
-    !busy &&
-    !focused &&
-    !reply &&
-    !value.trim() &&
-    (compact || !savedChecks?.length) &&
-    (collapsed || (compact && !compactOpen));
 
   const status = busy
     ? streaming
@@ -751,27 +689,26 @@ export function IntentBar({
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
-  const composerSurface =
-    dock === "inline" ? "entry-field border-line bg-shell" : "border-line bg-shell shadow-rest";
-  // The focus ring is the .composer-focus-ring pseudo fading on opacity
-  // (globals.css): no box-shadow or border-radius is ever transitioned.
-  const formClassName = showCollapsed
-    ? `composer-focus-ring group/composer relative flex min-h-11 w-full items-center gap-2.5 rounded-input border ${composerSurface} px-3 text-left transition-[border-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:border-edge focus-within:border-accent`
-    : `composer-focus-ring group/composer relative flex items-center gap-1.5 rounded-input border ${composerSurface} p-1.5 transition-[border-color] duration-micro ease-strong-out focus-within:border-accent`;
-
-  const fieldClassName = showCollapsed
-    ? "composer-field min-h-11 flex-1 resize-none bg-transparent py-2 text-callout font-normal text-ink outline-none placeholder:text-ink-muted"
-    : "composer-field max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2 text-field text-ink outline-none placeholder:text-ink-subtle";
-
-  const placeholder = showCollapsed
-    ? "Ask a follow-up"
-    : dock === "docked"
+  const formClassName = `composer-focus-ring relative flex items-center gap-1 rounded-input border border-line bg-shell p-1.5 shadow-composer focus-within:border-accent ${dock === "inline" ? "entry-field" : ""}`;
+  const fieldClassName =
+    "composer-field min-w-0 block max-h-32 min-h-11 resize-none bg-transparent px-2 py-2 text-field text-ink outline-none placeholder:text-ink-muted";
+  const placeholder =
+    dock === "docked"
       ? busy
-        ? "Draft a follow-up…"
+        ? "Drafting…"
         : savedChecksHint
-          ? "Ask, or open a check…"
-          : "Ask a follow-up…"
-      : "What would you like to compare?";
+          ? compact
+            ? "Open check…"
+            : "Ask or open a check…"
+          : "Follow up…"
+      : "Ask…";
+  const hasExtras =
+    checksOpen ||
+    (BET_VOICE && voiceSupported) ||
+    BET_PHOTO ||
+    savedChecks !== undefined ||
+    (whatIfAvailable && !!onWhatIf) ||
+    !!history;
 
   return (
     <div
@@ -1060,53 +997,6 @@ export function IntentBar({
               Use saved household for medical aid
             </button>
           )}
-          {/* Once the dock collapses on a regular phone, drop the helper row
-              so the follow-up pill is the whole dock. At the 320px compact
-              breakpoint the row stays mounted: swapping it out mid-tap shifts
-              the pill under the finger and the tap lands off the field. */}
-          {history && !reply && !busy && !value && !(showCollapsed && !compact) && (
-            <div
-              className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
-              onMouseDown={(e) => {
-                if (e.target instanceof HTMLButtonElement) e.preventDefault();
-              }}
-            >
-              <button
-                type="button"
-                className="min-h-11 min-w-11"
-                title="Insert / for tools"
-                onClick={() => {
-                  setValue("/");
-                  focusField();
-                }}
-              >
-                Tools
-              </button>
-              <button
-                type="button"
-                className="min-h-11 min-w-11"
-                title="Insert @ for an offer"
-                onClick={() => {
-                  setValue("@");
-                  focusField();
-                }}
-              >
-                Offer
-              </button>
-              {chatId && (
-                <WorkingArea
-                  key={history.at(-1)?.id}
-                  chatId={chatId}
-                  history={history}
-                  halted={halted}
-                  fill={(v) => {
-                    setValue(v);
-                    focusField();
-                  }}
-                />
-              )}
-            </div>
-          )}
           {undo && value && (value === undo.before || value === undo.after) && (
             <button
               type="button"
@@ -1250,20 +1140,14 @@ export function IntentBar({
                 </p>
               </div>
             )}
-          <form
-            onSubmit={handleForm}
-            onClick={showCollapsed ? focusField : undefined}
-            data-writing={(dock === "docked" && !showCollapsed) || undefined}
-            data-comparing={busy || undefined}
-            className={formClassName}
-          >
+          <form onSubmit={handleForm} data-comparing={busy || undefined} className={formClassName}>
             {dock === "docked" && (
               <label htmlFor="intent" className="sr-only">
                 Ask a follow-up
               </label>
             )}
 
-            {!showCollapsed && (
+            {!busy && (
               <button
                 type="button"
                 aria-label="Review a quote on this device"
@@ -1277,65 +1161,11 @@ export function IntentBar({
                 )}
               </button>
             )}
-            {BET_VOICE && voiceSupported && !busy && !showCollapsed && (
-              <button
-                type="button"
-                className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
-                aria-label="Voice input options"
-                aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
-                onClick={() => {
-                  if (voiceOpen || listening || voiceSession?.conversation) {
-                    endCapture();
-                    voiceSession?.changeMode(false);
-                    setVoiceOpen(false);
-                    setVoiceError("");
-                  } else setVoiceOpen(true);
-                }}
-              >
-                <Microphone aria-hidden className="size-5" />
-              </button>
-            )}
-            {BET_PHOTO && !showCollapsed && (
-              <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-                <span className="sr-only">Add a photo of your current cover</span>
-                <Camera aria-hidden className="size-5" />
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  aria-label="Add a photo of your current cover"
-                  className="sr-only"
-                  onChange={(event) => {
-                    handlePhotoSelect(event.target.files?.[0] ?? null);
-                    event.target.value = "";
-                  }}
-                />
-              </label>
-            )}
-
-            {whatIfAvailable && onWhatIf && (
-              <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
-                <motion.button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onWhatIf();
-                  }}
-                  aria-label="Open adjust details controls"
-                  whileTap={press}
-                  transition={spring.snappy}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <SlidersHorizontal aria-hidden className="size-5" />
-                </motion.button>
-              </Tooltip>
-            )}
-
             {/* Stop sits at the leading edge while a run is in flight, never
                 in the Send button's trailing slot: an impatient second tap
                 where Send just was must not halt the run it started. */}
             <AnimatePresence initial={false}>
-              {busy && onStop && !showCollapsed && (
+              {busy && onStop && (
                 <Tooltip key="stop-btn" label="Stop. A partial answer can't be shortlisted">
                   <motion.button
                     type="button"
@@ -1353,31 +1183,9 @@ export function IntentBar({
                 </Tooltip>
               )}
             </AnimatePresence>
-            {savedChecks && !showCollapsed && (
-              <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
-                <motion.button
-                  ref={bookmarkRef}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setChecksOpen((open) => !open)}
-                  aria-label="Saved checks"
-                  aria-expanded={checksOpen}
-                  aria-haspopup="menu"
-                  whileTap={busy ? undefined : press}
-                  transition={spring.snappy}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-                >
-                  <BookmarkSimple
-                    aria-hidden
-                    className="size-5"
-                    weight={checksOpen ? "fill" : "regular"}
-                  />
-                </motion.button>
-              </Tooltip>
-            )}
-
             <div className="intent-content relative min-w-0 flex-1">
               <textarea
+                data-composer-field=""
                 ref={fieldRef}
                 id="intent"
                 rows={1}
@@ -1393,7 +1201,6 @@ export function IntentBar({
                 onPointerDown={() => stopFill()}
                 onKeyDown={handleKeyDown}
                 onFocus={handleFocus}
-                onBlur={() => setFocused(false)}
                 role={choosing ? "combobox" : undefined}
                 aria-expanded={choosing ? true : undefined}
                 aria-controls={choosing ? pickerListId : undefined}
@@ -1412,42 +1219,39 @@ export function IntentBar({
                 autoComplete="off"
                 enterKeyHint={busy ? "enter" : "send"}
                 style={
-                  typedFill !== null && !showCollapsed
+                  typedFill !== null
                     ? { color: "transparent", caretColor: "transparent" }
                     : undefined
                 }
                 className={`${fieldClassName} w-full`}
               />
-              {typedFill !== null && !showCollapsed && (
+              {typedFill !== null && (
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-3 py-2 text-field text-ink"
+                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-2 py-2 text-field text-ink"
                 >
                   {typedFill}
                 </div>
               )}
             </div>
 
-            {setup}
-            <AnimatePresence initial={false} mode="popLayout">
-              {busy && onStop ? null : showCollapsed ? (
-                // A pencil, not the send arrow: tapping the pill only opens
-                // the field for writing (the form focus above), so the glyph
-                // must not copy the enabled Send button beside it when the
-                // bar expands. Same tap-to-compose meaning as the example
-                // rows on the entry screen.
-                <motion.span
-                  key="pencil"
-                  aria-hidden
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
-                  className="pointer-events-none grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent"
-                >
-                  <PencilSimpleLine className="size-4" weight="bold" />
-                </motion.span>
-              ) : (
+            {!busy && hasExtras && (
+              <button
+                type="button"
+                aria-label="Composer options"
+                aria-expanded={extrasOpen}
+                aria-controls={extrasOpen ? extrasId : undefined}
+                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => {
+                  if (extrasOpen) setChecksOpen(false);
+                  setExtrasOpen(!extrasOpen);
+                }}
+              >
+                <DotsThree aria-hidden className="size-5" weight="bold" />
+              </button>
+            )}
+            <AnimatePresence initial={false}>
+              {busy && onStop ? null : (
                 // The motion wrapper is the AnimatePresence child: exits do
                 // not reliably track through Tooltip's cloned trigger.
                 <motion.span
@@ -1456,7 +1260,7 @@ export function IntentBar({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: duration.micro, ease: ease.out }}
-                  className="inline-flex shrink-0"
+                  className={`inline-flex shrink-0 ${dock === "inline" ? "ms-auto" : ""}`}
                 >
                   <Tooltip label="Send and compare">
                     <motion.button
@@ -1482,6 +1286,137 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
+          {extrasOpen && !busy && hasExtras && (
+            <div
+              id={extrasId}
+              className="flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1"
+              aria-label="Composer options"
+            >
+              {BET_VOICE && voiceSupported && !busy && (
+                <button
+                  type="button"
+                  className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
+                  aria-label="Voice input options"
+                  aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
+                  onClick={() => {
+                    if (voiceOpen || listening || voiceSession?.conversation) {
+                      endCapture();
+                      voiceSession?.changeMode(false);
+                      setVoiceOpen(false);
+                      setVoiceError("");
+                    } else setVoiceOpen(true);
+                  }}
+                >
+                  <Microphone aria-hidden className="size-5" />
+                </button>
+              )}
+              {BET_PHOTO && (
+                <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                  <span className="sr-only">Add a photo of your current cover</span>
+                  <Camera aria-hidden className="size-5" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    aria-label="Add a photo of your current cover"
+                    className="sr-only"
+                    onChange={(event) => {
+                      handlePhotoSelect(event.target.files?.[0] ?? null);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+              )}
+
+              {whatIfAvailable && onWhatIf && (
+                <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
+                  <motion.button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onWhatIf();
+                    }}
+                    aria-label="Open adjust details controls"
+                    whileTap={press}
+                    transition={spring.snappy}
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <SlidersHorizontal aria-hidden className="size-5" />
+                  </motion.button>
+                </Tooltip>
+              )}
+
+              {savedChecks && (
+                <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
+                  <motion.button
+                    ref={bookmarkRef}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setChecksOpen((open) => !open)}
+                    aria-label="Saved checks"
+                    aria-expanded={checksOpen}
+                    aria-haspopup="menu"
+                    whileTap={busy ? undefined : press}
+                    transition={spring.snappy}
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                  >
+                    <BookmarkSimple
+                      aria-hidden
+                      className="size-5"
+                      weight={checksOpen ? "fill" : "regular"}
+                    />
+                  </motion.button>
+                </Tooltip>
+              )}
+
+              {history && !reply && !busy && !value && (
+                <div
+                  className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
+                  onMouseDown={(e) => {
+                    if (e.target instanceof HTMLButtonElement) e.preventDefault();
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="min-h-11 min-w-11"
+                    title="Insert / for tools"
+                    onClick={() => {
+                      setExtrasOpen(false);
+                      setValue("/");
+                      focusField();
+                    }}
+                  >
+                    Tools
+                  </button>
+                  <button
+                    type="button"
+                    className="min-h-11 min-w-11"
+                    title="Insert @ for an offer"
+                    onClick={() => {
+                      setExtrasOpen(false);
+                      setValue("@");
+                      focusField();
+                    }}
+                  >
+                    Offer
+                  </button>
+                  {chatId && (
+                    <WorkingArea
+                      key={history.at(-1)?.id}
+                      chatId={chatId}
+                      history={history}
+                      halted={halted}
+                      fill={(v) => {
+                        setExtrasOpen(false);
+                        setValue(v);
+                        focusField();
+                      }}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">

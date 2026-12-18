@@ -47,7 +47,7 @@
   --font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --fs-title: 24px;
   --fs-section: 16px;
-  --fs-kpi: 30px;
+  --fs-kpi: 32px;
   --fs-body: 16px;
   --fs-small: 14px;
 
@@ -56,7 +56,7 @@
   --gap: 12px; /* one gutter, horizontal and vertical */
   --card-pad: 20px;
   --radius-card: 24px; /* spec lg card radius, matches globals.css --radius-card */
-  --radius-control: 16px;
+  --radius-control: 12px;
   --control-height: 44px; /* every control in the title and filter rows (44px minimum target) */
   --row-height: 44px; /* single-line table row */
   --nav-row: 32px; /* sidebar item height, on a 34px pitch */

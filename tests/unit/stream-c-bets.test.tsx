@@ -80,6 +80,7 @@ describe("photo intake prototype", () => {
     const onSubmit = vi.fn();
     render(<IntentBar busy={false} streaming={false} onSubmit={onSubmit} onStop={() => {}} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     const input = screen.getByLabelText("Add a photo of your current cover") as HTMLInputElement;
     expect(input.type).toBe("file");
     expect(input.accept).toBe("image/*");
@@ -115,6 +116,7 @@ describe("photo intake prototype", () => {
     const onSubmit = vi.fn();
     render(<IntentBar busy={false} streaming={false} onSubmit={onSubmit} onStop={() => {}} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     const input = screen.getByLabelText("Add a photo of your current cover") as HTMLInputElement;
     fireEvent.change(input, {
       target: { files: [new File(["card"], "card.jpg", { type: "image/jpeg" })] },
@@ -139,6 +141,7 @@ describe("voice intake prototype", () => {
     const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
     fireEvent.change(field, { target: { value: "Compare" } });
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Voice input options" }));
     fireEvent.click(screen.getByRole("button", { name: "Voice input language" }));
     fireEvent.click(screen.getByRole("option", { name: "isiZulu" }));
@@ -177,6 +180,7 @@ describe("voice intake prototype", () => {
       </VoiceSession>
     );
     const { rerender } = render(desk("old"));
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByLabelText("Voice input options"));
     fireEvent.click(screen.getByLabelText("Voice mode"));
     expect(speak).not.toHaveBeenCalled();
@@ -203,6 +207,7 @@ describe("voice intake prototype", () => {
     stubSpeechRecognition();
     render(<IntentBar busy={false} streaming={false} onSubmit={vi.fn()} onStop={() => {}} />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Voice input options" }));
     fireEvent.click(screen.getByRole("button", { name: "Start voice input" }));
     const recognition = StubRecognition.instances.at(-1);

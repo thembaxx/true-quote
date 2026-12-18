@@ -51,6 +51,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /Medical aid/ }));
 
@@ -74,6 +75,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     expect(screen.getByText(/No saved checks yet/)).toBeTruthy();
   });
@@ -121,6 +123,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove Medical aid" }));
     expect(onRemove).toHaveBeenCalledWith(CHECK.key);
@@ -150,6 +153,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     const toggle = screen.getByRole("button", { name: "Saved checks" });
     fireEvent.click(toggle);
     const rows = screen.getAllByRole("menuitem");
@@ -192,6 +196,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     expect(screen.getByText(/saved 3 days ago/)).toBeTruthy();
     expect(screen.getByText(/saved 1 Nov 2026/)).toBeTruthy();
@@ -210,6 +215,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Composer options" }));
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /Medical aid/ }));
 
@@ -231,6 +237,6 @@ describe("IntentBar saved checks", () => {
 
     expect(screen.queryByRole("button", { name: "Saved checks" })).toBeNull();
     const field = screen.getByLabelText("Ask a follow-up") as HTMLTextAreaElement;
-    expect(field.placeholder).toBe("Ask a follow-up…");
+    expect(field.placeholder).toBe("Follow up…");
   });
 });
