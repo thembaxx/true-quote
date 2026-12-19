@@ -42,7 +42,6 @@ export type AnswerPrimary =
 /** Coarse reason codes, safe for pilot telemetry: no free text or amounts. */
 export type AnswerPlanReason =
   | "explicit_gp_crossover"
-  | "gp_eligible_default"
   | "blocked_turn"
   | "pending_turn"
   | "unverified_turn"
@@ -79,6 +78,7 @@ export interface AnswerPlanInput {
   pairResolvable?: boolean;
   /** The resolved GP outcome kind, when a pair is being described. */
   gpOutcome?: GpOutcomeKind;
+  canReprice?: boolean;
   /** Hard gates: each keeps the existing recovery path and returns no plan. */
   blocked?: boolean;
   pending?: boolean;
@@ -95,8 +95,8 @@ export interface AnswerPlanResult {
   reason: AnswerPlanReason;
 }
 
-const GP_CROSSOVER =
-  /\b(?:gp|general\s+practitioner|visits?)\b[\s\S]*\b(?:change|ranking|rank|cheaper|cost(?:s)?\s+less|switch|flip|order)\b/i;
+const GP_CROSSOVER = /\b(?:gp|general\s+practitioner)\b/i;
+const CHANGE = /\b(?:change|ranking|rank|cheaper|cost(?:s)?\s+less|switch|flip|order|visits?)\b/i;
 // A network or coverage question, not any mention of a hospital: "compare
 // hospital-only medical aid" is a product comparison and must keep the
 // adaptive controls, while "is my hospital covered" is a coverage question.
@@ -134,7 +134,7 @@ function gpPlan(input: AnswerPlanInput, reason: AnswerPlanReason): AnswerPlan {
     detail: detailFor(input.gpOutcome),
     // An editable scenario that can be repriced leads to the full-year review;
     // an unchanged one keeps the existing comparison action.
-    primary: "review_annual_inputs",
+    primary: input.canReprice ? "review_annual_inputs" : "compare_all",
     reason,
   };
 }
@@ -146,12 +146,12 @@ function gpPlan(input: AnswerPlanInput, reason: AnswerPlanReason): AnswerPlan {
  * the caller can keep its existing view and the telemetry stays coarse.
  */
 export function selectAnswerPlan(input: AnswerPlanInput): AnswerPlanResult {
-  if (input.flagEnabled === false) return { plan: null, reason: "flag_off" };
+  if (input.flagEnabled !== true) return { plan: null, reason: "flag_off" };
   if (input.crossTurnReference) return { plan: null, reason: "cross_turn" };
   if (input.pending) return { plan: null, reason: "pending_turn" };
   if (input.halted) return { plan: null, reason: "blocked_turn" };
   if (input.blocked) return { plan: null, reason: "blocked_turn" };
-  if (input.verified === false) return { plan: null, reason: "unverified_turn" };
+  if (input.verified !== true) return { plan: null, reason: "unverified_turn" };
 
   const question = input.question ?? "";
   // A direct network question outranks a budget mention and any ranking ask.
@@ -159,14 +159,12 @@ export function selectAnswerPlan(input: AnswerPlanInput): AnswerPlanResult {
 
   if (input.category !== "medical") return { plan: null, reason: "non_medical" };
   if (input.offerCount < 2) return { plan: null, reason: "single_offer" };
-  if (input.pairResolvable === false) return { plan: null, reason: "no_eligible_pair" };
+  if (input.pairResolvable !== true) return { plan: null, reason: "no_eligible_pair" };
 
-  if (GP_CROSSOVER.test(question))
+  if (GP_CROSSOVER.test(question) && CHANGE.test(question))
     return { plan: gpPlan(input, "explicit_gp_crossover"), reason: "explicit_gp_crossover" };
   if (SIDE_BY_SIDE.test(question)) return { plan: null, reason: "side_by_side" };
   if (BUDGET.test(question)) return { plan: null, reason: "budget_question" };
 
-  // The deterministic default for an eligible medical comparison: the inline GP
-  // pair view answers it, so the old "Explore GP costs" suggestion is replaced.
-  return { plan: gpPlan(input, "gp_eligible_default"), reason: "gp_eligible_default" };
+  return { plan: null, reason: "default" };
 }

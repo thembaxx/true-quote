@@ -52,3 +52,41 @@ describe("shared fixture replay: browser and journal agree", () => {
     expect(journalReport?.traced).toBe(evidence.report?.traced);
   });
 });
+
+describe("withheld financial evidence", () => {
+  it("withholds every stream prefix including complete parts while still busy", () => {
+    for (let i = 0; i <= message.parts.length; i++) {
+      const prefix = message.parts.slice(0, i);
+      const evidence = readAnswerEvidence({
+        parts: prefix,
+        modelSpec: buildSpecFromParts(prefix),
+        pending: true,
+      });
+      expect(evidence).toMatchObject({
+        spec: null,
+        report: null,
+        inline: null,
+        verified: false,
+        offers: [],
+        toolCalls: [],
+        caveats: [],
+      });
+      expect(evidence.blocked.has("*")).toBe(true);
+    }
+  });
+  it("keeps interrupted prices out of the reply", () => {
+    expect(readAnswerEvidence({ parts: message.parts, modelSpec, halted: true })).toMatchObject({
+      spec: null,
+      verified: false,
+      offers: [],
+    });
+  });
+  it("rejects a model-only price in strict mode even without tool output", () => {
+    const strict = readAnswerEvidence({
+      modelSpec,
+      parts: [{ type: "data-view-policy", data: { builderOnly: true } }],
+    });
+    expect(strict.builderOnly).toBe(true);
+    expect(strict.spec).toBeNull();
+  });
+});

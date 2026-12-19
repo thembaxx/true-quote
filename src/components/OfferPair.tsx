@@ -1,5 +1,6 @@
 "use client";
 
+import { useGpSession } from "./GpSession";
 import { PlanPicker } from "./PlanPicker";
 import { useId, useState } from "react";
 import { Copy, Scales, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
@@ -28,10 +29,12 @@ export function OfferPair({
   const [open, setOpen] = useState(expanded);
   const label = productLabel(first.category, first.productId);
   const choices = offers.filter((o) => productLabel(o.category, o.productId) === label);
-  const [ids, setIds] = useState([
+  const session = useGpSession();
+  const [localIds, setLocalIds] = useState([
     first.productId,
     choices.find((o) => o.productId !== first.productId)?.productId,
   ]);
+  const ids = session?.ids ?? localIds;
   const [full, setFull] = useState(false);
   const [different, setDifferent] = useState(false);
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
@@ -118,7 +121,9 @@ export function OfferPair({
                 selected={offer}
                 exclude={pair[1 - index].productId}
                 choose={(id) => {
-                  setIds(ids.map((old, i) => (i === index ? id : old)));
+                  const next = ids.map((old, i) => (i === index ? id : old));
+                  if (session) session.setPair(next.map((value) => value ?? ""));
+                  else setLocalIds(next);
                   setFull(false);
                   setCopy("idle");
                 }}

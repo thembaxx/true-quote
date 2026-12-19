@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight, Check, Eye } from "@phosphor-icons/react";
+import { CaretRight, Check } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import {
@@ -298,7 +298,7 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-[rgba(17,19,21,0.05)] bg-shell p-4 shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] sm:p-5"
+      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line bg-shell p-4 sm:p-5"
     >
       <header
         data-card-header=""
@@ -320,11 +320,7 @@ export function OfferCardShell({
           {rank ? (
             <span
               aria-hidden
-              className={`shrink-0 self-start rounded-full px-2.5 py-1 text-caption tabular-nums ${
-                rank === 1
-                  ? "bg-inset font-semibold text-ink-muted"
-                  : "bg-inset font-medium text-ink-subtle"
-              }`}
+              className="shrink-0 self-end text-footnote font-medium tabular-nums text-ink-subtle"
             >
               {String(rank).padStart(2, "0")}
             </span>
@@ -494,7 +490,7 @@ export function OfferCardShell({
       </div>
       <ProvenanceLine productId={productId} className="mt-3 border-t border-line/70 pt-3" />
 
-      <div data-card-action="" className="mt-3 border-t border-line/80 pt-3">
+      <div data-card-action="" className="mt-4">
         <motion.button
           type="button"
           onClick={open}
@@ -513,7 +509,6 @@ export function OfferCardShell({
               : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
           }`}
         >
-          <Eye aria-hidden className="size-4" />
           {actionLabel}
           <CaretRight
             aria-hidden

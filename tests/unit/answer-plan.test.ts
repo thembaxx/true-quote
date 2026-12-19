@@ -68,11 +68,12 @@ describe("selectAnswerPlan GP pair view", () => {
     });
   });
 
-  it("falls back to the deterministic default for an eligible comparison", () => {
-    const result = selectAnswerPlan(base);
-    expect(result.reason).toBe("gp_eligible_default");
-    expect(result.plan?.view).toBe("pair");
-    expect(result.plan?.detail).toBe("at_count");
+  it.each([
+    "What does the whole year cost?",
+    "Compare plans",
+    "Do specialist visits change the ranking?",
+  ])("keeps the standard view for %s", (question) => {
+    expect(selectAnswerPlan({ ...base, question }).plan).toBeNull();
   });
 
   it("does not let a side-by-side or budget ask take the pair view", () => {
@@ -84,12 +85,9 @@ describe("selectAnswerPlan GP pair view", () => {
     );
   });
 
-  it("keeps a hospital-plan comparison on the adaptive path", () => {
-    // CodeRabbit (minor): "hospital" naming a plan tier is a product
-    // comparison, not a network question, so the adaptive controls must stay.
+  it("keeps an ordinary hospital-plan comparison on the standard path", () => {
     const result = selectAnswerPlan({ ...base, question: "Compare hospital-only medical aid" });
-    expect(result.reason).toBe("gp_eligible_default");
-    expect(result.plan?.view).toBe("pair");
+    expect(result.plan).toBeNull();
     // A genuine coverage question still takes the fallback path.
     expect(selectAnswerPlan({ ...base, question: "Is my hospital covered?" }).reason).toBe(
       "network_question",

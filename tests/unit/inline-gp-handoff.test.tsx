@@ -29,54 +29,93 @@ const annualInputs: AnnualRerunInputs = {
   admissionsPerYear: 0,
 };
 
-describe("full-year handoff eligibility", () => {
-  afterEach(cleanup);
-
-  it("offers the rerun for an eligible pair only after the count is edited", () => {
-    const offers = [offer("bonitas-bonstart-plus"), offer("medihelp-medmove")];
-    const onRerun = vi.fn();
-    render(
+import { GpSession, AnnualResult } from "@/components/GpSession";
+import { GpComparison } from "@/components/DecisionTools";
+const plans = [
+  offer("bonitas-bonstart-plus"),
+  offer("medihelp-medmove"),
+  offer(
+    MEDICAL_PLANS.find((p) => !["bonitas-bonstart-plus", "medihelp-medmove"].includes(p.id))!.id,
+  ),
+];
+function mount(enabled = true) {
+  const send = vi.fn(() => true);
+  render(
+    <GpSession
+      enabled={enabled}
+      turnId="original"
+      offers={plans}
+      inputs={annualInputs}
+      recorded={4}
+      send={send}
+    >
       <InlineGpAdjustment
-        offers={offers}
-        best={offers[0]}
+        best={plans[0]}
+        offers={plans}
         initial={4}
         recorded={4}
-        adaptive
-        annualInputs={annualInputs}
-        onRerunAnnual={onRerun}
-        turnId="handoff-test"
-      />,
-    );
-    // Untouched: the recorded count is shown, so there is nothing to reprice.
-    expect(screen.queryByRole("button", { name: "Recalculate the full year" })).toBeNull();
-    // Editing the count makes the eligible rerun offer visible.
-    fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
-    const rerun = screen.getByRole("button", { name: "Recalculate the full year" });
-    expect(rerun).toBeTruthy();
-    fireEvent.click(rerun);
-    expect(onRerun).toHaveBeenCalledTimes(1);
-    // The dispatched request carries the edited count and the confirmed inputs.
-    expect(onRerun.mock.calls[0][0]).toContain("- gpVisitsPerYear: 5");
-    expect(onRerun.mock.calls[0][0]).toContain("- children: 2");
+        adaptive={enabled}
+      />
+      {enabled && <GpComparison offers={plans} />}
+    </GpSession>,
+  );
+  return send;
+}
+describe("GP session", () => {
+  afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
   });
-
-  it("hides the rerun when the adaptive view is off", () => {
-    const offers = [offer("bonitas-bonstart-plus"), offer("medihelp-medmove")];
-    const onRerun = vi.fn();
-    render(
-      <InlineGpAdjustment
-        offers={offers}
-        best={offers[0]}
-        initial={4}
-        recorded={4}
-        adaptive={false}
-        annualInputs={annualInputs}
-        onRerunAnnual={onRerun}
-        turnId="handoff-off"
-      />,
-    );
+  it("requires an explicit alternative and shares the count", () => {
+    const send = mount();
+    expect(screen.getByText("Choose a second plan to compare GP costs.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("GP plan 2"), { target: { value: plans[2].productId } });
+    expect(screen.queryByText("Review full-year inputs")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
-    expect(screen.queryByRole("button", { name: "Recalculate the full year" })).toBeNull();
-    expect(onRerun).not.toHaveBeenCalled();
+    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+    fireEvent.click(screen.getByText("Review full-year inputs"));
+    fireEvent.click(screen.getByText("Recalculate the full year"));
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "original",
+        ids: [plans[0].productId, plans[2].productId],
+        visits: 5,
+        revision: 1,
+      }),
+    );
+    fireEvent.click(screen.getByText("Reset to 4 visits"));
+    expect(screen.getByText("GP visits per year · 4")).toBeTruthy();
+  });
+  it("restores the chosen pair and draft after reopening", () => {
+    mount();
+    fireEvent.change(screen.getByLabelText("GP plan 2"), { target: { value: plans[2].productId } });
+    fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
+    cleanup();
+    mount();
+    expect((screen.getByLabelText("GP plan 2") as HTMLSelectElement).value).toBe(
+      plans[2].productId,
+    );
+    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+  });
+  it("keeps reruns off when disabled", () => {
+    const send = mount(false);
+    fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
+    expect(screen.queryByText("Review full-year inputs")).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+  });
+  it("keeps identity after reordering and names missing results", () => {
+    const request = {
+      source: "original",
+      ids: [plans[0].productId, plans[2].productId] as [string, string],
+      visits: 5,
+      revision: 1,
+      requestId: crypto.randomUUID(),
+    };
+    const offers = plans.map((o, i) => ({ ...o, annualTotalZar: 100 + i })).reverse();
+    const view = render(<AnnualResult request={request} count={5} offers={offers} />);
+    expect(view.container.textContent).toMatch(/R100.*R102/);
+    view.rerender(<AnnualResult request={request} count={5} offers={offers.slice(1)} />);
+    expect(view.container.textContent).toContain("outside the returned results");
+    expect(view.container.textContent).not.toContain("R101");
   });
 });

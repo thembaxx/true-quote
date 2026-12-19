@@ -64,16 +64,20 @@ export function parseBuilderOnlyCategories(
  * gates a presentation decision, not pricing: turning it off restores the
  * original reply without rewriting any recorded turn.
  *
- * Env: ADAPTIVE_GP_VIEW. On by default; only an explicit off value disables it,
- * so a missing or unknown value never silently turns the view off. The client
- * reads the same rule through NEXT_PUBLIC_ADAPTIVE_GP_VIEW (see view-flags.ts).
+ * Enable only on a controlled deployment. Unset or unknown means off.
  */
 export function parseAdaptiveGpView(
   value: string | undefined = process.env.ADAPTIVE_GP_VIEW,
 ): boolean {
-  const normalized = value?.trim().toLowerCase();
-  if (normalized === undefined || normalized === "") return true;
-  return !(normalized === "0" || normalized === "false" || normalized === "off");
+  return /^(1|true|on)$/i.test(value?.trim() ?? "");
+}
+
+/** Stable per-chat sampling. Use an isolated staff deployment for internal trials. */
+export function gpPilotEnabled(chatId: string, percent = process.env.ADAPTIVE_GP_PERCENT ?? "100") {
+  if (!parseAdaptiveGpView() || !/^(?:100|[1-9]?\d)$/.test(percent)) return false;
+  let bucket = 0;
+  for (const char of chatId) bucket = (Math.imul(bucket, 31) + char.charCodeAt(0)) >>> 0;
+  return bucket % 100 < Number(percent);
 }
 
 /** Rolling window size for the auto-pause. Env: REVERT_PAUSE_WINDOW. */

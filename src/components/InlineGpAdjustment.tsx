@@ -1,130 +1,88 @@
 "use client";
-
 import { useState } from "react";
 import { Stepper } from "@/components/ui/Stepper";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
-import {
-  annualEligibility,
-  composeAnnualRerun,
-  type AnnualRerunInputs,
-} from "@/lib/annual-handoff";
-import {
-  createScenarioState,
-  editScenario,
-  gpScenarioKey,
-  resetScenario,
-  restoreScenario,
-  validVisits,
-  type ScenarioBaseline,
-  type ScenarioState,
-} from "@/lib/scenario-state";
+import { validVisits } from "@/lib/scenario-state";
 import type { InlineOffer } from "@/lib/inline-result";
-import { usePersistLiveDraft, useScenarioDraft } from "./live/useLiveDraft";
+import { useGpSession } from "./GpSession";
+import type { AnnualRerunInputs } from "@/lib/annual-handoff";
 
-/**
- * One relevant adjustment for a medical comparison: expected GP visits.
- *
- * The annual cost of the two plans updates from the rate table as the count
- * changes. No figure is invented: `compareGp` reads the same benchmark the
- * full GP tool uses, and the switch, tie and identical wording comes from the
- * shared `describeGpOutcome` so the inline stepper and the expanded GP tool
- * can never drift. An explicit second selection wins; a named plan that is
- * absent is reported, never silently substituted. The count is a session draft
- * keyed by turn and the ordered product IDs, and a reset restores the recorded
- * assumption.
- */
 export function InlineGpAdjustment({
   offers,
   best,
   initial,
   recorded,
   onVisitsChange,
-  secondId,
-  blocked,
-  turnId,
-  adaptive = true,
-  annualInputs,
-  onRerunAnnual,
+  adaptive = false,
 }: {
   initial?: number;
-  /** The recorded/submitted count the reset restores and the result is labelled with. */
   recorded?: number;
   onVisitsChange?: (visits: number) => void;
   offers: InlineOffer[];
   best: InlineOffer;
-  /** An explicit comparison plan; wins over the next eligible offer. */
-  secondId?: string | null;
-  /** Products blocked from the pair (failed checks, pauses). */
-  blocked?: ReadonlySet<string>;
-  /** Turn id, so an uncontrolled count survives as a session draft. */
   turnId?: string;
-  /**
-   * The adaptive GP view is active (the selector chose the pair and the rollout
-   * flag is on). Off restores the original reply: the plain scope line, with no
-   * extra statement or reset. The spoken status and the two costs stay either
-   * way, in neutral ink.
-   */
   adaptive?: boolean;
-  /** The confirmed annual inputs, when this turn can be repriced for a year. */
-  annualInputs?: AnnualRerunInputs | null;
-  /** Sends the rebuilt full-year request through the existing refinement flow. */
-  onRerunAnnual?: (text: string) => void;
 }) {
-  const ids = offers.map((offer) => offer.productId);
-  const key = turnId && !onVisitsChange ? gpScenarioKey(turnId, ids) : null;
-  const stored = useScenarioDraft(key);
-  const startingVisits = validVisits(initial) ? initial : 0;
-  const baseline: ScenarioBaseline = {
-    turnId: turnId ?? "",
-    ids,
-    scope: "premium_plus_gp",
-    inputs: { gpVisitsPerYear: startingVisits },
-  };
-  const [state, setState] = useState<ScenarioState>(() => {
-    const restored = key ? restoreScenario(stored, baseline, ids) : null;
-    return restored ?? createScenarioState(baseline);
-  });
+  const session = useGpSession();
   const original = validVisits(recorded) ? recorded : 0;
-  const visits = onVisitsChange
-    ? validVisits(initial)
-      ? initial
-      : 0
-    : (state.draft.gpVisitsPerYear ?? 0);
-  // Persist the whole scenario state so a reload revalidates the ordered IDs,
-  // scope and counts before trusting it; a temporary branch never writes.
-  usePersistLiveDraft(key, state as unknown as Record<string, unknown>);
-
-  const change = (next: number) => {
-    if (onVisitsChange) {
-      onVisitsChange(next);
-      return;
-    }
-    setState((current) => editScenario(current, { gpVisitsPerYear: next }));
-  };
-  const reset = () => {
-    if (onVisitsChange) {
-      onVisitsChange(original);
-      return;
-    }
-    setState((current) => resetScenario(current));
-  };
-
-  const pair = resolveGpPair(offers, { firstId: best.productId, secondId, blocked });
-  if (!pair.ok) return null;
+  const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
+  const visits = session?.visits ?? (onVisitsChange && validVisits(initial) ? initial : local);
+  const change = session?.setVisits ?? onVisitsChange ?? setLocal;
+  const reset = session?.reset ?? (() => change(original));
+  const ids = session?.ids;
+  const pair = resolveGpPair(offers, { firstId: ids?.[0] ?? best.productId, secondId: ids?.[1] });
+  const picker = session && (
+    <fieldset className="grid min-w-0 gap-2 text-body">
+      <legend>Choose two plans for the GP preview</legend>
+      {session.ids.map((id, i) => {
+        const selected = offers.find((o) => o.productId === id);
+        return (
+          <label key={i} className="min-w-0">
+            Plan {i + 1}
+            <select
+              aria-label={"GP plan " + (i + 1)}
+              value={selected ? id : ""}
+              className="block min-h-11 w-full rounded-input bg-shell px-2 text-ink"
+              onChange={(event) =>
+                session.setPair(session.ids.map((v, j) => (i === j ? event.target.value : v)))
+              }
+            >
+              <option value="" disabled>
+                Choose a plan
+              </option>
+              {offers
+                .filter((o) => o.productId !== session.ids[1 - i])
+                .map((o) => (
+                  <option key={o.productId} value={o.productId}>
+                    {offerSeriesLabel(o)}
+                  </option>
+                ))}
+            </select>
+            {selected && <span className="block text-catch">{selected.finePrintCatch}</span>}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+  if (!pair.ok || (ids && !ids[1]))
+    return (
+      <div className="space-y-2 text-body">
+        {picker}
+        <p role="status">
+          {ids && !ids[1]
+            ? "Choose a second plan to compare GP costs."
+            : "This pair cannot be compared. Review the original offers or choose another plan."}
+        </p>
+      </div>
+    );
   const [first, second] = pair.pair;
   const outcome = describeGpOutcome(first, second, visits);
-  // A full-year rerun may only claim to compare both plans when both are in
-  // this result set: a limited result can omit one ("outside returned
-  // results"), and a plan no table knows is unavailable. Only a comparable
-  // pair earns the rerun offer and its eligibility claim.
-  const annualEligible = annualInputs
-    ? annualEligibility(offers, [first.productId, second.productId])
-    : null;
-
+  const handoff = session?.handoff;
   return (
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 px-3 py-2">
+      {picker}
       <div className="flex flex-col gap-1">
         <Stepper
           inline
@@ -134,7 +92,7 @@ export function InlineGpAdjustment({
           max={MAX_GP_VISITS}
           onChange={change}
         />
-        <span className="text-caption text-ink-muted">
+        <span className="text-body text-ink-muted">
           {adaptive
             ? "Yearly premiums + GP costs only · among these plans"
             : "Yearly premiums + GP costs only"}
@@ -149,7 +107,7 @@ export function InlineGpAdjustment({
                 key={offer.productId}
                 className="grid min-w-0 grid-rows-[1fr_auto] first:pr-2 last:pl-3"
               >
-                <dt className="min-w-0 break-words text-caption text-ink-muted">
+                <dt className="min-w-0 break-words text-body text-ink-muted">
                   {offerSeriesLabel(offer)}
                 </dt>
                 <dd
@@ -164,14 +122,26 @@ export function InlineGpAdjustment({
         )}
       </div>
       {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
-      <p role="status" className="mt-1 text-caption font-medium text-ink">
+      <p role="status" className="mt-1 text-body font-medium text-ink">
         {outcome.statusText}
       </p>
-      {adaptive && (
-        <p className="mt-1 text-pretty text-caption text-ink-muted">{outcome.statement}</p>
+      {adaptive && <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>}
+      {adaptive && outcome.switchAt !== null && (
+        <div className="flex flex-wrap gap-2">
+          {[outcome.switchAt - 1, outcome.switchAt].map((n) => (
+            <button
+              type="button"
+              className="min-h-11 text-accent"
+              key={n}
+              onClick={() => change(n)}
+            >
+              Inspect {n} {n === 1 ? "visit" : "visits"}
+            </button>
+          ))}
+        </div>
       )}
       {adaptive && visits !== original && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-muted">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}
             {validVisits(recorded) ? ` · recorded ${original}` : ""}
@@ -183,27 +153,54 @@ export function InlineGpAdjustment({
           >
             Reset to {original} {original === 1 ? "visit" : "visits"}
           </button>
-          {annualInputs && onRerunAnnual && annualEligible === "comparable" && (
-            <button
-              type="button"
-              className="min-h-11 rounded-xs font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onClick={() => {
-                const text = composeAnnualRerun(annualInputs, visits);
-                if (text) onRerunAnnual(text);
-              }}
-            >
-              Recalculate the full year
-            </button>
+
+          {handoff && outcome.first !== null && (
+            <details key={JSON.stringify([ids, visits])} className="w-full">
+              <summary className="min-h-11 cursor-pointer py-2 text-accent">
+                Review full-year inputs
+              </summary>
+              <Review inputs={handoff.inputs} visits={visits} />
+              <button
+                type="button"
+                onClick={handoff.submit}
+                className="min-h-11 font-medium text-accent"
+              >
+                Recalculate the full year
+              </button>
+              {handoff.problem && <p role="status">{handoff.problem}</p>}
+            </details>
           )}
         </div>
       )}
-      {annualInputs && annualEligible !== null && annualEligible !== "comparable" && (
-        <p className="mt-1 text-pretty text-caption text-ink-muted">
-          {annualEligible === "outside-results"
-            ? "One of these plans is outside the returned results, so a full-year rerun cannot compare both."
-            : "These plans cannot be repriced for a full year."}
-        </p>
+    </div>
+  );
+}
+
+function Review({ inputs: i, visits }: { inputs: AnnualRerunInputs; visits: number }) {
+  return (
+    <div className="space-y-1 text-body text-ink">
+      <p>
+        GP visits change from {i.gpVisitsPerYear} to {visits}. Other inputs stay the same. Saving
+        the original offer does not save this preview.
+      </p>
+      <p>
+        Adults {i.adults ?? 1} · Children {i.children}
+        {i.childAges?.length ? " (ages " + i.childAges.join(", ") + ")" : ""}
+      </p>
+      {i.ageYears !== undefined && <p>Member age {i.ageYears}</p>}
+      {i.creditableCoverYears !== undefined && <p>Previous cover {i.creditableCoverYears} years</p>}
+      <p>
+        Specialist visits {i.specialistVisitsPerYear} · Admissions {i.admissionsPerYear}
+      </p>
+      {i.chronicMonthlyZar !== undefined && (
+        <p>Monthly chronic medicine {formatZar(i.chronicMonthlyZar)}</p>
       )}
+      {i.maxMonthlyBudgetZar !== undefined && (
+        <p>Monthly budget {formatZar(i.maxMonthlyBudgetZar)}</p>
+      )}
+      {i.providers?.length && <p>Schemes {i.providers.join(", ")}</p>}
+      {i.tiers?.length && <p>Plan types {i.tiers.join(", ")}</p>}
+      {i.limit !== undefined && <p>Up to {i.limit} results. A plan may fall outside the list.</p>}
     </div>
   );
 }

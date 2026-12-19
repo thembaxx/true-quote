@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowClockwise } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import { useDeskBusy, useStreaming } from "@/components/streaming-context";
 import { Button } from "@/components/ui/Button";
 import { dispatchRefineQuery } from "@/lib/refine-event";
@@ -32,7 +32,7 @@ export function RefineButton({
   return (
     <Button
       variant={variant}
-      icon={<ArrowClockwise aria-hidden className="size-4" />}
+      icon={<ArrowUpRight aria-hidden className="size-4" weight="bold" />}
       disabled={streaming || deskBusy}
       onClick={() => {
         if (onPress) onPress();

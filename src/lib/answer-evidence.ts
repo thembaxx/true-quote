@@ -11,6 +11,7 @@
  * never revive rejected evidence — a turn that failed its check reports the
  * failure, and the callers route it to the existing blocked path.
  */
+import { viewPolicy } from "./view-flags";
 import type { Spec } from "@json-render/core";
 import { isToolUIPart, type UIMessage } from "ai";
 import { resolveRenderedSpec } from "@/lib/deterministic-spec";
@@ -30,7 +31,8 @@ export function resolveAnswerSpec(
   parts: readonly CheckPart[],
   options: { builderOnly?: boolean } = {},
 ): Spec | null {
-  return resolveRenderedSpec(modelSpec, parts, options);
+  const strict = options.builderOnly ?? viewPolicy(parts).builderOnly;
+  return resolveRenderedSpec(modelSpec, parts, { builderOnly: strict });
 }
 
 export interface AnswerEvidence {
@@ -106,9 +108,15 @@ export function readAnswerEvidence(input: {
   pending?: boolean;
   halted?: boolean;
 }): AnswerEvidence {
-  const { parts, modelSpec, builderOnly = false, pending = false, halted = false } = input;
+  const {
+    parts,
+    modelSpec,
+    builderOnly = viewPolicy(input.parts).builderOnly,
+    pending = false,
+    halted = false,
+  } = input;
   const checkParts = parts as readonly CheckPart[];
-  const spec = resolveAnswerSpec(modelSpec, checkParts, { builderOnly });
+  const spec = pending || halted ? null : resolveAnswerSpec(modelSpec, checkParts, { builderOnly });
   const checkable = spec ? specIsCheckable(spec) : false;
   // A half-streamed spec reads as missing figures, so only a finished turn is
   // checked; the check runs on any resolved spec, and the inline projection
@@ -125,7 +133,7 @@ export function readAnswerEvidence(input: {
     if (error.productId) blocked.add(error.productId);
   }
 
-  const toolCalls = readToolCalls(parts);
+  const toolCalls = pending || halted ? [] : readToolCalls(parts);
   const singleCall =
     toolCalls.length === 1 ? { tool: toolCalls[0].tool, inputs: toolCalls[0].inputs } : undefined;
 

@@ -44,7 +44,10 @@ import { staleCategories } from "@/lib/freshness-guard";
 import { readSpend, tryReserveModelTurn } from "@/lib/spend-guard";
 import { readEvents } from "@/lib/event-store";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
-import { isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
+import { gpRequestSchema } from "@/lib/annual-handoff";
+import { verifiedAnnualRequest } from "@/lib/annual-proof";
+import { gpPilotEnabled } from "@/lib/kill-switch";
+import { waitForTurn, isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
 import {
@@ -205,6 +208,35 @@ export function createGenerateHandler(
       .map((message) =>
         message.parts.map((part) => (part.type === "text" ? part.text : "")).join(" "),
       );
+    const last = messages.at(-1);
+    const rawRequest =
+      last?.role === "user"
+        ? (last.metadata as { gpRequest?: unknown } | undefined)?.gpRequest
+        : undefined;
+    const adaptiveGp = gpPilotEnabled(body.id);
+    const rerun = gpRequestSchema.safeParse(rawRequest);
+    let verifiedArgs = null;
+    if (rawRequest !== undefined) {
+      if (!adaptiveGp || !rerun.success)
+        return Response.json(
+          { error: "This adjustment is unavailable. Start a fresh comparison." },
+          { status: 409 },
+        );
+      const source = messages.at(-2);
+      const recorded =
+        source?.role === "assistant" && source.id === rerun.data.source
+          ? await waitForTurn(source.id)
+          : null;
+      verifiedArgs = verifiedAnnualRequest(body.id, rerun.data, recorded, source?.parts ?? []);
+      if (!verifiedArgs)
+        return Response.json(
+          {
+            error:
+              "The original plans or inputs could not be verified. Run the original comparison again.",
+          },
+          { status: 409 },
+        );
+    }
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
     const evidenceText = userTexts.join("\n");
     // Effective selection: a bare continuation ("make that 3 adults") names
@@ -213,6 +245,7 @@ export function createGenerateHandler(
     // selection, or a follow-up could bypass a paused category that the
     // deterministic parser (which reads the whole transcript) still prices.
     const selectedTools = ((): ReturnType<typeof toolsForText> => {
+      if (verifiedArgs) return ["planMedicalYear"];
       const latestTools = toolsForText(latestUserText);
       if (latestTools.length > 0) return latestTools;
       for (let index = userTexts.length - 2; index >= 0; index -= 1) {
@@ -312,15 +345,18 @@ export function createGenerateHandler(
     // emit their card deterministically server-side instead of spending a
     // model call on a fixed form whose emission varied by run. A paused or
     // stale category takes the same path, before intake asks.
-    const gateCard = gateCardFor({
-      missing,
-      unpriceable,
-      beyondRange,
-      network: networkQuestion(latestUserText),
-      tools: selectedTools,
-      pausedLabel: manualPaused ? CATEGORY_LABEL[manualPaused] : undefined,
-      staleLabel: staleCategory ? CATEGORY_LABEL[staleCategory] : undefined,
-    });
+    const gateCard =
+      verifiedArgs && !pausedCategory
+        ? null
+        : gateCardFor({
+            missing,
+            unpriceable,
+            beyondRange,
+            network: networkQuestion(latestUserText),
+            tools: selectedTools,
+            pausedLabel: manualPaused ? CATEGORY_LABEL[manualPaused] : undefined,
+            staleLabel: staleCategory ? CATEGORY_LABEL[staleCategory] : undefined,
+          });
 
     let journalBreached = false;
     if (!pausedCategory && selectedCategories.length === 1) {
@@ -343,16 +379,18 @@ export function createGenerateHandler(
             journalBreached,
           })
         : "model";
-    const builderOnly = surface === "builder-only";
+    const builderOnly = !gateCard && (surface === "builder-only" || !!verifiedArgs);
 
     const intent =
-      !gateCard &&
-      surface !== "paused" &&
-      !conceptual &&
-      !(declined && !declinedButPriceable) &&
-      !mixedKindRefusal
-        ? parseIntent(userTexts)
-        : null;
+      verifiedArgs && !gateCard
+        ? { tool: "planMedicalYear" as const, category: "medical" as const, args: verifiedArgs }
+        : !gateCard &&
+            surface !== "paused" &&
+            !conceptual &&
+            !(declined && !declinedButPriceable) &&
+            !mixedKindRefusal
+          ? parseIntent(userTexts)
+          : null;
 
     // Either model key can answer a model turn: Google normally, Flovia
     // when it is the only key configured or after retirement. Gate and
@@ -506,7 +544,21 @@ export function createGenerateHandler(
       return null;
     });
 
-    const rendered = pipeJsonRender(uiStream);
+    const policy = {
+      builderOnly,
+      adaptiveGp: adaptiveGp && !!journal,
+      ...(rerun.success && !gateCard ? { rerun: rerun.data } : {}),
+    };
+    const rendered = pipeJsonRender(uiStream).pipeThrough(
+      new TransformStream({
+        transform(chunk, controller) {
+          controller.enqueue(chunk);
+          if (chunk.type === "start" && (policy.builderOnly || policy.adaptiveGp)) {
+            controller.enqueue({ type: "data-view-policy", data: policy });
+          }
+        },
+      }),
+    );
     if (!journal) {
       return createUIMessageStreamResponse({ stream: rendered });
     }

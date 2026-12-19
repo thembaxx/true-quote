@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight, Check, Eye } from "@phosphor-icons/react";
+import { CaretRight, Check } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -279,7 +279,7 @@ export function AnnualCostCard({
         )}
       </div>
 
-      <div data-card-action="" className="mt-3 border-t border-line/80 pt-3">
+      <div data-card-action="" className="mt-4">
         <motion.button
           type="button"
           onClick={open}
@@ -298,7 +298,6 @@ export function AnnualCostCard({
               : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
           }`}
         >
-          <Eye aria-hidden className="size-4" />
           View details
           <CaretRight
             aria-hidden

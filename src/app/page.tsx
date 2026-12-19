@@ -31,12 +31,13 @@ const FocusedAnswer = dynamic(() =>
 );
 const AssistantReply = dynamic(
   () => import("@/components/AssistantReply").then((m) => m.AssistantReply),
-  { ssr: false },
+  { ssr: false, loading: () => <ReplyByline activity="Loading reply" /> },
 );
 const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
 import { BrandMark, Wordmark } from "@/components/brand";
+import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
@@ -815,14 +816,8 @@ function DeskSession({ switched }: { switched: boolean }) {
     void loadBuildSpec()
       .then((buildSpec) => {
         if (cancelled) return;
-        const spec = buildSpec(assistant.parts);
-        let report: ReturnType<typeof verifySpec> | null = null;
-        if (spec && specIsCheckable(spec)) {
-          const rendered = resolveAnswerSpec(spec, assistant.parts);
-          if (rendered && specIsCheckable(rendered)) {
-            report = verifySpec(rendered, assistant.parts);
-          }
-        }
+        const spec = resolveAnswerSpec(buildSpec(assistant.parts), assistant.parts);
+        const report = spec && specIsCheckable(spec) ? verifySpec(spec, assistant.parts) : null;
         let previous = null;
         if (report?.ok && previousPriced) {
           const prior = resolveAnswerSpec(buildSpec(previousPriced.parts), previousPriced.parts);
@@ -1773,6 +1768,28 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   question={refillText}
                                 >
                                   <AssistantReply
+                                    onAnnualRequest={
+                                      isLatest && !busy && !error
+                                        ? (gpRequest) => {
+                                            if (
+                                              !navigator.onLine ||
+                                              gpRequest.source !== message.id
+                                            )
+                                              return false;
+                                            shouldScroll.current = true;
+                                            setStoppedTurn(false);
+                                            setWhatIfOpen(false);
+                                            void sendMessage({
+                                              text:
+                                                "Recalculate the full medical aid year with " +
+                                                gpRequest.visits +
+                                                " GP visits.",
+                                              metadata: { gpRequest },
+                                            });
+                                            return true;
+                                          }
+                                        : undefined
+                                    }
                                     onSelectedOffer={rememberSelectedOffer}
                                     message={message}
                                     isLatest={isLatest}
@@ -1799,6 +1816,9 @@ function DeskSession({ switched }: { switched: boolean }) {
                           );
                         })}
 
+                        {busy && messages.at(-1)?.role === "user" && (
+                          <ReplyByline activity="Reading your question" />
+                        )}
                         {status === "ready" &&
                           latestHalted &&
                           !latestAwaitingDetails &&

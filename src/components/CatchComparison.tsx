@@ -2,7 +2,7 @@
 
 import { CaretDown } from "@phosphor-icons/react";
 import type { InlineOffer } from "@/lib/inline-result";
-import { keepMoneyTogether } from "@/lib/keep-money";
+import { CatchText } from "@/components/ui/CatchText";
 
 /**
  * The leading catch of every option on one screen, before any price. Built
@@ -17,14 +17,14 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
         Compare catches across all {offers.length} options{" "}
         <CaretDown aria-hidden className="shrink-0" />
       </summary>
-      <ul className="mt-1 flex flex-col divide-y divide-catch/20 rounded-input bg-catch-soft/55 px-3.5">
+      <ul className="quote-conditions mt-1 flex flex-col divide-y divide-catch/20 rounded-input bg-catch-soft/55 px-3.5">
         {offers.map((offer) => (
           <li key={offer.productId} className="py-3">
-            <p className="text-footnote font-semibold text-ink">
+            <p className="text-callout font-semibold text-ink">
               {offer.provider} · {offer.name}
             </p>
             <p className="mt-1 text-pretty text-callout text-ink">
-              {keepMoneyTogether(offer.finePrintCatch)}
+              <CatchText text={offer.finePrintCatch} />
             </p>
           </li>
         ))}

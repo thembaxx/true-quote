@@ -3,15 +3,12 @@
 // request validates against the tool schema, and both named plans must be in
 // the returned offers before they are compared. Pure logic, no model.
 import { describe, expect, it } from "vitest";
-import { parseIntent } from "@/lib/intent";
 import {
   annualEligibility,
   bothOfferIdsPresent,
   composeAnnualRerun,
   confirmedAnnualInputs,
 } from "@/lib/annual-handoff";
-import { presentation } from "@/lib/presentation";
-import { composeIntent, DEFAULT_PROFILE } from "@/lib/profile";
 import type { InlineOffer } from "@/lib/inline-result";
 
 const call = {
@@ -70,94 +67,24 @@ describe("confirmedAnnualInputs", () => {
 });
 
 describe("composeAnnualRerun", () => {
-  it("rebuilds a complete request with the new count and preserved inputs", () => {
-    const confirmed = confirmedAnnualInputs(call)!;
-    const text = composeAnnualRerun(confirmed, 12);
-    expect(text).not.toBeNull();
-    expect(text).toContain("- gpVisitsPerYear: 12");
-    expect(text).toContain("- chronicMonthlyZar: R1");
-    expect(text).toContain("- children: 2");
-  });
-
-  it("routes back to planMedicalYear with every typed input intact", () => {
-    const confirmed = confirmedAnnualInputs(call)!;
-    const text = composeAnnualRerun(confirmed, 12)!;
-    const routed = parseIntent([text]);
-    expect(routed?.tool).toBe("planMedicalYear");
-    expect(routed?.args).toMatchObject({
-      children: 2,
-      childAges: [8, 8],
-      adults: 2,
-      gpVisitsPerYear: 12,
-      specialistVisitsPerYear: 2,
-      admissionsPerYear: 0,
-      chronicMonthlyZar: 1234,
-    });
-  });
-
-  it("refuses an invalid count", () => {
-    const confirmed = confirmedAnnualInputs(call)!;
-    expect(composeAnnualRerun(confirmed, 25)).toBeNull();
-    expect(composeAnnualRerun(confirmed, -1)).toBeNull();
-    expect(composeAnnualRerun(confirmed, 1.5)).toBeNull();
-  });
-
-  // CodeRabbit (major): the handoff must not silently drop or replace a
-  // confirmed input on the way to a tool call. Replay a full accepted annual
-  // call, change only the GP count, and require every other label intact.
-  it("changes only the GP count and preserves every other confirmed input", () => {
-    const full = {
-      tool: "planMedicalYear",
-      inputs: {
-        children: 0,
-        adults: 2,
-        ageYears: 50,
-        creditableCoverYears: 10,
-        maxMonthlyBudgetZar: 6000,
-        gpVisitsPerYear: 4,
-        specialistVisitsPerYear: 0,
-        admissionsPerYear: 0,
-        chronicMonthlyZar: 750,
-      },
-    };
-    const confirmed = confirmedAnnualInputs(full)!;
-    const text = composeAnnualRerun(confirmed, 6)!;
-    const routed = parseIntent([text]);
-    expect(routed?.tool).toBe("planMedicalYear");
-    expect(routed?.args).toMatchObject({
-      children: 0,
-      adults: 2,
+  it.each([0, 7, 24])("changes only the count to %i", (visits) => {
+    const inputs = {
+      ...call.inputs,
+      maxMonthlyBudgetZar: 3456.78,
+      chronicMonthlyZar: 1234.56,
+      providers: ["Bonitas"],
+      tiers: ["hospital-only"],
+      limit: 2,
       ageYears: 50,
       creditableCoverYears: 10,
-      maxMonthlyBudgetZar: 6000,
-      gpVisitsPerYear: 6,
-      specialistVisitsPerYear: 0,
-      admissionsPerYear: 0,
-      chronicMonthlyZar: 750,
-    });
+    };
+    const base = confirmedAnnualInputs({ ...call, inputs })!;
+    expect(composeAnnualRerun(base, visits)).toEqual({ ...inputs, gpVisitsPerYear: visits });
+    expect(base.gpVisitsPerYear).toBe(9);
   });
-
-  it("survives the profile context composeIntent appends", () => {
-    const confirmed = confirmedAnnualInputs(call)!;
-    const text = composeAnnualRerun(confirmed, 12)!;
-    const routed = parseIntent([composeIntent(text, DEFAULT_PROFILE)]);
-    expect(routed?.tool).toBe("planMedicalYear");
-    expect(routed?.args).toMatchObject({
-      children: 2,
-      gpVisitsPerYear: 12,
-      chronicMonthlyZar: 1234,
-    });
-  });
-});
-
-describe("the handoff is a real request, not a local follow-up", () => {
-  it("is not intercepted by the presentation focus path", () => {
-    // submitIntent only keeps a question local when presentation() resolves a
-    // focus; the annual rerun must fall through to an actual tool call.
-    expect(
-      presentation("What would my whole year of medical aid cost?", "turn-1", undefined),
-    ).toBeNull();
-  });
+  it.each([-1, 1.5, 25])("refuses %i", (visits) =>
+    expect(composeAnnualRerun(confirmedAnnualInputs(call)!, visits)).toBeNull(),
+  );
 });
 
 describe("both plans present before comparing", () => {

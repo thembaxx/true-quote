@@ -1,14 +1,13 @@
 "use client";
 
-import { BrandMark } from "@/components/brand";
+import { ReplyByline } from "@/components/ReplyByline";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
-import { ArrowClockwise, CaretDown, ChatCircleDots, WarningCircle } from "@phosphor-icons/react";
-import { Dots } from "@/components/ui/Dots";
+import { ArrowClockwise, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
 import {
   Accordion,
   AccordionContent,
@@ -50,7 +49,9 @@ import { keepMoneyTogether } from "@/lib/keep-money";
 import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
 import { confirmedAnnualInputs } from "@/lib/annual-handoff";
-import { ADAPTIVE_GP_VIEW_ENABLED } from "@/lib/view-flags";
+import { viewPolicy } from "@/lib/view-flags";
+import type { GpRequest } from "@/lib/annual-handoff";
+import { GpSession, AnnualResult } from "./GpSession";
 
 function ResultDetails({ label, children }: { label?: string; children: ReactNode }) {
   const [visited, setVisited] = useState(false);
@@ -87,6 +88,7 @@ export function AssistantReply({
   onChangeDetails,
   stated,
   refillText,
+  onAnnualRequest,
   onSelectedOffer,
 }: {
   message: UIMessage;
@@ -105,6 +107,7 @@ export function AssistantReply({
   stated?: IntakeAnswers;
   /** The person's ask for this turn, so an empty deck can refill the composer with it. */
   refillText?: string;
+  onAnnualRequest?: (request: GpRequest) => boolean;
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const intake = useIntake();
@@ -228,8 +231,12 @@ export function AssistantReply({
   // figure, and a presentation failure keeps the existing checked view. The
   // view-specific flag off restores the original reply without rewriting any
   // recorded turn.
+  const policy = viewPolicy(message.parts);
+  const singleCall = evidence.singleCall;
+  const annualInputs = confirmedAnnualInputs(singleCall);
+  const [gpRequested, requestGp] = useState(false);
   const gpPlan = selectAnswerPlan({
-    question: refillText ?? null,
+    question: gpRequested ? "Compare GP visits" : (refillText ?? null),
     category: inline?.best?.category ?? null,
     offerCount: inline?.offers.length ?? 0,
     pairResolvable: medical && (inline?.offers.length ?? 0) > 1,
@@ -237,17 +244,16 @@ export function AssistantReply({
     pending: pendingEarly,
     halted,
     verified: checked,
-    flagEnabled: ADAPTIVE_GP_VIEW_ENABLED,
+    canReprice: !!annualInputs,
+    flagEnabled:
+      policy.adaptiveGp &&
+      !!singleCall &&
+      ["planMedicalYear", "searchMedicalPlans"].includes(singleCall.tool) &&
+      !!inline?.offers.every(
+        (o) => o.category === "medical" && !!o.finePrintCatch && !blocked.has(o.productId),
+      ),
   });
   const adaptiveGp = gpPlan.plan?.view === "pair";
-
-  const singleCall = toolCalls.length === 1 ? toolCalls[0] : undefined;
-  // The confirmed annual inputs behind an eligible medical-year turn, so the
-  // inline GP view can offer a validated full-year rerun. A presentation choice
-  // only: the rerun still goes through the existing typed flow and verification.
-  const annualInputs =
-    adaptiveGp && singleCall?.tool === "planMedicalYear" ? confirmedAnnualInputs(singleCall) : null;
-  const onRerunAnnual = (text: string) => dispatchRefineQuery(text);
   const household = useMemo(() => {
     if (!checked || blocked.has("*") || singleCall?.tool !== "planHousehold") return null;
     const part = message.parts.find((entry) => entry.type === "tool-planHousehold");
@@ -303,8 +309,8 @@ export function AssistantReply({
   const composed = Boolean(household || comparison);
   const adjustmentContext =
     checked &&
-    isLatest &&
-    !checkBudget &&
+    (isLatest || adaptiveGp) &&
+    (!checkBudget || adaptiveGp) &&
     !household &&
     singleCall &&
     inline &&
@@ -359,6 +365,7 @@ export function AssistantReply({
         onClick={() => dispatchRefineQuery(suggestion[1])}
       >
         {suggestion[0]}
+        <ArrowUpRight aria-hidden className="ml-1.5 size-4 shrink-0" weight="bold" />
       </button>
     ) : null;
   const sideBySideAction =
@@ -382,7 +389,7 @@ export function AssistantReply({
   // it does not belong on the verified path — it gets the retry affordance.
   const emptyTurn = !pending && !text && !spec && !renderedSpec;
 
-  const statusText = pending
+  const activity = pending
     ? hasToolActivity
       ? toolCalls.length > 0
         ? "Preparing your comparison"
@@ -390,140 +397,150 @@ export function AssistantReply({
       : text
         ? "Writing your reply"
         : "Reading your question"
-    : halted
-      ? "Stopped early"
-      : awaitingDetails
-        ? "A few details are needed"
-        : null;
+    : undefined;
 
   return (
-    <OfferDetailProvider>
-      <article className="assistant-turn relative flex flex-col gap-4">
-        <div
-          data-quote-byline={showInline ? inline?.best?.category : undefined}
-          className="flex max-w-[34rem] items-center gap-2 text-footnote text-ink-muted"
-        >
-          <BrandMark className="size-6" />
-          <span className="font-semibold text-ink">QuoteDesk</span>
-          {showInline && inline?.best && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{inline.best.category === "credit" ? "Credit estimate" : "Comparison"}</span>
-            </>
-          )}
-        </div>
-        {showInline &&
-          inline?.best?.category === "credit" &&
-          /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
-            <p className="max-w-[34rem] text-callout text-catch">
-              This estimate uses personal loan rates. We don’t have vehicle finance rates.
+    <GpSession
+      enabled={adaptiveGp}
+      turnId={message.id}
+      offers={inline?.offers ?? []}
+      recorded={annualInputs?.gpVisitsPerYear ?? initialVisits ?? 0}
+      request={policy.rerun}
+      inputs={gpPlan.plan?.primary === "review_annual_inputs" ? annualInputs : null}
+      send={onAnnualRequest}
+    >
+      <OfferDetailProvider>
+        <article className="assistant-turn relative flex flex-col gap-4">
+          <ReplyByline
+            activity={activity}
+            category={showInline ? inline?.best?.category : undefined}
+          />
+          {showInline &&
+            inline?.best?.category === "credit" &&
+            /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
+              <p className="max-w-[34rem] text-callout text-catch">
+                This estimate uses personal loan rates. We don’t have vehicle finance rates.
+              </p>
+            )}
+          {changed.length > 0 && (
+            <p role="status" className="text-body text-catch">
+              Rate source changed · {changed.join(", ")}. These figures belong to an earlier
+              comparison. Ask again for current terms before choosing.
             </p>
           )}
-        {changed.length > 0 && (
-          <p role="status" className="text-body text-catch">
-            Rate source changed · {changed.join(", ")}. These figures belong to an earlier
-            comparison. Ask again for current terms before choosing.
-          </p>
-        )}
-        {statusText && (
-          <p
-            role="status"
-            className={
-              awaitingDetails && !halted
-                ? "sr-only"
-                : `flex items-center gap-2 text-body ${halted ? "text-catch" : "text-ink-muted"}`
-            }
-          >
-            {pending ? (
-              <Dots tone="accent" />
-            ) : halted ? (
+          {!pending && halted ? (
+            <p role="status" className="flex items-center gap-2 text-body text-catch">
               <WarningCircle aria-hidden className="size-4" />
-            ) : (
-              <ChatCircleDots aria-hidden className="size-4" />
-            )}
-            {statusText}
-          </p>
-        )}
+              Stopped early
+            </p>
+          ) : awaitingDetails ? (
+            <p role="status" className="sr-only">
+              A few details are needed
+            </p>
+          ) : null}
 
-        {report && !report.ok && (
-          <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />
-        )}
+          {report && !report.ok && (
+            <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />
+          )}
 
-        {emptyTurn && onRetry ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
-            <p className="text-body text-ink-muted">The reply came back empty.</p>
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={retrying}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <ArrowClockwise aria-hidden className="size-4" />
-              {retrying ? "Retrying" : "Retry this reply"}
-            </button>
-          </div>
-        ) : null}
+          {emptyTurn && onRetry ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
+              <p className="text-body text-ink-muted">The reply came back empty.</p>
+              <button
+                type="button"
+                onClick={onRetry}
+                disabled={retrying}
+                className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <ArrowClockwise aria-hidden className="size-4" />
+                {retrying ? "Retrying" : "Retry this reply"}
+              </button>
+            </div>
+          ) : null}
 
-        <VerifiedScope blocked={blocked} turnId={message.id}>
-          <StreamingScope streaming={streaming}>
-            {/* The reply column is the container the short-answer panel
+          <VerifiedScope blocked={blocked} turnId={message.id}>
+            <StreamingScope streaming={streaming}>
+              {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-            <div className="reply-column space-y-4 empty:hidden">
-              {household ? (
-                <HouseholdDecision
-                  key={message.id}
-                  output={household}
-                  turnId={message.id}
-                  onRecheck={isLatest && !retrying ? onRetry : undefined}
-                />
-              ) : comparison ? (
-                <DecisionAnswer
-                  key={message.id}
-                  {...comparison}
-                  turnId={message.id}
-                  gp={singleCall?.tool === "searchMedicalPlans" && !checkBudget && !comparePair}
-                  initialVisits={initialVisits}
-                  adaptiveGp={adaptiveGp}
-                  annualInputs={annualInputs}
-                  onRerunAnnual={onRerunAnnual}
-                  pair={comparePair}
-                  loan={!checkBudget && !comparePair ? loan : undefined}
-                  insurance={
-                    adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
-                  }
-                  budget={budget}
-                  checkBudget={checkBudget && !comparePair}
-                  onSelectedOffer={onSelectedOffer}
-                />
-              ) : null}
-              {composed && text ? (
-                <Accordion type="single" collapsible className="review-disclosure">
-                  <AccordionItem value="written">
-                    <AccordionTrigger className="py-3 text-body text-accent">
-                      Read the written reply
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <AIResponse
-                        content={keepMoneyTogether(text)}
-                        status="complete"
-                        className="min-w-0"
-                        onRegenerate={onRetry && !retrying ? onRetry : undefined}
-                      >
-                        <AIResponseContent />
-                        <AIResponseActions />
-                      </AIResponse>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-              ) : !composed && text ? (
-                <AIResponse
-                  content={keepMoneyTogether(text)}
-                  status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-                  className="min-w-0"
-                  onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
-                >
-                  <AIResponseContent />
-                  {showInline && inline && (
+              <div className="reply-column space-y-4 empty:hidden">
+                {checked && policy.rerun && (
+                  <AnnualResult
+                    request={policy.rerun}
+                    offers={inline?.offers ?? []}
+                    count={annualInputs?.gpVisitsPerYear}
+                  />
+                )}
+                {household ? (
+                  <HouseholdDecision
+                    key={message.id}
+                    output={household}
+                    turnId={message.id}
+                    onRecheck={isLatest && !retrying ? onRetry : undefined}
+                  />
+                ) : comparison ? (
+                  <DecisionAnswer
+                    key={message.id}
+                    {...comparison}
+                    turnId={message.id}
+                    gp={
+                      singleCall?.tool === "searchMedicalPlans" &&
+                      (adaptiveGp || (!checkBudget && !comparePair))
+                    }
+                    initialVisits={initialVisits}
+                    adaptiveGp={adaptiveGp}
+                    pair={comparePair}
+                    loan={!checkBudget && !comparePair ? loan : undefined}
+                    insurance={
+                      adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
+                    }
+                    budget={budget}
+                    checkBudget={checkBudget && !comparePair}
+                    onSelectedOffer={onSelectedOffer}
+                  />
+                ) : null}
+                {composed && text ? (
+                  <Accordion type="single" collapsible className="review-disclosure">
+                    <AccordionItem value="written">
+                      <AccordionTrigger className="py-3 text-body text-accent">
+                        Read the written reply
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <AIResponse
+                          content={keepMoneyTogether(text)}
+                          status="complete"
+                          className="min-w-0"
+                          onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                        >
+                          <AIResponseContent />
+                          <AIResponseActions />
+                        </AIResponse>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                ) : !composed && text ? (
+                  <AIResponse
+                    content={keepMoneyTogether(text)}
+                    status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                    className="min-w-0"
+                    onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+                  >
+                    <AIResponseContent />
+                    {showInline && inline && (
+                      <InlineResult
+                        summary={inline}
+                        adjustmentContext={adjustmentContext}
+                        primaryAction={compareAllAction}
+                        secondaryAction={inlineSecondaryAction}
+                        turnId={message.id}
+                        adaptiveGp={adaptiveGp}
+                      />
+                    )}
+                    {!pending && <AIResponseActions />}
+                  </AIResponse>
+                ) : (
+                  !composed &&
+                  showInline &&
+                  inline && (
                     <InlineResult
                       summary={inline}
                       adjustmentContext={adjustmentContext}
@@ -531,169 +548,166 @@ export function AssistantReply({
                       secondaryAction={inlineSecondaryAction}
                       turnId={message.id}
                       adaptiveGp={adaptiveGp}
-                      annualInputs={annualInputs}
-                      onRerunAnnual={onRerunAnnual}
                     />
-                  )}
-                  {!pending && <AIResponseActions />}
-                </AIResponse>
-              ) : (
-                !composed &&
-                showInline &&
-                inline && (
-                  <InlineResult
-                    summary={inline}
-                    adjustmentContext={adjustmentContext}
-                    primaryAction={compareAllAction}
-                    secondaryAction={inlineSecondaryAction}
-                    turnId={message.id}
-                    adaptiveGp={adaptiveGp}
-                    annualInputs={annualInputs}
-                    onRerunAnnual={onRerunAnnual}
-                  />
-                )
-              )}
-              {/* The derived next moves sit inside the answer's flow, under
+                  )
+                )}
+                {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
+                  <button
+                    type="button"
+                    onClick={() => requestGp(true)}
+                    className="min-h-11 text-body text-accent"
+                  >
+                    Choose plans for a GP comparison
+                  </button>
+                )}
+                {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
-              {!composed &&
-                checked &&
-                isLatest &&
-                !working &&
-                showInline &&
-                inline &&
-                !blocked.has("*") && <NextMoves summary={inline} />}
-            </div>
+                {!composed &&
+                  checked &&
+                  isLatest &&
+                  !working &&
+                  showInline &&
+                  inline &&
+                  !blocked.has("*") && <NextMoves summary={inline} />}
+              </div>
 
-            {/* One measured slot for placeholder and deck: the height springs
-                from the skeleton's to the deck's instead of jumping when the
-                real cards replace it (see DeckSlot). The skeleton covers the
-                priced turn from tool activity onward — tools running before
-                any spec streams, then a spec still resolving — and stays
-                away from prose-only turns and decks suppressed for an
-                inline summary (checkable specs render or summarise directly). */}
-            <DeckSlot skeleton={pending && (spec || hasToolActivity) ? <ResultSkeleton /> : null}>
-              {(showDeck || composed) && (!collapsibleDeck || comparisonOpen) && renderedSpec && (
-                <ResultDetails
-                  label={
-                    household
-                      ? "See the original household breakdown"
-                      : comparison
-                        ? "See all offer details"
-                        : undefined
-                  }
-                >
-                  <div
-                    id={deckId}
-                    data-answer-comparison={collapsibleDeck ? "" : undefined}
-                    tabIndex={-1}
-                    className="scroll-mt-4 focus-visible:outline-accent"
-                  >
-                    <IntakeProvider
-                      chatId={intake.chatId}
-                      messageId={message.id}
-                      onSubmit={intake.onSubmit}
-                      onDecline={intake.onDecline}
-                      profile={intake.profile}
-                      busy={intake.busy}
-                      stated={stated}
-                      refillText={refillText}
+              {/* Reserve room for a priced answer, never for an intake form. */}
+              <DeckSlot
+                skeleton={
+                  pending && !hasIntake && (spec || hasToolActivity) ? <ResultSkeleton /> : null
+                }
+              >
+                {!pending &&
+                  !halted &&
+                  (showDeck || composed) &&
+                  (!collapsibleDeck || comparisonOpen) &&
+                  renderedSpec && (
+                    <ResultDetails
+                      label={
+                        household
+                          ? "See the original household breakdown"
+                          : comparison
+                            ? "See all offer details"
+                            : undefined
+                      }
                     >
-                      <ReplyRecovery pending={streaming} question={refillText}>
-                        <InlineAnswerProvider
-                          value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
+                      <div
+                        id={deckId}
+                        data-answer-comparison={collapsibleDeck ? "" : undefined}
+                        tabIndex={-1}
+                        className="scroll-mt-4 focus-visible:outline-accent"
+                      >
+                        <IntakeProvider
+                          chatId={intake.chatId}
+                          messageId={message.id}
+                          onSubmit={intake.onSubmit}
+                          onDecline={intake.onDecline}
+                          profile={intake.profile}
+                          busy={intake.busy}
+                          stated={stated}
+                          refillText={refillText}
                         >
-                          <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
-                            <Renderer spec={renderedSpec} registry={registry} loading={streaming} />
-                          </JSONUIProvider>
-                        </InlineAnswerProvider>
-                      </ReplyRecovery>
-                    </IntakeProvider>
-                  </div>
+                          <ReplyRecovery pending={streaming} question={refillText}>
+                            <InlineAnswerProvider
+                              value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
+                            >
+                              <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
+                                <Renderer
+                                  spec={renderedSpec}
+                                  registry={registry}
+                                  loading={streaming}
+                                />
+                              </JSONUIProvider>
+                            </InlineAnswerProvider>
+                          </ReplyRecovery>
+                        </IntakeProvider>
+                      </div>
+                    </ResultDetails>
+                  )}
+              </DeckSlot>
+            </StreamingScope>
+            {!pending &&
+              !failedCheck &&
+              !changed.length &&
+              Boolean(text || inline?.offers.length) &&
+              (!renderedCheckable || checked) && (
+                <ReadAloud
+                  id={message.id}
+                  text={replySpeech(
+                    text,
+                    showInline && inline ? inline.offers : [],
+                    caveats.flatMap((c) => c.items),
+                  )}
+                />
+              )}
+
+            {checked &&
+              !failedCheck &&
+              inline?.best &&
+              inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
+                <ResultDetails
+                  label={composed || collapsibleDeck ? "More comparison tools" : undefined}
+                >
+                  {comparison && isLatest && <NextMoves summary={inline} />}
+                  <DecisionTools
+                    priority={
+                      suggestion[1] === "Side by side"
+                        ? "pair"
+                        : suggestion[1] === "Can GP visits change the ranking?"
+                          ? "gp"
+                          : "budget"
+                    }
+                    key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                    storageKey={
+                      intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
+                    }
+                    offers={inline.offers}
+                    comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
+                    inputs={chips.map((chip) => chip.label)}
+                    caveats={caveats.flatMap((c) => c.items)}
+                  />
                 </ResultDetails>
               )}
-            </DeckSlot>
-          </StreamingScope>
-          {!pending &&
-            !failedCheck &&
-            !changed.length &&
-            Boolean(text || inline?.offers.length) &&
-            (!renderedCheckable || checked) && (
-              <ReadAloud
-                id={message.id}
-                text={replySpeech(
-                  text,
-                  showInline && inline ? inline.offers : [],
-                  caveats.flatMap((c) => c.items),
-                )}
-              />
-            )}
+            <OfferDetailSheet />
+          </VerifiedScope>
 
-          {checked &&
-            !failedCheck &&
-            inline?.best &&
-            inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
-              <ResultDetails
-                label={composed || collapsibleDeck ? "More comparison tools" : undefined}
-              >
-                {comparison && isLatest && <NextMoves summary={inline} />}
-                <DecisionTools
-                  priority={
-                    suggestion[1] === "Side by side"
-                      ? "pair"
-                      : suggestion[1] === "Can GP visits change the ranking?"
-                        ? "gp"
-                        : "budget"
-                  }
-                  key={message.id + inline.offers.map((o) => o.productId).join("|")}
-                  storageKey={
-                    intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
-                  }
-                  offers={inline.offers}
-                  comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
-                  inputs={chips.map((chip) => chip.label)}
-                  caveats={caveats.flatMap((c) => c.items)}
-                />
-              </ResultDetails>
-            )}
-          <OfferDetailSheet />
-        </VerifiedScope>
-
-        {caveats.map((props, index) => (
-          <CaveatsCard key={index} title={props.title} items={props.items} />
-        ))}
-        {report?.ok && (
-          <VerificationPill
-            report={report}
-            onRetry={onRetry}
-            retrying={retrying}
-            stale={changed.length > 0}
-            offers={household?.parts ?? inline?.offers ?? []}
-          />
-        )}
-        {chips.length > 0 && (
-          <ResultDetails label="Inputs used">
-            <AssumptionBar
-              call={
-                checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
-                  ? singleCall
-                  : undefined
-              }
-              chips={chips}
-              onChange={onChangeDetails}
-              offers={inline?.offers}
+          {caveats.map((props, index) => (
+            <CaveatsCard key={index} title={props.title} items={props.items} />
+          ))}
+          {report?.ok && (
+            <VerificationPill
+              report={report}
+              onRetry={onRetry}
+              retrying={retrying}
+              stale={changed.length > 0}
+              offers={household?.parts ?? inline?.offers ?? []}
             />
-          </ResultDetails>
-        )}
-        <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
-          <LiveTuner
-            message={message}
-            profile={profile}
-            latest={isLatest}
-            verified={checked && !blocked.has("*")}
-          />
-        </div>
-      </article>
-    </OfferDetailProvider>
+          )}
+          {chips.length > 0 && (
+            <ResultDetails label="Inputs used">
+              <AssumptionBar
+                call={
+                  checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
+                    ? singleCall
+                    : undefined
+                }
+                chips={chips}
+                onChange={onChangeDetails}
+                offers={inline?.offers}
+              />
+            </ResultDetails>
+          )}
+          <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
+            <LiveTuner
+              message={message}
+              profile={profile}
+              latest={isLatest}
+              verified={checked && !blocked.has("*")}
+            />
+          </div>
+        </article>
+      </OfferDetailProvider>
+    </GpSession>
   );
 }

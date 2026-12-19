@@ -18,7 +18,6 @@ import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
 import type { InlineAdjustmentContext, InlineMetric, InlineSummary } from "@/lib/inline-result";
-import type { AnnualRerunInputs } from "@/lib/annual-handoff";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 
@@ -59,8 +58,6 @@ export function InlineResult({
   secondaryAction,
   turnId,
   adaptiveGp,
-  annualInputs,
-  onRerunAnnual,
 }: {
   summary: InlineSummary;
   adjustmentContext?: InlineAdjustmentContext;
@@ -72,10 +69,6 @@ export function InlineResult({
   turnId?: string;
   /** The adaptive GP view is active; off keeps the original inline answer. */
   adaptiveGp?: boolean;
-  /** The confirmed annual inputs, when this turn can be repriced for a year. */
-  annualInputs?: AnnualRerunInputs | null;
-  /** Sends the rebuilt full-year request through the existing refinement flow. */
-  onRerunAnnual?: (text: string) => void;
 }) {
   const reduce = useReducedMotion();
   const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
@@ -172,8 +165,6 @@ export function InlineResult({
         best={best}
         turnId={turnId}
         adaptive={adaptiveGp}
-        annualInputs={annualInputs}
-        onRerunAnnual={onRerunAnnual}
       />
     ) : null;
   const hasActions = Boolean(primaryAction || secondaryAction);

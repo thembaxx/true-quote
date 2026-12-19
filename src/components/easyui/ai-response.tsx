@@ -604,27 +604,17 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   const lastIdx = blocks.length - 1;
   const caretAt = (idx: number) => streaming && idx === lastIdx;
-  const enter = streaming && !reduce ? { opacity: 0.35 } : false;
 
   return (
     <div
       aria-live={streaming ? "polite" : "off"}
       aria-busy={streaming}
-      className={cx("space-y-3 max-w-wide wrap-anywhere text-body text-ink", className)}
+      className={cx("reply-prose max-w-wide wrap-anywhere text-body text-ink", className)}
     >
       {blocks.map((b, idx) => {
         const key = `${idx}-${b.type}`;
         const caret = caretAt(idx) ? <Caret /> : null;
-        const wrap = (node: React.ReactNode) => (
-          <motion.div
-            key={key}
-            initial={enter}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: duration.short, ease: ease.out }}
-          >
-            {node}
-          </motion.div>
-        );
+        const wrap = (node: React.ReactNode) => <div key={key}>{node}</div>;
 
         switch (b.type) {
           case "heading": {
@@ -638,7 +628,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             // h1 and section h2s, deepening from there.
             const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
             return wrap(
-              <Heading className={`${size} pt-2 font-sans font-bold text-ink`}>
+              <Heading
+                className={`${size} text-balance font-sans font-semibold tracking-tight text-ink`}
+              >
                 {renderInline(b.text)}
                 {caret}
               </Heading>,
@@ -658,7 +650,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             return wrap(
               <Tag
                 className={cx(
-                  "space-y-1.5 pl-5 marker:text-ink-subtle",
+                  "space-y-2 pl-5 marker:font-medium marker:text-accent",
                   b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
                 )}
               >
@@ -673,7 +665,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           }
           case "quote":
             return wrap(
-              <blockquote className="border-l-2 border-line pl-4 text-ink-muted ">
+              <blockquote className="border-l-2 border-accent/40 pl-4 text-ink-muted">
                 {renderInline(b.text)}
                 {caret}
               </blockquote>,
@@ -683,7 +675,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           case "table":
             return wrap(
               <div className={`overflow-x-auto rounded-card ${hair}`}>
-                <table className="w-full min-w-[320px] border-collapse text-left text-footnote">
+                <table className="w-full min-w-[320px] border-collapse text-left text-callout tabular-nums">
                   <thead>
                     <tr className={`${wash} text-caption font-medium ${muted}`}>
                       {b.headers.map((h, j) => (

@@ -10,12 +10,12 @@ import { useEffect, useState, useId } from "react";
 import { DecisionBudget } from "@/components/DecisionBudget";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Segmented } from "@/components/ui/Segmented";
+import { useGpSession } from "./GpSession";
 import { InlineGpAdjustment } from "./InlineGpAdjustment";
 import { productSource } from "@/lib/categories";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import type { InlineOffer } from "@/lib/inline-result";
-import type { AnnualRerunInputs } from "@/lib/annual-handoff";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { signal } from "@/lib/quality";
@@ -55,8 +55,6 @@ export function DecisionAnswer({
   checkBudget,
   onSelectedOffer,
   adaptiveGp,
-  annualInputs,
-  onRerunAnnual,
 }: {
   offers: InlineOffer[];
   first: InlineOffer;
@@ -66,10 +64,6 @@ export function DecisionAnswer({
   pair?: boolean;
   /** The adaptive GP view is active; off keeps the original inline answer. */
   adaptiveGp?: boolean;
-  /** The confirmed annual inputs, when this turn can be repriced for a year. */
-  annualInputs?: AnnualRerunInputs | null;
-  /** Sends the rebuilt full-year request through the existing refinement flow. */
-  onRerunAnnual?: (text: string) => void;
   insurance?: Extract<import("@/lib/inline-result").InlineAdjustmentContext, { kind: "insurance" }>;
   loan?: { principalZar: number; termMonths: number };
   budget?: number;
@@ -80,7 +74,11 @@ export function DecisionAnswer({
   const askDescription = useId();
   const draftKey = liveDraftKey(turnId, "decision-option");
   const draft = useScenarioDraft(draftKey);
-  const [id, setId] = useState(() => draftString(draft, "id", first.productId) ?? first.productId);
+  const session = useGpSession();
+  const [localId, setId] = useState(
+    () => draftString(draft, "id", first.productId) ?? first.productId,
+  );
+  const id = session?.ids[0] || localId;
   const [cadence, setCadence] = useCadencePreference();
   const [visits, setVisits] = useState(() =>
     Math.round(draftNumber(draft, "visits", initialVisits, 0, MAX_GP_VISITS)),
@@ -135,6 +133,8 @@ export function DecisionAnswer({
   const ordered = [...offers].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
   function choose(productId: string) {
     signal("decision-option-changed");
+    if (session)
+      session.setPair([productId, productId === session.ids[1] ? session.ids[0] : session.ids[1]]);
     setId(productId);
   }
   return (
@@ -218,8 +218,6 @@ export function DecisionAnswer({
           recorded={initialVisits}
           turnId={turnId}
           adaptive={adaptiveGp}
-          annualInputs={annualInputs}
-          onRerunAnnual={onRerunAnnual}
           onVisitsChange={(next) => {
             if (next !== visits) signal("decision-gp-changed");
             setVisits(next);

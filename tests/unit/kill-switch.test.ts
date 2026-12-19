@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   modelSurfaceFor,
   parseAdaptiveGpView,
+  gpPilotEnabled,
   parseBuilderOnlyCategories,
   parsePausedCategories,
   parseRevertPauseRate,
@@ -160,9 +161,13 @@ describe("signals segmentation and rolling rate", () => {
 });
 
 describe("adaptive GP view flag", () => {
-  it("is on unless explicitly turned off", () => {
-    expect(parseAdaptiveGpView(undefined)).toBe(true);
-    expect(parseAdaptiveGpView("")).toBe(true);
+  it("excludes all chats at zero and rejects invalid percentages", () => {
+    expect(gpPilotEnabled("a", "0")).toBe(false);
+    expect(gpPilotEnabled("a", "101")).toBe(false);
+  });
+  it("requires an explicit opt-in", () => {
+    expect(parseAdaptiveGpView("typo")).toBe(false);
+    expect(parseAdaptiveGpView("")).toBe(false);
     expect(parseAdaptiveGpView("1")).toBe(true);
     expect(parseAdaptiveGpView("0")).toBe(false);
     expect(parseAdaptiveGpView("false")).toBe(false);

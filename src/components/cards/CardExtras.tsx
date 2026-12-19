@@ -332,7 +332,7 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="mb-3 rounded-input bg-catch-soft/60 px-3 py-2.5"
+        className="quote-conditions mb-4 rounded-input bg-catch-soft/60 px-3 py-2.5"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
@@ -366,6 +366,7 @@ export function CatchBlock({
             className="card-sheet-open mt-1.5 inline-flex min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {catchExpanded ? "Show less" : "Read full catch"}
+            <CaretDown aria-hidden className="size-4 shrink-0" />
           </motion.button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { annualProof } from "./annual-proof";
 import { mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -47,6 +48,7 @@ export interface TurnRecord {
   errorCount: number;
   /** The rate-table rows the turn carried, so a lock can be checked later. */
   rows: RateRow[];
+  annualProof?: string;
   /** True when the reply was cut short, so its figures are not evidence of anything. */
   aborted?: boolean;
   /** Desk category the turn priced, when it priced exactly one (plan 037 signals). */
@@ -208,6 +210,8 @@ function turnFrom(
     calls: report.calls,
     errorCount: report.errors.length + (evidence.aborted ? 1 : 0),
     rows: [...grounding.rows.values()],
+    annualProof:
+      report.ok && !evidence.aborted ? annualProof(evidence.turnId, evidence.parts) : undefined,
     aborted: evidence.aborted,
     category: meta.category ?? categoryFromEvidence(evidence),
     path: meta.path,

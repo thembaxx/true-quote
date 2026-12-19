@@ -213,6 +213,32 @@ describe("IntakeCard with stated counts", () => {
 });
 
 describe("intake spec detection and deck skeleton", () => {
+  it("keeps the first paragraph in place as a reply streams and then settles", () => {
+    stubMatchMedia();
+    const reply = (text: string, streaming: boolean) => (
+      <AssistantReply
+        message={{
+          id: "turn-stream",
+          role: "assistant",
+          parts: [{ type: "text", text }],
+        }}
+        streaming={streaming}
+        profile={DEFAULT_PROFILE}
+      />
+    );
+    const first = "Check your excess.";
+    const expanded = first + "\n\nCheck the policy terms.";
+    const { rerender } = render(reply(first, true));
+    const paragraph = screen.getByText(first);
+    expect(screen.getByText("Writing your reply")).toBeTruthy();
+    rerender(reply(expanded, true));
+    expect(screen.getByText(first)).toBe(paragraph);
+    rerender(reply(expanded, false));
+    expect(screen.getByText(first)).toBe(paragraph);
+    expect(screen.queryByText("Writing your reply")).toBeNull();
+    expect(screen.getByText("Check the policy terms.")).toBeTruthy();
+  });
+
   it("finds an intake card in a built spec and nothing else", () => {
     expect(specHasIntake(null)).toBe(false);
     expect(specHasIntake({ elements: {} })).toBe(false);
@@ -241,6 +267,7 @@ describe("intake spec detection and deck skeleton", () => {
       />,
     );
     expect(screen.getByRole("status", { name: "Loading comparison" })).toBeTruthy();
+    expect(screen.getByText("Checking the rate tables")).toBeTruthy();
   });
 
   it("gives a settled empty turn a retry affordance", () => {

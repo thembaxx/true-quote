@@ -1,5 +1,6 @@
 import { ArrowBendUpLeft, ChatCircleText, WarningCircle } from "@phosphor-icons/react";
 import { formatZar } from "@/lib/engine/money";
+import { splitCatch } from "@/lib/catch-preview";
 import { priceScopeNote } from "@/lib/price-scope";
 import type { LockedQuote } from "./quote-context";
 import { CatchText } from "./ui/CatchText";
@@ -22,6 +23,7 @@ export function OfferSummary({
 }) {
   const { provider, name, category, finePrintCatch, monthlyZar, riskLabel, riskZar } = quote;
   const monthly = formatZar(monthlyZar);
+  const { lead, rest } = splitCatch(finePrintCatch ?? "");
   return (
     <div className="flex min-w-0 flex-col gap-3" data-offer-summary="">
       <header className="quote-heading">
@@ -31,12 +33,10 @@ export function OfferSummary({
           <p className="text-callout text-ink-muted">{name}</p>
         </div>
         {rank != null && rank > 0 && (
-          <span className="rounded-full bg-inset px-3 py-1.5 text-caption font-medium tabular-nums text-verify">
-            Rank {rank}
-          </span>
+          <span className="text-footnote font-medium tabular-nums text-ink-muted">Rank {rank}</span>
         )}
       </header>
-      <div className="rounded-input bg-catch-soft/60 px-3 py-3 text-catch">
+      <div className="quote-conditions rounded-input bg-catch-soft/60 px-3 py-3 text-catch">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h3 className="flex items-center gap-1.5 text-callout font-semibold">
             <WarningCircle aria-hidden className="size-3.5" weight="fill" />
@@ -53,13 +53,18 @@ export function OfferSummary({
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-body text-ink">
-          {finePrintCatch ? (
-            <CatchText text={finePrintCatch} />
+        <p className="mt-1.5 text-pretty text-callout text-ink">
+          {lead ? (
+            <CatchText text={lead} />
           ) : (
             "Conditions unavailable. Check the full terms with the provider."
           )}
         </p>
+        {rest && (
+          <p className="mt-2 text-pretty text-callout text-ink">
+            <CatchText text={rest} />
+          </p>
+        )}
         {riskLabel && riskZar !== undefined && riskZar > 0 && (
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 border-t border-catch/15 pt-2 text-callout">
             <span>{riskLabel}</span>

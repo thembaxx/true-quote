@@ -6,6 +6,14 @@
 import { describe, expect, it } from "vitest";
 import { parseIntent, randAmountsIn, submittedDetailsFromTexts, termMonthsIn } from "@/lib/intent";
 
+it("keeps cents and explicit zero in submitted monetary fields", () => {
+  expect(
+    submittedDetailsFromTexts(["- chronicMonthlyZar: R1 234.56\n- maxMonthlyBudgetZar: R3,456.78"]),
+  ).toMatchObject({ chronicMonthlyZar: 1234.56, maxMonthlyBudgetZar: 3456.78 });
+  expect(submittedDetailsFromTexts(["- chronicMonthlyZar: R0.00"])).toMatchObject({
+    chronicMonthlyZar: 0,
+  });
+});
 describe("rand amount and term reading", () => {
   it("reads South African amount formats and rejects bare numbers", () => {
     expect(randAmountsIn("car worth R350 000, 2 cars")).toEqual([350000]);

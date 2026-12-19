@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Compass } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import type { InlineSummary } from "@/lib/inline-result";
 import { nextMoves } from "@/lib/next-moves";
 import { dispatchRefineQuery } from "@/lib/refine-event";
 import { useDeskBusy, useStreaming } from "@/components/streaming-context";
-import { spring } from "@/lib/motion";
+import { duration, ease, press } from "@/lib/motion";
 
 /**
  * The chips a finished comparison invites: a derived catch-gap or price-race
@@ -24,24 +24,31 @@ export function NextMoves({ summary }: { summary: InlineSummary | null }) {
   if (moves.length === 0) return null;
 
   return (
-    <div className="flex w-full flex-col gap-2" role="group" aria-label="Next moves">
-      <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-muted">
-        <Compass aria-hidden className="size-4" />
-        Next
+    <div className="w-full max-w-wide" role="group" aria-label="Next moves">
+      <span className="block pb-2 text-callout font-semibold tracking-tight text-ink">
+        Ask a follow-up
       </span>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        {moves.map((move) => (
+      <div className="divide-y divide-line border-y border-line">
+        {moves.map((move, index) => (
           <motion.button
             key={move.kind}
             type="button"
             disabled={streaming || deskBusy}
             initial={reduceMotion ? false : { opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={spring.snappy}
+            transition={{ duration: duration.short, ease: ease.out, delay: index * 0.045 }}
+            whileTap={reduceMotion || streaming || deskBusy ? undefined : press}
             onClick={() => dispatchRefineQuery(move.promptText)}
-            className="inline-flex min-h-11 items-start gap-2 rounded-control border border-line-strong bg-surface px-3 py-2 text-left text-callout font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:border-line disabled:text-ink-faint [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-12 w-full items-center justify-between gap-3 py-3 pr-1 text-left text-callout text-ink transition-colors duration-micro ease-ui enabled:active:bg-accent-soft disabled:text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {move.label}
+            <span className="min-w-0 wrap-anywhere text-pretty">{move.label}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent group-disabled:bg-inset group-disabled:text-ink-muted">
+              <ArrowUpRight
+                aria-hidden
+                weight="bold"
+                className="size-4 motion-safe:transition-transform motion-safe:group-enabled:group-hover:translate-x-0.5 motion-safe:group-enabled:group-hover:-translate-y-0.5"
+              />
+            </span>
           </motion.button>
         ))}
       </div>

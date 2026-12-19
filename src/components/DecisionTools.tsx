@@ -241,6 +241,7 @@ function VisitChart({
     </div>
   );
 }
+import { useGpSession } from "./GpSession";
 export function GpComparison({
   offers,
   storageKey,
@@ -251,13 +252,20 @@ export function GpComparison({
   const { lite } = useReading();
   const [saved, updateSaved] = useState<Scenario[]>(() => readScenarios(storageKey, offers));
   const active = saved.find((s) => s.active) ?? saved.at(-1);
-  const [pair, setPair] = useState(active?.pair ?? [offers[0].productId, offers[1].productId]);
-  const [visits, setVisits] = useState(active?.visits ?? 0);
+  const session = useGpSession();
+  const [localPair, setLocalPair] = useState(
+    active?.pair ?? [offers[0].productId, offers[1].productId],
+  );
+  const [localVisits, setLocalVisits] = useState(active?.visits ?? 0);
+  const pair = session?.ids ?? localPair;
+  const visits = session?.visits ?? localVisits;
+  const setPair = session?.setPair ?? setLocalPair;
+  const setVisits = session?.setVisits ?? setLocalVisits;
   const [removed, undo] = useState<{ row: Scenario; index: number } | null>(null);
   function restoreScenario(item: Scenario) {
     setTyped(null);
-    setVisits(item.visits);
     setPair(item.pair);
+    setVisits(item.visits);
     setSaved(saved.map((row) => ({ ...row, active: row === item })));
   }
   const [typed, setTyped] = useState<string | null>(null);
@@ -305,6 +313,8 @@ export function GpComparison({
   }
   const [title, setTitle] = useState("");
   const [a, b] = pair.map((id) => offers.find((o) => o.productId === id)!);
+  if (!a || !b || a === b)
+    return <p>Choose two different plans in the GP preview above to explore their costs.</p>;
   const result = compareGp(a, b, visits);
   // The same switch, tie and identical wording the inline adjustment uses, so
   // the two surfaces cannot drift in words, units or the selected count.

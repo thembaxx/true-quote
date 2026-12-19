@@ -137,7 +137,12 @@ export function submittedDetailsFromTexts(
         continue;
       }
       if (SUBMITTED_RAND_KEYS.has(key)) {
-        const [amount] = randAmountsIn(rest);
+        // A submitted money field can be exactly zero or include cents. Read
+        // its complete value before falling back to annotated prose.
+        const exact = /^R\s*((?:\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+)(?:\.\d{1,2})?)$/i.exec(
+          rest.trim(),
+        );
+        const amount = exact ? Number(exact[1].replace(/[\s,]/g, "")) : randAmountsIn(rest)[0];
         if (amount !== undefined) out[key] = amount;
         continue;
       }

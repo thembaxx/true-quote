@@ -690,6 +690,7 @@ export function IntentBar({
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
+  const canSend = !choosing && !busy && online && !!value.trim();
   const formClassName = `composer-focus-ring relative flex items-center gap-1 rounded-input border border-line bg-shell p-1.5 shadow-composer focus-within:border-accent ${dock === "inline" ? "entry-field" : ""}`;
   const fieldClassName =
     "composer-field min-w-0 block max-h-32 min-h-11 resize-none bg-transparent px-2 py-2 text-field text-ink outline-none placeholder:text-ink-muted";
@@ -1246,7 +1247,7 @@ export function IntentBar({
                 aria-label="Composer options"
                 aria-expanded={extrasOpen}
                 aria-controls={extrasOpen ? extrasId : undefined}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro hover:bg-inset aria-expanded:bg-accent-soft aria-expanded:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   if (extrasOpen) setChecksOpen(false);
                   setExtrasOpen(!extrasOpen);
@@ -1270,19 +1271,19 @@ export function IntentBar({
                   <Tooltip label="Send and compare">
                     <motion.button
                       type="submit"
-                      disabled={!!choosing || busy || !online || !value.trim()}
+                      disabled={!canSend}
                       aria-label="Send and compare"
-                      whileTap={busy || !online || !value.trim() ? undefined : press}
+                      whileTap={canSend && !reduceMotion ? press : undefined}
                       transition={spring.snappy}
                       className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-12" : "size-11"} ${
-                        online && !busy && value.trim()
+                        canSend
                           ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                           : "bg-muted text-ink-subtle"
                       }`}
                     >
                       <ArrowUp
                         aria-hidden
-                        className={dock === "inline" ? "size-6" : "size-4"}
+                        className={dock === "inline" ? "size-6" : "size-5"}
                         weight="bold"
                       />
                     </motion.button>
@@ -1294,7 +1295,7 @@ export function IntentBar({
           {extrasOpen && !busy && hasExtras && (
             <div
               id={extrasId}
-              className="flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1"
+              className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
               aria-label="Composer options"
             >
               {BET_VOICE && voiceSupported && !busy && (
