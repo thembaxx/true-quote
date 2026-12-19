@@ -76,9 +76,7 @@ function recordRerun(
   outcome: "verified" | "rejected-unavailable" | "rejected-unverified",
 ): void {
   void recordEvent({
-    id: request
-      ? `gp-rerun:${request.requestId}:${outcome}`
-      : `gp-rerun:${chatId}:${Date.now()}`,
+    id: request ? `gp-rerun:${request.requestId}:${outcome}` : `gp-rerun:${chatId}:${Date.now()}`,
     name: "gp_rerun",
     at: Date.now(),
     ...(request

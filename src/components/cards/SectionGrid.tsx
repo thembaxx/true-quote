@@ -901,7 +901,9 @@ export function SectionGrid({
                     <motion.span
                       layoutId={`provider-filter-${filterId}`}
                       aria-hidden
-                      transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
+                      transition={
+                        reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
+                      }
                       className="absolute inset-0 rounded-full bg-ink"
                     />
                   )}

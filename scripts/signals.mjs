@@ -75,9 +75,13 @@ export async function run() {
   // output stays the three signals it was judged on.
   const gp = signals.gp;
   if (
-    gp.plans + gp.journeysSubmitted + gp.journeysCompleted + gp.journeysSendFailed +
-      gp.rerunsVerified + gp.rerunsRejected >
-      0
+    gp.plans +
+      gp.journeysSubmitted +
+      gp.journeysCompleted +
+      gp.journeysSendFailed +
+      gp.rerunsVerified +
+      gp.rerunsRejected >
+    0
   ) {
     console.log(
       `  gp pilot          ${gp.plans} plans, ${gp.gpActivations} pair activations  ` +
