@@ -171,9 +171,7 @@ export function AnnualCostCard({
       data-entrance-delay={arriveDelay}
       {...sheen}
       className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 ${
-        rank === 1
-          ? "border-accent/35 dark:border-accent/28"
-          : "border-line/85 dark:border-line"
+        rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line/85 dark:border-line"
       }`}
     >
       <PointerSheen />

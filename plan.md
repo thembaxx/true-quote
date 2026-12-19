@@ -12,13 +12,13 @@ A person asks which medical plan costs less if they visit the GP more often. The
 
 ### What transfers
 
-| OpenAI’s approach | What to take into True Quote | What to leave behind |
-|---|---|---|
-| Markdown handles simple answers. Fixed cards suit familiar cases. Full HTML adds generation and mobile rendering costs. | Use a short reply for scope questions, intake for missing facts and an interactive view only when a change could teach the user something. | A mandatory dashboard for every request. |
-| An MDX-like format combines Markdown, custom JSX primitives and JavaScript. Defaults reduce styling decisions and output length. | Give the planner a short list of semantic choices such as comparing costs or inspecting an exclusion. Let the renderer handle the visual defaults. | Model-written markup, monetary expressions and CSS. |
-| A server compiler can close incomplete markup and start asynchronous work before a response ends. | Prepare the comparison shell early. Resolve evidence as soon as a complete tool result exists. | Completing a partial financial record by guessing missing fields. |
-| A sandboxed runtime reconciles updates, preserving local interaction. Native clients render the result. | Keep focus, input values and selections stable as later content arrives. Share one data contract across display modes. | A custom JS engine, mobile rewrite or WebView per answer. |
-| Specialized experiences can use HTML. OpenAI also describes isolation tests and extensive CPU optimization. | Use a reviewed, first-party simulator only where the existing renderer cannot express the task. Profile the full path. | Treating executable output as a routine extension mechanism. |
+| OpenAI’s approach                                                                                                                | What to take into True Quote                                                                                                                       | What to leave behind                                              |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Markdown handles simple answers. Fixed cards suit familiar cases. Full HTML adds generation and mobile rendering costs.          | Use a short reply for scope questions, intake for missing facts and an interactive view only when a change could teach the user something.         | A mandatory dashboard for every request.                          |
+| An MDX-like format combines Markdown, custom JSX primitives and JavaScript. Defaults reduce styling decisions and output length. | Give the planner a short list of semantic choices such as comparing costs or inspecting an exclusion. Let the renderer handle the visual defaults. | Model-written markup, monetary expressions and CSS.               |
+| A server compiler can close incomplete markup and start asynchronous work before a response ends.                                | Prepare the comparison shell early. Resolve evidence as soon as a complete tool result exists.                                                     | Completing a partial financial record by guessing missing fields. |
+| A sandboxed runtime reconciles updates, preserving local interaction. Native clients render the result.                          | Keep focus, input values and selections stable as later content arrives. Share one data contract across display modes.                             | A custom JS engine, mobile rewrite or WebView per answer.         |
+| Specialized experiences can use HTML. OpenAI also describes isolation tests and extensive CPU optimization.                      | Use a reviewed, first-party simulator only where the existing renderer cannot express the task. Profile the full path.                             | Treating executable output as a routine extension mechanism.      |
 
 The article reports that early workloads more than doubled server CPU use and that incremental CPU overhead fell to a low single-digit percentage by launch. That is **server CPU**, with no transferable latency target, token savings estimate or conversion result. The post establishes continuity while streaming. Restoration after a reload and proof that a quote can still be saved are separate problems. [Source and examples](https://openai.com/index/how-we-built-intelligent-ui/)
 
@@ -32,15 +32,15 @@ Take three examples from the article as design tests. A draft comparison needs a
 
 The biggest opportunity lies between the results and the screen. True Quote already chooses tools, computes costs, builds cards, and offers local adjustments. The question is whether the **right part** of that work is visible first for a particular request.
 
-| Local evidence | Current responsibility | Proposed change |
-|---|---|---|
-| `src/app/api/generate-ui/route.ts` | Routes between gate, deterministic and model paths. Sends a catalog prompt on the model path. Pipes UI message frames to the browser and, where available, the journal. | Preserve all three paths. Classify presentation separately from pricing. Keep the direct path usable without model credentials. |
-| `src/lib/tools.ts`, `engine/`, `catalog.ts` | Typed calls and a Zod-backed catalog. Some card props include both a formatted string and a numeric value. | Bind the new presentation choices by reference. Derive the display and spoken value from one checked field and cadence. |
-| `src/lib/deterministic-spec.ts` | Resolves a built spec, tries model titles and permitted leaf additions, then checks the combination. Strict builder-only mode can return null. Ordinary resolution can return the model spec if the build fails. | Keep the current resolver. Require a successful deterministic base and final verification for the new pilot. Preserve strict failure behavior. Test the ordinary fallback separately. |
-| `src/components/AssistantReply.tsx` | Defers resolution while working or streaming. Converts the checked result into inline, decision, household and detailed views. Some suggestion choices inspect prompt wording. | Centralize the choice of view and next action in a pure function. Leave the existing pending guard on priced content. |
-| `src/app/page.tsx` | Builds and verifies the latest finished result for desk actions and previous comparisons. Handles reconnect and saved state. | Share a tested projection with the reply. Check consistency across independently built views before removing any duplicate work. |
-| `src/components/registry.tsx`, `DecisionAnswer.tsx`, `InlineResult.tsx`, `OfferPair.tsx` | Existing component vocabulary and different levels of detail. | Arrange them through existing props and internal composition. Keep a single primary interaction in the answer. |
-| `src/lib/verify/grounding.ts`, `verify/fields.ts`, `src/app/api/decision/route.ts` | Financial verification and a separate server decision path. | Prove that the selected product and assumptions correspond to the recorded result even if a local scenario changed. |
+| Local evidence                                                                           | Current responsibility                                                                                                                                                                                           | Proposed change                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/api/generate-ui/route.ts`                                                       | Routes between gate, deterministic and model paths. Sends a catalog prompt on the model path. Pipes UI message frames to the browser and, where available, the journal.                                          | Preserve all three paths. Classify presentation separately from pricing. Keep the direct path usable without model credentials.                                                       |
+| `src/lib/tools.ts`, `engine/`, `catalog.ts`                                              | Typed calls and a Zod-backed catalog. Some card props include both a formatted string and a numeric value.                                                                                                       | Bind the new presentation choices by reference. Derive the display and spoken value from one checked field and cadence.                                                               |
+| `src/lib/deterministic-spec.ts`                                                          | Resolves a built spec, tries model titles and permitted leaf additions, then checks the combination. Strict builder-only mode can return null. Ordinary resolution can return the model spec if the build fails. | Keep the current resolver. Require a successful deterministic base and final verification for the new pilot. Preserve strict failure behavior. Test the ordinary fallback separately. |
+| `src/components/AssistantReply.tsx`                                                      | Defers resolution while working or streaming. Converts the checked result into inline, decision, household and detailed views. Some suggestion choices inspect prompt wording.                                   | Centralize the choice of view and next action in a pure function. Leave the existing pending guard on priced content.                                                                 |
+| `src/app/page.tsx`                                                                       | Builds and verifies the latest finished result for desk actions and previous comparisons. Handles reconnect and saved state.                                                                                     | Share a tested projection with the reply. Check consistency across independently built views before removing any duplicate work.                                                      |
+| `src/components/registry.tsx`, `DecisionAnswer.tsx`, `InlineResult.tsx`, `OfferPair.tsx` | Existing component vocabulary and different levels of detail.                                                                                                                                                    | Arrange them through existing props and internal composition. Keep a single primary interaction in the answer.                                                                        |
+| `src/lib/verify/grounding.ts`, `verify/fields.ts`, `src/app/api/decision/route.ts`       | Financial verification and a separate server decision path.                                                                                                                                                      | Prove that the selected product and assumptions correspond to the recorded result even if a local scenario changed.                                                                   |
 
 **A constraint worth keeping.** The frozen inventory in `docs/PRODUCT_GOAL.md` lists nine tools and seventeen catalog components. `scripts/freeze-check.mjs` checks for drift. The pilot requires zero new catalog entries or pricing tools. If later evidence warrants one, change the inventory and decision log together and extend field coverage. A new internal selector does not require a new model-facing component.
 
@@ -65,8 +65,6 @@ The biggest opportunity lies between the results and the screen. True Quote alre
 
 The accompanying HTML study includes a local demonstration. It deliberately contains no provider data or prices. Change the visit count before the simulated check finishes, then try late evidence, an unavailable result and a matching result. No action contacts a provider or changes True Quote.
 
-
-
 ### Visual rules for the existing desk
 
 Use the existing body and figure styles, 16 px minimum body text and 44 px targets. Use neutral ink for rank, the catch token for material conditions, accent for an actionable choice, warning for blocked outcomes and verification green for checked facts. The current GP status uses `text-verify` even for a cheaper result. Test neutral ink there so “cheaper” does not acquire an implied endorsement. Preserve the spoken status and label every series in words.
@@ -79,20 +77,20 @@ The repo’s earlier medical measurements put the primary action bottom at 601 p
 
 Use these rows as test cases for the selector. A request can change the layout without changing the price engine. The sequence below prioritizes direct reuse and clarity of evidence, rather than anticipated traffic.
 
-| Question | First useful response | Interaction and boundary |
-|---|---|---|
-| “What does excess mean?” | Short explanation from approved terminology. | No request for household details. If the user means a particular policy, ask which one. |
-| “Can you price this for my family?” | Show the missing required detail via the existing intake gate. | Preserve supplied facts. Optional contact stays unchecked. Do not infer ages or dependants. |
-| “When does the other plan cost less?” | Verified pair, catch and GP crossover when GP is the stated variable. | Show first switch and count before it. If the variable is unclear, offer GP-only or full-year scope. |
-| “What will a year of care cost?” | `planMedicalYear` with premium, shortfall and annual total. | State event assumptions. Keep admissions at the engine default unless supplied. Mark any scenario that changes them. |
-| “Is my hospital covered?” | Applicable network evidence, or a direct statement that membership cannot be established. | Offer provider questions with the correct plan identity. A plan being priced is insufficient evidence of hospital access. |
-| “What if I increase my car cover?” | Excess or condition followed by indicative premium. | Reuse `InlineInsuranceAdjustment` and match the same plan after cover changes. If unavailable, preserve the original and allow reset. |
-| “Can I lower my instalment?” | Fee or obligation, instalment and comparable total repayment. | Link term to total cost using the personal or home loan engine. Show a difference only for the same principal and comparable terms. |
-| “What if I pay more on my card?” | Payoff view with the returned duration and cost where available. | Distinguish a payment change from a requested limit. Use the returned balance series with an exact text reading. Avoid an invented goal line. |
-| “Can our household afford this?” | Existing household flow with scope and missing categories first. | Label a cheapest-line floor as partial where appropriate. Never rank unlike products as interchangeable. |
-| “What changed since I saved this?” | Prior date, current date, matching product, changed assumptions. | Separate rate changes from input changes. If both changed, avoid assigning causation without a controlled rerun. |
-| “Compare this uploaded quote.” | Review extracted fields and uncertain items first. | Keep imported values visibly separate from engine-checked values. Require confirmation before using extracted inputs. |
-| “Can I save this?” | Review exactly which product and recorded monthly amount will be shortlisted. | Preserve the existing proposal and confirmation checks. Explain that shortlisting does not activate cover or approve credit. |
+| Question                              | First useful response                                                                     | Interaction and boundary                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| “What does excess mean?”              | Short explanation from approved terminology.                                              | No request for household details. If the user means a particular policy, ask which one.                                                       |
+| “Can you price this for my family?”   | Show the missing required detail via the existing intake gate.                            | Preserve supplied facts. Optional contact stays unchecked. Do not infer ages or dependants.                                                   |
+| “When does the other plan cost less?” | Verified pair, catch and GP crossover when GP is the stated variable.                     | Show first switch and count before it. If the variable is unclear, offer GP-only or full-year scope.                                          |
+| “What will a year of care cost?”      | `planMedicalYear` with premium, shortfall and annual total.                               | State event assumptions. Keep admissions at the engine default unless supplied. Mark any scenario that changes them.                          |
+| “Is my hospital covered?”             | Applicable network evidence, or a direct statement that membership cannot be established. | Offer provider questions with the correct plan identity. A plan being priced is insufficient evidence of hospital access.                     |
+| “What if I increase my car cover?”    | Excess or condition followed by indicative premium.                                       | Reuse `InlineInsuranceAdjustment` and match the same plan after cover changes. If unavailable, preserve the original and allow reset.         |
+| “Can I lower my instalment?”          | Fee or obligation, instalment and comparable total repayment.                             | Link term to total cost using the personal or home loan engine. Show a difference only for the same principal and comparable terms.           |
+| “What if I pay more on my card?”      | Payoff view with the returned duration and cost where available.                          | Distinguish a payment change from a requested limit. Use the returned balance series with an exact text reading. Avoid an invented goal line. |
+| “Can our household afford this?”      | Existing household flow with scope and missing categories first.                          | Label a cheapest-line floor as partial where appropriate. Never rank unlike products as interchangeable.                                      |
+| “What changed since I saved this?”    | Prior date, current date, matching product, changed assumptions.                          | Separate rate changes from input changes. If both changed, avoid assigning causation without a controlled rerun.                              |
+| “Compare this uploaded quote.”        | Review extracted fields and uncertain items first.                                        | Keep imported values visibly separate from engine-checked values. Require confirmation before using extracted inputs.                         |
+| “Can I save this?”                    | Review exactly which product and recorded monthly amount will be shortlisted.             | Preserve the existing proposal and confirmation checks. Explain that shortlisting does not activate cover or approve credit.                  |
 
 ### Selection rules
 
@@ -119,11 +117,11 @@ The two branches can complete at different times. A successful browser check all
 
 ### Three small modules
 
-| Proposed file | Inputs and outputs | Constraints |
-|---|---|---|
+| Proposed file                | Inputs and outputs                                                                                                                                     | Constraints                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/lib/answer-evidence.ts` | Finished parts, policy mode, existing spec and verification report → normalized read-only offers, tool inputs, caveats, source status and blocked IDs. | Keep it pure. Share resolution semantics with the journal and page. Missing metadata remains unknown. Do not bundle server storage into the client. |
-| `src/lib/answer-plan.ts` | Intent, permitted evidence references, active product selection and view capabilities → one ordered view plan plus a reason code. | No network or storage. Include a deterministic default. Reject unknown kinds, incompatible pairs, unsupported scope and missing fields. |
-| `src/lib/scenario-state.ts` | Turn, ordered product IDs, scope, inputs, revision, editing and completion events → current draft and eligible actions. | Keep immutable baseline separate. Adapt `live/useLiveDraft.ts` for session restoration. Revalidate on restore and respect temporary mode. |
+| `src/lib/answer-plan.ts`     | Intent, permitted evidence references, active product selection and view capabilities → one ordered view plan plus a reason code.                      | No network or storage. Include a deterministic default. Reject unknown kinds, incompatible pairs, unsupported scope and missing fields.             |
+| `src/lib/scenario-state.ts`  | Turn, ordered product IDs, scope, inputs, revision, editing and completion events → current draft and eligible actions.                                | Keep immutable baseline separate. Adapt `live/useLiveDraft.ts` for session restoration. Revalidate on restore and respect temporary mode.           |
 
 ### Example of the internal plan
 
@@ -159,15 +157,15 @@ These aliases refer to a validated ordered pair for this turn. They must resolve
 
 Use `src/lib/engine/explore.ts` as the source of truth. `compareGp` uses monthly premiums and the benchmark GP member share, checks distinct products and accepts whole counts from zero through `MAX_GP_VISITS` (currently 24). It returns both annual values, the first tie, first strict reversal from the initial ordering, initial higher product and an identical flag. `visitCurve` supplies the signed gap. Keep the same left-to-right order when reading its sign.
 
-| Engine outcome | What the reply should say or do |
-|---|---|
-| Missing result | Explain that this pair cannot be compared on the available data. Keep the original comparison reachable. |
-| Identical throughout | Explain that this measure cannot distinguish the plans. Offer to compare conditions. |
-| Tie at zero, then separation | Say they start equal and identify which is lower at the first unequal count. The initial sign is zero, so a null switch is expected. |
-| Tie followed by reversal | Label the tie count and the first strictly cheaper count separately. Let the user inspect either. |
-| Reversal without a whole-count tie | Show the last count before the switch and the first after it. Avoid fractional visit claims. |
-| No switch within range | Say “No change in order within the tested range.” Mention any end-point tie. Never claim “always cheaper”. |
-| Selected count differs from original | Show the draft, original assumption and reset together. Preserve the user’s selection if the cheaper plan changes. |
+| Engine outcome                       | What the reply should say or do                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Missing result                       | Explain that this pair cannot be compared on the available data. Keep the original comparison reachable.                             |
+| Identical throughout                 | Explain that this measure cannot distinguish the plans. Offer to compare conditions.                                                 |
+| Tie at zero, then separation         | Say they start equal and identify which is lower at the first unequal count. The initial sign is zero, so a null switch is expected. |
+| Tie followed by reversal             | Label the tie count and the first strictly cheaper count separately. Let the user inspect either.                                    |
+| Reversal without a whole-count tie   | Show the last count before the switch and the first after it. Avoid fractional visit claims.                                         |
+| No switch within range               | Say “No change in order within the tested range.” Mention any end-point tie. Never claim “always cheaper”.                           |
+| Selected count differs from original | Show the draft, original assumption and reset together. Preserve the user’s selection if the cheaper plan changes.                   |
 
 **Full-year handoff.** Read the previous confirmed household and care inputs. In `src/lib/inputs.ts`, the annual schema describes defaults of four GP visits, two specialist visits and zero admissions. The inline component can initialize at zero when an initial value is absent. Distinguish an explicit zero from missing input. Do not let opening a stepper silently replace an annual assumption. Show any new defaults before a rerun, preserve other inputs including stated chronic spend, validate the complete request and call `planMedicalYear` through the existing flow. Check that both IDs returned before comparing them. A limited result set can omit an offer. Distinguish “outside returned results” from “unavailable” before making an eligibility claim.
 
@@ -179,14 +177,14 @@ Use `src/lib/engine/explore.ts` as the source of truth. `compareGp` uses monthly
 
 ### State ownership
 
-| State | Owner and lifetime | Merge behavior |
-|---|---|---|
-| Original result | Server record plus completed message parts | Immutable. A rerun creates a new turn. |
-| Selected pair and count | Stable reply parent with session draft where allowed | Key by turn, scope and ordered IDs. Restore only if valid. Do not key by price, rank or incoming packet. |
-| Generation progress | Existing chat transport and status | A newer request supersedes previous output for the active view. Earlier results keep their own history. |
-| Recalculation | Request ID, revision and submitted input snapshot | Accept only matching completions. If the draft moved ahead, retain it. An older result cannot clear newer edits. |
-| Presentation preferences | Existing reading and cadence controls | Only switch periods when all visible values support that period. Never multiply an incomplete figure into an annual claim. |
-| Shortlist | Existing decision proposal and confirmation | Bind the chosen row to its recorded turn. An edited draft cannot impersonate it. Make “save original” explicit if offered. |
+| State                    | Owner and lifetime                                   | Merge behavior                                                                                                             |
+| ------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Original result          | Server record plus completed message parts           | Immutable. A rerun creates a new turn.                                                                                     |
+| Selected pair and count  | Stable reply parent with session draft where allowed | Key by turn, scope and ordered IDs. Restore only if valid. Do not key by price, rank or incoming packet.                   |
+| Generation progress      | Existing chat transport and status                   | A newer request supersedes previous output for the active view. Earlier results keep their own history.                    |
+| Recalculation            | Request ID, revision and submitted input snapshot    | Accept only matching completions. If the draft moved ahead, retain it. An older result cannot clear newer edits.           |
+| Presentation preferences | Existing reading and cadence controls                | Only switch periods when all visible values support that period. Never multiply an incomplete figure into an annual claim. |
+| Shortlist                | Existing decision proposal and confirmation          | Bind the chosen row to its recorded turn. An edited draft cannot impersonate it. Make “save original” explicit if offered. |
 
 **Failure recovery.** Stopping a stream leaves a stopped reply with retry. A connection loss may restore the original turn but must not duplicate a submission. If a product disappears after repricing, leave its name visible as unavailable and require a fresh choice. If a rate date changes during restoration, preserve the original as historical and require a fresh check before presenting it as current. Keep contact consent separate from every recovery action.
 
@@ -200,14 +198,14 @@ Use synthetic fixtures for debugging. For pilot telemetry record coarse route, v
 
 These are indicative engineering days for one engineer familiar with the code, with design and QA support. Validate after the first replay exercise. Recruiting users, refreshing datasets and external reviews are outside the estimates.
 
-| Stage | Work and owner | Exit condition |
-|---|---|---|
-| 0 · Baseline, 1–2 days | Engineering and design capture the current medical flow at five widths, collect synthetic parts and time each route. Include both the inline stepper and deeper switch tool. | A replay reproduces existing behavior and timing. Differences between browser and journal are documented. |
-| 1 · Evidence, 2–3 days | Engineering extracts shared projections and tests current resolver modes. Trace proposal and confirmation. | No new UI. Fixtures show the same eligible products and amounts across reply, desk and recorded evidence. Resolve any discrepancy before continuing. |
-| 2 · Adaptive GP reply, 3–5 days | Design and frontend implement pair choice, shared switch output, scoped labels, controlled draft, reset and full-year review. | All GP cases above pass. The original flow remains available under a flag. No new model turn for local edits. |
-| 3 · Handoff and resilience, 2–4 days | Backend and frontend validate submitted scenarios, replay stop and reconnect, test missing data, historical restore and blocked decisions. | No stale response overwrites a draft. A changed scenario reaches a new verified record or stops safely. |
-| 4 · Pilot, 2–3 days plus observation | Product and QA run comprehension tasks, inspect timings, then enable a small eligible cohort. | Hold or expand using the gates below. Rollback rehearsed. |
-| 5 · Expansion, estimate per category | Reuse the selector for insurance cover, then loan term and card payoff. Treat household comparisons and imported quotes as separate reviews. | Each category has a clear question, authoritative fields, failure state and baseline comparison. |
+| Stage                                | Work and owner                                                                                                                                                               | Exit condition                                                                                                                                       |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 · Baseline, 1–2 days               | Engineering and design capture the current medical flow at five widths, collect synthetic parts and time each route. Include both the inline stepper and deeper switch tool. | A replay reproduces existing behavior and timing. Differences between browser and journal are documented.                                            |
+| 1 · Evidence, 2–3 days               | Engineering extracts shared projections and tests current resolver modes. Trace proposal and confirmation.                                                                   | No new UI. Fixtures show the same eligible products and amounts across reply, desk and recorded evidence. Resolve any discrepancy before continuing. |
+| 2 · Adaptive GP reply, 3–5 days      | Design and frontend implement pair choice, shared switch output, scoped labels, controlled draft, reset and full-year review.                                                | All GP cases above pass. The original flow remains available under a flag. No new model turn for local edits.                                        |
+| 3 · Handoff and resilience, 2–4 days | Backend and frontend validate submitted scenarios, replay stop and reconnect, test missing data, historical restore and blocked decisions.                                   | No stale response overwrites a draft. A changed scenario reaches a new verified record or stops safely.                                              |
+| 4 · Pilot, 2–3 days plus observation | Product and QA run comprehension tasks, inspect timings, then enable a small eligible cohort.                                                                                | Hold or expand using the gates below. Rollback rehearsed.                                                                                            |
+| 5 · Expansion, estimate per category | Reuse the selector for insurance cover, then loan term and card payoff. Treat household comparisons and imported quotes as separate reviews.                                 | Each category has a clear question, authoritative fields, failure state and baseline comparison.                                                     |
 
 **Pilot envelope: 10–17 engineering days.** Prioritize the pair selector and the verified rerun. Defer progressive financial snapshots, new tools, new providers, model-written programs and new native clients. If the rerun cannot preserve typed inputs in this window, release the scoped read-only comparison with the existing review flow and keep direct rerun disabled.
 
@@ -232,13 +230,13 @@ If rules miss enough valid cases, request a compact focus hint during an existin
 
 Compare the current reply **with DecisionTools available** to the adaptive reply. Give participants equivalent tasks in alternating order with different pairs. A first round of six to eight participants can reveal usability problems. Use a larger measured pilot for a rollout decision. Include people using narrow screens, slower connections and assistive technology. Use synthetic household fixtures.
 
-| Task | Correct outcome | Failure worth investigating |
-|---|---|---|
-| Find the first GP count at which the order reverses. | Names both plans, exact whole count and any separate tie. | Confuses equality with reversal or answers for the wrong pair. |
-| Explain the yearly figure to someone else. | Distinguishes GP-only cost from full-year cost and identifies the material condition. | Treats the preview as a complete cost or live provider price. |
-| Edit during a slow reply, then restore the original. | New count survives. Reset restores the submitted value. | Focus jumps, value snaps back or a stale response wins. |
-| Review the full year and shortlist a plan. | Identifies which result was recorded and saves the intended row without contact. | Original saved as edited, contact perceived as required, or shortlist mistaken for enrolment. |
-| Ask about an unsupported hospital. | Recognizes the unknown and finds a way to verify it. | Interprets lack of evidence as covered or excluded. |
+| Task                                                 | Correct outcome                                                                       | Failure worth investigating                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Find the first GP count at which the order reverses. | Names both plans, exact whole count and any separate tie.                             | Confuses equality with reversal or answers for the wrong pair.                                |
+| Explain the yearly figure to someone else.           | Distinguishes GP-only cost from full-year cost and identifies the material condition. | Treats the preview as a complete cost or live provider price.                                 |
+| Edit during a slow reply, then restore the original. | New count survives. Reset restores the submitted value.                               | Focus jumps, value snaps back or a stale response wins.                                       |
+| Review the full year and shortlist a plan.           | Identifies which result was recorded and saves the intended row without contact.      | Original saved as edited, contact perceived as required, or shortlist mistaken for enrolment. |
+| Ask about an unsupported hospital.                   | Recognizes the unknown and finds a way to verify it.                                  | Interprets lack of evidence as covered or excluded.                                           |
 
 ### Proposed launch gates
 

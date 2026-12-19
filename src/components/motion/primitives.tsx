@@ -516,16 +516,8 @@ export function EditorialWords({
           {index > 0 ? " " : null}
           <motion.span
             className="inline-block"
-            initial={
-              reduce
-                ? { opacity: 0 }
-                : { opacity: 0, y: 8, filter: "blur(4px)" }
-            }
-            animate={
-              reduce
-                ? { opacity: 1 }
-                : { opacity: 1, y: 0, filter: "blur(0px)" }
-            }
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{
               duration: reduce ? duration.micro : 0.28,
               ease: EASE_EDITORIAL,
@@ -576,24 +568,25 @@ export interface AnimatedListProps extends Omit<
   children?: ReactNode;
 }
 
-export const AnimatedList = forwardRef<HTMLDivElement, AnimatedListProps>(
-  function AnimatedList({ stagger = 0.04, children, ...props }, ref) {
-    const reduce = useAppReducedMotion();
-    return (
-      <motion.div
-        ref={ref}
-        data-motion="animated-list"
-        initial="hidden"
-        animate="show"
-        custom={reduce ? 0 : stagger}
-        variants={animatedListVariants}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    );
-  },
-);
+export const AnimatedList = forwardRef<HTMLDivElement, AnimatedListProps>(function AnimatedList(
+  { stagger = 0.04, children, ...props },
+  ref,
+) {
+  const reduce = useAppReducedMotion();
+  return (
+    <motion.div
+      ref={ref}
+      data-motion="animated-list"
+      initial="hidden"
+      animate="show"
+      custom={reduce ? 0 : stagger}
+      variants={animatedListVariants}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+});
 
 export const AnimatedListItem = forwardRef<
   HTMLDivElement,
@@ -651,4 +644,3 @@ export function PointerSheen({ className = "" }: { className?: string }) {
     />
   );
 }
-

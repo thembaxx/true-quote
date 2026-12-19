@@ -265,4 +265,3 @@ describe("EditorialWords, AnimatedList, and PointerSheen", () => {
     expect(host.style.getPropertyValue("--mx")).toBe("");
   });
 });
-

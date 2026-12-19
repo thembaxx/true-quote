@@ -1308,131 +1308,131 @@ export function IntentBar({
                 className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
-              {BET_VOICE && voiceSupported && !busy && (
-                <button
-                  type="button"
-                  className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
-                  aria-label="Voice input options"
-                  aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
-                  onClick={() => {
-                    if (voiceOpen || listening || voiceSession?.conversation) {
-                      endCapture();
-                      voiceSession?.changeMode(false);
-                      setVoiceOpen(false);
-                      setVoiceError("");
-                    } else setVoiceOpen(true);
-                  }}
-                >
-                  <Microphone aria-hidden className="size-5" />
-                </button>
-              )}
-              {BET_PHOTO && (
-                <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-                  <span className="sr-only">Add a photo of your current cover</span>
-                  <Camera aria-hidden className="size-5" />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    aria-label="Add a photo of your current cover"
-                    className="sr-only"
-                    onChange={(event) => {
-                      handlePhotoSelect(event.target.files?.[0] ?? null);
-                      event.target.value = "";
-                    }}
-                  />
-                </label>
-              )}
-
-              {whatIfAvailable && onWhatIf && (
-                <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
-                  <motion.button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onWhatIf();
-                    }}
-                    aria-label="Open adjust details controls"
-                    whileTap={press}
-                    transition={spring.snappy}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <SlidersHorizontal aria-hidden className="size-5" />
-                  </motion.button>
-                </Tooltip>
-              )}
-
-              {savedChecks && (
-                <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
-                  <motion.button
-                    ref={bookmarkRef}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => setChecksOpen((open) => !open)}
-                    aria-label="Saved checks"
-                    aria-expanded={checksOpen}
-                    aria-haspopup="menu"
-                    whileTap={busy ? undefined : press}
-                    transition={spring.snappy}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-                  >
-                    <BookmarkSimple
-                      aria-hidden
-                      className="size-5"
-                      weight={checksOpen ? "fill" : "regular"}
-                    />
-                  </motion.button>
-                </Tooltip>
-              )}
-
-              {history && !reply && !busy && !value && (
-                <div
-                  className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
-                  onMouseDown={(e) => {
-                    if (e.target instanceof HTMLButtonElement) e.preventDefault();
-                  }}
-                >
+                {BET_VOICE && voiceSupported && !busy && (
                   <button
                     type="button"
-                    className="min-h-11 min-w-11"
-                    title="Insert / for tools"
+                    className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
+                    aria-label="Voice input options"
+                    aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
                     onClick={() => {
-                      setExtrasOpen(false);
-                      setValue("/");
-                      focusField();
+                      if (voiceOpen || listening || voiceSession?.conversation) {
+                        endCapture();
+                        voiceSession?.changeMode(false);
+                        setVoiceOpen(false);
+                        setVoiceError("");
+                      } else setVoiceOpen(true);
                     }}
                   >
-                    Tools
+                    <Microphone aria-hidden className="size-5" />
                   </button>
-                  <button
-                    type="button"
-                    className="min-h-11 min-w-11"
-                    title="Insert @ for an offer"
-                    onClick={() => {
-                      setExtrasOpen(false);
-                      setValue("@");
-                      focusField();
-                    }}
-                  >
-                    Offer
-                  </button>
-                  {chatId && (
-                    <WorkingArea
-                      key={history.at(-1)?.id}
-                      chatId={chatId}
-                      history={history}
-                      halted={halted}
-                      fill={(v) => {
-                        setExtrasOpen(false);
-                        setValue(v);
-                        focusField();
+                )}
+                {BET_PHOTO && (
+                  <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+                    <span className="sr-only">Add a photo of your current cover</span>
+                    <Camera aria-hidden className="size-5" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      aria-label="Add a photo of your current cover"
+                      className="sr-only"
+                      onChange={(event) => {
+                        handlePhotoSelect(event.target.files?.[0] ?? null);
+                        event.target.value = "";
                       }}
                     />
-                  )}
-                </div>
-              )}
-            </motion.div>
-          )}
+                  </label>
+                )}
+
+                {whatIfAvailable && onWhatIf && (
+                  <Tooltip label="Adjust details. Recomputes on this device; nothing is sent">
+                    <motion.button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onWhatIf();
+                      }}
+                      aria-label="Open adjust details controls"
+                      whileTap={press}
+                      transition={spring.snappy}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <SlidersHorizontal aria-hidden className="size-5" />
+                    </motion.button>
+                  </Tooltip>
+                )}
+
+                {savedChecks && (
+                  <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
+                    <motion.button
+                      ref={bookmarkRef}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setChecksOpen((open) => !open)}
+                      aria-label="Saved checks"
+                      aria-expanded={checksOpen}
+                      aria-haspopup="menu"
+                      whileTap={busy ? undefined : press}
+                      transition={spring.snappy}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                    >
+                      <BookmarkSimple
+                        aria-hidden
+                        className="size-5"
+                        weight={checksOpen ? "fill" : "regular"}
+                      />
+                    </motion.button>
+                  </Tooltip>
+                )}
+
+                {history && !reply && !busy && !value && (
+                  <div
+                    className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
+                    onMouseDown={(e) => {
+                      if (e.target instanceof HTMLButtonElement) e.preventDefault();
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="min-h-11 min-w-11"
+                      title="Insert / for tools"
+                      onClick={() => {
+                        setExtrasOpen(false);
+                        setValue("/");
+                        focusField();
+                      }}
+                    >
+                      Tools
+                    </button>
+                    <button
+                      type="button"
+                      className="min-h-11 min-w-11"
+                      title="Insert @ for an offer"
+                      onClick={() => {
+                        setExtrasOpen(false);
+                        setValue("@");
+                        focusField();
+                      }}
+                    >
+                      Offer
+                    </button>
+                    {chatId && (
+                      <WorkingArea
+                        key={history.at(-1)?.id}
+                        chatId={chatId}
+                        history={history}
+                        halted={halted}
+                        fill={(v) => {
+                          setExtrasOpen(false);
+                          setValue(v);
+                          focusField();
+                        }}
+                      />
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
           </AnimatePresence>
 
           {BET_PHOTO && photoOpen && (

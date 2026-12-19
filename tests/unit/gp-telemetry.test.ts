@@ -56,9 +56,9 @@ describe("POST /api/gp-telemetry", () => {
 
   it("keeps one event per plan even when the same turn replays", async () => {
     for (let i = 0; i < 2; i++) {
-      expect(
-        (await post({ event: "plan", turnId: "turn-plan-2", reason: "default" })).status,
-      ).toBe(200);
+      expect((await post({ event: "plan", turnId: "turn-plan-2", reason: "default" })).status).toBe(
+        200,
+      );
     }
     const plans = (await readEvents()).filter(
       (row) => row.name === "gp_plan" && row.turnId === "turn-plan-2",
@@ -103,7 +103,13 @@ describe("POST /api/gp-telemetry", () => {
       revision: 2,
       runMs: 1800,
     });
-    await post({ event: "send-failed", turnId: "turn-journey-1", requestId, visits: 5, revision: 2 });
+    await post({
+      event: "send-failed",
+      turnId: "turn-journey-1",
+      requestId,
+      visits: 5,
+      revision: 2,
+    });
     const stages = (await readEvents())
       .filter((row) => row.name === "gp_journey")
       .map((row) => row.reason)
@@ -114,13 +120,15 @@ describe("POST /api/gp-telemetry", () => {
   it("rejects malformed bodies, unknown enums, unsafe ids and out-of-range values", async () => {
     expect((await post({})).status).toBe(400);
     expect((await post("not json")).status).toBe(400);
-    expect((await post({ event: "plan", turnId: "turn-1", reason: "make-up-a-reason" })).status).toBe(
-      400,
-    );
+    expect(
+      (await post({ event: "plan", turnId: "turn-1", reason: "make-up-a-reason" })).status,
+    ).toBe(400);
     expect(
       (await post({ event: "plan", turnId: "turn-1", reason: "default", view: "rocket" })).status,
     ).toBe(400);
-    expect((await post({ event: "plan", turnId: "../escape", reason: "default" })).status).toBe(400);
+    expect((await post({ event: "plan", turnId: "../escape", reason: "default" })).status).toBe(
+      400,
+    );
     expect(
       (
         await post({
@@ -206,7 +214,14 @@ describe("GP signals in summarise", () => {
   it("counts activations, stages, outcomes and durations", () => {
     const at = Date.now();
     const events = [
-      { id: "p1", name: "gp_plan", at, turnId: "t1", reason: "explicit_gp_crossover", view: "pair" },
+      {
+        id: "p1",
+        name: "gp_plan",
+        at,
+        turnId: "t1",
+        reason: "explicit_gp_crossover",
+        view: "pair",
+      },
       { id: "p2", name: "gp_plan", at, turnId: "t2", reason: "default" },
       { id: "p3", name: "gp_plan", at, turnId: "t3", reason: "flag_off" },
       { id: "p4", name: "gp_plan", at, turnId: "t4", reason: "default" },

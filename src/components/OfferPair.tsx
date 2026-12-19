@@ -123,145 +123,147 @@ export function OfferPair({
             className="pair-view w-full min-w-0 border-t border-line pb-2"
           >
             <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-2 border-b border-line/70 bg-shell py-2 sm:top-[calc(4rem+env(safe-area-inset-top))]">
-            {pair.map((offer, index) => (
-              <PlanPicker
-                key={index}
-                compact
-                label={index ? "Second offer" : "First offer"}
-                offers={choices}
-                selected={offer}
-                exclude={pair[1 - index].productId}
-                choose={(id) => {
-                  const next = ids.map((old, i) => (i === index ? id : old));
-                  if (session) session.setPair(next.map((value) => value ?? ""));
-                  else setLocalIds(next);
-                  setFull(false);
-                  setCopy("idle");
-                }}
-              />
-            ))}
-          </div>
-          <label className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-ink-muted">
-            <Checkbox checked={different} onCheckedChange={setDifferent} />
-            Differences only
-          </label>
-          <dl className="divide-y divide-line">
-            {rows
-              .filter((row) => row.catch || !different || row.values[0] !== row.values[1])
-              .map((row) => (
-                <div
-                  key={row.title}
-                  className={
-                    row.catch ? "rounded-input bg-catch-soft/60 px-3 py-2.5 text-catch" : "py-3"
-                  }
-                >
-                  <dt
+              {pair.map((offer, index) => (
+                <PlanPicker
+                  key={index}
+                  compact
+                  label={index ? "Second offer" : "First offer"}
+                  offers={choices}
+                  selected={offer}
+                  exclude={pair[1 - index].productId}
+                  choose={(id) => {
+                    const next = ids.map((old, i) => (i === index ? id : old));
+                    if (session) session.setPair(next.map((value) => value ?? ""));
+                    else setLocalIds(next);
+                    setFull(false);
+                    setCopy("idle");
+                  }}
+                />
+              ))}
+            </div>
+            <label className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-ink-muted">
+              <Checkbox checked={different} onCheckedChange={setDifferent} />
+              Differences only
+            </label>
+            <dl className="divide-y divide-line">
+              {rows
+                .filter((row) => row.catch || !different || row.values[0] !== row.values[1])
+                .map((row) => (
+                  <div
+                    key={row.title}
                     className={
-                      row.catch
-                        ? "mb-2 flex items-center gap-1.5 text-callout font-semibold"
-                        : "mb-1 text-caption font-medium text-ink-muted"
+                      row.catch ? "rounded-input bg-catch-soft/60 px-3 py-2.5 text-catch" : "py-3"
                     }
                   >
-                    {row.catch && <WarningCircle aria-hidden className="size-4" weight="fill" />}
-                    {row.title}
-                  </dt>
-                  <dd
-                    className={
-                      row.catch
-                        ? "pair-conditions grid gap-2"
-                        : "pair-figures grid grid-cols-2 gap-2"
-                    }
-                  >
-                    {row.values.map((value, i) => (
-                      <span
-                        key={i}
-                        className={
-                          "min-w-0 wrap-anywhere tabular-nums text-ink " +
-                          (row.catch ? "text-callout" : "figure text-figure-row font-semibold")
-                        }
-                      >
+                    <dt
+                      className={
+                        row.catch
+                          ? "mb-2 flex items-center gap-1.5 text-callout font-semibold"
+                          : "mb-1 text-caption font-medium text-ink-muted"
+                      }
+                    >
+                      {row.catch && <WarningCircle aria-hidden className="size-4" weight="fill" />}
+                      {row.title}
+                    </dt>
+                    <dd
+                      className={
+                        row.catch
+                          ? "pair-conditions grid gap-2"
+                          : "pair-figures grid grid-cols-2 gap-2"
+                      }
+                    >
+                      {row.values.map((value, i) => (
                         <span
+                          key={i}
                           className={
-                            row.catch ? "pair-name block font-semibold text-catch" : "sr-only"
+                            "min-w-0 wrap-anywhere tabular-nums text-ink " +
+                            (row.catch ? "text-callout" : "figure text-figure-row font-semibold")
                           }
                         >
-                          {row.catch && left.provider !== right.provider
-                            ? pair[i].provider
-                            : nameOf(pair[i])}{" "}
+                          <span
+                            className={
+                              row.catch ? "pair-name block font-semibold text-catch" : "sr-only"
+                            }
+                          >
+                            {row.catch && left.provider !== right.provider
+                              ? pair[i].provider
+                              : nameOf(pair[i])}{" "}
+                          </span>
+                          {row.catch && !full ? splitCatch(value, 85).lead : value}
                         </span>
-                        {row.catch && !full ? splitCatch(value, 85).lead : value}
-                      </span>
-                    ))}
-                  </dd>
-                  {row.catch && row.values.some((v) => splitCatch(v, 85).rest) && (
-                    <button
-                      type="button"
-                      aria-expanded={full}
-                      className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-verify"
-                      onClick={() => setFull(!full)}
-                    >
-                      {full ? "Show less" : "Read all conditions"}{" "}
-                      <CaretDown aria-hidden className={full ? "rotate-180" : ""} />
-                    </button>
-                  )}
-                </div>
-              ))}
-          </dl>
-          {different && rows.every((row) => row.catch || row.values[0] === row.values[1]) && (
-            <p className="py-3 text-body">The amounts shown are the same.</p>
-          )}
-          <p className="border-t border-line py-3 text-caption text-ink-muted">
-            Indicative amounts from the {productSource(first.category, first.productId)}. Check
-            current terms with the provider.
-          </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <motion.button
-              type="button"
-              whileTap={reduce ? undefined : press}
-              transition={spring.snappy}
-              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onClick={() =>
-                dispatchFillIntent(
-                  "What are the main trade-offs between " +
-                    nameOf(left) +
-                    " and " +
-                    nameOf(right) +
-                    "?",
-                  true,
-                )
-              }
-            >
-              Ask about these two <ArrowUpRight aria-hidden />
-            </motion.button>
-            <motion.button
-              type="button"
-              aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
-              whileTap={reduce ? undefined : press}
-              transition={spring.snappy}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(summary);
-                  setCopy("done");
-                } catch {
-                  setCopy("manual");
+                      ))}
+                    </dd>
+                    {row.catch && row.values.some((v) => splitCatch(v, 85).rest) && (
+                      <button
+                        type="button"
+                        aria-expanded={full}
+                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-verify"
+                        onClick={() => setFull(!full)}
+                      >
+                        {full ? "Show less" : "Read all conditions"}{" "}
+                        <CaretDown aria-hidden className={full ? "rotate-180" : ""} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+            </dl>
+            {different && rows.every((row) => row.catch || row.values[0] === row.values[1]) && (
+              <p className="py-3 text-body">The amounts shown are the same.</p>
+            )}
+            <p className="border-t border-line py-3 text-caption text-ink-muted">
+              Indicative amounts from the {productSource(first.category, first.productId)}. Check
+              current terms with the provider.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <motion.button
+                type="button"
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
+                className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() =>
+                  dispatchFillIntent(
+                    "What are the main trade-offs between " +
+                      nameOf(left) +
+                      " and " +
+                      nameOf(right) +
+                      "?",
+                    true,
+                  )
                 }
-              }}
-            >
-              <Copy aria-hidden />
-              <span role="status">{copy === "done" ? "Summary copied" : "Copy full summary"}</span>
-            </motion.button>
-          </div>
-          {copy === "manual" && (
-            <Textarea
-              readOnly
-              aria-label="Select and copy summary"
-              className="mt-3 border-0 bg-shell p-3 text-body"
-              rows={6}
-              onFocus={(e) => e.target.select()}
-              value={summary}
-            />
-          )}
+              >
+                Ask about these two <ArrowUpRight aria-hidden />
+              </motion.button>
+              <motion.button
+                type="button"
+                aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(summary);
+                    setCopy("done");
+                  } catch {
+                    setCopy("manual");
+                  }
+                }}
+              >
+                <Copy aria-hidden />
+                <span role="status">
+                  {copy === "done" ? "Summary copied" : "Copy full summary"}
+                </span>
+              </motion.button>
+            </div>
+            {copy === "manual" && (
+              <Textarea
+                readOnly
+                aria-label="Select and copy summary"
+                className="mt-3 border-0 bg-shell p-3 text-body"
+                rows={6}
+                onFocus={(e) => e.target.select()}
+                value={summary}
+              />
+            )}
           </motion.section>
         )}
       </AnimatePresence>

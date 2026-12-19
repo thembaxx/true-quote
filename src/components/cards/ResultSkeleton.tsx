@@ -66,12 +66,18 @@ export function ResultSkeleton() {
         </div>
         <Skeleton className="h-4 w-12 rounded-full" />
       </div>
-      <div aria-hidden className="grid gap-2.5 rounded-row border border-catch/25 bg-catch-soft/75 px-3.5 py-3">
+      <div
+        aria-hidden
+        className="grid gap-2.5 rounded-row border border-catch/25 bg-catch-soft/75 px-3.5 py-3"
+      >
         <Skeleton className="h-3 w-1/4 rounded-full" />
         <Skeleton className="h-3.5 w-full rounded-full" />
         <Skeleton className="h-3.5 w-4/5 rounded-full" />
       </div>
-      <div aria-hidden className="flex items-baseline justify-between gap-4 border-t border-line/70 pt-3">
+      <div
+        aria-hidden
+        className="flex items-baseline justify-between gap-4 border-t border-line/70 pt-3"
+      >
         <Skeleton className="h-8 w-36 rounded-control" />
         <Skeleton className="h-11 w-40 rounded-control" />
       </div>
