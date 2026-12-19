@@ -102,6 +102,18 @@ export function DecisionAnswer({
   const rows = OFFER_NUMERIC_ATTRIBUTES.flatMap(({ key, label }) => {
     const value = selected.attributes?.[key];
     if (value === undefined || key === "annualPremiumZar") return [];
+    // The generic impact repeats a named cost on some rate-table rows.
+    if (
+      key === "impactZar" &&
+      [
+        "initiationFeeZar",
+        "lateJoinerPenaltyZar",
+        "excessZar",
+        "gpCopayZar",
+        "admissionCopayZar",
+      ].some((field) => selected.attributes?.[field] === value)
+    )
+      return [];
     const display = key.endsWith("Zar")
       ? formatZar(value)
       : key.endsWith("Pct")
@@ -224,7 +236,7 @@ export function DecisionAnswer({
             })
           }
         >
-          {loan || insurance ? "Review original offer" : "Review selected offer"}
+          {loan || insurance ? "View original offer" : "View offer details"}
         </button>
         <div className="quote-actions">
           {!pair && second && (

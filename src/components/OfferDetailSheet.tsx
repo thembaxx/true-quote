@@ -7,9 +7,8 @@ import { planShareText } from "@/lib/share-plan";
 import { ArrowBendUpLeft, ArrowRight, Check, Copy, WarningCircle, X } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/Button";
-import { Figure } from "@/components/ui/Figure";
-import { ProviderTile } from "@/components/ui/ProviderMark";
-import { CatchText } from "@/components/ui/CatchText";
+import { OfferSummary } from "./OfferSummary";
+import type { OfferDetail } from "./offer-detail-context";
 import { Sheet } from "@/components/ui/Sheet";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { RateCardNote, WhyThisPrice } from "@/components/RateCardNote";
@@ -18,21 +17,24 @@ import { ProviderQuestions } from "@/components/ProviderQuestions";
 import { ReportFigure } from "@/components/ReportFigure";
 import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
-import { productLabel } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
-/**
- * The full offer, opened from a card. On a phone it is the bottom drawer; from
- * the sm breakpoint it is a centred dialog. It reads the object the card
- * published, so every line here is the same line the card showed.
- *
- * Hero presentation: centred provider tile and name, the catch in an inset
- * row before the centred figure, then the breakdown as label/value rows in
- * an inset card — the same packet grammar as the quote cards.
- */
+/** Carry the source amount through review without parsing a formatted display row. */
+function costToReview(offer: OfferDetail) {
+  const { excessZar, initiationFeeZar, lateJoinerPenaltyZar } = offer.attributes ?? {};
+  if (excessZar !== undefined) return { riskLabel: "Excess per claim", riskZar: excessZar };
+  if (initiationFeeZar !== undefined && initiationFeeZar > 0)
+    return { riskLabel: "Once-off initiation fee", riskZar: initiationFeeZar };
+  if (offer.annualShortfallZar !== undefined)
+    return { riskLabel: "Expected out-of-pocket care", riskZar: offer.annualShortfallZar };
+  if (lateJoinerPenaltyZar !== undefined && lateJoinerPenaltyZar > 0)
+    return { riskLabel: "Monthly late-joiner penalty", riskZar: lateJoinerPenaltyZar };
+  return {};
+}
+
 export function OfferDetailSheet() {
   const { offer, closeOffer } = useOfferDetail();
   const reduce = useReducedMotion();
@@ -41,10 +43,8 @@ export function OfferDetailSheet() {
   const turnId = useTurnId();
   const opening = Boolean(offer && openingProductId === offer.productId);
 
-  // Monthly is the hero on every offer surface; annual figures ride in the
-  // breakdown rows below, matching the cards the sheet opened from.
-  const hero = offer ? offer.monthlyZar : 0;
-  const rows = offer
+  const risk = offer ? costToReview(offer) : {};
+  const allRows = offer
     ? [
         ...(offer.annualPremiumZar !== undefined
           ? [{ label: "Annual premiums", value: formatZar(offer.annualPremiumZar) }]
@@ -52,9 +52,25 @@ export function OfferDetailSheet() {
         ...(offer.annualShortfallZar !== undefined
           ? [{ label: "Expected out-of-pocket", value: formatZar(offer.annualShortfallZar) }]
           : []),
+        ...(offer.annualTotalZar !== undefined
+          ? [{ label: "Estimated annual cost", value: formatZar(offer.annualTotalZar) }]
+          : []),
         ...(offer.rows ?? []),
       ]
     : [];
+
+  // The highlighted cost is still a reply target. Do not repeat it in the list.
+  const riskAmount = risk.riskZar;
+  const riskRow =
+    riskAmount !== undefined && riskAmount > 0
+      ? allRows.find(
+          (row) =>
+            /^(excess|initiation fee|late-joiner penalty|expected out-of-pocket)\b/i.test(
+              row.label,
+            ) && row.value === formatZar(riskAmount),
+        )
+      : undefined;
+  const rows = allRows.filter((row) => row !== riskRow);
 
   // Whole-card shared-element morph, restored from plans/017 item 6: the
   // content root carries the opening card's turn-scoped layoutId, so the
@@ -100,6 +116,7 @@ export function OfferDetailSheet() {
     const names: Record<string, string> = {
       "the catch": "catch",
       "monthly cost": "monthlyZar",
+      "Estimated annual cost": "annualTotalZar",
       "Annual premiums": "annualPremiumZar",
       "Expected out-of-pocket": "annualShortfallZar",
       "Excess per claim": "excessZar",
@@ -130,12 +147,7 @@ export function OfferDetailSheet() {
       name: offer.name,
       monthlyZar: offer.monthlyZar,
       finePrintCatch: offer.finePrintCatch,
-      ...(offer.annualShortfallZar !== undefined
-        ? {
-            riskLabel: "Expected out-of-pocket care",
-            riskZar: offer.annualShortfallZar,
-          }
-        : {}),
+      ...risk,
     };
     // Stay open (with the button's pending state) until the server approves:
     // closing on the tap read as "done" while nothing had been recorded yet.
@@ -173,21 +185,20 @@ export function OfferDetailSheet() {
             </motion.button>
           </p>
         )}
-        <p className="text-footnote text-ink-muted">
-          Review the offer and save a dated summary next. No callback is requested unless you choose
-          one.
+        <p className="text-center text-caption text-ink-muted">
+          No callback unless you ask for one.
         </p>
         <Button
           variant="brand"
           fullWidth
-          className="h-12"
+          className="py-2.5 font-semibold"
           onClick={() => void lock()}
           loading={opening}
           disabled={opening}
           icon={<ArrowRight aria-hidden className="size-4" />}
           aria-label={`Review offer for ${offer.provider} ${offer.name}`}
         >
-          {opening ? "Checking against the rate table…" : "Review this offer"}
+          {opening ? "Checking offer…" : "Review offer"}
         </Button>
       </div>
     )
@@ -202,8 +213,8 @@ export function OfferDetailSheet() {
         replying.current = false;
         return document.getElementById("intent");
       }}
-      title={offer ? productLabel(offer.category, offer.productId) : "Offer details"}
-
+      compactHeader
+      title="Offer details"
       footer={footer}
     >
       {offer && (
@@ -213,99 +224,52 @@ export function OfferDetailSheet() {
           initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={instant ? { duration: 0 } : spring.gentle}
-          className="flex flex-col gap-4 pb-1 pt-2"
+          className="flex flex-col gap-4 pb-1"
         >
-          <header className="flex items-center gap-3 py-1">
-            <ProviderTile
-              name={offer.provider}
-              size="lg"
-              layoutId={morph ? tileLayoutId : undefined}
-            />
-            <div className="min-w-0 flex-1 wrap-anywhere">
-              <h2 className="text-balance font-sans text-provider font-semibold text-ink">
-                {offer.provider}
-              </h2>
-              <p className="text-footnote text-ink-muted">{offer.name}</p>
-            </div>
-            <p className="text-caption font-medium">
-              {offer.rank ? (
-                <span className="tabular-nums text-accent">
-                  Rank {String(offer.rank).padStart(2, "0")}
-                </span>
-              ) : null}
-            </p>
-          </header>
-
-          <div className="rounded-[20px] border border-[rgba(17,19,21,0.05)] bg-catch-soft px-4 py-3.5 shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)]">
-            <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
-              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-              The catch
-            </p>
-            <p className="mt-2 text-pretty text-body text-ink">
-              {offer.finePrintCatch ? (
-                <CatchText text={offer.finePrintCatch} />
-              ) : (
-                "This shortcut did not carry the row's catch. Open the plan card to read the full terms before you lock."
-              )}
-            </p>
-            {!blocked && offer.finePrintCatch && (
-              <motion.button
-                type="button"
-                className="mt-1 min-h-11 text-callout font-medium text-catch"
-                whileTap={press}
-                transition={spring.snappy}
-                onClick={() => ask("the catch", offer.finePrintCatch)}
-              >
-                Ask about this catch
-              </motion.button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1">
-            <Figure value={formatZar(hero)} size="hero" className="justify-center text-ink" />
-            <span className="text-footnote text-ink-subtle">/ month · indicative</span>
-          </div>
-
-          {!blocked && (
-            <motion.button
-              type="button"
-              className="min-h-11 text-left text-callout font-medium text-accent"
-              whileTap={press}
-              transition={spring.snappy}
-              onClick={() => ask("monthly cost", formatZar(hero))}
-            >
-              Ask about the monthly cost
-            </motion.button>
-          )}
+          <OfferSummary
+            quote={{ ...offer, ...risk }}
+            rank={offer.rank}
+            riskField={riskRow?.label}
+            tileLayoutId={morph ? tileLayoutId : undefined}
+            ask={blocked ? undefined : ask}
+          />
           {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
           {rows.length > 0 && (
-            <dl className="flex flex-col divide-y divide-line rounded-row bg-inset px-4 text-callout">
-              {rows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
-                >
-                  <dt className="text-ink-muted">{row.label}</dt>
-                  <dd className="figure text-right text-ink">
-                    {blocked ? (
-                      row.value
-                    ) : (
-                      <motion.button
-                        type="button"
-                        aria-label={"Ask about " + row.label + " " + row.value}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2 text-accent"
-                        whileTap={press}
-                        transition={spring.snappy}
-                        onClick={() => ask(row.label, row.value)}
-                      >
-                        {row.value}
-                        <ArrowBendUpLeft aria-hidden />
-                      </motion.button>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <section aria-label="Offer breakdown">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2">
+                <h3 className="text-body font-semibold text-ink">Breakdown</h3>
+                {!blocked && (
+                  <span className="text-caption text-ink-muted">Tap a figure to ask</span>
+                )}
+              </div>
+              <dl className="divide-y divide-line rounded-input bg-inset/60 px-3">
+                {rows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 py-0.5 text-callout"
+                  >
+                    <dt className="text-ink-muted">{row.label}</dt>
+                    <dd className="ml-auto font-semibold tabular-nums text-ink">
+                      {blocked ? (
+                        row.value
+                      ) : (
+                        <motion.button
+                          type="button"
+                          aria-label={"Ask about " + row.label + " " + row.value}
+                          className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2"
+                          whileTap={press}
+                          transition={spring.snappy}
+                          onClick={() => ask(row.label, row.value)}
+                        >
+                          {row.value}
+                          <ArrowBendUpLeft aria-hidden className="size-4 text-verify" />
+                        </motion.button>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           )}
 
           {(!offer.basis || offer.category !== "credit") && (
@@ -321,9 +285,7 @@ export function OfferDetailSheet() {
             </p>
           )}
 
-          {offer.source && (
-            <p className="px-1 text-caption text-ink-subtle">Source: {offer.source}</p>
-          )}
+          {offer.source && <p className="text-caption text-ink-subtle">Source · {offer.source}</p>}
 
           <div className="flex flex-col gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2">

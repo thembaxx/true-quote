@@ -278,6 +278,11 @@ export function OfferCardShell({
       basis,
       source,
       messageId,
+      attributes: {
+        excessZar,
+        initiationFeeZar: initiationFeeZar ?? (impactIsInitiation ? impactZar : undefined),
+        lateJoinerPenaltyZar: lateJoinerPenaltyZar ?? (impactIsLateJoiner ? impactZar : undefined),
+      },
       ...(keyboardModality.current ? { instant: true } : {}),
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });

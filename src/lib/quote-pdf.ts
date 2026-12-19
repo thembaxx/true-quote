@@ -1,3 +1,4 @@
+import { scheduleTotal } from "./quote-text";
 import type { jsPDF } from "jspdf";
 import type { LockedQuote } from "@/components/quote-context";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
@@ -276,8 +277,6 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
 
   const annualZar = quote.monthlyZar * 12;
   const hasRisk = quote.riskZar !== undefined && Boolean(quote.riskLabel);
-  const principal =
-    typeof quote.inputs?.principalZar === "number" ? quote.inputs.principalZar : null;
 
   amountRow("Monthly amount", quote.monthlyZar);
 
@@ -305,13 +304,8 @@ function drawSchedule(doc: jsPDF, { quote, bound }: QuoteScheduleData) {
     amountRow(quote.riskLabel, quote.riskZar);
   }
 
-  if (quote.category === "medical" && quote.riskZar !== undefined) {
-    amountRow("Annual cost of care", annualZar + quote.riskZar);
-  }
-
-  if (quote.category === "credit" && principal !== null && quote.riskZar !== undefined) {
-    amountRow("Total repayable", principal + quote.riskZar);
-  }
+  const combined = scheduleTotal(quote);
+  if (combined) amountRow(combined.label, combined.amount);
 
   // Material terms
   y += 4;

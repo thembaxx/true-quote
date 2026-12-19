@@ -51,6 +51,21 @@ const CREDIT = {
 
 const CASES = [
   [
+    "individual charges stay visible without being counted as complete costs",
+    () => {
+      const fee = buildShareText({
+        quote: { ...CREDIT.quote, riskLabel: "Once-off initiation fee" },
+      });
+      assert.match(plain(fee), /Once-off initiation fee/);
+      assert.doesNotMatch(plain(fee), /Total repayable/);
+      const penalty = buildShareText({
+        quote: { ...MEDICAL.quote, riskLabel: "Monthly late-joiner penalty" },
+      });
+      assert.match(plain(penalty), /Monthly late-joiner penalty/);
+      assert.doesNotMatch(plain(penalty), /Annual cost of care/);
+    },
+  ],
+  [
     "the catch leads, before the monthly figure",
     () => {
       const text = buildShareText(MEDICAL);

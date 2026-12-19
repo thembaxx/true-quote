@@ -79,6 +79,26 @@ function frame(title: string, lines: string[]): string {
   ].join("\n");
 }
 
+/** A highlighted charge may be a fee or penalty already included in a price.
+ * Only the full term cost or yearly care gap supports a combined total. */
+export function scheduleTotal(quote: LockedQuote) {
+  const { category, inputs, monthlyZar, riskLabel, riskZar } = quote;
+  if (riskZar === undefined) return;
+  if (
+    category === "medical" &&
+    (riskLabel === "Expected out-of-pocket care" || riskLabel === "Expected out-of-pocket, year")
+  ) {
+    return { label: "Annual cost of care", amount: monthlyZar * 12 + riskZar };
+  }
+  if (
+    category === "credit" &&
+    riskLabel === "Cost of credit, over the term" &&
+    typeof inputs?.principalZar === "number"
+  ) {
+    return { label: "Total repayable", amount: inputs.principalZar + riskZar };
+  }
+}
+
 /**
  * The shareable text form of a locked quote: an mdxcn-style fence built
  * deterministically from the locked quote, on the same data path as the
@@ -91,8 +111,6 @@ function frame(title: string, lines: string[]): string {
  */
 export function buildShareText({ quote, bound }: QuoteScheduleData): string {
   const annualZar = quote.monthlyZar * 12;
-  const principal =
-    typeof quote.inputs?.principalZar === "number" ? quote.inputs.principalZar : null;
 
   const rows: string[] = [`Monthly amount: ${formatZar(quote.monthlyZar)}`];
   if (quote.category === "credit") {
@@ -103,12 +121,8 @@ export function buildShareText({ quote, bound }: QuoteScheduleData): string {
   if (quote.riskZar !== undefined && quote.riskLabel) {
     rows.push(`${quote.riskLabel}: ${formatZar(quote.riskZar)}`);
   }
-  if (quote.category === "medical" && quote.riskZar !== undefined) {
-    rows.push(`Annual cost of care: ${formatZar(annualZar + quote.riskZar)}`);
-  }
-  if (quote.category === "credit" && principal !== null && quote.riskZar !== undefined) {
-    rows.push(`Total repayable: ${formatZar(principal + quote.riskZar)}`);
-  }
+  const total = scheduleTotal(quote);
+  if (total) rows.push(`${total.label}: ${formatZar(total.amount)}`);
 
   const catchLine = catchLineFor(quote);
   const boundLine = bound

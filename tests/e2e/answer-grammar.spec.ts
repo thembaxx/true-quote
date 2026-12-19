@@ -244,6 +244,70 @@ test.describe("Answer grammar", () => {
   });
   const car = { product: "car" as const, ageYears: 40, sumInsuredZar: 200000 };
   const loan = { principalZar: 50000, termMonths: 36 };
+  test("keeps the selected loan and fee through mobile review and saves without contact", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    const results = searchCredit(loan);
+    const selected = results.options[1];
+    const decisions: {
+      action: string;
+      callbackRequested?: boolean;
+      quote?: { productId: string };
+    }[] = [];
+    await page.route("**/api/decision", (route) => {
+      const body = route.request().postDataJSON();
+      decisions.push(body);
+      return route.fulfill({
+        json:
+          body.action === "propose"
+            ? { decisionId: "test-loan", quote: body.quote }
+            : {
+                reference: "TEST-REVIEW",
+                at: Date.now(),
+                callbackRequested: body.callbackRequested,
+              },
+      });
+    });
+    await openReply(page, [
+      { id: "ask", role: "user", parts: [{ type: "text", text: "Compare personal loans" }] },
+      {
+        id: "result",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-calculateCreditOptions",
+            toolCallId: "search",
+            state: "output-available",
+            input: loan,
+            output: { inputs: loan, ...results },
+          },
+        ],
+      },
+    ]);
+    await page.getByRole("combobox", { name: "Change offer" }).selectOption(selected.offerId);
+    await page.getByRole("button", { name: "View original offer" }).click();
+    const detail = page.getByRole("dialog", { name: "Offer details" });
+    await expect(detail.getByText("Impact", { exact: true })).toHaveCount(0);
+    await detail.getByRole("button", { name: /Review offer for/ }).click();
+    const review = page.getByRole("dialog", { name: "Review your offer" });
+    const summary = review.locator("[data-offer-summary]");
+    await expect(summary).toContainText(selected.lender);
+    await expect(summary).toContainText(formatZar(selected.initiationFeeZar));
+    await expect(summary).toContainText(formatZar(selected.monthlyTotalZar));
+    await expect(review.getByRole("checkbox", { name: "I want one callback" })).not.toBeChecked();
+    const save = review.getByRole("button", { name: "Save dated summary" });
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await save.click();
+    const receipt = page.getByRole("dialog", { name: "Summary saved" });
+    await expect(receipt.getByText("TEST-REVIEW")).toBeVisible();
+    await expect(receipt.getByRole("heading", { name: "Your dated summary" })).toBeFocused();
+    expect(decisions).toMatchObject([
+      { action: "propose", quote: { productId: selected.offerId } },
+      { action: "confirm", callbackRequested: false },
+    ]);
+  });
+
   const limit = { desiredLimitZar: 20000 };
   const payoff = { balanceZar: 20000, monthlyPaymentZar: 1000 };
   for (const [tool, inputs, results, label] of [
@@ -282,7 +346,7 @@ test.describe("Answer grammar", () => {
         await expect(reply.locator("[data-inline-figure]")).toContainText(
           formatZar(next.monthlyPremiumZar),
         );
-        await expect(reply.locator("[data-primary-action]")).toHaveText("Review original offer");
+        await expect(reply.locator("[data-primary-action]")).toHaveText("View original offer");
         const cover = page.getByLabel(label, { exact: true });
         const adjusted = { ...car, sumInsuredZar: 150000 };
         const estimate = searchInsurance(adjusted).quotes.find((q) => q.planId === next.planId)!;

@@ -47,6 +47,7 @@ export function Sheet({
   children,
   snap = "auto",
   hideHeaderTitle = false,
+  compactHeader = false,
   footer,
 }: {
   open: boolean;
@@ -64,8 +65,10 @@ export function Sheet({
   /** Hero sheets (offer detail) name themselves in the content; the title
    * stays as the dialog's accessible name but is not drawn in the header. */
   hideHeaderTitle?: boolean;
+  /** Let the sticky title double as the mobile drag handle. */
+  compactHeader?: boolean;
   /** Pinned action bar at the sheet's foot, below the scroll area, so the
-   * one commit action (Review this offer) stays reachable at any scroll depth. */
+   * primary action stays reachable at any scroll depth. */
   footer?: ReactNode;
 }) {
   const gesture = useRef<{
@@ -139,7 +142,8 @@ export function Sheet({
         );
       };
       const frame = window.requestAnimationFrame(() => {
-        el.scrollTop = lastScroll.current;
+        // Each offer must open on its conditions, even after reading a different offer.
+        el.scrollTop = compactHeader ? 0 : lastScroll.current;
         syncEdges();
       });
       const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
@@ -154,7 +158,7 @@ export function Sheet({
         observer?.disconnect();
       };
     },
-    [open],
+    [open, compactHeader],
   );
 
   // Pointer capture keeps the sheet attached even when a fast drag outruns
@@ -285,7 +289,11 @@ export function Sheet({
                   <div
                     aria-hidden
                     onPointerDown={beginDrag}
-                    className="flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
+                    className={
+                      compactHeader
+                        ? "hidden"
+                        : "flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
+                    }
                   >
                     <span className="h-1 w-10 rounded-full bg-line-strong" />
                   </div>
@@ -313,10 +321,16 @@ export function Sheet({
                             beginDrag(event);
                           }
                         }}
-                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 ${compactHeader ? "pt-4 pb-1.5 sm:pt-2.5 sm:pb-2.5" : "py-3"} backdrop-blur-sm sm:-mx-6 sm:px-6 ${
                           hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
                         }`}
                       >
+                        {compactHeader && (
+                          <span
+                            aria-hidden
+                            className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-line-strong/60 sm:hidden"
+                          />
+                        )}
                         <Dialog.Title
                           className={
                             hideHeaderTitle ? "sr-only" : "text-title-3 font-bold text-ink"
@@ -337,7 +351,9 @@ export function Sheet({
                           </motion.button>
                         </Dialog.Close>
                       </div>
-                      <div className={hideHeaderTitle ? "pt-2" : "pt-5"}>{children}</div>
+                      <div className={hideHeaderTitle ? "pt-2" : compactHeader ? "pt-4" : "pt-5"}>
+                        {children}
+                      </div>
                     </div>
                     <div
                       aria-hidden
@@ -348,7 +364,9 @@ export function Sheet({
                     />
                   </div>
                   {footer && (
-                    <div className="shrink-0 border-t border-line bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+                    <div
+                      className={`shrink-0 border-t border-line bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 ${compactHeader ? "relative shadow-[0_-6px_24px_rgb(20_56_46/0.04)]" : ""}`}
+                    >
                       {footer}
                     </div>
                   )}

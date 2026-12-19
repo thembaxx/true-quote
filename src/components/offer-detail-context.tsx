@@ -13,6 +13,7 @@ export interface OfferDetail {
   finePrintCatch: string;
   highlight?: string;
   rank?: number;
+  attributes?: { excessZar?: number; initiationFeeZar?: number; lateJoinerPenaltyZar?: number };
   annualPremiumZar?: number;
   annualShortfallZar?: number;
   annualTotalZar?: number;

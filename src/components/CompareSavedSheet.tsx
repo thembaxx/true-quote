@@ -44,7 +44,13 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
   const quotes = group.quotes;
   if (quotes.length < 2) return null;
 
-  const hasRisk = quotes.every((quote) => typeof quote.riskZar === "number" && quote.riskZar > 0);
+  // Fees and term costs belong to different rows, even for the same loan.
+  const hasRisk = quotes.every(
+    (quote) =>
+      quote.riskLabel === quotes[0].riskLabel &&
+      typeof quote.riskZar === "number" &&
+      quote.riskZar > 0,
+  );
   const riskLabel = hasRisk ? (quotes[0].riskLabel ?? "Risk amount") : null;
   const cheapestKey = savedQuoteKey(group.cheapest);
 

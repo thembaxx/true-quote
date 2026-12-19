@@ -4,7 +4,6 @@ import { useState, useSyncExternalStore } from "react";
 import {
   BookmarkSimple,
   CaretDown,
-  Check,
   CheckCircle,
   DownloadSimple,
   MinusCircle,
@@ -21,13 +20,10 @@ import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote, type LockedQuote } from "@/components/quote-context";
 import { Receipt } from "@/components/receipt/Receipt";
 import { Button } from "@/components/ui/Button";
-import { Callout } from "@/components/ui/Callout";
+import { OfferSummary } from "./OfferSummary";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Figure } from "@/components/ui/Figure";
-import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";
-import { productLabel, productSource } from "@/lib/categories";
-import { formatZar } from "@/lib/engine/money";
+import { productSource } from "@/lib/categories";
 import {
   FIELDS,
   validateStep,
@@ -35,8 +31,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
-import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
-import { priceScopeNote } from "@/lib/price-scope";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
@@ -280,6 +275,8 @@ export function LockQuoteSheet({
             : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
+      setDownloaded(false);
+      setDownloadError(null);
       // The choice is recorded now: clear the draft inputs so a later reopen
       // starts from the profile again, never replaying a spent consent. The
       // bound receipt above keeps its own recorded copy. The stored draft is
@@ -304,7 +301,9 @@ export function LockQuoteSheet({
       // view) so the confirmation is where the reader lands.
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-          document.getElementById("save-record")?.focus();
+          const savedHeading = document.getElementById("save-record");
+          savedHeading?.focus({ preventScroll: true });
+          savedHeading?.scrollIntoView?.({ block: "start" });
         });
       });
     } catch {
@@ -314,16 +313,59 @@ export function LockQuoteSheet({
     }
   };
 
+  const downloadButton = (
+    <Button
+      variant={bound ? "brand" : "ghost"}
+      fullWidth={Boolean(bound)}
+      className={
+        bound
+          ? "min-h-12 py-2.5 font-semibold"
+          : "min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+      }
+      size="sm"
+      onClick={() => void download()}
+      loading={downloading}
+      icon={<DownloadSimple aria-hidden className="size-5" />}
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={downloaded ? "again" : "schedule"}
+          initial={{ opacity: 0, filter: blurMask }}
+          animate={{ opacity: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, filter: blurMask }}
+          transition={{ duration: duration.micro, ease: ease.out }}
+        >
+          {downloaded ? "Download again" : bound ? "Download PDF" : "Download schedule"}
+        </motion.span>
+      </AnimatePresence>
+    </Button>
+  );
+  const downloadAlert = downloadError && (
+    <p role="alert" className="text-footnote text-warn">
+      {downloadError}
+    </p>
+  );
+
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Review your offer"
+      compactHeader
+      title={bound ? "Summary saved" : "Review your offer"}
       snap="tall"
       footer={
-        bound ? undefined : (
+        bound ? (
           <div className="flex flex-col gap-2">
-            <p id="lock-save-recap" className="text-footnote text-ink-muted">
+            {downloadButton}
+            {downloadAlert}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p
+              id="lock-save-recap"
+              role="status"
+              className="text-center text-caption text-ink-muted"
+            >
               Saving records:{" "}
               {callback ? `one callback request to ${quote.provider}.` : "no callback."}
             </p>
@@ -332,15 +374,15 @@ export function LockQuoteSheet({
               onClick={() => void bind()}
               loading={binding}
               fullWidth
-              className="h-12 rounded-full"
-              icon={<SealCheck aria-hidden className="size-4" />}
+              className="rounded-full px-3 py-2.5 font-semibold"
+              icon={callback ? undefined : <SealCheck aria-hidden className="size-4" />}
               aria-describedby="lock-save-recap"
             >
               {binding
                 ? "Saving record"
                 : callback
-                  ? "Save dated summary · request 1 callback"
-                  : "Save dated summary · no callback"}
+                  ? "Save dated summary + call"
+                  : "Save dated summary"}
             </Button>
             {error && (
               <p role="alert" className="flex items-start gap-1.5 text-footnote text-warn">
@@ -353,157 +395,14 @@ export function LockQuoteSheet({
       }
     >
       <div className="flex flex-col gap-4 pb-1">
-        {/* Link tile header (phase 3): 48px provider tile beside the
-            name/provider stack; the catch Callout follows immediately,
-            before the figure band. */}
-        <header className="flex items-center gap-3.5">
-          <ProviderTile name={quote.provider} size="lg" />
-          <div className="min-w-0">
-            <p className="text-caption text-ink-subtle">
-              {productLabel(quote.category, quote.productId)}
-            </p>
-            <h2 className="mt-1 font-sans text-title-3 font-bold text-ink">{quote.name}</h2>
-            <p className="mt-1 min-w-0 break-words text-callout text-ink-muted">{quote.provider}</p>
-          </div>
-        </header>
-
-        {quote.finePrintCatch && <Callout tone="catch">{quote.finePrintCatch}</Callout>}
-
-        <div className="flex flex-col gap-3">
-          <dl className="flex flex-col divide-y divide-line border-y border-line">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-              <dt className="text-footnote text-ink-muted">
-                {quote.category === "credit" ? "Monthly amount" : "Monthly premium"} · indicative
-              </dt>
-              <dd>
-                <Figure value={formatZar(quote.monthlyZar)} size="row" className="text-ink" />
-              </dd>
-            </div>
-            {quote.riskLabel && typeof quote.riskZar === "number" && quote.riskZar > 0 && (
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-                <dt className="text-footnote text-ink-muted">{quote.riskLabel}</dt>
-                <dd>
-                  <Figure
-                    value={formatZar(quote.riskZar)}
-                    size="row"
-                    tone="warn"
-                    className="justify-end"
-                  />
-                </dd>
-              </div>
-            )}
-          </dl>
-          <p className="px-1 text-footnote text-ink-subtle">
-            {priceScopeNote(quote.category).short} ·{" "}
-            {productSource(quote.category, quote.productId)}
-          </p>
-          <div className="flex flex-wrap items-center gap-2 px-1">
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-pressed={isSaved}
-              aria-label={
-                isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"
-              }
-              title={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
-              onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  key={isSaved ? "kept" : "keep"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
-                  className="inline-flex items-center gap-1.5"
-                >
-                  <BookmarkSimple
-                    aria-hidden
-                    className="size-4"
-                    weight={isSaved ? "fill" : "regular"}
-                  />
-                  {isSaved ? "Kept for compare" : "Keep for compare"}
-                </motion.span>
-              </AnimatePresence>
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void share()}
-              icon={<ShareNetwork aria-hidden className="size-4" />}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  key={copied ? "copied" : "share"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
-                >
-                  {copied ? "Copied" : "Share"}
-                </motion.span>
-              </AnimatePresence>
-            </Button>
-            {BET_WHATSAPP && (
-              <a
-                href={buildWhatsAppShareUrl({ quote, bound }, origin)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Share on WhatsApp"
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-ink bg-surface px-4 text-footnote font-medium text-ink transition-[background-color,border-color,color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <WhatsappLogo aria-hidden className="size-4" />
-                <span>WhatsApp</span>
-              </a>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void download()}
-              loading={downloading}
-              icon={<DownloadSimple aria-hidden className="size-4" />}
-            >
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  key={downloaded ? "again" : "schedule"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
-                >
-                  {downloaded ? "Download again" : "Download schedule"}
-                </motion.span>
-              </AnimatePresence>
-            </Button>
-          </div>
-          <p role="status" aria-live="polite" className="sr-only">
-            {copied ? "Quote summary copied to the clipboard." : ""}
-          </p>
-        </div>
-
-        <RateCardNote productId={quote.productId} className="px-1" />
-
-        {bound && (
-          <button
-            type="button"
-            className="mt-1 min-h-11 text-callout font-medium text-accent"
-            aria-label="Reopen details to revise and re-save"
-            onClick={() => {
-              setBound(null);
-              setCallbackRecorded(false);
-            }}
-          >
-            Undo &amp; edit…
-          </button>
-        )}
-
+        <OfferSummary quote={quote} />
+        <p className="-mt-2 text-caption text-ink-muted">
+          Source · {productSource(quote.category, quote.productId)}
+        </p>
         {!bound && lockFields.length > 0 && (
-          <section
-            aria-labelledby="lock-details"
-            className="flex flex-col gap-4 border-t border-line pt-4"
-          >
+          <section aria-labelledby="lock-details" className="border-y border-line">
             <div>
-              <h3 id="lock-details" className="font-sans text-title-3 font-bold text-ink">
+              <h3 id="lock-details" className="sr-only">
                 A few details {quote.provider} uses
               </h3>
               <motion.button
@@ -517,7 +416,7 @@ export function LockQuoteSheet({
                 aria-controls="lock-details-fields"
                 whileTap={press}
                 transition={spring.snappy}
-                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex w-full min-h-12 items-center justify-between gap-1.5 text-callout font-medium text-verify transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown
@@ -535,7 +434,7 @@ export function LockQuoteSheet({
             >
               <div>
                 {detailsMounted && (
-                  <div className="flex flex-col gap-4 pt-1">
+                  <div className="flex flex-col gap-4 pt-1 pb-4">
                     {lockFields.map((id) => {
                       const helperId = `lock-${id}-helper`;
                       const errorId = `lock-${id}-error`;
@@ -571,24 +470,19 @@ export function LockQuoteSheet({
           </section>
         )}
 
-        <section
-          aria-labelledby="save-record"
-          className="flex flex-col gap-3 border-t border-line pt-4"
-        >
+        <section aria-labelledby="save-record" className="flex flex-col gap-2">
           <div>
             <h3
               id="save-record"
               tabIndex={-1}
-              className="font-sans text-title-3 font-bold text-ink outline-none"
+              className="scroll-mt-20 text-provider font-semibold text-ink outline-none"
             >
-              Save a dated summary
+              {bound ? "Your dated summary" : "Save a dated summary"}
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
               {bound
-                ? callbackRecorded
-                  ? "A reference and a PDF, dated today. Your callback request is stored with it."
-                  : "A reference and a PDF, dated today. Nothing was sent to a broker."
-                : "A reference and a PDF, dated today. No contact details; nothing is sent to a broker unless you ask for a callback."}
+                ? `${quote.provider} · ${quote.name}`
+                : "You’ll get a reference and a PDF. Saving this comparison doesn’t start an application."}
             </p>
           </div>
 
@@ -601,33 +495,10 @@ export function LockQuoteSheet({
                 exit={{ opacity: 0, y: -4, transition: spring.snappy }}
                 transition={spring.gentle}
               >
-                <ol
-                  aria-label="How this quote was saved"
-                  className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-caption"
-                >
-                  {["Compared", "Matched", "Saved"].map((label, index) => (
-                    <motion.li
-                      key={label}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ...spring.gentle, delay: staggerDelay(index) }}
-                      className="flex items-center gap-1.5"
-                    >
-                      <span
-                        aria-hidden
-                        className="grid size-5 place-items-center rounded-full bg-accent-fill text-on-accent"
-                      >
-                        <Check weight="bold" className="size-3" />
-                      </span>
-                      <span className="font-medium text-ink">{label}</span>
-                      {index < 2 && <span aria-hidden className="mx-0.5 h-px w-5 bg-line-strong" />}
-                    </motion.li>
-                  ))}
-                </ol>
                 <Receipt
                   reference={bound.reference}
                   issuedAt={bound.at}
-                  note={`${callbackRecorded ? "One callback requested with this summary. " : "No callback requested. "}This records the comparison you saw. Underwriting and final acceptance still sit with the provider.`}
+                  note="This is a record of your comparison. The provider confirms the final terms and decides whether to approve an application."
                   stamped
                 />
                 {bound.details && Object.keys(bound.details).length > 0 && (
@@ -655,61 +526,51 @@ export function LockQuoteSheet({
                 className="flex flex-col gap-2.5"
               >
                 <p className="text-footnote text-ink-subtle">
-                  This records the comparison you saw. It is not an application. Your details are
-                  handled as described in the{" "}
                   <Link
                     href="/privacy"
                     className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Privacy Policy
-                  </Link>{" "}
-                  and{" "}
+                  </Link>
+                  {" · "}
                   <Link
                     href="/data-usage"
                     className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Data Usage
                   </Link>
-                  .
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {downloadError && (
-            <p role="alert" className="text-footnote text-warn">
-              {downloadError}
-            </p>
-          )}
         </section>
-
-        <p className="flex items-start gap-1.5 px-1 text-footnote text-ink-subtle">
-          <SealCheck aria-hidden className="mt-px size-3.5 shrink-0 text-verify" weight="fill" />
-          Indicative figures where the dataset is indicative, not live provider quotes. Underwriting
-          and final acceptance sit with the provider; credit needs an NCA affordability assessment.
-        </p>
 
         <section
           aria-labelledby="callback"
           className="flex flex-col gap-3 border-t border-line pt-4"
         >
-          <div className="flex items-start gap-2.5">
-            <PhoneCall
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-accent"
-              weight="duotone"
-            />
-            <div>
-              <h3 id="callback" className="font-sans text-title-3 font-bold text-ink">
-                One callback, only if you ask
-              </h3>
-              <p className="mt-1 text-footnote text-ink-muted">
-                {bound
-                  ? "This choice is stored with the dated summary and cannot be changed after saving."
-                  : `Off by default. Turning it on shares this comparison with ${quote.provider}, the provider of this quote, so they may call you once about it.`}
-              </p>
+          {bound ? (
+            <h3 className="sr-only" id="callback">
+              Callback choice
+            </h3>
+          ) : (
+            <div className="flex items-start gap-2.5">
+              <PhoneCall
+                aria-hidden
+                className="mt-1 size-5 shrink-0 text-verify"
+                weight="duotone"
+              />
+              <div>
+                <h3 id="callback" className="text-body font-semibold text-ink">
+                  One callback, only if you ask
+                </h3>
+                <p className="mt-1 text-footnote text-ink-muted">
+                  If you opt in, we share this comparison with {quote.provider} so they can call you
+                  once.
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           {bound ? (
             <p
@@ -730,7 +591,7 @@ export function LockQuoteSheet({
                   {callbackRecorded ? "Callback requested. " : "No callback requested. "}
                 </span>
                 {callbackRecorded
-                  ? "One provider may call you once."
+                  ? `${quote.provider} may call you once.`
                   : "Nothing was sent to a provider."}
               </span>
             </p>
@@ -741,7 +602,7 @@ export function LockQuoteSheet({
                 setLockTouched(true);
                 setCallback((value) => !value);
               }}
-              className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
+              className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-input bg-inset/60 p-3 text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
             >
               <span
                 className="mt-0.5 flex shrink-0 items-center"
@@ -806,6 +667,98 @@ export function LockQuoteSheet({
             )}
           </AnimatePresence>
         </section>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col divide-y divide-line rounded-input bg-inset/60 px-3 text-verify">
+            <Button
+              variant="ghost"
+              className="min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+              size="sm"
+              aria-pressed={isSaved}
+              aria-label={
+                isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"
+              }
+              title={isSaved ? "Remove from compare shelf" : "Keep for side-by-side comparison"}
+              onClick={() => (isSaved ? unsaveQuote(saveKey) : saveQuote(quote))}
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={isSaved ? "kept" : "keep"}
+                  initial={{ opacity: 0, filter: blurMask }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, filter: blurMask }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="inline-flex items-center gap-2.5"
+                >
+                  <BookmarkSimple
+                    aria-hidden
+                    className="size-5"
+                    weight={isSaved ? "fill" : "regular"}
+                  />
+                  {isSaved ? "Kept for comparison" : "Keep for comparison"}
+                </motion.span>
+              </AnimatePresence>
+            </Button>
+            <Button
+              variant="ghost"
+              className="min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+              size="sm"
+              onClick={() => void share()}
+              icon={<ShareNetwork aria-hidden className="size-5" />}
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={copied ? "copied" : "share"}
+                  initial={{ opacity: 0, filter: blurMask }}
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, filter: blurMask }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                >
+                  {copied ? "Copied" : "Share"}
+                </motion.span>
+              </AnimatePresence>
+            </Button>
+            {BET_WHATSAPP && (
+              <a
+                href={buildWhatsAppShareUrl({ quote, bound }, origin)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on WhatsApp"
+                className="inline-flex min-h-12 items-center gap-2.5 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <WhatsappLogo aria-hidden className="size-5" />
+                <span>WhatsApp</span>
+              </a>
+            )}
+            {!bound && downloadButton}
+          </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            {copied ? "Quote summary copied to the clipboard." : ""}
+          </p>
+          {!bound && downloadAlert}
+        </div>
+        {bound && (
+          <button
+            type="button"
+            className="mt-1 min-h-11 text-callout font-medium text-verify"
+            aria-label="Reopen details to revise and re-save"
+            onClick={() => {
+              setBound(null);
+              setCallbackRecorded(false);
+            }}
+          >
+            Edit and save again
+          </button>
+        )}
+
+        <p className="flex items-start gap-2 text-footnote text-ink-muted">
+          <SealCheck aria-hidden className="mt-1 size-4 shrink-0 text-verify" />
+          <span>
+            These figures are indicative. The provider confirms the final terms and decides whether
+            to approve an application.
+            {quote.category === "credit" && " Credit requires an NCA affordability assessment."}
+          </span>
+        </p>
+        <RateCardNote productId={quote.productId} />
       </div>
     </Sheet>
   );
