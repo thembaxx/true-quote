@@ -1,5 +1,11 @@
 import type { InlineOffer } from "./inline-result";
-import { amortizedPaymentCents, scheduleTotalCents, toCents, toZar } from "./engine/money";
+import {
+  monthlyInterestCents,
+  amortizedPaymentCents,
+  scheduleTotalCents,
+  toCents,
+  toZar,
+} from "./engine/money";
 import { metricValue } from "./decision-lab";
 export function paymentPreview(o: InlineOffer, months: number, extra: number, rateChange: number) {
   if (
@@ -49,7 +55,7 @@ export function paymentPreview(o: InlineOffer, months: number, extra: number, ra
   let balance = principal,
     total = toCents(upfront);
   for (let month = 1; month <= months && balance > 0; month++) {
-    const interest = Math.round(balance * (adjusted / 100 / 12));
+    const interest = monthlyInterestCents(balance, adjusted);
     const due = balance + interest + fees;
     const paid = month === months ? due : Math.min(payment, due);
     balance = due - paid;

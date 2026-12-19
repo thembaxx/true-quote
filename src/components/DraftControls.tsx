@@ -57,6 +57,7 @@ export function DraftControls({
     return (
       <Button
         variant="ghost"
+        aria-label={`${delta < 0 ? "Decrease" : "Increase"} ${field.label.toLowerCase()}`}
         disabled={!/^\d+$/.test(typed) || amount < field.min || amount > field.max}
         onClick={() => set(String(amount))}
       >

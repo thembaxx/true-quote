@@ -17,14 +17,13 @@ import { searchHomeLoan } from "@/lib/engine/home-loan";
 import { householdTotal } from "@/lib/engine/household";
 import {
   PLAN_IDS,
-  childAgesRefinement,
+  medicalYearSearchSchema,
   creditCardLimitSearchSchema,
   creditCardSearchSchema,
   creditSearchSchema,
   homeLoanSearchSchema,
   householdSchema,
   insuranceSearchSchema,
-  medicalMemberFields,
   medicalSearchSchema,
 } from "@/lib/inputs";
 
@@ -40,65 +39,6 @@ const simulateSchema = z.object({
     .enum(["gp_visit", "specialist", "day_surgery", "hospital_admission", "chronic_medication"])
     .describe("Healthcare scenario to simulate"),
 });
-
-const yearSchema = z
-  .object({
-    ...medicalMemberFields,
-    maxMonthlyBudgetZar: z
-      .number()
-      .min(0)
-      .optional()
-      .describe("Optional monthly premium ceiling in ZAR"),
-    gpVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(24)
-      .optional()
-      .describe("GP visits in a year, default 4"),
-    specialistVisitsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(12)
-      .optional()
-      .describe("Specialist visits in a year, default 2"),
-    chronicMonthlyZar: z
-      .number()
-      .min(0)
-      .max(100_000)
-      .optional()
-      .describe("What the household spends on chronic medication each month, in ZAR"),
-    admissionsPerYear: z
-      .number()
-      .int()
-      .min(0)
-      .max(5)
-      .optional()
-      .describe(
-        "Hospital admissions expected in a year, default 0: admissions stay out of the annual total unless the person states an expectation",
-      ),
-    providers: z
-      .array(z.string().min(1).max(60))
-      .max(10)
-      .optional()
-      .describe("Only these schemes, when the person names them"),
-    tiers: z
-      .array(z.enum(["hospital-only", "saver", "comprehensive"]))
-      .max(3)
-      .optional()
-      .describe("Only these plan tiers, when the person asks for a tier"),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(50)
-      .optional()
-      .describe(
-        "At most this many options, cheapest annual total first; omit to return every match",
-      ),
-  })
-  .superRefine(childAgesRefinement);
 
 export const searchMedicalPlans = tool({
   description:
@@ -162,7 +102,7 @@ export const simulateOutOfPocket = tool({
 export const planMedicalYear = tool({
   description:
     "Price every medical plan over twelve months: annual premiums, the expected out-of-pocket gap for a year of care, and the annual total, sorted cheapest annual total first.",
-  inputSchema: yearSchema,
+  inputSchema: medicalYearSearchSchema,
   execute: async (input) => ({ inputs: input, ...searchMedicalYear(input) }),
 });
 

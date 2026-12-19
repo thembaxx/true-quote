@@ -1,3 +1,4 @@
+import { creditSearchSchema } from "@/lib/inputs";
 import {
   CREDIT_LIFE_MONTHLY_PCT,
   CREDIT_OFFERS,
@@ -6,6 +7,7 @@ import {
   type CreditOffer,
 } from "@/lib/data/credit-offers";
 import {
+  MAX_SCHEDULE_MONTHS,
   amortizedPaymentCents,
   balanceTrend,
   matchesProvider,
@@ -45,7 +47,10 @@ export interface CreditOptionResult {
 export function creditOption(offer: CreditOffer, principal: number, termMonths: number) {
   if (!offer) return null as never;
   const safePrincipal = Number.isFinite(principal) ? principal : 0;
-  const safeTerm = Number.isFinite(termMonths) && termMonths > 0 ? Math.floor(termMonths) : 0;
+  const safeTerm =
+    Number.isInteger(termMonths) && termMonths > 0 && termMonths <= MAX_SCHEDULE_MONTHS
+      ? termMonths
+      : 0;
   if (safeTerm <= 0 || safePrincipal <= 0) {
     return {
       offerId: offer.id,
@@ -130,9 +135,19 @@ export function searchCredit(input: {
   maxTermMonths: number;
   caveats: string[];
 } {
-  input = (input ?? {}) as typeof input;
-  if (!Number.isFinite(input.principalZar)) input.principalZar = 0;
-  if (!Number.isFinite(input.termMonths) || input.termMonths <= 0) input.termMonths = 0;
+  const parsed = creditSearchSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      options: [],
+      excludedCount: CREDIT_OFFERS.length,
+      maxPrincipalZar: Math.max(...CREDIT_OFFERS.map((o) => o.maxPrincipalZar)),
+      maxTermMonths: Math.max(...CREDIT_OFFERS.map((o) => o.maxTermMonths)),
+      caveats: [
+        "Check the loan amount, term in whole months and any budget or filters, then try again.",
+      ],
+    };
+  }
+  input = parsed.data;
   const eligible = CREDIT_OFFERS.filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
@@ -151,12 +166,7 @@ export function searchCredit(input: {
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(
-      0,
-      Number.isFinite(input.limit) && (input.limit as number) >= 0
-        ? (input.limit as number)
-        : undefined,
-    );
+    .slice(0, input.limit);
 
   return {
     options,

@@ -23,7 +23,10 @@ test("explores verified offers and projects switching locally", async ({ page })
   await expect(page.getByText("No matching turns")).toBeVisible();
   await search.fill("adults");
   await expect(page.getByText(/1 matching turns?/)).toBeVisible();
-  await search.press("Escape");
+  // WebKit can consume Escape inside a search input without closing the dialog.
+  const menu = page.getByRole("dialog", { name: "Desk menu" });
+  await menu.getByRole("button", { name: "Done", exact: true }).click();
+  await menu.waitFor({ state: "hidden" });
   await composer.fill("/decide");
   await page
     .getByRole("listbox", { name: "Follow-up tools" })

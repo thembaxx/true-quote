@@ -48,6 +48,7 @@
     "network:demand": "node scripts/network-demand.mjs",
     "pdf:extract": "node scripts/pdf-extract.mjs",
     "load:test": "node scripts/load-test.mjs",
+    "load:soak": "node scripts/soak.mjs",
     "timing:fast-path": "node scripts/fast-path-timing.mjs",
     "erase:chat": "node scripts/erase-chat.mjs",
     "eval:routing": "node scripts/llm-routing-eval.mjs",

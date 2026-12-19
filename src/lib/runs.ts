@@ -118,6 +118,9 @@ function apply(chunk: RunChunk, evidence: Evidence): void {
       if (name) evidence.parts.push({ type: `tool-${name}`, output: chunk.output });
       return;
     }
+    case "abort":
+      evidence.aborted = true;
+      break;
     case "error":
       // A cut-short reply is not evidence, even if the cards it managed to emit look fine.
       evidence.aborted = true;

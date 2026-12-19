@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fixture from "../fixtures/medical-transcript.json";
 
 test.describe("Verified decisions", () => {
+  test.use({ serviceWorkers: "block" });
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.evaluate(({ chatId, messages }) => {
@@ -12,15 +13,7 @@ test.describe("Verified decisions", () => {
     await page.getByText("Inputs used", { exact: true }).click();
     await page.getByRole("button", { name: "Edit 2 adults" }).waitFor();
   });
-  test("an edit can be cancelled without repricing, then submitted once", async ({
-    page,
-    browserName,
-  }) => {
-    // Playwright WebKit does not hand the AI SDK transport's POST to
-    // page.route (a plain fetch to the same URL is intercepted), so the
-    // request cannot be observed or stubbed there. The edit/cancel/resubmit
-    // logic is engine-independent; Chromium and Firefox cover it.
-    test.skip(browserName === "webkit", "WebKit does not intercept the transport request");
+  test("an edit can be cancelled without repricing, then submitted once", async ({ page }) => {
     const calls: string[] = [];
     await page.route("**/api/generate-ui", async (route) => {
       calls.push(route.request().postData() ?? "");

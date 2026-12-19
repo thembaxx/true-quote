@@ -233,6 +233,36 @@ route guard or reader journey fails the pull request. They need a running server
 stay out of the offline `pnpm check` contract; run `pnpm eval:product` locally against
 your dev server to get the same evidence.
 
+**Release checks.** Run `pnpm build`, then set `CI=1`, a fresh temporary `DATA_DIR` and
+an unused `PLAYWRIGHT_PORT` before running `pnpm test:e2e --retries=0`. Playwright
+starts the production server. Use a separate store for each independent test run.
+
+For load testing, stop the browsers and start the built app on loopback with a fresh
+`DATA_DIR`. These examples use a provisional forecast of 10 requests per second and a
+500 ms p95 budget. Replace both with deployment targets when available.
+
+```sh
+pnpm exec next start -H 127.0.0.1 -p 3187
+# In another terminal
+pnpm load:test --base-url http://127.0.0.1:3187 --forecast-rps 10 --p95-ms 500 --requests 1000 --concurrency 4
+pnpm load:soak 3187 10 180 500
+pnpm load:test --lock-test
+```
+
+The first test requires healthy database responses at three times the forecast. The
+soak arguments are port, forecast, seconds and p95 budget in milliseconds. It schedules
+three times the forecast across health, home and help, measuring each route from its
+scheduled start through body completion. Any dropped request, error or route over
+budget fails the run. The lock test races two processes on one temporary SQLite store.
+These checks exclude model latency and multi-host storage.
+
+With `BASE_URL` set to the local server, `pnpm smoke:live` checks the complete app stream
+and reports first attempts separately from retries. Some replies use deterministic
+tools. `pnpm eval:routing` calls the configured Google model directly when a key is
+present and counts provider errors as misses. Both commands can incur model charges.
+Use `--out <file>` with either command for a JSON report. The routing command is
+diagnostic and exits successfully even when the raw model misses a case.
+
 **Tear models.** The named cases above pin each rule once, in order. The tear
 models in `tests/tear` explore the orderings they cannot enumerate — propose,
 confirm, re-confirm and prune racing over the decision store; journal

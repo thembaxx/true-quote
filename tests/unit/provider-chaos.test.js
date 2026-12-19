@@ -167,7 +167,20 @@ const usage = {
 let mode = "ok";
 let stagesSeen = [];
 const chaosModel = new MockLanguageModelV4({
-  doStream: async () => {
+  doStream: async ({ abortSignal }) => {
+    if (mode === "stall") {
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            controller.enqueue({ type: "text-start", id: "partial" });
+            controller.enqueue({ type: "text-delta", id: "partial", delta: "Incomplete" });
+            const stop = () => controller.error(abortSignal.reason);
+            if (abortSignal.aborted) stop();
+            else abortSignal.addEventListener("abort", stop, { once: true });
+          },
+        }),
+      };
+    }
     if (mode === "quota") {
       return {
         stream: new ReadableStream({
@@ -223,9 +236,9 @@ const handler = createGenerateHandler(
 
 let ipSeq = 0;
 let chatSeq = 0;
-async function generate() {
+async function generate(run = handler) {
   const chatId = `chaos-chat-${++chatSeq}`;
-  const res = await handler(
+  const res = await run(
     new Request("http://localhost/api/generate-ui", {
       method: "POST",
       headers: {
@@ -251,6 +264,28 @@ async function generate() {
 }
 
 const ROUTE_CASES = [
+  [
+    "a stalled provider times out and cannot leave a verified partial reply",
+    async () => {
+      const bounded = createGenerateHandler(
+        () => chaosModel,
+        (task) => {
+          pending.push(task());
+        },
+        250,
+      );
+      mode = "stall";
+      try {
+        const failed = await generate(bounded);
+        assert.equal(failed.status, 200);
+        assert.equal(failed.turn?.ok, false);
+        assert.equal(failed.turn.aborted, true);
+      } finally {
+        mode = "ok";
+      }
+      assert.equal((await generate()).turn?.ok, true);
+    },
+  ],
   [
     "a quota failure surfaces as a stream error, records no lockable turn, and does not retire the stage",
     async () => {

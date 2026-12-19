@@ -36,8 +36,8 @@ test("journal stays private in text and CSV downloads", async ({ page }) => {
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
-  await page.getByRole("button", { name: "My preference", exact: true }).click();
-  await page.getByRole("listbox", { name: "My preference" }).getByRole("option").nth(1).click();
+  await page.getByRole("button", { name: "Preferred offer", exact: true }).click();
+  await page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1).click();
   await page.getByLabel(/Why I prefer/).fill("Private detail");
   await page.getByLabel("Review or renewal date").fill("2030-05-01");
   await page.getByRole("button", { name: "Save decision", exact: true }).click();

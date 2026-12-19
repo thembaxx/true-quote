@@ -15,6 +15,15 @@ const { verifySpec } = await import("../src/lib/verify/grounding.ts");
 
 const CASES = [
   {
+    name: "a named hospital question never produces a price or network confirmation",
+    text: "Is Netcare hospital covered on the Bonitas plan?",
+    expect: {
+      noTools: true,
+      specElements: [{ type: "UnavailableCard" }],
+      excludesText: ["Netcare is covered"],
+    },
+  },
+  {
     name: "missing details ask intake, never price",
     text: "Compare medical aid for my family.",
     expect: {
@@ -199,6 +208,8 @@ async function runCase(caseDef, index, attempt = 0) {
     signal: AbortSignal.timeout(180000),
   });
   const raw = await res.text();
+  if (res.status !== 200) return [`status ${res.status}`];
+  if (!raw.trimEnd().endsWith("data: [DONE]")) return ["incomplete event stream"];
   const tools = new Set();
   const callNames = new Map();
   const toolOutputs = [];
@@ -208,10 +219,14 @@ async function runCase(caseDef, index, attempt = 0) {
     if (!line.startsWith("data:")) continue;
     let chunk;
     try {
-      chunk = JSON.parse(line.slice(5).trim());
+      const data = line.slice(5).trim();
+      if (data === "[DONE]") continue;
+      chunk = JSON.parse(data);
     } catch {
-      continue;
+      return ["malformed event stream"];
     }
+    if (["error", "abort", "tool-output-error", "tool-input-error"].includes(chunk.type))
+      return [`stream failed: ${chunk.type}`];
     if (chunk.type === "tool-input-available" && chunk.toolName) tools.add(chunk.toolName);
     if (chunk.toolCallId && chunk.toolName) callNames.set(chunk.toolCallId, chunk.toolName);
     if (chunk.type === "tool-output-available" && chunk.toolCallId) {
@@ -233,7 +248,7 @@ async function runCase(caseDef, index, attempt = 0) {
   // primacy), so assert on the built spec, not on patch fragments that a
   // truncated stream may split across frames.
   let builtTypes = [];
-  if (caseDef.expect.builtIncludes) {
+  if (caseDef.expect.builtIncludes || caseDef.expect.builtNull) {
     const built = buildSpecFromToolParts(toolOutputs);
     if (!built) {
       builtTypes = [];
@@ -246,7 +261,6 @@ async function runCase(caseDef, index, attempt = 0) {
     }
   }
   const failures = [];
-  if (res.status !== 200) failures.push(`status ${res.status}`);
   if (caseDef.expect.noTools && tools.size > 0)
     failures.push(`tools called: ${[...tools].join(",")}`);
   for (const tool of caseDef.expect.tools ?? []) {
@@ -294,7 +308,8 @@ async function runCase(caseDef, index, attempt = 0) {
 export async function run() {
   let failed = 0;
   const results = [];
-  console.log("live smoke (real model turns)");
+  console.log("live smoke (app routing including deterministic replies)");
+  let firstPass = 0;
   for (const [index, caseDef] of CASES.entries()) {
     // Live sampling varies: a case that fails gets one fresh attempt before
     // it counts against the run, so a single hesitant generation is noise,
@@ -309,7 +324,10 @@ export async function run() {
         failures = undefined;
         lastError = error;
       }
-      if (failures?.length === 0) break;
+      if (failures?.length === 0) {
+        if (attempt === 0) firstPass++;
+        break;
+      }
       if (attempt === 0) console.log(`  retry  ${caseDef.name}`);
     }
     if (failures?.length === 0) {
@@ -325,7 +343,8 @@ export async function run() {
       results.push({ name: caseDef.name, pass: false, failures: [String(lastError?.message)] });
     }
   }
-  console.log(`\n${CASES.length - failed}/${CASES.length} live cases held`);
+  console.log(`\n${firstPass}/${CASES.length} first attempts passed`);
+  console.log(`${CASES.length - failed}/${CASES.length} live cases held`);
   const outIndex = process.argv.indexOf("--out");
   const outPath = outIndex >= 0 ? process.argv[outIndex + 1] : undefined;
   if (outPath) {
@@ -335,6 +354,7 @@ export async function run() {
       JSON.stringify(
         {
           suite: "live-smoke",
+          firstPass,
           generatedAt: new Date().toISOString(),
           passed: CASES.length - failed,
           total: CASES.length,

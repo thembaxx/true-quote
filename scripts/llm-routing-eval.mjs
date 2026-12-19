@@ -22,6 +22,7 @@
 // the model keeps routing; the deterministic gate keeps guarding.
 
 import "./lib/alias-hooks.mjs";
+import { setTimeout as delay } from "node:timers/promises";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -123,6 +124,8 @@ async function modelRoute(text, modelId) {
   ]);
   const startedAt = Date.now();
   const result = await generateText({
+    abortSignal: AbortSignal.timeout(30_000),
+    maxRetries: 0,
     model: google(modelId),
     system: SYSTEM_RULES,
     messages: [{ role: "user", content: text }],
@@ -148,6 +151,8 @@ export async function run() {
   let modelTokens = 0;
 
   const results = [];
+  // A burst hit HTTP 429 after 15 calls. Pace the diagnostic independently of app traffic.
+  let nextCall = 0;
   console.log(
     `routing eval${key ? ` (model ${modelId})` : " (no API key: deterministic half only)"}`,
   );
@@ -161,6 +166,8 @@ export async function run() {
     let modelOk = null;
     if (key) {
       try {
+        await delay(Math.max(0, nextCall - Date.now()));
+        nextCall = Date.now() + 4500;
         model = await modelRoute(test.text, modelId);
         modelRun += 1;
         modelMsTotal += model.ms;
@@ -169,8 +176,9 @@ export async function run() {
         modelOk = hits(model.tools, test.accept);
         if (modelOk) modelHits += 1;
       } catch (error) {
+        modelOk = false;
         model = {
-          tools: [`error: ${String(error?.message ?? error).slice(0, 80)}`],
+          tools: [`error: ${error?.statusCode ?? error?.name ?? "unknown"}`],
           ms: 0,
           tokens: 0,
         };
@@ -186,12 +194,14 @@ export async function run() {
       detTools: det,
       detOk,
       modelTools: model ? model.tools : null,
+      modelMs: model?.ms ?? null,
+      modelTokens: model?.tokens ?? null,
       modelOk,
     });
   }
   console.log("");
   console.log(
-    `deterministic: ${detHits}/${CASES.length}  model: ${key ? `${modelHits}/${modelRun} run` : "skipped (no key)"}`,
+    `deterministic: ${detHits}/${CASES.length}  model: ${key ? `${modelHits}/${CASES.length} attempts, ${CASES.length - modelRun} errors` : "skipped (no key)"}`,
   );
   if (modelRun > 0) {
     console.log(
@@ -213,10 +223,14 @@ export async function run() {
             total: CASES.length,
             accuracy: detHits / CASES.length,
           },
-          model:
-            modelRun > 0
-              ? { hits: modelHits, total: modelRun, accuracy: modelHits / modelRun }
-              : null,
+          model: key
+            ? {
+                hits: modelHits,
+                total: CASES.length,
+                errors: CASES.length - modelRun,
+                accuracy: modelHits / CASES.length,
+              }
+            : null,
           cases: results,
         },
         null,

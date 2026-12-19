@@ -1,3 +1,4 @@
+import { insuranceSearchSchema } from "@/lib/inputs";
 import {
   INSURANCE_PLANS,
   type InsurancePlan,
@@ -71,11 +72,15 @@ export function searchInsurance(input: {
   providers?: string[];
   limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
-  input = (input ?? {}) as typeof input;
-  if (!Number.isFinite(input.sumInsuredZar)) input.sumInsuredZar = 0;
-  // No invented age: the schema requires age for every product except phone
-  // (whose rows carry no age surcharge, so the under-61 band applies). A
-  // missing age here can therefore only be phone cover or a direct call.
+  const parsed = insuranceSearchSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      quotes: [],
+      caveats: [
+        "Check the cover amount and filters, then try again. Include the policyholder's age for all cover except phone insurance.",
+      ],
+    };
+  input = parsed.data;
   const ageYears = input.ageYears ?? 0;
   const quotes = INSURANCE_PLANS.filter((p) => p.product === input.product)
     .map((p) => {
@@ -100,12 +105,7 @@ export function searchInsurance(input: {
     })
     .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar)
     .filter((quote) => matchesProvider(quote.provider, input.providers))
-    .slice(
-      0,
-      Number.isFinite(input.limit) && (input.limit as number) >= 0
-        ? (input.limit as number)
-        : undefined,
-    );
+    .slice(0, input.limit);
 
   return {
     quotes,

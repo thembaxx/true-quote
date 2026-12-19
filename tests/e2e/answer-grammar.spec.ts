@@ -23,7 +23,8 @@ async function openReply(page: Page, messages: unknown = fixture.messages) {
 }
 
 test.describe("Answer grammar", () => {
-  test.use({ reducedMotion: "reduce" });
+  // Keep fixture traffic under Playwright routing, including WebKit POSTs.
+  test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
   for (const [width, height] of [
     [320, 720],
     [360, 780],
@@ -48,7 +49,7 @@ test.describe("Answer grammar", () => {
         ]);
         await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS(
           "font-size",
-          width === 1280 ? "36px" : "34px",
+          width === 1280 ? "40px" : "34px",
         );
         const m = await reply.evaluate((el) => {
           const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();

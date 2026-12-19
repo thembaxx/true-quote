@@ -56,12 +56,18 @@ export function store(): DatabaseSync {
   const dir = ensureDataDir();
   const dbFile = join(dir, "truequote.db");
   const opened = new DatabaseSync(dbFile);
-  opened.exec("PRAGMA journal_mode = WAL");
-  opened.exec("PRAGMA synchronous = NORMAL");
-  opened.exec("PRAGMA busy_timeout = 2000");
-  // Erased content is zeroed in place rather than left recoverable in freelist pages.
-  opened.exec("PRAGMA secure_delete = ON");
-  opened.exec(SCHEMA);
+  try {
+    // Cover first-open contention too, including WAL setup and schema creation.
+    opened.exec("PRAGMA busy_timeout = 2000");
+    opened.exec("PRAGMA journal_mode = WAL");
+    opened.exec("PRAGMA synchronous = NORMAL");
+    // Erased content is zeroed in place rather than left recoverable in freelist pages.
+    opened.exec("PRAGMA secure_delete = ON");
+    opened.exec(SCHEMA);
+  } catch (error) {
+    opened.close();
+    throw error;
+  }
   try {
     chmodSync(dbFile, 0o600);
   } catch {

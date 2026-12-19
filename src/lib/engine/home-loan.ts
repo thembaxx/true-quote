@@ -1,5 +1,7 @@
+import { homeLoanSearchSchema } from "@/lib/inputs";
 import { HOME_LOAN_OFFERS, type HomeLoanOffer } from "@/lib/data/home-loans";
 import {
+  MAX_SCHEDULE_MONTHS,
   amortizedPaymentCents,
   balanceTrend,
   matchesProvider,
@@ -38,10 +40,13 @@ export function homeLoanOption(
 ): Omit<HomeLoanOptionResult, "withinBudget"> {
   if (!offer) return null as never;
   const safePrincipal = Number.isFinite(principalZar) ? Math.max(0, principalZar) : 0;
-  const safeTerm = Number.isFinite(termMonths) && termMonths > 0 ? Math.floor(termMonths) : 0;
-  const principalCents = toCents(safePrincipal);
+  const safeTerm =
+    Number.isInteger(termMonths) && termMonths > 0 && termMonths <= MAX_SCHEDULE_MONTHS
+      ? termMonths
+      : 0;
+  const principalCents = safeTerm ? toCents(safePrincipal) : 0;
   const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, safeTerm);
-  const feeCents = toCents(offer.monthlyFeeZar);
+  const feeCents = principalCents > 0 ? toCents(offer.monthlyFeeZar) : 0;
   const monthlyTotalCents = instalmentCents + feeCents;
   // Exact schedule total (final month settles the rounding residue), not instalment × term.
   const totalRepayableCents = scheduleTotalCents(
@@ -97,9 +102,19 @@ export function searchHomeLoan(input: {
   maxTermMonths: number;
   caveats: string[];
 } {
-  input = (input ?? {}) as typeof input;
-  if (!Number.isFinite(input.principalZar)) input.principalZar = 0;
-  if (!Number.isFinite(input.termMonths) || input.termMonths <= 0) input.termMonths = 0;
+  const parsed = homeLoanSearchSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      options: [],
+      excludedCount: HOME_LOAN_OFFERS.length,
+      maxPrincipalZar: Math.max(...HOME_LOAN_OFFERS.map((o) => o.maxPrincipalZar)),
+      maxTermMonths: Math.max(...HOME_LOAN_OFFERS.map((o) => o.maxTermMonths)),
+      caveats: [
+        "Check the loan amount, term in whole months and any budget or filters, then try again.",
+      ],
+    };
+  }
+  input = parsed.data;
   const eligible = HOME_LOAN_OFFERS.filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
@@ -119,12 +134,7 @@ export function searchHomeLoan(input: {
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(
-      0,
-      Number.isFinite(input.limit) && (input.limit as number) >= 0
-        ? (input.limit as number)
-        : undefined,
-    );
+    .slice(0, input.limit);
 
   return {
     options,

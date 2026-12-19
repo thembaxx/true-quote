@@ -6,6 +6,10 @@ import { defineConfig, devices } from "@playwright/test";
 // runs `pnpm build` first).
 const ci = !["", "0", "false"].includes(process.env.CI?.trim().toLowerCase() ?? "");
 
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PLAYWRIGHT_PORT");
+const baseURL = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: "tests/e2e",
   // The phone-deck scroll/snap interplay in Firefox can outlast a single
@@ -17,7 +21,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: ci ? [["list"], ["junit", { outputFile: "test-results/junit.xml" }]] : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
@@ -27,13 +31,13 @@ export default defineConfig({
   ],
   webServer: ci
     ? {
-        command: "pnpm start",
-        url: "http://localhost:3000",
+        command: `pnpm exec next start -p ${port} -H 127.0.0.1`,
+        url: baseURL,
         reuseExistingServer: false,
       }
     : {
-        command: "pnpm dev",
-        url: "http://localhost:3000",
+        command: `pnpm exec next dev -p ${port} -H 127.0.0.1`,
+        url: baseURL,
         reuseExistingServer: true,
       },
 });

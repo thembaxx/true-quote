@@ -31,8 +31,8 @@
 //   node scripts/load-test.mjs --check-config \
 //     --base-url http://127.0.0.1:3000 --base-url http://127.0.0.1:3001
 //
-// Exit codes: 0 pass (or valid --check-config), 1 fail versus the p95 bar
-// or any request error, 2 usage / no verdict.
+// Exit codes: 0 pass (or valid --check-config), 1 missed p95 or 3x throughput
+// target or any request error, 2 usage / no verdict.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -224,10 +224,9 @@ async function runLoad(args) {
           signal: AbortSignal.timeout(args.timeoutMs),
           cache: "no-store",
         });
+        const health = await response.json();
         const elapsed = performance.now() - started;
-        // Drain the body so the connection is released honestly.
-        await response.text();
-        if (response.status !== 200) {
+        if (response.status !== 200 || health?.ok !== true || health.database !== "ok") {
           errors += 1;
         } else {
           latencies.push(elapsed);
@@ -249,7 +248,8 @@ async function runLoad(args) {
   const max = latencies.length > 0 ? latencies[latencies.length - 1] : null;
   const exercisedRps = wallSeconds > 0 ? completed / wallSeconds : null;
   const p95Pass = p95 !== null && p95 <= args.p95Ms;
-  const pass = p95Pass && errors === 0;
+  const throughputPass = exercisedRps !== null && exercisedRps >= args.forecastRps * 3;
+  const pass = p95Pass && errors === 0 && throughputPass;
 
   console.log("load-test: GET /api/health only (store/health latency, not model latency)");
   console.log(
@@ -267,12 +267,8 @@ async function runLoad(args) {
   console.log(
     `forecast: operator-supplied ${args.forecastRps} rps; exercised ${exercisedRps === null ? "n/a" : `${exercisedRps.toFixed(2)} rps`} over ${wallSeconds.toFixed(2)}s wall (closed-loop achieved rate, not an open-loop offered rate)`,
   );
-  if (exercisedRps !== null && exercisedRps < args.forecastRps) {
-    console.log(
-      "note: exercised rate is below the stated forecast, so this run did not reach forecast throughput. The verdict below is still the p95 bar plus zero errors, as defined here.",
-    );
-  }
-  console.log(`verdict: ${pass ? "PASS" : "FAIL"} (p95 bar plus zero errors)`);
+  console.log(`3x forecast: >= ${args.forecastRps * 3} rps -> ${throughputPass ? "PASS" : "FAIL"}`);
+  console.log(`verdict: ${pass ? "PASS" : "FAIL"} (p95, throughput and zero errors)`);
   return pass ? 0 : 1;
 }
 

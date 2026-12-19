@@ -81,16 +81,19 @@ function insurancePart(quote: InsuranceQuote): HouseholdPart {
 function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPart {
   // What the loan actually costs over the next twelve months: a loan that ends inside the
   // year counts only the instalments paid in it, not twelve instalments it never charges.
-  const monthsInYear = Math.min(Math.max(termMonths, 0), MONTHS_PER_YEAR);
+
   return {
     category: "credit",
     productId: option.offerId,
     provider: option.lender,
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
-    annualZar: toZar(
-      toCents(option.monthlyTotalZar) * monthsInYear + toCents(option.initiationFeeZar),
-    ),
+    annualZar:
+      termMonths <= MONTHS_PER_YEAR
+        ? option.totalRepayableZar
+        : toZar(
+            toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar),
+          ),
     finePrintCatch: option.finePrintCatch,
   };
 }
@@ -98,9 +101,6 @@ function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPa
 /** Eligible alternatives in the same order the original household quote uses. */
 export function householdOptions(input: HouseholdInput) {
   input = (input ?? {}) as HouseholdInput;
-  if (!Number.isFinite(input.children)) input.children = 0;
-  if (input.children < 0) input.children = 0;
-  if (!Number.isFinite(input.monthlyBudgetZar)) input.monthlyBudgetZar = 0;
   const options: Record<HouseholdPart["category"], HouseholdPart[]> = {
     medical: [],
     insurance: [],
@@ -169,9 +169,6 @@ export function sumHouseholdParts(parts: readonly HouseholdPart[], monthlyBudget
 /** The original tool result still returns one option per category, not every alternative. */
 export function householdTotal(input: HouseholdInput): HouseholdResult {
   input = (input ?? {}) as HouseholdInput;
-  if (!Number.isFinite(input.children)) input.children = 0;
-  if (input.children < 0) input.children = 0;
-  if (!Number.isFinite(input.monthlyBudgetZar)) input.monthlyBudgetZar = 0;
   const { options, unpriced, caveats } = householdOptions(input);
   const parts = Object.values(options).flatMap(([first]) => (first ? [first] : []));
   return {

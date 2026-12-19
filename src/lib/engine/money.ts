@@ -33,6 +33,62 @@ export interface BalancePoint {
   balanceZar: number;
 }
 
+// Card payoffs can take longer than a mortgage when payments barely cover interest.
+export const MAX_SCHEDULE_MONTHS = 1200;
+
+function validLoan(principal: number, rate: number, months: number): boolean {
+  return (
+    Number.isSafeInteger(principal) &&
+    principal > 0 &&
+    Number.isFinite(rate) &&
+    rate >= 0 &&
+    Number.isInteger(months) &&
+    months > 0 &&
+    months <= MAX_SCHEDULE_MONTHS
+  );
+}
+
+// Multiply before dividing so a half-cent tie at a published rate rounds up.
+// Keep finer precision for custom preview rates that are not whole basis points.
+export function monthlyInterestCents(balance: number, annualRatePct: number): number {
+  const bps = Math.round(annualRatePct * 100);
+  if (bps / 100 === annualRatePct && Number.isSafeInteger(balance * bps)) {
+    return Math.round((balance * bps) / 120_000);
+  }
+  return Math.round((balance * annualRatePct) / 1200);
+}
+
+// Both the chart and the quoted total must settle the same final rounding residue.
+function simulate(
+  principal: number,
+  rate: number,
+  payment: number,
+  months: number,
+  fee: number,
+  snapshot?: (month: number, balance: number) => void,
+): number | null {
+  if (
+    !validLoan(principal, rate, months) ||
+    !Number.isSafeInteger(payment) ||
+    payment < 0 ||
+    !Number.isSafeInteger(fee) ||
+    fee < 0
+  )
+    return null;
+  let balance = principal;
+  let total = 0;
+  for (let month = 1; month <= months && balance > 0; month++) {
+    const due = balance + monthlyInterestCents(balance, rate) + fee;
+    if (!Number.isSafeInteger(due)) return null;
+    const paid = month === months ? due : Math.min(payment, due);
+    total += paid;
+    if (!Number.isSafeInteger(total)) return null;
+    balance = due - paid;
+    snapshot?.(month, balance);
+  }
+  return total;
+}
+
 /**
  * Balance snapshots for a chart: simulate month by month (interest on the
  * opening balance, then the payment) and snapshot every `stepMonths`, always
@@ -47,31 +103,25 @@ export function balanceTrend(
   stepMonths: number,
   monthlyFeeCents = 0,
 ): BalancePoint[] {
-  if (
-    !Number.isFinite(principalCents) ||
-    !Number.isFinite(annualRatePct) ||
-    !Number.isFinite(monthlyPaymentCents) ||
-    !Number.isFinite(months) ||
-    !Number.isFinite(stepMonths) ||
-    principalCents < 0 ||
-    months <= 0 ||
-    stepMonths <= 0
-  )
-    return [{ label: "Month 0", balanceZar: toZar(Math.max(0, principalCents || 0)) }];
-  const monthlyRate = annualRatePct / 100 / 12;
-  const points: BalancePoint[] = [{ label: "Month 0", balanceZar: toZar(principalCents) }];
-  let balanceCents = principalCents;
-  for (let month = 1; month <= months && balanceCents > 0; month += 1) {
-    const interestCents = Math.round(balanceCents * monthlyRate);
-    const dueCents = balanceCents + interestCents + monthlyFeeCents;
-    // The final month settles whatever rounding left, as a real schedule does.
-    const paymentCents = month === months ? dueCents : Math.min(monthlyPaymentCents, dueCents);
-    balanceCents = dueCents - paymentCents;
-    if (month % stepMonths === 0 || balanceCents <= 0) {
-      points.push({ label: `Month ${month}`, balanceZar: toZar(Math.max(balanceCents, 0)) });
-    }
-  }
-  return points;
+  const opening = {
+    label: "Month 0",
+    balanceZar: Number.isSafeInteger(principalCents) ? toZar(Math.max(0, principalCents)) : 0,
+  };
+  if (!Number.isInteger(stepMonths) || stepMonths <= 0) return [opening];
+  const points = [opening];
+  const total = simulate(
+    principalCents,
+    annualRatePct,
+    monthlyPaymentCents,
+    months,
+    monthlyFeeCents,
+    (month, balance) => {
+      if (month % stepMonths === 0 || balance === 0) {
+        points.push({ label: `Month ${month}`, balanceZar: toZar(balance) });
+      }
+    },
+  );
+  return total === null ? [opening] : points;
 }
 
 /**
@@ -87,26 +137,7 @@ export function scheduleTotalCents(
   months: number,
   monthlyFeeCents = 0,
 ): number {
-  if (
-    !Number.isFinite(principalCents) ||
-    !Number.isFinite(annualRatePct) ||
-    !Number.isFinite(monthlyPaymentCents) ||
-    !Number.isFinite(months) ||
-    principalCents <= 0 ||
-    months <= 0
-  )
-    return 0;
-  const monthlyRate = annualRatePct / 100 / 12;
-  let balanceCents = principalCents;
-  let totalCents = 0;
-  for (let month = 1; month <= months && balanceCents > 0; month += 1) {
-    const interestCents = Math.round(balanceCents * monthlyRate);
-    const dueCents = balanceCents + interestCents + monthlyFeeCents;
-    const paymentCents = month === months ? dueCents : Math.min(monthlyPaymentCents, dueCents);
-    totalCents += paymentCents;
-    balanceCents = dueCents - paymentCents;
-  }
-  return totalCents;
+  return simulate(principalCents, annualRatePct, monthlyPaymentCents, months, monthlyFeeCents) ?? 0;
 }
 
 /** Monthly instalment in cents for an amortising loan (standard annuity formula). */
@@ -115,14 +146,13 @@ export function amortizedPaymentCents(
   annualRatePct: number,
   months: number,
 ): number {
-  // Direct-call guards: the schemas bound these in-app, but a zero/NaN term would otherwise
-  // divide by zero into Infinity instalments that poison every downstream total.
-  if (!Number.isFinite(principalCents) || principalCents <= 0) return 0;
-  if (!Number.isFinite(months) || months <= 0) return 0;
-  const monthlyRate =
-    Number.isFinite(annualRatePct) && annualRatePct > 0 ? annualRatePct / 100 / 12 : 0;
+  if (!validLoan(principalCents, annualRatePct, months)) return 0;
+  const monthlyRate = annualRatePct / 100 / 12;
   if (monthlyRate === 0) return Math.round(principalCents / months);
-  return Math.round((principalCents * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months)));
+  // Avoid subtracting nearly equal numbers for rates close to zero.
+  const denominator = -Math.expm1(-months * Math.log1p(monthlyRate));
+  const payment = Math.round((principalCents * monthlyRate) / denominator);
+  return Number.isSafeInteger(payment) ? payment : 0;
 }
 
 /**

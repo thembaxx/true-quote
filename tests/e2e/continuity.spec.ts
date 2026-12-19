@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { createServer, request } from "node:http";
+import { once } from "node:events";
 import { jsPDF } from "jspdf";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
@@ -76,20 +78,53 @@ test("offline navigation retains a draft without caching the conversation", asyn
   page,
   context,
   browserName,
+  baseURL,
 }) => {
-  test.skip(
-    browserName !== "chromium" || process.env.CI !== "1",
-    "Production Chromium service worker",
-  );
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  await context.setOffline(true);
-  await page.reload();
-  const draft = page.getByLabel("Your draft");
-  await draft.fill("Stored offline");
-  await context.setOffline(false);
-  await page.getByRole("button", { name: "Reopen QuoteDesk" }).click();
-  await openReady(page);
-  await expect(page.getByLabel("What are you comparing?")).toHaveValue("Stored offline");
+  test.skip(process.env.CI !== "1", "Production service worker");
+  // Firefox's Playwright offline mode does not reliably disconnect worker fetches.
+  // Drop requests at a private loopback origin while its actual worker stays active.
+  let disconnected = false;
+  const origin =
+    browserName === "firefox"
+      ? createServer((req, res) => {
+          if (disconnected) return req.socket.destroy();
+          const upstream = request(
+            baseURL!,
+            { path: req.url, method: req.method, headers: req.headers },
+            (response) => {
+              res.writeHead(response.statusCode ?? 502, response.headers);
+              response.pipe(res);
+            },
+          );
+          upstream.on("error", () => res.destroy());
+          req.pipe(upstream);
+        })
+      : null;
+  try {
+    if (origin) {
+      await page.unroute("**/api/generate-ui");
+      origin.listen(0, "127.0.0.1");
+      await once(origin, "listening");
+      const address = origin.address();
+      if (!address || typeof address === "string") throw new Error("No test origin");
+      await page.goto(`http://127.0.0.1:${address.port}/`);
+      await openReady(page);
+    }
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    disconnected = true;
+    if (!origin) await context.setOffline(true);
+    await page.reload();
+    const draft = page.getByLabel("Your draft");
+    await draft.fill("Stored offline");
+    disconnected = false;
+    if (!origin) await context.setOffline(false);
+    await page.getByRole("button", { name: "Reopen QuoteDesk" }).click();
+    await openReady(page);
+    await expect(page.getByLabel("What are you comparing?")).toHaveValue("Stored offline");
+  } finally {
+    origin?.close();
+    origin?.closeAllConnections();
+  }
 });
 
 test("stores only a confirmed document and supports local deletion", async ({ page }) => {

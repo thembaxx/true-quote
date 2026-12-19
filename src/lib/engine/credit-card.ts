@@ -1,19 +1,15 @@
+import { creditCardLimitSearchSchema, creditCardSearchSchema } from "@/lib/inputs";
 import { CREDIT_CARD_OFFERS, type CreditCardOffer } from "@/lib/data/credit-cards";
 import {
+  MAX_SCHEDULE_MONTHS,
   balanceTrend,
   formatZar,
   matchesProvider,
+  monthlyInterestCents,
   toCents,
   toZar,
   type BalancePoint,
 } from "./money";
-
-/**
- * Simulation bound (100 years of months): a payment covering month-1 interest plus the fee
- * settles eventually, however slowly — classifying it "never settles" at a low cap would
- * misstate a payment that does, barely, cover the cost. 1200 iterations is still trivial.
- */
-const MAX_MONTHS = 1200;
 
 export interface CreditCardOptionResult {
   offerId: string;
@@ -41,26 +37,39 @@ export function cardPayoff(
   balanceZar: number,
   monthlyPaymentZar: number,
 ): { months: number; totalPaidCents: number; settleable: boolean } {
-  if (!offer) return { months: 0, totalPaidCents: 0, settleable: false };
-  const safeBalance = Number.isFinite(balanceZar) ? Math.max(0, balanceZar) : 0;
-  const safePayment = Number.isFinite(monthlyPaymentZar) ? Math.max(0, monthlyPaymentZar) : 0;
-  const monthlyRate = (Number.isFinite(offer.annualRatePct) ? offer.annualRatePct : 0) / 100 / 12;
+  const invalid = { months: 0, totalPaidCents: 0, settleable: false };
+  if (
+    !offer ||
+    !Number.isFinite(offer.annualRatePct) ||
+    offer.annualRatePct < 0 ||
+    !Number.isFinite(offer.monthlyFeeZar) ||
+    offer.monthlyFeeZar < 0
+  )
+    return invalid;
   const feeCents = toCents(offer.monthlyFeeZar);
-  const paymentCents = toCents(safePayment);
-  let balanceCents = toCents(safeBalance);
+  const paymentCents = toCents(monthlyPaymentZar);
+  let balanceCents = toCents(balanceZar);
+  if (
+    ![feeCents, paymentCents, balanceCents].every(Number.isSafeInteger) ||
+    balanceCents <= 0 ||
+    paymentCents <= 0
+  )
+    return invalid;
   let totalPaidCents = 0;
-  for (let month = 1; month <= MAX_MONTHS; month += 1) {
-    const interestCents = Math.round(balanceCents * monthlyRate);
+  for (let month = 1; month <= MAX_SCHEDULE_MONTHS; month += 1) {
+    const interestCents = monthlyInterestCents(balanceCents, offer.annualRatePct);
     const dueCents = balanceCents + interestCents + feeCents;
+    if (!Number.isSafeInteger(dueCents)) return invalid;
     const paidCents = Math.min(paymentCents, dueCents);
     if (month === 1 && paidCents <= interestCents + feeCents && balanceCents > 0) {
       return { months: 0, totalPaidCents: 0, settleable: false };
     }
     totalPaidCents += paidCents;
+    if (!Number.isSafeInteger(totalPaidCents)) return invalid;
     balanceCents = dueCents - paidCents;
     if (balanceCents <= 0) return { months: month, totalPaidCents, settleable: true };
   }
-  return { months: MAX_MONTHS, totalPaidCents, settleable: false };
+  return { months: MAX_SCHEDULE_MONTHS, totalPaidCents, settleable: false };
 }
 
 export interface CreditCardLimitResult {
@@ -96,9 +105,16 @@ export function searchCreditCards(input: {
   maxLimitZar: number;
   caveats: string[];
 } {
-  input = (input ?? {}) as typeof input;
-  if (!Number.isFinite(input.desiredLimitZar) || input.desiredLimitZar < 0)
-    input.desiredLimitZar = 0;
+  const parsed = creditCardLimitSearchSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      options: [],
+      excludedCount: CREDIT_CARD_OFFERS.length,
+      desiredLimitZar: 0,
+      maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)),
+      caveats: ["Check the card limit and filters, then try again."],
+    };
+  input = parsed.data;
   const eligible = CREDIT_CARD_OFFERS.filter(
     (o) => input.desiredLimitZar >= o.minLimitZar && input.desiredLimitZar <= o.maxLimitZar,
   );
@@ -122,12 +138,7 @@ export function searchCreditCards(input: {
         toCents(a.monthlyFeeZar) - toCents(b.monthlyFeeZar) || a.annualRatePct - b.annualRatePct,
     )
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(
-      0,
-      Number.isFinite(input.limit) && (input.limit as number) >= 0
-        ? (input.limit as number)
-        : undefined,
-    );
+    .slice(0, input.limit);
 
   return {
     options,
@@ -154,6 +165,17 @@ export function searchCreditCard(input: {
   neverSettlesCount: number;
   caveats: string[];
 } {
+  const parsed = creditCardSearchSchema.safeParse(input);
+  if (!parsed.success)
+    return {
+      options: [],
+      excludedCount: CREDIT_CARD_OFFERS.length,
+      neverSettlesCount: 0,
+      caveats: [
+        "Check the card balance, monthly payment and any budget or filters, then try again.",
+      ],
+    };
+  input = parsed.data;
   // A balance being paid down can sit below a card's minimum opening limit — the minimum
   // governs opening a new card at that limit, not settling what is already owed. Only a
   // balance above the card's maximum limit cannot be settled on it.
@@ -197,12 +219,7 @@ export function searchCreditCard(input: {
   options.sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
   const filtered = options
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(
-      0,
-      Number.isFinite(input.limit) && (input.limit as number) >= 0
-        ? (input.limit as number)
-        : undefined,
-    );
+    .slice(0, input.limit);
 
   return {
     options: filtered,

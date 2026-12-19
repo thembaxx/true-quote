@@ -132,6 +132,7 @@ export function createGenerateHandler(
   scheduleAfter: (task: () => Promise<void>) => void = (task) => {
     after(task);
   },
+  generationBudgetMs = maxDuration * 1000 - 5000,
 ) {
   return async function POST(req: Request): Promise<Response> {
     // Request start, for the journalled answer duration. The missing-key
@@ -426,6 +427,9 @@ export function createGenerateHandler(
 
     const result = streamText({
       model,
+      // The journal must finish even when a tab disconnects. Bound the entire
+      // tool loop independently and reserve time for recording the outcome.
+      timeout: Math.max(1, generationBudgetMs - (Date.now() - requestStartedAt)),
       system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,

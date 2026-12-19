@@ -23,7 +23,6 @@ import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
 import { Scales, Stethoscope, ArrowBendUpLeft } from "@phosphor-icons/react";
-import { Button } from "./ui/Button";
 import { Disclosure } from "./ui/Accordion";
 import { motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";

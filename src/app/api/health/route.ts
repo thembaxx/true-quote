@@ -31,11 +31,16 @@ import { hasContactChannel } from "@/lib/contact";
  */
 let probeCache: { key: string; at: number; ok: boolean } | null = null;
 const PROBE_CACHE_MS = 60_000;
+const FAILED_PROBE_CACHE_MS = 5_000;
 
 function databaseProbe(): boolean {
   const cacheKey = process.env.DATA_DIR?.trim() || "(default)";
   const now = Date.now();
-  if (probeCache && probeCache.key === cacheKey && now - probeCache.at < PROBE_CACHE_MS) {
+  if (
+    probeCache &&
+    probeCache.key === cacheKey &&
+    now - probeCache.at < (probeCache.ok ? PROBE_CACHE_MS : FAILED_PROBE_CACHE_MS)
+  ) {
     return probeCache.ok;
   }
   let ok: boolean;

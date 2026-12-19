@@ -314,3 +314,47 @@ export const creditCardSearchSchema = z.object({
     .optional()
     .describe("At most this many options, cheapest total cost first; omit to return every match"),
 });
+
+export const medicalYearSearchSchema = z
+  .object({
+    ...medicalSearchSchema.shape,
+    gpVisitsPerYear: z
+      .number()
+      .int()
+      .min(0)
+      .max(24)
+      .optional()
+      .describe("GP visits in a year, default 4"),
+    specialistVisitsPerYear: z
+      .number()
+      .int()
+      .min(0)
+      .max(12)
+      .optional()
+      .describe("Specialist visits in a year, default 2"),
+    chronicMonthlyZar: z
+      .number()
+      .min(0)
+      .max(100_000)
+      .optional()
+      .describe("What the household spends on chronic medication each month, in ZAR"),
+    admissionsPerYear: z
+      .number()
+      .int()
+      .min(0)
+      .max(5)
+      .optional()
+      .describe(
+        "Hospital admissions expected in a year, default 0: admissions stay out of the annual total unless the person states an expectation",
+      ),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .optional()
+      .describe(
+        "At most this many options, cheapest annual total first; omit to return every match",
+      ),
+  })
+  .superRefine(childAgesRefinement);

@@ -590,11 +590,7 @@ const CASES = [
       const result = householdTotal({ children: 0, monthlyBudgetZar: 20000, loan });
       const credit = result.parts.find((part) => part.category === "credit");
       assert.ok(credit);
-      near(
-        credit.annualZar,
-        cheapest.monthlyTotalZar * 6 + cheapest.initiationFeeZar,
-        "six-month loan inside its first year",
-      );
+      near(credit.annualZar, cheapest.totalRepayableZar, "six-month loan inside its first year");
       assert.ok(
         credit.annualZar < cheapest.monthlyTotalZar * 12,
         "must not invent six more instalments",
@@ -785,7 +781,8 @@ const CASES = [
       for (const option of searchMedicalYear({ children: 2, adults: 2 }).options) {
         assert.equal(option.withinBudget, undefined, option.planId);
       }
-      for (const quote of searchInsurance({ product: "car", sumInsuredZar: 250000 }).quotes) {
+      for (const quote of searchInsurance({ product: "car", sumInsuredZar: 250000, ageYears: 40 })
+        .quotes) {
         assert.equal(quote.withinBudget, undefined, quote.planId);
       }
       for (const option of searchCredit({ principalZar: 50000, termMonths: 24 }).options) {
