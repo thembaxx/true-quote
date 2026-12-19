@@ -124,8 +124,16 @@ export function submittedDetailsFromTexts(
         continue;
       }
       if (SUBMITTED_INT_KEYS.has(key)) {
-        const value = Number.parseInt(rest.trim(), 10);
-        if (Number.isFinite(value)) out[key] = value;
+        // Parse the complete value, not a truncated prefix: a fractional
+        // count ("24.9") is not a valid whole number and must not silently
+        // become 24 and then pass schema validation as a different count.
+        // A trailing annotation is fine — ageYears carries "(date of birth …)"
+        // — so the leading whole number is what the tool schema validates.
+        // Valid whole counts, including zero, are kept.
+        const raw = rest.trim();
+        const match = /^([+-]?\d+(?:\.\d+)?)/.exec(raw);
+        const value = match ? Number(match[1]) : Number.NaN;
+        if (match && Number.isInteger(value)) out[key] = value;
         continue;
       }
       if (SUBMITTED_RAND_KEYS.has(key)) {

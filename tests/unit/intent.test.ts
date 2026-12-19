@@ -29,6 +29,18 @@ describe("rand amount and term reading", () => {
     expect(parsed.principalZar).toBe(150000);
     expect(parsed.maxMonthlyBudgetZar).toBe(6000);
   });
+
+  it("rejects a fractional annual count instead of truncating it", () => {
+    // CodeRabbit (minor): 24.9 must not become 24 and pass schema validation
+    // as a different count. Whole counts, including zero, are kept.
+    const parsed = submittedDetailsFromTexts([
+      "- gpVisitsPerYear: 24.9\n- specialistVisitsPerYear: 2.0\n- admissionsPerYear: 0\n- ageYears: 44",
+    ]);
+    expect(parsed.gpVisitsPerYear).toBeUndefined();
+    expect(parsed.specialistVisitsPerYear).toBe(2);
+    expect(parsed.admissionsPerYear).toBe(0);
+    expect(parsed.ageYears).toBe(44);
+  });
 });
 
 describe("parseIntent priced cases", () => {

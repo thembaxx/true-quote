@@ -83,4 +83,16 @@ describe("selectAnswerPlan GP pair view", () => {
       "budget_question",
     );
   });
+
+  it("keeps a hospital-plan comparison on the adaptive path", () => {
+    // CodeRabbit (minor): "hospital" naming a plan tier is a product
+    // comparison, not a network question, so the adaptive controls must stay.
+    const result = selectAnswerPlan({ ...base, question: "Compare hospital-only medical aid" });
+    expect(result.reason).toBe("gp_eligible_default");
+    expect(result.plan?.view).toBe("pair");
+    // A genuine coverage question still takes the fallback path.
+    expect(selectAnswerPlan({ ...base, question: "Is my hospital covered?" }).reason).toBe(
+      "network_question",
+    );
+  });
 });

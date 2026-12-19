@@ -10,6 +10,8 @@ import {
   composeAnnualRerun,
   confirmedAnnualInputs,
 } from "@/lib/annual-handoff";
+import { presentation } from "@/lib/presentation";
+import { composeIntent, DEFAULT_PROFILE } from "@/lib/profile";
 import type { InlineOffer } from "@/lib/inline-result";
 
 const call = {
@@ -98,6 +100,63 @@ describe("composeAnnualRerun", () => {
     expect(composeAnnualRerun(confirmed, 25)).toBeNull();
     expect(composeAnnualRerun(confirmed, -1)).toBeNull();
     expect(composeAnnualRerun(confirmed, 1.5)).toBeNull();
+  });
+
+  // CodeRabbit (major): the handoff must not silently drop or replace a
+  // confirmed input on the way to a tool call. Replay a full accepted annual
+  // call, change only the GP count, and require every other label intact.
+  it("changes only the GP count and preserves every other confirmed input", () => {
+    const full = {
+      tool: "planMedicalYear",
+      inputs: {
+        children: 0,
+        adults: 2,
+        ageYears: 50,
+        creditableCoverYears: 10,
+        maxMonthlyBudgetZar: 6000,
+        gpVisitsPerYear: 4,
+        specialistVisitsPerYear: 0,
+        admissionsPerYear: 0,
+        chronicMonthlyZar: 750,
+      },
+    };
+    const confirmed = confirmedAnnualInputs(full)!;
+    const text = composeAnnualRerun(confirmed, 6)!;
+    const routed = parseIntent([text]);
+    expect(routed?.tool).toBe("planMedicalYear");
+    expect(routed?.args).toMatchObject({
+      children: 0,
+      adults: 2,
+      ageYears: 50,
+      creditableCoverYears: 10,
+      maxMonthlyBudgetZar: 6000,
+      gpVisitsPerYear: 6,
+      specialistVisitsPerYear: 0,
+      admissionsPerYear: 0,
+      chronicMonthlyZar: 750,
+    });
+  });
+
+  it("survives the profile context composeIntent appends", () => {
+    const confirmed = confirmedAnnualInputs(call)!;
+    const text = composeAnnualRerun(confirmed, 12)!;
+    const routed = parseIntent([composeIntent(text, DEFAULT_PROFILE)]);
+    expect(routed?.tool).toBe("planMedicalYear");
+    expect(routed?.args).toMatchObject({
+      children: 2,
+      gpVisitsPerYear: 12,
+      chronicMonthlyZar: 1234,
+    });
+  });
+});
+
+describe("the handoff is a real request, not a local follow-up", () => {
+  it("is not intercepted by the presentation focus path", () => {
+    // submitIntent only keeps a question local when presentation() resolves a
+    // focus; the annual rerun must fall through to an actual tool call.
+    expect(
+      presentation("What would my whole year of medical aid cost?", "turn-1", undefined),
+    ).toBeNull();
   });
 });
 

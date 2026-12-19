@@ -97,7 +97,10 @@ export interface AnswerPlanResult {
 
 const GP_CROSSOVER =
   /\b(?:gp|general\s+practitioner|visits?)\b[\s\S]*\b(?:change|ranking|rank|cheaper|cost(?:s)?\s+less|switch|flip|order)\b/i;
-const NETWORK = /\b(?:hospital|network|in[- ]network|out[- ]of[- ]network)\b/i;
+// A network or coverage question, not any mention of a hospital: "compare
+// hospital-only medical aid" is a product comparison and must keep the
+// adaptive controls, while "is my hospital covered" is a coverage question.
+const NETWORK = /\bnetwork\b|\bcovered\b/i;
 const BUDGET = /\b(?:afford|budget|limit|monthly cost)\b/i;
 const SIDE_BY_SIDE = /\b(?:side by side|trade-?offs?|compare these two)\b/i;
 

@@ -160,9 +160,15 @@ export function restoreScenario(
   if (stored.baseline.scope !== baseline.scope) return null;
   if (!sameIds(stored.baseline.ids, baseline.ids)) return null;
   if (!baseline.ids.every((id) => presentIds.includes(id))) return null;
+  // Every baseline input must be present and valid in the draft. A stored
+  // state with a matching identity but an empty draft would otherwise restore
+  // as zeros (the callers' `?? 0` fallback) instead of the recorded counts.
+  // An explicit zero is a valid value and stays valid.
+  for (const key of Object.keys(baseline.inputs)) {
+    if (!validVisits(stored.draft[key])) return null;
+  }
   for (const key of Object.keys(stored.draft)) {
-    const value = stored.draft[key];
-    if (!validVisits(value)) return null;
+    if (!validVisits(stored.draft[key])) return null;
   }
   return {
     ...stored,

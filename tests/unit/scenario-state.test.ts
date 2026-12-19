@@ -119,6 +119,23 @@ describe("scenario restore and keys", () => {
     expect(restoreScenario("not a state", baseline, baseline.ids)).toBeNull();
   });
 
+  it("refuses a draft missing a baseline input key but keeps an explicit zero", () => {
+    const stored = editScenario(createScenarioState(baseline), { gpVisitsPerYear: 9 });
+    // CodeRabbit (minor): a matching identity with an empty draft must not
+    // restore as zeros through the caller's `?? 0` fallback.
+    expect(restoreScenario({ ...stored, draft: {} }, baseline, baseline.ids)).toBeNull();
+    expect(
+      restoreScenario({ ...stored, draft: { gpVisitsPerYear: undefined } }, baseline, baseline.ids),
+    ).toBeNull();
+    // An explicit zero is a valid recorded value and stays valid.
+    const zero = restoreScenario(
+      { ...stored, draft: { gpVisitsPerYear: 0 } },
+      baseline,
+      baseline.ids,
+    );
+    expect(zero?.draft.gpVisitsPerYear).toBe(0);
+  });
+
   it("validates whole visit counts in the engine range", () => {
     expect(validVisits(0)).toBe(true);
     expect(validVisits(24)).toBe(true);
