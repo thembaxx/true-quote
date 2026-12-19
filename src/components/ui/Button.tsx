@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from 
 import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "brand";
 export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
@@ -22,6 +22,9 @@ const VARIANT: Record<ButtonVariant, string> = {
    * as the accent without filling the row the way primary would. */
   outline:
     "border border-accent/40 bg-transparent text-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
+  /** Navy pill CTA from the DESIGN.md spec: the decisive exit on every card. */
+  brand:
+    "!rounded-full !bg-[#0A3361] text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:!bg-[#0A3361]/90 disabled:!bg-muted disabled:text-ink-faint",
 };
 
 /**

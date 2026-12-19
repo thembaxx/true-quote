@@ -328,10 +328,11 @@ export function LockQuoteSheet({
               {callback ? `one callback request to ${quote.provider}.` : "no callback."}
             </p>
             <Button
+              variant="brand"
               onClick={() => void bind()}
               loading={binding}
               fullWidth
-              className="h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90"
+              className="h-12 rounded-full"
               icon={<SealCheck aria-hidden className="size-4" />}
               aria-describedby="lock-save-recap"
             >
@@ -486,12 +487,13 @@ export function LockQuoteSheet({
           <button
             type="button"
             className="mt-1 min-h-11 text-callout font-medium text-accent"
+            aria-label="Reopen details to revise and re-save"
             onClick={() => {
               setBound(null);
               setCallbackRecorded(false);
             }}
           >
-            Edit &amp; re-save
+            Undo &amp; edit…
           </button>
         )}
 

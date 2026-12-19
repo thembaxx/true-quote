@@ -161,7 +161,7 @@ export default function LocalQuotes({
           </button>
           <HoldToConfirmButton
             ariaLabel={`Hold to delete ${row.file.name}`}
-            idleLabel="Hold to delete"
+            idleLabel="Hold to delete…"
             holdingLabel="Keep holding…"
             confirmedLabel="Deleting…"
             dialogTitle={`Delete ${row.file.name}?`}

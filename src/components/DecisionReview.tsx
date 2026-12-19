@@ -329,8 +329,9 @@ export function DecisionReview({
       </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button
+          variant="brand"
           fullWidth
-          className="sm:w-auto h-12 rounded-full !bg-[#0A3361] !text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] hover:!bg-[#0A3361]/90"
+          className="sm:w-auto h-12 rounded-full"
           onClick={() => {
             save(state);
             restore(null);
