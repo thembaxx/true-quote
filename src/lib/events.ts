@@ -1,4 +1,12 @@
-export type EventName = "turn_end" | "lock_quote" | "lock_blocked" | "bind_cover" | "report_figure";
+export type EventName =
+  | "turn_end"
+  | "lock_quote"
+  | "lock_blocked"
+  | "bind_cover"
+  | "report_figure"
+  | "gp_plan"
+  | "gp_journey"
+  | "gp_rerun";
 
 export interface AppEvent {
   id: string;
@@ -25,8 +33,21 @@ export interface AppEvent {
   decisionId?: string;
   /** Figure field a reader reported as wrong. An allowlisted key, never free text. */
   field?: string;
-  /** Allowlisted reason category for a figure report. Never free text. */
+  /**
+   * Allowlisted reason category: a figure report reason, an answer-plan
+   * reason, a journey stage or a rerun outcome. Never free text.
+   */
   reason?: string;
+  /** GP pilot: the answer-plan view selected for a finished turn. Allowlisted. */
+  view?: string;
+  /** GP pilot: the scenario's GP visit count. A count, never an amount. */
+  visits?: number;
+  /** GP pilot: the submission id joining journey stages to a rerun outcome. */
+  requestId?: string;
+  /** GP pilot: milliseconds from the first local edit to submission. */
+  editMs?: number;
+  /** GP pilot: milliseconds from submission to the accepted receipt. */
+  runMs?: number;
 }
 
 export interface Signals {
@@ -42,6 +63,26 @@ export interface Signals {
   locksFromUnverifiedTurns: number;
   /** Share of failed answers that never produced a shortlisted quote. */
   killRate: number | null;
+  /** Coarse GP pilot telemetry: plan activations, journey stages, rerun outcomes. */
+  gp: GpSignals;
+}
+
+export interface GpSignals {
+  /** Finished turns with a recorded answer plan. */
+  plans: number;
+  /** Plans that selected the GP pair view. */
+  gpActivations: number;
+  journeysSubmitted: number;
+  journeysCompleted: number;
+  journeysSendFailed: number;
+  /** Rerun requests the server verified against the recorded turn. */
+  rerunsVerified: number;
+  /** Rerun requests the server refused: flag off, proof or pair failure. */
+  rerunsRejected: number;
+  /** p95 of first-edit-to-submit, milliseconds. */
+  editMsP95: number | null;
+  /** Median of submit-to-receipt, milliseconds. */
+  runMsMedian: number | null;
 }
 
 function median(values: readonly number[]): number | null {
@@ -49,6 +90,18 @@ function median(values: readonly number[]): number | null {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 0 ? Math.round((sorted[mid - 1] + sorted[mid]) / 2) : sorted[mid];
+}
+
+function percentile(values: readonly number[], fraction: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.max(0, Math.ceil(fraction * sorted.length) - 1)];
+}
+
+function durations(values: (number | undefined)[]): number[] {
+  return values.filter(
+    (ms): ms is number => typeof ms === "number" && Number.isFinite(ms) && ms >= 0,
+  );
 }
 
 /** Deterministic ids mean a replayed page load does not inflate the counters. */
@@ -114,6 +167,9 @@ export function summarise(events: readonly AppEvent[]): Signals {
   const decisionTimes = locks
     .map((event) => event.decisionMs)
     .filter((ms): ms is number => typeof ms === "number" && Number.isFinite(ms) && ms >= 0);
+  const plans = unique.filter((event) => event.name === "gp_plan");
+  const journeys = unique.filter((event) => event.name === "gp_journey");
+  const reruns = unique.filter((event) => event.name === "gp_rerun");
 
   return {
     turns: turns.length,
@@ -127,5 +183,17 @@ export function summarise(events: readonly AppEvent[]): Signals {
       unverified.length > 0
         ? Math.max(0, 1 - lockAttemptsOnUnverified.length / unverified.length)
         : null,
+    gp: {
+      plans: plans.length,
+      gpActivations: plans.filter((event) => event.view === "pair").length,
+      journeysSubmitted: journeys.filter((event) => event.reason === "submitted").length,
+      journeysCompleted: journeys.filter((event) => event.reason === "completed").length,
+      journeysSendFailed: journeys.filter((event) => event.reason === "send-failed").length,
+      rerunsVerified: reruns.filter((event) => event.reason === "verified").length,
+      rerunsRejected: reruns.filter((event) => event.reason?.startsWith("rejected") ?? false)
+        .length,
+      editMsP95: percentile(durations(journeys.map((event) => event.editMs)), 0.95),
+      runMsMedian: median(durations(journeys.map((event) => event.runMs))),
+    },
   };
 }

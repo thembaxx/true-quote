@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { annualEligibility, type AnnualRerunInputs, type GpRequest } from "@/lib/annual-handoff";
+import { sendGpTelemetry } from "@/lib/gp-telemetry";
+import { useIntake } from "./quote-context";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
 import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
@@ -94,15 +96,42 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
     if (ready) pending.current = null;
   }, [ready]);
   const [problem, setProblem] = useState("");
+  // Journey telemetry: the first local edit starts the clock, submission stops
+  // it, and the accepted receipt measures the run. Coarse counts and durations
+  // only; the route revalidates and deterministic ids keep replays out.
+  const { chatId } = useIntake();
+  const firstEditAt = useRef<number | null>(null);
+  const submittedAt = useRef<number | null>(null);
+  const journey = (
+    event: "submitted" | "completed" | "send-failed",
+    requestId: string,
+    extra: { visits: number; revision: number; editMs?: number; runMs?: number },
+  ) => {
+    sendGpTelemetry({
+      event,
+      turnId,
+      ...(chatId ? { chatId } : {}),
+      requestId,
+      ...extra,
+    });
+  };
   usePersistLiveDraft(gpScenarioKey(turnId, ids), { ...state });
   useEffect(() => {
     const accept = (event: Event) => {
       const result = (event as CustomEvent<GpRequest>).detail;
       if (!result || result.source !== turnId || result.requestId !== pending.current) return;
+      const submitted = submittedAt.current;
+      journey("completed", result.requestId, {
+        visits: result.visits,
+        revision: result.revision,
+        ...(submitted !== null ? { runMs: Date.now() - submitted } : {}),
+      });
       setState(
         (current) => completeScenario(current, { ...result, scope: "premium_plus_gp" }).state,
       );
       pending.current = null;
+      submittedAt.current = null;
+      firstEditAt.current = null;
     };
     window.addEventListener(completed, accept);
     return () => window.removeEventListener(completed, accept);
@@ -119,6 +148,9 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
       )
         return;
       pending.current = null;
+      // A new pair starts a new scenario: the edit clock and the run clock reset.
+      firstEditAt.current = null;
+      submittedAt.current = null;
       // Flush the previous pair even when selection changes within the debounce window.
       if (!branch?.temporary) {
         try {
@@ -132,10 +164,13 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
       setProblem("");
     },
     setVisits(n) {
-      if (validVisits(n)) setState((current) => editScenario(current, { gpVisitsPerYear: n }));
+      if (!validVisits(n)) return;
+      if (n !== state.draft.gpVisitsPerYear) firstEditAt.current ??= Date.now();
+      setState((current) => editScenario(current, { gpVisitsPerYear: n }));
     },
     reset() {
       pending.current = null;
+      firstEditAt.current = null;
       setState(resetScenario);
       setProblem("");
     },
@@ -151,10 +186,19 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
               if (
                 !send({ source: turnId, ids: [a, b], visits, revision: state.revision, requestId })
               ) {
+                journey("send-failed", requestId, { visits, revision: state.revision });
                 setProblem("Unable to submit. Check your connection and try again.");
                 return;
               }
               pending.current = requestId;
+              submittedAt.current = Date.now();
+              journey("submitted", requestId, {
+                visits,
+                revision: state.revision,
+                ...(firstEditAt.current !== null
+                  ? { editMs: Date.now() - firstEditAt.current }
+                  : {}),
+              });
               setState(submitScenario);
             },
           }

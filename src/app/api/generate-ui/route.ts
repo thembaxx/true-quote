@@ -42,9 +42,9 @@ import {
 import { rollingRevertRate } from "@/lib/events";
 import { staleCategories } from "@/lib/freshness-guard";
 import { readSpend, tryReserveModelTurn } from "@/lib/spend-guard";
-import { readEvents } from "@/lib/event-store";
+import { readEvents, recordEvent } from "@/lib/event-store";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
-import { gpRequestSchema } from "@/lib/annual-handoff";
+import { gpRequestSchema, type GpRequest } from "@/lib/annual-handoff";
 import { verifiedAnnualRequest } from "@/lib/annual-proof";
 import { gpPilotEnabled } from "@/lib/kill-switch";
 import { waitForTurn, isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
@@ -62,6 +62,34 @@ import { createFloviaLanguageModel } from "@/lib/flovia-model";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
 
 export const maxDuration = 60;
+
+/**
+ * Coarse pilot telemetry for the rerun decision: the outcome the server
+ * reached, joined to the client journey stages by requestId. No inputs,
+ * figures or household detail. Fire-and-forget: a telemetry failure never
+ * breaks a turn, and a deterministic id keeps a retried send from counting
+ * twice.
+ */
+function recordRerun(
+  chatId: string,
+  request: GpRequest | undefined,
+  outcome: "verified" | "rejected-unavailable" | "rejected-unverified",
+): void {
+  void recordEvent({
+    id: request
+      ? `gp-rerun:${request.requestId}:${outcome}`
+      : `gp-rerun:${chatId}:${Date.now()}`,
+    name: "gp_rerun",
+    at: Date.now(),
+    ...(request
+      ? { turnId: request.source, visits: request.visits, requestId: request.requestId }
+      : {}),
+    chatId,
+    reason: outcome,
+  }).catch(() => {
+    /* Telemetry is best effort. */
+  });
+}
 
 /**
  * Two limiters and one model selector per process. The per-connection
@@ -217,18 +245,21 @@ export function createGenerateHandler(
     const rerun = gpRequestSchema.safeParse(rawRequest);
     let verifiedArgs = null;
     if (rawRequest !== undefined) {
-      if (!adaptiveGp || !rerun.success)
+      if (!adaptiveGp || !rerun.success) {
+        recordRerun(body.id, rerun.success ? rerun.data : undefined, "rejected-unavailable");
         return Response.json(
           { error: "This adjustment is unavailable. Start a fresh comparison." },
           { status: 409 },
         );
+      }
       const source = messages.at(-2);
       const recorded =
         source?.role === "assistant" && source.id === rerun.data.source
           ? await waitForTurn(source.id)
           : null;
       verifiedArgs = verifiedAnnualRequest(body.id, rerun.data, recorded, source?.parts ?? []);
-      if (!verifiedArgs)
+      if (!verifiedArgs) {
+        recordRerun(body.id, rerun.data, "rejected-unverified");
         return Response.json(
           {
             error:
@@ -236,6 +267,8 @@ export function createGenerateHandler(
           },
           { status: 409 },
         );
+      }
+      recordRerun(body.id, rerun.data, "verified");
     }
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
     const evidenceText = userTexts.join("\n");

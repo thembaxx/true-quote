@@ -70,6 +70,25 @@ export async function run() {
     );
   }
 
+  // GP pilot telemetry: plan activations, journey stages and rerun outcomes.
+  // Printed only once the pilot has recorded anything, so the default desk
+  // output stays the three signals it was judged on.
+  const gp = signals.gp;
+  if (
+    gp.plans + gp.journeysSubmitted + gp.journeysCompleted + gp.journeysSendFailed +
+      gp.rerunsVerified + gp.rerunsRejected >
+      0
+  ) {
+    console.log(
+      `  gp pilot          ${gp.plans} plans, ${gp.gpActivations} pair activations  ` +
+        `journeys ${gp.journeysSubmitted} submitted / ${gp.journeysCompleted} completed / ${gp.journeysSendFailed} send failed  ` +
+        `reruns ${gp.rerunsVerified} verified / ${gp.rerunsRejected} rejected`,
+    );
+    console.log(
+      `                    edit p95 ${duration(gp.editMsP95)} · run median ${duration(gp.runMsMedian)}`,
+    );
+  }
+
   return { failed: 0, total: 0 };
 }
 

@@ -134,6 +134,15 @@ describe("recorded GP adjustments", () => {
     expect(await confirmDecision({ decisionId: proposal.decisionId, consent: true })).toMatchObject(
       { status: "bound", callbackRequested: false },
     );
+    const { readEvents } = await import("@/lib/event-store");
+    const verified = (await readEvents()).filter(
+      (event) => event.name === "gp_rerun" && event.reason === "verified",
+    );
+    expect(verified).toHaveLength(1);
+    expect(verified[0]).toMatchObject({ chatId, turnId: "original", visits: 7 });
+    const raw = JSON.stringify(verified[0]);
+    expect(raw).not.toContain("chronicMonthlyZar");
+    expect(raw).not.toContain("1234.56");
   });
   it("rejects wrong chat, modified assumptions, dropped identity, aborts and rollback", async () => {
     const source = await record("original2");
@@ -149,5 +158,9 @@ describe("recorded GP adjustments", () => {
     vi.stubEnv("ADAPTIVE_GP_PERCENT", "100");
     vi.stubEnv("ADAPTIVE_GP_VIEW", "0");
     expect((await rerun(source.turnId, ids)).status).toBe(409);
+    const { readEvents } = await import("@/lib/event-store");
+    const rejected = (await readEvents()).filter((event) => event.name === "gp_rerun");
+    expect(rejected.filter((event) => event.reason === "rejected-unverified")).toHaveLength(4);
+    expect(rejected.filter((event) => event.reason === "rejected-unavailable")).toHaveLength(2);
   });
 });

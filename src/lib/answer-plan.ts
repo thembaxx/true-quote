@@ -22,7 +22,8 @@ export type AnswerIntent =
   | "side_by_side"
   | "general";
 
-export type AnswerView = "pair" | "inline" | "deck" | "intake" | "prose" | "blocked";
+export const ANSWER_VIEWS = ["pair", "inline", "deck", "intake", "prose", "blocked"] as const;
+export type AnswerView = (typeof ANSWER_VIEWS)[number];
 export type AnswerScope = "premium_plus_gp" | "premium" | "annual_care" | "none";
 export type AnswerAdjustment =
   | "gpVisitsPerYear"
@@ -40,20 +41,22 @@ export type AnswerPrimary =
   | "none";
 
 /** Coarse reason codes, safe for pilot telemetry: no free text or amounts. */
-export type AnswerPlanReason =
-  | "explicit_gp_crossover"
-  | "blocked_turn"
-  | "pending_turn"
-  | "unverified_turn"
-  | "flag_off"
-  | "cross_turn"
-  | "no_eligible_pair"
-  | "single_offer"
-  | "non_medical"
-  | "network_question"
-  | "budget_question"
-  | "side_by_side"
-  | "default";
+export const ANSWER_PLAN_REASONS = [
+  "explicit_gp_crossover",
+  "blocked_turn",
+  "pending_turn",
+  "unverified_turn",
+  "flag_off",
+  "cross_turn",
+  "no_eligible_pair",
+  "single_offer",
+  "non_medical",
+  "network_question",
+  "budget_question",
+  "side_by_side",
+  "default",
+] as const;
+export type AnswerPlanReason = (typeof ANSWER_PLAN_REASONS)[number];
 
 export interface AnswerPlan {
   version: typeof ANSWER_PLAN_VERSION;

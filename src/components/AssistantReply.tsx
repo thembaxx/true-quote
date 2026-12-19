@@ -48,6 +48,7 @@ export { specHasIntake };
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
+import { sendGpTelemetry } from "@/lib/gp-telemetry";
 import { confirmedAnnualInputs } from "@/lib/annual-handoff";
 import { viewPolicy } from "@/lib/view-flags";
 import type { GpRequest } from "@/lib/annual-handoff";
@@ -254,6 +255,20 @@ export function AssistantReply({
       ),
   });
   const adaptiveGp = gpPlan.plan?.view === "pair";
+  // Coarse pilot telemetry: one idempotent event per finished turn naming the
+  // plan reason and view. No question text, figures or household detail; the
+  // route revalidates and a replayed render cannot double-count.
+  const planView = gpPlan.plan?.view;
+  useEffect(() => {
+    if (pendingEarly) return;
+    sendGpTelemetry({
+      event: "plan",
+      turnId: message.id,
+      ...(intake.chatId ? { chatId: intake.chatId } : {}),
+      reason: gpPlan.reason,
+      ...(planView ? { view: planView } : {}),
+    });
+  }, [message.id, intake.chatId, pendingEarly, gpPlan.reason, planView]);
   const household = useMemo(() => {
     if (!checked || blocked.has("*") || singleCall?.tool !== "planHousehold") return null;
     const part = message.parts.find((entry) => entry.type === "tool-planHousehold");
