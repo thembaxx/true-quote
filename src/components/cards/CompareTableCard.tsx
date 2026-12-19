@@ -1,6 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { SlidersHorizontal } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
@@ -45,7 +47,7 @@ export function CompareTableCard({
 }) {
   // The reader's remembered view choice wins; the turn's own setting is the
   // default until they choose once.
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
   // Wide-grid filtering/reordering glides this card; see OfferCardShell.
   const wideGrid = useDeckLayoutTransitions();
@@ -69,7 +71,7 @@ export function CompareTableCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
+      className="flex flex-col gap-3 rounded-card border border-line/85 bg-shell px-5 py-4 dark:border-line"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -83,14 +85,15 @@ export function CompareTableCard({
               type="button"
               aria-pressed={showDiffsOnly}
               onClick={() => setShowDiffsOnly(!showDiffsOnly)}
-              whileTap={press}
+              whileTap={reduce ? undefined : press}
               transition={spring.snappy}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
                   ? "border-accent/30 bg-accent-soft/65 text-accent"
-                  : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                  : "border-line/90 bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
               }`}
             >
+              <SlidersHorizontal aria-hidden className="size-4 shrink-0" weight="bold" />
               {showDiffsOnly ? "Differences only" : "All terms"}
             </motion.button>
           </Tooltip>

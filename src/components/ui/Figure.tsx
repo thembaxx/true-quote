@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
 import { duration, ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
@@ -51,7 +51,9 @@ export function Figure({
   post?: string;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reducedConfig = useReducedMotionConfig();
+  const reducedMedia = useReducedMotion();
+  const reduced = Boolean(reducedConfig || reducedMedia);
   // Kept for the life of this figure so a change can be announced once to
   // assistive tech without reading the initial value as an update.
   const [initialValue] = useState(value);

@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { DeckCardSkeleton } from "@/components/cards/ResultSkeleton";
 import { useStreaming } from "@/components/streaming-context";
 import {
@@ -28,8 +28,8 @@ import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
-import { MobileDeckCard, StaggerDeck } from "@/components/motion/primitives";
+import { SPRING_TACTILE, duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
+import { MobileDeckCard, StaggerDeck, useAppReducedMotion } from "@/components/motion/primitives";
 
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
@@ -180,7 +180,7 @@ export function SectionGrid({
   const glideFrame = useRef<number | null>(null);
   const glidingRef = useRef(false);
   const filterButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useAppReducedMotion();
   const [active, setActive] = useState(0);
   // Provider-filter thumb: keyboard activation lands instantly (Segmented pattern).
   const [filterKeyboard, setFilterKeyboard] = useState(false);
@@ -768,10 +768,16 @@ export function SectionGrid({
                 transition={{ duration: duration.short, ease: ease.out }}
                 className="relative mx-1 my-2 h-1.5 rounded-full bg-line"
               >
-                {priceSummary.ticks.map((tick) => (
-                  <span
+                {priceSummary.ticks.map((tick, index) => (
+                  <motion.span
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
+                    initial={reducedMotion ? false : { scale: 0.65, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      ...SPRING_TACTILE,
+                      delay: reducedMotion ? 0 : Math.min(index * 0.03, 0.15),
+                    }}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
                       tick.cheapest ? "h-4 w-2 bg-ink ring-2 ring-shell" : "h-3 w-1.5 bg-ink-subtle"
                     }`}
@@ -844,14 +850,14 @@ export function SectionGrid({
                 "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                 (activeProvider === null
                   ? "border-transparent text-canvas"
-                  : "border-line bg-shell text-ink-muted  [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                  : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
               }
             >
               {activeProvider === null && (
                 <motion.span
                   layoutId={`provider-filter-${filterId}`}
                   aria-hidden
-                  transition={reducedMotion || filterKeyboard ? { duration: 0 } : spring.snappy}
+                  transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
                   className="absolute inset-0 rounded-full bg-ink"
                 />
               )}
@@ -888,14 +894,14 @@ export function SectionGrid({
                     "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                     (selected
                       ? "border-transparent text-canvas"
-                      : "border-line bg-shell text-ink-muted  [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                      : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
                   }
                 >
                   {selected && (
                     <motion.span
                       layoutId={`provider-filter-${filterId}`}
                       aria-hidden
-                      transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                      transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
                       className="absolute inset-0 rounded-full bg-ink"
                     />
                   )}
@@ -989,8 +995,20 @@ export function SectionGrid({
                     </motion.button>
                   </Tooltip>
                   <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
-                    <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-0.5 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
-                      {Math.min(active + 1, cardCount)} / {cardCount}
+                    <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={Math.min(active + 1, cardCount)}
+                          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          transition={{ duration: duration.micro, ease: ease.out }}
+                          className="inline-block font-semibold text-ink"
+                        >
+                          {Math.min(active + 1, cardCount)}
+                        </motion.span>
+                      </AnimatePresence>
+                      <span className="text-ink-subtle">/ {cardCount}</span>
                     </span>
                   </div>
                   <Tooltip label="Next option">

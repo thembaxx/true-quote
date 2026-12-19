@@ -2,7 +2,13 @@
 
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useReducedMotionConfig,
+  type HTMLMotionProps,
+} from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +17,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent  [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
     "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
   ghost:
@@ -70,7 +76,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const blocked = disabled || loading;
-  const reduceMotion = useReducedMotion();
+  const reduceConfig = useReducedMotionConfig();
+  const reduceMedia = useReducedMotion();
+  const reduceMotion = Boolean(reduceConfig || reduceMedia);
   // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
   // the swap reads as one surface morphing instead of two glyphs trading
   // places. Reduced motion drops the blur and keeps the opacity fade.

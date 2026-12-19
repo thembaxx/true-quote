@@ -3,16 +3,19 @@
 import { useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Brand } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 const control =
-  "grid size-11 place-items-center rounded-full text-ink-muted hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "grid size-11 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function DeskHeader({
   onNewComparison,
@@ -35,6 +38,7 @@ export function DeskHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
+  const reduce = useAppReducedMotion();
   const next = useRef<(() => void) | null>(null);
   function afterClose(action: () => void) {
     next.current = action;
@@ -49,52 +53,66 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className="sticky top-0 z-40 bg-page/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md"
+      className={`sticky top-0 z-40 border-b bg-page/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md transition-colors duration-short ease-ui ${
+        hasMessages ? "border-line/70" : "border-transparent"
+      }`}
     >
       <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
           aria-label="QuoteDesk home"
-          className="inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Brand crowded />
         </Link>
-        <div className="flex shrink-0 items-center">
+        <div className="flex shrink-0 items-center gap-1">
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
-              <button
+              <motion.button
                 type="button"
                 onClick={onCompare}
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
                 aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
-                className={control}
+                className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line/80 bg-shell px-3 text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <Scales aria-hidden className="size-5" />
-              </button>
+                <Scales aria-hidden className="size-4.5 text-accent" />
+                <span aria-hidden className="text-caption font-semibold tabular-nums">
+                  {savedCount}
+                </span>
+              </motion.button>
             </Tooltip>
           )}
           {hasMessages && (
             <Tooltip label="New comparison">
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setConfirmNew(true)}
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
                 aria-label="New comparison"
                 aria-haspopup="dialog"
-                className={control}
+                className={`group ${control}`}
               >
-                <Plus aria-hidden className="size-5" />
-              </button>
+                <Plus
+                  aria-hidden
+                  className="size-5 motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-90"
+                />
+              </motion.button>
             </Tooltip>
           )}
           <Tooltip label="History, settings and help">
-            <button
+            <motion.button
               type="button"
               onClick={() => setMenuOpen(true)}
+              whileTap={reduce ? undefined : press}
+              transition={spring.snappy}
               aria-label="Open settings and history"
               aria-haspopup="dialog"
               className={control}
             >
               <List aria-hidden className="size-5" />
-            </button>
+            </motion.button>
           </Tooltip>
         </div>
       </div>

@@ -5,7 +5,8 @@ import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { planShareText } from "@/lib/share-plan";
 import { ArrowBendUpLeft, ArrowRight, Check, Copy, WarningCircle, X } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/Button";
 import { OfferSummary } from "./OfferSummary";
 import type { OfferDetail } from "./offer-detail-context";
@@ -37,7 +38,7 @@ function costToReview(offer: OfferDetail) {
 
 export function OfferDetailSheet() {
   const { offer, closeOffer } = useOfferDetail();
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const { openQuote, openingProductId, lockError, clearLockError } = useQuote();
   const blocked = useBlockedLock(offer?.productId ?? "");
   const turnId = useTurnId();

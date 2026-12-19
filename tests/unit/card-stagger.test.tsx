@@ -195,4 +195,40 @@ describe("Comparison card staggered entrance during streaming", () => {
     );
     expect(delays).toEqual([0, 0]);
   });
+
+  it("moves roving focus across provider filter pills on arrow keys", () => {
+    render(
+      <SectionGrid title="Hospital plans" columns={2}>
+        <MedicalAidCard
+          productId="plan-1"
+          category="medical"
+          provider="Discovery Health"
+          name="KeyCare Plus"
+          monthlyZar={1950}
+          finePrintCatch="Network hospital only."
+          rank={1}
+        />
+        <MedicalAidCard
+          productId="plan-2"
+          category="medical"
+          provider="Bonitas"
+          name="BonEssential"
+          monthlyZar={2150}
+          finePrintCatch="Designated service providers."
+          rank={2}
+        />
+      </SectionGrid>,
+    );
+
+    const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
+    const allButton = within(filterGroup).getByRole("button", { name: /All/ });
+    const discoveryButton = within(filterGroup).getByRole("button", { name: /Discovery Health/ });
+    allButton.focus();
+    fireEvent.keyDown(allButton, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(discoveryButton);
+    expect(discoveryButton.getAttribute("tabindex")).toBe("0");
+    fireEvent.keyDown(discoveryButton, { key: "Home" });
+    expect(document.activeElement).toBe(allButton);
+    expect(allButton.getAttribute("tabindex")).toBe("0");
+  });
 });

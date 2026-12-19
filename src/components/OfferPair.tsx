@@ -3,12 +3,15 @@
 import { useGpSession } from "./GpSession";
 import { PlanPicker } from "./PlanPicker";
 import { useId, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Copy, Scales, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import type { InlineOffer } from "@/lib/inline-result";
 import { productLabel, productSource } from "@/lib/categories";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
@@ -26,6 +29,7 @@ export function OfferPair({
   expanded?: boolean;
 }) {
   const id = useId();
+  const reduce = useAppReducedMotion();
   const [open, setOpen] = useState(expanded);
   const label = productLabel(first.category, first.productId);
   const choices = offers.filter((o) => productLabel(o.category, o.productId) === label);
@@ -90,12 +94,14 @@ export function OfferPair({
   ].join("\n\n");
   return (
     <>
-      <button
+      <motion.button
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         data-secondary-action=""
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control text-callout font-medium text-verify active:bg-inset"
+        whileTap={reduce ? undefined : press}
+        transition={spring.snappy}
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2.5 text-callout font-medium text-verify transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={(event) => {
           const trigger = event.currentTarget;
           setOpen(!open);
@@ -104,14 +110,19 @@ export function OfferPair({
       >
         <Scales aria-hidden className="size-5" />
         {open ? "Close comparison" : "Side by side"}
-      </button>
-      {open && (
-        <section
-          id={id}
-          aria-label="Compare two offers"
-          className="pair-view w-full min-w-0 border-t border-line pb-2"
-        >
-          <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-2 bg-shell py-2 sm:top-[calc(4rem+env(safe-area-inset-top))]">
+      </motion.button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.section
+            id={id}
+            aria-label="Compare two offers"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
+            transition={{ duration: duration.short, ease: ease.out }}
+            className="pair-view w-full min-w-0 border-t border-line pb-2"
+          >
+            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 grid grid-cols-2 gap-2 border-b border-line/70 bg-shell py-2 sm:top-[calc(4rem+env(safe-area-inset-top))]">
             {pair.map((offer, index) => (
               <PlanPicker
                 key={index}
@@ -204,9 +215,11 @@ export function OfferPair({
             current terms with the provider.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <button
+            <motion.button
               type="button"
-              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent"
+              whileTap={reduce ? undefined : press}
+              transition={spring.snappy}
+              className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               onClick={() =>
                 dispatchFillIntent(
                   "What are the main trade-offs between " +
@@ -219,11 +232,13 @@ export function OfferPair({
               }
             >
               Ask about these two <ArrowUpRight aria-hidden />
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
               aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify"
+              whileTap={reduce ? undefined : press}
+              transition={spring.snappy}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(summary);
@@ -235,7 +250,7 @@ export function OfferPair({
             >
               <Copy aria-hidden />
               <span role="status">{copy === "done" ? "Summary copied" : "Copy full summary"}</span>
-            </button>
+            </motion.button>
           </div>
           {copy === "manual" && (
             <Textarea
@@ -247,8 +262,9 @@ export function OfferPair({
               value={summary}
             />
           )}
-        </section>
-      )}
+          </motion.section>
+        )}
+      </AnimatePresence>
     </>
   );
 }

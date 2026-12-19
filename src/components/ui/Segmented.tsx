@@ -2,7 +2,7 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
 import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +34,9 @@ export function Segmented<V extends string>({
   className?: string;
 }) {
   const layoutId = useId();
-  const reduce = useReducedMotion();
+  const reduceConfig = useReducedMotionConfig();
+  const reduceMedia = useReducedMotion();
+  const reduce = Boolean(reduceConfig || reduceMedia);
   // Input modality, tracked in the capture phase so the render that changes
   // the selection already knows how it was triggered: the thumb glides for
   // pointer/touch selection but lands instantly for keyboard selection —
@@ -62,7 +64,7 @@ export function Segmented<V extends string>({
         }
       }}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab border border-line bg-inset p-1",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab border border-line/90 bg-inset p-1",
         className,
       )}
     >
@@ -84,7 +86,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-line bg-shell"
+                className="absolute inset-0 rounded-pill border border-line/90 bg-shell shadow-[inset_0_1px_0_rgb(255_255_255_/_0.65)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)]"
               />
             )}
             {/* Press feedback lives on the item itself (active:scale above):

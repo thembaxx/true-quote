@@ -9,6 +9,7 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useReducedMotionConfig,
   useTransform,
 } from "motion/react";
 import {
@@ -79,7 +80,9 @@ export function Sheet({
     velocity: number;
   } | null>(null);
   const dragY = useMotionValue(0);
-  const reduced = useReducedMotion();
+  const reducedConfig = useReducedMotionConfig();
+  const reducedMedia = useReducedMotion();
+  const reduced = Boolean(reducedConfig || reducedMedia);
   // The sheet may travel all the way off-screen, so the drag itself has no
   // bottom stop; release physics decides whether it returns or leaves.
   const viewportHeight = typeof window === "undefined" ? 800 : window.innerHeight;

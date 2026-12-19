@@ -5,9 +5,11 @@ import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ArrowClockwise, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
+import { press, spring } from "@/lib/motion";
 import {
   Accordion,
   AccordionContent,
@@ -112,7 +114,7 @@ export function AssistantReply({
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const intake = useIntake();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useAppReducedMotion();
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
@@ -346,9 +348,11 @@ export function AssistantReply({
     deck?.scrollIntoView?.({ block: "start", behavior: reduceMotion ? "instant" : "smooth" });
   }, [comparisonOpen, deckId, reduceMotion]);
   const compareAllAction = inlineActionsReady ? (
-    <button
+    <motion.button
       type="button"
-      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 text-callout font-medium text-on-accent transition-[scale,background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      whileTap={reduceMotion ? undefined : press}
+      transition={spring.snappy}
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 text-callout font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-[background-color,box-shadow] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       data-primary-action=""
       aria-expanded={comparisonOpen}
       aria-controls={comparisonOpen ? deckId : undefined}
@@ -357,10 +361,10 @@ export function AssistantReply({
       {comparisonOpen ? "Hide full comparison" : `Compare all ${inline.count} options`}
       <CaretDown
         aria-hidden
-        className={`size-4 shrink-0 motion-safe:transition-transform ${comparisonOpen ? "rotate-180" : ""}`}
+        className={`size-4 shrink-0 motion-safe:transition-transform duration-short ease-ui ${comparisonOpen ? "rotate-180" : ""}`}
         weight="bold"
       />
-    </button>
+    </motion.button>
   ) : null;
   // A live adjustment takes the place of a generic follow-up.
   const suggestionAction =
@@ -373,15 +377,21 @@ export function AssistantReply({
     toolCalls.length === 1 &&
     toolCalls[0].tool !== "planHousehold" &&
     inline.offers.every((o) => o.finePrintCatch && o.category === inline.best?.category) ? (
-      <button
+      <motion.button
         type="button"
         data-secondary-action=""
-        className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        whileTap={reduceMotion ? undefined : press}
+        transition={spring.snappy}
+        className="group inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => dispatchRefineQuery(suggestion[1])}
       >
         {suggestion[0]}
-        <ArrowUpRight aria-hidden className="ml-1.5 size-4 shrink-0" weight="bold" />
-      </button>
+        <ArrowUpRight
+          aria-hidden
+          className="ml-1.5 size-4 shrink-0 motion-safe:transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5"
+          weight="bold"
+        />
+      </motion.button>
     ) : null;
   const sideBySideAction =
     inlineActionsReady && checked && inline.best ? (
@@ -461,15 +471,17 @@ export function AssistantReply({
           {emptyTurn && onRetry ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
               <p className="text-body text-ink-muted">The reply came back empty.</p>
-              <button
+              <motion.button
                 type="button"
                 onClick={onRetry}
                 disabled={retrying}
+                whileTap={reduceMotion || retrying ? undefined : press}
+                transition={spring.snappy}
                 className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <ArrowClockwise aria-hidden className="size-4" />
                 {retrying ? "Retrying" : "Retry this reply"}
-              </button>
+              </motion.button>
             </div>
           ) : null}
 

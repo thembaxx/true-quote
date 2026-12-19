@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export function DeckCardSkeleton({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`grid grid-rows-[auto_auto_1fr_auto] rounded-card bg-shell px-5 py-4 ${className}`}
+      className={`grid grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/85 bg-shell px-5 py-4 dark:border-line ${className}`}
     >
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3">
         <Skeleton className="size-12 shrink-0 rounded-tile" />
@@ -40,7 +40,7 @@ export function DeckCardSkeleton({ className = "" }: { className?: string }) {
         <Skeleton className="h-3 w-2/3" />
       </div>
       <div className="mt-3 border-t border-line/80 pt-3">
-        <Skeleton className="h-11 w-full rounded-control" />
+        <Skeleton className="h-11 w-full rounded-full" />
       </div>
     </div>
   );
@@ -55,22 +55,26 @@ export function ResultSkeleton() {
     <div
       role="status"
       aria-label="Loading comparison"
-      className="relative grid w-full max-w-[34rem] gap-4 overflow-hidden py-1"
+      className="relative grid w-full max-w-[34rem] gap-3.5 overflow-hidden rounded-card border border-line/85 bg-shell p-4 dark:border-line sm:p-5"
     >
       <span className="sr-only">Loading comparison</span>
       <div aria-hidden className="flex items-center gap-3">
-        <div className="size-12 rounded-tile bg-line/70" />
+        <Skeleton className="size-12 shrink-0 rounded-tile" />
         <div className="grid flex-1 gap-2">
-          <div className="h-4 w-3/5 rounded-full bg-line/80" />
-          <div className="h-3 w-2/5 rounded-full bg-line/60" />
+          <Skeleton className="h-4 w-3/5 rounded-full" />
+          <Skeleton className="h-3 w-2/5 rounded-full" />
         </div>
+        <Skeleton className="h-4 w-12 rounded-full" />
       </div>
-      <div aria-hidden className="grid gap-3 border-l-2 border-line py-1 pl-3">
-        <div className="h-3 w-1/4 rounded-full bg-line/80" />
-        <div className="h-3 w-full rounded-full bg-line/60" />
-        <div className="h-3 w-4/5 rounded-full bg-line/60" />
+      <div aria-hidden className="grid gap-2.5 rounded-row border border-catch/25 bg-catch-soft/75 px-3.5 py-3">
+        <Skeleton className="h-3 w-1/4 rounded-full" />
+        <Skeleton className="h-3.5 w-full rounded-full" />
+        <Skeleton className="h-3.5 w-4/5 rounded-full" />
       </div>
-      <div aria-hidden className="h-8 w-2/5 rounded-control bg-line/80" />
+      <div aria-hidden className="flex items-baseline justify-between gap-4 border-t border-line/70 pt-3">
+        <Skeleton className="h-8 w-36 rounded-control" />
+        <Skeleton className="h-11 w-40 rounded-control" />
+      </div>
       <span aria-hidden className="reply-sweep pointer-events-none absolute inset-0" />
     </div>
   );

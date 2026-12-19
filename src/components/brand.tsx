@@ -17,7 +17,10 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
         viewBox="0 0 100 100"
         fill="none"
         aria-hidden
-        className={"shrink-0 text-accent " + className}
+        className={
+          "shrink-0 text-accent motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04] " +
+          className
+        }
       >
         <path d={MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
       </svg>

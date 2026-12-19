@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import { CaretRight, Check } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { PointerSheen, useAppReducedMotion, usePointerSheen } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";
 import {
   cardEntranceAnimate,
@@ -177,7 +178,8 @@ export function OfferCardShell({
   // its shared-element morph. A ref, not state — the click that follows the
   // capture-phase keydown reads it synchronously, with no re-render.
   const keyboardModality = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
+  const sheen = usePointerSheen();
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
@@ -298,8 +300,14 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className="relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line bg-shell p-4 sm:p-5"
+      {...sheen}
+      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-4 sm:p-5 ${
+        rank === 1
+          ? "border-accent/35 dark:border-accent/28"
+          : "border-line/85 dark:border-line"
+      }`}
     >
+      <PointerSheen />
       <header
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
@@ -320,7 +328,9 @@ export function OfferCardShell({
           {rank ? (
             <span
               aria-hidden
-              className="shrink-0 self-end text-footnote font-medium tabular-nums text-ink-subtle"
+              className={`shrink-0 self-end text-caption tabular-nums ${
+                rank === 1 ? "font-semibold text-accent" : "font-medium text-ink-subtle"
+              }`}
             >
               {String(rank).padStart(2, "0")}
             </span>
@@ -500,13 +510,13 @@ export function OfferCardShell({
           onKeyDownCapture={(event) => {
             if (event.key === "Enter" || event.key === " ") keyboardModality.current = true;
           }}
-          whileTap={press}
+          whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
           className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
-              ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
-              : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+              ? "border-accent/30 bg-accent-soft/65 text-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.4)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
+              : "border-line-strong/80 bg-shell text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
           }`}
         >
           {actionLabel}

@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import { CaretRight, Check } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { PointerSheen, useAppReducedMotion, usePointerSheen } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
@@ -99,7 +100,8 @@ export function AnnualCostCard({
   // Input modality for this tap (plans/028): keyboard opens are instant in
   // the detail sheet (no shared-element morph). Ref-read at click time.
   const keyboardModality = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
+  const sheen = usePointerSheen();
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
@@ -167,10 +169,14 @@ export function AnnualCostCard({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
+      {...sheen}
       className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 ${
-        rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line"
+        rank === 1
+          ? "border-accent/35 dark:border-accent/28"
+          : "border-line/85 dark:border-line"
       }`}
     >
+      <PointerSheen />
       <header
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
@@ -189,10 +195,8 @@ export function AnnualCostCard({
         {rank ? (
           <span
             aria-hidden
-            className={`shrink-0 self-start rounded-md px-2 py-0.5 text-caption tabular-nums ${
-              rank === 1
-                ? "border border-accent/20 bg-accent-soft font-semibold text-accent dark:border-accent/25"
-                : "border border-line bg-inset/70 font-medium text-ink-subtle"
+            className={`shrink-0 self-start text-caption tabular-nums ${
+              rank === 1 ? "font-semibold text-accent" : "font-medium text-ink-subtle"
             }`}
           >
             {String(rank).padStart(2, "0")}
@@ -289,13 +293,13 @@ export function AnnualCostCard({
           onKeyDownCapture={(event) => {
             if (event.key === "Enter" || event.key === " ") keyboardModality.current = true;
           }}
-          whileTap={press}
+          whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
-              ? "border-accent/30 bg-accent-soft/55 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
-              : "border-line-strong bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+              ? "border-accent/30 bg-accent-soft/65 text-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.4)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
+              : "border-line-strong/80 bg-shell text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
           }`}
         >
           View details

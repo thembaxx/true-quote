@@ -1154,18 +1154,20 @@ export function IntentBar({
             )}
 
             {!busy && (
-              <button
+              <motion.button
                 type="button"
                 aria-label="Review a quote on this device"
                 title="Review a quote on this device"
-                className="relative grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft"
+                whileTap={reduceMotion ? undefined : press}
+                transition={spring.snappy}
+                className="relative grid size-11 shrink-0 place-items-center rounded-full text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => quote.open()}
               >
                 <Paperclip aria-hidden className="size-5" />
                 {Object.keys(quote.values).length > 0 && (
                   <span className="absolute top-1 right-1 size-2 rounded-full bg-verify" />
                 )}
-              </button>
+              </motion.button>
             )}
             {/* Stop sits at the leading edge while a run is in flight, never
                 in the Send button's trailing slot: an impatient second tap
@@ -1242,19 +1244,21 @@ export function IntentBar({
             </div>
 
             {!busy && hasExtras && (
-              <button
+              <motion.button
                 type="button"
                 aria-label="Composer options"
                 aria-expanded={extrasOpen}
                 aria-controls={extrasOpen ? extrasId : undefined}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro hover:bg-inset aria-expanded:bg-accent-soft aria-expanded:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                whileTap={reduceMotion ? undefined : press}
+                transition={spring.snappy}
+                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-accent-soft aria-expanded:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   if (extrasOpen) setChecksOpen(false);
                   setExtrasOpen(!extrasOpen);
                 }}
               >
                 <DotsThree aria-hidden className="size-5" weight="bold" />
-              </button>
+              </motion.button>
             )}
             <AnimatePresence initial={false}>
               {busy && onStop ? null : (
@@ -1275,7 +1279,7 @@ export function IntentBar({
                       aria-label="Send and compare"
                       whileTap={canSend && !reduceMotion ? press : undefined}
                       transition={spring.snappy}
-                      className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-12" : "size-11"} ${
+                      className={`group/send inline-flex shrink-0 items-center justify-center rounded-full transition-[background-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock === "inline" ? "size-12" : "size-11"} ${
                         canSend
                           ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                           : "bg-muted text-ink-subtle"
@@ -1283,7 +1287,7 @@ export function IntentBar({
                     >
                       <ArrowUp
                         aria-hidden
-                        className={dock === "inline" ? "size-6" : "size-5"}
+                        className={`motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-enabled/send:group-hover/send:-translate-y-0.5 ${dock === "inline" ? "size-6" : "size-5"}`}
                         weight="bold"
                       />
                     </motion.button>
@@ -1292,12 +1296,18 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
-          {extrasOpen && !busy && hasExtras && (
-            <div
-              id={extrasId}
-              className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
-              aria-label="Composer options"
-            >
+          <AnimatePresence initial={false}>
+            {extrasOpen && !busy && hasExtras && (
+              <motion.div
+                key="composer-options-drawer"
+                id={extrasId}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.99 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
+                className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
+                aria-label="Composer options"
+              >
               {BET_VOICE && voiceSupported && !busy && (
                 <button
                   type="button"
@@ -1421,8 +1431,9 @@ export function IntentBar({
                   )}
                 </div>
               )}
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
 
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">

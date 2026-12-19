@@ -18,10 +18,19 @@
  *   movement collapses to a short opacity fade even standalone.
  */
 
-import { forwardRef, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  Fragment,
+  forwardRef,
+  useEffect,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   AnimatePresence,
   motion,
+  useReducedMotion,
   useReducedMotionConfig,
   useScroll,
   useTransform,
@@ -43,6 +52,17 @@ export {
  * 200ms the house springs settle in, not a bespoke 480ms voice. */
 export const EDITORIAL_DURATION = duration.short;
 
+/**
+ * Honour both `<MotionConfig reducedMotion="always">` (app lite mode and
+ * MotionConfig tests) and OS/mocked `matchMedia('(prefers-reduced-motion)')`
+ * when components are rendered standalone outside `<MotionConfig>`.
+ */
+export function useAppReducedMotion(): boolean {
+  const fromConfig = useReducedMotionConfig();
+  const fromMedia = useReducedMotion();
+  return Boolean(fromConfig || fromMedia);
+}
+
 /* ------------------------------------------------------------------ *
  * EditorialReveal: fade + 10px drift for hero type and trust lines.
  * ------------------------------------------------------------------ */
@@ -63,7 +83,7 @@ export const EditorialReveal = forwardRef<HTMLDivElement, EditorialRevealProps>(
     { delay = 0, duration: tween = EDITORIAL_DURATION, children, ...props },
     ref,
   ) {
-    const reduce = useReducedMotionConfig();
+    const reduce = useAppReducedMotion();
     return (
       <motion.div
         ref={ref}
@@ -117,7 +137,7 @@ export const StaggerDeck = forwardRef<HTMLDivElement, StaggerDeckProps>(function
   { stagger = STAGGER_FAST, delayChildren = 0, children, ...props },
   ref,
 ) {
-  const reduce = useReducedMotionConfig();
+  const reduce = useAppReducedMotion();
   return (
     <motion.div
       ref={ref}
@@ -152,7 +172,7 @@ export const StaggerCard = forwardRef<HTMLDivElement, StaggerCardProps>(function
   { children, ...props },
   ref,
 ) {
-  const reduce = useReducedMotionConfig();
+  const reduce = useAppReducedMotion();
   return (
     <motion.div
       ref={ref}
@@ -205,7 +225,7 @@ export function StepTransition({
   onEntered,
   children,
 }: StepTransitionProps) {
-  const reduce = useReducedMotionConfig();
+  const reduce = useAppReducedMotion();
   const previousStep = useRef<number | string>(step);
   const numericStep = typeof step === "number" ? step : Number(step);
   // Reading the previous step during render is the direction derivation
@@ -314,7 +334,7 @@ export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
     },
     forwardedRef,
   ) {
-    const reduce = useReducedMotionConfig();
+    const reduce = useAppReducedMotion();
     const containerObject = containerRef ?? scrollRef ?? container;
     const { scrollX: containerScrollX } = useScroll(
       containerObject ? { container: containerObject } : {},
@@ -446,7 +466,7 @@ export interface CatchPulseBadgeProps extends Omit<
 
 export const CatchPulseBadge = forwardRef<HTMLDivElement, CatchPulseBadgeProps>(
   function CatchPulseBadge({ pulseKey, delay = 0, children, ...props }, ref) {
-    const reduce = useReducedMotionConfig();
+    const reduce = useAppReducedMotion();
     return (
       <motion.div
         key={pulseKey}
@@ -467,3 +487,168 @@ export const CatchPulseBadge = forwardRef<HTMLDivElement, CatchPulseBadgeProps>(
     );
   },
 );
+
+/* ------------------------------------------------------------------ *
+ * EditorialWords: per-word blur + drift entrance (Motion Primitives).
+ * Spaces stay normal text nodes so screen readers and role-name queries
+ * read the exact phrase cleanly.
+ * ------------------------------------------------------------------ */
+
+export interface EditorialWordsProps {
+  text: string;
+  className?: string;
+  stagger?: number;
+  delay?: number;
+}
+
+export function EditorialWords({
+  text,
+  className = "",
+  stagger = 0.045,
+  delay = 0,
+}: EditorialWordsProps) {
+  const reduce = useAppReducedMotion();
+  const words = text.split(" ");
+  return (
+    <span data-motion="editorial-words" className={className}>
+      {words.map((word, index) => (
+        <Fragment key={`${index}-${word}`}>
+          {index > 0 ? " " : null}
+          <motion.span
+            className="inline-block"
+            initial={
+              reduce
+                ? { opacity: 0 }
+                : { opacity: 0, y: 8, filter: "blur(4px)" }
+            }
+            animate={
+              reduce
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0, filter: "blur(0px)" }
+            }
+            transition={{
+              duration: reduce ? duration.micro : 0.28,
+              ease: EASE_EDITORIAL,
+              delay: reduce ? 0 : delay + Math.min(index, 6) * stagger,
+            }}
+          >
+            {word}
+          </motion.span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * AnimatedList / AnimatedListItem: crisp 40ms vertical list cadence.
+ * ------------------------------------------------------------------ */
+
+export const animatedListVariants: Variants = {
+  hidden: {},
+  show: (stagger: number = 0.04) => ({
+    transition: { staggerChildren: stagger },
+  }),
+};
+
+export const animatedListItemVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: duration.short, ease: EASE_EDITORIAL },
+  },
+};
+
+const animatedListItemReducedVariants: Variants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { duration: duration.micro, ease: EASE_EDITORIAL },
+  },
+};
+
+export interface AnimatedListProps extends Omit<
+  HTMLMotionProps<"div">,
+  "initial" | "animate" | "variants" | "custom"
+> {
+  stagger?: number;
+  children?: ReactNode;
+}
+
+export const AnimatedList = forwardRef<HTMLDivElement, AnimatedListProps>(
+  function AnimatedList({ stagger = 0.04, children, ...props }, ref) {
+    const reduce = useAppReducedMotion();
+    return (
+      <motion.div
+        ref={ref}
+        data-motion="animated-list"
+        initial="hidden"
+        animate="show"
+        custom={reduce ? 0 : stagger}
+        variants={animatedListVariants}
+        {...props}
+      >
+        {children}
+      </motion.div>
+    );
+  },
+);
+
+export const AnimatedListItem = forwardRef<
+  HTMLDivElement,
+  Omit<HTMLMotionProps<"div">, "variants">
+>(function AnimatedListItem({ children, ...props }, ref) {
+  const reduce = useAppReducedMotion();
+  return (
+    <motion.div
+      ref={ref}
+      data-motion="animated-list-item"
+      variants={reduce ? animatedListItemReducedVariants : animatedListItemVariants}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+});
+
+/* ------------------------------------------------------------------ *
+ * PointerSheen: fine-pointer hairline highlight (Cult UI / Aceternity).
+ * Sets `--mx` and `--my` directly on the target style on pointermove —
+ * zero React state updates, zero layout reads on touch/reduced motion.
+ * ------------------------------------------------------------------ */
+
+export function usePointerSheen(disabled = false) {
+  const reduce = useAppReducedMotion();
+  const inactive = disabled || Boolean(reduce);
+  const canHoverRef = useRef<boolean | null>(null);
+
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (inactive || event.pointerType !== "mouse") return;
+    if (canHoverRef.current === null) {
+      try {
+        canHoverRef.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      } catch {
+        canHoverRef.current = false;
+      }
+    }
+    if (!canHoverRef.current) return;
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${Math.round(event.clientX - rect.left)}px`);
+    el.style.setProperty("--my", `${Math.round(event.clientY - rect.top)}px`);
+  };
+
+  return inactive ? {} : { onPointerMove };
+}
+
+export function PointerSheen({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      data-pointer-sheen=""
+      className={`pointer-sheen pointer-events-none absolute inset-0 rounded-[inherit] ${className}`}
+    />
+  );
+}
+

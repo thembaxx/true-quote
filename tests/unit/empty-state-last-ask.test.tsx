@@ -69,3 +69,18 @@ it("routes credit starters to distinct forms with product-specific headings", ()
     [["calculateCreditCardOptions"], "Pay off a credit card balance"],
   ]);
 });
+
+it("updates example prompts when switching between categories", () => {
+  render(<EmptyState composer={composer} />);
+  expect(
+    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
+  ).toHaveLength(3);
+  fireEvent.click(screen.getByRole("radio", { name: "Insurance" }));
+  expect(
+    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
+  ).toHaveLength(5);
+  fireEvent.click(screen.getByRole("radio", { name: "Popular" }));
+  expect(
+    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
+  ).toHaveLength(3);
+});

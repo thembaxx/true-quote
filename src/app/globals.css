@@ -1619,6 +1619,37 @@
     corner-shape: superellipse(1.38);
   }
 }
+
+/* Pointer-reactive hairline sheen (Cult UI / Aceternity spotlight tuned for
+ * quiet Swiss paper). Active only on hover-capable fine pointers with motion
+ * allowed; GPU opacity transition only, zero box-shadow transitions. */
+.pointer-sheen {
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--color-accent) 5.5%, transparent),
+    transparent 70%
+  );
+  transition: opacity var(--duration-short) var(--ease-ui);
+}
+
+[data-theme="dark"] .pointer-sheen {
+  background: radial-gradient(
+    300px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(255 255 255 / 0.045),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is([data-surface="card"], [data-surface="reply"], [data-sheen-host]):hover > .pointer-sheen {
+    opacity: 1;
+  }
+}
+
+[data-lite] .pointer-sheen {
+  display: none;
+}
 @media (max-width: 719px) {
   .coast {
     height: 9rem;

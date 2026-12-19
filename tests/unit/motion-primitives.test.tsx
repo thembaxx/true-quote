@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig, motionValue } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AnimatedList,
+  AnimatedListItem,
   CatchPulseBadge,
   EditorialReveal,
+  EditorialWords,
   MobileDeckCard,
+  PointerSheen,
   StaggerCard,
   StaggerDeck,
   StepTransition,
   stepperPress,
+  usePointerSheen,
 } from "@/components/motion/primitives";
 import { EASE_EDITORIAL, SPRING_TACTILE, STAGGER_FAST, TAP_SCALE } from "@/lib/motion";
 
@@ -211,3 +216,53 @@ describe("CatchPulseBadge", () => {
     });
   });
 });
+
+describe("EditorialWords, AnimatedList, and PointerSheen", () => {
+  it("keeps plain spaced textContent on EditorialWords and collapses blur under reduced motion", async () => {
+    const { container } = render(
+      <MotionConfig reducedMotion="always">
+        <EditorialWords text="Compare clearly today" />
+      </MotionConfig>,
+    );
+    const words = container.querySelector("[data-motion='editorial-words']");
+    expect(words?.textContent).toBe("Compare clearly today");
+    await waitFor(() => {
+      expect(words?.querySelector("span")?.getAttribute("style")).toContain("opacity: 1");
+    });
+  });
+
+  it("renders AnimatedList items sequentially in order", async () => {
+    const { container } = render(
+      <AnimatedList stagger={0.035}>
+        <AnimatedListItem>Alpha</AnimatedListItem>
+        <AnimatedListItem>Beta</AnimatedListItem>
+      </AnimatedList>,
+    );
+    const items = container.querySelectorAll("[data-motion='animated-list-item']");
+    expect(items).toHaveLength(2);
+    expect([...items].map((node) => node.textContent)).toEqual(["Alpha", "Beta"]);
+    await waitFor(() => {
+      expect(items[1]?.getAttribute("style")).toContain("opacity: 1");
+    });
+  });
+
+  it("does not attach pointermove handler to usePointerSheen under reduced motion", () => {
+    function SheenProbe() {
+      const sheen = usePointerSheen();
+      return (
+        <div data-testid="sheen-host" {...sheen}>
+          <PointerSheen />
+        </div>
+      );
+    }
+    render(
+      <MotionConfig reducedMotion="always">
+        <SheenProbe />
+      </MotionConfig>,
+    );
+    const host = screen.getByTestId("sheen-host");
+    fireEvent.pointerMove(host, { pointerType: "mouse", clientX: 40, clientY: 20 });
+    expect(host.style.getPropertyValue("--mx")).toBe("");
+  });
+});
+

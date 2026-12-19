@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CaretDown, WarningCircle } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
@@ -10,7 +10,7 @@ import { TIER_LABEL } from "@/lib/compare-attributes";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease, press, spring } from "@/lib/motion";
-import { CatchPulseBadge } from "@/components/motion/primitives";
+import { CatchPulseBadge, useAppReducedMotion } from "@/components/motion/primitives";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -237,7 +237,7 @@ export function CatchBlock({
 }) {
   const [catchExpanded, setCatchExpanded] = useState(false);
   const catchId = useId();
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<Animation | null>(null);
   useEffect(
