@@ -40,11 +40,7 @@ export function ActionButton({
     <Button
       variant={variant}
       fullWidth
-      className={
-        variant === "primary"
-          ? "h-12 rounded-full"
-          : undefined
-      }
+      className={variant === "primary" ? "h-12 rounded-full" : undefined}
       icon={<ArrowUpRight aria-hidden className="size-4" />}
       onPointerDownCapture={() => {
         keyboardModality.current = false;

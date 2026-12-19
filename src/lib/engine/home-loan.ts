@@ -36,8 +36,11 @@ export function homeLoanOption(
   principalZar: number,
   termMonths: number,
 ): Omit<HomeLoanOptionResult, "withinBudget"> {
-  const principalCents = toCents(principalZar);
-  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths);
+  if (!offer) return null as never;
+  const safePrincipal = Number.isFinite(principalZar) ? Math.max(0, principalZar) : 0;
+  const safeTerm = Number.isFinite(termMonths) && termMonths > 0 ? Math.floor(termMonths) : 0;
+  const principalCents = toCents(safePrincipal);
+  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, safeTerm);
   const feeCents = toCents(offer.monthlyFeeZar);
   const monthlyTotalCents = instalmentCents + feeCents;
   // Exact schedule total (final month settles the rounding residue), not instalment × term.
@@ -45,7 +48,7 @@ export function homeLoanOption(
     principalCents,
     offer.annualRatePct,
     monthlyTotalCents,
-    termMonths,
+    safeTerm,
     feeCents,
   );
   return {
@@ -66,15 +69,15 @@ export function homeLoanOption(
       principalCents,
       offer.annualRatePct,
       monthlyTotalCents,
-      termMonths,
+      safeTerm,
       12,
       feeCents,
     ),
     balanceTrendRateUp: balanceTrend(
       principalCents,
       offer.annualRatePct + 2,
-      amortizedPaymentCents(principalCents, offer.annualRatePct + 2, termMonths) + feeCents,
-      termMonths,
+      amortizedPaymentCents(principalCents, offer.annualRatePct + 2, safeTerm) + feeCents,
+      safeTerm,
       12,
       feeCents,
     ),
@@ -94,6 +97,9 @@ export function searchHomeLoan(input: {
   maxTermMonths: number;
   caveats: string[];
 } {
+  input = (input ?? {}) as typeof input;
+  if (!Number.isFinite(input.principalZar)) input.principalZar = 0;
+  if (!Number.isFinite(input.termMonths) || input.termMonths <= 0) input.termMonths = 0;
   const eligible = HOME_LOAN_OFFERS.filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
@@ -113,7 +119,12 @@ export function searchHomeLoan(input: {
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options,

@@ -16,8 +16,10 @@ export function insuranceMonthlyCents(
   // The rate card is an annual rate per R1 000 of cover, so it is converted once here and
   // the minimum premium and age surcharge are applied on the monthly figure. A non-finite
   // sum insured (direct calls only; schemas bound it) prices at no cover, not NaN.
+  if (!plan) return 0;
   const coverCents = Number.isFinite(sumInsuredZar) ? toCents(sumInsuredZar) : 0;
-  const annualPremiumCents = (coverCents * plan.ratePerMille) / 1000;
+  const annualPremiumCents =
+    (coverCents * (Number.isFinite(plan.ratePerMille) ? plan.ratePerMille : 0)) / 1000;
   const baseCents = Math.max(toCents(plan.minMonthlyZar), annualPremiumCents / MONTHS_PER_YEAR);
   const surcharge =
     Number.isFinite(ageYears) && ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
@@ -69,6 +71,8 @@ export function searchInsurance(input: {
   providers?: string[];
   limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
+  input = (input ?? {}) as typeof input;
+  if (!Number.isFinite(input.sumInsuredZar)) input.sumInsuredZar = 0;
   // No invented age: the schema requires age for every product except phone
   // (whose rows carry no age surcharge, so the under-61 band applies). A
   // missing age here can therefore only be phone cover or a direct call.
@@ -96,7 +100,12 @@ export function searchInsurance(input: {
     })
     .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar)
     .filter((quote) => matchesProvider(quote.provider, input.providers))
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     quotes,

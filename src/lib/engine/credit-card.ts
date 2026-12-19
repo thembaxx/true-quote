@@ -41,10 +41,13 @@ export function cardPayoff(
   balanceZar: number,
   monthlyPaymentZar: number,
 ): { months: number; totalPaidCents: number; settleable: boolean } {
-  const monthlyRate = offer.annualRatePct / 100 / 12;
+  if (!offer) return { months: 0, totalPaidCents: 0, settleable: false };
+  const safeBalance = Number.isFinite(balanceZar) ? Math.max(0, balanceZar) : 0;
+  const safePayment = Number.isFinite(monthlyPaymentZar) ? Math.max(0, monthlyPaymentZar) : 0;
+  const monthlyRate = (Number.isFinite(offer.annualRatePct) ? offer.annualRatePct : 0) / 100 / 12;
   const feeCents = toCents(offer.monthlyFeeZar);
-  const paymentCents = toCents(monthlyPaymentZar);
-  let balanceCents = toCents(balanceZar);
+  const paymentCents = toCents(safePayment);
+  let balanceCents = toCents(safeBalance);
   let totalPaidCents = 0;
   for (let month = 1; month <= MAX_MONTHS; month += 1) {
     const interestCents = Math.round(balanceCents * monthlyRate);
@@ -93,6 +96,9 @@ export function searchCreditCards(input: {
   maxLimitZar: number;
   caveats: string[];
 } {
+  input = (input ?? {}) as typeof input;
+  if (!Number.isFinite(input.desiredLimitZar) || input.desiredLimitZar < 0)
+    input.desiredLimitZar = 0;
   const eligible = CREDIT_CARD_OFFERS.filter(
     (o) => input.desiredLimitZar >= o.minLimitZar && input.desiredLimitZar <= o.maxLimitZar,
   );
@@ -116,7 +122,12 @@ export function searchCreditCards(input: {
         toCents(a.monthlyFeeZar) - toCents(b.monthlyFeeZar) || a.annualRatePct - b.annualRatePct,
     )
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options,
@@ -186,7 +197,12 @@ export function searchCreditCard(input: {
   options.sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
   const filtered = options
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options: filtered,

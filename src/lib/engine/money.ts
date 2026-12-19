@@ -11,16 +11,19 @@ export const CENTS_PER_RAND = 100;
 
 /** A rate-table ZAR figure to integer cents. */
 export function toCents(zar: number): number {
+  if (!Number.isFinite(zar)) return 0;
   return Math.round(zar * CENTS_PER_RAND);
 }
 
 /** Integer cents to a ZAR number with at most two decimals. */
 export function toZar(cents: number): number {
+  if (!Number.isFinite(cents)) return 0;
   return Math.round(cents) / CENTS_PER_RAND;
 }
 
 /** A whole percentage of a cents amount, such as the share of a bill a scheme pays. */
 export function pctOfCents(cents: number, pct: number): number {
+  if (!Number.isFinite(cents) || !Number.isFinite(pct)) return 0;
   return Math.round((cents * pct) / 100);
 }
 
@@ -44,6 +47,17 @@ export function balanceTrend(
   stepMonths: number,
   monthlyFeeCents = 0,
 ): BalancePoint[] {
+  if (
+    !Number.isFinite(principalCents) ||
+    !Number.isFinite(annualRatePct) ||
+    !Number.isFinite(monthlyPaymentCents) ||
+    !Number.isFinite(months) ||
+    !Number.isFinite(stepMonths) ||
+    principalCents < 0 ||
+    months <= 0 ||
+    stepMonths <= 0
+  )
+    return [{ label: "Month 0", balanceZar: toZar(Math.max(0, principalCents || 0)) }];
   const monthlyRate = annualRatePct / 100 / 12;
   const points: BalancePoint[] = [{ label: "Month 0", balanceZar: toZar(principalCents) }];
   let balanceCents = principalCents;
@@ -73,6 +87,15 @@ export function scheduleTotalCents(
   months: number,
   monthlyFeeCents = 0,
 ): number {
+  if (
+    !Number.isFinite(principalCents) ||
+    !Number.isFinite(annualRatePct) ||
+    !Number.isFinite(monthlyPaymentCents) ||
+    !Number.isFinite(months) ||
+    principalCents <= 0 ||
+    months <= 0
+  )
+    return 0;
   const monthlyRate = annualRatePct / 100 / 12;
   let balanceCents = principalCents;
   let totalCents = 0;
@@ -125,6 +148,7 @@ export const round2 = (n: number): number => Math.round(n * CENTS_PER_RAND) / CE
  * their clean display.
  */
 export function formatZar(amount: number): string {
+  if (!Number.isFinite(amount)) amount = 0;
   const cents = Math.round(amount * CENTS_PER_RAND);
   const fractionDigits = ((cents % CENTS_PER_RAND) + CENTS_PER_RAND) % CENTS_PER_RAND === 0 ? 0 : 2;
   const text = new Intl.NumberFormat("en-ZA", {

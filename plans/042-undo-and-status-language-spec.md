@@ -5,6 +5,7 @@
 ## 1. Undo & edit (LockQuoteSheet receipt)
 
 **Contract (client-side only — server record persists):**
+
 - The bound receipt exposes an "Undo & edit" button.
 - Tapping it clears the local `bound` state (`setBound(null)`) and resets `callbackRecorded`.
 - The server-side decision record is **not** reverted; a subsequent save creates a new dated record.
@@ -17,11 +18,11 @@
 
 **State → label → tone mapping:**
 
-| State | Condition | Label | Tone |
-|---|---|---|---|
-| needs-recheck | `changedSources()` reports rate source drift | "Needs rechecking" | catch |
-| saved-decision | `decisions > 0` and no drift | "Saved decision" | verify |
-| in-progress | neither | "In progress" | neutral |
+| State          | Condition                                    | Label              | Tone    |
+| -------------- | -------------------------------------------- | ------------------ | ------- |
+| needs-recheck  | `changedSources()` reports rate source drift | "Needs rechecking" | catch   |
+| saved-decision | `decisions > 0` and no drift                 | "Saved decision"   | verify  |
+| in-progress    | neither                                      | "In progress"      | neutral |
 
 - Labels use middots as structural glue where composed (e.g. "Needs rechecking · 2").
 - Badges render inside the existing card footprint (in-place state switching, no new route/modal).

@@ -151,10 +151,14 @@ export interface MedicalSearchInput extends MedicalHousehold {
   limit?: number;
 }
 
-export function searchMedical(input: MedicalSearchInput): {
+export function searchMedical(input: MedicalSearchInput = {} as MedicalSearchInput): {
   options: MedicalOption[];
   assumptions: string[];
 } {
+  input = input ?? ({} as MedicalSearchInput);
+  if (!Number.isFinite(input.children as unknown)) input.children = 0;
+  if ((input.children as number) < 0) input.children = 0;
+  if ((input.children as number) > 10) input.children = 10;
   const options = MEDICAL_PLANS.map((p) => {
     const monthlyPremiumZar = toZar(householdPremiumCents(p, input));
     const penalty = lateJoinerPenaltyCents(p, input);
@@ -193,7 +197,12 @@ export function searchMedical(input: MedicalSearchInput): {
     .filter(
       (option) => !input.tiers || input.tiers.length === 0 || input.tiers.includes(option.tier),
     )
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options: filtered,
@@ -454,6 +463,10 @@ export function searchMedicalYear(
     limit?: number;
   },
 ): { options: MedicalYearOption[]; mix: EventMix; assumptions: string[] } {
+  input = (input ?? {}) as typeof input;
+  if (!Number.isFinite(input.children)) input.children = 0;
+  if (input.children < 0) input.children = 0;
+  if (input.children > 10) input.children = 10;
   const mix: EventMix = {
     gpVisitsPerYear: input.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear,
     specialistVisitsPerYear:
@@ -477,7 +490,12 @@ export function searchMedicalYear(
     .filter(
       (option) => !input.tiers || input.tiers.length === 0 || input.tiers.includes(option.tier),
     )
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options: filtered,

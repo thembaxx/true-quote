@@ -43,8 +43,32 @@ export interface CreditOptionResult {
 }
 
 export function creditOption(offer: CreditOffer, principal: number, termMonths: number) {
-  const principalCents = toCents(principal);
-  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths);
+  if (!offer) return null as never;
+  const safePrincipal = Number.isFinite(principal) ? principal : 0;
+  const safeTerm = Number.isFinite(termMonths) && termMonths > 0 ? Math.floor(termMonths) : 0;
+  if (safeTerm <= 0 || safePrincipal <= 0) {
+    return {
+      offerId: offer.id,
+      lender: offer.lender,
+      product: offer.product,
+      annualRatePct: offer.annualRatePct,
+      monthlyInstalmentZar: 0,
+      monthlyServiceFeeZar: 0,
+      monthlyCreditLifeZar: 0,
+      monthlyTotalZar: 0,
+      initiationFeeZar: 0,
+      totalCostZar: 0,
+      totalRepayableZar: 0,
+      finePrintCatch: offer.finePrintCatch,
+      effectiveFrom: offer.effectiveFrom,
+      rateCardVersion: offer.rateCardVersion,
+      sourceUrl: offer.sourceUrl,
+      balanceTrend: [],
+    };
+  }
+  const principalCents = toCents(safePrincipal);
+  const termMonths2 = safeTerm;
+  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths2);
   // The NCA caps are a ceiling on the quoted fee, applied before anything is summed.
   const initiationCents = Math.min(
     toCents(offer.initiationFeeZar),
@@ -59,7 +83,7 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
       principalCents,
       offer.annualRatePct,
       monthlyTotalCents,
-      termMonths,
+      termMonths2,
       serviceCents + creditLifeCents,
     ) + initiationCents;
   return {
@@ -85,8 +109,8 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
       principalCents,
       offer.annualRatePct,
       monthlyTotalCents,
-      termMonths,
-      Math.max(1, Math.ceil(termMonths / 8)),
+      termMonths2,
+      Math.max(1, Math.ceil(termMonths2 / 8)),
       serviceCents + creditLifeCents,
     ),
   };
@@ -106,6 +130,9 @@ export function searchCredit(input: {
   maxTermMonths: number;
   caveats: string[];
 } {
+  input = (input ?? {}) as typeof input;
+  if (!Number.isFinite(input.principalZar)) input.principalZar = 0;
+  if (!Number.isFinite(input.termMonths) || input.termMonths <= 0) input.termMonths = 0;
   const eligible = CREDIT_OFFERS.filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
@@ -124,7 +151,12 @@ export function searchCredit(input: {
     })
     .sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar))
     .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(0, input.limit);
+    .slice(
+      0,
+      Number.isFinite(input.limit) && (input.limit as number) >= 0
+        ? (input.limit as number)
+        : undefined,
+    );
 
   return {
     options,
