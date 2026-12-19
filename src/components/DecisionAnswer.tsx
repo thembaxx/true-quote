@@ -15,6 +15,7 @@ import { productSource } from "@/lib/categories";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import type { InlineOffer } from "@/lib/inline-result";
+import type { AnnualRerunInputs } from "@/lib/annual-handoff";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { signal } from "@/lib/quality";
@@ -53,6 +54,9 @@ export function DecisionAnswer({
   budget,
   checkBudget,
   onSelectedOffer,
+  adaptiveGp,
+  annualInputs,
+  onRerunAnnual,
 }: {
   offers: InlineOffer[];
   first: InlineOffer;
@@ -60,6 +64,12 @@ export function DecisionAnswer({
   gp: boolean;
   initialVisits?: number;
   pair?: boolean;
+  /** The adaptive GP view is active; off keeps the original inline answer. */
+  adaptiveGp?: boolean;
+  /** The confirmed annual inputs, when this turn can be repriced for a year. */
+  annualInputs?: AnnualRerunInputs | null;
+  /** Sends the rebuilt full-year request through the existing refinement flow. */
+  onRerunAnnual?: (text: string) => void;
   insurance?: Extract<import("@/lib/inline-result").InlineAdjustmentContext, { kind: "insurance" }>;
   loan?: { principalZar: number; termMonths: number };
   budget?: number;
@@ -205,6 +215,11 @@ export function DecisionAnswer({
           best={selected}
           offers={offers}
           initial={visits}
+          recorded={initialVisits}
+          turnId={turnId}
+          adaptive={adaptiveGp}
+          annualInputs={annualInputs}
+          onRerunAnnual={onRerunAnnual}
           onVisitsChange={(next) => {
             if (next !== visits) signal("decision-gp-changed");
             setVisits(next);

@@ -86,6 +86,12 @@ const SUBMITTED_INT_KEYS = new Set([
   "adults",
   "creditableCoverYears",
   "termMonths",
+  // The annual care mix. A full-year rerun must carry the stated event counts
+  // through routing, or a plain detail line would silently drop them and the
+  // engine would fall back to its defaults.
+  "gpVisitsPerYear",
+  "specialistVisitsPerYear",
+  "admissionsPerYear",
 ]);
 const SUBMITTED_RAND_KEYS = new Set([
   "maxMonthlyBudgetZar",
@@ -265,6 +271,14 @@ export function parseIntent(texts: readonly string[]): DeterministicIntent | nul
     if (tool === "planMedicalYear") {
       const chronic = num("chronicMonthlyZar");
       if (chronic !== undefined) args.chronicMonthlyZar = chronic;
+      // The event mix a rerun stated. Latest submitted wins; an explicit zero
+      // is kept (it is a stated expectation, not a missing input).
+      const gpVisits = num("gpVisitsPerYear");
+      if (gpVisits !== undefined) args.gpVisitsPerYear = gpVisits;
+      const specialistVisits = num("specialistVisitsPerYear");
+      if (specialistVisits !== undefined) args.specialistVisitsPerYear = specialistVisits;
+      const admissions = num("admissionsPerYear");
+      if (admissions !== undefined) args.admissionsPerYear = admissions;
     }
     const providers = providersFor(tool, evidence);
     if (providers) args.providers = providers;

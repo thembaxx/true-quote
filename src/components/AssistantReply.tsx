@@ -18,7 +18,6 @@ import {
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
-import { changedSources } from "@/lib/rate-history";
 import { dispatchRefineQuery, type ReplyTarget } from "@/lib/refine-event";
 import { OfferPair } from "./OfferPair";
 import { DecisionTools } from "@/components/DecisionTools";
@@ -30,7 +29,7 @@ import { productLabel } from "@/lib/categories";
 import { terms } from "@/lib/entry-values";
 import { OfferDetailProvider } from "@/components/offer-detail-context";
 import { OfferDetailSheet } from "@/components/OfferDetailSheet";
-import { adjustmentFor, readInlineSummary } from "@/lib/inline-result";
+import { adjustmentFor } from "@/lib/inline-result";
 import { assumptionChips } from "@/lib/assumptions";
 import { AssumptionBar } from "@/components/AssumptionBar";
 import { NextMoves } from "@/components/NextMoves";
@@ -48,9 +47,10 @@ import { readableText, specHasIntake } from "@/lib/reply-text";
 
 export { specHasIntake };
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
-import { resolveRenderedSpec } from "@/lib/deterministic-spec";
-import type { ToolCallInputs } from "@/lib/saved-checks";
+import { readAnswerEvidence } from "@/lib/answer-evidence";
+import { selectAnswerPlan } from "@/lib/answer-plan";
+import { confirmedAnnualInputs } from "@/lib/annual-handoff";
+import { ADAPTIVE_GP_VIEW_ENABLED } from "@/lib/view-flags";
 
 function ResultDetails({ label, children }: { label?: string; children: ReactNode }) {
   const [visited, setVisited] = useState(false);
@@ -112,27 +112,30 @@ export function AssistantReply({
   const text = readableText(getTextFromParts(message.parts));
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
-  // spec walk, the checkability expansion and verifySpec below run once per
-  // finished turn rather than once per render of the desk.
+  // spec build and the evidence projection below run once per finished turn
+  // rather than once per render of the desk.
   const spec = useMemo(() => buildSpecFromParts(message.parts), [message.parts]);
+  // Server-built primacy: on a finished turn the spec of record is resolved by
+  // the shared builder — built from the tool results, with any valid model
+  // extras grafted on — the same resolution the journal and the page record, so
+  // what is shown is what can lock. Keep partial cards out of the tree.
+  const pendingEarly = working || streaming;
+  // One normalized, read-only projection of the finished turn (answer-evidence):
+  // the resolved spec, its check, the offers, the tool inputs, the caveats, the
+  // source status and the blocked IDs. Nothing here revives a rejected turn.
+  const evidence = useMemo(
+    () =>
+      readAnswerEvidence({
+        parts: message.parts,
+        modelSpec: spec,
+        pending: pendingEarly,
+        halted,
+      }),
+    [message.parts, spec, pendingEarly, halted],
+  );
   // Every priced turn ran on tool inputs. They are stated in the open, from the
   // tool results themselves, so a chip cannot claim a value no engine used.
-  const toolCalls = useMemo<ToolCallInputs[]>(() => {
-    const calls: ToolCallInputs[] = [];
-    for (const part of message.parts) {
-      if (!isToolUIPart(part) || part.state !== "output-available") continue;
-      const output = part.output;
-      if (typeof output !== "object" || output === null || Array.isArray(output)) continue;
-      const candidate = (output as { inputs?: unknown }).inputs;
-      if (typeof candidate === "object" && candidate !== null && !Array.isArray(candidate)) {
-        calls.push({
-          tool: part.type.slice("tool-".length),
-          inputs: candidate as Record<string, unknown>,
-        });
-      }
-    }
-    return calls;
-  }, [message.parts]);
+  const toolCalls = evidence.toolCalls;
   const chips = useMemo(() => assumptionChips(toolCalls.map((call) => call.inputs)), [toolCalls]);
   // An intake card asks for details; it carries no figures to check.
   const hasIntake = useMemo(() => specHasIntake(spec), [spec]);
@@ -144,28 +147,11 @@ export function AssistantReply({
     () => message.parts.some((part) => isToolUIPart(part)),
     [message.parts],
   );
-  // Server-built primacy: on a finished turn the spec of record is resolved
-  // by the shared builder — built from the tool results, with any valid
-  // model extras grafted on — the same resolution the journal records, so
-  // what is shown is what can lock. Keep partial cards out of the interactive tree.
-  const pendingEarly = working || streaming;
-  const renderedSpec = useMemo(
-    () => (pendingEarly ? null : resolveRenderedSpec(spec, message.parts)),
-    [spec, message.parts, pendingEarly],
-  );
-  const renderedCheckable = useMemo(
-    () => (renderedSpec ? specIsCheckable(renderedSpec) : false),
-    [renderedSpec],
-  );
+  const renderedSpec = evidence.spec;
+  const renderedCheckable = evidence.checkable;
   // A half-streamed spec reads as missing figures, so only a finished turn is checked.
-  const report = useMemo(
-    () => (renderedSpec && !pendingEarly ? verifySpec(renderedSpec, message.parts) : null),
-    [renderedSpec, pendingEarly, message.parts],
-  );
-  const inline = useMemo(
-    () => (renderedSpec && renderedCheckable ? readInlineSummary(renderedSpec) : null),
-    [renderedSpec, renderedCheckable],
-  );
+  const report = evidence.report;
+  const inline = evidence.inline;
   const medical = inline?.best?.category === "medical";
   const suggestion =
     medical && /\b(hospital|network)\b/i.test(refillText ?? "")
@@ -223,10 +209,9 @@ export function AssistantReply({
   const pending = working || streaming;
   // "Matched" claims every figure traced; an untraced figure in the prose is only a warning
   // (it may be the person's own budget echoed back), so it must not carry the matched claim.
-  const changed = useMemo(
-    () => (pending ? [] : changedSources(message.parts)),
-    [message.parts, pending],
-  );
+  // The source status and the blocked IDs come from the shared evidence, so no
+  // view re-derives what may shortlist.
+  const changed = evidence.changed;
   const checked =
     !changed.length &&
     Boolean(report?.ok && report.figures > 0) &&
@@ -236,20 +221,33 @@ export function AssistantReply({
   // A finished intake turn is waiting on the person, not checked against a table.
   const awaitingDetails = hasIntake && !pending;
 
-  const blocked = useMemo(() => {
-    const next = new Set<string>();
-    if (halted || changed.length) next.add("*");
-    // While the turn streams, the rendered spec is the model's unverified live output:
-    // cards may preview, but nothing shortlists until the finished turn verifies.
-    if (pending) next.add("*");
-    if (report && !report.ok) next.add("*");
-    for (const error of report?.errors ?? []) {
-      if (error.productId) next.add(error.productId);
-    }
-    return next;
-  }, [halted, pending, report, changed]);
+  const blocked = evidence.blocked;
+
+  // The presentation decision for this turn, computed beside the inline summary.
+  // A rule-based selector (answer-plan) chooses the view; it never invents a
+  // figure, and a presentation failure keeps the existing checked view. The
+  // view-specific flag off restores the original reply without rewriting any
+  // recorded turn.
+  const gpPlan = selectAnswerPlan({
+    question: refillText ?? null,
+    category: inline?.best?.category ?? null,
+    offerCount: inline?.offers.length ?? 0,
+    pairResolvable: medical && (inline?.offers.length ?? 0) > 1,
+    blocked: blocked.has("*"),
+    pending: pendingEarly,
+    halted,
+    verified: checked,
+    flagEnabled: ADAPTIVE_GP_VIEW_ENABLED,
+  });
+  const adaptiveGp = gpPlan.plan?.view === "pair";
 
   const singleCall = toolCalls.length === 1 ? toolCalls[0] : undefined;
+  // The confirmed annual inputs behind an eligible medical-year turn, so the
+  // inline GP view can offer a validated full-year rerun. A presentation choice
+  // only: the rerun still goes through the existing typed flow and verification.
+  const annualInputs =
+    adaptiveGp && singleCall?.tool === "planMedicalYear" ? confirmedAnnualInputs(singleCall) : null;
+  const onRerunAnnual = (text: string) => dispatchRefineQuery(text);
   const household = useMemo(() => {
     if (!checked || blocked.has("*") || singleCall?.tool !== "planHousehold") return null;
     const part = message.parts.find((entry) => entry.type === "tool-planHousehold");
@@ -485,6 +483,9 @@ export function AssistantReply({
                   turnId={message.id}
                   gp={singleCall?.tool === "searchMedicalPlans" && !checkBudget && !comparePair}
                   initialVisits={initialVisits}
+                  adaptiveGp={adaptiveGp}
+                  annualInputs={annualInputs}
+                  onRerunAnnual={onRerunAnnual}
                   pair={comparePair}
                   loan={!checkBudget && !comparePair ? loan : undefined}
                   insurance={
@@ -528,6 +529,10 @@ export function AssistantReply({
                       adjustmentContext={adjustmentContext}
                       primaryAction={compareAllAction}
                       secondaryAction={inlineSecondaryAction}
+                      turnId={message.id}
+                      adaptiveGp={adaptiveGp}
+                      annualInputs={annualInputs}
+                      onRerunAnnual={onRerunAnnual}
                     />
                   )}
                   {!pending && <AIResponseActions />}
@@ -541,6 +546,10 @@ export function AssistantReply({
                     adjustmentContext={adjustmentContext}
                     primaryAction={compareAllAction}
                     secondaryAction={inlineSecondaryAction}
+                    turnId={message.id}
+                    adaptiveGp={adaptiveGp}
+                    annualInputs={annualInputs}
+                    onRerunAnnual={onRerunAnnual}
                   />
                 )
               )}

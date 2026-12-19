@@ -30,6 +30,7 @@ import { type InlineOffer } from "@/lib/inline-result";
 import { productSource, productLabel } from "@/lib/categories";
 import { SCENARIOS } from "@/lib/data/medical-schemes";
 import { compareGp, visitCurve, monthlyGap, MAX_GP_VISITS } from "@/lib/engine/explore";
+import { describeGpOutcome } from "@/lib/gp-comparison";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
@@ -305,9 +306,10 @@ export function GpComparison({
   const [title, setTitle] = useState("");
   const [a, b] = pair.map((id) => offers.find((o) => o.productId === id)!);
   const result = compareGp(a, b, visits);
-  if (!result)
-    return <p>These plans have no matching GP benchmark. Ask the scheme for its visit charge.</p>;
-  const higher = result.initiallyHigher === a.productId ? a : b;
+  // The same switch, tie and identical wording the inline adjustment uses, so
+  // the two surfaces cannot drift in words, units or the selected count.
+  const outcome = describeGpOutcome(a, b, visits);
+  if (!result) return <p>{outcome.statement}</p>;
   const max = Math.max(result.first, result.second);
   return (
     <div className="space-y-3">
@@ -419,7 +421,7 @@ export function GpComparison({
         {[result.first, result.second].map((amount, i) => (
           <div key={pair[i]}>
             <div className="flex flex-wrap justify-between gap-1">
-              <span>{[a, b][i].name}</span>
+              <span>{outcome.labels[i]}</span>
               <strong className="tabular-nums">{formatZar(amount)}</strong>
             </div>
             <div aria-hidden className="mt-1 h-2 rounded-full bg-inset">
@@ -433,32 +435,10 @@ export function GpComparison({
             </div>
           </div>
         ))}
-        <p>
-          {result.identical ? (
-            "Both plans cost the same across this range."
-          ) : (
-            <>
-              {result.tie !== null && "Equal cost at " + result.tie + " GP visits. "}
-              {result.switchAt !== null
-                ? (Math.min(result.tie ?? result.switchAt, result.switchAt) > 0
-                    ? (higher === a ? b : a).name +
-                      " costs less through " +
-                      (Math.min(result.tie ?? result.switchAt, result.switchAt) - 1) +
-                      " visits. "
-                    : "") +
-                  higher.name +
-                  " costs less from " +
-                  result.switchAt +
-                  " visits a year."
-                : result.tie === 0
-                  ? result.first === result.second
-                    ? "Move the slider to compare costs after the tie."
-                    : (result.first < result.second ? a : b).name +
-                      " costs less from one visit a year."
-                  : "The cheaper plan does not switch within this range."}
-            </>
-          )}
-        </p>
+        {/* Shared wording: the same spoken status and switch/tie/identical
+            statement the inline adjustment renders, in the same units. */}
+        <p className="font-medium">{outcome.statusText}</p>
+        <p>{outcome.statement}</p>
       </div>
       <form
         className="flex flex-wrap items-end gap-3"

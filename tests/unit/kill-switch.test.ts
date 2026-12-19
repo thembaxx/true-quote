@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   modelSurfaceFor,
+  parseAdaptiveGpView,
   parseBuilderOnlyCategories,
   parsePausedCategories,
   parseRevertPauseRate,
@@ -155,5 +156,16 @@ describe("signals segmentation and rolling rate", () => {
     expect(rollingRevertRate(events, { window: 2 }).rate).toBeCloseTo(0.5);
     expect(rollingRevertRate(events, { window: 3, category: "medical" }).rate).toBeNull();
     expect(rollingRevertRate(events, { window: 1, category: "credit" }).rate).toBe(1);
+  });
+});
+
+describe("adaptive GP view flag", () => {
+  it("is on unless explicitly turned off", () => {
+    expect(parseAdaptiveGpView(undefined)).toBe(true);
+    expect(parseAdaptiveGpView("")).toBe(true);
+    expect(parseAdaptiveGpView("1")).toBe(true);
+    expect(parseAdaptiveGpView("0")).toBe(false);
+    expect(parseAdaptiveGpView("false")).toBe(false);
+    expect(parseAdaptiveGpView(" OFF ")).toBe(false);
   });
 });

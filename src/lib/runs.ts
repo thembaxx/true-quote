@@ -6,7 +6,7 @@ import { dataDir } from "@/lib/data-dir";
 import { redactText } from "@/lib/redact";
 import { insertEvent, store } from "@/lib/db";
 import { readGrounding, verifySpec, type CheckPart, type RateRow } from "@/lib/verify/grounding";
-import { resolveRenderedSpec } from "@/lib/deterministic-spec";
+import { resolveAnswerSpec } from "@/lib/answer-evidence";
 import { PRODUCTS } from "@/lib/products";
 
 /** Journals. Streams stay JSONL frames on disk; turns and events live in the store. */
@@ -168,7 +168,7 @@ function turnFrom(
   // valid model extras grafted) — the same resolution the browser renders —
   // so the recorded turn and the shown cards stay the same evidence.
   if (!evidence.aborted) {
-    const effective = resolveRenderedSpec(evidence.spec, evidence.parts, {
+    const effective = resolveAnswerSpec(evidence.spec, evidence.parts, {
       builderOnly: meta.builderOnly,
     });
     if (effective && effective !== evidence.spec) {
@@ -187,7 +187,7 @@ function turnFrom(
     // Gate turns carry no tool parts and no figures, so they are exempt:
     // their cards are already deterministic server output.
     if (meta.builderOnly && (evidence.parts.length > 0 || report.figures > 0)) {
-      const effective = resolveRenderedSpec(evidence.spec, evidence.parts, {
+      const effective = resolveAnswerSpec(evidence.spec, evidence.parts, {
         builderOnly: true,
       });
       const effectiveReport = effective ? verifySpec(effective, evidence.parts) : null;

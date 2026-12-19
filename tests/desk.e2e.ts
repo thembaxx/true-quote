@@ -1205,6 +1205,10 @@ describe("desk", () => {
     await seedTranscript({ app, browser });
     const composer = screen.getByLabel("Ask a follow-up");
     await composer.fill("Check the network later");
+    // The assumption chips live in the "Inputs used" disclosure (Ack card
+    // grammar), so open it before reaching an edit affordance — the same
+    // sequence the Playwright decision suite uses.
+    await screen.getByRole("button", "Inputs used").click();
     await screen.getByRole("button", "Edit 2 adults").click();
     await expect(screen.getByRole("button", "Compare again")).toBeVisible();
     await screen.getByRole("button", "Cancel").click();

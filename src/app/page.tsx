@@ -138,7 +138,7 @@ import {
   type RefineQueryDetail,
 } from "@/lib/refine-event";
 import { BET_WHATSAPP } from "@/lib/bets";
-import { resolveRenderedSpec } from "@/lib/deterministic-spec";
+import { resolveAnswerSpec } from "@/lib/answer-evidence";
 import { readTurnSummary } from "@/lib/turn-summary";
 import { specIsCheckable, verifySpec } from "@/lib/verify/grounding";
 
@@ -818,14 +818,14 @@ function DeskSession({ switched }: { switched: boolean }) {
         const spec = buildSpec(assistant.parts);
         let report: ReturnType<typeof verifySpec> | null = null;
         if (spec && specIsCheckable(spec)) {
-          const rendered = resolveRenderedSpec(spec, assistant.parts);
+          const rendered = resolveAnswerSpec(spec, assistant.parts);
           if (rendered && specIsCheckable(rendered)) {
             report = verifySpec(rendered, assistant.parts);
           }
         }
         let previous = null;
         if (report?.ok && previousPriced) {
-          const prior = resolveRenderedSpec(buildSpec(previousPriced.parts), previousPriced.parts);
+          const prior = resolveAnswerSpec(buildSpec(previousPriced.parts), previousPriced.parts);
           if (prior && specIsCheckable(prior)) {
             const validated = verifySpec(prior, previousPriced.parts);
             if (

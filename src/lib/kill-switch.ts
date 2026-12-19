@@ -58,6 +58,24 @@ export function parseBuilderOnlyCategories(
   return parseCategoryList(env.BUILDER_ONLY_CATEGORIES);
 }
 
+/**
+ * The view-specific rollout flag for the adaptive GP pair view (plan:
+ * "Intelligent UI for True Quote"). It sits alongside the category controls but
+ * gates a presentation decision, not pricing: turning it off restores the
+ * original reply without rewriting any recorded turn.
+ *
+ * Env: ADAPTIVE_GP_VIEW. On by default; only an explicit off value disables it,
+ * so a missing or unknown value never silently turns the view off. The client
+ * reads the same rule through NEXT_PUBLIC_ADAPTIVE_GP_VIEW (see view-flags.ts).
+ */
+export function parseAdaptiveGpView(
+  value: string | undefined = process.env.ADAPTIVE_GP_VIEW,
+): boolean {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === undefined || normalized === "") return true;
+  return !(normalized === "0" || normalized === "false" || normalized === "off");
+}
+
 /** Rolling window size for the auto-pause. Env: REVERT_PAUSE_WINDOW. */
 export function parseRevertPauseWindow(env: NodeJS.ProcessEnv = process.env): number {
   const parsed = Number(env.REVERT_PAUSE_WINDOW);

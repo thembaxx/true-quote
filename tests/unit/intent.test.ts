@@ -55,6 +55,38 @@ describe("parseIntent priced cases", () => {
     expect(parsed?.args).toMatchObject({ children: 2, adults: 2, childAges: [7, 9] });
   });
 
+  it("planMedicalYear carries the stated care mix through routing", () => {
+    const parsed = parseIntent([
+      "What would my whole year of medical aid cost?",
+      "Details:\n- children: 2\n- childAges: 8, 8\n- adults: 2\n- gpVisitsPerYear: 9\n- specialistVisitsPerYear: 3\n- admissionsPerYear: 1\n- chronicMonthlyZar: R1 200",
+    ]);
+    expect(parsed?.tool).toBe("planMedicalYear");
+    expect(parsed?.args).toMatchObject({
+      children: 2,
+      adults: 2,
+      childAges: [8, 8],
+      gpVisitsPerYear: 9,
+      specialistVisitsPerYear: 3,
+      admissionsPerYear: 1,
+      chronicMonthlyZar: 1200,
+    });
+  });
+
+  it("keeps an explicit zero GP count distinct from a missing one", () => {
+    const zero = parseIntent([
+      "What would my whole year of medical aid cost?",
+      "Details:\n- children: 2\n- gpVisitsPerYear: 0",
+    ]);
+    expect(zero?.tool).toBe("planMedicalYear");
+    expect(zero?.args.gpVisitsPerYear).toBe(0);
+    const missing = parseIntent([
+      "What would my whole year of medical aid cost?",
+      "Details:\n- children: 2",
+    ]);
+    expect(missing?.tool).toBe("planMedicalYear");
+    expect(missing?.args.gpVisitsPerYear).toBeUndefined();
+  });
+
   it("insurance anchored to its role, car and life", () => {
     const car = parseIntent(["Car insurance for my Toyota Corolla worth R350 000, I am 41"]);
     expect(car?.tool).toBe("searchInsuranceQuotes");
