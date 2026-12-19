@@ -68,7 +68,6 @@ export function EmptyState({
     <section className="mx-auto w-full max-w-[36rem]">
       <h1
         id="start-heading"
-        aria-label="What are you comparing?"
         className="mb-5 text-balance text-title-1 font-semibold text-ink sm:mb-7 sm:text-large-title"
       >
         <EditorialWords text="What are you comparing?" />
