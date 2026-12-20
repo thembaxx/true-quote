@@ -4,7 +4,7 @@ import { ReplyByline } from "@/components/ReplyByline";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { ArrowClockwise, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
@@ -176,6 +176,7 @@ export function AssistantReply({
   const showDeck = Boolean(
     renderedSpec && renderedCheckable && (!showInline || (inline?.best && inline.count > 1)),
   );
+  const comparisonTrigger = useRef<HTMLButtonElement>(null);
   const deckId = `options-${message.id}`;
   // The short answer above the deck carries the same price-period toggle when
   // every offer has an annual figure. The deck then drops its duplicate toggle.
@@ -353,6 +354,7 @@ export function AssistantReply({
       whileTap={reduceMotion ? undefined : press}
       transition={spring.snappy}
       className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 text-callout font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-[background-color,box-shadow] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      ref={comparisonTrigger}
       data-primary-action=""
       aria-expanded={comparisonOpen}
       aria-controls={comparisonOpen ? deckId : undefined}
@@ -660,6 +662,23 @@ export function AssistantReply({
                             </InlineAnswerProvider>
                           </ReplyRecovery>
                         </IntakeProvider>
+                        {comparisonOpen && (
+                          <button
+                            type="button"
+                            className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-soft text-body font-medium text-accent"
+                            onClick={() => {
+                              setOpenTurn(null);
+                              comparisonTrigger.current?.focus({ preventScroll: true });
+                              comparisonTrigger.current?.scrollIntoView({
+                                block: "center",
+                                behavior: reduceMotion ? "instant" : "smooth",
+                              });
+                            }}
+                          >
+                            <CaretDown aria-hidden className="size-4 rotate-180" />
+                            Back to the short answer
+                          </button>
+                        )}
                       </div>
                     </ResultDetails>
                   )}

@@ -1,0 +1,207 @@
+/* Keep the provider, conditions and amount in the same order from results to review. */
+.quote-detail .quote-provider,
+.quote-intro .quote-provider,
+[data-answer-comparison] .quote-section-title {
+  font:
+    400 clamp(1.875rem, 5vw, 2.25rem) / 1.08 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.quote-detail .quote-heading {
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+.quote-detail .quote-rank {
+  align-self: start;
+  padding-top: 0.25rem;
+  white-space: nowrap;
+}
+.quote-detail .quote-conditions {
+  padding: 1rem;
+  line-height: 1.5;
+}
+.quote-detail .quote-conditions h3 {
+  letter-spacing: -0.015em;
+}
+.quote-detail .quote-price .figure {
+  font-size: clamp(2.125rem, 6vw, 2.75rem);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.quote-detail .quote-price {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.quote-detail .offer-breakdown dd {
+  font-variant-numeric: tabular-nums;
+}
+.quote-detail .offer-breakdown dd button {
+  color: var(--color-accent);
+}
+.quote-detail .offer-breakdown dl > div {
+  padding-block: 0.25rem;
+}
+.quote-detail .quote-conditions button {
+  min-width: 2.75rem;
+}
+.quote-detail .quote-conditions svg {
+  flex-shrink: 0;
+}
+
+/* The sheet shares the welcome wash. Keep the moving scroll surface opaque enough
+   that the title remains legible as figures pass behind it. */
+[data-sheet-scroll]:has(.quote-detail, .quote-import) {
+  background:
+    radial-gradient(
+      ellipse 90% 14rem at 96% 0%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 65% 12rem at 2% 3%,
+      color-mix(in srgb, var(--color-catch-soft) 55%, transparent),
+      transparent
+    ),
+    var(--color-shell);
+  background-attachment: local;
+}
+[data-sheet-scroll]:has(.quote-detail, .quote-import) > [data-material="surface"] {
+  background: color-mix(in srgb, var(--color-shell) 85%, transparent);
+}
+[data-sheet-scroll]:has(.quote-detail, .quote-import) > [data-material="surface"] button {
+  margin-right: 0;
+  background: var(--color-inset);
+  color: var(--color-ink);
+}
+[data-theme="dark"] [data-sheet-scroll]:has(.quote-detail, .quote-import) {
+  background:
+    radial-gradient(ellipse 85% 16rem at 95% 0%, var(--color-accent-soft), transparent),
+    var(--color-page);
+  background-attachment: local;
+}
+.quote-picker {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem;
+  cursor: pointer;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-card);
+}
+.quote-picker[data-compact] {
+  padding: 0.625rem 0.875rem;
+  gap: 0.625rem;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+.quote-picker:focus-within,
+.quote-file:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.quote-import .quote-file[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--color-accent);
+  font-weight: 550;
+}
+.quote-import .quote-reviewed {
+  font-variant-numeric: tabular-nums;
+}
+.quote-import .quote-reviewed p {
+  margin-top: 0.25rem;
+}
+.quote-import .quote-reviewed p:last-child {
+  font-weight: 600;
+}
+.quote-import .quote-amount > span {
+  flex-basis: 100%;
+}
+.quote-import .quote-amount > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-control);
+}
+.quote-import .quote-amount > button:has(.confirmed) {
+  color: var(--color-verify);
+  background: var(--color-verify-soft);
+}
+.quote-import .quote-amount > label {
+  font-weight: 500;
+}
+.quote-import .quote-amount input {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+[data-answer-comparison] [data-card-header] h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+[data-answer-comparison] [data-card-header] h3 > span + span {
+  letter-spacing: -0.01em;
+}
+[data-answer-comparison] [data-card-action] button {
+  font-size: 1rem;
+}
+[data-answer-comparison] .filter-row button {
+  min-height: 2.75rem;
+}
+@container (max-width:40rem) {
+  [data-answer-comparison] .result-grid [data-deck-card] {
+    padding: 1.25rem 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  [data-answer-comparison] [data-deck-card] > .pointer-sheen {
+    display: none;
+  }
+  [data-answer-comparison] [data-card-header] h3 {
+    font-size: 1.375rem;
+  }
+}
+@media (max-width: 359px) {
+  .quote-detail .quote-heading {
+    gap: 0.5rem;
+  }
+  .quote-detail .quote-provider {
+    font-size: 1.65rem;
+  }
+  .quote-detail .quote-conditions {
+    padding: 0.75rem;
+  }
+  .quote-picker {
+    padding: 0.875rem;
+    gap: 0.625rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(:has([data-lite]))
+    :is(.quote-intro, .quote-picker, .quote-import .quote-amount, .quote-reviewed) {
+    animation: quote-appear 0.28s var(--ease-editorial) backwards;
+  }
+  html:not(:has([data-lite]))
+    :is(.quote-picker, .quote-file, .quote-amount > button, .quote-detail button) {
+    transition:
+      scale 160ms var(--ease-ui),
+      background-color 160ms var(--ease-ui);
+  }
+  html:not(:has([data-lite]))
+    :is(.quote-picker, .quote-file, .quote-amount > button, .quote-detail button):active {
+    scale: 0.98;
+  }
+}
+@keyframes quote-appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}

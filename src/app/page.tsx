@@ -1,4 +1,5 @@
 "use client";
+import "./quotes.css";
 import { signal } from "@/lib/quality";
 
 import {

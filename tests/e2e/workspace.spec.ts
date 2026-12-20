@@ -74,19 +74,40 @@ test("explores verified offers and projects switching locally", async ({ page })
   expect(calls).toBe(0);
 });
 
-test("review two quotes without sending a prompt", async ({ page }) => {
+async function openQuoteReview(page: import("@playwright/test").Page) {
   await page.route("**/api/generate-ui", (route) => route.abort());
   await page.goto("/");
   await openReady(page);
   await page.getByLabel("Review a quote on this device").click();
-  const dialog = page.getByRole("dialog", { name: "Review an existing quote" });
-  await dialog.getByLabel("Existing quote").setInputFiles(
-    ["123", "456"].map((n) => ({
-      name: n + ".txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Monthly premium: R" + n),
-    })),
-  );
+  return page.getByRole("dialog", { name: "Review an existing quote" });
+}
+
+function quoteDocument(amount: string) {
+  return {
+    name: amount + ".txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Monthly premium: R" + amount),
+  };
+}
+
+test("adding another quote preserves the amounts already reviewed", async ({ page }) => {
+  const dialog = await openQuoteReview(page);
+  const input = dialog.getByLabel("Existing quote", { exact: true });
+  const apply = dialog.getByRole("button", { name: "Use as current payment" });
+  await input.setInputFiles(quoteDocument("123"));
+  await apply.click();
+  await input.setInputFiles(quoteDocument("456"));
+  await dialog.getByText("R456", { exact: true }).first().waitFor();
+  await apply.click();
+
+  await expect(dialog.getByText("123.txt · R123")).toBeVisible();
+  await expect(dialog.getByText("456.txt · R456")).toBeVisible();
+  await expect(dialog.getByText(/Difference ·/)).toContainText("333");
+});
+
+test("review two quotes without sending a prompt", async ({ page }) => {
+  const dialog = await openQuoteReview(page);
+  await dialog.getByLabel("Existing quote").setInputFiles(["123", "456"].map(quoteDocument));
   await dialog.getByText(/Show source passage/).click();
   await expect(dialog.locator("mark")).toHaveText("Monthly premium: R123");
   const apply = dialog.getByRole("button", { name: "Use as current payment" });

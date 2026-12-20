@@ -697,7 +697,7 @@ export function SectionGrid({
           <header className="flex flex-col gap-1.5 px-1">
             <div className="min-w-0">
               {heading && (
-                <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
+                <h2 className="quote-section-title text-balance font-sans text-title-3 font-semibold text-ink">
                   <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                   <span className="hidden min-[360px]:inline">{displayHeading}</span>
                 </h2>
@@ -1083,10 +1083,19 @@ export function SectionGrid({
                   keeps swapping instantly as before. */}
               <AnimatePresence initial={false} mode="popLayout">
                 {keyedVisibleItems.map(({ child, key }, index) => {
-                  if (inlineAnswer.stacked && !desktopGrid)
+                  // Keep the shared layout owner mounted across breakpoints. Remounting
+                  // a card while its detail sheet is open can steal the shared animation.
+                  const placement = {
+                    "data-featured": index === featuredIndex ? "" : undefined,
+                    "data-lone-last": index === loneLastIndex ? "" : undefined,
+                    "data-lone-cols": index === loneLastIndex ? String(gridColumnCount) : undefined,
+                  };
+                  if (inlineAnswer.stacked)
                     return (
                       <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                        <div className="min-w-0">{child}</div>
+                        <div className="min-w-0" {...(desktopGrid ? placement : {})}>
+                          {child}
+                        </div>
                       </DeckSlotStaggerProvider>
                     );
                   const deckCard = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
@@ -1103,11 +1112,7 @@ export function SectionGrid({
                         enabled={!desktopGrid && deckCard}
                         inert={offscreenDeckCard || undefined}
                         className="min-w-0"
-                        data-featured={index === featuredIndex ? "" : undefined}
-                        data-lone-last={index === loneLastIndex ? "" : undefined}
-                        data-lone-cols={
-                          index === loneLastIndex ? String(gridColumnCount) : undefined
-                        }
+                        {...placement}
                       >
                         {child}
                       </MobileDeckCard>

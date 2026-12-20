@@ -361,11 +361,7 @@ export function LockQuoteSheet({
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <p
-              id="lock-save-recap"
-              role="status"
-              className="text-center text-caption text-ink-muted"
-            >
+            <p id="lock-save-recap" role="status" className="text-center text-body text-ink-muted">
               Saving records:{" "}
               {callback ? `one callback request to ${quote.provider}.` : "no callback."}
             </p>
@@ -394,9 +390,9 @@ export function LockQuoteSheet({
         )
       }
     >
-      <div className="flex flex-col gap-4 pb-1">
+      <div className="quote-detail flex flex-col gap-5 pb-1">
         <OfferSummary quote={quote} />
-        <p className="-mt-2 text-caption text-ink-muted">
+        <p className="-mt-2 text-body text-ink-muted">
           Source · {productSource(quote.category, quote.productId)}
         </p>
         {!bound && lockFields.length > 0 && (

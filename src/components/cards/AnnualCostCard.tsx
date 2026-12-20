@@ -186,7 +186,7 @@ export function AnnualCostCard({
         />
         <h3 className="min-w-0 font-sans text-provider font-semibold leading-snug text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
-          <span className="block break-words hyphens-auto text-footnote font-normal text-ink-muted">
+          <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}
           </span>
         </h3>

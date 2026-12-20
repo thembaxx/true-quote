@@ -159,7 +159,7 @@ export function OfferDetailSheet() {
 
   const footer = offer ? (
     blocked ? (
-      <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-footnote text-ink">
+      <p className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3.5 text-body text-ink">
         <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
         <span>Its source dataset does not back this figure, so it cannot be shortlisted.</span>
       </p>
@@ -170,7 +170,7 @@ export function OfferDetailSheet() {
         {lockError && (
           <p
             role="alert"
-            className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3 text-footnote text-ink"
+            className="flex items-start gap-2 rounded-row border border-warn/30 bg-warn-soft/40 px-4 py-3 text-body text-ink"
           >
             <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" weight="fill" />
             <span className="flex-1">{lockError}</span>
@@ -186,13 +186,11 @@ export function OfferDetailSheet() {
             </motion.button>
           </p>
         )}
-        <p className="text-center text-caption text-ink-muted">
-          No callback unless you ask for one.
-        </p>
+        <p className="text-center text-body text-ink-muted">No callback unless you ask for one.</p>
         <Button
           variant="brand"
           fullWidth
-          className="py-2.5 font-semibold"
+          className="rounded-full py-2.5 font-semibold"
           onClick={() => void lock()}
           loading={opening}
           disabled={opening}
@@ -225,7 +223,7 @@ export function OfferDetailSheet() {
           initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={instant ? { duration: 0 } : spring.gentle}
-          className="flex flex-col gap-4 pb-1"
+          className="quote-detail flex flex-col gap-5 pb-1"
         >
           <OfferSummary
             quote={{ ...offer, ...risk }}
@@ -238,16 +236,14 @@ export function OfferDetailSheet() {
           {rows.length > 0 && (
             <section aria-label="Offer breakdown" className="offer-breakdown">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2">
-                <h3 className="text-body font-semibold tracking-tight text-ink">Breakdown</h3>
-                {!blocked && (
-                  <span className="text-footnote text-ink-muted">Tap a figure to ask</span>
-                )}
+                <h3 className="text-title-3 font-semibold tracking-tight text-ink">Breakdown</h3>
+                {!blocked && <span className="text-body text-ink-muted">Tap a figure to ask</span>}
               </div>
               <dl className="divide-y divide-line border-y border-line">
                 {rows.map((row) => (
                   <div
                     key={row.label}
-                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 py-0.5 text-callout"
+                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 py-0.5 text-body"
                   >
                     <dt className="min-w-0 flex-1 basis-32 text-pretty text-ink-muted">
                       {row.label}
@@ -265,7 +261,7 @@ export function OfferDetailSheet() {
                           onClick={() => ask(row.label, row.value)}
                         >
                           {row.value}
-                          <ArrowBendUpLeft aria-hidden className="size-4 shrink-0 text-verify" />
+                          <ArrowBendUpLeft aria-hidden className="size-4 shrink-0 text-accent" />
                         </motion.button>
                       )}
                     </dd>
@@ -276,19 +272,19 @@ export function OfferDetailSheet() {
           )}
 
           {(!offer.basis || offer.category !== "credit") && (
-            <p className="px-1 text-footnote text-ink-subtle">
+            <p className="px-1 text-body text-ink-subtle">
               {priceScopeNote(offer.category).detail}
             </p>
           )}
 
           {offer.highlight && (
-            <p className="flex items-start gap-2 px-1 text-footnote text-ink-muted">
+            <p className="flex items-start gap-2 px-1 text-body text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(offer.highlight)}</span>
             </p>
           )}
 
-          {offer.source && <p className="text-caption text-ink-subtle">Source · {offer.source}</p>}
+          {offer.source && <p className="text-body text-ink-subtle">Source · {offer.source}</p>}
 
           <div className="flex flex-col gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -301,12 +297,12 @@ export function OfferDetailSheet() {
                 Copy plan summary
               </Button>
               {shared?.productId === offer.productId && shared.state === "copied" && (
-                <p role="status" className="text-footnote text-ink-muted">
+                <p role="status" className="text-body text-ink-muted">
                   Summary copied. Private notes and household details are not included.
                 </p>
               )}
               {shared?.productId === offer.productId && shared.state === "failed" && (
-                <p role="status" className="text-footnote text-catch">
+                <p role="status" className="text-body text-catch">
                   Copy did not work on this device. Select the plan details and copy them.
                 </p>
               )}

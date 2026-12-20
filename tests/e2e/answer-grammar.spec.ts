@@ -154,6 +154,27 @@ test.describe("Answer grammar", () => {
       });
     });
   }
+  test("the selected offer stays readable when its grid changes width", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openReply(page);
+    await page.getByRole("button", { name: "Compare all 5 options" }).click();
+    await page.getByRole("button", { name: /View details for Bonitas BonStart Plus/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Offer details" });
+    const provider = sheet.getByRole("heading", { name: "Bonitas" });
+    await provider.waitFor();
+
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await expect(provider).toBeInViewport();
+    await expect(
+      sheet.getByRole("button", { name: "Ask about the monthly cost" }),
+    ).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(provider).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+  });
+
   test("updates GP costs in dark mode", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));

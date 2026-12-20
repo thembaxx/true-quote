@@ -1,6 +1,8 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { FilePlus, LockSimple, CheckCircle } from "@phosphor-icons/react";
+import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 const LocalQuotes = dynamic(() => import("./LocalQuotes"));
@@ -36,8 +38,10 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
   const [names, rename] = useState<string[]>([]);
   const [origins, origin] = useState<Record<string, File>>({});
   function open(input?: File | File[]) {
-    const next: File[] = [];
-    for (const f of !input ? [] : Array.isArray(input) ? input : [input]) {
+    const existing = files ?? [];
+    const next = [...existing];
+    const incoming = !input ? [] : Array.isArray(input) ? input : [input];
+    for (const f of incoming) {
       if (
         !next.some(
           (t) => t.name === f.name && t.size === f.size && t.lastModified === f.lastModified,
@@ -47,16 +51,13 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
     }
     notify(
       next.length > 4
-        ? "Review up to four documents at a time. Only the first four were added."
-        : Array.isArray(input) && input.length !== next.length
+        ? "You can review four quotes at a time. Remove one to add another."
+        : existing.length + incoming.length !== next.length
           ? "Repeated files with matching name, size and date were skipped."
           : "",
     );
-    select(0);
-    origin({});
+    if (next.length > existing.length && existing.length < 4) select(existing.length);
     set(next.slice(0, 4));
-    confirm([]);
-    rename([]);
   }
   const labels: Record<string, string> = {
     baseline: "Monthly payment",
@@ -82,28 +83,56 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
         <Sheet
           open
           title="Review an existing quote"
+          compactHeader
+          footer={
+            <Button fullWidth variant="brand" className="rounded-full" onClick={close}>
+              Return to draft
+            </Button>
+          }
           onClose={close}
           returnFocus={() => document.getElementById("intent")}
         >
-          <div className="space-y-3 text-body">
-            <p>
-              Selected amounts stay in this conversation until you refresh. Use them in a budget
-              check without sending them in chat.
+          <div className="quote-import space-y-4 text-body">
+            {!file && (
+              <div className="quote-intro">
+                <h3 className="quote-provider">
+                  Check your <em className="text-accent">quote</em>
+                </h3>
+                <p className="mt-2 text-ink-muted">
+                  Check the amounts against the original, then choose which to use in your budget.
+                </p>
+              </div>
+            )}
+            <p className="flex items-start gap-2 text-ink-muted">
+              <LockSimple aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+              {file
+                ? "Files stay on this device. Refreshing clears selected amounts."
+                : "Your files stay on this device. Selected amounts stay in this conversation until you refresh."}
             </p>
-            <label className="block">
-              Choose up to four quotes
-              <input
-                className="block min-h-11 w-full file:min-h-11 file:text-accent"
-                type="file"
-                multiple
-                accept=".pdf,.txt,.csv"
-                aria-label="Existing quote"
-                onChange={(e) => {
-                  if (e.target.files?.length) open(Array.from(e.target.files));
-                  e.target.value = "";
-                }}
-              />
-            </label>
+            {files.length < 4 && (
+              <label className="quote-picker" data-compact={file ? true : undefined}>
+                <FilePlus className="size-6 shrink-0" aria-hidden />
+                <span>
+                  <span className="block font-semibold">
+                    {file ? "Add another quote" : "Choose up to four quotes"}
+                  </span>
+                  {!file && (
+                    <span className="block text-ink-muted">PDF, TXT or CSV · 5 MB per file</span>
+                  )}
+                </span>
+                <input
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  type="file"
+                  multiple
+                  accept=".pdf,.txt,.csv"
+                  aria-label="Existing quote"
+                  onChange={(e) => {
+                    if (e.target.files?.length) open(Array.from(e.target.files));
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
             <LocalQuotes
               file={file}
               reopen={(f) => {
@@ -127,8 +156,8 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
             {message && <p role="status">{message}</p>}
             {files.length > 0 && (
               <p>
-                Review one file at a time. Check the dates, cover, term and exclusions yourself.
-                Confirming a value replaces that charge in the budget check.
+                Check dates, cover, term and exclusions. Each amount you confirm replaces that
+                charge in your budget.
               </p>
             )}
             {files.map((f, i) => (
@@ -136,20 +165,28 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-pressed={current === i}
-                  className="min-h-11 min-w-0 flex-1 rounded-input px-2 text-left wrap-anywhere aria-pressed:bg-inset"
+                  className="quote-file min-h-12 min-w-0 flex-1 rounded-control px-3 py-2 text-left wrap-anywhere aria-pressed:bg-accent-soft aria-pressed:text-accent"
                   onClick={() => select(i)}
                 >
-                  {i + 1} · {f.name} {confirmed[i] ? "· Reviewed amounts" : ""}
+                  {i + 1} · {f.name}{" "}
+                  {confirmed[i] && (
+                    <span className="flex items-center gap-1 text-verify">
+                      <CheckCircle aria-hidden className="size-4" /> Reviewed amounts
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
                   className="min-h-11 text-catch"
                   aria-label={"Remove " + f.name}
                   onClick={() => {
+                    notify("");
                     set(files.filter((t) => t !== f));
                     confirm(confirmed.filter((_, j) => i !== j));
                     rename(names.filter((_, j) => j !== i));
-                    select(0);
+                    select(
+                      i < current ? current - 1 : Math.min(current, Math.max(0, files.length - 2)),
+                    );
                     save(
                       Object.fromEntries(Object.entries(values).filter(([k]) => origins[k] !== f)),
                     );
@@ -177,8 +214,8 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
               />
             )}
             {confirmed.filter(Boolean).length > 1 && (
-              <section className="space-y-2 border-y border-line py-3">
-                <h3 className="font-medium">Reviewed documents</h3>
+              <section className="quote-reviewed space-y-3 border-y border-line py-4">
+                <h3 className="text-title-3 font-semibold">Reviewed documents</h3>
                 {Object.entries(labels).map(([key, label]) => {
                   const rows = confirmed.flatMap((c, i) =>
                     c?.[key] ? [{ value: Number(c[key]), i }] : [],
@@ -227,13 +264,6 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 </button>
               </>
             )}
-            <button
-              type="button"
-              className="block min-h-11 rounded-control bg-accent-fill px-4 font-medium text-on-accent"
-              onClick={close}
-            >
-              Return to draft
-            </button>
           </div>
         </Sheet>
       )}

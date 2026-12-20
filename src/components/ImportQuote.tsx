@@ -154,21 +154,23 @@ export function ImportQuote({
         collapsible
         value={open ? "import" : ""}
         onValueChange={(value) => changeOpen(Boolean(value))}
-        className="review-disclosure my-2 rounded-input bg-inset px-3"
+        className="review-disclosure my-2 rounded-input bg-inset px-3 text-body"
       >
         <AccordionItem value="import">
           <AccordionTrigger className="py-2 font-medium text-accent">
             <span className="flex items-center gap-2">
               <FilePdf className="size-5 shrink-0" aria-hidden />
-              <span>Import an existing quote</span>
+              <span>{embedded ? "Check the amounts" : "Import an existing quote"}</span>
             </span>
           </AccordionTrigger>
           <AccordionContent className="pb-3">
-            <p>
-              Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader
-              on demand (about 7 MB). Your document stays on this device. Check the digits against
-              the original.
-            </p>
+            {!embedded && (
+              <p>
+                Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader
+                on demand (about 7 MB). Your document stays on this device. Check the digits against
+                the original.
+              </p>
+            )}
             {!embedded && (
               <input
                 type="file"
@@ -282,7 +284,7 @@ export function ImportQuote({
               return (
                 <div
                   key={index}
-                  className="flex flex-wrap items-center justify-between gap-2 border-b border-line"
+                  className="quote-amount flex flex-wrap items-center justify-between gap-2 border-b border-line py-3"
                 >
                   <span>
                     {preview ? (
@@ -334,7 +336,7 @@ export function ImportQuote({
                     <input
                       inputMode="decimal"
                       aria-invalid={parsed === null}
-                      className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 tabular-nums"
+                      className="mt-1 block min-h-12 w-full rounded-input border border-line-strong bg-shell px-3 text-body tabular-nums focus:border-accent focus:outline-2 focus:outline-accent"
                       value={input}
                       onChange={(e) => {
                         edit({ ...edits, [index]: e.target.value });

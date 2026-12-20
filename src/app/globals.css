@@ -2521,7 +2521,7 @@ html:has([data-lite]) .working-change {
       transparent
     );
 }
-[data-theme="dark"] .desk-stage:not([data-welcome]) header,
+[data-theme="dark"] .desk-stage:not([data-welcome]) > div > header,
 [data-theme="dark"] .desk-stage .conversation-dock {
   background: color-mix(in srgb, var(--color-page) 92%, transparent);
 }
