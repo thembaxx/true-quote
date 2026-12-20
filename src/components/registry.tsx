@@ -17,6 +17,7 @@ import { ChartCard } from "@/components/cards/ChartCard";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { UnavailableCard } from "@/components/cards/UnavailableCard";
 import { MicroTool } from "@/components/MicroTool";
+import { QuoteChecklist } from "@/components/QuoteChecklist";
 import { dispatchRefineQuery, scenarioPrompt } from "@/lib/refine-event";
 
 /** Maps every catalog component to its React card, and every catalog action to its handler. */
@@ -47,6 +48,11 @@ export const { registry } = defineRegistry(uiCatalog, {
     IntakeCard: ({ props }) => <IntakeCard {...props} />,
     UnavailableCard: ({ props }) => <UnavailableCard {...props} />,
     MicroToolCard: ({ props }) => <MicroTool planA={props.planA} planB={props.planB} />,
+    // Questions derive from the product's declared rate-table gaps in the
+    // component, so the card carries no model-written items to verify.
+    QuoteCheckCard: ({ props }) => (
+      <QuoteChecklist productId={props.productId} category={props.category} />
+    ),
   },
   actions: {
     refineQuery: async (params) => {

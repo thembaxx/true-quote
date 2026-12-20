@@ -1202,6 +1202,29 @@ export function verifySpec(
     }
   };
 
+  const checkQuoteCheck = (key: string, props: Record<string, unknown>): void => {
+    // The card carries no figures or items of its own: the questions are
+    // derived from the named product's declared gaps at render time. The
+    // one checkable claim is the product itself, which must be a row this
+    // turn priced, in the category the card states.
+    const productId = typeof props.productId === "string" ? props.productId : null;
+    const category = isCategory(props.category) ? props.category : null;
+    const row = productId ? grounding.rows.get(productId) : undefined;
+    figures += 1;
+    if (!productId || !row || (category && row.category && row.category !== category)) {
+      record({
+        code: "unknown_product",
+        severity: "error",
+        element: key,
+        ...(productId ? { productId } : {}),
+        message: category
+          ? `This checklist names "${productId ?? "nothing"}", which is not a ${category} row in this turn.`
+          : `This checklist names "${productId ?? "nothing"}", which is not in any tool result in this turn.`,
+      });
+      return;
+    }
+    traced += 1;
+  };
   const checkChart = (key: string, props: Record<string, unknown>): void => {
     // Every plotted point is a figure: it must be a number a tool result in
     // this turn carried (the balanceTrend series), checked point by point.
@@ -1436,7 +1459,8 @@ export function verifySpec(
     } else if (element.type === "CompareTableCard") {
       checkCompareTable(key, props);
       checkTextFigures(key, props.title);
-    } else if (element.type === "RefineButton") checkRefine(key, props);
+    } else if (element.type === "QuoteCheckCard") checkQuoteCheck(key, props);
+    else if (element.type === "RefineButton") checkRefine(key, props);
     else if (element.type === "ChartCard") checkChart(key, props);
     else if (element.type === "IntakeCard") {
       // An intake card carries no figures by rule; any figure in its text

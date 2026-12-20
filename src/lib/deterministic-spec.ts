@@ -632,7 +632,7 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
 }
 
 /** Model-only leaf components the builder does not produce but may graft on. */
-const GRAFTABLE_TYPES = new Set(["CompareTableCard", "RefineButton"]);
+const GRAFTABLE_TYPES = new Set(["CompareTableCard", "RefineButton", "QuoteCheckCard"]);
 
 type AnyElement = {
   type?: unknown;

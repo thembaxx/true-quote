@@ -70,7 +70,7 @@ describe("same product estimates", () => {
         original.monthlyTotalZar,
       );
       const termMonths = home ? 180 : 48;
-      fireEvent.change(screen.getByRole("combobox"), { target: { value: String(termMonths) } });
+      fireEvent.click(screen.getByRole("button", { name: `${termMonths} months` }));
       const row = search({ ...inputs, termMonths }).options.find(
         (o) => o.offerId === original.offerId,
       )!;

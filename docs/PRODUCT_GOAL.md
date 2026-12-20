@@ -68,10 +68,17 @@ entry below, in the same change. That friction is the point.
 <!-- frozen-surface:start -->
 
 tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchCreditCards, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
-components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, InsuranceCard, IntakeCard, MedicalAidCard, MetricCard, MicroToolCard, PersonalLoanCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
+components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, InsuranceCard, IntakeCard, MedicalAidCard, MetricCard, MicroToolCard, PersonalLoanCard, QuoteCheckCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
 <!-- frozen-surface:end -->
 
 ## Decision log
+
+- 2026-12-20 — Added `QuoteCheckCard` to the frozen inventory. It is a
+  checkable before-you-choose list for one priced row: the questions are
+  derived by the app from that product's declared rate-table gaps (the same
+  source as the provider call sheet), the card carries no figures or
+  model-written items, and the verifier requires its product to be a row
+  the turn priced. The tool list and public release gates remain unchanged.
 
 - 2026-12-20 — Added the existing `MicroToolCard` to the frozen inventory.
   It compares two medical plans from a prior search as the reader adjusts

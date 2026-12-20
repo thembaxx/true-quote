@@ -241,7 +241,8 @@ export function AnnualCostCard({
             />
           </div>
           <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
-            Premiums {premiumShare}% · expected care {100 - premiumShare}%
+            Premiums {formatZar(annualPremiumZar)} ({premiumShare}%) · expected care{" "}
+            {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
           </p>
         </div>
         <AttributeRows

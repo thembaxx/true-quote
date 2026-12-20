@@ -34,6 +34,8 @@ import { adjustmentFor } from "@/lib/inline-result";
 import { assumptionChips } from "@/lib/assumptions";
 import { AssumptionBar } from "@/components/AssumptionBar";
 import { NextMoves } from "@/components/NextMoves";
+import { QuoteChecklist } from "@/components/QuoteChecklist";
+import { providerQuestionsFor } from "@/lib/provider-questions";
 import { registry } from "@/components/registry";
 import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { DeckSlot } from "@/components/DeckSlot";
@@ -213,6 +215,13 @@ export function AssistantReply({
     [renderedSpec],
   );
 
+  // A QuoteCheckCard the model grafted into the deck already shows the
+  // checklist; the deterministic flow card below must not duplicate it.
+  const specHasQuoteCheck = Boolean(
+    renderedSpec &&
+    Object.values(renderedSpec.elements).some((element) => element.type === "QuoteCheckCard"),
+  );
+
   const pending = working || streaming;
   // "Matched" claims every figure traced; an untraced figure in the prose is only a warning
   // (it may be the person's own budget echoed back), so it must not carry the matched claim.
@@ -238,6 +247,11 @@ export function AssistantReply({
   const policy = viewPolicy(message.parts);
   const singleCall = evidence.singleCall;
   const annualInputs = confirmedAnnualInputs(singleCall);
+  const budgetValue = singleCall?.inputs.monthlyBudgetZar ?? singleCall?.inputs.maxMonthlyBudgetZar;
+  const budget =
+    typeof budgetValue === "number" && Number.isFinite(budgetValue) && budgetValue >= 0
+      ? budgetValue
+      : undefined;
   const [gpRequested, requestGp] = useState(false);
   const gpPlan = selectAnswerPlan({
     question: gpRequested ? "Compare GP visits" : (refillText ?? null),
@@ -258,20 +272,44 @@ export function AssistantReply({
       ),
   });
   const adaptiveGp = gpPlan.plan?.view === "pair";
+  // The wider presentation decision beside the GP plan: a stated budget or
+  // a "what must I confirm" ask selects its view for any category. It only
+  // decides layout; the budget bar reads the same tool inputs the engines
+  // priced against, and the checklist derives from the best row's gaps.
+  const presentationPlan = selectAnswerPlan({
+    question: refillText ?? null,
+    category: inline?.best?.category ?? null,
+    offerCount: inline?.offers.length ?? 0,
+    pairResolvable: medical && (inline?.offers.length ?? 0) > 1,
+    blocked: blocked.has("*"),
+    pending: pendingEarly,
+    halted,
+    verified: checked,
+    hasBudget: budget !== undefined,
+    checklistReady: inline?.best
+      ? providerQuestionsFor(
+          inline.best.productId,
+          inline.best.category,
+          inline.best.finePrintCatch,
+        ).length > 0
+      : false,
+    flagEnabled: policy.adaptiveGp && !!singleCall,
+  });
   // Coarse pilot telemetry: one idempotent event per finished turn naming the
   // plan reason and view. No question text, figures or household detail; the
   // route revalidates and a replayed render cannot double-count.
-  const planView = gpPlan.plan?.view;
+  const planView = gpPlan.plan?.view ?? presentationPlan.plan?.view;
+  const planReason = gpPlan.plan ? gpPlan.reason : presentationPlan.reason;
   useEffect(() => {
     if (pendingEarly) return;
     sendGpTelemetry({
       event: "plan",
       turnId: message.id,
       ...(intake.chatId ? { chatId: intake.chatId } : {}),
-      reason: gpPlan.reason,
+      reason: planReason,
       ...(planView ? { view: planView } : {}),
     });
-  }, [message.id, intake.chatId, pendingEarly, gpPlan.reason, planView]);
+  }, [message.id, intake.chatId, pendingEarly, planReason, planView]);
   const household = useMemo(() => {
     if (!checked || blocked.has("*") || singleCall?.tool !== "planHousehold") return null;
     const part = message.parts.find((entry) => entry.type === "tool-planHousehold");
@@ -313,11 +351,6 @@ export function AssistantReply({
     termMonths >= terms.personal.min &&
     termMonths <= terms.personal.max
       ? { principalZar, termMonths }
-      : undefined;
-  const budgetValue = singleCall?.inputs.monthlyBudgetZar ?? singleCall?.inputs.maxMonthlyBudgetZar;
-  const budget =
-    typeof budgetValue === "number" && Number.isFinite(budgetValue) && budgetValue >= 0
-      ? budgetValue
       : undefined;
   const checkBudget = budget !== undefined || /\b(afford|budget)\b/i.test(refillText ?? "");
   const comparePair = /\b(side by side|trade-offs?|compare these two)\b/i.test(refillText ?? "");
@@ -573,6 +606,7 @@ export function AssistantReply({
                         secondaryAction={inlineSecondaryAction}
                         turnId={message.id}
                         adaptiveGp={adaptiveGp}
+                        budgetZar={budget}
                       />
                     )}
                     {!pending && <AIResponseActions />}
@@ -588,6 +622,7 @@ export function AssistantReply({
                       secondaryAction={inlineSecondaryAction}
                       turnId={message.id}
                       adaptiveGp={adaptiveGp}
+                      budgetZar={budget}
                     />
                   )
                 )}
@@ -610,6 +645,17 @@ export function AssistantReply({
                   showInline &&
                   inline &&
                   !blocked.has("*") && <NextMoves summary={inline} />}
+                {checked &&
+                  isLatest &&
+                  presentationPlan.plan?.intent === "quote_checklist" &&
+                  inline?.best &&
+                  !specHasQuoteCheck && (
+                    <QuoteChecklist
+                      productId={inline.best.productId}
+                      category={inline.best.category}
+                      finePrintCatch={inline.best.finePrintCatch}
+                    />
+                  )}
               </div>
 
               {/* Reserve room for a priced answer, never for an intake form. */}

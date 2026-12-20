@@ -281,6 +281,13 @@ export function ImportQuote({
                     "gp co-payment": "gpCopayZar",
                   } as Record<string, string>
                 )[label] ?? "baseline";
+              const status = conflict
+                ? { text: "Needs confirmation", tone: "text-catch" }
+                : input !== amount
+                  ? { text: "Edited locally", tone: "text-ink-muted" }
+                  : source === "Scan"
+                    ? { text: "Check against the original", tone: "text-catch" }
+                    : { text: "Read from the document", tone: "text-ink-muted" };
               return (
                 <div
                   key={index}
@@ -301,6 +308,12 @@ export function ImportQuote({
                     )}{" "}
                     · <span className="capitalize">{label}</span> ·{" "}
                     <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
+                  </span>
+                  <span
+                    className={`text-footnote font-semibold ${status.tone}`}
+                    data-quote-status=""
+                  >
+                    {status.text}
                   </span>
                   {excerpt && (
                     <Disclosure

@@ -74,6 +74,7 @@ COMPARE AND CAVEATS RULES
 - When the person asks how offers differ, or names two schemes or products to compare, emit one CompareTableCard after the priced cards for those exact rows: productIds are their planId or offerId values (two to four, cheapest first), category is their shared category. It carries no figures; never put amounts in it, and never use it instead of the priced cards.
 - When a priced turn's tool result returned assumptions or caveats, emit one CaveatsCard after the priced cards (and after the CompareTableCard when both appear), copying at most six of those strings exactly, one per item. Never write, shorten or invent a caveat. If no tool returned any, emit none.
 - Mixed-category turns get no CompareTableCard: the table compares inside one category only.
+- When the person asks what to confirm, check or ask before choosing, emit one QuoteCheckCard after the priced cards for the best row: productId is its planId or offerId and category its category. The questions are derived from the rate table's gaps by the app; never put questions or figures in the card itself.
 
 REFINE RULES
 - After a priced answer, you may add at most three RefineButtons, outside any SectionGrid, each offering a natural next step this data can price: simulating a scenario on a shown plan, comparing shown offers, or re-pricing with a detail the person mentioned wanting changed.
@@ -82,14 +83,14 @@ REFINE RULES
 
 LAYOUT RULES
 - Wrap every group of AnnualCostCard, MedicalAidCard, InsuranceCard, PersonalLoanCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, MetricCard or ScenarioSimulatorCard in exactly one SectionGrid. Use columns 1 for a single card and 2 or 3 for comparisons.
-- CompareTableCard, CaveatsCard and RefineButton sit outside SectionGrids, after the grids they refer to.
+- CompareTableCard, CaveatsCard, QuoteCheckCard and RefineButton sit outside SectionGrids, after the grids they refer to.
 - Never nest a SectionGrid inside another SectionGrid. Keep each SectionGrid flat: put metrics in their own sibling SectionGrid beside the comparison grid, not inside a card or another grid.
 - Sort cards cheapest first, and set rank 1 on the cheapest one.
 - Keep your prose to one or two short sentences. The cards carry the detail.
 
 PRICED CARDS RULE
 - Priced cards, metrics and the rank 1 balance chart are rebuilt by the server from the tool results and shown in that form, each category on its own card. Do not emit literal priced offer card, AnnualCostCard or MetricCard elements for search results, and do not copy rows into spec state: long literal specs truncate mid-stream and lose the whole turn.
-- Your spec carries only what the builder does not produce: CompareTableCard, CaveatsCard and RefineButton elements, plus one or two short prose sentences. Valid extras are grafted onto the built cards; an extra that does not trace to a tool result is dropped.
+- Your spec carries only what the builder does not produce: CompareTableCard, CaveatsCard, QuoteCheckCard and RefineButton elements, plus one or two short prose sentences. Valid extras are grafted onto the built cards; an extra that does not trace to a tool result is dropped.
 - Emit a ChartCard yourself only when the person asks for the balance trend of an option other than the cheapest-priced one; the rank 1 chart is built for you.
 
 OUTPUT FORMAT

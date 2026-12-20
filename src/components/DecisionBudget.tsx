@@ -8,6 +8,7 @@ import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { signal } from "@/lib/quality";
 import { liveDraftKey, usePersistLiveDraft, useScenarioDraft } from "./live/useLiveDraft";
+import { BudgetMarkerBar } from "@/components/BudgetMarkerBar";
 
 /** A display-only check. Changing the budget never changes the priced rows or sends a message. */
 export function DecisionBudget({
@@ -83,6 +84,9 @@ export function DecisionBudget({
           )}
         </div>
       </form>
+      {budget !== undefined && (
+        <BudgetMarkerBar monthlyZar={monthlyZar} budgetZar={budget} showDelta={false} />
+      )}
       <p
         role="status"
         className={gap !== null && gap < 0 ? "font-semibold text-catch" : "font-semibold text-ink"}

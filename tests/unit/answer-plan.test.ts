@@ -94,3 +94,75 @@ describe("selectAnswerPlan GP pair view", () => {
     );
   });
 });
+describe("selectAnswerPlan budget view", () => {
+  it("answers an affordability ask with the budget view when a budget was stated", () => {
+    const result = selectAnswerPlan({
+      ...base,
+      question: "Can I afford this plan?",
+      hasBudget: true,
+    });
+    expect(result.reason).toBe("budget_question");
+    expect(result.plan).toMatchObject({
+      intent: "budget_check",
+      view: "inline",
+      subjects: ["selected"],
+    });
+  });
+  it("serves a single non-medical offer against its stated budget", () => {
+    const result = selectAnswerPlan({
+      ...base,
+      category: "credit",
+      offerCount: 1,
+      pairResolvable: false,
+      question: "Is this within my budget?",
+      hasBudget: true,
+    });
+    expect(result.plan?.intent).toBe("budget_check");
+  });
+  it("keeps the standard view when no budget was stated", () => {
+    expect(
+      selectAnswerPlan({ ...base, category: "credit", question: "Can I afford this?" }).plan,
+    ).toBeNull();
+  });
+  it("never plans a budget view for an unverified turn", () => {
+    expect(
+      selectAnswerPlan({
+        ...base,
+        question: "Can I afford this?",
+        hasBudget: true,
+        verified: false,
+      }).plan,
+    ).toBeNull();
+  });
+});
+describe("selectAnswerPlan checklist view", () => {
+  it("answers a what-to-confirm ask with the checklist view when questions exist", () => {
+    const result = selectAnswerPlan({
+      ...base,
+      question: "What should I check before I choose?",
+      checklistReady: true,
+    });
+    expect(result.reason).toBe("checklist_question");
+    expect(result.plan).toMatchObject({ intent: "quote_checklist", view: "checklist" });
+  });
+  it("serves a single non-medical offer", () => {
+    const result = selectAnswerPlan({
+      ...base,
+      category: "credit",
+      offerCount: 1,
+      pairResolvable: false,
+      question: "What must I confirm before we choose?",
+      checklistReady: true,
+    });
+    expect(result.plan?.intent).toBe("quote_checklist");
+  });
+  it("keeps the standard view when the row carries no questions", () => {
+    expect(
+      selectAnswerPlan({
+        ...base,
+        category: "credit",
+        question: "What should I check before I choose?",
+      }).plan,
+    ).toBeNull();
+  });
+});

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Stepper } from "@/components/ui/Stepper";
+import { ChipGroup } from "@/components/ui/ChipGroup";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
@@ -84,6 +85,14 @@ export function InlineGpAdjustment({
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 px-3 py-2">
       {picker}
       <div className="flex flex-col gap-1">
+        <ChipGroup
+          label="GP visit quick choices"
+          value={visits}
+          options={[0, 2, 4, 6, 12, 24]
+            .filter((n) => n <= MAX_GP_VISITS)
+            .map((n) => ({ value: n, label: `${n} ${n === 1 ? "visit" : "visits"}` }))}
+          onChange={change}
+        />
         <Stepper
           inline
           label={onVisitsChange ? "GP visits per year" : "GP visits a year"}

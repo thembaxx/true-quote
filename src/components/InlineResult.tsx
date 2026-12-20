@@ -10,6 +10,7 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { QuoteLead } from "./QuoteLead";
 import { CatchComparison } from "@/components/CatchComparison";
 import { InlineGpAdjustment } from "@/components/InlineGpAdjustment";
+import { BudgetMarkerBar } from "@/components/BudgetMarkerBar";
 import { WhyThisPrice } from "@/components/RateCardNote";
 import { productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
@@ -59,6 +60,7 @@ export function InlineResult({
   secondaryAction,
   turnId,
   adaptiveGp,
+  budgetZar,
 }: {
   summary: InlineSummary;
   adjustmentContext?: InlineAdjustmentContext;
@@ -70,6 +72,8 @@ export function InlineResult({
   turnId?: string;
   /** The adaptive GP view is active; off keeps the original inline answer. */
   adaptiveGp?: boolean;
+  /** The person's stated monthly budget from the tool inputs, when one was given. */
+  budgetZar?: number;
 }) {
   const reduce = useAppReducedMotion();
 
@@ -158,9 +162,14 @@ export function InlineResult({
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
   const rank = best.rank ?? 1;
+  // Adjustments are keyed by turn plus product below: a re-render of this
+  // turn (streaming updates, a parent re-render) keeps the element identity,
+  // so a term or visit count the person already chose is not reset, while a
+  // new turn mounts fresh from its own tool inputs.
   const medicalAdjustment =
     context?.kind === "medical" && best.category === "medical" && summary.offers.length > 1 ? (
       <InlineGpAdjustment
+        key={`${turnId ?? "turn"}-${best.productId}`}
         initial={context.gpVisitsPerYear}
         recorded={context.gpVisitsPerYear}
         offers={summary.offers}
@@ -229,15 +238,31 @@ export function InlineResult({
           )}
         </AnimatePresence>
 
+        {view === "month" && budgetZar !== undefined && (
+          <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
+        )}
+
         {medicalAdjustment}
         {context?.kind === "insurance" && (
-          <InlineInsuranceAdjustment key={best.productId} inputs={context} offer={best} />
+          <InlineInsuranceAdjustment
+            key={`${turnId ?? "turn"}-${best.productId}`}
+            inputs={context}
+            offer={best}
+          />
         )}
         {(context?.kind === "credit" || context?.kind === "home-loan") && (
-          <InlineLoanAdjustment key={best.productId} inputs={context} offer={best} />
+          <InlineLoanAdjustment
+            key={`${turnId ?? "turn"}-${best.productId}`}
+            inputs={context}
+            offer={best}
+          />
         )}
         {(context?.kind === "credit-card-payoff" || context?.kind === "credit-card-limit") && (
-          <InlineCardAdjustment key={best.productId} inputs={context} offer={best} />
+          <InlineCardAdjustment
+            key={`${turnId ?? "turn"}-${best.productId}`}
+            inputs={context}
+            offer={best}
+          />
         )}
 
         {hasActions && (

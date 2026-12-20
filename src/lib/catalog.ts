@@ -223,6 +223,14 @@ export const uiCatalog = defineCatalog(schema, {
       description:
         "The assumptions and caveats a tool returned for this turn, copied exactly, one string per item, at most six. items must be verbatim strings from a tool result's assumptions or caveats array; never write, shorten or invent one. Emit it once per turn, after the priced cards, when the turn priced something.",
     },
+    QuoteCheckCard: {
+      props: z.object({
+        productId: z.string().max(80),
+        category: z.enum(["medical", "insurance", "credit"]),
+      }),
+      description:
+        "A checkable 'Before you choose' list for one priced card: productId is that card's planId or offerId from this turn and category is its category. The questions are derived by the app from the rate table's declared gaps for that product, so never put questions, figures or any other text in this card. Emit it once, after the priced cards, only when the person asks what to confirm or check before choosing.",
+    },
     ChartCard: {
       props: z.object({
         title: z.string().max(80).optional(),

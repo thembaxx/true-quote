@@ -1,5 +1,6 @@
 "use client";
 import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
+import { ChipGroup } from "@/components/ui/ChipGroup";
 import { useState } from "react";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
@@ -26,20 +27,15 @@ export function InlineLoanAdjustment({
   }).options.find((o) => o.offerId === offer.productId);
   return (
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 p-3">
-      <label className="flex flex-wrap items-center justify-between gap-2">
-        Repayment term
-        <select
-          className="min-h-11 rounded-input bg-shell px-2"
+      <div className="flex flex-col gap-2">
+        <span className="text-callout">Repayment term</span>
+        <ChipGroup
+          label="Repayment term"
           value={termMonths}
-          onChange={(e) => setTerm(Number(e.target.value))}
-        >
-          {choices.map((n) => (
-            <option key={n} value={n}>
-              {n} months
-            </option>
-          ))}
-        </select>
-      </label>
+          options={choices.map((n) => ({ value: n, label: `${n} months` }))}
+          onChange={setTerm}
+        />
+      </div>
       <div role="status" className="mt-2 text-callout">
         {row ? (
           <>
