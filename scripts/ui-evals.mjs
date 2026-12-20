@@ -924,7 +924,7 @@ try {
         "local follow-up: zero model calls",
         `${requests.length - beforeCalls} calls`,
       );
-      await page.getByRole("button", { name: "Back to original answer ↑" }).click();
+      await page.getByRole("button", { name: "Back to original answer", exact: true }).click();
       await settle(page, 400);
       check((await firstCard.count()) > 0, "local follow-up: back returns to the original card");
 
