@@ -87,9 +87,6 @@ export const SAVED_CHECK_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 /** Six checks still list at a glance above a phone composer. */
 export const MAX_SAVED_CHECKS = 6;
 
-/** Counted turn ids kept per fingerprint: enough to make replays idempotent. */
-const MAX_COUNTED_TURNS = 50;
-
 const CATEGORIES: readonly SavedCheckCategory[] = ["medical", "insurance", "credit", "household"];
 
 const isCategory = (value: unknown): value is SavedCheckCategory =>
@@ -279,7 +276,8 @@ export function recordRepeatTurn(
     fillText: fingerprint.fillText,
     count: (existing?.count ?? 0) + 1,
     lastSeenAt: now,
-    countedTurnIds: [...(existing?.countedTurnIds ?? []), turnId].slice(-MAX_COUNTED_TURNS),
+    // Keep the IDs for as long as the count survives, including across reloads.
+    countedTurnIds: [...(existing?.countedTurnIds ?? []), turnId],
     dismissedAt: existing?.dismissedAt ?? null,
   };
   return { ...state, records: { ...state.records, [fingerprint.key]: record } };
@@ -452,7 +450,7 @@ function repeatRecordOf(value: unknown): RepeatRecord | null {
     fillText,
     count,
     lastSeenAt,
-    countedTurnIds: countedTurnIds.slice(-MAX_COUNTED_TURNS),
+    countedTurnIds,
     dismissedAt,
   };
 }

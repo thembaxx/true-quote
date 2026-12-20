@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SlidersHorizontal } from "@phosphor-icons/react";
-import { runMicroTool, type MicroToolId } from "@/lib/micro-tool";
+import { MICRO_TOOL_LABELS, runMicroTool, type MicroToolId } from "@/lib/micro-tool";
 import { formatZar } from "@/lib/engine/money";
 
 /**
@@ -20,15 +20,13 @@ export function MicroTool({
   planB: string;
 }) {
   const [visits, setVisits] = useState(4);
+  const label = MICRO_TOOL_LABELS[id];
   const result = runMicroTool(id, { planA, planB, visits });
   return (
-    <section
-      aria-label="GP visit cost explorer"
-      className="rounded-card border border-line bg-shell p-4"
-    >
+    <section aria-label={label} className="rounded-card border border-line bg-shell p-4">
       <header className="mb-2 flex items-center gap-2 text-body font-semibold">
         <SlidersHorizontal aria-hidden className="size-4" weight="bold" />
-        GP visit cost explorer
+        {label}
       </header>
       <label className="block text-footnote text-ink-muted">
         GP visits per year: {visits}

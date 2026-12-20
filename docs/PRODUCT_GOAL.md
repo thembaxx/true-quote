@@ -68,11 +68,15 @@ entry below, in the same change. That friction is the point.
 <!-- frozen-surface:start -->
 
 tools: calculateCreditCardOptions, calculateCreditOptions, calculateHomeLoanOptions, planHousehold, planMedicalYear, searchCreditCards, searchInsuranceQuotes, searchMedicalPlans, simulateOutOfPocket
-components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, InsuranceCard, IntakeCard, MedicalAidCard, MetricCard, PersonalLoanCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
+components: ActionButton, AnnualCostCard, CaveatsCard, ChartCard, CompareTableCard, CreditCardLimitCard, CreditCardPayoffCard, HomeLoanCard, InsuranceCard, IntakeCard, MedicalAidCard, MetricCard, MicroToolCard, PersonalLoanCard, RefineButton, ScenarioSimulatorCard, SectionGrid, UnavailableCard
 <!-- frozen-surface:end -->
 
 ## Decision log
 
+- 2026-12-20 — Added the existing `MicroToolCard` to the frozen inventory.
+  It compares two medical plans from a prior search as the reader adjusts
+  annual GP visits. The engine calculates the figures. The tool list and
+  public release gates remain unchanged.
 - 2026-12-13 — Operator-directed roadmap unlock on branch
   `feat/roadmap-q1-2027-unlock` (plan 037): implementation of every
   buildable Stream B/C item and the shipping-safety machinery was directed

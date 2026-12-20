@@ -189,6 +189,18 @@ describe("saved-check fingerprints", () => {
 });
 
 describe("repeat counting and the offer", () => {
+  it("ignores the first turn replayed after 51 distinct turns and a reload", () => {
+    const fingerprint = fingerprintOf(medicalCall());
+    const state = countedState(51);
+    const store = storage();
+    assert.equal(writeSavedChecksState(store, state), true);
+    const restored = readSavedChecksState(store, NOW + 51);
+    for (const snapshot of [state, restored]) {
+      assert.equal(snapshot.records[fingerprint.key].count, 51);
+      assert.equal(recordRepeatTurn(snapshot, fingerprint, "turn-0", NOW + 52), snapshot);
+    }
+  });
+
   it("counts a turn once, however often it is recorded", () => {
     const fingerprint = fingerprintOf(medicalCall());
     const once = recordRepeatTurn(emptySavedChecksState(), fingerprint, "turn-1", NOW);

@@ -206,7 +206,14 @@ export function readSavedQuotes(
   now: number = Date.now(),
 ): SavedQuote[] {
   try {
-    const raw = storage.getItem(savedQuotesStorageKey());
+    return parseSavedQuotes(storage.getItem(savedQuotesStorageKey()), now);
+  } catch {
+    return [];
+  }
+}
+
+function parseSavedQuotes(raw: string | null, now: number): SavedQuote[] {
+  try {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -229,6 +236,18 @@ export function readSavedQuotes(
   } catch {
     return [];
   }
+}
+
+/** Apply one edit to the latest device shelf inside the caller's exclusive lock.
+ * A failed read must never be mistaken for an empty shelf during a write. */
+export function updateSavedQuotes(
+  storage: SavedQuoteStorage,
+  edit: (latest: SavedQuote[]) => SavedQuote[],
+  now: number = Date.now(),
+): SavedQuote[] | null {
+  const latest = parseSavedQuotes(storage.getItem(savedQuotesStorageKey()), now);
+  const next = edit(latest);
+  return writeSavedQuotes(storage, next) ? next : null;
 }
 
 /**

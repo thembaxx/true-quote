@@ -15,6 +15,7 @@ import {
   removeSavedQuote,
   savedQuoteKey,
   savedQuotesStorageKey,
+  updateSavedQuotes,
   writeSavedQuotes,
 } from "@/lib/saved-quotes";
 
@@ -286,6 +287,25 @@ const CASES = [
 ];
 
 describe("saved quotes", () => {
+  it("preserves both saves when two tabs started with an empty shelf", () => {
+    const store = storage();
+    const a = quote();
+    const b = quote({ productId: "plan-b" });
+    updateSavedQuotes(store, (latest) => addSavedQuote(latest, a));
+    updateSavedQuotes(store, (latest) => addSavedQuote(latest, b));
+    assert.deepEqual(readSavedQuotes(store), [b, a]);
+  });
+
+  it("does not restore a removed quote when a second tab saves another", () => {
+    const store = storage();
+    const a = quote();
+    const b = quote({ productId: "plan-b" });
+    writeSavedQuotes(store, [a]);
+    updateSavedQuotes(store, (latest) => removeSavedQuote(latest, savedQuoteKey(a)));
+    updateSavedQuotes(store, (latest) => addSavedQuote(latest, b));
+    assert.deepEqual(readSavedQuotes(store), [b]);
+  });
+
   for (const [name, fn] of CASES) {
     it(name, fn);
   }

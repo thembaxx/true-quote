@@ -13,7 +13,8 @@
  */
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 
-export type ScenarioStatus = "pristine" | "editing" | "submitted" | "completed" | "stale";
+const SCENARIO_STATUSES = ["pristine", "editing", "submitted", "completed", "stale"] as const;
+export type ScenarioStatus = (typeof SCENARIO_STATUSES)[number];
 
 export type ScenarioScope = "premium_plus_gp";
 
@@ -188,7 +189,12 @@ export function isScenarioState(value: unknown): value is ScenarioState {
   if (typeof (baseline as ScenarioBaseline).scope !== "string") return false;
   if (typeof (baseline as ScenarioBaseline).inputs !== "object") return false;
   if (typeof candidate.draft !== "object" || candidate.draft === null) return false;
-  if (typeof candidate.revision !== "number" || !Number.isFinite(candidate.revision)) return false;
-  if (typeof candidate.status !== "string") return false;
+  if (
+    typeof candidate.revision !== "number" ||
+    !Number.isSafeInteger(candidate.revision) ||
+    candidate.revision < 0
+  )
+    return false;
+  if (!candidate.status || !SCENARIO_STATUSES.includes(candidate.status)) return false;
   return true;
 }

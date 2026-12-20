@@ -23,6 +23,16 @@ const baseline: ScenarioBaseline = {
 };
 
 describe("scenario state machine", () => {
+  it.each([-1, 0.5, Number.MAX_SAFE_INTEGER + 1])("rejects stored revision %s", (revision) => {
+    const stored = { ...createScenarioState(baseline), revision };
+    expect(restoreScenario(stored, baseline, baseline.ids)).toBeNull();
+  });
+
+  it("rejects unknown stored statuses", () => {
+    const stored = { ...createScenarioState(baseline), status: "unknown" };
+    expect(restoreScenario(stored, baseline, baseline.ids)).toBeNull();
+  });
+
   it("starts the draft equal to the recorded baseline", () => {
     const state = createScenarioState(baseline);
     expect(state.draft).toEqual({ gpVisitsPerYear: 4 });

@@ -120,7 +120,8 @@ import {
   readSavedQuotes,
   removeSavedQuote,
   savedQuoteKey,
-  writeSavedQuotes,
+  savedQuotesStorageKey,
+  updateSavedQuotes,
   type SavedQuote,
 } from "@/lib/saved-quotes";
 import {
@@ -489,9 +490,9 @@ function DeskSession({ switched }: { switched: boolean }) {
       if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
     };
   }, [lockOpen, saveToast]);
-  // The shelf is written from event handlers, not from an effect, so the ref is the
-  // current list even when two saves land in the same tick.
+  // Keep edits in memory if device storage refuses access during this session.
   const savedRef = useRef<SavedQuote[]>([]);
+  const memoryOnly = useRef(false);
   // The evidence behind the quote that is open right now, kept so a saved quote can
   // be proposed again later against the same turn or the same live inputs.
   const quoteEvidence = useRef<LockEvidence | undefined>(undefined);
@@ -517,18 +518,24 @@ function DeskSession({ switched }: { switched: boolean }) {
     };
   }, []);
 
-  // The compare shelf is device-wide now, so it is read once after mount: the
-  // server render has no storage and must not guess at it.
+  // Read the current value even for delayed events from another tab.
   useEffect(() => {
-    let loaded: SavedQuote[] = [];
-    try {
-      loaded = readSavedQuotes(window.localStorage);
-    } catch {
-      loaded = [];
-    }
-    savedRef.current = loaded;
-    // oxlint-disable-next-line react/set-state-in-effect -- reading external storage, not deriving state
-    setSaved(loaded);
+    const refresh = (event?: StorageEvent) => {
+      if (
+        memoryOnly.current ||
+        (event && event.key !== null && event.key !== savedQuotesStorageKey())
+      )
+        return;
+      try {
+        savedRef.current = readSavedQuotes(window.localStorage);
+        setSaved(savedRef.current);
+      } catch {
+        // Storage may be unavailable in private mode.
+      }
+    };
+    refresh();
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
   }, []);
 
   // The last-ask fast path reads the same device-wide store once after
@@ -705,13 +712,27 @@ function DeskSession({ switched }: { switched: boolean }) {
     setOnboardingOpen(true);
   }, [onboardingInitial]);
 
-  const commitSaved = useCallback((next: SavedQuote[]) => {
-    savedRef.current = next;
-    setSaved(next);
-    try {
-      writeSavedQuotes(window.localStorage, next);
-    } catch {
-      // A refused store only costs the shelf after a reload, not this page.
+  const commitSaved = useCallback((edit: (latest: SavedQuote[]) => SavedQuote[]) => {
+    const commit = () => {
+      let next: SavedQuote[] | null = null;
+      if (!memoryOnly.current) {
+        try {
+          next = updateSavedQuotes(window.localStorage, edit);
+        } catch {
+          // Access to localStorage itself can throw.
+        }
+      }
+      if (!next) {
+        memoryOnly.current = true;
+        next = edit(savedRef.current);
+      }
+      savedRef.current = next;
+      setSaved(next);
+    };
+    if (navigator.locks) {
+      void navigator.locks.request(savedQuotesStorageKey(), commit).catch(commit);
+    } else {
+      commit();
     }
   }, []);
 
@@ -1035,24 +1056,21 @@ function DeskSession({ switched }: { switched: boolean }) {
         ...(candidate.decisionId ? { decisionId: candidate.decisionId } : {}),
         ...(evidence ? { evidence } : {}),
       };
-      commitSaved(addSavedQuote(savedRef.current, entry));
+      commitSaved((latest) => addSavedQuote(latest, entry));
       setSaveToast({ key: savedQuoteKey(entry), provider: entry.provider, name: entry.name });
     },
     [commitSaved],
   );
 
   const unsaveQuote = useCallback(
-    (key: string) => commitSaved(removeSavedQuote(savedRef.current, key)),
+    (key: string) => commitSaved((latest) => removeSavedQuote(latest, key)),
     [commitSaved],
   );
 
   const keepOnlySaved = useCallback(
     (_keep: SavedQuote, drop: SavedQuote[]) => {
-      commitSaved(
-        drop.reduce(
-          (list, quote) => removeSavedQuote(list, savedQuoteKey(quote)),
-          savedRef.current,
-        ),
+      commitSaved((latest) =>
+        drop.reduce((list, quote) => removeSavedQuote(list, savedQuoteKey(quote)), latest),
       );
     },
     [commitSaved],
@@ -1066,11 +1084,11 @@ function DeskSession({ switched }: { switched: boolean }) {
   }, [saveToast, unsaveQuote]);
 
   const restoreSavedQuote = useCallback(
-    (quote: SavedQuote) => commitSaved(addSavedQuote(savedRef.current, quote)),
+    (quote: SavedQuote) => commitSaved((latest) => addSavedQuote(latest, quote)),
     [commitSaved],
   );
 
-  const clearSaved = useCallback(() => commitSaved([]), [commitSaved]);
+  const clearSaved = useCallback(() => commitSaved(() => []), [commitSaved]);
 
   // The ref is the current saved-check state even when a recording, a save and
   // a dismiss land in the same tick; an unchanged state writes nothing.
