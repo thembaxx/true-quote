@@ -1,7 +1,7 @@
 "use client";
 import { useReading } from "./ReadingPreferences";
 import { signal } from "@/lib/quality";
-import { FilePdf, SpinnerGap } from "@phosphor-icons/react";
+import { Check, FilePdf, SpinnerGap } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readQuoteFile, type Candidate } from "@/lib/import-quote";
 import { readRand } from "@/lib/entry-values";
@@ -360,7 +360,13 @@ export function ImportQuote({
                         );
                       }}
                     >
-                      {applied[key] === index && <span className="confirmed inline-block">✓ </span>}
+                      {applied[key] === index && (
+                        <Check
+                          aria-hidden
+                          className="confirmed inline-block size-4"
+                          weight="bold"
+                        />
+                      )}
                       {key === "baseline" ? "Use as current payment" : "Use as my limit"}
                     </button>
                   ) : (

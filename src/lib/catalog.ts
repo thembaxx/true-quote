@@ -257,6 +257,14 @@ export const uiCatalog = defineCatalog(schema, {
       description:
         "A follow-up that sends promptText as the person's next message when pressed (the refineQuery action). promptText asks the closest tool a natural next question, such as simulating a scenario on this plan or re-pricing with a lower excess; it must contain no figure the tools in this turn did not return. Emit at most three, after the answer and outside any SectionGrid. Bind press to the refineQuery action with the same promptText.",
     },
+    MicroToolCard: {
+      props: z.object({
+        planA: z.string().max(80),
+        planB: z.string().max(80),
+      }),
+      description:
+        "An interactive GP-visit cost explorer comparing two medical plans. planA and planB are plan ids from a prior searchMedicalPlans result. Figures come from the engine, not the model.",
+    },
     UnavailableCard: {
       props: z.object({
         title: z.string().max(60),

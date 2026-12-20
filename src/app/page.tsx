@@ -12,7 +12,7 @@ import {
 } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { Check, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowDown, Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
@@ -98,6 +98,7 @@ import {
   type Profile,
 } from "@/lib/profile";
 import { readLastAsk, writeLastAsk } from "@/lib/last-ask";
+import { inferCategory, writeLastIntent } from "@/lib/last-intent";
 import {
   calibrationToSearchParams,
   ONBOARDING_DRAFT_KEY,
@@ -1270,6 +1271,15 @@ function DeskSession({ switched }: { switched: boolean }) {
       } catch {
         // A refused store only costs the fast path, not this comparison.
       }
+      try {
+        writeLastIntent({
+          question: text.trim(),
+          category: inferCategory(text),
+          savedAt: Date.now(),
+        });
+      } catch {
+        // Personalization is optional; never block a comparison.
+      }
       if (!once) absorbStatedProfile(text);
       const stated = statedIntakeAnswers(text);
       // Don't append an older value for a field the current prompt explicitly supplies.
@@ -1873,7 +1883,8 @@ function DeskSession({ switched }: { switched: boolean }) {
                               className="mx-auto block min-h-11 rounded-full bg-shell px-4 text-body text-accent"
                               onClick={jumpToLatest}
                             >
-                              New answer below ↓
+                              New answer below
+                              <ArrowDown aria-hidden className="inline size-4" weight="bold" />
                             </button>
                           )}
                           {branches.length > 1 && chatId && (

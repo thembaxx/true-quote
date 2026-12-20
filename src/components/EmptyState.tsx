@@ -27,6 +27,7 @@ import {
   usePointerSheen,
 } from "./motion/primitives";
 import { Segmented } from "./ui/Segmented";
+import { RecentIntentNudge } from "./RecentIntentNudge";
 
 const examples = {
   popular: [
@@ -73,6 +74,9 @@ export function EmptyState({
         <EditorialWords text="What are you comparing?" />
       </h1>
       <EditorialReveal delay={0.08}>{composer}</EditorialReveal>
+      <EditorialReveal delay={0.1}>
+        <RecentIntentNudge />
+      </EditorialReveal>
       <EditorialReveal delay={0.12}>
         <Segmented<keyof typeof examples>
           label="Comparison category"

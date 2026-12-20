@@ -11,6 +11,7 @@ import { formatZar } from "@/lib/engine/money";
 import { compareTurnSummaries } from "@/lib/turn-summary";
 import { RateCardNote } from "./RateCardNote";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { ArrowUp } from "@phosphor-icons/react";
 import { PlanPicker } from "./PlanPicker";
 import { OfferPair } from "./OfferPair";
 import dynamic from "next/dynamic";
@@ -499,7 +500,8 @@ export function FocusedAnswer({
             node?.scrollIntoView({ block: "start" });
           }}
         >
-          Back to original answer ↑
+          Back to original answer
+          <ArrowUp aria-hidden className="inline size-4" weight="bold" />
         </button>
       )}
     </section>

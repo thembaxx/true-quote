@@ -117,7 +117,7 @@ describe("desk", () => {
     await screen.getByRole("button", "Send and compare").click();
     await expect(screen.getByText("Compare catches across options")).toBeVisible();
     await app.open("/");
-    await screen.getByRole("button", "Back to original answer ↑").click();
+    await screen.getByRole("button", "Back to original answer").click();
     await screen.getByRole("button", "Compare all 5 options").click();
     await expect(
       screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
