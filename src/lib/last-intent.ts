@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const KEY = "tq:last-intent";
 
@@ -33,17 +33,66 @@ export function readLastIntent(): LastIntent | null {
 
 export function writeLastIntent(intent: LastIntent): void {
   if (typeof window === "undefined") return;
+  const serialized = JSON.stringify(intent);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(intent));
+    window.localStorage.setItem(KEY, serialized);
   } catch {
     // ignore quota / privacy errors
   }
+  cachedRaw = serialized;
+  cachedIntent = intent;
+  notify();
+}
+
+type Listener = () => void;
+
+const listeners = new Set<Listener>();
+let cachedRaw: string | null | undefined;
+let cachedIntent: LastIntent | null = null;
+
+function notify(): void {
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: Listener): () => void {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== null && event.key !== KEY) return;
+    notify();
+  };
+  try {
+    window.addEventListener("storage", onStorage);
+  } catch {
+    // No window (tests, prerender): in-page writes still notify.
+  }
+  return () => {
+    listeners.delete(listener);
+    try {
+      window.removeEventListener("storage", onStorage);
+    } catch {
+      // Nothing to remove.
+    }
+  };
+}
+
+function getSnapshot(): LastIntent | null {
+  if (typeof window === "undefined") return null;
+  let raw: string | null;
+  try {
+    raw = window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+  if (raw === cachedRaw) return cachedIntent;
+  cachedRaw = raw;
+  cachedIntent = readLastIntent();
+  return cachedIntent;
+}
+
+function getServerSnapshot(): null {
+  return null;
 }
 
 export function useLastIntent(): LastIntent | null {
-  const [value, setValue] = useState<LastIntent | null>(null);
-  useEffect(() => {
-    setValue(readLastIntent());
-  }, []);
-  return value;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
