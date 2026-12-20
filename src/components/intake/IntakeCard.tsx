@@ -559,7 +559,7 @@ export function IntakeCard({
             transition={stepTransition}
             className="flex flex-col gap-4"
           >
-            <h3 className="text-title-3 font-bold text-ink">No extra details needed</h3>
+            <h3 className="text-title-3 font-semibold text-ink">No extra details needed</h3>
             <div className="flex items-center gap-2 pt-1">
               <Button
                 fullWidth

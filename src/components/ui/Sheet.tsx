@@ -49,6 +49,7 @@ export function Sheet({
   snap = "auto",
   hideHeaderTitle = false,
   compactHeader = false,
+  sidebar = false,
   footer,
 }: {
   open: boolean;
@@ -68,10 +69,14 @@ export function Sheet({
   hideHeaderTitle?: boolean;
   /** Let the sticky title double as the mobile drag handle. */
   compactHeader?: boolean;
+  sidebar?: boolean;
   /** Pinned action bar at the sheet's foot, below the scroll area, so the
    * primary action stays reachable at any scroll depth. */
   footer?: ReactNode;
 }) {
+  const slideFromSide =
+    sidebar && typeof window !== "undefined" && window.matchMedia?.("(min-width: 640px)")?.matches;
+  const travel = slideFromSide ? { x: "100%" } : { y: "12%" };
   const gesture = useRef<{
     id: number;
     start: number;
@@ -257,6 +262,7 @@ export function Sheet({
               }}
               className="fixed inset-x-0 bottom-0 top-auto z-50 mx-auto my-0 flex w-full max-w-[600px] flex-col border-0 bg-transparent p-0 shadow-none outline-none outline-transparent sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4"
               data-snap={snap}
+              data-sidebar={sidebar || undefined}
               style={{ outline: "none" }}
             >
               {/* layoutRoot: this subtree lives inside the fixed dialog, so
@@ -267,12 +273,12 @@ export function Sheet({
                   arrived. */}
               <motion.div
                 layoutRoot
-                initial={reduced ? false : { opacity: 0, y: 10, scale: 0.99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={reduced ? false : { opacity: 0, ...travel }}
+                animate={{ opacity: 1, x: "0%", y: "0%" }}
                 exit={
                   reduced
                     ? { opacity: 0, transition: { duration: 0 } }
-                    : { opacity: 0, y: 10, scale: 0.99, transition: spring.snappy }
+                    : { opacity: 0, ...travel, transition: spring.snappy }
                 }
                 transition={spring.gentle}
                 className="w-full"
@@ -336,7 +342,7 @@ export function Sheet({
                         )}
                         <Dialog.Title
                           className={
-                            hideHeaderTitle ? "sr-only" : "text-title-3 font-bold text-ink"
+                            hideHeaderTitle ? "sr-only" : "text-title-3 font-semibold text-ink"
                           }
                         >
                           {title}

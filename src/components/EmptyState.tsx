@@ -21,11 +21,9 @@ import {
   AnimatedList,
   AnimatedListItem,
   EditorialReveal,
-  EditorialWords,
-  PointerSheen,
   useAppReducedMotion,
-  usePointerSheen,
 } from "./motion/primitives";
+import { BrandMark } from "./brand";
 import { Segmented } from "./ui/Segmented";
 import { RecentIntentNudge } from "./RecentIntentNudge";
 
@@ -63,17 +61,15 @@ export function EmptyState({
 }) {
   const [category, setCategory] = useState<keyof typeof examples>("popular");
   const reduce = useAppReducedMotion();
-  const sheen = usePointerSheen();
 
   return (
-    <section className="mx-auto w-full max-w-[36rem]">
-      <h1
-        id="start-heading"
-        className="mb-5 text-balance text-title-1 font-semibold text-ink sm:mb-7 sm:text-large-title"
-      >
-        <EditorialWords text="What are you comparing?" />
-      </h1>
-      <EditorialReveal delay={0.08}>{composer}</EditorialReveal>
+    <section className="desk-welcome mx-auto w-full max-w-[34rem]">
+      <div className="welcome-intro">
+        <BrandMark className="welcome-mark size-14" />
+        <h1 id="start-heading" className="welcome-title">
+          <span>What are you</span> <em>comparing?</em>
+        </h1>
+      </div>
       <EditorialReveal delay={0.1}>
         <RecentIntentNudge />
       </EditorialReveal>
@@ -90,17 +86,12 @@ export function EmptyState({
           ]}
         />
       </EditorialReveal>
-      <div className="min-h-70">
-        <div
-          {...sheen}
-          data-sheen-host=""
-          className="relative mt-2.5 overflow-hidden rounded-card border border-line/80 bg-shell/90 p-1.5"
-        >
-          <PointerSheen />
-          <AnimatePresence mode="popLayout" initial={false}>
+      <div>
+        <div className="mt-2">
+          <AnimatePresence mode="popLayout">
             <AnimatedList
               key={category}
-              stagger={0.035}
+              stagger={0.045}
               role="group"
               aria-label="Example comparisons"
               className="relative z-10 divide-y divide-line/60"
@@ -113,11 +104,11 @@ export function EmptyState({
                     whileTap={!ready || reduce ? undefined : press}
                     transition={spring.snappy}
                     onClick={() => dispatchFillIntent(prompt)}
-                    className="group flex min-h-14 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-callout font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                    className="group flex min-h-15 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                   >
                     <span
                       aria-hidden
-                      className="grid size-9 shrink-0 place-items-center rounded-control bg-inset text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
+                      className="grid size-9 shrink-0 place-items-center rounded-control text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
                     >
                       <Icon className="size-4.5" weight="regular" />
                     </span>
@@ -156,6 +147,7 @@ export function EmptyState({
         </motion.button>
       )}
       {recent}
+      <div className="welcome-composer">{composer}</div>
     </section>
   );
 }

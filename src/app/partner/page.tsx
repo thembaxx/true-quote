@@ -15,7 +15,7 @@ export default function PartnerPage() {
   return (
     <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 py-8 text-ink">
       <p className="font-medium text-accent">QuoteDesk</p>
-      <h1 className="text-title-1 font-bold">Review together</h1>
+      <h1 className="text-title-1 font-semibold">Review together</h1>
       {key === null ? (
         // Same box as the resolved paragraph (two-line reserve): the
         // bare text node let the column shrink-wrap around "Opening…"

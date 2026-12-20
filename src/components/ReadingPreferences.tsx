@@ -112,7 +112,7 @@ export function ReadingPreferences() {
   return (
     <section aria-labelledby="menu-reading" className="flex flex-col gap-3">
       <div>
-        <h3 id="menu-reading" className="font-sans text-title-3 font-bold text-ink">
+        <h3 id="menu-reading" className="font-sans text-title-3 font-semibold text-ink">
           Reading &amp; language
         </h3>
         <p className="mt-1 text-footnote text-ink-muted">

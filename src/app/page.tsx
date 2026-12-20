@@ -39,6 +39,7 @@ const CompareSavedSheet = dynamic(() =>
 import { BrandMark, Wordmark } from "@/components/brand";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
+import { captureWelcome, enterFirstTurn } from "@/components/motion/first-turn";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { useReading } from "@/components/ReadingPreferences";
@@ -1228,6 +1229,7 @@ function DeskSession({ switched }: { switched: boolean }) {
 
   // A typed question that can be answered locally for the selected offer may
   // use that selection. Named offers, new prices and explicit references win.
+  const welcomeOrigin = useRef<ReturnType<typeof captureWelcome>>(null);
   const submitIntent = useCallback(
     (question: string, reply?: ReplyTarget, once = false) => {
       const source = [...messages].reverse().find((m) => m.role === "assistant" && !focusOf(m));
@@ -1277,6 +1279,7 @@ function DeskSession({ switched }: { switched: boolean }) {
         dispatchFillIntent(text);
         return;
       }
+      if (!messages.length) welcomeOrigin.current = captureWelcome();
       void import("@/components/AssistantReply");
       void loadBuildSpec();
       shouldScroll.current = true;
@@ -1453,13 +1456,13 @@ function DeskSession({ switched }: { switched: boolean }) {
       const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
       const latest = turns[turns.length - 1];
       if (latest) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reduced = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         latest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
       }
       shouldScroll.current = false;
     });
     return () => cancelAnimationFrame(frame);
-  }, [messages]);
+  }, [messages, lite]);
 
   // Re-runs the last turn instead of asking the user to retype their intent.
   const retry = useCallback(async () => {
@@ -1499,7 +1502,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   const openWhatIf = useCallback(() => {
     if (!whatIfMessage) return;
     if (window.matchMedia("(min-width: 768px)").matches) {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       dispatchOpenWhatIf(whatIfMessage.id);
       // Let the disclosure commit before calculating the scroll range.
       requestAnimationFrame(() => {
@@ -1512,18 +1515,23 @@ function DeskSession({ switched }: { switched: boolean }) {
       return;
     }
     setWhatIfOpen(true);
-  }, [whatIfMessage]);
+  }, [whatIfMessage, lite]);
 
   const jumpToLatest = useCallback(() => {
     const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     turns[turns.length - 1]?.scrollIntoView({
       behavior: reduced ? "auto" : "smooth",
       block: "start",
     });
-  }, []);
+  }, [lite]);
 
   const hasMessages = messages.length > 0;
+  useLayoutEffect(() => {
+    if (!hasMessages) return;
+    enterFirstTurn(welcomeOrigin.current);
+    welcomeOrigin.current = null;
+  }, [hasMessages]);
   useEffect(() => {
     if (!chatId || !hasMessages || !restored) return;
     const save = () => {
@@ -1623,11 +1631,12 @@ function DeskSession({ switched }: { switched: boolean }) {
               </ReplyRecovery>
             )}
             <div
+              data-welcome={!hasMessages || undefined}
               data-lite={lite || undefined}
               data-large={large || undefined}
               data-contrast={contrast || undefined}
               className={
-                "flex min-h-dvh flex-col bg-page text-ink" +
+                "desk-stage flex min-h-dvh flex-col bg-page text-ink" +
                 (canvas ? " min-[1200px]:mr-[26rem]" : "")
               }
             >
@@ -1727,12 +1736,12 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 id={"question-" + message.id}
                                 tabIndex={-1}
                                 data-user-turn
-                                initial={isLatest ? { opacity: 0, y: 6 } : false}
+                                initial={isLatest ? { opacity: 0, y: 14, scale: 0.96 } : false}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 transition={spring.snappy}
-                                className={`flex w-full scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                                className={`flex w-full origin-bottom-right scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                               >
-                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
+                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-accent-fill px-4 py-3 text-pretty text-body text-on-accent sm:max-w-[min(78%,40rem)]">
                                   {keepMoneyTogether(userFacingText(text))}
                                 </p>
                               </motion.div>
@@ -1853,10 +1862,18 @@ function DeskSession({ switched }: { switched: boolean }) {
                           !stoppedEmpty && (
                             <p
                               role="status"
-                              className="rounded-row border border-line bg-shell px-4 py-3 text-footnote text-ink-muted "
+                              className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
                             >
                               Stopped before the check finished. Nothing from this turn can be
                               shortlisted.
+                              <button
+                                type="button"
+                                disabled={retrying}
+                                onClick={retry}
+                                className="min-h-11 font-semibold text-accent"
+                              >
+                                {retrying ? "Retrying" : "Try again"}
+                              </button>
                             </p>
                           )}
                         {stoppedEmpty && (
@@ -1937,6 +1954,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                               {saveToast && !lockOpen && (
                                 <motion.div
                                   key="save-toast"
+                                  data-save-confirmation=""
                                   role="status"
                                   initial={{ opacity: 0, y: 8, scale: 0.98 }}
                                   animate={{ opacity: 1, y: 0, scale: 1 }}

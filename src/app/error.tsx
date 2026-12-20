@@ -30,7 +30,7 @@ export default function DeskError({
             Run interrupted
           </span>
           <div className="flex flex-col gap-1.5">
-            <h1 className="font-sans text-title-2 font-bold text-ink">
+            <h1 className="font-sans text-title-2 font-semibold text-ink">
               We couldn’t show your comparison
             </h1>
           </div>

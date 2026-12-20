@@ -28,7 +28,7 @@ export function ContactConsent({
 }) {
   return (
     <div>
-      <p className="text-title-3 font-bold text-ink">{heading}</p>
+      <p className="text-title-3 font-semibold text-ink">{heading}</p>
 
       <dl className="mt-4 divide-y divide-line overflow-hidden rounded-card border border-line bg-surface-raised">
         {lines.map((line) => (

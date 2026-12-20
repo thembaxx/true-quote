@@ -697,7 +697,7 @@ export function SectionGrid({
           <header className="flex flex-col gap-1.5 px-1">
             <div className="min-w-0">
               {heading && (
-                <h2 className="text-balance font-sans text-title-3 font-bold text-ink">
+                <h2 className="text-balance font-sans text-title-3 font-semibold text-ink">
                   <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                   <span className="hidden min-[360px]:inline">{displayHeading}</span>
                 </h2>
@@ -963,7 +963,7 @@ export function SectionGrid({
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
-              <p className="text-title-3 font-bold text-ink">Nothing matched these details</p>
+              <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
             </div>
             <motion.button
               type="button"

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Check } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
-import { PointerSheen, useAppReducedMotion, usePointerSheen } from "@/components/motion/primitives";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -72,7 +72,7 @@ export function InlineResult({
   adaptiveGp?: boolean;
 }) {
   const reduce = useAppReducedMotion();
-  const sheen = usePointerSheen();
+
   const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
   const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
   const hasAnnual = Boolean(
@@ -179,14 +179,12 @@ export function InlineResult({
       animate={settled}
       transition={spring.gentle}
       data-surface="reply"
-      {...sheen}
-      className="card-specular relative flex w-full max-w-[34rem] flex-col rounded-card border border-line/85 bg-shell p-4 shadow-rest gap-3 max-[379px]:gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 @min-[48rem]:p-5 dark:border-line"
+      className="relative flex w-full max-w-[34rem] flex-col gap-4 max-[379px]:gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 "
     >
-      <PointerSheen />
       <div className="relative z-10 flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
         <QuoteLead offer={best}>
           {summary.count > 1 && (
-            <div data-rank-caption="" className="text-right text-caption text-ink-subtle">
+            <div data-rank-caption="" className="text-right text-footnote text-ink-subtle">
               <span className="block font-medium text-ink-muted">
                 {summary.basis === "rank" ? "Top ranked" : "Lowest price"}
               </span>

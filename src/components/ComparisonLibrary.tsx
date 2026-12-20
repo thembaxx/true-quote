@@ -51,11 +51,17 @@ function archivePreview(a: ReturnType<typeof archives>[number]) {
     return { description: "Open to review", needsRecheck: false, hasDecision: false };
   }
 }
-export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean }) {
+export function ComparisonLibrary({
+  recentOnly = false,
+  onReturn,
+}: {
+  recentOnly?: boolean;
+  onReturn?: () => void;
+}) {
   const [query, search] = useState("");
   const [category, filter] = useState("");
   const [items, setItems] = useState(archives);
-  const [expanded, expand] = useState(false);
+  const [expanded, expand] = useState(Boolean(onReturn));
   const [status, setStatus] = useState("");
   const previews = useMemo(
     () => new Map(expanded ? items.map((item) => [item.root, archivePreview(item)] as const) : []),
@@ -65,7 +71,17 @@ export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean
   const [error, setError] = useState("");
   if (!items.length) {
     return recentOnly ? null : (
-      <p className="text-body text-ink-muted">No saved comparisons. Start one from the desk.</p>
+      <div className="space-y-3 py-3">
+        <p className="text-title-3 font-semibold text-ink">No saved comparisons</p>
+        <p className="text-body text-ink-muted">
+          Comparisons saved on this device will appear here.
+        </p>
+        {onReturn && (
+          <Button variant="secondary" onClick={onReturn}>
+            Back to the desk
+          </Button>
+        )}
+      </div>
     );
   }
   function open(a: (typeof items)[number]) {
@@ -136,6 +152,7 @@ export function ComparisonLibrary({ recentOnly = false }: { recentOnly?: boolean
       <Accordion
         type="single"
         collapsible
+        defaultValue={onReturn ? "saved" : undefined}
         onValueChange={(value) => expand(Boolean(value))}
         className="review-disclosure relative mx-auto mt-4 w-full max-w-[36rem] text-body text-ink"
       >

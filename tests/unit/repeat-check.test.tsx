@@ -35,6 +35,32 @@ const CHECK: SavedCheck = {
 };
 
 describe("IntentBar saved checks", () => {
+  it("opens options from the keyboard and restores focus without losing a multiline draft", () => {
+    stubMatchMedia();
+    const onSubmit = vi.fn();
+    render(
+      <IntentBar
+        busy={false}
+        streaming={false}
+        savedChecks={[CHECK]}
+        onSubmit={onSubmit}
+        onStop={() => {}}
+      />,
+    );
+    const field = screen.getByLabelText("What are you comparing?") as HTMLTextAreaElement;
+    const draft = "Compare medical aid\nShow the co-payments";
+    fireEvent.change(field, { target: { value: draft } });
+    fireEvent.keyDown(field, { key: "ArrowUp", altKey: true });
+    const options = screen.getByRole("button", { name: "Composer options" });
+    expect(options.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(options);
+    fireEvent.keyDown(options, { key: "Escape" });
+    expect(options.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(options);
+    expect(field.value).toBe(draft);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("fills the composer from the menu without sending", async () => {
     stubMatchMedia();
     const onSubmit = vi.fn();

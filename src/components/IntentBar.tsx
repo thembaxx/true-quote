@@ -32,7 +32,8 @@ import {
   Stop,
   X,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useAppReducedMotion } from "./motion/primitives";
+import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { useVoice, VoiceSettings } from "./Voice";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
@@ -215,6 +216,7 @@ export function IntentBar({
   // day-level truth, and render stays free of impure calls.
   const [mountedAt] = useState(() => Date.now());
   const checksRef = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<HTMLButtonElement>(null);
   const bookmarkRef = useRef<HTMLButtonElement>(null);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -222,7 +224,7 @@ export function IntentBar({
   const statusId = useId();
   const pickerListId = useId();
   const [pickerActive, setPickerActive] = useState<{ key: string; id: string } | null>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useAppReducedMotion();
   const fillTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Visual-only typewriter prefix while a fill types in. The textarea
   // itself always holds the full value from the first tick, so a screen
@@ -456,7 +458,7 @@ export function IntentBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const field = fieldRef.current;
     if (!field) return;
     if (!value) {
@@ -465,7 +467,11 @@ export function IntentBar({
     }
     field.style.height = "auto";
     field.style.height = `${Math.min(field.scrollHeight, MAX_FIELD_HEIGHT)}px`;
-  }, [value]);
+    // A filled shortcut may add several lines below the fold on a small phone.
+    if (dock === "inline" && field === document.activeElement) {
+      field.form?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [dock, value, compact]);
 
   const picker = useMemo(
     () =>
@@ -544,11 +550,19 @@ export function IntentBar({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === "ArrowUp" && event.altKey && hasExtras && !busy) {
+      event.preventDefault();
+      setExtrasOpen(true);
+      optionsRef.current?.focus();
+      return;
+    }
     // Any key is the user taking over mid-fill: stop the overlay so caret
     // navigation is visible again (arrow/Home keys never fire onChange).
     stopFill();
     if (picker) {
       if (event.key === "Escape") {
+        event.preventDefault();
         setPickerActive(null);
         setValue(picker.dismissText);
         return;
@@ -589,6 +603,39 @@ export function IntentBar({
   // focus the (already mounted) field inside the tap's own gesture so the
   // keyboard still comes up.
   const focusField = () => fieldRef.current?.focus();
+
+  useEffect(() => {
+    if (!extrasOpen || dock !== "inline") return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(extrasId)?.scrollIntoView?.({ block: "nearest" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [dock, extrasId, extrasOpen]);
+
+  // Escape closes the innermost layer first. Keep draft and voice state intact.
+  useEffect(() => {
+    if (!extrasOpen || checksOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!checksRef.current?.contains(event.target as Node)) setExtrasOpen(false);
+    };
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        !checksRef.current?.contains(event.target as Node)
+      )
+        return;
+      setExtrasOpen(false);
+      optionsRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [extrasOpen, checksOpen]);
 
   // The saved-checks menu closes on Escape and on a tap outside it. The field
   // stays mounted throughout, so closing never costs keyboard focus by itself.
@@ -703,7 +750,7 @@ export function IntentBar({
             ? "Open check…"
             : "Ask or open a check…"
           : "Follow up…"
-      : "Ask about a loan, cover or medical aid…";
+      : "Ask QuoteDesk…";
   const hasExtras =
     checksOpen ||
     (BET_VOICE && voiceSupported) ||
@@ -1146,7 +1193,14 @@ export function IntentBar({
                 </p>
               </div>
             )}
-          <form onSubmit={handleForm} data-comparing={busy || undefined} className={formClassName}>
+          <form
+            data-listening={listening || undefined}
+            data-long-draft={value.length > 34 || value.includes("\n") || undefined}
+            data-can-send={canSend || undefined}
+            onSubmit={handleForm}
+            data-comparing={busy || undefined}
+            className={formClassName}
+          >
             {dock === "docked" && (
               <label htmlFor="intent" className="sr-only">
                 Ask a follow-up
@@ -1215,7 +1269,7 @@ export function IntentBar({
                 aria-autocomplete={choosing ? "list" : undefined}
                 aria-haspopup={choosing ? "listbox" : undefined}
                 aria-activedescendant={choosing ? activePickerDomId : undefined}
-                aria-keyshortcuts="Enter"
+                aria-keyshortcuts={hasExtras && !busy ? "Enter Alt+ArrowUp" : "Enter"}
                 aria-describedby={
                   [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
                   undefined
@@ -1246,7 +1300,9 @@ export function IntentBar({
             {!busy && hasExtras && (
               <motion.button
                 type="button"
+                ref={optionsRef}
                 aria-label="Composer options"
+                title="Composer options (Alt + ↑)"
                 aria-expanded={extrasOpen}
                 aria-controls={extrasOpen ? extrasId : undefined}
                 whileTap={reduceMotion ? undefined : press}
@@ -1257,7 +1313,7 @@ export function IntentBar({
                   setExtrasOpen(!extrasOpen);
                 }}
               >
-                <DotsThree aria-hidden className="size-5" weight="bold" />
+                <DotsThree aria-hidden className="options-icon size-5" weight="bold" />
               </motion.button>
             )}
             <AnimatePresence initial={false}>
@@ -1301,6 +1357,7 @@ export function IntentBar({
               <motion.div
                 key="composer-options-drawer"
                 id={extrasId}
+                role="group"
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.99 }}
@@ -1311,7 +1368,7 @@ export function IntentBar({
                 {BET_VOICE && voiceSupported && !busy && (
                   <button
                     type="button"
-                    className="grid size-11 shrink-0 place-items-center rounded-full text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-body text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
                     aria-label="Voice input options"
                     aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
                     onClick={() => {
@@ -1323,7 +1380,7 @@ export function IntentBar({
                       } else setVoiceOpen(true);
                     }}
                   >
-                    <Microphone aria-hidden className="size-5" />
+                    <Microphone aria-hidden className="size-5" /> <span aria-hidden>Voice</span>
                   </button>
                 )}
                 {BET_PHOTO && (
@@ -1355,9 +1412,10 @@ export function IntentBar({
                       aria-label="Open adjust details controls"
                       whileTap={press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <SlidersHorizontal aria-hidden className="size-5" />
+                      <span aria-hidden>Adjust details</span>
                     </motion.button>
                   </Tooltip>
                 )}
@@ -1374,13 +1432,14 @@ export function IntentBar({
                       aria-haspopup="menu"
                       whileTap={busy ? undefined : press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
                     >
                       <BookmarkSimple
                         aria-hidden
                         className="size-5"
                         weight={checksOpen ? "fill" : "regular"}
                       />
+                      <span aria-hidden>Saved checks</span>
                     </motion.button>
                   </Tooltip>
                 )}

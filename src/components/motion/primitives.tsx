@@ -22,6 +22,7 @@ import {
   Fragment,
   forwardRef,
   useEffect,
+  useSyncExternalStore,
   useRef,
   type PointerEvent,
   type ReactNode,
@@ -57,10 +58,17 @@ export const EDITORIAL_DURATION = duration.short;
  * MotionConfig tests) and OS/mocked `matchMedia('(prefers-reduced-motion)')`
  * when components are rendered standalone outside `<MotionConfig>`.
  */
+const subscribeHydration = () => () => {};
+// Motion reads matchMedia on the client. Match the server for the hydration
+// render, then honour the device setting on every subsequent render.
 export function useAppReducedMotion(): boolean {
   const fromConfig = useReducedMotionConfig();
   const fromMedia = useReducedMotion();
-  return Boolean(fromConfig || fromMedia);
+  return useSyncExternalStore(
+    subscribeHydration,
+    () => Boolean(fromConfig || fromMedia),
+    () => false,
+  );
 }
 
 /* ------------------------------------------------------------------ *

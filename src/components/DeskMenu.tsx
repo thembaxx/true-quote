@@ -340,6 +340,7 @@ export function DeskMenu({
       open={open}
       onClose={onClose}
       title="Desk menu"
+      sidebar
       onExitComplete={onExitComplete}
       footer={
         <motion.button
@@ -376,7 +377,7 @@ export function DeskMenu({
         </div>
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-details" className="font-sans text-title-3 font-bold text-ink">
+            <h3 id="menu-details" className="font-sans text-title-3 font-semibold text-ink">
               Your details
             </h3>
             <p className="mt-1 text-footnote text-ink-muted">
@@ -431,7 +432,7 @@ export function DeskMenu({
         {onReplayOnboarding && (
           <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
             <div>
-              <h3 id="menu-onboarding" className="font-sans text-title-3 font-bold text-ink">
+              <h3 id="menu-onboarding" className="font-sans text-title-3 font-semibold text-ink">
                 Getting started
               </h3>
             </div>
@@ -454,7 +455,7 @@ export function DeskMenu({
 
         <section aria-labelledby="menu-help" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-help" className="font-sans text-title-3 font-bold text-ink">
+            <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
               Help &amp; privacy
             </h3>
           </div>
@@ -480,7 +481,7 @@ export function DeskMenu({
         <ReadingPreferences />
         <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
           <div>
-            <h3 id="menu-theme" className="font-sans text-title-3 font-bold text-ink">
+            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
               Appearance
             </h3>
           </div>

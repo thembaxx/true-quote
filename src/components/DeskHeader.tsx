@@ -2,11 +2,12 @@
 
 import { useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { List, Plus, Scales } from "@phosphor-icons/react";
+import { ClockCounterClockwise, List, Plus, Scales } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { Brand } from "@/components/brand";
+import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
+import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { DeskMenu } from "@/components/DeskMenu";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -36,6 +37,7 @@ export function DeskHeader({
   onReplayOnboarding?: () => void;
   conversationTools?: Omit<ComponentProps<typeof ConversationTools>, "afterClose">;
 }) {
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const reduce = useAppReducedMotion();
@@ -63,9 +65,24 @@ export function DeskHeader({
           aria-label="QuoteDesk home"
           className="group inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <Brand crowded />
+          {hasMessages ? <Brand crowded /> : <Wordmark className="text-title-3" />}
         </Link>
         <div className="flex shrink-0 items-center gap-1">
+          {!hasMessages && (
+            <Tooltip label="Comparison history">
+              <motion.button
+                type="button"
+                aria-label="Open comparison history"
+                aria-haspopup="dialog"
+                onClick={() => setHistoryOpen(true)}
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
+                className={control}
+              >
+                <ClockCounterClockwise aria-hidden className="size-5" />
+              </motion.button>
+            </Tooltip>
+          )}
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
               <motion.button
@@ -133,6 +150,14 @@ export function DeskHeader({
             Start new
           </Button>
         </div>
+      </Sheet>
+      <Sheet
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        title="Comparison history"
+        sidebar
+      >
+        <ComparisonLibrary onReturn={() => setHistoryOpen(false)} />
       </Sheet>
       <DeskMenu
         open={menuOpen}

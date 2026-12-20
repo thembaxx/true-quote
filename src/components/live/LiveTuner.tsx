@@ -530,7 +530,7 @@ export function LiveTuner({
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-sans text-title-2 font-bold text-ink">Adjust details</h2>
+          <h2 className="font-sans text-title-2 font-semibold text-ink">Adjust details</h2>
           <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
             {tuningControlCount(input)} {tuningControlCount(input) === 1 ? "control" : "controls"}.
             Estimates use the rate tables stored on this device and may differ from your original

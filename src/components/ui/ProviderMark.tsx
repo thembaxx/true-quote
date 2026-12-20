@@ -120,7 +120,7 @@ export function ProviderTile({
       data-brand={brand ?? undefined}
       data-palette={brand ? undefined : providerPaletteSlot(name)}
       layoutId={layoutId}
-      className={`provider-tile grid shrink-0 place-items-center overflow-hidden font-sans font-bold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
+      className={`provider-tile grid shrink-0 place-items-center overflow-hidden font-sans font-semibold leading-none tracking-[-0.02em] ${box} ${text} ${className}`}
     >
       {mark}
     </motion.span>

@@ -29,7 +29,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={"font-display font-bold text-ink " + className}>QuoteDesk</span>;
+  return <span className={"font-display font-semibold text-ink " + className}>QuoteDesk</span>;
 }
 
 export function Brand({

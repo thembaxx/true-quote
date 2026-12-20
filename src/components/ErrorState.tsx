@@ -25,16 +25,16 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: duration.short, ease: ease.out }}
-      className="flex flex-col gap-3 rounded-sheet border border-warn/30 bg-shell px-5 py-4"
+      className="flex flex-col gap-3 border-l-2 border-warn pl-4"
     >
-      <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
-        <span className="flex items-center gap-2 text-caption font-semibold text-warn">
-          <WarningCircle aria-hidden className="size-3.5" weight="fill" />
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center gap-2 text-footnote font-semibold text-warn">
+          <WarningCircle aria-hidden className="size-5" weight="fill" />
           {offline ? "No connection" : "Run interrupted"}
         </span>
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-sans text-title-2 font-bold text-ink">
+          <p className="font-sans text-title-2 font-semibold text-ink">
             {offline ? "The connection was lost" : "That comparison stopped midway"}
           </p>
           <p className="max-w-narrow text-body text-ink-muted">
@@ -45,7 +45,7 @@ export function ErrorState({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 px-1 pb-1">
+      <div className="flex flex-wrap items-center gap-2.5">
         <Button
           onClick={onRetry}
           loading={retrying}

@@ -36,11 +36,11 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
         <div className="flex flex-col gap-4 px-5 py-5">
           <div>
             <p className="text-caption font-medium text-ink-muted">{ENTRY_PROOF.provider}</p>
-            <p className="mt-0.5 text-title-3 font-bold text-ink">{ENTRY_PROOF.plan}</p>
+            <p className="mt-0.5 text-title-3 font-semibold text-ink">{ENTRY_PROOF.plan}</p>
           </div>
 
           <div className="rounded-row border border-catch/25 bg-catch-soft px-4 py-3">
-            <p className="text-caption font-bold uppercase tracking-[0.08em] text-catch">
+            <p className="text-caption font-semibold uppercase tracking-[0.08em] text-catch">
               The catch
             </p>
             <p className="mt-1.5 text-pretty text-callout font-medium text-catch">

@@ -438,6 +438,17 @@ export function AssistantReply({
         <article className="assistant-turn relative flex flex-col gap-4">
           <ReplyByline
             activity={activity}
+            phase={
+              halted
+                ? "stopped"
+                : !pending
+                  ? "ready"
+                  : hasToolActivity
+                    ? "checking"
+                    : text
+                      ? "writing"
+                      : "reading"
+            }
             category={showInline ? inline?.best?.category : undefined}
           />
           {showInline &&
@@ -469,7 +480,7 @@ export function AssistantReply({
           )}
 
           {emptyTurn && onRetry ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-inset px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-catch pl-4">
               <p className="text-body text-ink-muted">The reply came back empty.</p>
               <motion.button
                 type="button"
@@ -623,7 +634,7 @@ export function AssistantReply({
                         id={deckId}
                         data-answer-comparison={collapsibleDeck ? "" : undefined}
                         tabIndex={-1}
-                        className="scroll-mt-4 focus-visible:outline-accent"
+                        className="scroll-mt-20 focus-visible:outline-accent"
                       >
                         <IntakeProvider
                           chatId={intake.chatId}
