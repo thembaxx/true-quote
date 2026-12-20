@@ -53,6 +53,16 @@ describe("POST /api/gp-telemetry", () => {
     expect(raw).not.toContain("PRIVATE PROMPT TEXT");
     expect(raw).not.toContain("1234");
   });
+  it("stores the budget and checklist plan reasons and views", async () => {
+    for (const [turnId, reason, view] of [
+      ["turn-plan-budget", "budget_question", "inline"],
+      ["turn-plan-checklist", "checklist_question", "checklist"],
+    ] as const) {
+      expect((await post({ event: "plan", turnId, reason, view })).status).toBe(200);
+      const event = (await readEvents()).find((row) => row.turnId === turnId);
+      expect(event).toMatchObject({ name: "gp_plan", reason, view });
+    }
+  });
 
   it("keeps one event per plan even when the same turn replays", async () => {
     for (let i = 0; i < 2; i++) {

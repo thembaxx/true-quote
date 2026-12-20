@@ -57,6 +57,42 @@ describe("short answer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
     expect(card.querySelector("[data-inline-adjustment] dl")!.textContent).not.toBe(before);
   });
+  it("measures the short answer against a stated budget and stays silent without one", () => {
+    const withBudget = structuredClone(message) as unknown as {
+      parts: Record<string, unknown>[];
+    };
+    for (const part of withBudget.parts) {
+      if (typeof part.type === "string" && part.type.startsWith("tool-")) {
+        part.input = { ...(part.input as object), maxMonthlyBudgetZar: 3000 };
+        part.output = {
+          ...(part.output as object),
+          inputs: { ...(part.input as object) },
+        };
+      }
+    }
+    const { container, unmount } = render(
+      <AssistantReply
+        isLatest
+        message={withBudget as unknown as UIMessage}
+        streaming={false}
+        profile={DEFAULT_PROFILE}
+        refillText="Can I afford this?"
+      />,
+    );
+    const card = container.querySelector('[data-inline-result][data-surface="reply"]')!;
+    const marker = card.querySelector("[data-budget-marker]")!;
+    expect(marker).toBeTruthy();
+    expect(marker.textContent?.replace(/\s+/g, " ")).toContain("over your R3 000 monthly budget");
+    unmount();
+    const plain = render(
+      <AssistantReply isLatest message={message} streaming={false} profile={DEFAULT_PROFILE} />,
+    );
+    expect(
+      plain.container.querySelector(
+        '[data-inline-result][data-surface="reply"] [data-budget-marker]',
+      ),
+    ).toBeNull();
+  });
   it("mounts the full deck on request and returns to the short answer", () => {
     const scroll = vi.fn();
     const original = HTMLElement.prototype.scrollIntoView;

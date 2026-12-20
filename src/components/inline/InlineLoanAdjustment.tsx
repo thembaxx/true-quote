@@ -32,7 +32,11 @@ export function InlineLoanAdjustment({
         <ChipGroup
           label="Repayment term"
           value={termMonths}
-          options={choices.map((n) => ({ value: n, label: `${n} months` }))}
+          options={choices.map((n) => ({
+            value: n,
+            label: `${n}`,
+            ariaLabel: `${n} months`,
+          }))}
           onChange={setTerm}
         />
       </div>

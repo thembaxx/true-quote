@@ -88,9 +88,13 @@ export function InlineGpAdjustment({
         <ChipGroup
           label="GP visit quick choices"
           value={visits}
-          options={[0, 2, 4, 6, 12, 24]
+          options={[0, 2, 4, 6, 12]
             .filter((n) => n <= MAX_GP_VISITS)
-            .map((n) => ({ value: n, label: `${n} ${n === 1 ? "visit" : "visits"}` }))}
+            .map((n) => ({
+              value: n,
+              label: `${n}`,
+              ariaLabel: `${n} ${n === 1 ? "visit" : "visits"}`,
+            }))}
           onChange={change}
         />
         <Stepper

@@ -1369,6 +1369,7 @@ test.describe("Interactive comparisons", () => {
     await increment.click();
     await sheet.getByRole("button", { name: "Close", exact: true }).click();
     await sheet.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Composer options" }).click();
     await adjust.click();
 
     await expect(sheet.getByRole("radio", { name: "Scenario A" })).toBeChecked();

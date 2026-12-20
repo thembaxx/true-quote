@@ -46,7 +46,9 @@ test.describe("GP pilot", () => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.getByLabel("GP plan 2", { exact: true }).selectOption({ index: 2 });
     await page.getByText("More comparison tools", { exact: true }).click();
-    await page.getByText("Can GP visits change which plan costs less?", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "Can GP visits change which plan costs less?", exact: true })
+      .click();
     await page.getByLabel("Exact visits per year").fill("9");
     await page.getByLabel("Exact visits per year").press("Tab");
 

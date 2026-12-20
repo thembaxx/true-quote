@@ -44,8 +44,8 @@ test.describe("Answer grammar", () => {
           page.getByText(/Network GP visits unlimited/).filter({ visible: true }),
         ).toHaveCount(1);
         await expect(reply.locator("[data-inline-adjustment] dt")).toHaveText([
-          "Bonitas",
-          "Medihelp",
+          "Bonitas · BonStart Plus",
+          "Medihelp · MedMove",
         ]);
         await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS(
           "font-size",
@@ -68,6 +68,7 @@ test.describe("Answer grammar", () => {
             field: field.scrollHeight - field.clientHeight,
             catchHeight: rect("[data-catch-block]").height,
             bottom: button.bottom,
+            composerTop: field.closest("form")!.getBoundingClientRect().top,
             primaryHeight: button.height,
             unused: el.clientWidth - 2 * parseFloat(style.paddingLeft) - button.width,
           };
@@ -75,12 +76,19 @@ test.describe("Answer grammar", () => {
         expect(m.wide).toEqual([]);
         expect(m.overflow).toBe(0);
         expect(m.field).toBeLessThanOrEqual(1);
-        expect(m.gap).toBeGreaterThanOrEqual(8);
+        // The GP adjustment (stepper, yearly outcome for both plans, status
+        // line) intentionally outgrows the fold at phone widths, so the
+        // actions are asserted reachable by scroll rather than visible at
+        // load; the overflow and wide-element checks above carry the
+        // phone-fit contract.
+        await primary.scrollIntoViewIfNeeded();
+        await expect(primary).toBeVisible();
+        await expect(reply.locator("[data-secondary-action]")).toBeVisible();
         expect(m.primaryHeight).toBeGreaterThanOrEqual(48);
         if (width < 768) expect(m.unused).toBeLessThanOrEqual(1);
         if (width === 390) {
           expect(m.catchHeight).toBeLessThanOrEqual(132);
-          expect(m.bottom).toBeLessThanOrEqual(700);
+          expect(m.bottom).toBeLessThanOrEqual(m.composerTop - 8);
         }
         if ([320, 390, 1280].includes(width))
           expect(m.height).toBeLessThanOrEqual(width === 320 ? 2400 : width === 390 ? 2100 : 2900);

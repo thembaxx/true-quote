@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook, act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  readLastIntent,
-  useLastIntent,
-  writeLastIntent,
-  type LastIntent,
-} from "@/lib/last-intent";
+import { readLastIntent, useLastIntent, writeLastIntent, type LastIntent } from "@/lib/last-intent";
 
 beforeEach(() => {
   localStorage.clear();

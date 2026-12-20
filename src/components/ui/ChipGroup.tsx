@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 export interface ChipOption {
   value: number;
   label: string;
+  /** Spoken name when the visible label is a bare number ("12" reads as "12 visits"). */
+  ariaLabel?: string;
 }
 /**
  * A wrapping row of mutually exclusive preset choices (repayment terms, GP
@@ -34,6 +36,7 @@ export function ChipGroup({
             key={option.value}
             type="button"
             aria-pressed={selected}
+            aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
               "inline-flex min-h-11 items-center justify-center rounded-full border px-3.5 text-callout tabular-nums transition-[background-color,border-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]",
