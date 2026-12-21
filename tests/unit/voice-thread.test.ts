@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import type { UIMessage } from "ai";
-import { VoiceThread, voiceNote, voiceContext, forTextChat } from "@/lib/voice-thread";
+import {
+  VoiceThread,
+  captionSegments,
+  comparisonDelta,
+  voiceNote,
+  voiceContext,
+  forTextChat,
+} from "@/lib/voice-thread";
 import { compareLive } from "@/lib/live-comparison";
 
 const scenario = { kind: "credit", principalZar: 50000, termMonths: 36 };
@@ -84,4 +91,27 @@ it("keeps late caption fragments on their original turn and drops aborted reques
   expect(next.map((m) => m.parts[0])).toEqual(
     ["My first question", "Answer continued", "Follow-up"].map((text) => ({ type: "text", text })),
   );
+});
+
+it("highlights spoken ZAR figures, percentages and terms in live captions", () => {
+  expect(captionSegments("That is R50 000 at 11.75% over 36 months.")).toEqual([
+    { text: "That is ", figure: false },
+    { text: "R50 000", figure: true },
+    { text: " at ", figure: false },
+    { text: "11.75%", figure: true },
+    { text: " over ", figure: false },
+    { text: "36 months", figure: true },
+    { text: ".", figure: false },
+  ]);
+});
+
+it("computes factual deltas only between consecutive same-kind comparisons", () => {
+  const short = compareLive({ ...scenario, termMonths: 24 });
+  const longer = compareLive({ ...scenario, termMonths: 48 });
+  if ("error" in short || "error" in longer) throw Error("Expected comparisons");
+  const delta = comparisonDelta(longer, short);
+  expect(delta).not.toBeNull();
+  expect(delta?.change).toBe("48 mo → 24 mo");
+  expect(delta?.diffMonthlyZar).toBeGreaterThan(0);
+  expect(comparisonDelta(undefined, short)).toBeNull();
 });

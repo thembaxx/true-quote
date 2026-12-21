@@ -5,6 +5,7 @@ import { FilePlus, LockSimple, CheckCircle } from "@phosphor-icons/react";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
+import { dispatchFillIntent } from "@/lib/refine-event";
 const LocalQuotes = dynamic(() => import("./LocalQuotes"));
 const Review = dynamic(() => import("./ImportQuote").then((m) => m.ImportQuote), {
   // Reserve the closed reader disclosure's summary row (64px) the
@@ -244,25 +245,42 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
               </section>
             )}
             {Object.keys(values).length > 0 && (
-              <>
+              <div className="grid gap-2">
                 <p role="status">
                   Ready for a budget check ·{" "}
                   {Object.entries(values)
                     .map(([key, v]) => labels[key] + " " + formatZar(Number(v)))
                     .join(" · ")}
                 </p>
-                <button
-                  type="button"
-                  className="min-h-11 text-accent"
-                  onClick={() => {
-                    save({});
-                    confirm([]);
-                    origin({});
-                  }}
-                >
-                  Clear reviewed amounts
-                </button>
-              </>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className="min-h-11 rounded-full bg-accent-fill px-4 font-semibold text-on-accent motion-safe:transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      const summary = Object.entries(values)
+                        .map(([key, v]) => `${labels[key]} ${formatZar(Number(v))}`)
+                        .join(", ");
+                      dispatchFillIntent(
+                        `Compare my existing quote (${summary}) against available options and highlight any extra fees or excess.`,
+                      );
+                      close();
+                    }}
+                  >
+                    Compare against current rates
+                  </button>
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 text-accent"
+                    onClick={() => {
+                      save({});
+                      confirm([]);
+                      origin({});
+                    }}
+                  >
+                    Clear reviewed amounts
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </Sheet>

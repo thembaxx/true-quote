@@ -1,11 +1,28 @@
-import { useId } from "react";
+import { useId, type CSSProperties, type Ref } from "react";
 
-/** The same contour motif on the welcome and voice surfaces. The phase is
- * recogniser state, never a claimed measurement of microphone amplitude. */
-export function VoiceBloom({ phase = "idle" }: { phase?: string }) {
+/** The same contour motif on the welcome and voice surfaces.
+ * When `reactive` is true, the caller drives `--voice-level` (0..1) from a real
+ * Web Audio AnalyserNode; otherwise the phase reflects recogniser state only. */
+export function VoiceBloom({
+  phase = "idle",
+  reactive = false,
+  svgRef,
+}: {
+  phase?: string;
+  reactive?: boolean;
+  svgRef?: Ref<SVGSVGElement>;
+}) {
   const id = useId();
   return (
-    <svg viewBox="-100 -100 200 200" aria-hidden className="voice-bloom" data-phase={phase}>
+    <svg
+      ref={svgRef}
+      viewBox="-100 -100 200 200"
+      aria-hidden
+      className="voice-bloom"
+      data-phase={phase}
+      data-reactive={reactive || undefined}
+      style={reactive ? ({ "--voice-level": "0" } as CSSProperties) : undefined}
+    >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop stopColor="#2fb7c1" />

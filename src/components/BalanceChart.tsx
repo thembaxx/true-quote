@@ -1,9 +1,14 @@
 "use client";
 import { useState } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { formatZar as money, type BalancePoint } from "@/lib/engine/money";
+import { spring } from "@/lib/motion";
+import { useAppReducedMotion } from "./motion/primitives";
+
 export function BalanceChart({ points }: { points: BalancePoint[] }) {
   const [selected, setIndex] = useState(0);
+  const reduceMotion = useAppReducedMotion();
   const last = points.length - 1;
   const index = Math.min(selected, last);
   if (last < 1 || points[0].balanceZar <= 0) return null;
@@ -13,7 +18,10 @@ export function BalanceChart({ points }: { points: BalancePoint[] }) {
     x: 6 + (288 * months[i]) / months[last],
     y: 6 + 78 * (1 - p.balanceZar / points[0].balanceZar),
   }));
-  const line = positions.map((p) => p.x + "," + p.y).join(" ");
+  const linePath = positions
+    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+    .join(" ");
+  const areaPath = `M6 84 ${positions.map((p) => `L${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ")} L294 84 Z`;
   const current = positions[index];
   function scrub(node: HTMLDivElement, clientX: number) {
     const rect = node.getBoundingClientRect();
@@ -25,6 +33,8 @@ export function BalanceChart({ points }: { points: BalancePoint[] }) {
       ),
     );
   }
+  const curveTransition = reduceMotion ? { duration: 0 } : spring.gentle;
+  const markerTransition = reduceMotion ? { duration: 0 } : spring.snappy;
   return (
     <div className="grid gap-1 border-y border-line py-2">
       <div className="flex flex-wrap items-center justify-between">
@@ -51,10 +61,17 @@ export function BalanceChart({ points }: { points: BalancePoint[] }) {
           </button>
         </div>
       </div>
-      <strong role="status" className="figure text-xl font-semibold text-accent tabular-nums">
+      <motion.strong
+        key={`${index}-${points[index].balanceZar}`}
+        role="status"
+        initial={reduceMotion ? false : { opacity: 0.65, y: 2 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={markerTransition}
+        className="figure text-xl font-semibold text-accent tabular-nums"
+      >
         <span className="sr-only">{points[index].label} </span>
         {money(points[index].balanceZar)}
-      </strong>
+      </motion.strong>
       <div
         role="slider"
         aria-label="Loan balance over time"
@@ -89,7 +106,14 @@ export function BalanceChart({ points }: { points: BalancePoint[] }) {
         }}
       >
         <svg aria-hidden viewBox="0 0 300 90" className="w-full text-accent">
-          <polygon points={`6,84 ${line} 294,84`} fill="currentColor" opacity=".08" />
+          <motion.path
+            d={areaPath}
+            initial={false}
+            animate={{ d: areaPath }}
+            transition={curveTransition}
+            fill="currentColor"
+            opacity=".09"
+          />
           {[6, 45, 84].map((y) => (
             <path
               key={y}
@@ -99,18 +123,56 @@ export function BalanceChart({ points }: { points: BalancePoint[] }) {
               opacity=".25"
             />
           ))}
-          <polyline
-            points={line}
+          <motion.path
+            d={linePath}
+            initial={false}
+            animate={{ d: linePath }}
+            transition={curveTransition}
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
             strokeLinejoin="round"
+            strokeLinecap="round"
           />
-          <path d={`M${current.x} 4V84`} stroke="currentColor" opacity=".35" />
+          <motion.line
+            x1={current.x}
+            x2={current.x}
+            y1="4"
+            y2="84"
+            initial={false}
+            animate={{ x1: current.x, x2: current.x }}
+            transition={markerTransition}
+            stroke="currentColor"
+            opacity=".35"
+          />
           {positions.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r={i === index ? 5 : 2} fill="currentColor" />
+            <circle
+              key={i}
+              cx={p.x}
+              cy={p.y}
+              r={i === index ? 4 : 1.75}
+              fill="currentColor"
+              opacity={i === index ? 0.45 : 0.6}
+            />
           ))}
-          <circle cx={current.x} cy={current.y} r="2" className="fill-shell" />
+          <motion.circle
+            cx={current.x}
+            cy={current.y}
+            r="5"
+            initial={false}
+            animate={{ cx: current.x, cy: current.y }}
+            transition={markerTransition}
+            fill="currentColor"
+          />
+          <motion.circle
+            cx={current.x}
+            cy={current.y}
+            r="2"
+            initial={false}
+            animate={{ cx: current.x, cy: current.y }}
+            transition={markerTransition}
+            className="fill-shell"
+          />
         </svg>
       </div>
       <div className="flex justify-between text-ink-muted">

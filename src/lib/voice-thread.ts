@@ -3,6 +3,88 @@ import type { LiveResult } from "./live-comparison";
 import { liveConfig } from "./realtime";
 import { readableText } from "./reply-text";
 import { userFacingText } from "./intake";
+import { formatZar } from "./engine/money";
+
+export type CaptionSegment = { text: string; figure: boolean };
+const FIGURE_RE =
+  /(\bR\s?\d{1,3}(?:[\s,\u00a0]\d{3})*(?:[.,]\d{1,2})?|\bR\s?\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?%|\b\d+\s?(?:months?|mo|years?|yrs?)\b)/gi;
+
+/** Splits live caption text into plain runs and spoken financial figures. */
+export function captionSegments(text: string): CaptionSegment[] {
+  if (!text) return [];
+  const out: CaptionSegment[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(FIGURE_RE)) {
+    const start = match.index ?? 0;
+    if (start > cursor) out.push({ text: text.slice(cursor, start), figure: false });
+    out.push({ text: match[0], figure: true });
+    cursor = start + match[0].length;
+  }
+  if (cursor < text.length) out.push({ text: text.slice(cursor), figure: false });
+  return out;
+}
+
+export type ComparisonDelta = {
+  change: string;
+  beforeMonthlyZar: number;
+  afterMonthlyZar: number;
+  diffMonthlyZar: number;
+  diffLabel: string;
+};
+
+/** Factual delta between two consecutive same-kind engine comparisons. */
+export function comparisonDelta(
+  previous: Comparison | undefined,
+  current: Comparison,
+): ComparisonDelta | null {
+  if (!previous || previous.input.kind !== current.input.kind) return null;
+  const before = previous.rows[0];
+  const after = current.rows[0];
+  if (!before || !after) return null;
+  const changes: string[] = [];
+  const prev = previous.input;
+  const next = current.input;
+  if (prev.termMonths !== next.termMonths && prev.termMonths && next.termMonths) {
+    changes.push(`${prev.termMonths} mo → ${next.termMonths} mo`);
+  }
+  if (prev.claims !== next.claims && prev.claims !== undefined && next.claims !== undefined) {
+    changes.push(`${prev.claims} → ${next.claims} claims`);
+  }
+  if (prev.care !== next.care && (prev.care || next.care)) {
+    const label = (c?: string) => (c ? c.replaceAll("_", " ") : "premium only");
+    changes.push(`${label(prev.care)} → ${label(next.care)}`);
+  }
+  if (prev.principalZar !== next.principalZar && prev.principalZar && next.principalZar) {
+    changes.push(`${formatZar(prev.principalZar)} → ${formatZar(next.principalZar)}`);
+  }
+  if (
+    prev.monthlyPaymentZar !== next.monthlyPaymentZar &&
+    prev.monthlyPaymentZar &&
+    next.monthlyPaymentZar
+  ) {
+    changes.push(
+      `${formatZar(prev.monthlyPaymentZar)} → ${formatZar(next.monthlyPaymentZar)} payment`,
+    );
+  }
+  if (
+    prev.desiredLimitZar !== next.desiredLimitZar &&
+    prev.desiredLimitZar &&
+    next.desiredLimitZar
+  ) {
+    changes.push(`${formatZar(prev.desiredLimitZar)} → ${formatZar(next.desiredLimitZar)} limit`);
+  }
+  const diff = after.monthlyZar - before.monthlyZar;
+  if (!changes.length && diff === 0) return null;
+  const diffLabel =
+    diff === 0 ? "Same monthly amount" : `${diff > 0 ? "+" : "−"}${formatZar(Math.abs(diff))}/mo`;
+  return {
+    change: changes.join(" · "),
+    beforeMonthlyZar: before.monthlyZar,
+    afterMonthlyZar: after.monthlyZar,
+    diffMonthlyZar: diff,
+    diffLabel,
+  };
+}
 
 export type Comparison = Extract<LiveResult, { rows: unknown }>;
 type VoiceNote = { comparison?: Comparison; interrupted?: boolean };
