@@ -43,7 +43,8 @@ import { ResultSkeleton } from "@/components/cards/ResultSkeleton";
 import { DeckSlot } from "@/components/DeckSlot";
 import { LiveTuner } from "@/components/live/LiveTuner";
 import { VerificationPill } from "@/components/VerificationStrip";
-import { StreamingScope } from "@/components/streaming-context";
+import { AuditFeed, type AuditToolCall } from "@/components/cards/AuditFeed";
+import { StreamingScope, WidgetStageScope } from "@/components/streaming-context";
 import { VerifiedScope } from "@/components/verify-context";
 import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
@@ -565,6 +566,7 @@ export function AssistantReply({
           ) : null}
 
           <VerifiedScope blocked={blocked} turnId={message.id}>
+            <WidgetStageScope streaming={streaming} hasToolResults={hasToolActivity}>
             <StreamingScope streaming={streaming}>
               {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
@@ -767,6 +769,7 @@ export function AssistantReply({
                   )}
               </DeckSlot>
             </StreamingScope>
+            </WidgetStageScope>
             {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
               <div className="w-full max-w-[34rem] border-y border-line py-1 text-body">
                 <button
@@ -848,6 +851,19 @@ export function AssistantReply({
               retrying={retrying}
               stale={changed.length > 0}
               offers={household?.parts ?? inline?.offers ?? []}
+            />
+          )}
+          {checked && toolCalls.length > 0 && (
+            <AuditFeed
+              toolCalls={toolCalls.map<AuditToolCall>((call) => ({
+                tool: call.tool,
+                inputs: call.inputs,
+                verified: !blocked.has("*") && !blocked.has(call.tool),
+                blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
+              }))}
+              verified={checked}
+              report={report}
+              className="mt-1"
             />
           )}
           {chips.length > 0 && (

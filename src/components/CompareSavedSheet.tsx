@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { PartnerReview } from "./PartnerReview";
+import { ComparisonSnapshot } from "./ComparisonSnapshot";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
@@ -398,6 +399,7 @@ export function CompareSavedSheet({
   onKeepOnly,
   onClear,
   onReopen,
+  chatId,
 }: {
   open: boolean;
   onClose: () => void;
@@ -410,6 +412,8 @@ export function CompareSavedSheet({
   onKeepOnly?: (keep: SavedQuote, drop: SavedQuote[]) => void;
   onClear: () => void;
   onReopen: (quote: SavedQuote) => void;
+  /** Chat session id for generating the advisor share URL. */
+  chatId?: string | null;
 }) {
   const { openingProductId, lockError, clearLockError } = useQuote();
   const [downloading, setDownloading] = useState<string | null>(null);
@@ -423,6 +427,8 @@ export function CompareSavedSheet({
   const [removed, setRemoved] = useState<SavedQuote | null>(null);
   const [keptNotice, setKeptNotice] = useState("");
   const [online, setOnline] = useState(true);
+  // All quotes flat, for the snapshot share button.
+  const allQuotes = groups.flatMap((g) => g.quotes);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -851,6 +857,14 @@ export function CompareSavedSheet({
           Every row was matched to the dataset that priced it; indicative rows are not live provider
           quotes. Underwriting and final acceptance still sit with the provider.
         </p>
+
+        {/* Share with advisor — Pi Roam inspired snapshot export.
+            Only shown when there are quotes and a chatId to anchor the link. */}
+        {chatId && allQuotes.length > 0 && (
+          <div className="flex items-center border-t border-line pt-2">
+            <ComparisonSnapshot chatId={chatId} quotes={allQuotes} />
+          </div>
+        )}
 
         {/* At the end with sticky bottom: a removal happens wherever the
             reader is scrolled, and a toast anchored at the content top

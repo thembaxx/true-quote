@@ -82,7 +82,7 @@ export function MetricCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex h-full flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
+      className="flex h-full flex-col gap-3 rounded-md border-0 bg-surface-1 px-4 py-4"
     >
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
@@ -90,7 +90,7 @@ export function MetricCard({
           {tone === "amber" && (
             <span
               className={
-                "inline-flex shrink-0 items-center gap-1 text-footnote font-semibold " +
+                "inline-flex shrink-0 items-center gap-1 text-footnote font-medium " +
                 "text-catch"
               }
             >

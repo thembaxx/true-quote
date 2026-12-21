@@ -129,7 +129,7 @@ export function ChartCard({
       className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
       <div>
-        <h3 className="text-callout font-semibold leading-snug text-ink">{title}</h3>
+        <h3 className="text-callout font-medium text-ink">{title}</h3>
         {subtitle && (
           <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
         )}

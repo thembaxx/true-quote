@@ -289,7 +289,7 @@ export function CatchBlock({
     return (
       <div ref={wrapRef} data-catch-block className="text-left">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
+          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>
@@ -328,7 +328,7 @@ export function CatchBlock({
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
+          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>

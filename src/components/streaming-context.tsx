@@ -1,6 +1,9 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { deriveWidgetStage, barsSettled, type WidgetStage } from "@/lib/widget-envelope";
+
+// ── Per-turn streaming flag ───────────────────────────────────────────────────
 
 const StreamingContext = createContext(false);
 
@@ -18,6 +21,41 @@ export function StreamingScope({
 export function useStreaming() {
   return useContext(StreamingContext);
 }
+
+// ── Widget stage context (Pi Roam "diffed live widgets") ─────────────────────
+
+/**
+ * Carries the widget stage for the current turn so bar widgets (CoverBars,
+ * LimitRangeBar, InstalmentBreakdown) can decide whether to animate to their
+ * target widths or stay at zero.
+ *
+ * Derived from `streaming` and `hasToolResults` by `deriveWidgetStage()`.
+ * Cards read it via `useWidgetStage()` without any additional prop-drilling.
+ */
+const WidgetStageContext = createContext<WidgetStage>("final");
+
+export function WidgetStageScope({
+  streaming,
+  hasToolResults,
+  children,
+}: {
+  streaming: boolean;
+  hasToolResults: boolean;
+  children: ReactNode;
+}) {
+  const stage = useMemo(
+    () => deriveWidgetStage(streaming, hasToolResults),
+    [streaming, hasToolResults],
+  );
+  return <WidgetStageContext.Provider value={stage}>{children}</WidgetStageContext.Provider>;
+}
+
+/** Returns true when bar widgets should animate to their target widths. */
+export function useBarsSettled(): boolean {
+  return barsSettled(useContext(WidgetStageContext));
+}
+
+// ── Desk-wide busy flag ───────────────────────────────────────────────────────
 
 const DeskBusyContext = createContext(false);
 

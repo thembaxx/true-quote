@@ -4,7 +4,7 @@
 // Run with `pnpm check:freeze` (part of `pnpm check`).
 
 import "./lib/alias-hooks.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -50,7 +50,10 @@ export async function run() {
   const problems = [];
   let cases = 0;
   const doc = readFileSync(join(ROOT, "docs/PRODUCT_GOAL.md"), "utf8");
-  const catalog = readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
+  const catalog = readdirSync(join(ROOT, "src/lib/catalog"))
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
+    .join("\n");
 
   const frozenTools = frozenList(doc, "tools");
   const frozenComponents = frozenList(doc, "components");
@@ -59,7 +62,24 @@ export async function run() {
   if (!frozenComponents) problems.push("PRODUCT_GOAL.md has no frozen components list");
 
   const actualTools = Object.keys(tools).sort();
-  const actualComponents = componentKeys(catalog).sort();
+  // Collect component keys from modular catalog objects.
+  const collected = [];
+  for (const m of catalog.matchAll(/\w+Components\s*=\s*\{/g)) {
+    const start = m.index + m[0].length;
+    let depth = 1, i = start, atKey = true;
+    while (i < catalog.length && depth > 0) {
+      const ch = catalog[i];
+      if (ch === "{") depth++;
+      else if (ch === "}") { depth--; if (depth === 0) break; }
+      else if (depth === 1 && atKey && /[A-Za-z]/.test(ch)) {
+        const mm = catalog.slice(i).match(/^([A-Za-z][A-Za-z0-9]*)\s*:/);
+        if (mm) { collected.push(mm[1]); i += mm[0].length - 1; atKey = false; }
+      } else if (depth === 1 && ch === ",") atKey = true;
+      i++;
+    }
+  }
+  const actualComponents2 = [...new Set(collected)].sort();
+  const actualComponents = actualComponents2;
   cases += 2;
   if (frozenTools && JSON.stringify(actualTools) !== JSON.stringify(frozenTools)) {
     problems.push(

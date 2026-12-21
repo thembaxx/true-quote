@@ -202,10 +202,48 @@ export function componentKeys(source) {
 
 /** The zod block for one catalog component. */
 function componentBlock(source, name) {
-  const start = source.indexOf(`    ${name}: {`);
-  if (start === -1) return null;
-  const next = source.slice(start + 1).search(/\n {4}[A-Za-z][A-Za-z0-9]*: \{/);
+  const re = new RegExp(`\\n\\s*${name}:\\s*\{`);
+  const match = re.exec(source);
+  if (!match) return null;
+  const start = match.index + 1;
+  const next = source.slice(start + 1).search(/\n\s*[A-Za-z][A-Za-z0-9]*:\s*\{/);
   return next === -1 ? source.slice(start) : source.slice(start, start + 1 + next);
+}
+
+/** Collect component keys from the modular catalog files (src/lib/catalog/*.ts). */
+function catalogComponentKeys() {
+  const dir = join(ROOT, "src/lib/catalog");
+  const files = readdirSync(dir).filter((f) => f.endsWith(".ts"));
+  const keys = [];
+  for (const file of files) {
+    const src = readFileSync(join(dir, file), "utf8");
+    // Find each `xxxComponents = { ... }` (or sharedActions) object and pull top-level keys.
+    for (const m of src.matchAll(/\w+Components\s*=\s*\{/g)) {
+      const start = m.index + m[0].length;
+      let depth = 1;
+      let i = start;
+      let atKey = true;
+      while (i < src.length && depth > 0) {
+        const ch = src[i];
+        if (ch === "{") depth += 1;
+        else if (ch === "}") {
+          depth -= 1;
+          if (depth === 0) break;
+        } else if (depth === 1 && atKey && /[A-Za-z]/.test(ch)) {
+          const mm = src.slice(i).match(/^([A-Za-z][A-Za-z0-9]*)\s*:/);
+          if (mm) {
+            keys.push(mm[1]);
+            i += mm[0].length - 1;
+            atKey = false;
+          }
+        } else if (depth === 1 && ch === ",") {
+          atKey = true;
+        }
+        i += 1;
+      }
+    }
+  }
+  return [...new Set(keys)];
 }
 
 /* ------------------------------------------------------------------ *
@@ -222,7 +260,12 @@ export async function run() {
   }
 
   // 1. One owner per control. No second component system, one icon set.
-  const uiCatalogSource = readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
+  const uiCatalogSource = readdirSync(join(ROOT, "src/lib/catalog"))
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
+    .join("\n") +
+    "\n" +
+    readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
   const registrySource = readFileSync(join(ROOT, "src/components/registry.tsx"), "utf8");
 
   for (const path of filesUnder("src")) {
@@ -258,7 +301,7 @@ export async function run() {
   }
 
   // 3. A card exists in the catalog and the registry, or in neither.
-  const catalogKeys = componentKeys(uiCatalogSource);
+  const catalogKeys = catalogComponentKeys();
   const registryKeys = componentKeys(registrySource);
   cases += 1;
   if (!catalogKeys.length || !registryKeys.length) problems.push("could not read the card lists");

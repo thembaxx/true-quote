@@ -76,7 +76,7 @@ export function TermComparison({
                   <div className="min-w-0 text-ink-muted">
                     <span className="font-medium text-ink">{view.provider}</span> · {view.name}
                   </div>
-                  <span className="figure font-semibold tabular-nums text-ink">
+                  <span className="figure font-medium tabular-nums text-ink">
                     <span className="sr-only">{row.label} </span>
                     {formatValue(row.key, row.format, value)}
                   </span>
@@ -146,7 +146,7 @@ export function CompareTableCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-callout font-semibold leading-snug text-ink">
+          <h3 className="text-callout font-medium text-ink">
             {title ?? "How they differ"}
           </h3>
         </div>
@@ -184,7 +184,7 @@ export function CompareTableCard({
           <div className="divide-y divide-line @min-[40rem]:hidden">
             {views.map((view) => (
               <section key={view.id} aria-label={view.provider + " " + view.name} className="py-3">
-                <h4 className="font-semibold">
+                <h4 className="font-medium">
                   {view.provider} · {view.name}
                 </h4>
                 <dl>
@@ -213,7 +213,7 @@ export function CompareTableCard({
                   <th key={view.id} scope="col" className="min-w-0 px-1.5 pb-3 align-top">
                     <span className="flex flex-col items-end gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-right text-footnote font-semibold text-ink">
+                      <span className="text-right text-footnote font-medium text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>

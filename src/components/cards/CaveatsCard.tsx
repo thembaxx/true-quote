@@ -51,7 +51,7 @@ export function CaveatsCard({
       className="flex flex-col gap-3 max-w-wide py-2"
     >
       <div>
-        <p className="flex items-center gap-1.5 text-callout font-semibold text-ink">
+        <p className="flex items-center gap-1.5 text-callout font-medium text-ink">
           <WarningCircle aria-hidden className="size-5 shrink-0 text-catch" weight="fill" />
           {title}
         </p>

@@ -1,25 +1,30 @@
 "use client";
 
 import { Coins, WarningCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import type { CoverShares } from "@/components/cards/CardExtras";
 import { Figure } from "@/components/ui/Figure";
+import { useBarsSettled } from "@/components/streaming-context";
+import { SPRING_TACTILE } from "@/lib/motion";
 
 /**
  * The widgets an offer card heroes under its figure, resolved by
  * `cardWidgetKinds` from the fields its row carries. Widgets are pure views
  * of props the builder copied from a tool row: widths, shares and marker
  * positions are computed from those numbers, never invented, and a widget
- * with nothing to show renders nothing. Bars render at their final width
- * immediately — growing functional data through wrong intermediate values
- * (with labels already printing the final %) reads as incorrect data.
- * Charges keep hairline separation from the figure above; no widget
- * buries its label or truncates a decision-critical name.
+ * with nothing to show renders nothing.
+ *
+ * Pi Roam lesson applied: bar widths animate from 0 → target only after
+ * the streaming turn settles (`useBarsSettled()`). While streaming, the bar
+ * tracks are skeleton-locked at zero width so the card's geometry is stable
+ * as tokens arrive. The percentage label renders immediately — it comes from
+ * the tool result — only the visual fill is held until final.
  */
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <p className={`text-micro font-semibold leading-snug text-ink-muted ${className}`}>
+    <p className={`text-micro font-medium text-ink-muted ${className}`}>
       {children}
     </p>
   );
@@ -27,6 +32,7 @@ function WidgetLabel({ children, className = "" }: { children: string; className
 
 /** Medical aid: what the scheme pays for each kind of care, as shares. */
 export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: number }) {
+  const settled = useBarsSettled();
   const rows: { label: string; pct: number }[] = [];
   if (cover.gpCoverPct !== undefined) rows.push({ label: "GP", pct: cover.gpCoverPct });
   if (cover.specialistCoverPct !== undefined)
@@ -54,16 +60,17 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
             </span>
             <span
               aria-hidden
+              data-bar-track=""
               className="h-1.5 min-w-12 overflow-hidden rounded-full border border-line/50 bg-inset"
             >
-              <span
+              <motion.span
                 className={`block h-full rounded-full ${row.pct >= 100 ? "bg-verify" : "bg-ink-subtle"}`}
-                style={{
-                  width: `${Math.min(Math.max(row.pct, 0), 100)}%`,
-                }}
+                initial={{ width: "0%" }}
+                animate={{ width: settled ? `${Math.min(Math.max(row.pct, 0), 100)}%` : "0%" }}
+                transition={SPRING_TACTILE}
               />
             </span>
-            <span className="text-right figure text-footnote font-semibold tabular-nums text-ink">
+            <span className="text-right figure text-footnote font-medium tabular-nums text-ink">
               {row.pct}%
             </span>
           </li>
@@ -112,6 +119,7 @@ export function InstalmentBreakdown({
   creditLifeZar?: number;
   entranceDelay?: number;
 }) {
+  const settled = useBarsSettled();
   const segments: { label: string; value: number; barClass: string }[] = [];
   if (instalmentZar !== undefined && instalmentZar > 0)
     segments.push({ label: "Instalment", value: instalmentZar, barClass: "bg-ink" });
@@ -126,14 +134,16 @@ export function InstalmentBreakdown({
   return (
     <div className="mt-3 border-t border-line/80 pt-3">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
-      <div aria-hidden className="mt-2.5 flex h-2 gap-0.5">
+      <div aria-hidden data-bar-track="" className="mt-2.5 flex h-2 gap-0.5">
         {segments.map((segment) => (
-          <span
+          <motion.span
             key={segment.label}
             className={`h-full rounded-full ${segment.barClass}`}
-            style={{
-              width: `${(segment.value / total) * 100}%`,
+            initial={{ width: "0%" }}
+            animate={{
+              width: settled ? `${(segment.value / total) * 100}%` : "0%",
             }}
+            transition={SPRING_TACTILE}
           />
         ))}
       </div>
@@ -175,6 +185,7 @@ export function LimitRangeBar({
   desiredLimitZar?: number;
   entranceDelay?: number;
 }) {
+  const settled = useBarsSettled();
   if (minLimitZar === undefined || maxLimitZar === undefined || maxLimitZar <= minLimitZar)
     return null;
   const position = (value: number): number => {
@@ -189,32 +200,37 @@ export function LimitRangeBar({
   };
   const markerPct =
     desiredLimitZar === undefined ? null : Math.min(Math.max(position(desiredLimitZar), 0), 100);
-  const showMarkerLabel = markerPct !== null && markerPct >= 10 && markerPct <= 90;
+  const showMarkerLabel = settled && markerPct !== null && markerPct >= 10 && markerPct <= 90;
+  const displayPct = settled ? markerPct : 0;
 
   return (
     <div className="mt-3 border-t border-line/80 pt-3">
       <WidgetLabel>Limit range</WidgetLabel>
-      <div className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset">
+      <div className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset" data-bar-track="">
         {markerPct !== null && (
           <>
-            <span
+            <motion.span
               aria-hidden
               className="absolute inset-y-0 left-0 rounded-full bg-ink-muted"
-              style={{ width: `${markerPct}%` }}
+              initial={{ width: "0%" }}
+              animate={{ width: `${displayPct ?? 0}%` }}
+              transition={SPRING_TACTILE}
             />
             {showMarkerLabel && (
               <span
                 aria-hidden
-                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-caption font-semibold tabular-nums text-accent"
+                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-caption font-medium tabular-nums text-accent"
                 style={{ left: `${markerPct}%` }}
               >
                 {formatZar(desiredLimitZar as number)}
               </span>
             )}
-            <span
+            <motion.span
               aria-hidden
               className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent-fill bg-shell"
-              style={{ left: `${markerPct}%` }}
+              initial={{ left: "0%" }}
+              animate={{ left: `${displayPct ?? 0}%` }}
+              transition={SPRING_TACTILE}
             />
           </>
         )}
@@ -248,7 +264,7 @@ export function CostSpotlight({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-catch" />
-          <span className="text-footnote font-semibold text-ink-muted">{label}</span>
+          <span className="text-footnote font-medium text-ink-muted">{label}</span>
         </span>
         <Figure value={formatZar(amountZar)} size="figure" tone="catch" className="shrink-0" />
       </div>
@@ -258,10 +274,9 @@ export function CostSpotlight({
 }
 
 /**
- * The quantified impact the row carries (Origin's "free up $360 a month"):
- * one figure, copied from the tool row, with its plain-language label. It
- * leads the widget stack so the size of the catch is read before any
- * breakdown; with no amount it renders nothing and invents nothing.
+ * The quantified impact the row carries: one figure, copied from the tool
+ * row, with its plain-language label. It leads the widget stack so the size
+ * of the catch is read before any breakdown.
  */
 export function ImpactSpotlight({
   label,

@@ -2123,6 +2123,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                 onKeepOnly={keepOnlySaved}
                 onClear={clearSaved}
                 onReopen={reopenSaved}
+                chatId={chatId}
               />
             )}
 

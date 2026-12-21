@@ -1320,6 +1320,19 @@
   background: var(--color-canvas-deep);
 }
 
+/* ---- Streaming figure-slot height reservation ----------------------------
+ * While a card's turn is still streaming, ZAR figure slots are height-
+ * reserved so the card frame does not shift as tokens arrive. Bar tracks
+ * are pinned so a 0%-width animated bar never collapses its row.
+ * -------------------------------------------------------------------- */
+[data-streaming] [data-figure-slot] {
+  min-height: 2.75rem;
+}
+
+[data-streaming] [data-bar-track] {
+  min-height: 6px;
+}
+
 /* A restrained lift separates the card from the conversation without
  * turning the answer into a detached deck. */
 .card-specular,

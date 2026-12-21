@@ -4,7 +4,7 @@
 // with a reason. Run with `pnpm check:coverage`. No model, no network.
 
 import "./lib/alias-hooks.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -22,6 +22,18 @@ const HANDLED_ELSEWHERE = {
   // Echoed tool arguments: read as assumption chips and What-if inputs,
   // and excluded from grounding evidence by design.
   inputs: "echoed arguments, shown as assumption chips and live-panel inputs",
+  // Product identifiers and lender names: shown via product-id lookup / provider tile, not copied by the model.
+  offerId: "rendered by product-id lookup on the card",
+  lender: "shown as the provider tile on the offer card",
+  // Monthly totals: shown as monthlyZar on the offer card.
+  monthlyTotalZar: "shown as monthlyZar on the offer card",
+  monthlyPaymentZar: "shown as monthlyZar on the credit-card payoff card",
+  // Rate-rise scenario figure: named in prose beside the comparison.
+  balanceTrendRateUp: "named in prose beside the rate-rise scenario",
+  // Household budget gap: named in prose beside the household total.
+  budgetGapZar: "named in prose beside the household total",
+  // Co-payment: shown as impactZar catch on the medical card.
+  coPaymentZar: "shown as impactZar catch on the medical card",
   mix: "echoed event mix, shown by the What-if sliders",
   // Provenance is rendered by product-id lookup (ProvenanceLine and the
   // detail drawer's rate-card note), never copied by the model.
@@ -95,7 +107,12 @@ function fieldsOf(toolName, result) {
 }
 
 export async function run() {
-  const catalog = readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
+  const catalog = readdirSync(join(ROOT, "src/lib/catalog"))
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
+    .join("\n") +
+    "\n" +
+    readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
   const problems = [];
   let total = 0;
 

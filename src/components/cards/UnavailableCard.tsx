@@ -38,14 +38,14 @@ export function UnavailableCard({
       <div className="flex items-start gap-3.5">
         <EmptyCollage />
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
+          <h3 className="text-pretty text-title-3 font-medium text-ink">{title}</h3>
           <p className="text-pretty break-words text-body text-ink-muted">{reason}</p>
         </div>
       </div>
 
       {canStill && (
         <div className="border-t border-line pt-4">
-          <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
+          <p className="text-caption font-medium text-ink-subtle">What I can still do</p>
           <p className="mt-1.5 text-pretty break-words text-body text-ink">{canStill}</p>
         </div>
       )}

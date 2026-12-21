@@ -636,7 +636,7 @@ export function SectionGrid({
         className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
       >
         <div className="flex w-full flex-col gap-3">
-          <p className="text-callout font-semibold text-ink">
+          <p className="text-callout font-medium text-ink">
             This comparison couldn&apos;t be laid out
           </p>
         </div>
@@ -682,7 +682,7 @@ export function SectionGrid({
               }
             >
               {heading && (
-                <h2 className="font-sans text-caption font-semibold text-ink-subtle">
+                <h2 className="font-sans text-caption font-medium text-ink-subtle">
                   {displayHeading}
                 </h2>
               )}
@@ -697,7 +697,7 @@ export function SectionGrid({
           <header className="flex flex-col gap-1.5 px-1">
             <div className="min-w-0">
               {heading && (
-                <h2 className="quote-section-title text-balance font-sans text-title-3 font-semibold text-ink">
+                <h2 className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink">
                   <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                   <span className="hidden min-[360px]:inline">{displayHeading}</span>
                 </h2>
@@ -775,7 +775,7 @@ export function SectionGrid({
               </div>
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
-                  <span className="font-semibold text-ink">Lowest:</span>{" "}
+                  <span className="font-medium text-ink">Lowest:</span>{" "}
                   {priceSummary.cheapest.join(" · ")}
                 </p>
               )}
@@ -950,7 +950,7 @@ export function SectionGrid({
           >
             <div className="flex w-full flex-col items-start gap-3">
               <EmptyCollage />
-              <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
+              <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
             </div>
             <motion.button
               type="button"
@@ -985,7 +985,7 @@ export function SectionGrid({
                   </Tooltip>
                   <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
                     <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
-                      <span className="font-semibold text-ink">
+                      <span className="font-medium text-ink">
                         {Math.min(active + 1, cardCount)}
                       </span>
                       <span className="text-ink-subtle">/ {cardCount}</span>

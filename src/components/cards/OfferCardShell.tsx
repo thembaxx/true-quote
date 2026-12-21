@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { CaretRight, Check } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { PointerSheen, useAppReducedMotion, usePointerSheen } from "@/components/motion/primitives";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";
 import {
   cardEntranceAnimate,
@@ -16,6 +16,7 @@ import {
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
+import { useStreaming } from "@/components/streaming-context";
 import {
   useDeckCadence,
   useDeckEntranceDelay,
@@ -179,7 +180,9 @@ export function OfferCardShell({
   // capture-phase keydown reads it synchronously, with no re-render.
   const keyboardModality = useRef(false);
   const reduce = useAppReducedMotion();
-  const sheen = usePointerSheen();
+  // data-streaming reserves minimum heights for ZAR figure slots and bar
+  // tracks while the turn is still arriving (see globals.css).
+  const streaming = useStreaming();
   // Cards inside a SectionGrid stagger by their visible slot (including while
   // streaming in batches or after filtering); standalone cards fall back to rank.
   const arriveDelay = useDeckEntranceDelay(rank);
@@ -300,12 +303,11 @@ export function OfferCardShell({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      {...sheen}
+      {...(streaming ? { "data-streaming": "" } : {})}
       className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-4 sm:p-5 ${
-        rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line/85 dark:border-line"
+        rank === 1 ? "border-accent/40" : "border-line"
       }`}
     >
-      <PointerSheen />
       <header
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
@@ -315,7 +317,7 @@ export function OfferCardShell({
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-provider font-semibold leading-snug text-ink">
+        <h3 className="min-w-0 font-sans text-provider font-medium text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}
@@ -327,7 +329,7 @@ export function OfferCardShell({
             <span
               aria-hidden
               className={`shrink-0 self-end text-micro tabular-nums ${
-                rank === 1 ? "font-semibold text-accent" : "font-medium text-ink-subtle"
+                rank === 1 ? "font-medium text-accent" : "font-medium text-ink-subtle"
               }`}
             >
               {String(rank).padStart(2, "0")}
@@ -344,11 +346,14 @@ export function OfferCardShell({
             <ImpactSpotlight label={impactLabel ?? "Impact"} amountZar={impactZar} />
           </div>
         )}
-        <MoneyPair
-          primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
-          cadence={showAnnual ? "/ year" : "/ month"}
-          caption={heroCaption}
-        />
+        {/* data-figure-slot: height-reserved during streaming (see globals.css). */}
+        <div data-figure-slot="">
+          <MoneyPair
+            primary={formatZar(showAnnual ? (annualFigure as number) : monthlyZar)}
+            cadence={showAnnual ? "/ year" : "/ month"}
+            caption={heroCaption}
+          />
+        </div>
         {/* The budget verdict sits with the figure it judges, before the
             widgets and cost rows, so the phone glance is catch, figure,
             verdict, charges, CTA in that order. */}
@@ -513,8 +518,8 @@ export function OfferCardShell({
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
           className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
-              ? "border-accent/30 bg-accent-soft/65 text-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.4)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
-              : "border-line-strong/80 bg-shell text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+              ? "border-accent/30 bg-accent-soft/65 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
+              : "border-line-strong/80 bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
           }`}
         >
           {actionLabel}
