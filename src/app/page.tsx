@@ -18,7 +18,11 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
 import { voiceNote, forTextChat, settledMessages } from "@/lib/voice-thread";
+import type { LiveSnapshot } from "@/components/LiveVoice";
 const VoiceReply = dynamic(() => import("@/components/VoiceReply"));
+const LiveInlineTurns = dynamic(() =>
+  import("@/components/LiveVoice").then((module) => module.LiveInlineTurns),
+);
 
 // The reply surface (card registry, live panels, receipt) is only needed
 // once a first answer streams in, seconds after load. Loading it lazily
@@ -1223,6 +1227,13 @@ function DeskSession({ switched }: { switched: boolean }) {
   // A typed question that can be answered locally for the selected offer may
   // use that selection. Named offers, new prices and explicit references win.
   const welcomeOrigin = useRef<ReturnType<typeof captureWelcome>>(null);
+  const [liveSnapshot, setLiveSnapshot] = useState<LiveSnapshot | null>(null);
+  useEffect(() => {
+    if (!liveSnapshot?.turns.length) return;
+    requestAnimationFrame(() =>
+      document.getElementById("comparison")?.scrollIntoView({ block: "end" }),
+    );
+  }, [liveSnapshot?.turns.length]);
   const appendVoice = useCallback(
     (turns: UIMessage[]) => {
       if (!turns.length || !chatId) return;
@@ -1714,6 +1725,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                             streaming={status === "streaming"}
                             onSubmit={submitIntent}
                             onVoiceMessages={appendVoice}
+                            onLiveSnapshot={setLiveSnapshot}
                             onStop={halt}
                             dock="inline"
                             savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
@@ -1874,6 +1886,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                         {busy && messages.at(-1)?.role === "user" && (
                           <ReplyByline activity="Reading your question" />
                         )}
+                        {liveSnapshot && <LiveInlineTurns snapshot={liveSnapshot} />}
                         {status === "ready" &&
                           latestHalted &&
                           !latestAwaitingDetails &&
@@ -2060,6 +2073,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   onStop={halt}
                                   history={messages}
                                   onVoiceMessages={appendVoice}
+                                  onLiveSnapshot={setLiveSnapshot}
                                   halted={haltedIds}
                                   dock="docked"
                                   medicalPlans={

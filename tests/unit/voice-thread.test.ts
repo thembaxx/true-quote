@@ -74,11 +74,14 @@ it("keeps late caption fragments on their original turn and drops aborted reques
   const thread = new VoiceThread();
   thread.input("u", "My first question");
   thread.output("a", "Answer");
+  const firstIds = thread.messages().map((m) => m.id);
   thread.finish();
   thread.input("u2", "Follow-up");
   thread.output("a", " continued");
   thread.record({ error: "Cancelled" });
-  expect(thread.messages().map((m) => m.parts[0])).toEqual(
+  const next = thread.messages();
+  expect(next.slice(0, 2).map((m) => m.id)).toEqual(firstIds);
+  expect(next.map((m) => m.parts[0])).toEqual(
     ["My first question", "Answer continued", "Follow-up"].map((text) => ({ type: "text", text })),
   );
 });

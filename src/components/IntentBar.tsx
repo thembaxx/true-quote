@@ -5,6 +5,7 @@ import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
 import dynamic from "next/dynamic";
 const WorkingArea = dynamic(() => import("./WorkingArea"));
+import type { LiveSnapshot } from "./LiveVoice";
 const LiveVoice = dynamic(() => import("./LiveVoice"), {
   ssr: false,
   loading: () => <p role="status">Opening live voice…</p>,
@@ -94,6 +95,7 @@ export function IntentBar({
   streaming,
   onSubmit,
   onVoiceMessages,
+  onLiveSnapshot,
   onStop,
   chatId,
   profile,
@@ -117,6 +119,7 @@ export function IntentBar({
   streaming: boolean;
   onSubmit: (text: string, reply?: ReplyTarget, once?: boolean) => void;
   onVoiceMessages?: (messages: UIMessage[]) => void;
+  onLiveSnapshot?: (snapshot: LiveSnapshot | null) => void;
   onStop?: () => void;
   dock?: "inline" | "docked";
   history?: UIMessage[];
@@ -1177,60 +1180,45 @@ export function IntentBar({
             </div>
           )}
           <Sheet
-            open={studio}
+            open={studio && !live}
             snap="full"
             compactHeader
             title="Voice comparison"
             returnFocus={() => studioOpener.current ?? fieldRef.current}
             onClose={() => {
-              if (live) voiceSession?.interrupt();
-              setLive(false);
               endCapture();
               setStudio(false);
               setVoiceError("");
             }}
             footer={
-              live ? undefined : (
-                <div className="voice-actions">
-                  {voiceSupported && (
-                    <button
-                      type="button"
-                      disabled={capture === "finishing"}
-                      onClick={toggleVoice}
-                      aria-pressed={listening}
-                      className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent"
-                    >
-                      {listening ? (
-                        <Stop weight="fill" aria-hidden />
-                      ) : (
-                        <Microphone weight="fill" aria-hidden />
-                      )}
-                      {listening ? "Stop listening" : "Start listening"}
-                    </button>
-                  )}
+              <div className="voice-actions">
+                {voiceSupported && (
                   <button
                     type="button"
-                    disabled={listening || !canSend}
-                    onClick={() => submit(value)}
-                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-inset px-5 font-semibold text-ink disabled:text-ink-muted"
+                    disabled={capture === "finishing"}
+                    onClick={toggleVoice}
+                    aria-pressed={listening}
+                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent"
                   >
-                    Send <ArrowUp aria-hidden weight="bold" />
+                    {listening ? (
+                      <Stop weight="fill" aria-hidden />
+                    ) : (
+                      <Microphone weight="fill" aria-hidden />
+                    )}
+                    {listening ? "Stop listening" : "Start listening"}
                   </button>
-                </div>
-              )
+                )}
+                <button
+                  type="button"
+                  disabled={listening || !canSend}
+                  onClick={() => submit(value)}
+                  className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-inset px-5 font-semibold text-ink disabled:text-ink-muted"
+                >
+                  Send <ArrowUp aria-hidden weight="bold" />
+                </button>
+              </div>
             }
           >
-            {studio && live && (
-              <LiveVoice
-                history={history}
-                halted={halted}
-                onSave={onVoiceMessages}
-                onEnd={(close) => {
-                  setLive(false);
-                  if (close) setStudio(false);
-                }}
-              />
-            )}
             {studio && !live && (
               <div className="voice-room">
                 {liveAvailable && !listening && (
@@ -1240,6 +1228,7 @@ export function IntentBar({
                     onClick={() => {
                       endCapture();
                       voiceSession?.interrupt();
+                      setStudio(false);
                       setLive(true);
                     }}
                   >
@@ -1343,13 +1332,26 @@ export function IntentBar({
                 </p>
               </div>
             )}
+          {live && (
+            <LiveVoice
+              history={history}
+              halted={halted}
+              onSave={onVoiceMessages}
+              onSnapshot={onLiveSnapshot}
+              onEnd={() => {
+                setLive(false);
+                onLiveSnapshot?.(null);
+                requestAnimationFrame(() => (studioOpener.current ?? fieldRef.current)?.focus());
+              }}
+            />
+          )}
           <form
             data-listening={listening || undefined}
             data-long-draft={value.length > 34 || value.includes("\n") || undefined}
             data-can-send={canSend || undefined}
             onSubmit={handleForm}
             data-comparing={busy || undefined}
-            className={formClassName}
+            className={live ? "hidden" : formClassName}
           >
             {dock === "docked" && (
               <label htmlFor="intent" className="sr-only">
@@ -1478,8 +1480,13 @@ export function IntentBar({
                   setExtrasOpen(false);
                   setVoiceOpen(false);
                   setVoiceError("");
-                  setLive(!!history?.length && liveAvailable);
-                  setStudio(true);
+                  if (!!history?.length && liveAvailable) {
+                    setStudio(false);
+                    setLive(true);
+                  } else {
+                    setLive(false);
+                    setStudio(true);
+                  }
                 }}
                 className="voice-launch grid size-11 shrink-0 place-items-center rounded-full"
               >

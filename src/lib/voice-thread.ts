@@ -101,6 +101,7 @@ export function forTextChat(message: UIMessage): UIMessage {
 }
 
 type Entry = {
+  id: string;
   role: "user" | "assistant";
   text: string;
   comparison?: Comparison;
@@ -137,7 +138,7 @@ export class VoiceThread {
       existing.text = text;
       return;
     }
-    const entry: Entry = { role: "user", text };
+    const entry: Entry = { id: crypto.randomUUID(), role: "user", text };
     const last = this.current;
     if (
       !this.boundary &&
@@ -155,7 +156,7 @@ export class VoiceThread {
     const last = this.current;
     if (!this.boundary && last?.role === "assistant") return last;
     this.boundary = false;
-    const entry: Entry = { role: "assistant", text: "" };
+    const entry: Entry = { id: crypto.randomUUID(), role: "assistant", text: "" };
     this.entries.push(entry);
     return entry;
   }
@@ -172,16 +173,17 @@ export class VoiceThread {
   }
   record(result: LiveResult, touch = false) {
     if ("error" in result) return;
-    if (touch) this.entries.push({ role: "user", text: adjustmentLabel(result) });
+    if (touch)
+      this.entries.push({ id: crypto.randomUUID(), role: "user", text: adjustmentLabel(result) });
     if (this.current?.comparison) this.boundary = true;
     this.assistant().comparison = result;
   }
   messages(): UIMessage[] {
-    return this.entries.flatMap(({ role, text, comparison, interrupted }) => {
+    return this.entries.flatMap(({ id, role, text, comparison, interrupted }) => {
       if (!text.trim() && !comparison) return [];
       return [
         {
-          id: crypto.randomUUID(),
+          id,
           role,
           metadata: { voice: { comparison, interrupted } },
           parts: [{ type: "text" as const, text: text.trim() || comparison?.title || "" }],

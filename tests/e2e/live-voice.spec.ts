@@ -64,10 +64,13 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   const room = page.getByRole("dialog", { name: "Voice comparison" });
   await room.getByRole("button", { name: "Live conversation" }).click();
-  await expect(room.getByText(/Google Gemini/)).toBeVisible();
+  await expect(room).toBeHidden();
+  const bar = page.getByRole("region", { name: "Live voice" });
+  const chat = page.locator("#comparison");
+  await expect(bar.getByText(/Google Gemini/)).toBeVisible();
   expect(sessions).toBe(0);
-  await room.getByRole("button", { name: "Start live call" }).click();
-  await expect(room.getByRole("button", { name: "Mute", exact: true })).toBeVisible({
+  await bar.getByRole("button", { name: "Start live call" }).click();
+  await expect(bar.getByRole("button", { name: "Mute", exact: true })).toBeVisible({
     timeout: 20000,
   });
   await expect.poll(() => audio).toBe("audio/pcm;rate=16000");
@@ -87,8 +90,8 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
     serverContent: { inputTranscription: { text: "Compare personal loans", finished: true } },
   });
   compare(36);
-  await expect(room.getByText("Compare personal loans")).toBeVisible();
-  await expect(room.getByRole("heading", { name: /36 months/ })).toBeVisible({ timeout: 20000 });
+  await expect(chat.getByText("Compare personal loans")).toBeVisible();
+  await expect(chat.getByRole("heading", { name: /36 months/ })).toBeVisible({ timeout: 20000 });
   emit({
     serverContent: {
       outputTranscription: { text: "This loan has a fee" },
@@ -104,16 +107,16 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
       },
     },
   });
-  await expect(room.getByText("AI speaking")).toBeVisible();
+  await expect(bar.getByText("AI speaking")).toBeVisible();
   emit({ serverContent: { interrupted: true } });
-  await expect(room.getByText("Listening…", { exact: true })).toBeVisible();
-  await expect(room.getByText("This loan has a fee")).toHaveCount(0);
+  await expect(bar.getByText("Listening…", { exact: true })).toBeVisible();
+  await expect(chat.getByText("This loan has a fee")).toHaveCount(0);
   emit({ serverContent: { inputTranscription: { text: "Make it 48 months", finished: true } } });
   compare(48);
-  await expect(room.getByRole("heading", { name: /48 months/ })).toBeVisible();
+  await expect(chat.getByRole("heading", { name: /48 months/ })).toBeVisible();
   emit({ serverContent: { turnComplete: true } });
-  await room.getByRole("button", { name: "24 mo" }).click();
-  await expect(room.getByRole("heading", { name: /24 months/ })).toBeVisible();
+  await chat.getByRole("button", { name: "24 mo" }).last().click();
+  await expect(chat.getByRole("heading", { name: /24 months/ })).toBeVisible();
   await expect.poll(() => touched).toContain('"termMonths":24');
   const track = () =>
     page.evaluate(
@@ -122,13 +125,13 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
           window as Window & typeof globalThis & { liveStream: MediaStream }
         ).liveStream.getAudioTracks()[0].readyState,
     );
-  await room.getByRole("button", { name: "Mute", exact: true }).click();
+  await bar.getByRole("button", { name: "Mute", exact: true }).click();
   await expect.poll(track).toBe("ended");
-  await room.getByRole("button", { name: "Unmute" }).click();
+  await bar.getByRole("button", { name: "Unmute" }).click();
   await expect.poll(track).toBe("live");
-  await room.getByRole("button", { name: "End call" }).click();
+  await bar.getByRole("button", { name: "End call" }).click();
   await expect.poll(track).toBe("ended");
-  await expect(room).toBeHidden();
+  await expect(bar).toBeHidden();
   await expect(page.getByText("Compare personal loans", { exact: true })).toBeVisible();
   await expect(page.getByText("Make it 48 months", { exact: true })).toBeVisible();
   await expect(page.getByText("This loan has a fee", { exact: true })).toBeVisible();
@@ -143,28 +146,30 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   expect(sessions).toBe(1);
   touched = "";
   await page.getByRole("button", { name: "Open voice comparison" }).click();
-  await expect(room.getByRole("checkbox")).toBeChecked();
+  await expect(room).toBeHidden();
+  await expect(bar.getByRole("checkbox")).toBeChecked();
   expect(touched).toBe("");
-  await room.getByRole("button", { name: "Start live call" }).click();
+  await bar.getByRole("button", { name: "Start live call" }).click();
   await expect.poll(() => touched).toContain('"termMonths":60');
   expect(touched).toContain("Make it 48 months");
-  await expect(room.getByRole("heading", { name: /60 months/ })).toBeVisible();
+  await expect(chat.getByRole("heading", { name: /60 months/ }).last()).toBeVisible();
   emit({
     serverContent: { inputTranscription: { text: "Can you explain that fee?", finished: true } },
   });
-  await expect(room.getByText("Can you explain that fee?")).toBeVisible();
-  await room.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(room).toBeHidden();
+  await expect(chat.getByText("Can you explain that fee?")).toBeVisible();
+  await bar.getByRole("button", { name: "End call" }).click();
+  await expect(bar).toBeHidden();
   await expect(page.getByText("Can you explain that fee?", { exact: true })).toHaveCount(1);
   await expect(widgets).toHaveCount(4);
   await expect.poll(track).toBe("ended");
   touched = "";
   await page.getByRole("button", { name: "Open voice comparison" }).click();
-  await room.getByRole("checkbox").uncheck();
-  await room.getByRole("button", { name: "Start live call" }).click();
+  await expect(room).toBeHidden();
+  await bar.getByRole("checkbox").uncheck();
+  await bar.getByRole("button", { name: "Start live call" }).click();
   await expect.poll(track).toBe("live");
-  await expect(room.getByRole("region", { name: "Live comparison" })).toHaveCount(0);
-  await room.getByRole("button", { name: "End call" }).click();
+  await expect(chat.locator("[data-live-turns]")).toHaveCount(0);
+  await bar.getByRole("button", { name: "End call" }).click();
   await expect.poll(track).toBe("ended");
   expect(touched).toBe("");
   await expect(widgets).toHaveCount(4);
