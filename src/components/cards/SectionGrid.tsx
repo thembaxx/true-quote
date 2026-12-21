@@ -760,36 +760,23 @@ export function SectionGrid({
                 {priceSummary.allEqual ? " each" : ""}
               </span>
             </p>
-            <div className="flex flex-col gap-1.5">
-              <motion.div
-                aria-hidden
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: duration.short, ease: ease.out }}
-                className="relative mx-1 my-2 h-1.5 rounded-full bg-line"
-              >
-                {priceSummary.ticks.map((tick, index) => (
-                  <motion.span
+            <div className="flex flex-col gap-2">
+              <div aria-hidden className="relative mx-1 my-1 h-1 rounded-full bg-line">
+                {priceSummary.ticks.map((tick) => (
+                  <span
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
-                    initial={reducedMotion ? false : { scale: 0.65, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{
-                      ...SPRING_TACTILE,
-                      delay: reducedMotion ? 0 : Math.min(index * 0.03, 0.15),
-                    }}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                      tick.cheapest ? "h-4 w-2 bg-ink ring-2 ring-shell" : "h-3 w-1.5 bg-ink-subtle"
+                      tick.cheapest ? "size-3 bg-accent ring-2 ring-shell" : "size-2 bg-ink-muted"
                     }`}
                     style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
                   />
                 ))}
-              </motion.div>
+              </div>
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
                   <span className="font-semibold text-ink">Lowest:</span>{" "}
-                  {priceSummary.cheapest.join(" · ")} at {formatZar(priceSummary.min)}{" "}
-                  {priceSummary.cadence === "month" ? "a month" : "a year"}
+                  {priceSummary.cheapest.join(" · ")}
                 </p>
               )}
             </div>
@@ -982,7 +969,7 @@ export function SectionGrid({
             )}
             {!inlineAnswer.stacked && cardCount > 1 && (
               <>
-                <div className="hidden items-center justify-between gap-2.5 @max-[40rem]:flex">
+                <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
                   <Tooltip label="Previous option">
                     <motion.button
                       type="button"
@@ -998,18 +985,9 @@ export function SectionGrid({
                   </Tooltip>
                   <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
                     <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span
-                          key={Math.min(active + 1, cardCount)}
-                          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                          transition={{ duration: duration.micro, ease: ease.out }}
-                          className="inline-block font-semibold text-ink"
-                        >
-                          {Math.min(active + 1, cardCount)}
-                        </motion.span>
-                      </AnimatePresence>
+                      <span className="font-semibold text-ink">
+                        {Math.min(active + 1, cardCount)}
+                      </span>
                       <span className="text-ink-subtle">/ {cardCount}</span>
                     </span>
                   </div>

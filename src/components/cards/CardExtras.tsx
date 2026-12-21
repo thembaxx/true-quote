@@ -2,14 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CaretDown, WarningCircle } from "@phosphor-icons/react";
-import { motion } from "motion/react";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { duration, ease } from "@/lib/motion";
 import { CatchPulseBadge, useAppReducedMotion } from "@/components/motion/primitives";
 
 /**
@@ -185,10 +184,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-3 grid divide-y divide-line/60 border-t border-line/80 pt-1">
+    <dl className="mt-2.5 grid divide-y divide-line/60 border-t border-line/80">
       {rows.map((row) =>
         row.stack ? (
-          <div key={row.label} className="flex flex-col gap-1 py-2">
+          <div key={row.label} className="flex flex-col gap-0.5 py-1.5 last:pb-0">
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
@@ -197,7 +196,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
         ) : (
           <div
             key={row.label}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-4 py-2"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-3 py-1.5 last:pb-0"
           >
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
@@ -254,10 +253,10 @@ export function CatchBlock({
   /** The expand control earns its place only when a sentence falls behind the cut. */
   const catchClamps = rest.length > 0;
 
-  const toggleCatch = () => {
+  const toggleCatch = (event: React.MouseEvent) => {
     const wrap = wrapRef.current;
     const next = !catchExpanded;
-    if (!wrap || reduce || !wrap.animate) {
+    if (!wrap || reduce || event.detail === 0 || !wrap.animate) {
       setCatchExpanded(next);
       return;
     }
@@ -287,7 +286,7 @@ export function CatchBlock({
   if (variant === "inline") {
     return (
       <div ref={wrapRef} data-catch-block className="text-left">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
@@ -297,7 +296,7 @@ export function CatchBlock({
               type="button"
               aria-expanded={catchExpanded}
               aria-controls={catchId}
-              className="-my-2.5 inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-accent sm:hidden"
+              className="-my-2.5 text-left inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-accent sm:hidden"
               onClick={toggleCatch}
             >
               {catchExpanded ? (
@@ -332,15 +331,40 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="quote-conditions mb-4 rounded-input bg-catch-soft/60 px-3 py-2.5"
+        className="quote-conditions mb-3 rounded-input bg-catch-soft/60 px-3 py-2.5"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
-        <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
-          <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
-          The catch
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-footnote font-semibold leading-snug text-catch">
+            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+            The catch
+          </p>
+          {catchClamps && (
+            <button
+              type="button"
+              onClick={toggleCatch}
+              aria-expanded={catchExpanded}
+              aria-controls={catchId}
+              aria-label={
+                catchExpanded
+                  ? `Show less of the catch for ${provider} ${name}`
+                  : `Read full catch for ${provider} ${name}`
+              }
+              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control text-footnote font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {catchExpanded ? (
+                "Show less"
+              ) : (
+                <span>
+                  Read<span className="max-[379px]:hidden"> full catch</span>
+                </span>
+              )}
+              <CaretDown aria-hidden className="size-4 shrink-0" />
+            </button>
+          )}
+        </div>
         <div ref={wrapRef} className="relative overflow-hidden">
-          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
+          <p id={catchId} data-catch className="mt-1 text-pretty text-callout text-ink">
             <CatchText text={lead} />
             {catchClamps && (
               <span data-catch-rest>
@@ -350,25 +374,6 @@ export function CatchBlock({
             )}
           </p>
         </div>
-        {catchClamps && (
-          <motion.button
-            type="button"
-            onClick={toggleCatch}
-            whileTap={press}
-            transition={spring.snappy}
-            aria-expanded={catchExpanded}
-            aria-controls={catchId}
-            aria-label={
-              catchExpanded
-                ? `Show less of the catch for ${provider} ${name}`
-                : `Read full catch for ${provider} ${name}`
-            }
-            className="card-sheet-open mt-1.5 inline-flex min-h-11 items-center gap-1 self-start rounded-control px-1 text-footnote font-semibold text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            {catchExpanded ? "Show less" : "Read full catch"}
-            <CaretDown aria-hidden className="size-4 shrink-0" />
-          </motion.button>
-        )}
       </div>
     </CatchPulseBadge>
   );

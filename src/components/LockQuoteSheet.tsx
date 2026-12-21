@@ -7,7 +7,6 @@ import {
   CheckCircle,
   DownloadSimple,
   MinusCircle,
-  PhoneCall,
   SealCheck,
   ShareNetwork,
   WarningCircle,
@@ -315,12 +314,12 @@ export function LockQuoteSheet({
 
   const downloadButton = (
     <Button
-      variant={bound ? "brand" : "ghost"}
+      variant={bound ? "primary" : "ghost"}
       fullWidth={Boolean(bound)}
       className={
         bound
-          ? "min-h-12 py-2.5 font-semibold"
-          : "min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+          ? "min-h-12 rounded-full py-2.5 font-semibold"
+          : "min-h-11 grow gap-1.5 px-1 text-verify"
       }
       size="sm"
       onClick={() => void download()}
@@ -366,7 +365,7 @@ export function LockQuoteSheet({
               {callback ? `one callback request to ${quote.provider}.` : "no callback."}
             </p>
             <Button
-              variant="brand"
+              variant="primary"
               onClick={() => void bind()}
               loading={binding}
               fullWidth
@@ -390,11 +389,8 @@ export function LockQuoteSheet({
         )
       }
     >
-      <div className="quote-detail flex flex-col gap-5 pb-1">
+      <div className="quote-detail flex flex-col gap-3">
         <OfferSummary quote={quote} />
-        <p className="-mt-2 text-body text-ink-muted">
-          Source · {productSource(quote.category, quote.productId)}
-        </p>
         {!bound && lockFields.length > 0 && (
           <section aria-labelledby="lock-details" className="border-y border-line">
             <div>
@@ -412,7 +408,7 @@ export function LockQuoteSheet({
                 aria-controls="lock-details-fields"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex w-full min-h-12 items-center justify-between gap-1.5 text-callout font-medium text-verify transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex w-full min-h-11 items-center justify-between gap-2 text-left text-callout font-medium text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown
@@ -430,7 +426,7 @@ export function LockQuoteSheet({
             >
               <div>
                 {detailsMounted && (
-                  <div className="flex flex-col gap-4 pt-1 pb-4">
+                  <div className="flex flex-col gap-3 pt-1 pb-3">
                     {lockFields.map((id) => {
                       const helperId = `lock-${id}-helper`;
                       const errorId = `lock-${id}-error`;
@@ -471,7 +467,7 @@ export function LockQuoteSheet({
             <h3
               id="save-record"
               tabIndex={-1}
-              className="scroll-mt-20 text-provider font-semibold text-ink outline-none"
+              className="scroll-mt-20 text-body font-semibold text-ink outline-none"
             >
               {bound ? "Your dated summary" : "Save a dated summary"}
             </h3>
@@ -543,28 +539,21 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="callback"
-          className="flex flex-col gap-3 border-t border-line pt-4"
+          className="flex flex-col gap-2 border-t border-line pt-3"
         >
           {bound ? (
             <h3 className="sr-only" id="callback">
               Callback choice
             </h3>
           ) : (
-            <div className="flex items-start gap-2.5">
-              <PhoneCall
-                aria-hidden
-                className="mt-1 size-5 shrink-0 text-verify"
-                weight="duotone"
-              />
-              <div>
-                <h3 id="callback" className="text-body font-semibold text-ink">
-                  One callback, only if you ask
-                </h3>
-                <p className="mt-1 text-footnote text-ink-muted">
-                  If you opt in, we share this comparison with {quote.provider} so they can call you
-                  once.
-                </p>
-              </div>
+            <div>
+              <h3 id="callback" className="text-body font-semibold text-ink">
+                One callback, only if you ask
+              </h3>
+              <p className="mt-1 text-footnote text-ink-muted">
+                If you opt in, we share this comparison with {quote.provider} so they can call you
+                once.
+              </p>
             </div>
           )}
 
@@ -598,7 +587,7 @@ export function LockQuoteSheet({
                 setLockTouched(true);
                 setCallback((value) => !value);
               }}
-              className="flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-input bg-inset/60 p-3 text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
+              className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-input bg-inset/60 px-3 py-2.5 text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
             >
               <span
                 className="mt-0.5 flex shrink-0 items-center"
@@ -641,7 +630,7 @@ export function LockQuoteSheet({
               >
                 <div
                   id="lock-callback-consent"
-                  className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-4 py-3.5"
+                  className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-3 py-2.5"
                 >
                   <p className="text-footnote text-ink">
                     I agree that QuoteDesk may share this comparison with {quote.provider}, and that
@@ -664,10 +653,10 @@ export function LockQuoteSheet({
           </AnimatePresence>
         </section>
         <div className="flex flex-col gap-2">
-          <div className="flex flex-col divide-y divide-line rounded-input bg-inset/60 px-3 text-verify">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 border-y border-line text-verify">
             <Button
               variant="ghost"
-              className="min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+              className="min-h-11 grow gap-1.5 px-1 text-verify"
               size="sm"
               aria-pressed={isSaved}
               aria-label={
@@ -683,7 +672,7 @@ export function LockQuoteSheet({
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   exit={{ opacity: 0, filter: blurMask }}
                   transition={{ duration: duration.micro, ease: ease.out }}
-                  className="inline-flex items-center gap-2.5"
+                  className="inline-flex items-center gap-1.5"
                 >
                   <BookmarkSimple
                     aria-hidden
@@ -696,7 +685,7 @@ export function LockQuoteSheet({
             </Button>
             <Button
               variant="ghost"
-              className="min-h-12 justify-start gap-2.5 rounded-none px-0 text-verify"
+              className="min-h-11 grow gap-1.5 px-1 text-verify"
               size="sm"
               onClick={() => void share()}
               icon={<ShareNetwork aria-hidden className="size-5" />}
@@ -719,7 +708,7 @@ export function LockQuoteSheet({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on WhatsApp"
-                className="inline-flex min-h-12 items-center gap-2.5 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 grow items-center justify-center gap-1.5 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <WhatsappLogo aria-hidden className="size-5" />
                 <span>WhatsApp</span>
@@ -754,7 +743,12 @@ export function LockQuoteSheet({
             {quote.category === "credit" && " Credit requires an NCA affordability assessment."}
           </span>
         </p>
-        <RateCardNote productId={quote.productId} />
+        <div className="flex flex-col gap-1">
+          <p className="text-body text-ink-subtle">
+            Source · {productSource(quote.category, quote.productId)}
+          </p>
+          <RateCardNote productId={quote.productId} />
+        </div>
       </div>
     </Sheet>
   );

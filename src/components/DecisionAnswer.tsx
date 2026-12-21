@@ -141,7 +141,7 @@ export function DecisionAnswer({
     <section
       data-surface="reply"
       aria-label="Compare options"
-      className="flex w-full max-w-[34rem] flex-col gap-3 rounded-card border border-line/80 bg-shell p-4 text-body"
+      className="flex w-full flex-col gap-3 text-body [&>:not([data-why-price])]:max-w-[34rem]"
     >
       {offers.length === 2 && (
         <fieldset className="min-w-0">
@@ -168,7 +168,7 @@ export function DecisionAnswer({
       <div className="space-y-3" aria-live="polite">
         <QuoteLead offer={selected} heading={offerLabel(selected)}>
           {offers.length > 2 && (
-            <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-inset px-3 text-caption font-semibold text-verify focus-within:outline-2 focus-within:outline-accent">
+            <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-inset px-3 text-footnote font-medium text-ink focus-within:outline-2 focus-within:outline-accent">
               {offers.length} offers <CaretDown className="size-3.5" aria-hidden weight="bold" />
               <select
                 aria-label="Change offer"
@@ -233,11 +233,11 @@ export function DecisionAnswer({
       {checkBudget && (
         <DecisionBudget monthlyZar={selected.monthlyZar} initial={budget} turnId={turnId} />
       )}
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-col items-center">
         <button
           type="button"
           data-primary-action=""
-          className="min-h-12 w-full bg-accent-fill px-4 text-callout font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-12 w-full bg-accent-fill px-4 text-center text-callout font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={(event) =>
             openOffer({
               ...selected,

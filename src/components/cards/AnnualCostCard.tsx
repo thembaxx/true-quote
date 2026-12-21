@@ -170,14 +170,14 @@ export function AnnualCostCard({
       data-deck-card=""
       data-entrance-delay={arriveDelay}
       {...sheen}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell px-5 py-4 ${
+      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-3.5 sm:p-4 ${
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line/85 dark:border-line"
       }`}
     >
       <PointerSheen />
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 pb-2.5"
       >
         <ProviderTile
           name={provider}
@@ -204,7 +204,7 @@ export function AnnualCostCard({
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
-      <div data-card-body="" className="flex flex-col border-t border-line/80 pt-3">
+      <div data-card-body="" className="flex flex-col">
         <MoneyPair
           primary={formatZar(annualTotalZar)}
           cadence="/ year"
@@ -261,7 +261,7 @@ export function AnnualCostCard({
 
       {/* Provenance and the highlight are their own child, so the featured card
           can set them in its left column under the catch (globals.css). */}
-      <div data-card-more className="mt-3 border-t border-line/70 pt-3">
+      <div data-card-more className="mt-2.5 border-t border-line/70 pt-2">
         <div className="flex flex-col gap-1">
           <CoverLine
             cover={{
@@ -275,14 +275,14 @@ export function AnnualCostCard({
           <ProvenanceLine productId={productId} />
         </div>
         {highlight && (
-          <p className="mt-3 flex gap-2 border-t border-line/70 pt-2.5 text-footnote text-ink-muted">
+          <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2 text-footnote text-ink-muted">
             <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
             <span>{keepMoneyTogether(highlight)}</span>
           </p>
         )}
       </div>
 
-      <div data-card-action="" className="mt-4">
+      <div data-card-action="" className="mt-3">
         <motion.button
           type="button"
           onClick={open}
@@ -295,7 +295,7 @@ export function AnnualCostCard({
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-accent/30 bg-accent-soft/65 text-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.4)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.06)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
               : "border-line-strong/80 bg-shell text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.05)] [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"

@@ -832,6 +832,8 @@
       :has(> [data-mobile-deck-card] > .section-grid)
     ) {
     display: flex;
+    /* Short offers keep their action next to their own costs. */
+    align-items: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -1957,21 +1959,12 @@ html:has([data-lite]) .working-change {
     padding-block: 0.375rem;
     line-height: 1.25;
   }
-  [data-surface="reply"]:not([data-inline-result]) {
-    padding: 0.75rem;
-    row-gap: 0.75rem;
-  }
   [data-surface="reply"] [data-inline-adjustment] :is(dt, dd, p) {
     line-height: 1.25;
   }
   [data-surface="reply"] [data-primary-action] {
     padding-inline: 0.75rem;
   }
-}
-
-/* Read elevation at the reply surface so theme changes also clear Tailwind's composed shadow. */
-[data-surface="reply"]:not([data-inline-result]) {
-  box-shadow: var(--shadow-rest);
 }
 
 [data-surface="reply"] [data-primary-action] {
@@ -2155,6 +2148,7 @@ html:has([data-lite]) .working-change {
   min-height: 2.75rem;
   color: var(--color-verify);
   padding-inline: 0.625rem;
+  text-align: center;
   border-radius: var(--radius-control);
   scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
 }
@@ -2279,29 +2273,30 @@ html:has([data-lite]) .working-change {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding-top: clamp(0rem, 7svh, 5rem);
+  padding-block: clamp(0rem, 25svh - 10.5rem, 4rem) max(1.25rem, env(safe-area-inset-bottom));
   gap: 0.25rem;
+}
+.welcome-intro {
+  text-align: center;
 }
 .welcome-title {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
-  font-size: clamp(2.45rem, 5vw, 3.65rem);
+  font-size: clamp(1.75rem, 8vw, 2.85rem);
   letter-spacing: -0.05em;
   line-height: 1.04;
   margin: 0.75rem 0 0.5rem;
 }
 .welcome-title em {
-  display: block;
   color: var(--color-accent);
 }
 .welcome-mark {
-  margin-inline-start: -0.4rem;
+  margin-inline: auto;
 }
 .welcome-composer {
   position: relative;
   z-index: 10;
-  margin-top: auto;
-  padding-block: 1rem max(1.25rem, env(safe-area-inset-bottom));
+  padding-block: 0.875rem 0.625rem;
 }
 .desk-stage .welcome-body {
   padding-block: clamp(1rem, 4svh, 3rem) 0;
@@ -2349,7 +2344,7 @@ html:has([data-lite]) .working-change {
     animation: desk-expand 260ms var(--ease-ui) both;
   }
   .welcome-mark {
-    animation: desk-arrive 650ms cubic-bezier(0.22, 0.85, 0.28, 1.18) both;
+    animation: desk-expand 200ms var(--ease-ui) both;
   }
   .desk-stage:has([data-listening]) :is(.welcome-mark, header a[href="/"] svg),
   [data-phase="reading"] .reply-mark {
@@ -2365,18 +2360,8 @@ html:has([data-lite]) .working-change {
   [data-save-confirmation] svg:first-child {
     animation: desk-arrive 380ms var(--ease-ui);
   }
-  .welcome-title > * {
-    display: block;
-    animation: desk-expand 380ms 70ms var(--ease-editorial) backwards;
-  }
-  .welcome-title em {
-    animation-delay: 130ms;
-  }
-  .welcome-intro {
-    transition: translate 260ms var(--ease-editorial);
-  }
-  .desk-welcome:has(textarea:focus) .welcome-intro {
-    translate: 0 -0.4rem;
+  .welcome-title {
+    animation: desk-expand 220ms 40ms var(--ease-ui) backwards;
   }
   .desk-stage .options-icon {
     transition: rotate 200ms var(--ease-ui);
@@ -2409,12 +2394,6 @@ html:has([data-lite]) .working-change {
   }
   .desk-stage .composer-focus-ring button:active {
     scale: 0.95;
-  }
-  .card-sheet-open svg {
-    transition: rotate 220ms var(--ease-ui);
-  }
-  .card-sheet-open[aria-expanded="true"] svg {
-    rotate: 180deg;
   }
 }
 @keyframes desk-expand {

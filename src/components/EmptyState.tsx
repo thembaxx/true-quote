@@ -14,15 +14,7 @@ import {
   DeviceMobile,
   Armchair,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { press, spring } from "@/lib/motion";
-import {
-  AnimatedList,
-  AnimatedListItem,
-  EditorialReveal,
-  useAppReducedMotion,
-} from "./motion/primitives";
 import { BrandMark } from "./brand";
 import { Segmented } from "./ui/Segmented";
 import { RecentIntentNudge } from "./RecentIntentNudge";
@@ -60,7 +52,6 @@ export function EmptyState({
   recent?: ReactNode;
 }) {
   const [category, setCategory] = useState<keyof typeof examples>("popular");
-  const reduce = useAppReducedMotion();
 
   return (
     <section className="desk-welcome mx-auto w-full max-w-[34rem]">
@@ -70,59 +61,48 @@ export function EmptyState({
           <span>What are you</span> <em>comparing?</em>
         </h1>
       </div>
-      <EditorialReveal delay={0.1}>
-        <RecentIntentNudge />
-      </EditorialReveal>
-      <EditorialReveal delay={0.12}>
-        <Segmented<keyof typeof examples>
-          label="Comparison category"
-          className="entry-categories mt-5 w-full"
-          value={category}
-          onValueChange={setCategory}
-          options={[
-            { value: "popular", label: "Popular" },
-            { value: "credit", label: "Credit" },
-            { value: "cover", label: "Insurance" },
-          ]}
-        />
-      </EditorialReveal>
+      <div className="welcome-composer">{composer}</div>
+      <p className="text-center text-footnote text-ink-muted">
+        No contact details needed to compare.
+      </p>
+      <RecentIntentNudge />
+      <Segmented<keyof typeof examples>
+        label="Comparison category"
+        className="entry-categories mt-5 w-full"
+        value={category}
+        onValueChange={setCategory}
+        options={[
+          { value: "popular", label: "Popular" },
+          { value: "credit", label: "Credit" },
+          { value: "cover", label: "Insurance" },
+        ]}
+      />
+
       <div>
-        <div className="mt-2">
-          <AnimatePresence mode="popLayout">
-            <AnimatedList
-              key={category}
-              stagger={0.045}
-              role="group"
-              aria-label="Example comparisons"
-              className="relative z-10 divide-y divide-line/60"
-            >
-              {examples[category].map(({ icon: Icon, prompt }) => (
-                <AnimatedListItem key={prompt}>
-                  <motion.button
-                    type="button"
-                    disabled={!ready}
-                    whileTap={!ready || reduce ? undefined : press}
-                    transition={spring.snappy}
-                    onClick={() => dispatchFillIntent(prompt)}
-                    className="group flex min-h-15 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
-                  >
-                    <span
-                      aria-hidden
-                      className="grid size-9 shrink-0 place-items-center rounded-control text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
-                    >
-                      <Icon className="size-4.5" weight="regular" />
-                    </span>
-                    <span className="flex-1 text-pretty">{prompt}</span>
-                    <ArrowUpRight
-                      aria-hidden
-                      weight="bold"
-                      className="size-4 shrink-0 text-ink-subtle motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
-                    />
-                  </motion.button>
-                </AnimatedListItem>
-              ))}
-            </AnimatedList>
-          </AnimatePresence>
+        <div role="group" aria-label="Example comparisons" className="mt-2 divide-y divide-line/60">
+          {examples[category].map(({ icon: Icon, prompt }) => (
+            <div key={prompt}>
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => dispatchFillIntent(prompt)}
+                className="group flex min-h-15 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-body font-medium text-ink transition-[color,background-color,scale] duration-micro ease-ui motion-safe:active:not-focus-visible:scale-[0.98] active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+              >
+                <span
+                  aria-hidden
+                  className="grid size-9 shrink-0 place-items-center rounded-control bg-accent-soft text-accent"
+                >
+                  <Icon className="size-5" weight="regular" />
+                </span>
+                <span className="flex-1 text-pretty">{prompt}</span>
+                <ArrowUpRight
+                  aria-hidden
+                  weight="bold"
+                  className="size-4 shrink-0 text-ink-subtle motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
+                />
+              </button>
+            </div>
+          ))}
         </div>
         {category === "credit" && (
           <p className="mt-2.5 px-1 text-footnote text-ink-muted">
@@ -131,23 +111,20 @@ export function EmptyState({
         )}
       </div>
       {lastAsk && (
-        <motion.button
+        <button
           type="button"
           disabled={!ready}
-          whileTap={!ready || reduce ? undefined : press}
-          transition={spring.snappy}
           onClick={() => dispatchFillIntent(lastAsk)}
-          className="group mt-3 inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-left text-callout font-medium text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group mt-3 inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-left text-callout font-medium text-accent transition-[color,background-color,scale] duration-micro ease-ui motion-safe:active:not-focus-visible:scale-[0.98] active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ArrowClockwise
             aria-hidden
             className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:-rotate-45"
           />
           <span>Reuse your last question</span>
-        </motion.button>
+        </button>
       )}
       {recent}
-      <div className="welcome-composer">{composer}</div>
     </section>
   );
 }

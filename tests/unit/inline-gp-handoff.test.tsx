@@ -66,6 +66,27 @@ describe("GP session", () => {
     cleanup();
     sessionStorage.clear();
   });
+  it("keeps optional GP controls folded until requested and restores nonzero visits", () => {
+    const preview = (initial: number) => (
+      <InlineGpAdjustment
+        best={plans[0]}
+        offers={plans}
+        initial={initial}
+        onVisitsChange={vi.fn()}
+      />
+    );
+    const view = render(preview(0));
+    const toggle = screen.getByRole("button", { name: /Compare yearly costs/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("GP visits per year")).toBeTruthy();
+    view.unmount();
+    render(preview(4));
+    expect(
+      screen.getByRole("button", { name: /Compare yearly costs/ }).getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("4");
+  });
   it("requires an explicit alternative and shares the count", () => {
     const send = mount();
     expect(screen.getByText("Choose a second plan to compare GP costs.")).toBeTruthy();

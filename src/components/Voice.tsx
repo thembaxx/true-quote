@@ -131,7 +131,7 @@ export function VoiceSession({ children, latest }: { children: ReactNode; latest
 }
 
 const action =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-2 text-body font-medium text-accent hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-2 text-center text-body font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent";
 
 export function ReadAloud({
   text,

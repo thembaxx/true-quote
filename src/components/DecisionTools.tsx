@@ -1,5 +1,6 @@
 "use client";
 import { LimitInsight } from "./WorkingArea";
+import { cn } from "@/lib/utils";
 import { signal } from "@/lib/quality";
 
 import dynamic from "next/dynamic";
@@ -22,7 +23,7 @@ import { useTurnId } from "./verify-context";
 import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
-import { Scales, Stethoscope, ArrowBendUpLeft } from "@phosphor-icons/react";
+import { ArrowBendUpLeft } from "@phosphor-icons/react";
 import { Disclosure } from "./ui/Accordion";
 import { motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";
@@ -892,7 +893,7 @@ function ReviewDisclosure({
   children,
   picker,
 }: {
-  summary: React.ReactNode;
+  summary: string;
   children: React.ReactNode;
   picker?: React.ReactNode;
 }) {
@@ -900,7 +901,7 @@ function ReviewDisclosure({
   return (
     <Disclosure
       label={summary}
-      triggerClassName="py-2 font-medium text-accent"
+      triggerClassName="py-2 text-left font-medium text-ink"
       contentClassName="pb-0"
       onOpenChange={(open) => {
         if (open) show(true);
@@ -941,14 +942,9 @@ export function DecisionTools({
     <ReviewDisclosure
       key="budget"
       summary={
-        <>
-          <Scales aria-hidden className="size-5 shrink-0" />
-          <span>
-            {comparable
-              ? "Ask about a figure or check my budget"
-              : "Ask about a figure or review an offer"}
-          </span>
-        </>
+        comparable
+          ? "Ask about a figure or check my budget"
+          : "Ask about a figure or review an offer"
       }
       picker={
         offers.length > 1 &&
@@ -992,7 +988,7 @@ export function DecisionTools({
         productLabel(o.category, o.productId) ===
           productLabel(offers[0].category, offers[0].productId),
     ) && (
-      <ReviewDisclosure key="pair" summary={<span>Review decision</span>}>
+      <ReviewDisclosure key="pair" summary="Review decision">
         <DecisionReview
           offers={offers}
           inputs={inputs}
@@ -1001,15 +997,7 @@ export function DecisionTools({
       </ReviewDisclosure>
     );
   const gp = comparable && offers.length > 1 && offers.every((o) => o.category === "medical") && (
-    <ReviewDisclosure
-      key="gp"
-      summary={
-        <>
-          <Stethoscope aria-hidden className="size-5 shrink-0" />
-          <span>Can GP visits change which plan costs less?</span>
-        </>
-      }
-    >
+    <ReviewDisclosure key="gp" summary="Can GP visits change which plan costs less?">
       <GpComparison offers={offers} storageKey={storageKey} />
     </ReviewDisclosure>
   );
@@ -1021,20 +1009,24 @@ export function DecisionTools({
           scope={storageKey?.replace("truequote.gp.", "truequote.canvas.")}
         />
       )}
-      {comparable && turnId && offers.length > 1 && (
-        <button
-          type="button"
-          className={action}
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent("truequote:canvas", { detail: turnId }))
-          }
-        >
-          Open comparison canvas ↗
-        </button>
-      )}
       {comparable && (
-        <>
-          <button type="button" className={action + " ml-3"} onClick={() => read(true)}>
+        <div className="flex flex-wrap items-center gap-2 py-3">
+          {turnId && offers.length > 1 && (
+            <button
+              type="button"
+              className={cn(action, "grow justify-center bg-inset px-3 text-center")}
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("truequote:canvas", { detail: turnId }))
+              }
+            >
+              Open comparison canvas ↗
+            </button>
+          )}
+          <button
+            type="button"
+            className={cn(action, "grow justify-center bg-inset px-3 text-center")}
+            onClick={() => read(true)}
+          >
             Reading mode
           </button>
           {reading && (
@@ -1045,7 +1037,7 @@ export function DecisionTools({
               close={() => read(false)}
             />
           )}
-        </>
+        </div>
       )}
       {priority === "gp"
         ? [gp, budget, pair]

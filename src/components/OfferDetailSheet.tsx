@@ -188,7 +188,7 @@ export function OfferDetailSheet() {
         )}
         <p className="text-center text-body text-ink-muted">No callback unless you ask for one.</p>
         <Button
-          variant="brand"
+          variant="primary"
           fullWidth
           className="rounded-full py-2.5 font-semibold"
           onClick={() => void lock()}
@@ -223,7 +223,7 @@ export function OfferDetailSheet() {
           initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={instant ? { duration: 0 } : spring.gentle}
-          className="quote-detail flex flex-col gap-5 pb-1"
+          className="quote-detail offer-details flex flex-col gap-3"
         >
           <OfferSummary
             quote={{ ...offer, ...risk }}
@@ -236,14 +236,14 @@ export function OfferDetailSheet() {
           {rows.length > 0 && (
             <section aria-label="Offer breakdown" className="offer-breakdown">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2">
-                <h3 className="text-title-3 font-semibold tracking-tight text-ink">Breakdown</h3>
+                <h3 className="text-body font-semibold tracking-tight text-ink">Breakdown</h3>
                 {!blocked && <span className="text-body text-ink-muted">Tap a figure to ask</span>}
               </div>
               <dl className="divide-y divide-line border-y border-line">
                 {rows.map((row) => (
                   <div
                     key={row.label}
-                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-2 py-0.5 text-body"
+                    className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 text-body"
                   >
                     <dt className="min-w-0 flex-1 basis-32 text-pretty text-ink-muted">
                       {row.label}
@@ -272,53 +272,52 @@ export function OfferDetailSheet() {
           )}
 
           {(!offer.basis || offer.category !== "credit") && (
-            <p className="px-1 text-body text-ink-subtle">
-              {priceScopeNote(offer.category).detail}
-            </p>
+            <p className="text-body text-ink-subtle">{priceScopeNote(offer.category).detail}</p>
           )}
 
           {offer.highlight && (
-            <p className="flex items-start gap-2 px-1 text-body text-ink-muted">
+            <p className="flex items-start gap-2 text-body text-ink-muted">
               <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
               <span>{keepMoneyTogether(offer.highlight)}</span>
             </p>
           )}
 
-          {offer.source && <p className="text-body text-ink-subtle">Source · {offer.source}</p>}
-
-          <div className="flex flex-col gap-2 px-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => void shareSummary()}
-                icon={<Copy aria-hidden className="size-4" />}
-              >
-                Copy plan summary
-              </Button>
-              {shared?.productId === offer.productId && shared.state === "copied" && (
-                <p role="status" className="text-body text-ink-muted">
-                  Summary copied. Private notes and household details are not included.
-                </p>
-              )}
-              {shared?.productId === offer.productId && shared.state === "failed" && (
-                <p role="status" className="text-body text-catch">
-                  Copy did not work on this device. Select the plan details and copy them.
-                </p>
-              )}
-            </div>
+          <div className="flex flex-col gap-2">
+            <Button
+              variant="secondary"
+              fullWidth
+              className="rounded-full"
+              size="sm"
+              onClick={() => void shareSummary()}
+              icon={<Copy aria-hidden className="size-4" />}
+            >
+              Copy plan summary
+            </Button>
+            {shared?.productId === offer.productId && shared.state === "copied" && (
+              <p role="status" className="text-body text-ink-muted">
+                Summary copied. Private notes and household details are not included.
+              </p>
+            )}
+            {shared?.productId === offer.productId && shared.state === "failed" && (
+              <p role="status" className="text-body text-catch">
+                Copy did not work on this device. Select the plan details and copy them.
+              </p>
+            )}
           </div>
-
-          <WhyThisPrice productId={offer.productId} className="px-1" />
-          <ProviderQuestions
-            productId={offer.productId}
-            category={offer.category}
-            finePrintCatch={offer.finePrintCatch}
-            className="px-1"
-          />
-          <KnownGaps productId={offer.productId} category={offer.category} className="px-1" />
-          <RateCardNote productId={offer.productId} className="px-1" />
-          <ReportFigure productId={offer.productId} className="px-1" />
+          <div className="review-tools divide-y divide-line border-y border-line empty:hidden">
+            <WhyThisPrice productId={offer.productId} offer={offer} />
+            <ProviderQuestions
+              productId={offer.productId}
+              category={offer.category}
+              finePrintCatch={offer.finePrintCatch}
+            />
+            <KnownGaps productId={offer.productId} category={offer.category} />
+          </div>
+          <div className="flex flex-col gap-1">
+            {offer.source && <p className="text-body text-ink-subtle">Source · {offer.source}</p>}
+            <RateCardNote productId={offer.productId} />
+            <ReportFigure productId={offer.productId} />
+          </div>
         </motion.div>
       )}
     </Sheet>

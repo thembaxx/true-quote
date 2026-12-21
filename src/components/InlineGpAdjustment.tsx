@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Disclosure } from "./ui/Accordion";
 import { Stepper } from "@/components/ui/Stepper";
 import { ChipGroup } from "@/components/ui/ChipGroup";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
@@ -81,10 +82,18 @@ export function InlineGpAdjustment({
   const [first, second] = pair.pair;
   const outcome = describeGpOutcome(first, second, visits);
   const handoff = session?.handoff;
-  return (
+  const preview = (
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 px-3 py-2">
       {picker}
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
+        <Stepper
+          inline
+          label={onVisitsChange ? "GP visits per year" : "GP visits a year"}
+          value={visits}
+          min={0}
+          max={MAX_GP_VISITS}
+          onChange={change}
+        />
         <ChipGroup
           label="GP visit quick choices"
           value={visits}
@@ -97,36 +106,25 @@ export function InlineGpAdjustment({
             }))}
           onChange={change}
         />
-        <Stepper
-          inline
-          label={onVisitsChange ? "GP visits per year" : "GP visits a year"}
-          value={visits}
-          min={0}
-          max={MAX_GP_VISITS}
-          onChange={change}
-        />
         <span className="text-body text-ink-muted">
           {adaptive
             ? "Yearly premiums + GP costs only · among these plans"
             : "Yearly premiums + GP costs only"}
         </span>
         {outcome.first !== null && outcome.second !== null && (
-          <dl className="mt-1 grid min-w-0 grid-cols-2 divide-x divide-line border-t border-line pt-2">
+          <dl className="mt-1 grid min-w-0 gap-1 border-t border-line pt-2">
             {[
               { offer: first, amount: outcome.first },
               { offer: second, amount: outcome.second },
             ].map(({ offer, amount }) => (
               <div
                 key={offer.productId}
-                className="grid min-w-0 grid-rows-[1fr_auto] first:pr-2 last:pl-3"
+                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2"
               >
-                <dt className="min-w-0 break-words text-body text-ink-muted">
+                <dt className="min-w-0 flex-1 basis-36 wrap-anywhere text-body text-ink-muted">
                   {offerSeriesLabel(offer)}
                 </dt>
-                <dd
-                  key={amount}
-                  className="figure wrap-anywhere text-figure-row font-semibold text-ink"
-                >
+                <dd className="figure wrap-anywhere text-figure-row font-semibold text-ink">
                   {formatZar(amount)}
                 </dd>
               </div>
@@ -135,7 +133,7 @@ export function InlineGpAdjustment({
         )}
       </div>
       {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
-      <p role="status" className="mt-1 text-body font-medium text-ink">
+      <p role="status" className="mt-2 text-body font-medium text-ink">
         {outcome.statusText}
       </p>
       {adaptive && <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>}
@@ -186,6 +184,24 @@ export function InlineGpAdjustment({
         </div>
       )}
     </div>
+  );
+  if (!onVisitsChange || adaptive || session) return preview;
+  return (
+    <Disclosure
+      className="border-y border-line"
+      defaultOpen={visits > 0}
+      label={
+        <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-2">
+          <span>Compare yearly costs</span>
+          <span className="text-footnote font-normal text-ink-muted">
+            {visits} {visits === 1 ? "GP visit" : "GP visits"}
+          </span>
+        </span>
+      }
+      triggerClassName="text-accent"
+    >
+      {preview}
+    </Disclosure>
   );
 }
 

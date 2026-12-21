@@ -1,5 +1,4 @@
 /* Keep the provider, conditions and amount in the same order from results to review. */
-.quote-detail .quote-provider,
 .quote-intro .quote-provider,
 [data-answer-comparison] .quote-section-title {
   font:
@@ -9,9 +8,19 @@
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.quote-detail .quote-heading {
+.quote-detail [data-offer-summary] {
   gap: 0.75rem;
-  padding-block: 0.5rem;
+}
+.quote-detail .quote-heading {
+  gap: 0.625rem;
+}
+.quote-detail .quote-provider {
+  font: 600 var(--text-provider) / 1.25 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.quote-detail .text-body {
+  font-size: 1rem;
+  line-height: 1.375;
 }
 .quote-detail .quote-rank {
   align-self: start;
@@ -19,8 +28,7 @@
   white-space: nowrap;
 }
 .quote-detail .quote-conditions {
-  padding: 1rem;
-  line-height: 1.5;
+  padding: 0.625rem 0.75rem;
 }
 .quote-detail .quote-conditions h3 {
   letter-spacing: -0.015em;
@@ -30,24 +38,28 @@
   letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
 }
-.quote-detail .quote-price {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--color-line);
-}
 .quote-detail .offer-breakdown dd {
   font-variant-numeric: tabular-nums;
 }
 .quote-detail .offer-breakdown dd button {
   color: var(--color-accent);
 }
-.quote-detail .offer-breakdown dl > div {
-  padding-block: 0.25rem;
-}
 .quote-detail .quote-conditions button {
   min-width: 2.75rem;
 }
 .quote-detail .quote-conditions svg {
   flex-shrink: 0;
+}
+
+.offer-details .review-tools > details > summary {
+  min-height: 2.75rem;
+  width: 100%;
+}
+.offer-details [data-why-price] > summary > svg {
+  display: none;
+}
+.offer-details .review-tools > details[open] {
+  padding-bottom: 0.75rem;
 }
 
 /* The sheet shares the welcome wash. Keep the moving scroll surface opaque enough
@@ -154,7 +166,7 @@
 }
 @container (max-width:40rem) {
   [data-answer-comparison] .result-grid [data-deck-card] {
-    padding: 1.25rem 0;
+    padding: 1rem 0;
     background: transparent;
     border: 0;
     border-top: 1px solid var(--color-line);
@@ -171,12 +183,6 @@
 @media (max-width: 359px) {
   .quote-detail .quote-heading {
     gap: 0.5rem;
-  }
-  .quote-detail .quote-provider {
-    font-size: 1.65rem;
-  }
-  .quote-detail .quote-conditions {
-    padding: 0.75rem;
   }
   .quote-picker {
     padding: 0.875rem;

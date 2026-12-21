@@ -65,13 +65,13 @@ function ResultDetails({ label, children }: { label?: string; children: ReactNod
     <Accordion
       type="single"
       collapsible
-      className="review-disclosure"
+      className="review-disclosure -mt-4 border-t border-line"
       onValueChange={(value) => {
         if (value) setVisited(true);
       }}
     >
       <AccordionItem value="result">
-        <AccordionTrigger className="py-3 text-body font-medium text-accent">
+        <AccordionTrigger className="py-2 text-body font-medium text-accent">
           {label}
         </AccordionTrigger>
         <AccordionContent>{visited && children}</AccordionContent>
@@ -386,7 +386,7 @@ export function AssistantReply({
       type="button"
       whileTap={reduceMotion ? undefined : press}
       transition={spring.snappy}
-      className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-control bg-accent-fill px-5 text-callout font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-[background-color,box-shadow] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 text-center rounded-control bg-accent-fill px-4 text-callout font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-[background-color,box-shadow] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       ref={comparisonTrigger}
       data-primary-action=""
       aria-expanded={comparisonOpen}
@@ -572,9 +572,13 @@ export function AssistantReply({
                   />
                 ) : null}
                 {composed && text ? (
-                  <Accordion type="single" collapsible className="review-disclosure">
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="review-disclosure -mt-4 border-t border-line"
+                  >
                     <AccordionItem value="written">
-                      <AccordionTrigger className="py-3 text-body text-accent">
+                      <AccordionTrigger className="py-2 text-body text-accent">
                         Read the written reply
                       </AccordionTrigger>
                       <AccordionContent>
@@ -711,7 +715,7 @@ export function AssistantReply({
                         {comparisonOpen && (
                           <button
                             type="button"
-                            className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-soft text-body font-medium text-accent"
+                            className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full bg-accent-soft text-body font-medium text-accent"
                             onClick={() => {
                               setOpenTurn(null);
                               comparisonTrigger.current?.focus({ preventScroll: true });
@@ -730,21 +734,6 @@ export function AssistantReply({
                   )}
               </DeckSlot>
             </StreamingScope>
-            {!pending &&
-              !failedCheck &&
-              !changed.length &&
-              Boolean(text || inline?.offers.length) &&
-              (!renderedCheckable || checked) && (
-                <ReadAloud
-                  id={message.id}
-                  text={replySpeech(
-                    text,
-                    showInline && inline ? inline.offers : [],
-                    caveats.flatMap((c) => c.items),
-                  )}
-                />
-              )}
-
             {checked &&
               !failedCheck &&
               inline?.best &&
@@ -772,6 +761,21 @@ export function AssistantReply({
                   />
                 </ResultDetails>
               )}
+            {!pending &&
+              !failedCheck &&
+              !changed.length &&
+              Boolean(text || inline?.offers.length) &&
+              (!renderedCheckable || checked) && (
+                <ReadAloud
+                  id={message.id}
+                  text={replySpeech(
+                    text,
+                    showInline && inline ? inline.offers : [],
+                    caveats.flatMap((c) => c.items),
+                  )}
+                />
+              )}
+
             <OfferDetailSheet />
           </VerifiedScope>
 
