@@ -19,7 +19,7 @@ import { Figure } from "@/components/ui/Figure";
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <p className={`text-footnote font-semibold leading-snug text-ink-muted ${className}`}>
+    <p className={`text-micro font-semibold leading-snug text-ink-muted ${className}`}>
       {children}
     </p>
   );

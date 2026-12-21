@@ -1,7 +1,7 @@
 /**
  * The phone preview of a catch: whole sentences up to a budget, never a cut
  * inside a sentence. The first sentence always shows, however long, so the
- * lead is never a fragment; the rest waits behind "Read full catch".
+ * lead is never a fragment; the rest waits behind "See all conditions".
  */
 export const CATCH_PREVIEW_BUDGET = 160;
 

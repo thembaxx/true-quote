@@ -28,18 +28,15 @@ export function ErrorState({
       className="flex flex-col gap-3 border-l-2 border-warn pl-4"
     >
       <div className="flex flex-col gap-2">
-        <span className="flex items-center gap-2 text-footnote font-semibold text-warn">
-          <WarningCircle aria-hidden className="size-5" weight="fill" />
-          {offline ? "No connection" : "Run interrupted"}
-        </span>
+        <p className="flex items-center gap-2 font-sans text-title-2 font-semibold text-ink">
+          <WarningCircle aria-hidden className="size-5 text-warn" weight="fill" />
+          {offline ? "Connection lost" : "Comparison stopped"}
+        </p>
 
         <div className="flex flex-col gap-1.5">
-          <p className="font-sans text-title-2 font-semibold text-ink">
-            {offline ? "The connection was lost" : "That comparison stopped midway"}
-          </p>
           <p className="max-w-narrow text-body text-ink-muted">
             {offline
-              ? "Reconnect, then try again. Nothing from the unfinished comparison was saved, and none of it can be shortlisted."
+              ? "Reconnect to continue. Your unfinished comparison was not saved, so it cannot be shortlisted."
               : message}
           </p>
         </div>
@@ -52,11 +49,11 @@ export function ErrorState({
           icon={<ArrowClockwise aria-hidden className="size-4" />}
           className="min-w-[8.5rem]"
         >
-          {retrying ? "Retrying" : "Try again"}
+          {retrying ? "Retrying comparison…" : "Retry comparison"}
         </Button>
         {onStartOver && (
           <Button variant="secondary" onClick={onStartOver}>
-            Start over
+            Start a new comparison
           </Button>
         )}
       </div>

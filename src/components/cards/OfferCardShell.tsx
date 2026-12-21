@@ -301,14 +301,14 @@ export function OfferCardShell({
       data-deck-card=""
       data-entrance-delay={arriveDelay}
       {...sheen}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-3.5 sm:p-4 ${
+      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-4 sm:p-5 ${
         rank === 1 ? "border-accent/35 dark:border-accent/28" : "border-line/85 dark:border-line"
       }`}
     >
       <PointerSheen />
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 pb-2.5"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
       >
         <ProviderTile
           name={provider}
@@ -326,7 +326,7 @@ export function OfferCardShell({
           {rank ? (
             <span
               aria-hidden
-              className={`shrink-0 self-end text-caption tabular-nums ${
+              className={`shrink-0 self-end text-micro tabular-nums ${
                 rank === 1 ? "font-semibold text-accent" : "font-medium text-ink-subtle"
               }`}
             >
@@ -475,7 +475,7 @@ export function OfferCardShell({
           Provenance is a sibling named part, not part of that group: phone
           decks hide [data-card-more], and the source/date line stays on the
           card next to the figure it prices instead of waiting in the sheet. */}
-      <div data-card-more className="mt-2.5 border-t border-line/70 pt-2">
+      <div data-card-more className="mt-3 border-t border-line/70 pt-3">
         <CoverLine
           cover={
             kinds.includes("cover-bars")
@@ -490,15 +490,15 @@ export function OfferCardShell({
           }
         />
         {highlight && (
-          <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2 text-footnote text-ink-muted">
+          <p className="mt-3 flex gap-2 text-footnote text-ink-muted">
             <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
             <span>{keepMoneyTogether(highlight)}</span>
           </p>
         )}
       </div>
-      <ProvenanceLine productId={productId} className="mt-2.5 border-t border-line/70 pt-2" />
+      <ProvenanceLine productId={productId} className="mt-3 border-t border-line/70 pt-3" />
 
-      <div data-card-action="" className="mt-3">
+      <div data-card-action="" className="mt-4">
         <motion.button
           type="button"
           onClick={open}

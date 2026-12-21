@@ -19,7 +19,7 @@ export class ReplyRecovery extends Component<Props, { failed: boolean }> {
       <section className="space-y-2 border-l-2 border-line-strong bg-shell p-3 text-body text-ink">
         <p role="alert">
           {pending
-            ? "Waiting for the complete answer…"
+            ? "Loading the full comparison…"
             : "This part of the comparison could not be displayed. Check the original terms before deciding."}
         </p>
         <div className="flex flex-wrap gap-x-4">
@@ -29,7 +29,7 @@ export class ReplyRecovery extends Component<Props, { failed: boolean }> {
               className={action}
               onClick={() => this.setState({ failed: false })}
             >
-              Retry display
+              Try showing this section again
             </button>
           )}
           {question && (
@@ -38,7 +38,7 @@ export class ReplyRecovery extends Component<Props, { failed: boolean }> {
               className={action}
               onClick={() => dispatchFillIntent(question, true)}
             >
-              Add question to draft
+              Add this question to the draft
             </button>
           )}
           {close && (

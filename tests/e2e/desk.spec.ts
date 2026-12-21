@@ -663,7 +663,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
   // exactly, and the rest is hidden until the catch is read in full.
   const catchCut = await page.evaluate(() => {
     const btn = document.querySelector(
-      'button[aria-label="Read full catch for Bonitas BonStart Plus"]',
+      'button[aria-label="See all conditions for Bonitas BonStart Plus"]',
     );
     const id = btn?.getAttribute("aria-controls") ?? "";
     const el = document.getElementById(id);
@@ -712,7 +712,9 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
   await seedTranscript(page);
   await page.getByRole("button", { name: "Compare all 5 options" }).click();
 
-  const readFull = page.getByRole("button", { name: "Read full catch for Bonitas BonStart Plus" });
+  const readFull = page.getByRole("button", {
+    name: "See all conditions for Bonitas BonStart Plus",
+  });
   await expect(readFull).toBeVisible();
   await expect(readFull).toHaveAttribute("aria-expanded", "false");
 
@@ -720,11 +722,13 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
 
   // The control relabels itself once expanded, so query the new name.
   await expect(
-    page.getByRole("button", { name: "Show less of the catch for Bonitas BonStart Plus" }),
+    page.getByRole("button", {
+      name: "Show less of the conditions for Bonitas BonStart Plus",
+    }),
   ).toHaveAttribute("aria-expanded", "true");
   const catchRest = await page.evaluate(() => {
     const btn = document.querySelector(
-      'button[aria-label="Show less of the catch for Bonitas BonStart Plus"]',
+      'button[aria-label="Show less of the conditions for Bonitas BonStart Plus"]',
     );
     const id = btn?.getAttribute("aria-controls") ?? "";
     const rest = document.getElementById(id)?.querySelector("[data-catch-rest]");

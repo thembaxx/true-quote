@@ -165,6 +165,6 @@ describe("catch-first stream order", () => {
     expect(catchBlock).not.toBeNull();
     expect(precedes(catchBlock as Element, figure as Element)).toBe(true);
     // The fallback is stated, not silent: the reader meets it as the catch.
-    expect(catchBlock?.textContent).toContain("Conditions unavailable");
+    expect(catchBlock?.textContent).toContain("Conditions are not listed here");
   });
 });

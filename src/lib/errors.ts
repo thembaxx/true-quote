@@ -14,5 +14,5 @@ export function friendlyError(error: unknown): string {
       continue;
     }
   }
-  return "Something went wrong while comparing. Please try again.";
+  return "We could not complete the comparison.";
 }

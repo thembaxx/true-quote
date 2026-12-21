@@ -1865,7 +1865,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                               role="status"
                               className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
                             >
-                              Stopped before the check finished. Nothing from this turn can be
+                              The comparison stopped before it finished, so it cannot be
                               shortlisted.
                               <button
                                 type="button"
@@ -1873,13 +1873,13 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 onClick={retry}
                                 className="min-h-11 font-semibold text-accent"
                               >
-                                {retrying ? "Retrying" : "Try again"}
+                                {retrying ? "Retrying comparison…" : "Retry comparison"}
                               </button>
                             </p>
                           )}
                         {stoppedEmpty && (
                           <ErrorState
-                            message="Stopped before the check finished. Nothing from this turn can be shortlisted."
+                            message="The comparison stopped before it finished, so it cannot be shortlisted."
                             onRetry={retry}
                             retrying={retrying}
                             onStartOver={newComparison}

@@ -285,7 +285,7 @@ describe("intake spec detection and deck skeleton", () => {
         onRetry={onRetry}
       />,
     );
-    const button = screen.getByRole("button", { name: /Retry this reply/ });
+    const button = screen.getByRole("button", { name: /Generate answer again/ });
     fireEvent.click(button);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
@@ -304,7 +304,7 @@ describe("intake spec detection and deck skeleton", () => {
         onRetry={() => {}}
       />,
     );
-    expect(screen.queryByRole("button", { name: /Retry this reply/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Generate answer again/ })).toBeNull();
   });
 
   it("promises no card skeleton on a prose-only streaming turn", () => {

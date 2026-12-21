@@ -59,7 +59,7 @@ export function OfferSummary({
           {lead ? (
             <CatchText text={lead} />
           ) : (
-            "Conditions unavailable. Check the full terms with the provider."
+            "Conditions are not listed here. Check the full terms with the provider before deciding."
           )}
         </p>
         {rest && (

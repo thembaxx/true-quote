@@ -774,7 +774,7 @@ describe("desk", () => {
         .poll(() => {
           return browser.evaluate(() => {
             const btn = document.querySelector(
-              'button[aria-label="Read full catch for Bonitas BonStart Plus"]',
+              'button[aria-label="See all conditions for Bonitas BonStart Plus"]',
             );
             const el = document.getElementById(btn?.getAttribute("aria-controls") ?? "");
             if (!el) return "";
@@ -834,23 +834,23 @@ describe("desk", () => {
       await seedTranscript({ app, browser });
       await screen.getByRole("button", "Compare all 5 options").click();
 
-      const readFull = screen.getByRole("button", "Read full catch for Bonitas BonStart Plus");
+      const readFull = screen.getByRole("button", "See all conditions for Bonitas BonStart Plus");
       await expect(readFull).toBeVisible();
       await screen
-        .getByRole("button", "Read full catch for Bonitas BonStart Plus", { expanded: false })
+        .getByRole("button", "See all conditions for Bonitas BonStart Plus", { expanded: false })
         .waitFor();
 
       await readFull.click();
 
       // The control relabels itself once expanded, so query the new name.
       await expect(
-        screen.getByRole("button", "Show less of the catch for Bonitas BonStart Plus"),
+        screen.getByRole("button", "Show less of the conditions for Bonitas BonStart Plus"),
       ).toHaveAttribute("aria-expanded", "true");
       await expect
         .poll(() => {
           return browser.evaluate(() => {
             const btn = document.querySelector(
-              'button[aria-label="Show less of the catch for Bonitas BonStart Plus"]',
+              'button[aria-label="Show less of the conditions for Bonitas BonStart Plus"]',
             );
             const rest = document
               .getElementById(btn?.getAttribute("aria-controls") ?? "")

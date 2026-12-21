@@ -211,7 +211,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
 
 /**
  * The catch, leading its card: on phones the whole sentences that fit a
- * budget, cut at a sentence boundary, with the rest behind Read full catch;
+ * budget, cut at a sentence boundary, with the rest behind See all conditions;
  * whole at every wider width (globals.css owns which part hides). Expansion
  * bridges the height change instead of teleporting it: the wrapper's
  * measured height animates over the short duration on ease.out while the
@@ -248,7 +248,9 @@ export function CatchBlock({
   // A row without a published catch still states the gap in the catch's own
   // slot, so the fine print never becomes a silent box beside a figure.
   const published = (text ?? "").trim();
-  const conditions = published || "Conditions unavailable. Check with the provider.";
+  const conditions =
+    published ||
+    "Conditions are not listed here. Check the full terms with the provider before deciding.";
   const { lead, rest } = full ? { lead: conditions, rest: "" } : splitCatch(conditions);
   /** The expand control earns its place only when a sentence falls behind the cut. */
   const catchClamps = rest.length > 0;
@@ -299,16 +301,7 @@ export function CatchBlock({
               className="-my-2.5 text-left inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-accent sm:hidden"
               onClick={toggleCatch}
             >
-              {catchExpanded ? (
-                "Show less"
-              ) : (
-                <>
-                  <span className="max-[379px]:sr-only">See all conditions</span>
-                  <span aria-hidden className="min-[380px]:hidden">
-                    Conditions
-                  </span>
-                </>
-              )}
+              {catchExpanded ? "Show less" : "See all conditions"}
               <CaretDown aria-hidden className="shrink-0" />
             </button>
           )}
@@ -347,18 +340,12 @@ export function CatchBlock({
               aria-controls={catchId}
               aria-label={
                 catchExpanded
-                  ? `Show less of the catch for ${provider} ${name}`
-                  : `Read full catch for ${provider} ${name}`
+                  ? `Show less of the conditions for ${provider} ${name}`
+                  : `See all conditions for ${provider} ${name}`
               }
               className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control text-footnote font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {catchExpanded ? (
-                "Show less"
-              ) : (
-                <span>
-                  Read<span className="max-[379px]:hidden"> full catch</span>
-                </span>
-              )}
+              {catchExpanded ? "Show less" : <span>See all conditions</span>}
               <CaretDown aria-hidden className="size-4 shrink-0" />
             </button>
           )}
