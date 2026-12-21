@@ -1,4 +1,5 @@
 "use client";
+import { speechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/recognition";
 import { readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
@@ -65,45 +66,6 @@ const subscribeCompact = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 const getCompact = () => window.matchMedia(COMPACT_QUERY).matches;
-
-/** Minimal shapes for the vendor-prefixed SpeechRecognition API (no lib types, no new deps). */
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-}
-
-type SpeechRecognitionResultLike = ArrayLike<SpeechRecognitionAlternativeLike>;
-
-interface SpeechRecognitionEventLike {
-  resultIndex?: number;
-  results: ArrayLike<SpeechRecognitionResultLike>;
-}
-
-interface SpeechRecognitionErrorEventLike {
-  error?: string;
-}
-
-interface SpeechRecognitionLike {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort?: () => void;
-}
-
-type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
-
-function speechRecognitionCtor(): SpeechRecognitionCtor | null {
-  if (typeof window === "undefined") return null;
-  const scope = window as unknown as {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  };
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
-}
 
 const subscribeVoiceSupport = () => () => {};
 const getVoiceSupported = () => speechRecognitionCtor() !== null;
@@ -236,7 +198,9 @@ export function IntentBar({
   const [voiceOverride, setVoiceLang] = useState("");
   const voiceLang = voiceOverride || language;
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [capture, setCapture] = useState<"idle" | "opening" | "listening" | "finishing">("idle");
+  const listening = capture !== "idle";
+  const [preview, setPreview] = useState("");
   const [voiceError, setVoiceError] = useState("");
   const [photoOpen, setPhotoOpen] = useState(false);
   const [photoChoice, setPhotoChoice] = useState(PHOTO_NOT_IN_TABLES);
@@ -265,7 +229,10 @@ export function IntentBar({
     const recognition = recognitionRef.current;
     if (!recognition) return;
     recognitionRef.current = null;
+    setPreview("");
     recognition.onresult = null;
+    recognition.onaudiostart = null;
+    recognition.onaudioend = null;
     recognition.onerror = null;
     recognition.onend = null;
     try {
@@ -274,7 +241,7 @@ export function IntentBar({
     } catch {
       /* Already ended. */
     }
-    setListening(false);
+    setCapture("idle");
   }
   useEffect(() => () => endCapture(), []);
   useEffect(() => {
@@ -294,7 +261,9 @@ export function IntentBar({
 
   const toggleVoice = () => {
     if (listening) {
+      if (capture === "finishing") return;
       try {
+        setCapture("finishing");
         recognitionRef.current?.stop();
       } catch {
         endCapture();
@@ -308,12 +277,31 @@ export function IntentBar({
     const recognition = new Ctor();
     recognition.lang = voiceLang;
     recognition.continuous = !voiceSession?.conversation;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
+    const heard = () => {
+      if (recognitionRef.current === recognition)
+        setCapture((phase) => (phase === "opening" ? "listening" : phase));
+    };
+    recognition.onaudiostart = heard;
+    recognition.onaudioend = () => {
+      if (recognitionRef.current === recognition) setCapture("finishing");
+    };
+    let committed = 0;
     recognition.onresult = (event) => {
-      const start = event.resultIndex ?? 0;
-      for (let index = start; index < event.results.length; index += 1) {
-        appendTranscript(event.results[index]?.[0]?.transcript ?? "");
+      if (recognitionRef.current !== recognition) return;
+      heard();
+      // The browser can replace or remove the entire provisional suffix.
+      const pending: string[] = [];
+      for (let index = committed; index < event.results.length; index += 1) {
+        const result = event.results[index];
+        const words = result?.[0]?.transcript.trim() ?? "";
+        if (result?.isFinal === false) pending.push(words);
+        else {
+          appendTranscript(words);
+          committed = index + 1;
+        }
       }
+      setPreview(pending.join(" "));
     };
     recognition.onerror = (event) => {
       endCapture();
@@ -332,15 +320,16 @@ export function IntentBar({
     recognition.onend = () => {
       if (recognitionRef.current === recognition) {
         recognitionRef.current = null;
-        setListening(false);
+        setPreview("");
+        setCapture("idle");
       }
     };
     recognitionRef.current = recognition;
     try {
+      setCapture("opening");
       recognition.start();
-      setListening(true);
     } catch {
-      recognitionRef.current = null;
+      endCapture();
       setVoiceError("Voice input did not work on this device. Type instead.");
     }
   };
@@ -729,9 +718,13 @@ export function IntentBar({
   // shows in either dock position, everything else keeps its old conditions.
   const displayStatus = voiceError
     ? voiceError
-    : listening
-      ? "Listening. Tap the microphone again to stop."
-      : status;
+    : capture === "opening"
+      ? "Opening microphone…"
+      : capture === "finishing"
+        ? "Finishing dictation…"
+        : listening
+          ? "Listening. Choose Stop, then review your draft."
+          : status;
   const showStatus = (dock === "docked" && (status || busy)) || voiceError !== "" || listening;
 
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
@@ -830,6 +823,15 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
+          {listening && preview && (
+            <p
+              className="mx-1 border-l-2 border-accent pl-3 text-body text-ink wrap-anywhere"
+              dir="auto"
+            >
+              <span className="font-medium text-accent">Hearing… </span>
+              {preview.length > 150 ? "…" + preview.slice(-150) : preview}
+            </p>
+          )}
           {dock === "inline" && (
             <label htmlFor="intent" className="sr-only">
               What are you comparing?
@@ -1160,6 +1162,7 @@ export function IntentBar({
                   onClick={toggleVoice}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   aria-pressed={listening}
+                  disabled={capture === "finishing"}
                   className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-accent hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
                 >
                   {listening ? "Stop" : "Speak"}

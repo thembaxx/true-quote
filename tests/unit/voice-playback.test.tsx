@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { act, render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
 import { ReadAloud, VoiceSession, useVoice } from "@/components/Voice";
-import { replySpeech, spokenText } from "@/lib/speech";
+import { replySpeech, spokenText, startPlayback } from "@/lib/speech";
 
 class Utterance {
   constructor(public text: string) {}
@@ -35,6 +35,30 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+it("applies cloud speed before playback starts", async () => {
+  const started = vi.fn();
+  vi.stubGlobal("URL", { createObjectURL: () => "blob:preview", revokeObjectURL: vi.fn() });
+  vi.stubGlobal(
+    "Audio",
+    class {
+      playbackRate = 1;
+      play() {
+        started(this.playbackRate);
+      }
+      pause() {}
+      removeAttribute() {}
+    },
+  );
+  network.mockResolvedValueOnce(Response.json({}));
+  const playback = startPlayback(
+    "Test",
+    { provider: "azure", voice: "en-ZA", speed: 1.3 },
+    vi.fn(),
+    vi.fn(),
+  );
+  await waitFor(() => expect(started).toHaveBeenCalledWith(1.3));
+  playback.stop();
 });
 it("reads caveats and the catch before the payment with rand and cents", () => {
   const text = replySpeech(

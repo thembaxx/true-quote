@@ -79,7 +79,6 @@ export function startPlayback(
   const synth = window.speechSynthesis;
   function release() {
     if (audio) {
-      audio.playbackRate = speed;
       audio.onended = null;
       audio.onerror = null;
       audio.pause();
@@ -177,6 +176,8 @@ export function startPlayback(
       if (controller.signal.aborted) return;
       url = URL.createObjectURL(blob);
       audio = new Audio(url);
+      audio.defaultPlaybackRate = speed;
+      audio.playbackRate = speed;
       audio.onended = () => done();
       audio.onerror = device;
       await audio.play();

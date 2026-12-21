@@ -38,6 +38,8 @@ class StubRecognition {
   lang = "";
   continuous = false;
   interimResults = false;
+  onaudiostart: (() => void) | null = null;
+  onaudioend: (() => void) | null = null;
   onresult: ((event: StubEvent) => void) | null = null;
   onerror: ((event: { error?: string }) => void) | null = null;
   onend: (() => void) | null = null;
@@ -149,6 +151,16 @@ describe("voice intake prototype", () => {
 
     const recognition = StubRecognition.instances.at(-1);
     expect(recognition?.lang).toBe("zu-ZA");
+    expect(recognition?.interimResults).toBe(true);
+    expect(screen.getByText("Opening microphone…")).toBeTruthy();
+    act(() => recognition?.onaudiostart?.());
+    expect(screen.getByText(/Listening\. Choose/)).toBeTruthy();
+    const partial = Object.assign([{ transcript: "temporary words" }], { isFinal: false });
+    act(() => recognition?.onresult?.({ results: [partial] }));
+    expect(screen.getByText(/temporary words/)).toBeTruthy();
+    expect(field.value).toBe("Compare");
+    act(() => recognition?.onresult?.({ results: [] }));
+    expect(screen.queryByText(/temporary words/)).toBeNull();
     act(() => {
       recognition?.onresult?.({
         resultIndex: 0,
@@ -156,10 +168,17 @@ describe("voice intake prototype", () => {
       });
     });
     expect(field.value).toBe("Compare ukuqhathanisa usizo lwezempilo");
+    act(() =>
+      recognition?.onresult?.({
+        results: [[{ transcript: "ukuqhathanisa usizo lwezempilo" }], partial],
+      }),
+    );
+    expect(field.value).toBe("Compare ukuqhathanisa usizo lwezempilo");
     expect(onSubmit).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Stop voice input" }));
     expect(recognition?.stop).toHaveBeenCalled();
+    expect(screen.queryByText(/temporary words/)).toBeNull();
   });
 
   it("speaks only the new turn, then captures a follow-up for review", async () => {

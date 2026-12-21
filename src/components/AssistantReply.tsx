@@ -1,6 +1,8 @@
 "use client";
 
 import { ReplyByline } from "@/components/ReplyByline";
+import dynamic from "next/dynamic";
+import { ChartBarHorizontal, CaretRight } from "@phosphor-icons/react";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
@@ -49,6 +51,9 @@ import type { Profile } from "@/lib/profile";
 import { readableText, specHasIntake } from "@/lib/reply-text";
 
 export { specHasIntake };
+const ScenarioExplorer = dynamic(() => import("./ScenarioExplorer"), {
+  loading: () => <p role="status">Loading comparison…</p>,
+});
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
@@ -369,6 +374,34 @@ export function AssistantReply({
     !blocked.has("*")
       ? adjustmentFor(singleCall, inline.offers)
       : undefined;
+  const [exploring, setExploring] = useState(false);
+  const scenario =
+    checked &&
+    !failedCheck &&
+    isLatest &&
+    !working &&
+    !household &&
+    singleCall &&
+    inline?.best &&
+    inline.offers.length &&
+    !blocked.has("*") &&
+    inline.offers.every(
+      (o) =>
+        o.finePrintCatch &&
+        !blocked.has(o.productId) &&
+        o.category === inline.best?.category &&
+        productLabel(o.category, o.productId) ===
+          productLabel(inline.best.category, inline.best.productId),
+    )
+      ? (adjustmentFor(singleCall, inline.offers) ??
+        (inline.best.category === "medical" && singleCall.tool === "searchMedicalPlans"
+          ? { kind: "medical" as const }
+          : undefined))
+      : undefined;
+  const termsOnly =
+    scenario?.kind === "credit-card-limit" ||
+    scenario?.kind === "credit-card-payoff" ||
+    (scenario?.kind === "insurance" && scenario.product === "life");
   const inlineActionsReady =
     !composed && showInline && showDeck && inline && !pending && !blocked.has("*");
   const collapsibleDeck = Boolean(inlineActionsReady && inline.best);
@@ -734,6 +767,32 @@ export function AssistantReply({
                   )}
               </DeckSlot>
             </StreamingScope>
+            {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
+              <div className="w-full max-w-[34rem] border-y border-line py-1 text-body">
+                <button
+                  type="button"
+                  aria-expanded={exploring}
+                  onClick={() => setExploring(!exploring)}
+                  className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-semibold text-accent"
+                >
+                  <ChartBarHorizontal aria-hidden className="size-6 shrink-0" />
+                  {termsOnly
+                    ? "Compare offer terms"
+                    : scenario.kind === "medical"
+                      ? "Explore care costs"
+                      : scenario.kind === "insurance"
+                        ? "Explore claim costs"
+                        : "Compare repayment scenarios"}
+                  <CaretRight
+                    aria-hidden
+                    className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
+                  />
+                </button>
+                {exploring && (
+                  <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
+                )}
+              </div>
+            )}
             {checked &&
               !failedCheck &&
               inline?.best &&

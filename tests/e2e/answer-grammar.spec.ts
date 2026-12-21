@@ -260,6 +260,13 @@ test.describe("Answer grammar", () => {
     await page.locator("[data-primary-action]").click();
     const terms = page.getByRole("region", { name: /Attribute comparison/ });
     await terms.waitFor();
+    const focus = page.getByRole("region", { name: "Compare one term" });
+    await focus.scrollIntoViewIfNeeded();
+    await focus.getByRole("button", { name: "Term to compare" }).click();
+    await page.getByRole("option", { name: "GP cover", exact: true }).click();
+    await expect(focus).toContainText("89%");
+    await expect(focus).toContainText("81%");
+    expect(await focus.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await expect(terms.locator("dl")).toHaveCount(2);
     await expect(terms.locator("table")).toBeHidden();
     expect(
@@ -274,6 +281,74 @@ test.describe("Answer grammar", () => {
   });
   const car = { product: "car" as const, ageYears: 40, sumInsuredZar: 200000 };
   const loan = { principalZar: 50000, termMonths: 36 };
+  for (const [title, choice, expected, tool, input, output] of [
+    ["Explore care costs", "Specialist consultation", "Scheme pays", null, null, null],
+    [
+      "Explore claim costs",
+      "2 claims",
+      "Total excess",
+      "searchInsuranceQuotes",
+      car,
+      searchInsurance(car),
+    ],
+    [
+      "Compare repayment scenarios",
+      "24 months",
+      "Overall change",
+      "calculateCreditOptions",
+      loan,
+      searchCredit(loan),
+    ],
+  ] as const) {
+    test("runs an inline scenario at phone width: " + title, async ({ page }, info) => {
+      await page.setViewportSize({ width: 320, height: 740 });
+      await openReply(
+        page,
+        tool
+          ? [
+              { id: "ask", role: "user", parts: [{ type: "text", text: "Compare my options" }] },
+              {
+                id: "result",
+                role: "assistant",
+                parts: [
+                  {
+                    type: "tool-" + tool,
+                    toolCallId: "search",
+                    state: "output-available",
+                    input,
+                    output: { inputs: input, ...output },
+                  },
+                ],
+              },
+            ]
+          : fixture.messages,
+      );
+      const trigger = page.getByRole("button", { name: title });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      const picker = page.getByRole("button", { name: "Scenario or term" });
+      await picker.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await picker.click();
+      await page.getByRole("option", { name: choice, exact: true }).click();
+      const explorer = page.locator("[data-scenario-explorer]");
+      await expect(explorer).toContainText(expected);
+      await expect(picker).toContainText(choice);
+      expect(await explorer.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      const result = explorer.locator("section").first();
+      if (tool === "calculateCreditOptions") {
+        const next = result.getByRole("button", { name: "Next balance" });
+        await next.evaluate((node) => node.scrollIntoView({ block: "center" }));
+        await next.click();
+        await expect(result.getByRole("status")).not.toContainText("Month 0");
+      }
+      await result.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await page.screenshot({ path: info.outputPath("scenario.png") });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await expect(picker).toContainText(choice);
+      await explorer.getByRole("button", { name: "Reset", exact: true }).click();
+      await expect(picker).not.toContainText(choice);
+    });
+  }
   test("keeps the selected loan and fee through mobile review and saves without contact", async ({
     page,
   }) => {
@@ -339,6 +414,49 @@ test.describe("Answer grammar", () => {
   });
 
   const limit = { desiredLimitZar: 20000 };
+  test("a final spoken account fee selects only the open comparison", async ({ page }) => {
+    await page.addInitScript(() => {
+      class Recognition {
+        onresult?: (event: unknown) => void;
+        start() {
+          this.onresult?.({
+            results: [Object.assign([{ transcript: "Compare account fee." }], { isFinal: true })],
+          });
+        }
+        abort() {}
+      }
+      Object.defineProperty(window, "SpeechRecognition", {
+        value: Recognition,
+        configurable: true,
+      });
+    });
+    await openReply(page, [
+      { id: "ask", role: "user", parts: [{ type: "text", text: "Compare credit cards" }] },
+      {
+        id: "result",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-searchCreditCards",
+            toolCallId: "cards",
+            state: "output-available",
+            input: limit,
+            output: { inputs: limit, ...searchCreditCards(limit) },
+          },
+        ],
+      },
+    ]);
+    const open = page.getByRole("button", { name: "Compare offer terms" });
+    await open.scrollIntoViewIfNeeded();
+    await open.click();
+    const explorer = page.locator("[data-scenario-explorer]");
+    await explorer.getByRole("button", { name: "Compare by voice" }).click();
+    await explorer.getByRole("button", { name: "Start listening" }).click();
+    await expect(explorer.getByRole("button", { name: "Scenario or term" })).toContainText(
+      "Account fee a month",
+    );
+    await expect(page.locator("textarea[data-composer-field]")).toHaveValue("");
+  });
   const payoff = { balanceZar: 20000, monthlyPaymentZar: 1000 };
   for (const [tool, inputs, results, label] of [
     ["searchInsuranceQuotes", car, searchInsurance(car), "Cover amount in rand"],

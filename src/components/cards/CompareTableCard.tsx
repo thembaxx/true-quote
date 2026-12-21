@@ -1,6 +1,10 @@
 "use client";
 
 import { SlidersHorizontal } from "@phosphor-icons/react";
+import { useState } from "react";
+import { Select } from "@/components/ui/Select";
+import type { AttributeDiff } from "@/lib/compare";
+import type { CompareOptionView } from "@/lib/compare-attributes";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -25,6 +29,73 @@ function formatValue(key: string, format: string, value: string | number | null)
   if (format === "money") return formatZar(Number(value));
   if (key.endsWith("Pct")) return `${value}%`;
   return String(value);
+}
+
+export function TermComparison({
+  rows,
+  views,
+}: {
+  rows: AttributeDiff[];
+  views: CompareOptionView[];
+}) {
+  const [selected, select] = useState("");
+  const row =
+    rows.find((item) => item.key === selected) ?? rows.find((item) => item.regulated) ?? rows[0];
+  if (!row) return null;
+  const amounts = Object.values(row.values).filter((v): v is number => typeof v === "number");
+  const peak = Math.max(0, ...amounts);
+  const scale = row.key.endsWith("CoverPct") ? Math.max(100, peak) : peak;
+  const plot = amounts.length >= 2 && scale > 0 && amounts.every((v) => v >= 0);
+  return (
+    <section
+      aria-label="Compare one term"
+      className="grid min-w-0 gap-3 border-y border-line py-4 text-body wrap-anywhere"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-medium text-ink">Compare one term</span>
+        {rows.length > 1 ? (
+          <Select
+            label="Term to compare"
+            className="w-full min-w-0 max-w-full sm:w-72 [&_button>span]:whitespace-normal"
+            value={row.key}
+            onChange={select}
+            options={rows.map(({ key, label }) => ({ value: key, label }))}
+          />
+        ) : (
+          <span>{row.label}</span>
+        )}
+      </div>
+      <ul className="grid gap-4" aria-live="polite" aria-atomic="true">
+        {views.map((view) => {
+          const value = row.values[view.id] ?? null;
+          return (
+            <li key={view.id} className="flex items-start gap-3">
+              <ProviderTile name={view.provider} size="sm" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                  <div className="min-w-0 text-ink-muted">
+                    <span className="font-medium text-ink">{view.provider}</span> · {view.name}
+                  </div>
+                  <span className="figure font-semibold tabular-nums text-ink">
+                    <span className="sr-only">{row.label} </span>
+                    {formatValue(row.key, row.format, value)}
+                  </span>
+                </div>
+                {plot && typeof value === "number" && (
+                  <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-inset">
+                    <div
+                      className="h-full rounded-full bg-accent-fill"
+                      style={{ width: `${(value / scale) * 100}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 /**
@@ -71,7 +142,7 @@ export function CompareTableCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3 rounded-card border border-line/85 bg-shell px-5 py-4 dark:border-line"
+      className="flex min-w-0 flex-col gap-3 py-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -99,6 +170,7 @@ export function CompareTableCard({
           </Tooltip>
         )}
       </div>
+      {diff.differing.length > 0 && <TermComparison rows={diff.differing} views={views} />}
       {rows.length === 0 ? (
         <p className="px-2 pb-1 text-footnote text-ink-muted">
           No published differences between these offers.
