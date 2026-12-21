@@ -93,6 +93,7 @@ export function IntentBar({
   busy,
   streaming,
   onSubmit,
+  onVoiceMessages,
   onStop,
   chatId,
   profile,
@@ -115,6 +116,7 @@ export function IntentBar({
   busy: boolean;
   streaming: boolean;
   onSubmit: (text: string, reply?: ReplyTarget, once?: boolean) => void;
+  onVoiceMessages?: (messages: UIMessage[]) => void;
   onStop?: () => void;
   dock?: "inline" | "docked";
   history?: UIMessage[];
@@ -1218,7 +1220,17 @@ export function IntentBar({
               )
             }
           >
-            {studio && live && <LiveVoice onEnd={() => setLive(false)} />}
+            {studio && live && (
+              <LiveVoice
+                history={history}
+                halted={halted}
+                onSave={onVoiceMessages}
+                onEnd={(close) => {
+                  setLive(false);
+                  if (close) setStudio(false);
+                }}
+              />
+            )}
             {studio && !live && (
               <div className="voice-room">
                 {liveAvailable && !listening && (
@@ -1466,6 +1478,7 @@ export function IntentBar({
                   setExtrasOpen(false);
                   setVoiceOpen(false);
                   setVoiceError("");
+                  setLive(!!history?.length && liveAvailable);
                   setStudio(true);
                 }}
                 className="voice-launch grid size-11 shrink-0 place-items-center rounded-full"

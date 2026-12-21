@@ -30,6 +30,11 @@ const scenario = z
     children: z.number().optional(),
     childAges: z.array(z.number()).max(10).optional(),
     ageYears: z.number().optional(),
+    creditableCoverYears: z.number().int().min(0).max(60).optional(),
+    tiers: z
+      .array(z.enum(["hospital-only", "saver", "comprehensive"]))
+      .max(3)
+      .optional(),
     product: z.string().optional(),
     sumInsuredZar: z.number().optional(),
     principalZar: z.number().optional(),

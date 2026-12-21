@@ -17,6 +17,8 @@ import { ArrowDown, Check, WarningCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
+import { voiceNote, forTextChat, settledMessages } from "@/lib/voice-thread";
+const VoiceReply = dynamic(() => import("@/components/VoiceReply"));
 
 // The reply surface (card registry, live panels, receipt) is only needed
 // once a first answer streams in, seconds after load. Loading it lazily
@@ -301,7 +303,7 @@ const transport = new DeskTransport({
   api: "/api/generate-ui",
   prepareSendMessagesRequest: ({ id, messages }) => {
     if (id === unsubmittedChatId) unsubmittedChatId = null;
-    return { body: { id, messages: messages.filter((m) => !focusOf(m)) } };
+    return { body: { id, messages: messages.filter((m) => !focusOf(m)).map(forTextChat) } };
   },
   prepareReconnectToStreamRequest: ({ id }) => ({
     api: `/api/generate-ui/resume?id=${encodeURIComponent(id)}`,
@@ -742,17 +744,7 @@ function DeskSession({ switched }: { switched: boolean }) {
   // transcript is only written between turns, and a stopped reply is left out entirely.
   useEffect(() => {
     if (!chatId || restored === null || status === "streaming" || status === "error") return;
-    const omitted = new Set(haltedIds);
-    messages.forEach((message, index) => {
-      if (message.role === "assistant" && haltedIds.has(message.id)) {
-        const question = messages[index - 1];
-        if (question?.role === "user") omitted.add(question.id);
-      }
-    });
-    const wrote = saveMessages(
-      chatId,
-      messages.filter((message) => !omitted.has(message.id)),
-    );
+    const wrote = saveMessages(chatId, settledMessages(messages, haltedIds));
     if (!wrote && messages.length) {
       signal("save-failed");
       const frame = requestAnimationFrame(() =>
@@ -1231,6 +1223,22 @@ function DeskSession({ switched }: { switched: boolean }) {
   // A typed question that can be answered locally for the selected offer may
   // use that selection. Named offers, new prices and explicit references win.
   const welcomeOrigin = useRef<ReturnType<typeof captureWelcome>>(null);
+  const appendVoice = useCallback(
+    (turns: UIMessage[]) => {
+      if (!turns.length || !chatId) return;
+      if (!messages.length) welcomeOrigin.current = captureWelcome();
+      shouldScroll.current = true;
+      setStoppedTurn(false);
+      setWhatIfOpen(false);
+      if (error) clearError();
+      // A pagehide can end the call before React's normal persistence effect runs.
+      if (restored !== null) {
+        saveMessages(chatId, [...settledMessages(messages, haltedIds), ...turns]);
+      }
+      setMessages((current) => [...current, ...turns]);
+    },
+    [chatId, messages, restored, haltedIds, error, clearError, setMessages],
+  );
   const submitIntent = useCallback(
     (question: string, reply?: ReplyTarget, once = false) => {
       const source = [...messages].reverse().find((m) => m.role === "assistant" && !focusOf(m));
@@ -1705,6 +1713,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                             busy={busy}
                             streaming={status === "streaming"}
                             onSubmit={submitIntent}
+                            onVoiceMessages={appendVoice}
                             onStop={halt}
                             dock="inline"
                             savedChecks={savedChecksReady ? savedChecksState.checks : undefined}
@@ -1742,7 +1751,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 transition={spring.snappy}
                                 className={`flex w-full origin-bottom-right scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                               >
-                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-accent-fill px-4 py-3 text-pretty text-body text-on-accent sm:max-w-[min(78%,40rem)]">
+                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
                                   {keepMoneyTogether(userFacingText(text))}
                                 </p>
                               </motion.div>
@@ -1805,49 +1814,57 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   pending={status === "streaming" && isLatest}
                                   question={refillText}
                                 >
-                                  <AssistantReply
-                                    onAnnualRequest={
-                                      isLatest && !busy && !error
-                                        ? (gpRequest) => {
-                                            if (
-                                              !navigator.onLine ||
-                                              gpRequest.source !== message.id
-                                            )
-                                              return false;
-                                            shouldScroll.current = true;
-                                            setStoppedTurn(false);
-                                            setWhatIfOpen(false);
-                                            void sendMessage({
-                                              text:
-                                                "Recalculate the full medical aid year with " +
-                                                gpRequest.visits +
-                                                " GP visits.",
-                                              metadata: { gpRequest },
-                                            });
-                                            return true;
-                                          }
-                                        : undefined
-                                    }
-                                    onSelectedOffer={rememberSelectedOffer}
-                                    message={message}
-                                    isLatest={isLatest}
-                                    streaming={status === "streaming" && isLatest}
-                                    working={isLatest && status !== "ready"}
-                                    profile={profile}
-                                    stated={statedByAssistantId.get(message.id)}
-                                    refillText={refillText}
-                                    halted={haltedIds.has(message.id)}
-                                    onRetry={isLatest ? retry : undefined}
-                                    retrying={isLatest ? retrying : false}
-                                    onChangeDetails={
-                                      isLatest
-                                        ? () => {
-                                            if (liveAvailable) openWhatIf();
-                                            else document.getElementById("intent")?.focus();
-                                          }
-                                        : undefined
-                                    }
-                                  />
+                                  {voiceNote(message) ? (
+                                    <VoiceReply
+                                      message={message}
+                                      onAppend={appendVoice}
+                                      busy={busy}
+                                    />
+                                  ) : (
+                                    <AssistantReply
+                                      onAnnualRequest={
+                                        isLatest && !busy && !error
+                                          ? (gpRequest) => {
+                                              if (
+                                                !navigator.onLine ||
+                                                gpRequest.source !== message.id
+                                              )
+                                                return false;
+                                              shouldScroll.current = true;
+                                              setStoppedTurn(false);
+                                              setWhatIfOpen(false);
+                                              void sendMessage({
+                                                text:
+                                                  "Recalculate the full medical aid year with " +
+                                                  gpRequest.visits +
+                                                  " GP visits.",
+                                                metadata: { gpRequest },
+                                              });
+                                              return true;
+                                            }
+                                          : undefined
+                                      }
+                                      onSelectedOffer={rememberSelectedOffer}
+                                      message={message}
+                                      isLatest={isLatest}
+                                      streaming={status === "streaming" && isLatest}
+                                      working={isLatest && status !== "ready"}
+                                      profile={profile}
+                                      stated={statedByAssistantId.get(message.id)}
+                                      refillText={refillText}
+                                      halted={haltedIds.has(message.id)}
+                                      onRetry={isLatest ? retry : undefined}
+                                      retrying={isLatest ? retrying : false}
+                                      onChangeDetails={
+                                        isLatest
+                                          ? () => {
+                                              if (liveAvailable) openWhatIf();
+                                              else document.getElementById("intent")?.focus();
+                                            }
+                                          : undefined
+                                      }
+                                    />
+                                  )}
                                 </ReplyRecovery>
                               </ActiveIntake>
                             </motion.div>
@@ -2042,6 +2059,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   onSubmit={submitIntent}
                                   onStop={halt}
                                   history={messages}
+                                  onVoiceMessages={appendVoice}
                                   halted={haltedIds}
                                   dock="docked"
                                   medicalPlans={

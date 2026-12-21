@@ -141,10 +141,12 @@ export default function PrivacyPage() {
           from QuoteDesk&apos;s own rate tables, not the model.
         </li>
         <li>
-          Starting a live call sends microphone audio and comparison details directly to Google
-          Gemini. These may include health or financial information. QuoteDesk counts session
-          requests and does not save the live audio or captions. End the call or hide the tab to
-          disconnect. Live comparisons stay separate from saved chats.
+          Starting a live call sends microphone audio and comparison details to Google Gemini. In an
+          existing chat, you can switch off sharing recent messages and comparison inputs before
+          starting. These may contain health or financial information. QuoteDesk counts session
+          requests and keeps captions and widgets in this chat. If you save the chat on this device,
+          they are included. QuoteDesk does not store the audio. End the call or hide the tab to
+          disconnect.
         </li>
         <li>
           Voice dictation may send audio to your browser’s speech service. Review the draft before

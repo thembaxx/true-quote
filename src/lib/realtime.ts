@@ -41,6 +41,11 @@ Use compare every time someone requests prices or changes a scenario. Only quote
           children: count,
           childAges: { type: "array", items: count },
           ageYears: count,
+          creditableCoverYears: count,
+          tiers: {
+            type: "array",
+            items: { type: "string", enum: ["hospital-only", "saver", "comprehensive"] },
+          },
           care: { type: "string", enum: [...careEvents] },
           product: { type: "string", enum: ["car", "phone", "building", "contents", "life"] },
           sumInsuredZar: amount,
