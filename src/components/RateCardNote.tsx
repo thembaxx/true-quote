@@ -98,7 +98,11 @@ export function WhyThisPrice({
   return (
     <details data-why-price="" className={className}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        Why this price? <CaretDown aria-hidden className="shrink-0" />
+        <span>Why this price?</span>
+        <span className="ml-auto rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
+          {source.published ? "Published rates" : "Indicative rates"}
+        </span>
+        <CaretDown aria-hidden className="shrink-0" />
       </summary>
       <div className="mt-1 rounded-input bg-inset/60 px-3 py-3">
         <p className="text-callout font-semibold text-ink">

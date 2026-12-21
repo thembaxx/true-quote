@@ -27,7 +27,7 @@ const CSP = [
   "font-src 'self' data:",
   // WebSocket allowances exist only for the dev client's HMR; in production a wildcard
   // socket policy would be an any-host exfiltration channel if script injection ever lands.
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' wss://generativelanguage.googleapis.com${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

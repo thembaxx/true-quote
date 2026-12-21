@@ -5,6 +5,10 @@ import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
 import dynamic from "next/dynamic";
 const WorkingArea = dynamic(() => import("./WorkingArea"));
+const LiveVoice = dynamic(() => import("./LiveVoice"), {
+  ssr: false,
+  loading: () => <p role="status">Opening live voice…</p>,
+});
 const ComposerCommands = dynamic(() => import("./ComposerCommands"));
 import { LanguageStarters, useReading } from "./ReadingPreferences";
 import { DraftControls } from "./DraftControls";
@@ -28,6 +32,7 @@ import {
   BookmarkSimple,
   Camera,
   Microphone,
+  Waveform,
   DotsThree,
   SlidersHorizontal,
   Stop,
@@ -37,6 +42,8 @@ import { useAppReducedMotion } from "./motion/primitives";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { useVoice, VoiceSettings } from "./Voice";
+import { Sheet } from "./ui/Sheet";
+import { VoiceBloom } from "./VoiceBloom";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import {
@@ -198,6 +205,19 @@ export function IntentBar({
   const [voiceOverride, setVoiceLang] = useState("");
   const voiceLang = voiceOverride || language;
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [studio, setStudio] = useState(false);
+  const [live, setLive] = useState(false);
+  const [liveAvailable, setLiveAvailable] = useState(false);
+  useEffect(() => {
+    if (!BET_VOICE || !navigator.mediaDevices?.getUserMedia || !window.AudioContext) return;
+    const controller = new AbortController();
+    void fetch("/api/realtime", { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setLiveAvailable(data?.available === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const studioOpener = useRef<HTMLButtonElement>(null);
   const [capture, setCapture] = useState<"idle" | "opening" | "listening" | "finishing">("idle");
   const listening = capture !== "idle";
   const [preview, setPreview] = useState("");
@@ -244,6 +264,7 @@ export function IntentBar({
     setCapture("idle");
   }
   useEffect(() => () => endCapture(), []);
+  if (busy && studio) setStudio(false);
   useEffect(() => {
     if (busy) endCapture();
   }, [busy]);
@@ -256,7 +277,7 @@ export function IntentBar({
       const base = previous.trimEnd();
       return base ? `${base} ${transcript}` : transcript;
     });
-    fieldRef.current?.focus();
+    if (!studio) fieldRef.current?.focus();
   };
 
   const toggleVoice = () => {
@@ -518,6 +539,7 @@ export function IntentBar({
         ? "Regarding " + reply.provider + " " + reply.name + " (" + reply.field + ")\n" + trimmed
         : trimmed;
     setVoiceOpen(false);
+    setStudio(false);
     setExtrasOpen(false);
     voiceSession?.prepare();
     endCapture();
@@ -823,7 +845,7 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
-          {listening && preview && (
+          {listening && preview && !studio && (
             <p
               className="mx-1 border-l-2 border-accent pl-3 text-body text-ink wrap-anywhere"
               dir="auto"
@@ -1152,9 +1174,122 @@ export function IntentBar({
               </button>
             </div>
           )}
+          <Sheet
+            open={studio}
+            snap="full"
+            compactHeader
+            title="Voice comparison"
+            returnFocus={() => studioOpener.current ?? fieldRef.current}
+            onClose={() => {
+              if (live) voiceSession?.interrupt();
+              setLive(false);
+              endCapture();
+              setStudio(false);
+              setVoiceError("");
+            }}
+            footer={
+              live ? undefined : (
+                <div className="voice-actions">
+                  {voiceSupported && (
+                    <button
+                      type="button"
+                      disabled={capture === "finishing"}
+                      onClick={toggleVoice}
+                      aria-pressed={listening}
+                      className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent"
+                    >
+                      {listening ? (
+                        <Stop weight="fill" aria-hidden />
+                      ) : (
+                        <Microphone weight="fill" aria-hidden />
+                      )}
+                      {listening ? "Stop listening" : "Start listening"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={listening || !canSend}
+                    onClick={() => submit(value)}
+                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-inset px-5 font-semibold text-ink disabled:text-ink-muted"
+                  >
+                    Send <ArrowUp aria-hidden weight="bold" />
+                  </button>
+                </div>
+              )
+            }
+          >
+            {studio && live && <LiveVoice onEnd={() => setLive(false)} />}
+            {studio && !live && (
+              <div className="voice-room">
+                {liveAvailable && !listening && (
+                  <button
+                    type="button"
+                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-inset px-5 font-semibold"
+                    onClick={() => {
+                      endCapture();
+                      voiceSession?.interrupt();
+                      setLive(true);
+                    }}
+                  >
+                    <Waveform aria-hidden weight="bold" />
+                    Live conversation
+                  </button>
+                )}
+                <VoiceBloom phase={capture} />
+                <h2 role="status" className="text-balance text-center text-title-2 font-semibold">
+                  {voiceError ||
+                    (capture === "opening"
+                      ? "Opening microphone…"
+                      : capture === "listening"
+                        ? "Listening…"
+                        : capture === "finishing"
+                          ? "Finishing dictation…"
+                          : value
+                            ? "Review your question"
+                            : "What would you like to compare?")}
+                </h2>
+                <textarea
+                  aria-label="Voice draft"
+                  value={value}
+                  readOnly={listening}
+                  onChange={(event) => {
+                    stopFill();
+                    setPickerActive(null);
+                    setValue(event.target.value);
+                  }}
+                  placeholder="Your words will appear here"
+                  rows={3}
+                  className="w-full resize-none rounded-input bg-inset p-4 text-body text-ink placeholder:text-ink-muted"
+                />
+                {preview && (
+                  <p className="wrap-anywhere text-ink-muted">Hearing… {preview.slice(-140)}</p>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Select
+                    label="Dictation language"
+                    disabled={listening}
+                    value={voiceLang}
+                    onChange={setVoiceLang}
+                    options={[
+                      { value: "en-ZA", label: "SA English" },
+                      { value: "af-ZA", label: "Afrikaans" },
+                      { value: "zu-ZA", label: "isiZulu" },
+                      { value: "xh-ZA", label: "isiXhosa" },
+                    ]}
+                  />
+                  {voiceSession && !listening && <VoiceSettings />}
+                </div>
+                <p className="text-center text-callout text-ink-muted">
+                  Your browser may send audio to its speech service. Review your words before
+                  sending.
+                </p>
+              </div>
+            )}
+          </Sheet>
           {BET_VOICE &&
             voiceSupported &&
             (voiceOpen || listening || voiceSession?.conversation) &&
+            !studio &&
             !busy && (
               <div className="flex flex-wrap items-center gap-x-3 text-body text-ink">
                 <button
@@ -1319,8 +1454,28 @@ export function IntentBar({
                 <DotsThree aria-hidden className="options-icon size-5" weight="bold" />
               </motion.button>
             )}
+            {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
+              <button
+                type="button"
+                ref={studioOpener}
+                aria-label="Open voice comparison"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  voiceSession?.interrupt();
+                  stopFill();
+                  setExtrasOpen(false);
+                  setVoiceOpen(false);
+                  setVoiceError("");
+                  setStudio(true);
+                }}
+                className="voice-launch grid size-11 shrink-0 place-items-center rounded-full"
+              >
+                <Waveform aria-hidden className="size-6" weight="bold" />
+              </button>
+            )}
             <AnimatePresence initial={false}>
-              {busy && onStop ? null : (
+              {(busy && onStop) ||
+              (BET_VOICE && (voiceSupported || liveAvailable) && !value.trim() && !busy) ? null : (
                 // The motion wrapper is the AnimatePresence child: exits do
                 // not reliably track through Tooltip's cloned trigger.
                 <motion.span

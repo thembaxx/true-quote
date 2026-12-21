@@ -23,6 +23,12 @@ function gpCost(row: Premium) {
   return (visits: number) => annual + visits * perVisit;
 }
 
+export function gpBreakdown(offer: Premium, visits: number) {
+  const price = gpCost(offer);
+  if (!price || !Number.isInteger(visits) || visits < 0 || visits > MAX_GP_VISITS) return null;
+  return { premium: toZar(price(0)), care: toZar(price(visits) - price(0)) };
+}
+
 // Compare whole visits. A tie is not a change in the cheaper plan.
 export function compareGp(a: Premium, b: Premium, visits: number) {
   if (

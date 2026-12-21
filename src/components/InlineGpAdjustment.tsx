@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Disclosure } from "./ui/Accordion";
 import { Stepper } from "@/components/ui/Stepper";
 import { ChipGroup } from "@/components/ui/ChipGroup";
-import { MAX_GP_VISITS } from "@/lib/engine/explore";
+import { gpBreakdown, MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
 import { validVisits } from "@/lib/scenario-state";
@@ -30,6 +30,7 @@ export function InlineGpAdjustment({
   const session = useGpSession();
   const original = validVisits(recorded) ? recorded : 0;
   const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
+  const [split, setSplit] = useState(false);
   const visits = session?.visits ?? (onVisitsChange && validVisits(initial) ? initial : local);
   const change = session?.setVisits ?? onVisitsChange ?? setLocal;
   const reset = session?.reset ?? (() => change(original));
@@ -81,6 +82,7 @@ export function InlineGpAdjustment({
     );
   const [first, second] = pair.pair;
   const outcome = describeGpOutcome(first, second, visits);
+  const largest = Math.max(outcome.first ?? 0, outcome.second ?? 0);
   const handoff = session?.handoff;
   const preview = (
     <div data-inline-adjustment="" className="rounded-input bg-inset/60 px-3 py-2">
@@ -112,23 +114,57 @@ export function InlineGpAdjustment({
             : "Yearly premiums + GP costs only"}
         </span>
         {outcome.first !== null && outcome.second !== null && (
-          <dl className="mt-1 grid min-w-0 gap-1 border-t border-line pt-2">
+          <dl className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
             {[
               { offer: first, amount: outcome.first },
               { offer: second, amount: outcome.second },
-            ].map(({ offer, amount }) => (
-              <div
-                key={offer.productId}
-                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2"
-              >
-                <dt className="min-w-0 flex-1 basis-36 wrap-anywhere text-body text-ink-muted">
-                  {offerSeriesLabel(offer)}
-                </dt>
-                <dd className="figure wrap-anywhere text-figure-row font-semibold text-ink">
-                  {formatZar(amount)}
-                </dd>
-              </div>
-            ))}
+            ].map(({ offer, amount }) => {
+              const parts = gpBreakdown(offer, visits);
+              return (
+                <div
+                  key={offer.productId}
+                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2"
+                >
+                  <dt className="min-w-0 flex-1 basis-36 wrap-anywhere text-body text-ink-muted">
+                    {offerSeriesLabel(offer)}
+                  </dt>
+                  <dd className="contents">
+                    <span className="figure wrap-anywhere text-figure-row font-semibold text-ink">
+                      {formatZar(amount)}
+                    </span>
+                    {parts && largest > 0 && (
+                      <>
+                        <span
+                          aria-hidden
+                          className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
+                        >
+                          <span
+                            className="bg-accent"
+                            style={{ width: (100 * parts.premium) / largest + "%" }}
+                          />
+                          <span
+                            className="bg-catch"
+                            style={{ width: (100 * parts.care) / largest + "%" }}
+                          />
+                        </span>
+                        {split && (
+                          <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
+                            <span className="flex flex-wrap justify-between gap-x-1 text-accent">
+                              <span>Premiums</span>
+                              <span>{formatZar(parts.premium)}</span>
+                            </span>
+                            <span className="flex flex-wrap justify-between gap-x-1 text-catch">
+                              <span>GP visits</span>
+                              <span>{formatZar(parts.care)}</span>
+                            </span>
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         )}
       </div>
@@ -136,6 +172,16 @@ export function InlineGpAdjustment({
       <p role="status" className="mt-2 text-body font-medium text-ink">
         {outcome.statusText}
       </p>
+      {largest > 0 && (
+        <button
+          type="button"
+          className="min-h-11 text-callout font-medium text-accent"
+          aria-expanded={split}
+          onClick={() => setSplit(!split)}
+        >
+          {split ? "Hide cost breakdown" : "Separate premiums and GP costs"}
+        </button>
+      )}
       {adaptive && <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>}
       {adaptive && outcome.switchAt !== null && (
         <div className="flex flex-wrap gap-2">

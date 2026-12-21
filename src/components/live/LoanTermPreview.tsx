@@ -3,6 +3,7 @@
 import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
 import { useState } from "react";
 import { Select } from "@/components/ui/Select";
+import { BalanceChart } from "../BalanceChart";
 import { formatZar } from "@/lib/engine/money";
 import { searchCredit } from "@/lib/engine/credit";
 import { terms } from "@/lib/entry-values";
@@ -100,6 +101,7 @@ export function LoanTermPreview({
           </div>
         )}
       </div>
+      {option && <BalanceChart key={term} points={option.balanceTrend} />}
       {adjusted && (
         <div className="flex flex-wrap items-center gap-x-4">
           {option && (

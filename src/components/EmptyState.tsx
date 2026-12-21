@@ -15,7 +15,7 @@ import {
   Armchair,
 } from "@phosphor-icons/react";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { BrandMark } from "./brand";
+import { VoiceBloom } from "./VoiceBloom";
 import { Segmented } from "./ui/Segmented";
 import { RecentIntentNudge } from "./RecentIntentNudge";
 
@@ -56,13 +56,14 @@ export function EmptyState({
   return (
     <section className="desk-welcome mx-auto w-full max-w-[34rem]">
       <div className="welcome-intro">
-        <BrandMark className="welcome-mark size-14" />
+        <VoiceBloom />
         <h1 id="start-heading" className="welcome-title">
           <span>What are you</span> <em>comparing?</em>
         </h1>
       </div>
       <div className="welcome-composer">{composer}</div>
-      <p className="text-center text-footnote text-ink-muted">
+      <p className="flex items-center justify-center gap-1.5 text-center text-footnote text-ink-muted">
+        <ShieldCheck aria-hidden className="size-5 shrink-0 text-verify" />
         No contact details needed to compare.
       </p>
       <RecentIntentNudge />
@@ -79,7 +80,12 @@ export function EmptyState({
       />
 
       <div>
-        <div role="group" aria-label="Example comparisons" className="mt-2 divide-y divide-line/60">
+        <div
+          key={category}
+          role="group"
+          aria-label="Example comparisons"
+          className="starter-list mt-2 divide-y divide-line/60"
+        >
           {examples[category].map(({ icon: Icon, prompt }) => (
             <div key={prompt}>
               <button

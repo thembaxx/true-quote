@@ -354,8 +354,8 @@ export function DeskMenu({
         </motion.button>
       }
     >
-      <div className="flex flex-col gap-7 pb-2">
-        <div className="divide-y divide-line border-y border-line">
+      <div className="desk-menu-sections flex flex-col gap-7 pb-2">
+        <div className="divide-y divide-line">
           {conversationTools && (
             <Disclosure
               label="Conversation tools"

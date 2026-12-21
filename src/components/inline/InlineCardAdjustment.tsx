@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { Stepper } from "@/components/ui/Stepper";
+import { BalanceChart } from "../BalanceChart";
+import { LimitRangeBar } from "../cards/CardWidgets";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { cardPayoff, searchCreditCard, searchCreditCards } from "@/lib/engine/credit-card";
 
@@ -29,6 +31,13 @@ export function InlineCardAdjustment({
           {row ? "Within" : "Outside"} this table’s range of {formatZar(card.minLimitZar)} to{" "}
           {formatZar(card.maxLimitZar)}.{" "}
           {row ? "Approval depends on the issuer." : "Try another limit."}
+          {row && (
+            <LimitRangeBar
+              desiredLimitZar={amount}
+              minLimitZar={card.minLimitZar}
+              maxLimitZar={card.maxLimitZar}
+            />
+          )}
         </>
       );
     }
@@ -63,6 +72,7 @@ export function InlineCardAdjustment({
           Balance {formatZar(inputs.balanceZar)} {end && <>to {formatZar(end.balanceZar)}</>} in{" "}
           {row.monthsToSettle} {row.monthsToSettle === 1 ? "month" : "months"}
         </p>
+        <BalanceChart key={amount} points={row.balanceTrend} />
       </>
     );
   }

@@ -1,6 +1,7 @@
 "use client";
 import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
 import { ChipGroup } from "@/components/ui/ChipGroup";
+import { BalanceChart } from "../BalanceChart";
 import { useState } from "react";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
@@ -56,6 +57,7 @@ export function InlineLoanAdjustment({
               Total repayable{" "}
               <span className="tabular-nums">{formatZar(row.totalRepayableZar)}</span>
             </strong>
+            <BalanceChart key={termMonths} points={row.balanceTrend} />
           </>
         ) : (
           "This lender does not price that term in these tables. Try another term."

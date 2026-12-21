@@ -63,7 +63,7 @@ export function Sheet({
   title: string;
   children: ReactNode;
   /** `auto` fits the content; `tall` fills most of the viewport (what-if). */
-  snap?: "auto" | "tall";
+  snap?: "auto" | "tall" | "full";
   /** Hero sheets (offer detail) name themselves in the content; the title
    * stays as the dialog's accessible name but is not drawn in the header. */
   hideHeaderTitle?: boolean;
@@ -334,7 +334,7 @@ export function Sheet({
                           hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
                         }`}
                       >
-                        {compactHeader && (
+                        {compactHeader && snap !== "full" && (
                           <span
                             aria-hidden
                             className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-line-strong/60 sm:hidden"

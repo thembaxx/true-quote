@@ -141,7 +141,13 @@ export default function PrivacyPage() {
           from QuoteDesk&apos;s own rate tables, not the model.
         </li>
         <li>
-          Voice input may send audio to your browser’s speech service. Review the draft before
+          Starting a live call sends microphone audio and comparison details directly to Google
+          Gemini. These may include health or financial information. QuoteDesk counts session
+          requests and does not save the live audio or captions. End the call or hide the tab to
+          disconnect. Live comparisons stay separate from saved chats.
+        </li>
+        <li>
+          Voice dictation may send audio to your browser’s speech service. Review the draft before
           sending it. Read aloud uses a local device voice by default. If you opt into cloud
           playback, your selected service (Microsoft Azure, Google Gemini or ElevenLabs) receives
           the text for playback. This can include health and financial details. Previews use a

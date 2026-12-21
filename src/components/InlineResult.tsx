@@ -242,6 +242,12 @@ export function InlineResult({
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
+        {hasActions && (
+          <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
+            {primaryAction}
+            {secondaryAction && <div className="quote-actions">{secondaryAction}</div>}
+          </div>
+        )}
         {medicalAdjustment}
         {context?.kind === "insurance" && (
           <InlineInsuranceAdjustment
@@ -265,12 +271,6 @@ export function InlineResult({
           />
         )}
 
-        {hasActions && (
-          <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
-            {primaryAction}
-            {secondaryAction && <div className="quote-actions">{secondaryAction}</div>}
-          </div>
-        )}
         {hasAnnual && (
           <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
             <div ref={period} className="shrink-0">

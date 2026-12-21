@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ArrowCounterClockwise, CaretLeft, CaretRight, CaretDown } from "@phosphor-icons/react";
-import type { BalancePoint } from "@/lib/engine/money";
+import { ArrowCounterClockwise, CaretDown } from "@phosphor-icons/react";
+import { BalanceChart } from "./BalanceChart";
 import { ComparisonMic } from "./ComparisonMic";
 import { TermComparison } from "./cards/CompareTableCard";
 import { ProviderTile } from "./ui/ProviderMark";
@@ -105,79 +105,6 @@ function Amount({ label, value }: { label: string; value: string }) {
     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
       <span className="text-ink-muted">{label}</span>
       <span className="figure font-medium tabular-nums">{value}</span>
-    </div>
-  );
-}
-
-function BalanceChart({ points }: { points: BalancePoint[] }) {
-  const [index, setIndex] = useState(0);
-  const last = points.length - 1;
-  if (last < 1 || points[0].balanceZar <= 0) return null;
-  const months = points.map((point) => Number(point.label.replace("Month ", "")));
-  if (!months[last] || months.some((n) => !Number.isFinite(n))) return null;
-  const positions = points.map((p, i) => ({
-    x: 6 + (288 * months[i]) / months[last],
-    y: 6 + 78 * (1 - p.balanceZar / points[0].balanceZar),
-  }));
-  const line = positions.map((p) => p.x + "," + p.y).join(" ");
-  const current = positions[index];
-  return (
-    <div className="grid gap-1 border-y border-line py-2">
-      <div className="flex flex-wrap items-center justify-between">
-        <span className="font-medium">Balance left</span>
-        <div className="flex items-center">
-          <button
-            type="button"
-            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
-            aria-label="Previous balance"
-            disabled={index === 0}
-            onClick={() => setIndex(index - 1)}
-          >
-            <CaretLeft aria-hidden weight="bold" />
-          </button>
-          <span className="tabular-nums">{points[index].label}</span>
-          <button
-            type="button"
-            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
-            aria-label="Next balance"
-            disabled={index === last}
-            onClick={() => setIndex(index + 1)}
-          >
-            <CaretRight aria-hidden weight="bold" />
-          </button>
-        </div>
-      </div>
-      <strong role="status" className="figure text-xl font-semibold text-accent tabular-nums">
-        <span className="sr-only">{points[index].label} </span>
-        {money(points[index].balanceZar)}
-      </strong>
-      <svg aria-hidden viewBox="0 0 300 90" className="w-full text-accent">
-        <polygon points={`6,84 ${line} 294,84`} fill="currentColor" opacity=".08" />
-        {[6, 45, 84].map((y) => (
-          <path
-            key={y}
-            d={`M6 ${y}H294`}
-            stroke="currentColor"
-            strokeDasharray="2 5"
-            opacity=".25"
-          />
-        ))}
-        <polyline
-          points={line}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-        {positions.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={i === index ? 5 : 2} fill="currentColor" />
-        ))}
-        <circle cx={current.x} cy={current.y} r="2" className="fill-shell" />
-      </svg>
-      <div className="flex justify-between text-ink-muted">
-        <span>{points[0].label}</span>
-        <span>{points[last].label}</span>
-      </div>
     </div>
   );
 }

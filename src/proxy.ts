@@ -39,7 +39,7 @@ export function proxy(request: NextRequest) {
     "img-src 'self' data: https://www.google.com",
     "media-src 'self' blob:",
     "font-src 'self' data:",
-    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self' wss://generativelanguage.googleapis.com${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

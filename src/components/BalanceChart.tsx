@@ -1,0 +1,122 @@
+"use client";
+import { useState } from "react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { formatZar as money, type BalancePoint } from "@/lib/engine/money";
+export function BalanceChart({ points }: { points: BalancePoint[] }) {
+  const [selected, setIndex] = useState(0);
+  const last = points.length - 1;
+  const index = Math.min(selected, last);
+  if (last < 1 || points[0].balanceZar <= 0) return null;
+  const months = points.map((point) => Number(point.label.replace("Month ", "")));
+  if (!months[last] || months.some((n) => !Number.isFinite(n))) return null;
+  const positions = points.map((p, i) => ({
+    x: 6 + (288 * months[i]) / months[last],
+    y: 6 + 78 * (1 - p.balanceZar / points[0].balanceZar),
+  }));
+  const line = positions.map((p) => p.x + "," + p.y).join(" ");
+  const current = positions[index];
+  function scrub(node: HTMLDivElement, clientX: number) {
+    const rect = node.getBoundingClientRect();
+    const x = ((clientX - rect.left) * 300) / rect.width;
+    setIndex(
+      positions.reduce(
+        (closest, p, i) => (Math.abs(x - p.x) < Math.abs(x - positions[closest].x) ? i : closest),
+        0,
+      ),
+    );
+  }
+  return (
+    <div className="grid gap-1 border-y border-line py-2">
+      <div className="flex flex-wrap items-center justify-between">
+        <span className="font-medium">Balance left</span>
+        <div className="flex items-center">
+          <button
+            type="button"
+            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
+            aria-label="Previous balance"
+            disabled={index === 0}
+            onClick={() => setIndex(index - 1)}
+          >
+            <CaretLeft aria-hidden weight="bold" />
+          </button>
+          <span className="tabular-nums">{points[index].label}</span>
+          <button
+            type="button"
+            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
+            aria-label="Next balance"
+            disabled={index === last}
+            onClick={() => setIndex(index + 1)}
+          >
+            <CaretRight aria-hidden weight="bold" />
+          </button>
+        </div>
+      </div>
+      <strong role="status" className="figure text-xl font-semibold text-accent tabular-nums">
+        <span className="sr-only">{points[index].label} </span>
+        {money(points[index].balanceZar)}
+      </strong>
+      <div
+        role="slider"
+        aria-label="Loan balance over time"
+        tabIndex={0}
+        aria-valuemin={0}
+        aria-valuemax={last}
+        aria-valuenow={index}
+        aria-valuetext={points[index].label + ", " + money(points[index].balanceZar)}
+        className="touch-pan-y cursor-crosshair rounded-control focus-visible:outline-2 focus-visible:outline-accent"
+        onPointerDown={(e) => {
+          if (e.button === 0) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            scrub(e.currentTarget, e.clientX);
+          }
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e.currentTarget, e.clientX);
+        }}
+        onKeyDown={(e) => {
+          const moves: Record<string, number> = {
+            ArrowRight: index + 1,
+            ArrowUp: index + 1,
+            ArrowLeft: index - 1,
+            ArrowDown: index - 1,
+            Home: 0,
+            End: last,
+          };
+          if (Object.hasOwn(moves, e.key)) {
+            e.preventDefault();
+            setIndex(Math.max(0, Math.min(last, moves[e.key])));
+          }
+        }}
+      >
+        <svg aria-hidden viewBox="0 0 300 90" className="w-full text-accent">
+          <polygon points={`6,84 ${line} 294,84`} fill="currentColor" opacity=".08" />
+          {[6, 45, 84].map((y) => (
+            <path
+              key={y}
+              d={`M6 ${y}H294`}
+              stroke="currentColor"
+              strokeDasharray="2 5"
+              opacity=".25"
+            />
+          ))}
+          <polyline
+            points={line}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          <path d={`M${current.x} 4V84`} stroke="currentColor" opacity=".35" />
+          {positions.map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r={i === index ? 5 : 2} fill="currentColor" />
+          ))}
+          <circle cx={current.x} cy={current.y} r="2" className="fill-shell" />
+        </svg>
+      </div>
+      <div className="flex justify-between text-ink-muted">
+        <span>{points[0].label}</span>
+        <span>{points[last].label}</span>
+      </div>
+    </div>
+  );
+}

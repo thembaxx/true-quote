@@ -25,6 +25,29 @@ async function openReply(page: Page, messages: unknown = fixture.messages) {
 test.describe("Answer grammar", () => {
   // Keep fixture traffic under Playwright routing, including WebKit POSTs.
   test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
+  test("breaks annual GP costs into premiums and visits in dark mode", async ({ page }, info) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));
+    await openReply(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.screenshot({
+      path: info.outputPath("reply.png"),
+      animations: "disabled",
+      scale: "css",
+    });
+    const panel = page.locator("[data-inline-adjustment]");
+    const split = panel.getByRole("button", { name: "Separate premiums and GP costs" });
+    await split.scrollIntoViewIfNeeded();
+    await split.click();
+    await panel.getByRole("button", { name: "6 visits", exact: true }).click();
+    await expect(panel.getByText("Premiums", { exact: true })).toHaveCount(2);
+    await panel.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    await page.screenshot({
+      path: info.outputPath("split.png"),
+      animations: "disabled",
+      scale: "css",
+    });
+  });
   for (const [width, height] of [
     [320, 720],
     [360, 780],
@@ -340,6 +363,13 @@ test.describe("Answer grammar", () => {
         await next.evaluate((node) => node.scrollIntoView({ block: "center" }));
         await next.click();
         await expect(result.getByRole("status")).not.toContainText("Month 0");
+        const chart = result.getByRole("slider", { name: "Loan balance over time" });
+        await chart.press("End");
+        await expect(chart).toHaveAttribute("aria-valuetext", /Month 24, R0/);
+        await chart.press("Home");
+        await expect(chart).toHaveAttribute("aria-valuenow", "0");
+        await chart.click();
+        await expect(chart).not.toHaveAttribute("aria-valuenow", "0");
       }
       await result.evaluate((node) => node.scrollIntoView({ block: "center" }));
       await page.screenshot({ path: info.outputPath("scenario.png") });
