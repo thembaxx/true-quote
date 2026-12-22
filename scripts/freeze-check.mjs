@@ -12,30 +12,6 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 const { tools } = await import("../src/lib/tools.ts");
 
-/** Keys of a `components: { ... }` block, by brace depth (same rule as check:agents). */
-function componentKeys(source) {
-  const start = source.indexOf("components: {");
-  if (start === -1) return [];
-  const body = source.slice(start + "components: {".length);
-  const keys = [];
-  let depth = 1;
-  let atKey = true;
-  for (let i = 0; i < body.length && depth > 0; i += 1) {
-    const char = body[i];
-    if (char === "{") depth += 1;
-    else if (char === "}") depth -= 1;
-    else if (depth === 1 && atKey && /[A-Za-z]/.test(char)) {
-      const match = body.slice(i).match(/^([A-Za-z][A-Za-z0-9]*)\s*:/);
-      if (match) {
-        keys.push(match[1]);
-        i += match[0].length - 1;
-        atKey = false;
-      }
-    } else if (depth === 1 && char === ",") atKey = true;
-  }
-  return keys;
-}
-
 function frozenList(doc, name) {
   const match = doc.match(new RegExp(`^${name}:\\s*(.+)$`, "m"));
   if (!match) return null;
@@ -66,14 +42,22 @@ export async function run() {
   const collected = [];
   for (const m of catalog.matchAll(/\w+Components\s*=\s*\{/g)) {
     const start = m.index + m[0].length;
-    let depth = 1, i = start, atKey = true;
+    let depth = 1,
+      i = start,
+      atKey = true;
     while (i < catalog.length && depth > 0) {
       const ch = catalog[i];
       if (ch === "{") depth++;
-      else if (ch === "}") { depth--; if (depth === 0) break; }
-      else if (depth === 1 && atKey && /[A-Za-z]/.test(ch)) {
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) break;
+      } else if (depth === 1 && atKey && /[A-Za-z]/.test(ch)) {
         const mm = catalog.slice(i).match(/^([A-Za-z][A-Za-z0-9]*)\s*:/);
-        if (mm) { collected.push(mm[1]); i += mm[0].length - 1; atKey = false; }
+        if (mm) {
+          collected.push(mm[1]);
+          i += mm[0].length - 1;
+          atKey = false;
+        }
       } else if (depth === 1 && ch === ",") atKey = true;
       i++;
     }

@@ -23,11 +23,7 @@ import { SPRING_TACTILE } from "@/lib/motion";
  */
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
-  return (
-    <p className={`text-micro font-medium text-ink-muted ${className}`}>
-      {children}
-    </p>
-  );
+  return <p className={`text-micro font-medium text-ink-muted ${className}`}>{children}</p>;
 }
 
 /** Medical aid: what the scheme pays for each kind of care, as shares. */
@@ -206,7 +202,10 @@ export function LimitRangeBar({
   return (
     <div className="mt-3 border-t border-line/80 pt-3">
       <WidgetLabel>Limit range</WidgetLabel>
-      <div className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset" data-bar-track="">
+      <div
+        className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset"
+        data-bar-track=""
+      >
         {markerPct !== null && (
           <>
             <motion.span

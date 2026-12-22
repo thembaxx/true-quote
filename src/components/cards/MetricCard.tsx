@@ -90,8 +90,7 @@ export function MetricCard({
           {tone === "amber" && (
             <span
               className={
-                "inline-flex shrink-0 items-center gap-1 text-footnote font-medium " +
-                "text-catch"
+                "inline-flex shrink-0 items-center gap-1 text-footnote font-medium " + "text-catch"
               }
             >
               <WarningCircle aria-hidden className="size-3.5" weight="fill" /> Watch

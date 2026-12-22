@@ -567,77 +567,93 @@ export function AssistantReply({
 
           <VerifiedScope blocked={blocked} turnId={message.id}>
             <WidgetStageScope streaming={streaming} hasToolResults={hasToolActivity}>
-            <StreamingScope streaming={streaming}>
-              {/* The reply column is the container the short-answer panel
+              <StreamingScope streaming={streaming}>
+                {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-              <div className="reply-column space-y-4 empty:hidden">
-                {checked && policy.rerun && (
-                  <AnnualResult
-                    request={policy.rerun}
-                    offers={inline?.offers ?? []}
-                    count={annualInputs?.gpVisitsPerYear}
-                  />
-                )}
-                {household ? (
-                  <HouseholdDecision
-                    key={message.id}
-                    output={household}
-                    turnId={message.id}
-                    onRecheck={isLatest && !retrying ? onRetry : undefined}
-                  />
-                ) : comparison ? (
-                  <DecisionAnswer
-                    key={message.id}
-                    {...comparison}
-                    turnId={message.id}
-                    gp={
-                      singleCall?.tool === "searchMedicalPlans" &&
-                      (adaptiveGp || (!checkBudget && !comparePair))
-                    }
-                    initialVisits={initialVisits}
-                    adaptiveGp={adaptiveGp}
-                    pair={comparePair}
-                    loan={!checkBudget && !comparePair ? loan : undefined}
-                    insurance={
-                      adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
-                    }
-                    budget={budget}
-                    checkBudget={checkBudget && !comparePair}
-                    onSelectedOffer={onSelectedOffer}
-                  />
-                ) : null}
-                {composed && text ? (
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="review-disclosure -mt-4 border-t border-line"
-                  >
-                    <AccordionItem value="written">
-                      <AccordionTrigger className="py-2 text-body text-accent">
-                        Read the written reply
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <AIResponse
-                          content={keepMoneyTogether(text)}
-                          status="complete"
-                          className="min-w-0"
-                          onRegenerate={onRetry && !retrying ? onRetry : undefined}
-                        >
-                          <AIResponseContent />
-                          <AIResponseActions />
-                        </AIResponse>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                ) : !composed && text ? (
-                  <AIResponse
-                    content={keepMoneyTogether(text)}
-                    status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-                    className="min-w-0"
-                    onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
-                  >
-                    <AIResponseContent />
-                    {showInline && inline && (
+                <div className="reply-column space-y-4 empty:hidden">
+                  {checked && policy.rerun && (
+                    <AnnualResult
+                      request={policy.rerun}
+                      offers={inline?.offers ?? []}
+                      count={annualInputs?.gpVisitsPerYear}
+                    />
+                  )}
+                  {household ? (
+                    <HouseholdDecision
+                      key={message.id}
+                      output={household}
+                      turnId={message.id}
+                      onRecheck={isLatest && !retrying ? onRetry : undefined}
+                    />
+                  ) : comparison ? (
+                    <DecisionAnswer
+                      key={message.id}
+                      {...comparison}
+                      turnId={message.id}
+                      gp={
+                        singleCall?.tool === "searchMedicalPlans" &&
+                        (adaptiveGp || (!checkBudget && !comparePair))
+                      }
+                      initialVisits={initialVisits}
+                      adaptiveGp={adaptiveGp}
+                      pair={comparePair}
+                      loan={!checkBudget && !comparePair ? loan : undefined}
+                      insurance={
+                        adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
+                      }
+                      budget={budget}
+                      checkBudget={checkBudget && !comparePair}
+                      onSelectedOffer={onSelectedOffer}
+                    />
+                  ) : null}
+                  {composed && text ? (
+                    <Accordion
+                      type="single"
+                      collapsible
+                      className="review-disclosure -mt-4 border-t border-line"
+                    >
+                      <AccordionItem value="written">
+                        <AccordionTrigger className="py-2 text-body text-accent">
+                          Read the written reply
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <AIResponse
+                            content={keepMoneyTogether(text)}
+                            status="complete"
+                            className="min-w-0"
+                            onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                          >
+                            <AIResponseContent />
+                            <AIResponseActions />
+                          </AIResponse>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  ) : !composed && text ? (
+                    <AIResponse
+                      content={keepMoneyTogether(text)}
+                      status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                      className="min-w-0"
+                      onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+                    >
+                      <AIResponseContent />
+                      {showInline && inline && (
+                        <InlineResult
+                          summary={inline}
+                          adjustmentContext={adjustmentContext}
+                          primaryAction={compareAllAction}
+                          secondaryAction={inlineSecondaryAction}
+                          turnId={message.id}
+                          adaptiveGp={adaptiveGp}
+                          budgetZar={budget}
+                        />
+                      )}
+                      {!pending && <AIResponseActions />}
+                    </AIResponse>
+                  ) : (
+                    !composed &&
+                    showInline &&
+                    inline && (
                       <InlineResult
                         summary={inline}
                         adjustmentContext={adjustmentContext}
@@ -647,128 +663,115 @@ export function AssistantReply({
                         adaptiveGp={adaptiveGp}
                         budgetZar={budget}
                       />
-                    )}
-                    {!pending && <AIResponseActions />}
-                  </AIResponse>
-                ) : (
-                  !composed &&
-                  showInline &&
-                  inline && (
-                    <InlineResult
-                      summary={inline}
-                      adjustmentContext={adjustmentContext}
-                      primaryAction={compareAllAction}
-                      secondaryAction={inlineSecondaryAction}
-                      turnId={message.id}
-                      adaptiveGp={adaptiveGp}
-                      budgetZar={budget}
-                    />
-                  )
-                )}
-                {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
-                  <button
-                    type="button"
-                    onClick={() => requestGp(true)}
-                    className="min-h-11 text-body text-accent"
-                  >
-                    Choose plans for a GP comparison
-                  </button>
-                )}
-                {/* The derived next moves sit inside the answer's flow, under
+                    )
+                  )}
+                  {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
+                    <button
+                      type="button"
+                      onClick={() => requestGp(true)}
+                      className="min-h-11 text-body text-accent"
+                    >
+                      Choose plans for a GP comparison
+                    </button>
+                  )}
+                  {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
-                {!composed &&
-                  checked &&
-                  isLatest &&
-                  !working &&
-                  showInline &&
-                  inline &&
-                  !blocked.has("*") && <NextMoves summary={inline} />}
-                {checked &&
-                  isLatest &&
-                  presentationPlan.plan?.intent === "quote_checklist" &&
-                  inline?.best &&
-                  !specHasQuoteCheck && (
-                    <QuoteChecklist
-                      productId={inline.best.productId}
-                      category={inline.best.category}
-                      finePrintCatch={inline.best.finePrintCatch}
-                    />
-                  )}
-              </div>
+                  {!composed &&
+                    checked &&
+                    isLatest &&
+                    !working &&
+                    showInline &&
+                    inline &&
+                    !blocked.has("*") && <NextMoves summary={inline} />}
+                  {checked &&
+                    isLatest &&
+                    presentationPlan.plan?.intent === "quote_checklist" &&
+                    inline?.best &&
+                    !specHasQuoteCheck && (
+                      <QuoteChecklist
+                        productId={inline.best.productId}
+                        category={inline.best.category}
+                        finePrintCatch={inline.best.finePrintCatch}
+                      />
+                    )}
+                </div>
 
-              {/* Reserve room for a priced answer, never for an intake form. */}
-              <DeckSlot
-                skeleton={
-                  pending && !hasIntake && (spec || hasToolActivity) ? <ResultSkeleton /> : null
-                }
-              >
-                {!pending &&
-                  !halted &&
-                  (showDeck || composed) &&
-                  (!collapsibleDeck || comparisonOpen) &&
-                  renderedSpec && (
-                    <ResultDetails
-                      label={
-                        household
-                          ? "See the original household breakdown"
-                          : comparison
-                            ? "See all offer details"
-                            : undefined
-                      }
-                    >
-                      <div
-                        id={deckId}
-                        data-answer-comparison={collapsibleDeck ? "" : undefined}
-                        tabIndex={-1}
-                        className="scroll-mt-20 focus-visible:outline-accent"
+                {/* Reserve room for a priced answer, never for an intake form. */}
+                <DeckSlot
+                  skeleton={
+                    pending && !hasIntake && (spec || hasToolActivity) ? <ResultSkeleton /> : null
+                  }
+                >
+                  {!pending &&
+                    !halted &&
+                    (showDeck || composed) &&
+                    (!collapsibleDeck || comparisonOpen) &&
+                    renderedSpec && (
+                      <ResultDetails
+                        label={
+                          household
+                            ? "See the original household breakdown"
+                            : comparison
+                              ? "See all offer details"
+                              : undefined
+                        }
                       >
-                        <IntakeProvider
-                          chatId={intake.chatId}
-                          messageId={message.id}
-                          onSubmit={intake.onSubmit}
-                          onDecline={intake.onDecline}
-                          profile={intake.profile}
-                          busy={intake.busy}
-                          stated={stated}
-                          refillText={refillText}
+                        <div
+                          id={deckId}
+                          data-answer-comparison={collapsibleDeck ? "" : undefined}
+                          tabIndex={-1}
+                          className="scroll-mt-20 focus-visible:outline-accent"
                         >
-                          <ReplyRecovery pending={streaming} question={refillText}>
-                            <InlineAnswerProvider
-                              value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
-                            >
-                              <JSONUIProvider registry={registry} initialState={renderedSpec.state}>
-                                <Renderer
-                                  spec={renderedSpec}
-                                  registry={registry}
-                                  loading={streaming}
-                                />
-                              </JSONUIProvider>
-                            </InlineAnswerProvider>
-                          </ReplyRecovery>
-                        </IntakeProvider>
-                        {comparisonOpen && (
-                          <button
-                            type="button"
-                            className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full bg-accent-soft text-body font-medium text-accent"
-                            onClick={() => {
-                              setOpenTurn(null);
-                              comparisonTrigger.current?.focus({ preventScroll: true });
-                              comparisonTrigger.current?.scrollIntoView({
-                                block: "center",
-                                behavior: reduceMotion ? "instant" : "smooth",
-                              });
-                            }}
+                          <IntakeProvider
+                            chatId={intake.chatId}
+                            messageId={message.id}
+                            onSubmit={intake.onSubmit}
+                            onDecline={intake.onDecline}
+                            profile={intake.profile}
+                            busy={intake.busy}
+                            stated={stated}
+                            refillText={refillText}
                           >
-                            <CaretDown aria-hidden className="size-4 rotate-180" />
-                            Back to the short answer
-                          </button>
-                        )}
-                      </div>
-                    </ResultDetails>
-                  )}
-              </DeckSlot>
-            </StreamingScope>
+                            <ReplyRecovery pending={streaming} question={refillText}>
+                              <InlineAnswerProvider
+                                value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
+                              >
+                                <JSONUIProvider
+                                  registry={registry}
+                                  initialState={renderedSpec.state}
+                                >
+                                  <Renderer
+                                    spec={renderedSpec}
+                                    registry={registry}
+                                    loading={streaming}
+                                  />
+                                </JSONUIProvider>
+                              </InlineAnswerProvider>
+                            </ReplyRecovery>
+                          </IntakeProvider>
+                          {comparisonOpen && (
+                            <button
+                              type="button"
+                              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full bg-accent-soft text-body font-medium text-accent"
+                              onClick={() => {
+                                setOpenTurn(null);
+                                comparisonTrigger.current?.focus({ preventScroll: true });
+                                comparisonTrigger.current?.scrollIntoView({
+                                  block: "center",
+                                  behavior: reduceMotion ? "instant" : "smooth",
+                                });
+                              }}
+                            >
+                              <CaretDown aria-hidden className="size-4 rotate-180" />
+                              Back to the short answer
+                            </button>
+                          )}
+                        </div>
+                      </ResultDetails>
+                    )}
+                </DeckSlot>
+              </StreamingScope>
             </WidgetStageScope>
             {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
               <div className="w-full max-w-[34rem] border-y border-line py-1 text-body">

@@ -115,7 +115,9 @@ function ReceiptRow({
   const [expanded, setExpanded] = useState(defaultExpanded || !call.verified || hasWarnings);
   const dur = durationLabel(call.durationMs);
   const label = TOOL_LABELS[call.tool] ?? call.tool;
-  const rows = Object.entries(call.inputs).filter(([, v]) => v !== undefined && v !== null && v !== "");
+  const rows = Object.entries(call.inputs).filter(
+    ([, v]) => v !== undefined && v !== null && v !== "",
+  );
 
   return (
     <div className="border-t border-line/60 first:border-t-0">
@@ -156,7 +158,10 @@ function ReceiptRow({
               {rows.length > 0 && (
                 <dl className="mt-1 grid gap-y-1.5">
                   {rows.map(([key, value]) => (
-                    <div key={key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 text-footnote">
+                    <div
+                      key={key}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 text-footnote"
+                    >
                       <dt className="text-ink-muted">{formatInputKey(key)}</dt>
                       <dd className="tabular-nums text-ink">{formatInputValue(key, value)}</dd>
                     </div>
@@ -166,7 +171,11 @@ function ReceiptRow({
 
               {(call.blockedIds?.length ?? 0) > 0 && (
                 <div className="mt-2.5 flex gap-2 rounded-row border border-warn/20 bg-warn-soft px-3 py-2">
-                  <WarningCircle weight="fill" className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+                  <WarningCircle
+                    weight="fill"
+                    className="mt-0.5 size-4 shrink-0 text-warn"
+                    aria-hidden
+                  />
                   <p className="text-footnote text-ink">
                     <span className="font-medium">Could not verify:</span>{" "}
                     {call.blockedIds?.join(", ")}
@@ -175,8 +184,15 @@ function ReceiptRow({
               )}
 
               {report?.warnings.map((w, i) => (
-                <div key={i} className="mt-2.5 flex gap-2 rounded-row border border-catch/20 bg-catch-soft px-3 py-2">
-                  <WarningCircle weight="fill" className="mt-0.5 size-4 shrink-0 text-catch" aria-hidden />
+                <div
+                  key={i}
+                  className="mt-2.5 flex gap-2 rounded-row border border-catch/20 bg-catch-soft px-3 py-2"
+                >
+                  <WarningCircle
+                    weight="fill"
+                    className="mt-0.5 size-4 shrink-0 text-catch"
+                    aria-hidden
+                  />
                   <p className="text-footnote text-ink">{w.message ?? w.code}</p>
                 </div>
               ))}
@@ -217,7 +233,9 @@ export function AuditFeed({
           <WarningCircle weight="fill" className="size-3.5 shrink-0 text-catch" aria-hidden />
         )}
         <span className="text-micro font-semibold text-ink-muted">
-          {verified && !anyIssue ? "All figures matched to rate table" : "Figures checked - see warnings below"}
+          {verified && !anyIssue
+            ? "All figures matched to rate table"
+            : "Figures checked - see warnings below"}
         </span>
       </div>
 

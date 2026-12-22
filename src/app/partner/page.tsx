@@ -17,7 +17,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useSyncExternalStore, useState } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { ArrowLeft, Eye, ShieldCheck, UsersThree } from "@phosphor-icons/react";
 import { LivePartner } from "@/components/LivePartner";
 import {
@@ -123,9 +123,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
                   className="mt-0.5 size-4 shrink-0 text-verify"
                   weight="fill"
                 />
-                <span>
-                  Figures verified against the rate table on the date shown on each card.
-                </span>
+                <span>Figures verified against the rate table on the date shown on each card.</span>
               </div>
               {pFirst && (
                 <div className="flex items-start gap-2 text-footnote text-ink-muted">
@@ -151,8 +149,8 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
                 <div className="flex items-start gap-2 text-footnote text-ink-muted">
                   <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
                   <span>
-                    Locking and shortlisting are disabled in this view. Direct your client to
-                    the comparison link to shortlist.
+                    Locking and shortlisting are disabled in this view. Direct your client to the
+                    comparison link to shortlist.
                   </span>
                 </div>
               )}
@@ -168,8 +166,8 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
             <div className="flex flex-col gap-1">
               <p className="text-callout font-semibold text-ink">Read-only view</p>
               <p className="text-footnote text-ink-muted">
-                Someone shared this comparison with you. You can read the figures and
-                catches but cannot lock or shortlist. Open QuoteDesk to run your own.
+                Someone shared this comparison with you. You can read the figures and catches but
+                cannot lock or shortlist. Open QuoteDesk to run your own.
               </p>
             </div>
           </div>
@@ -187,8 +185,8 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
           <Link href="/" className="text-accent underline underline-offset-2">
             QuoteDesk
           </Link>{" "}
-          and continue from their saved session to compare live. The comparison cards and
-          the audit trail are on their device.
+          and continue from their saved session to compare live. The comparison cards and the audit
+          trail are on their device.
         </p>
       </div>
 
@@ -234,9 +232,7 @@ function PartnerContent() {
     if (role === "applicant") {
       return (
         <div className="flex flex-col gap-4">
-          <p className="text-callout text-ink-muted">
-            This link is for the full comparison desk.
-          </p>
+          <p className="text-callout text-ink-muted">This link is for the full comparison desk.</p>
           <Link
             href="/"
             className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-accent transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

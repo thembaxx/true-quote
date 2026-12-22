@@ -146,9 +146,7 @@ export function CompareTableCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-callout font-medium text-ink">
-            {title ?? "How they differ"}
-          </h3>
+          <h3 className="text-callout font-medium text-ink">{title ?? "How they differ"}</h3>
         </div>
         {canToggle && (
           <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">

@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { annualEligibility, type AnnualRerunInputs, type GpRequest } from "@/lib/annual-handoff";
 import { sendGpTelemetry } from "@/lib/gp-telemetry";
 import { useIntake } from "./quote-context";
@@ -102,19 +110,22 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   const { chatId } = useIntake();
   const firstEditAt = useRef<number | null>(null);
   const submittedAt = useRef<number | null>(null);
-  const journey = (
-    event: "submitted" | "completed" | "send-failed",
-    requestId: string,
-    extra: { visits: number; revision: number; editMs?: number; runMs?: number },
-  ) => {
-    sendGpTelemetry({
-      event,
-      turnId,
-      ...(chatId ? { chatId } : {}),
-      requestId,
-      ...extra,
-    });
-  };
+  const journey = useCallback(
+    (
+      event: "submitted" | "completed" | "send-failed",
+      requestId: string,
+      extra: { visits: number; revision: number; editMs?: number; runMs?: number },
+    ) => {
+      sendGpTelemetry({
+        event,
+        turnId,
+        ...(chatId ? { chatId } : {}),
+        requestId,
+        ...extra,
+      });
+    },
+    [turnId, chatId],
+  );
   usePersistLiveDraft(gpScenarioKey(turnId, ids), { ...state });
   useEffect(() => {
     const accept = (event: Event) => {
@@ -135,7 +146,7 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
     };
     window.addEventListener(completed, accept);
     return () => window.removeEventListener(completed, accept);
-  }, [turnId]);
+  }, [turnId, journey]);
   const visits = state.draft.gpVisitsPerYear;
   const session: Session = {
     ids,

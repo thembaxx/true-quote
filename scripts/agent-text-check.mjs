@@ -260,10 +260,11 @@ export async function run() {
   }
 
   // 1. One owner per control. No second component system, one icon set.
-  const uiCatalogSource = readdirSync(join(ROOT, "src/lib/catalog"))
-    .filter((f) => f.endsWith(".ts"))
-    .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
-    .join("\n") +
+  const uiCatalogSource =
+    readdirSync(join(ROOT, "src/lib/catalog"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
+      .join("\n") +
     "\n" +
     readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
   const registrySource = readFileSync(join(ROOT, "src/components/registry.tsx"), "utf8");

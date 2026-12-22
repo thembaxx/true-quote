@@ -1,6 +1,5 @@
 import { defineCatalog } from "@json-render/core";
 import { schema } from "@json-render/react/schema";
-import { z } from "zod";
 
 /**
  * Generative UI catalog.

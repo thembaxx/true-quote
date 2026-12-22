@@ -107,10 +107,11 @@ function fieldsOf(toolName, result) {
 }
 
 export async function run() {
-  const catalog = readdirSync(join(ROOT, "src/lib/catalog"))
-    .filter((f) => f.endsWith(".ts"))
-    .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
-    .join("\n") +
+  const catalog =
+    readdirSync(join(ROOT, "src/lib/catalog"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => readFileSync(join(ROOT, "src/lib/catalog", f), "utf8"))
+      .join("\n") +
     "\n" +
     readFileSync(join(ROOT, "src/lib/catalog.ts"), "utf8");
   const problems = [];
