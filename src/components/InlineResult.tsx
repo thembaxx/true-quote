@@ -178,6 +178,30 @@ export function InlineResult({
         adaptive={adaptiveGp}
       />
     ) : null;
+  // One live adjustment under the top row at every width: controls and
+  // outcome share the full reply column on wide screens instead of stacking
+  // under the price and leaving the catch column with dead space.
+  const adjustment =
+    medicalAdjustment ??
+    (context?.kind === "insurance" ? (
+      <InlineInsuranceAdjustment
+        key={`${turnId ?? "turn"}-${best.productId}`}
+        inputs={context}
+        offer={best}
+      />
+    ) : context?.kind === "credit" || context?.kind === "home-loan" ? (
+      <InlineLoanAdjustment
+        key={`${turnId ?? "turn"}-${best.productId}`}
+        inputs={context}
+        offer={best}
+      />
+    ) : context?.kind === "credit-card-payoff" || context?.kind === "credit-card-limit" ? (
+      <InlineCardAdjustment
+        key={`${turnId ?? "turn"}-${best.productId}`}
+        inputs={context}
+        offer={best}
+      />
+    ) : null);
   const hasActions = Boolean(primaryAction || secondaryAction);
 
   return (
@@ -205,7 +229,7 @@ export function InlineResult({
         </QuoteLead>
       </div>
 
-      <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1 @min-[48rem]:border-l @min-[48rem]:border-line/70 @min-[48rem]:pl-8">
+      <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">
         <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
           {/* The digits roll; the unit crossfades on the same beat so the
@@ -248,28 +272,6 @@ export function InlineResult({
             {secondaryAction && <div className="quote-actions">{secondaryAction}</div>}
           </div>
         )}
-        {medicalAdjustment}
-        {context?.kind === "insurance" && (
-          <InlineInsuranceAdjustment
-            key={`${turnId ?? "turn"}-${best.productId}`}
-            inputs={context}
-            offer={best}
-          />
-        )}
-        {(context?.kind === "credit" || context?.kind === "home-loan") && (
-          <InlineLoanAdjustment
-            key={`${turnId ?? "turn"}-${best.productId}`}
-            inputs={context}
-            offer={best}
-          />
-        )}
-        {(context?.kind === "credit-card-payoff" || context?.kind === "credit-card-limit") && (
-          <InlineCardAdjustment
-            key={`${turnId ?? "turn"}-${best.productId}`}
-            inputs={context}
-            offer={best}
-          />
-        )}
 
         {hasAnnual && (
           <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
@@ -295,6 +297,12 @@ export function InlineResult({
           </Tooltip>
         )}
       </div>
+
+      {adjustment && (
+        <div className="min-w-0 @min-[48rem]:col-span-2" data-inline-adjustment-slot="">
+          {adjustment}
+        </div>
+      )}
 
       <div className="border-t border-line/70 pt-1 @min-[48rem]:col-span-2">
         <CatchComparison offers={summary.offers} />

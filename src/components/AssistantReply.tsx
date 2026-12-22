@@ -520,6 +520,21 @@ export function AssistantReply({
             }
             category={showInline ? inline?.best?.category : undefined}
           />
+          {hasToolActivity && (
+            <AuditFeed
+              parts={message.parts}
+              pending={pending}
+              toolCalls={toolCalls.map<AuditToolCall>((call) => ({
+                tool: call.tool,
+                inputs: call.inputs,
+                verified: !blocked.has("*") && !blocked.has(call.tool),
+                blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
+              }))}
+              verified={checked}
+              report={report}
+              className="-mt-2"
+            />
+          )}
           {showInline &&
             inline?.best?.category === "credit" &&
             /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
@@ -854,19 +869,6 @@ export function AssistantReply({
               retrying={retrying}
               stale={changed.length > 0}
               offers={household?.parts ?? inline?.offers ?? []}
-            />
-          )}
-          {checked && toolCalls.length > 0 && (
-            <AuditFeed
-              toolCalls={toolCalls.map<AuditToolCall>((call) => ({
-                tool: call.tool,
-                inputs: call.inputs,
-                verified: !blocked.has("*") && !blocked.has(call.tool),
-                blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
-              }))}
-              verified={checked}
-              report={report}
-              className="mt-1"
             />
           )}
           {chips.length > 0 && (

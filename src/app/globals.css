@@ -2113,11 +2113,8 @@ html:has([data-lite]) .working-change {
   align-items: center;
   column-gap: 0.625rem;
 }
-.quote-conditions {
-  border-inline-start: 3px solid var(--color-catch);
-  border-start-start-radius: 3px;
-  border-end-start-radius: 3px;
-}
+/* Conditions read as a soft panel, not a coloured side edge (p2-ui rule):
+   the warning icon and "The catch" label already carry the weight. */
 .quote-conditions :is([data-catch], [data-catch-block] p) {
   font-size: 1rem;
 }

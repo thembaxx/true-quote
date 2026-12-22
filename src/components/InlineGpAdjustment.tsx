@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CaretDown, PaperPlaneRight } from "@phosphor-icons/react";
 import { Disclosure } from "./ui/Accordion";
 import { Stepper } from "@/components/ui/Stepper";
 import { ChipGroup } from "@/components/ui/ChipGroup";
@@ -28,7 +29,7 @@ export function InlineGpAdjustment({
   adaptive?: boolean;
 }) {
   const session = useGpSession();
-  const original = validVisits(recorded) ? recorded : 0;
+  const original = validVisits(recorded) ? recorded : validVisits(initial) ? initial : 0;
   const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
   const [split, setSplit] = useState(false);
   const visits = session?.visits ?? (onVisitsChange && validVisits(initial) ? initial : local);
@@ -71,7 +72,10 @@ export function InlineGpAdjustment({
   );
   if (!pair.ok || (ids && !ids[1]))
     return (
-      <div className="space-y-2 text-body">
+      <div
+        data-inline-adjustment=""
+        className="space-y-2 rounded-input bg-inset/60 px-3 py-2 text-body"
+      >
         {picker}
         <p role="status">
           {ids && !ids[1]
@@ -84,124 +88,161 @@ export function InlineGpAdjustment({
   const outcome = describeGpOutcome(first, second, visits);
   const largest = Math.max(outcome.first ?? 0, outcome.second ?? 0);
   const handoff = session?.handoff;
+  const delta = visits - original;
+  const recordedValid = validVisits(recorded);
+  const caption = adaptive
+    ? "Yearly premiums + GP costs only · among these plans"
+    : "Yearly premiums + GP costs only";
   const preview = (
-    <div data-inline-adjustment="" className="rounded-input bg-inset/60 px-3 py-2">
-      {picker}
-      <div className="flex flex-col gap-2">
-        <Stepper
-          inline
-          label={onVisitsChange ? "GP visits per year" : "GP visits a year"}
-          value={visits}
-          min={0}
-          max={MAX_GP_VISITS}
-          onChange={change}
-        />
-        <ChipGroup
-          label="GP visit quick choices"
-          value={visits}
-          options={[0, 2, 4, 6, 12]
-            .filter((n) => n <= MAX_GP_VISITS)
-            .map((n) => ({
-              value: n,
-              label: `${n}`,
-              ariaLabel: `${n} ${n === 1 ? "visit" : "visits"}`,
-            }))}
-          onChange={change}
-        />
-        <span className="text-body text-ink-muted">
-          {adaptive
-            ? "Yearly premiums + GP costs only · among these plans"
-            : "Yearly premiums + GP costs only"}
+    <div
+      data-inline-adjustment=""
+      className="rounded-input bg-inset/60 px-3 py-3 @min-[48rem]:px-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />
+          Live estimate
+          <span className="font-normal tabular-nums text-ink-subtle">
+            · {visits} {visits === 1 ? "visit" : "visits"} a year
+          </span>
         </span>
-        {outcome.first !== null && outcome.second !== null && (
-          <dl className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
-            {[
-              { offer: first, amount: outcome.first },
-              { offer: second, amount: outcome.second },
-            ].map(({ offer, amount }) => {
-              const parts = gpBreakdown(offer, visits);
-              return (
-                <div
-                  key={offer.productId}
-                  className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2"
-                >
-                  <dt className="min-w-0 flex-1 basis-36 wrap-anywhere text-body text-ink-muted">
-                    {offerSeriesLabel(offer)}
-                  </dt>
-                  <dd className="contents">
-                    <span className="figure wrap-anywhere text-figure-row font-semibold text-ink">
-                      {formatZar(amount)}
-                    </span>
-                    {parts && largest > 0 && (
-                      <>
-                        <span
-                          aria-hidden
-                          className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
-                        >
-                          <span
-                            className="bg-accent"
-                            style={{ width: (100 * parts.premium) / largest + "%" }}
-                          />
-                          <span
-                            className="bg-catch"
-                            style={{ width: (100 * parts.care) / largest + "%" }}
-                          />
-                        </span>
-                        {split && (
-                          <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
-                            <span className="flex flex-wrap justify-between gap-x-1 text-accent">
-                              <span>Premiums</span>
-                              <span>{formatZar(parts.premium)}</span>
-                            </span>
-                            <span className="flex flex-wrap justify-between gap-x-1 text-catch">
-                              <span>GP visits</span>
-                              <span>{formatZar(parts.care)}</span>
-                            </span>
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        )}
-      </div>
-      {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
-      <p role="status" className="mt-2 text-body font-medium text-ink">
-        {outcome.statusText}
-      </p>
-      {largest > 0 && (
-        <button
-          type="button"
-          className="min-h-11 text-callout font-medium text-accent"
-          aria-expanded={split}
-          onClick={() => setSplit(!split)}
-        >
-          {split ? "Hide cost breakdown" : "Separate premiums and GP costs"}
-        </button>
-      )}
-      {adaptive && <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>}
-      {adaptive && outcome.switchAt !== null && (
-        <div className="flex flex-wrap gap-2">
-          {[outcome.switchAt - 1, outcome.switchAt].map((n) => (
+        {!adaptive && delta !== 0 && (
+          <span className="inline-flex flex-wrap items-center gap-x-2 text-caption tabular-nums text-ink-muted">
+            {recordedValid && (
+              <span>
+                {delta > 0 ? "+" : ""}
+                {delta} {Math.abs(delta) === 1 ? "visit" : "visits"} vs recorded {original}
+              </span>
+            )}
             <button
               type="button"
-              className="min-h-11 text-accent"
-              key={n}
-              onClick={() => change(n)}
+              onClick={reset}
+              aria-label={`Reset GP visits to ${original}`}
+              className="min-h-11 rounded-xs px-1 font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
             >
-              Inspect {n} {n === 1 ? "visit" : "visits"}
+              Reset
             </button>
-          ))}
+          </span>
+        )}
+      </div>
+      {picker && <div className="mt-2">{picker}</div>}
+      <div className="@min-[48rem]:mt-2 @min-[48rem]:grid @min-[48rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @min-[48rem]:items-start @min-[48rem]:gap-x-6">
+        <div className="mt-2 flex min-w-0 flex-col gap-2 @min-[48rem]:mt-0">
+          <Stepper
+            inline
+            label={onVisitsChange ? "GP visits per year" : "GP visits a year"}
+            value={visits}
+            min={0}
+            max={MAX_GP_VISITS}
+            onChange={change}
+          />
+          <ChipGroup
+            label="GP visit quick choices"
+            value={visits}
+            options={[0, 2, 4, 6, 12]
+              .filter((n) => n <= MAX_GP_VISITS)
+              .map((n) => ({
+                value: n,
+                label: `${n}`,
+                ariaLabel: `${n} ${n === 1 ? "visit" : "visits"}`,
+              }))}
+            onChange={change}
+          />
         </div>
-      )}
+        <div className="mt-2 flex min-w-0 flex-col gap-1 @min-[48rem]:mt-0">
+          <span className="text-body text-ink-muted">{caption}</span>
+          {outcome.first !== null && outcome.second !== null && (
+            <dl className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
+              {[
+                { offer: first, amount: outcome.first },
+                { offer: second, amount: outcome.second },
+              ].map(({ offer, amount }) => {
+                const parts = gpBreakdown(offer, visits);
+                return (
+                  <div
+                    key={offer.productId}
+                    className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2"
+                  >
+                    <dt className="min-w-0 flex-1 basis-36 wrap-anywhere text-body text-ink-muted">
+                      {offerSeriesLabel(offer)}
+                    </dt>
+                    <dd className="contents">
+                      <span className="figure wrap-anywhere text-figure-row font-semibold text-ink">
+                        {formatZar(amount)}
+                      </span>
+                      {parts && largest > 0 && (
+                        <>
+                          <span
+                            aria-hidden
+                            className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
+                          >
+                            <span
+                              className="bg-accent"
+                              style={{ width: (100 * parts.premium) / largest + "%" }}
+                            />
+                            <span
+                              className="bg-catch"
+                              style={{ width: (100 * parts.care) / largest + "%" }}
+                            />
+                          </span>
+                          {split && (
+                            <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
+                              <span className="flex flex-wrap justify-between gap-x-1 text-accent">
+                                <span>Premiums</span>
+                                <span>{formatZar(parts.premium)}</span>
+                              </span>
+                              <span className="flex flex-wrap justify-between gap-x-1 text-catch">
+                                <span>GP visits</span>
+                                <span>{formatZar(parts.care)}</span>
+                              </span>
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          )}
+          {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
+          <p role="status" className="mt-2 text-body font-medium text-ink">
+            {outcome.statusText}
+          </p>
+          {largest > 0 && (
+            <button
+              type="button"
+              className="min-h-11 self-start text-callout font-medium text-accent"
+              aria-expanded={split}
+              onClick={() => setSplit(!split)}
+            >
+              {split ? "Hide cost breakdown" : "Separate premiums and GP costs"}
+            </button>
+          )}
+          {adaptive && (
+            <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>
+          )}
+          {adaptive && outcome.switchAt !== null && (
+            <div className="flex flex-wrap gap-2">
+              {[outcome.switchAt - 1, outcome.switchAt].map((n) => (
+                <button
+                  type="button"
+                  className="min-h-11 text-accent"
+                  key={n}
+                  onClick={() => change(n)}
+                >
+                  Inspect {n} {n === 1 ? "visit" : "visits"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
       {adaptive && visits !== original && (
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-ink-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}
-            {validVisits(recorded) ? ` · recorded ${original}` : ""}
+            {recordedValid ? ` · recorded ${original}` : ""}
           </span>
           <button
             type="button"
@@ -213,18 +254,27 @@ export function InlineGpAdjustment({
 
           {handoff && outcome.first !== null && (
             <details key={JSON.stringify([ids, visits])} className="w-full">
-              <summary className="min-h-11 cursor-pointer py-2 text-accent">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-accent">
                 Review full-year inputs
+                <CaretDown aria-hidden className="size-4 shrink-0" />
               </summary>
               <Review inputs={handoff.inputs} visits={visits} />
+              <p className="mt-2 text-callout text-ink-muted">
+                Send this change to QuoteDesk and reprice the full year for this pair.
+              </p>
               <button
                 type="button"
                 onClick={handoff.submit}
-                className="min-h-11 font-medium text-accent"
+                className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-fill px-4 text-callout font-medium text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
+                <PaperPlaneRight aria-hidden className="size-4" />
                 Recalculate the full year
               </button>
-              {handoff.problem && <p role="status">{handoff.problem}</p>}
+              {handoff.problem && (
+                <p role="status" className="mt-1 text-callout text-catch">
+                  {handoff.problem}
+                </p>
+              )}
             </details>
           )}
         </div>
