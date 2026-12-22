@@ -51,7 +51,7 @@ export default function RedactPdf({ source }: { source: File }) {
       const pdf = await import("pdfjs-dist");
       const data = await source.arrayBuffer();
       abort.signal.throwIfAborted();
-      const port = new Worker(new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url), {
+      const port = new Worker("/pdf.worker.min.mjs", {
         type: "module",
       });
       const worker = pdf.PDFWorker.create({ port });
