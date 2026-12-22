@@ -289,6 +289,7 @@ export function IntentBar({
     if (listening) {
       if (capture === "finishing") return;
       try {
+        setPreview("");
         setCapture("finishing");
         recognitionRef.current?.stop();
       } catch {
@@ -849,15 +850,6 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
-          {listening && preview && !studio && (
-            <p
-              className="mx-1 border-l-2 border-line-strong pl-3 text-body text-ink wrap-anywhere"
-              dir="auto"
-            >
-              <span className="font-medium text-ink">Hearing… </span>
-              {preview.length > 150 ? "…" + preview.slice(-150) : preview}
-            </p>
-          )}
           {dock === "inline" && (
             <label htmlFor="intent" className="sr-only">
               What are you comparing?
@@ -1450,40 +1442,114 @@ export function IntentBar({
                 )}
               </div>
               {BET_VOICE && voiceSupported && !busy && (
-                <Tooltip label={listening ? "Stop voice dictation" : "Dictate with voice"}>
-                  <motion.button
-                    type="button"
-                    data-dictate-btn=""
-                    disabled={capture === "finishing"}
-                    aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
-                    title={listening ? "Stop voice dictation" : "Dictate with voice"}
-                    aria-pressed={listening}
-                    whileTap={reduceMotion ? undefined : press}
-                    transition={spring.snappy}
-                    className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
-                      listening
-                        ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                        : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-                    }`}
-                    onClick={() => {
-                      stopFill();
-                      setExtrasOpen(false);
-                      toggleVoice();
-                    }}
-                  >
-                    {listening && (
+                <div className="relative shrink-0">
+                  {listening && !studio && (
+                    <motion.div
+                      key="dictate-transcript-popover"
+                      data-transcript-popover=""
+                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={spring.snappy}
+                      className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(18.5rem,calc(100vw-2.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
+                    >
+                      <div className="flex items-center gap-2 text-caption font-medium text-ink-muted">
+                        <span
+                          aria-hidden
+                          className="dictate-wave dictate-wave--mini"
+                          data-phase={capture}
+                        >
+                          <span />
+                          <span />
+                          <span />
+                        </span>
+                        <span>
+                          {capture === "opening"
+                            ? "Starting microphone…"
+                            : capture === "finishing"
+                              ? "Finishing…"
+                              : "Listening"}
+                        </span>
+                      </div>
+                      <p
+                        className="mt-1.5 text-body leading-snug text-ink wrap-anywhere"
+                        dir="auto"
+                      >
+                        {preview && capture !== "finishing" ? (
+                          <>
+                            <span className="sr-only">Hearing… </span>
+                            {preview.length > 150 ? "…" + preview.slice(-150) : preview}
+                          </>
+                        ) : (
+                          <span className="text-ink-subtle">Speak your question…</span>
+                        )}
+                      </p>
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-accent/40 motion-safe:animate-pulse"
+                        className="absolute right-[17px] -bottom-[5px] size-2.5 rotate-45 border-r border-b border-line/70 bg-shell/95"
                       />
-                    )}
-                    {listening ? (
-                      <Stop aria-hidden className="size-3.5" weight="fill" />
-                    ) : (
-                      <Microphone aria-hidden className="size-5" weight="regular" />
-                    )}
-                  </motion.button>
-                </Tooltip>
+                    </motion.div>
+                  )}
+                  <Tooltip label={listening ? "Stop voice dictation" : "Dictate with voice"}>
+                    <motion.button
+                      type="button"
+                      data-dictate-btn=""
+                      disabled={capture === "finishing"}
+                      aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
+                      title={listening ? "Stop voice dictation" : "Dictate with voice"}
+                      aria-pressed={listening}
+                      whileTap={reduceMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
+                        listening
+                          ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                          : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                      }`}
+                      onClick={() => {
+                        stopFill();
+                        setExtrasOpen(false);
+                        toggleVoice();
+                      }}
+                    >
+                      {listening && (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-accent/35 motion-safe:animate-pulse"
+                        />
+                      )}
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        {listening ? (
+                          <motion.span
+                            key="wave"
+                            aria-hidden
+                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            transition={{ duration: duration.micro, ease: ease.out }}
+                            className="dictate-wave"
+                            data-phase={capture}
+                          >
+                            <span />
+                            <span />
+                            <span />
+                            <span />
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="mic"
+                            aria-hidden
+                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            transition={{ duration: duration.micro, ease: ease.out }}
+                            className="inline-flex"
+                          >
+                            <Microphone className="size-5" weight="regular" />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                  </Tooltip>
+                </div>
               )}
             </div>
 

@@ -2683,4 +2683,97 @@ html:has([data-lite]) .working-change {
     backdrop-filter: none;
     background: var(--color-shell);
   }
+  [data-transcript-popover] {
+    backdrop-filter: none;
+    background: var(--color-shell);
+  }
 }
+
+/* Active dictation waveform bars (compositor-only scaleY). */
+.dictate-wave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  height: 1.125rem;
+}
+.dictate-wave > span {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 9999px;
+  background: currentColor;
+  transform-origin: center;
+  transform: scaleY(0.45);
+}
+.dictate-wave > :nth-child(2) {
+  transform: scaleY(0.85);
+}
+.dictate-wave > :nth-child(3) {
+  transform: scaleY(0.65);
+}
+.dictate-wave > :nth-child(4) {
+  transform: scaleY(0.4);
+}
+.dictate-wave--mini {
+  gap: 2px;
+  height: 0.75rem;
+  color: var(--color-accent);
+}
+.dictate-wave--mini > span {
+  width: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dictate-wave[data-phase="listening"] > span {
+    animation: dictate-bar 0.85s ease-in-out infinite alternate;
+  }
+  .dictate-wave[data-phase="listening"] > :nth-child(1) {
+    animation-delay: -0.2s;
+  }
+  .dictate-wave[data-phase="listening"] > :nth-child(2) {
+    animation-duration: 0.7s;
+    animation-delay: -0.45s;
+  }
+  .dictate-wave[data-phase="listening"] > :nth-child(3) {
+    animation-duration: 0.95s;
+    animation-delay: -0.1s;
+  }
+  .dictate-wave[data-phase="listening"] > :nth-child(4) {
+    animation-duration: 0.75s;
+    animation-delay: -0.35s;
+  }
+  .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > span {
+    animation: dictate-bar-soft 1.1s ease-in-out infinite alternate;
+  }
+  .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(4) {
+    animation-delay: 0.45s;
+  }
+}
+@keyframes dictate-bar {
+  0% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: scaleY(0.45);
+  }
+}
+@keyframes dictate-bar-soft {
+  from {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  to {
+    transform: scaleY(0.65);
+    opacity: 1;
+  }
+}
+
