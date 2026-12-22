@@ -45,7 +45,7 @@ const AssistantReply = dynamic(
 const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
-import { BrandMark, Wordmark } from "@/components/brand";
+import { SplashLogo } from "@/components/SplashLogo";
 import { useDockHeight } from "@/hooks/useDockHeight";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
@@ -1460,15 +1460,7 @@ function DeskSession({
                   a restored conversation on a slow connection — the
                   column, header buttons and dock all change geometry
                   at that swap. CSS dismisses it if JS never arrives. */}
-              {!chatId && (
-                <div
-                  aria-hidden
-                  className="launch-mark fixed inset-0 z-[70] items-center justify-center gap-1 bg-page"
-                >
-                  <BrandMark className="size-14" />
-                  <Wordmark className="text-large-title" />
-                </div>
-              )}
+              <SplashLogo show={!chatId} />
               <div className="flex min-h-dvh min-w-0 flex-col">
                 <DeskHeader
                   onNewComparison={newComparison}
