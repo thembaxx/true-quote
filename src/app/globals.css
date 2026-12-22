@@ -1855,13 +1855,8 @@
     }
   }
   .confirmed,
-  .branch-arrival,
   .detail-resume:not([hidden]) {
     animation: q-confirm var(--duration-micro) var(--ease-strong-out);
-  }
-  .branch-arrival {
-    --dx: 4px;
-    --dy: 0px;
   }
   .detail-resume {
     --dy: 6px;

@@ -59,6 +59,7 @@ const ComparisonLibrary = dynamic(() =>
 );
 import {
   activateDesk,
+  consumeBranchTransition,
   DESK_CHANGED,
   rememberPosition,
   restorePosition,
@@ -67,7 +68,9 @@ import {
   BRANCHES,
   readBranches,
   rememberProfile,
+  type BranchTransition,
 } from "@/lib/branches";
+import { BranchBar, BranchTransitionFrame } from "@/components/BranchTransition";
 import { ReplyRecovery } from "@/components/ReplyRecovery";
 import { AskSelection } from "@/components/AskSelection";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
@@ -316,18 +319,22 @@ function profileWithAnswers(current: Profile, answers: IntakeAnswers): Profile {
 }
 
 export default function QuoteDesk() {
-  const [epoch, restart] = useState(0);
+  const [deskState, setDeskState] = useState<{
+    epoch: number;
+    transition: BranchTransition | null;
+  }>({ epoch: 0, transition: null });
   useEffect(() => {
     function refresh() {
       cachedChatId = null;
-      restart((n) => n + 1);
+      const transition = consumeBranchTransition();
+      setDeskState((prev) => ({ epoch: prev.epoch + 1, transition }));
     }
     window.addEventListener(DESK_CHANGED, refresh);
     return () => window.removeEventListener(DESK_CHANGED, refresh);
   }, []);
   return (
-    <QuoteDrop key={epoch}>
-      <DeskSession switched={epoch > 0} />
+    <QuoteDrop key={deskState.epoch}>
+      <DeskSession switched={deskState.epoch > 0} branchTransition={deskState.transition} />
     </QuoteDrop>
   );
 }
@@ -346,7 +353,13 @@ function DeskScope({
     </DeskBusyScope>
   );
 }
-function DeskSession({ switched }: { switched: boolean }) {
+function DeskSession({
+  switched,
+  branchTransition = null,
+}: {
+  switched: boolean;
+  branchTransition?: BranchTransition | null;
+}) {
   // The chat id lives in the tab, so it is read as an external store rather than minted in
   // render: the server snapshot is empty, the first client render matches it, and the real
   // id arrives as a store change.
@@ -1523,14 +1536,15 @@ function DeskSession({ switched }: { switched: boolean }) {
                     </div>
                   )}
 
-                  <div className={hasMessages ? "mt-2" : ""}>
-                    <div className="flex min-w-0 flex-col gap-7">
-                      <section
-                        id="comparison"
-                        aria-label="Comparison results"
-                        className="flex min-w-0 flex-col gap-6 scroll-mt-4"
-                        data-working={busy || undefined}
-                      >
+                  <BranchTransitionFrame transition={branchTransition}>
+                    <div className={hasMessages ? "mt-2" : ""}>
+                      <div className="flex min-w-0 flex-col gap-7">
+                        <section
+                          id="comparison"
+                          aria-label="Comparison results"
+                          className="flex min-w-0 flex-col gap-6 scroll-mt-4"
+                          data-working={busy || undefined}
+                        >
                         {messages.map((message, index) => {
                           const isLatest = index === messages.length - 1;
                           if (message.role === "user") {
@@ -1714,6 +1728,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                       </section>
                     </div>
                   </div>
+                  </BranchTransitionFrame>
                 </main>
 
                 {hasMessages && (
@@ -1741,29 +1756,21 @@ function DeskSession({ switched }: { switched: boolean }) {
                             </button>
                           )}
                           {branches.length > 1 && chatId && (
-                            <div className="branch-arrival flex min-h-11 items-center justify-between gap-2 text-body">
-                              <span className="truncate">
-                                {branches.find((b) => b.id === chatId)?.name}
-                              </span>
-                              {branches[0].id !== chatId && (
-                                <button
-                                  type="button"
-                                  disabled={busy || !!error || !!openingProductId}
-                                  className="min-h-11 shrink-0 text-ink underline underline-offset-4"
-                                  onClick={() => {
-                                    try {
-                                      rememberPosition(chatId);
-                                      switchBranch(chatId, branches[0].id, annualSummary);
-                                      activateDesk();
-                                    } catch {
-                                      setNotice("Unable to switch. Check tab storage.");
-                                    }
-                                  }}
-                                >
-                                  Back to original
-                                </button>
-                              )}
-                            </div>
+                            <BranchBar
+                              branches={branches}
+                              chatId={chatId}
+                              transition={branchTransition}
+                              disabled={busy || !!error || !!openingProductId}
+                              onSwitch={(targetId) => {
+                                try {
+                                  rememberPosition(chatId);
+                                  switchBranch(chatId, targetId, annualSummary);
+                                  activateDesk();
+                                } catch {
+                                  setNotice("Unable to switch. Check tab storage.");
+                                }
+                              }}
+                            />
                           )}
                           {notice && <p role="alert">{notice}</p>}
 

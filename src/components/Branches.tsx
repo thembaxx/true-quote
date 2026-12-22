@@ -1,6 +1,8 @@
 "use client";
-import { GitBranch, Check } from "@phosphor-icons/react";
+
+import { GitBranch, Check, CaretRight } from "@phosphor-icons/react";
 import { useState } from "react";
+import { motion } from "motion/react";
 import type { UIMessage } from "ai";
 import {
   activateDesk,
@@ -15,6 +17,8 @@ import {
 import { type TurnSummary, compareTurnSummaries } from "@/lib/turn-summary";
 import { formatZar } from "@/lib/engine/money";
 import { userFacingText } from "@/lib/intake";
+import { press, spring, SPRING_TACTILE } from "@/lib/motion";
+import { useAppReducedMotion } from "./motion/primitives";
 import { Select } from "./ui/Select";
 import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
@@ -23,6 +27,7 @@ import { Textarea } from "./ui/Textarea";
 const button = "min-h-11 px-2 text-left text-body font-medium text-ink hover:underline";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body text-ink";
+
 export function Branches({
   chatId,
   messages,
@@ -34,6 +39,7 @@ export function Branches({
   summary: TurnSummary | null;
   disabled: boolean;
 }) {
+  const reduce = useAppReducedMotion();
   const [branches, setBranches] = useState(() => readBranches(chatId));
   const [session, setSession] = useState(tabOnly);
   const [name, setName] = useState("");
@@ -47,7 +53,8 @@ export function Branches({
       return "";
     }
   });
-  const [switching, setSwitching] = useState(false);
+  const [switchingTo, setSwitchingTo] = useState<string | null>(null);
+  const switching = switchingTo !== null;
   const current = branches.find((b) => b.id === chatId)!;
   const choices = messages.flatMap((m, i) => {
     if (m.role !== "assistant") return [];
@@ -77,6 +84,7 @@ export function Branches({
       : "";
   const [revision, revise] = useState<{ id: string; text: string } | null>(null);
   const edited = revision?.id === next?.id ? (revision?.text ?? "") : original;
+
   function act(target?: string, draft?: string) {
     if (disabled || switching || !selected) return;
     try {
@@ -91,19 +99,22 @@ export function Branches({
         setName("");
         return;
       }
+      const nextId = target ?? crypto.randomUUID().replaceAll("-", "");
+      setSwitchingTo(nextId);
       rememberPosition(chatId);
       switchBranch(
         chatId,
-        target ?? crypto.randomUUID().replaceAll("-", ""),
+        nextId,
         summary,
         target ? undefined : { after: selected.id, draft, name: name.trim() || suggestion },
       );
-      setSwitching(true);
       activateDesk();
     } catch {
+      setSwitchingTo(null);
       setError("Could not switch. Check tab storage or try again after a complete reply.");
     }
   }
+
   return (
     <Disclosure
       label={
@@ -156,14 +167,16 @@ export function Branches({
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <button
+          <motion.button
             type="button"
-            className="flex w-full min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-3 font-medium text-on-accent"
+            whileTap={disabled || switching || reduce ? undefined : press}
+            transition={spring.snappy}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-3 font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
             onClick={() => act()}
           >
             <GitBranch aria-hidden />
-            Create branch
-          </button>
+            {switching ? "Opening branch…" : "Create branch"}
+          </motion.button>
           {selected && original && (
             <Disclosure
               label="Edit the next question in a branch"
@@ -198,48 +211,66 @@ export function Branches({
               Rename current
             </button>
           )}
-          {branches.map((b) => {
-            const info = b.id === chatId ? summary : b.summary;
-            const delta = compareTurnSummaries(summary, info);
-            return (
-              <div
-                key={b.id}
-                className={
-                  "space-y-1 border-l-2 py-1 pl-3 wrap-anywhere " +
-                  (b.id === chatId ? "border-ink" : "border-line")
-                }
-              >
-                {b.id === chatId ? (
-                  <p className="flex items-center gap-2 font-medium text-ink">
-                    <Check aria-hidden className="shrink-0" />
-                    {b.name} · Current
-                  </p>
-                ) : (
-                  <button type="button" className={button} onClick={() => act(b.id)}>
-                    Open {b.name}
-                  </button>
-                )}
-                {b.parent && (
-                  <p className="text-callout text-ink-muted">
-                    From {branches.find((x) => x.id === b.parent)?.name} · reply {b.turn}
-                  </p>
-                )}
-                {info && (
-                  <>
-                    <p className="text-catch">{info.cheapest?.finePrintCatch ?? info.basis}</p>
-                    <p>
-                      {info.headlineLabel} · {formatZar(info.headlineZar)} {info.cadence}
+          <div className="grid gap-2 pt-1">
+            {branches.map((b) => {
+              const info = b.id === chatId ? summary : b.summary;
+              const delta = compareTurnSummaries(summary, info);
+              const isCurrent = b.id === chatId;
+              const isOpening = switchingTo === b.id;
+              return (
+                <motion.div
+                  key={b.id}
+                  layout={!reduce}
+                  transition={SPRING_TACTILE}
+                  className={
+                    "relative space-y-1 rounded-2xl border p-3 wrap-anywhere transition-colors duration-micro ease-ui " +
+                    (isCurrent
+                      ? "border-line-strong bg-inset/75"
+                      : "border-line/70 bg-shell")
+                  }
+                >
+                  {isCurrent ? (
+                    <p className="flex items-center gap-2 font-medium text-ink">
+                      <Check aria-hidden className="shrink-0 text-verify" weight="bold" />
+                      <span className="min-w-0 flex-1">{b.name}</span>
+                      <span className="text-caption font-normal text-ink-muted">Current</span>
                     </p>
-                    {delta && (
-                      <p>
-                        {formatZar(delta.zar)} {delta.tone === "gain" ? "below" : "above"} current
+                  ) : (
+                    <motion.button
+                      type="button"
+                      whileTap={disabled || switching || reduce ? undefined : press}
+                      transition={spring.snappy}
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      onClick={() => act(b.id)}
+                    >
+                      <span className="min-w-0 flex-1">
+                        {isOpening ? `Opening ${b.name}…` : `Open ${b.name}`}
+                      </span>
+                      <CaretRight aria-hidden className="size-4 shrink-0 text-ink-muted" weight="bold" />
+                    </motion.button>
+                  )}
+                  {b.parent && (
+                    <p className="text-callout text-ink-muted">
+                      From {branches.find((x) => x.id === b.parent)?.name} · reply {b.turn}
+                    </p>
+                  )}
+                  {info && (
+                    <>
+                      <p className="text-catch">{info.cheapest?.finePrintCatch ?? info.basis}</p>
+                      <p className="tabular-nums">
+                        {info.headlineLabel} · {formatZar(info.headlineZar)} {info.cadence}
                       </p>
-                    )}
-                  </>
-                )}
-              </div>
-            );
-          })}
+                      {delta && (
+                        <p className="tabular-nums text-callout text-ink-muted">
+                          {formatZar(delta.zar)} {delta.tone === "gain" ? "below" : "above"} current
+                        </p>
+                      )}
+                    </>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
         </fieldset>
         {error && (
           <p role="alert">

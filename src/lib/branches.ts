@@ -12,6 +12,49 @@ export function tabOnly() {
     return true;
   }
 }
+export type BranchDirection = "fork" | "forward" | "back" | "sibling-next" | "sibling-prev";
+
+export interface BranchTransition {
+  direction: BranchDirection;
+  fromId: string;
+  toId: string;
+  fromName: string;
+  toName: string;
+  at: number;
+}
+
+let pendingTransition: BranchTransition | null = null;
+
+/** Peek the latest directional branch transition without clearing it. */
+export function peekBranchTransition(): BranchTransition | null {
+  return pendingTransition;
+}
+
+/** Read and consume the pending directional branch transition once per switch. */
+export function consumeBranchTransition(): BranchTransition | null {
+  const current = pendingTransition;
+  pendingTransition = null;
+  return current;
+}
+
+function resolveBranchDirection(
+  branches: Branch[],
+  fromId: string,
+  toId: string,
+  isFork: boolean,
+): BranchDirection {
+  if (isFork) return "fork";
+  const fromBranch = branches.find((b) => b.id === fromId);
+  const toBranch = branches.find((b) => b.id === toId);
+  if (toBranch?.parent === fromId) return "forward";
+  if (fromBranch?.parent === toId) return "back";
+  if (branches[0]?.id === toId && branches[0]?.id !== fromId) return "back";
+  const fromIndex = branches.findIndex((b) => b.id === fromId);
+  const toIndex = branches.findIndex((b) => b.id === toId);
+  if (fromIndex >= 0 && toIndex >= 0 && toIndex < fromIndex) return "sibling-prev";
+  return "sibling-next";
+}
+
 export function activateDesk() {
   window.dispatchEvent(new Event(DESK_CHANGED));
 }
@@ -177,9 +220,18 @@ export function switchBranch(
       }
     }
   }
+  const targetBranch = branches.find((b) => b.id === target);
   changes.set(BRANCHES, JSON.stringify(branches));
   changes.set(ACTIVE, target);
   commit(changes);
+  pendingTransition = {
+    direction: resolveBranchDirection(branches, chatId, target, Boolean(fork)),
+    fromId: chatId,
+    toId: target,
+    fromName: current.name,
+    toName: fork?.name ?? targetBranch?.name ?? "Branch",
+    at: Date.now(),
+  };
   if (tabOnly()) return;
   if (fork ? !keepTree(true) : !keepTree() && archives().some((a) => a.root === branches[0].id))
     try {
@@ -344,5 +396,6 @@ export function restoreTree(a: Archive) {
   }
   changes.set(extra(a.root) + "stamp", String(a.at));
   changes.set(ACTIVE, a.active);
+  pendingTransition = null;
   commit(changes);
 }

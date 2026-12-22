@@ -2,6 +2,8 @@
 import { afterEach, expect, it } from "vitest";
 import {
   archives,
+  consumeBranchTransition,
+  peekBranchTransition,
   restoreTree,
   removeTree,
   readBranches,
@@ -140,3 +142,58 @@ it("opens legacy comparisons but rejects unsupported versions without changing t
   expect(sessionStorage.getItem("truequote.chat")).toBe("fork");
   expect(() => restoreTree({ ...a, version: undefined })).not.toThrow();
 });
+
+it("records directional branch transitions and clears them on consume or restore", () => {
+  seed();
+  switchBranch("root", "option-a", null, { after: "first", name: "Option A" });
+  expect(peekBranchTransition()).toMatchObject({
+    direction: "fork",
+    fromId: "root",
+    toId: "option-a",
+    fromName: "Original",
+    toName: "Option A",
+  });
+  expect(consumeBranchTransition()?.direction).toBe("fork");
+  expect(consumeBranchTransition()).toBeNull();
+
+  switchBranch("option-a", "root", null);
+  expect(consumeBranchTransition()).toMatchObject({
+    direction: "back",
+    fromId: "option-a",
+    toId: "root",
+  });
+
+  switchBranch("root", "option-b", null, { after: "first", name: "Option B" });
+  expect(consumeBranchTransition()?.direction).toBe("fork");
+
+  switchBranch("option-b", "option-a", null);
+  expect(consumeBranchTransition()).toMatchObject({
+    direction: "sibling-prev",
+    fromId: "option-b",
+    toId: "option-a",
+  });
+
+  switchBranch("option-a", "option-b", null);
+  expect(consumeBranchTransition()).toMatchObject({
+    direction: "sibling-next",
+    fromId: "option-a",
+    toId: "option-b",
+  });
+
+  switchBranch("option-b", "root", null);
+  expect(consumeBranchTransition()?.direction).toBe("back");
+
+  switchBranch("root", "option-a", null);
+  expect(consumeBranchTransition()).toMatchObject({
+    direction: "forward",
+    fromId: "root",
+    toId: "option-a",
+  });
+
+  switchBranch("option-a", "root", null);
+  expect(peekBranchTransition()?.direction).toBe("back");
+  const [copy] = archives();
+  restoreTree(copy);
+  expect(peekBranchTransition()).toBeNull();
+});
+
