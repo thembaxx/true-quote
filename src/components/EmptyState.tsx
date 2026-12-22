@@ -41,6 +41,7 @@ const examples = {
 export function EmptyState({
   composer,
   ready = true,
+  lastAsk,
   recent,
 }: {
   ready?: boolean;
@@ -59,6 +60,16 @@ export function EmptyState({
         </h1>
       </div>
       <div className="welcome-composer">{composer}</div>
+      {lastAsk && (
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() => dispatchFillIntent(lastAsk)}
+          className="mt-3 min-h-11 w-full rounded-control bg-inset px-3 text-left font-medium text-accent disabled:opacity-60"
+        >
+          Reuse your last question
+        </button>
+      )}
       <Segmented<keyof typeof examples>
         label="Comparison category"
         className="entry-categories mt-5 w-full"
