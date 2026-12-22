@@ -97,7 +97,7 @@ export function WhyThisPrice({
   if (!source || facts.length === 0) return null;
   return (
     <details data-why-price="" className={className}>
-      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span>Why this price?</span>
         <span className="ml-auto rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
           {source.published ? "Published rates" : "Indicative rates"}

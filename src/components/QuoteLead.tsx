@@ -32,7 +32,7 @@ export function QuoteLead({
         </div>
         {children}
       </header>
-      <div className="quote-conditions rounded-input bg-catch-soft/60 px-3 py-2.5">
+      <div className="quote-conditions rounded-2xl bg-inset px-4 py-3">
         <CatchBlock
           key={offer.productId}
           variant="inline"

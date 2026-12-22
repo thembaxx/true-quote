@@ -31,7 +31,7 @@ export function CaveatsCard({
   if (items.length === 0) return null;
   const long = items.length > 3;
   const list = (rows: string[]) => (
-    <ul className="mt-3 flex list-disc flex-col gap-3 pl-5 text-callout text-ink-muted marker:text-accent">
+    <ul className="mt-3 flex list-disc flex-col gap-3 pl-5 text-callout text-ink-muted marker:text-ink-subtle">
       {rows.map((item, index) => (
         <li key={index} className="text-pretty">
           {keepMoneyTogether(item)}
@@ -48,7 +48,7 @@ export function CaveatsCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3 max-w-wide py-2"
+      className="flex max-w-wide flex-col gap-3 rounded-2xl border border-line/70 bg-shell p-4 shadow-rest"
     >
       <div>
         <p className="flex items-center gap-1.5 text-callout font-medium text-ink">
@@ -58,7 +58,7 @@ export function CaveatsCard({
         {list(long ? items.slice(0, 1) : items)}
         {long && (
           <details className="group mt-1">
-            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-callout font-medium text-accent">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-callout font-medium text-ink-muted">
               <span className="group-open:hidden">See {items.length - 1} more assumptions</span>
               <span className="hidden group-open:inline">Show fewer assumptions</span>
               <CaretDown

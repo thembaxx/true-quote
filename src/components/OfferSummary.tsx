@@ -33,12 +33,12 @@ export function OfferSummary({
           <p className="text-body text-ink-muted">{name}</p>
         </div>
         {rank != null && rank > 0 && (
-          <span className="quote-rank text-body font-medium tabular-nums text-accent">
+          <span className="quote-rank text-body font-medium tabular-nums text-ink-muted">
             Rank {rank}
           </span>
         )}
       </header>
-      <div className="quote-conditions rounded-input bg-catch-soft/60 px-3 py-3 text-catch">
+      <div className="quote-conditions rounded-2xl bg-inset px-4 py-3 text-catch">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h3 className="flex items-center gap-1.5 text-body font-semibold">
             <WarningCircle aria-hidden className="size-3.5" weight="fill" />
@@ -47,7 +47,7 @@ export function OfferSummary({
           {ask && finePrintCatch && (
             <button
               type="button"
-              className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 text-body font-medium text-accent"
+              className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 text-body font-medium text-ink-muted"
               onClick={() => ask("the catch", finePrintCatch)}
             >
               <ChatCircleText aria-hidden className="size-5" />
@@ -96,7 +96,7 @@ export function OfferSummary({
               type="button"
               aria-label="Ask about the monthly cost"
               onClick={() => ask("monthly cost", monthly)}
-              className="inline-flex min-h-11 items-center gap-1.5 text-body font-medium text-accent"
+              className="inline-flex min-h-11 items-center gap-1.5 text-body font-medium text-ink-muted"
             >
               <ChatCircleText aria-hidden className="size-5" /> Ask
             </button>

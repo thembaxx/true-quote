@@ -168,9 +168,7 @@ export function AnnualCostCard({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-3.5 sm:p-4 ${
-        rank === 1 ? "border-accent/40" : "border-line"
-      }`}
+      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
     >
       <header
         data-card-header=""
@@ -181,7 +179,7 @@ export function AnnualCostCard({
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-provider font-medium text-ink">
+        <h3 className="min-w-0 font-sans text-provider font-semibold text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}
@@ -190,8 +188,8 @@ export function AnnualCostCard({
         {rank ? (
           <span
             aria-hidden
-            className={`shrink-0 self-start text-caption tabular-nums ${
-              rank === 1 ? "font-medium text-accent" : "font-medium text-ink-subtle"
+            className={`shrink-0 self-start text-caption font-medium tabular-nums ${
+              rank === 1 ? "text-ink" : "text-ink-subtle"
             }`}
           >
             {String(rank).padStart(2, "0")}
@@ -218,12 +216,9 @@ export function AnnualCostCard({
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
         <div className="mt-3">
-          <div
-            aria-hidden
-            className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-catch-soft"
-          >
+          <div aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-inset">
             <motion.span
-              className="h-full rounded-full bg-ink-subtle"
+              className="h-full rounded-full bg-verify"
               style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -273,7 +268,7 @@ export function AnnualCostCard({
         </div>
         {highlight && (
           <p className="mt-2.5 flex gap-2 border-t border-line/70 pt-2 text-footnote text-ink-muted">
-            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
             <span>{keepMoneyTogether(highlight)}</span>
           </p>
         )}
@@ -292,10 +287,10 @@ export function AnnualCostCard({
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
-              ? "border-accent/30 bg-accent-soft/65 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
-              : "border-line-strong/80 bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+              ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
           }`}
         >
           View details

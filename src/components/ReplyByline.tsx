@@ -15,10 +15,12 @@ export function ReplyByline({
     <div
       data-quote-byline={category}
       data-phase={phase ?? (activity ? "reading" : "ready")}
-      className="flex max-w-[34rem] flex-wrap items-center gap-x-2 gap-y-1 text-callout text-ink-muted"
+      className="flex max-w-[34rem] flex-wrap items-center gap-x-2.5 gap-y-1 text-callout text-ink-muted"
     >
-      <span className="inline-flex items-center gap-1.5 font-semibold tracking-tight text-ink">
-        <BrandMark className="reply-mark size-7" />
+      <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-ink">
+        <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line/80 bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.06)]">
+          <BrandMark className="reply-mark size-5" />
+        </span>
         QuoteDesk
       </span>
       {activity ? (

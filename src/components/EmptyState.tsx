@@ -87,7 +87,7 @@ export function EmptyState({
           key={category}
           role="group"
           aria-label="Example comparisons"
-          className="starter-list mt-2 divide-y divide-line/60"
+          className="starter-list mt-3 divide-y divide-line/60 overflow-hidden rounded-card border border-line/70 bg-shell px-2 shadow-rest"
         >
           {examples[category].map(({ icon: Icon, prompt }) => (
             <div key={prompt}>

@@ -47,10 +47,11 @@
   --color-ink-mute: #56647b;
   --color-ink-disabled: #99a7bc;
   --color-accent: #183994;
-  --color-accent-fill: #19191d;
-  --color-accent-deep: #34343a;
+  --color-accent-fill: #16335f;
+  --color-accent-deep: #0f2749;
   --color-accent-soft: #edf0ff;
-  --color-message: #f0f0f3;
+  --color-message: #e7f1e8;
+  --color-ground: #f3f3f1;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
@@ -177,8 +178,8 @@
   --spacing-turn: 1.75rem; /* conversation turns */
   --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
-  --shadow-card: 0 1px 2px rgb(20 56 46 / 0.05), 0 10px 18px -14px rgb(20 56 46 / 0.2);
+  --shadow-rest: 0 1px 2px rgb(17 17 19 / 0.04), 0 10px 24px -16px rgb(17 17 19 / 0.16);
+  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 30px -18px rgb(17 17 19 / 0.18);
   --shadow-lift: 0 2px 8px rgb(20 56 46 / 0.08);
   --shadow-overlay:
     0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16),
@@ -244,7 +245,8 @@
   --color-accent-fill: #f5f5f7;
   --color-accent-deep: #dedee5;
   --color-accent-soft: #222d4c;
-  --color-message: #29292f;
+  --color-message: #26332c;
+  --color-ground: #101012;
   --color-mark-bg: #203dbb;
   --color-mark-ink: #203dbb;
   --color-on-accent: #141417;
@@ -2014,9 +2016,9 @@ html:has([data-lite]) .working-change {
     border: 0;
     background: transparent;
     border-radius: inherit;
-    color: var(--color-accent);
+    color: var(--color-ink);
     &:active {
-      background: var(--color-accent-soft);
+      background: var(--color-inset);
     }
   }
 }
@@ -2158,14 +2160,14 @@ html:has([data-lite]) .working-change {
 }
 .quote-actions > button {
   min-height: 2.75rem;
-  color: var(--color-verify);
+  color: var(--color-ink-muted);
   padding-inline: 0.625rem;
   text-align: center;
   border-radius: var(--radius-control);
   scroll-margin-top: calc(4.5rem + env(safe-area-inset-top));
 }
 .quote-actions > button[aria-expanded="true"] {
-  background: var(--color-verify-soft);
+  background: var(--color-inset);
 }
 .offer-breakdown dl > div:focus-within {
   background: var(--color-inset);
@@ -2248,11 +2250,11 @@ html:has([data-lite]) .working-change {
 .desk-stage {
   position: relative;
   isolation: isolate;
-  background: var(--color-shell);
+  background: var(--color-ground);
 }
 .desk-stage > div > header,
 .desk-stage .conversation-dock {
-  background-color: color-mix(in srgb, var(--color-shell) 78%, transparent);
+  background-color: color-mix(in srgb, var(--color-ground) 82%, transparent);
   border-color: transparent;
 }
 .desk-stage[data-welcome] header {
@@ -2388,8 +2390,9 @@ html:has([data-lite]) .working-change {
 }
 .desk-stage [data-inline-result] [data-inline-adjustment] {
   padding: 1rem;
-  background: color-mix(in srgb, var(--color-accent-soft) 58%, var(--color-shell));
+  background: var(--color-inset);
   font-size: 1rem;
+  border: 1px solid var(--color-line);
 }
 .desk-stage [data-inline-figure] .figure {
   font-variant-numeric: tabular-nums;
@@ -2403,7 +2406,7 @@ html:has([data-lite]) .working-change {
   padding: 0.5rem;
 }
 .desk-stage .composer-focus-ring:focus-within {
-  border-color: var(--color-accent);
+  border-color: var(--color-line-strong);
 }
 @media (max-width: 34rem) {
   .desk-stage .composer-focus-ring[data-long-draft] {
@@ -2422,8 +2425,8 @@ html:has([data-lite]) .working-change {
     margin-inline-start: 0;
   }
 }
-[data-theme="dark"] .desk-stage {
-  background: var(--color-page);
+  [data-theme="dark"] .desk-stage {
+  background: var(--color-ground);
 }
 [data-theme="dark"] .desk-stage:not([data-welcome]) > div > header,
 [data-theme="dark"] .desk-stage .conversation-dock {
@@ -2435,8 +2438,7 @@ html:has([data-lite]) .working-change {
     var(--shadow-overlay);
 }
 [data-theme="dark"] .desk-stage [data-user-turn] p {
-  background: var(--color-accent-soft);
-  color: var(--color-ink);
+  background: var(--color-message);
 }
 [data-theme="dark"] .desk-stage .entry-categories {
   background: var(--color-page);
@@ -2570,7 +2572,7 @@ html:has([data-lite]) .working-change {
 }
 .desk-stage header[data-material="chrome"] > div:first-child > div:last-child {
   border-radius: 2rem;
-  background: var(--color-inset);
+  background: transparent;
   gap: 0;
 }
 .desk-stage .entry-categories {
@@ -2605,7 +2607,7 @@ html:has([data-lite]) .working-change {
   color: var(--color-catch);
 }
 .desk-stage [data-user-turn] p {
-  border-radius: 1.45rem 1.45rem 0.5rem 1.45rem;
+  border-radius: 1.35rem 1.35rem 0.45rem 1.35rem;
   background: var(--color-message);
 }
 .desk-stage [data-quote-byline] {

@@ -77,9 +77,7 @@ function ResultDetails({ label, children }: { label?: string; children: ReactNod
       }}
     >
       <AccordionItem value="result">
-        <AccordionTrigger className="py-2 text-body font-medium text-accent">
-          {label}
-        </AccordionTrigger>
+        <AccordionTrigger className="py-2 text-body font-medium text-ink">{label}</AccordionTrigger>
         <AccordionContent>{visited && children}</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -420,7 +418,7 @@ export function AssistantReply({
       type="button"
       whileTap={reduceMotion ? undefined : press}
       transition={spring.snappy}
-      className="inline-flex w-full min-h-12 items-center justify-center gap-2 text-center rounded-control bg-accent-fill px-4 text-callout font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-[background-color,box-shadow] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 text-center rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       ref={comparisonTrigger}
       data-primary-action=""
       aria-expanded={comparisonOpen}
@@ -451,7 +449,7 @@ export function AssistantReply({
         data-secondary-action=""
         whileTap={reduceMotion ? undefined : press}
         transition={spring.snappy}
-        className="group inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group inline-flex min-h-11 items-center rounded-full border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => dispatchRefineQuery(suggestion[1])}
       >
         {suggestion[0]}
@@ -505,21 +503,23 @@ export function AssistantReply({
     >
       <OfferDetailProvider>
         <article className="assistant-turn relative flex flex-col gap-4">
-          <ReplyByline
-            activity={activity}
-            phase={
-              halted
-                ? "stopped"
-                : !pending
-                  ? "ready"
-                  : hasToolActivity
-                    ? "checking"
-                    : text
-                      ? "writing"
-                      : "reading"
-            }
-            category={showInline ? inline?.best?.category : undefined}
-          />
+          {!awaitingDetails && (
+            <ReplyByline
+              activity={activity}
+              phase={
+                halted
+                  ? "stopped"
+                  : !pending
+                    ? "ready"
+                    : hasToolActivity
+                      ? "checking"
+                      : text
+                        ? "writing"
+                        : "reading"
+              }
+              category={showInline ? inline?.best?.category : undefined}
+            />
+          )}
           {hasToolActivity && (
             <AuditFeed
               parts={message.parts}
@@ -628,7 +628,7 @@ export function AssistantReply({
                       className="review-disclosure -mt-4 border-t border-line"
                     >
                       <AccordionItem value="written">
-                        <AccordionTrigger className="py-2 text-body text-accent">
+                        <AccordionTrigger className="py-2 text-body text-ink">
                           Read the written reply
                         </AccordionTrigger>
                         <AccordionContent>
@@ -684,7 +684,7 @@ export function AssistantReply({
                     <button
                       type="button"
                       onClick={() => requestGp(true)}
-                      className="min-h-11 text-body text-accent"
+                      className="min-h-11 text-body font-medium text-ink"
                     >
                       Choose plans for a GP comparison
                     </button>
@@ -768,7 +768,7 @@ export function AssistantReply({
                           {comparisonOpen && (
                             <button
                               type="button"
-                              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full bg-accent-soft text-body font-medium text-accent"
+                              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full border border-line bg-shell text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
                               onClick={() => {
                                 setOpenTurn(null);
                                 comparisonTrigger.current?.focus({ preventScroll: true });
@@ -789,14 +789,14 @@ export function AssistantReply({
               </StreamingScope>
             </WidgetStageScope>
             {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
-              <div className="w-full max-w-[34rem] border-y border-line py-1 text-body">
+              <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
                 <button
                   type="button"
                   aria-expanded={exploring}
                   onClick={() => setExploring(!exploring)}
-                  className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-semibold text-accent"
+                  className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
                 >
-                  <ChartBarHorizontal aria-hidden className="size-6 shrink-0" />
+                  <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
                   {termsOnly
                     ? "Compare offer terms"
                     : scenario.kind === "medical"

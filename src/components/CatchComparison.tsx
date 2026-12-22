@@ -13,11 +13,11 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
   if (offers.length < 2 || offers.some((offer) => !offer.finePrintCatch)) return null;
   return (
     <details data-catch-comparison="" className="w-full text-left">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         Compare catches across all {offers.length} options{" "}
         <CaretDown aria-hidden className="shrink-0" />
       </summary>
-      <ul className="quote-conditions mt-1 flex flex-col divide-y divide-catch/20 rounded-input bg-catch-soft/55 px-3.5">
+      <ul className="quote-conditions mt-1 flex flex-col divide-y divide-line rounded-2xl bg-inset px-4">
         {offers.map((offer) => (
           <li key={offer.productId} className="py-3">
             <p className="text-callout font-semibold text-ink">

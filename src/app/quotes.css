@@ -1,11 +1,8 @@
 /* Keep the provider, conditions and amount in the same order from results to review. */
 .quote-intro .quote-provider,
 [data-answer-comparison] .quote-section-title {
-  font:
-    400 clamp(1.875rem, 5vw, 2.25rem) / 1.08 Georgia,
-    "Times New Roman",
-    serif;
-  letter-spacing: -0.045em;
+  font: 600 clamp(1.5rem, 4.5vw, 1.75rem) / 1.2 var(--font-sans);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .quote-detail [data-offer-summary] {
@@ -165,14 +162,6 @@
   min-height: 2.75rem;
 }
 @container (max-width:40rem) {
-  [data-answer-comparison] .result-grid [data-deck-card] {
-    padding: 1rem 0;
-    background: transparent;
-    border: 0;
-    border-top: 1px solid var(--color-line);
-    border-radius: 0;
-    box-shadow: none;
-  }
   [data-answer-comparison] [data-deck-card] > .pointer-sheen {
     display: none;
   }

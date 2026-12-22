@@ -304,9 +304,7 @@ export function OfferCardShell({
       data-deck-card=""
       data-entrance-delay={arriveDelay}
       {...(streaming ? { "data-streaming": "" } : {})}
-      className={`card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border bg-shell p-4 sm:p-5 ${
-        rank === 1 ? "border-accent/40" : "border-line"
-      }`}
+      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
     >
       <header
         data-card-header=""
@@ -317,7 +315,7 @@ export function OfferCardShell({
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-provider font-medium text-ink">
+        <h3 className="min-w-0 font-sans text-provider font-semibold text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}
@@ -328,8 +326,8 @@ export function OfferCardShell({
           {rank ? (
             <span
               aria-hidden
-              className={`shrink-0 self-end text-micro tabular-nums ${
-                rank === 1 ? "font-medium text-accent" : "font-medium text-ink-subtle"
+              className={`shrink-0 self-end text-micro font-medium tabular-nums ${
+                rank === 1 ? "text-ink" : "text-ink-subtle"
               }`}
             >
               {String(rank).padStart(2, "0")}
@@ -496,7 +494,7 @@ export function OfferCardShell({
         />
         {highlight && (
           <p className="mt-3 flex gap-2 text-footnote text-ink-muted">
-            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
             <span>{keepMoneyTogether(highlight)}</span>
           </p>
         )}
@@ -516,10 +514,10 @@ export function OfferCardShell({
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
-              ? "border-accent/30 bg-accent-soft/65 text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-fill [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-accent"
-              : "border-line-strong/80 bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent"
+              ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
           }`}
         >
           {actionLabel}

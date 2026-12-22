@@ -298,7 +298,7 @@ export function CatchBlock({
               type="button"
               aria-expanded={catchExpanded}
               aria-controls={catchId}
-              className="-my-2.5 text-left inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-accent sm:hidden"
+              className="-my-2.5 text-left inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-ink-muted sm:hidden"
               onClick={toggleCatch}
             >
               {catchExpanded ? "Show less" : "See all conditions"}
@@ -324,7 +324,7 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="quote-conditions mb-3 rounded-input bg-catch-soft/60 px-3 py-2.5"
+        className="quote-conditions mb-3 rounded-2xl bg-inset px-4 py-3"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -343,7 +343,7 @@ export function CatchBlock({
                   ? `Show less of the conditions for ${provider} ${name}`
                   : `See all conditions for ${provider} ${name}`
               }
-              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control text-footnote font-medium text-accent transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control text-footnote font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {catchExpanded ? "Show less" : <span>See all conditions</span>}
               <CaretDown aria-hidden className="size-4 shrink-0" />

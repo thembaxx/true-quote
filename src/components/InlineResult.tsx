@@ -112,7 +112,7 @@ export function InlineResult({
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="my-1 flex w-full max-w-[34rem] flex-col gap-3 py-4"
+        className="flex w-full max-w-[34rem] flex-col gap-3 rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
       >
         {summary.metrics.length > 0 ? (
           <dl className="flex flex-col divide-y divide-line/70">
@@ -212,16 +212,17 @@ export function InlineResult({
       animate={settled}
       transition={spring.gentle}
       data-surface="reply"
-      className="relative flex w-full max-w-[34rem] flex-col gap-4 max-[379px]:gap-2 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4 "
+      className="relative flex w-full max-w-[34rem] flex-col gap-4 rounded-card border border-line/70 bg-shell p-4 shadow-card max-[379px]:gap-2 sm:p-5 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4"
     >
       <div className="relative z-10 flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
         <QuoteLead offer={best}>
           {summary.count > 1 && (
-            <div data-rank-caption="" className="text-right text-footnote text-ink-subtle">
-              <span className="block font-medium text-ink-muted">
+            <div data-rank-caption="" className="shrink-0 self-start text-right">
+              <span className="inline-flex items-center gap-1.5 text-caption font-medium text-ink-muted">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
                 {summary.basis === "rank" ? "Top ranked" : "Lowest price"}
               </span>
-              <span className="font-semibold tabular-nums text-ink">
+              <span className="block text-caption font-semibold tabular-nums text-ink">
                 {rank} of {summary.count}
               </span>
             </div>
@@ -241,7 +242,7 @@ export function InlineResult({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : -4 }}
               transition={{ duration: duration.micro, ease: ease.out }}
-              className="text-callout text-ink-subtle"
+              className="text-callout text-ink-muted"
             >
               / {unit}
             </motion.span>
@@ -304,7 +305,7 @@ export function InlineResult({
         </div>
       )}
 
-      <div className="border-t border-line/70 pt-1 @min-[48rem]:col-span-2">
+      <div className="border-t border-line pt-1 @min-[48rem]:col-span-2">
         <CatchComparison offers={summary.offers} />
       </div>
 
@@ -318,7 +319,7 @@ export function InlineResult({
 
       {best.highlight && (
         <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2">
-          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+          <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}

@@ -101,14 +101,14 @@ export function OfferPair({
         data-secondary-action=""
         whileTap={reduce ? undefined : press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control px-2.5 text-callout font-medium text-verify transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={(event) => {
           const trigger = event.currentTarget;
           setOpen(!open);
           if (!open) requestAnimationFrame(() => trigger.scrollIntoView?.({ block: "start" }));
         }}
       >
-        <Scales aria-hidden className="size-5" />
+        <Scales aria-hidden className="size-4.5 text-ink-muted" />
         {open ? "Close comparison" : "Side by side"}
       </motion.button>
       <AnimatePresence initial={false}>
@@ -152,7 +152,7 @@ export function OfferPair({
                   <div
                     key={row.title}
                     className={
-                      row.catch ? "rounded-input bg-catch-soft/60 px-3 py-2.5 text-catch" : "py-3"
+                      row.catch ? "rounded-2xl bg-inset px-4 py-3 text-catch" : "py-3"
                     }
                   >
                     <dt
@@ -197,7 +197,7 @@ export function OfferPair({
                       <button
                         type="button"
                         aria-expanded={full}
-                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-verify"
+                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-ink-muted"
                         onClick={() => setFull(!full)}
                       >
                         {full ? "Show less" : "Read all conditions"}{" "}
@@ -238,7 +238,7 @@ export function OfferPair({
                 aria-label={copy === "done" ? "Summary copied" : "Copy full summary"}
                 whileTap={reduce ? undefined : press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-verify transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-callout text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(summary);

@@ -100,7 +100,7 @@ export function InlineGpAdjustment({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
           Live estimate
           <span className="font-normal tabular-nums text-ink-subtle">
             · {visits} {visits === 1 ? "visit" : "visits"} a year
@@ -118,7 +118,7 @@ export function InlineGpAdjustment({
               type="button"
               onClick={reset}
               aria-label={`Reset GP visits to ${original}`}
-              className="min-h-11 rounded-xs px-1 font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+              className="min-h-11 rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
             >
               Reset
             </button>
@@ -177,7 +177,7 @@ export function InlineGpAdjustment({
                             className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
                           >
                             <span
-                              className="bg-accent"
+                              className="bg-verify"
                               style={{ width: (100 * parts.premium) / largest + "%" }}
                             />
                             <span
@@ -187,7 +187,7 @@ export function InlineGpAdjustment({
                           </span>
                           {split && (
                             <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
-                              <span className="flex flex-wrap justify-between gap-x-1 text-accent">
+                              <span className="flex flex-wrap justify-between gap-x-1 text-verify">
                                 <span>Premiums</span>
                                 <span>{formatZar(parts.premium)}</span>
                               </span>
@@ -212,7 +212,7 @@ export function InlineGpAdjustment({
           {largest > 0 && (
             <button
               type="button"
-              className="min-h-11 self-start text-callout font-medium text-accent"
+              className="min-h-11 self-start text-callout font-medium text-ink-muted"
               aria-expanded={split}
               onClick={() => setSplit(!split)}
             >
@@ -227,7 +227,7 @@ export function InlineGpAdjustment({
               {[outcome.switchAt - 1, outcome.switchAt].map((n) => (
                 <button
                   type="button"
-                  className="min-h-11 text-accent"
+                  className="min-h-11 font-medium text-ink-muted"
                   key={n}
                   onClick={() => change(n)}
                 >
@@ -246,7 +246,7 @@ export function InlineGpAdjustment({
           </span>
           <button
             type="button"
-            className="min-h-11 rounded-xs font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-xs font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={reset}
           >
             Reset to {original} {original === 1 ? "visit" : "visits"}
@@ -254,7 +254,7 @@ export function InlineGpAdjustment({
 
           {handoff && outcome.first !== null && (
             <details key={JSON.stringify([ids, visits])} className="w-full">
-              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-accent">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-ink">
                 Review full-year inputs
                 <CaretDown aria-hidden className="size-4 shrink-0" />
               </summary>
@@ -294,7 +294,7 @@ export function InlineGpAdjustment({
           </span>
         </span>
       }
-      triggerClassName="text-accent"
+      triggerClassName="text-ink"
     >
       {preview}
     </Disclosure>

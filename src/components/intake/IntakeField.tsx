@@ -253,7 +253,7 @@ export function IntakeField({
           onClick={() => onChange(decrease)}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Minus aria-hidden className="size-4" weight="bold" />
         </motion.button>
@@ -295,7 +295,7 @@ export function IntakeField({
           onClick={() => onChange(increase)}
           whileTap={press}
           transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </motion.button>
@@ -333,7 +333,7 @@ export function IntakeField({
     };
 
     const stepButton =
-      "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-edge [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+      "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
     return (
       <div

@@ -4,6 +4,7 @@ import { signal } from "@/lib/quality";
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { BrandMark } from "@/components/brand";
 import { Button } from "@/components/ui/Button";
 import { ActiveIntake, useIntake } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
@@ -21,7 +22,6 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { termOptions } from "@/lib/entry-values";
-import { BrandMark } from "@/components/brand";
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -402,7 +402,7 @@ export function IntakeCard({
         className="flex w-full max-w-[36rem] flex-wrap items-center gap-x-2 gap-y-1 py-1"
       >
         <h2 id={titleId} className="flex items-center gap-2 text-callout font-semibold text-ink">
-          <Check aria-hidden className="size-4 shrink-0 text-accent" weight="bold" />
+          <Check aria-hidden className="size-4 shrink-0 text-verify" weight="bold" />
           {comparisonTitle}
         </h2>
         <p role="status" className="text-footnote text-ink-muted">
@@ -430,7 +430,7 @@ export function IntakeCard({
       // level must carry them above it (measured: the user bubble otherwise
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
-      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-3 rounded-card border border-line bg-shell p-4 shadow-rest sm:p-5"
+      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-3 rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
     >
       <header className={picking || phase === "review" ? "sr-only" : "flex flex-col gap-2"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -630,7 +630,7 @@ export function IntakeCard({
                     whileTap={declined || submitted ? undefined : press}
                     transition={spring.snappy}
                     aria-label={`Edit ${FIELDS[id].label}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <PencilSimple aria-hidden className="size-3.5" />
                     Edit
@@ -761,13 +761,15 @@ export function IntakeCard({
   return (
     <div className="flex w-full max-w-[36rem] flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-footnote font-semibold text-ink">
-          <BrandMark className="size-6" />
+        <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-ink">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line/80 bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.06)]">
+            <BrandMark className="size-5" />
+          </span>
           QuoteDesk
         </span>
         <button
           type="button"
-          className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-accent underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-expanded={!typing}
           onClick={() => {
             setTyping(!typing);

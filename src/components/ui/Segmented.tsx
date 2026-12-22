@@ -64,7 +64,7 @@ export function Segmented<V extends string>({
         }
       }}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab border border-line/90 bg-inset p-1",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab bg-inset p-1",
         className,
       )}
     >
@@ -77,7 +77,7 @@ export function Segmented<V extends string>({
             className={cn(
               "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               checked
-                ? "text-accent"
+                ? "text-ink"
                 : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
             )}
           >
@@ -86,7 +86,7 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill border border-line/90 bg-shell shadow-[inset_0_1px_0_rgb(255_255_255_/_0.65)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)]"
+                className="absolute inset-0 rounded-pill bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.08),0_4px_10px_-4px_rgb(17_17_19_/_0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)]"
               />
             )}
             {/* Press feedback lives on the item itself (active:scale above):
