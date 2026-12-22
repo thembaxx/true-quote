@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  ArrowClockwise,
   ArrowUpRight,
   Bank,
   Car,
@@ -17,7 +16,6 @@ import {
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { VoiceBloom } from "./VoiceBloom";
 import { Segmented } from "./ui/Segmented";
-import { RecentIntentNudge } from "./RecentIntentNudge";
 
 const examples = {
   popular: [
@@ -43,7 +41,7 @@ const examples = {
 export function EmptyState({
   composer,
   ready = true,
-  lastAsk,
+  _lastAsk,
   recent,
 }: {
   ready?: boolean;
@@ -62,11 +60,6 @@ export function EmptyState({
         </h1>
       </div>
       <div className="welcome-composer">{composer}</div>
-      <p className="flex items-center justify-center gap-1.5 text-center text-footnote text-ink-muted">
-        <ShieldCheck aria-hidden className="size-5 shrink-0 text-verify" />
-        No contact details needed to compare.
-      </p>
-      <RecentIntentNudge />
       <Segmented<keyof typeof examples>
         label="Comparison category"
         className="entry-categories mt-5 w-full"
@@ -116,20 +109,6 @@ export function EmptyState({
           </p>
         )}
       </div>
-      {lastAsk && (
-        <button
-          type="button"
-          disabled={!ready}
-          onClick={() => dispatchFillIntent(lastAsk)}
-          className="group mt-3 inline-flex min-h-11 items-center gap-2 rounded-control px-2.5 text-left text-callout font-medium text-accent transition-[color,background-color,scale] duration-micro ease-ui motion-safe:active:not-focus-visible:scale-[0.98] active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowClockwise
-            aria-hidden
-            className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:-rotate-45"
-          />
-          <span>Reuse your last question</span>
-        </button>
-      )}
       {recent}
     </section>
   );
