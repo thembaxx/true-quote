@@ -1391,3 +1391,280 @@ test("a charge reply returns focus to the draft", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Remove reply reference" })).toBeVisible();
   await expect(page.getByLabel("Ask a follow-up")).toBeFocused();
 });
+
+test.describe("new chat suggestions", () => {
+  const composerLabel = "What are you comparing?";
+  const suggestionGroup = (page: import("@playwright/test").Page) =>
+    page.getByRole("group", { name: "Suggested prompts" });
+
+  async function openSuggestions(page: import("@playwright/test").Page) {
+    await page.goto("/");
+    await openReady(page);
+    await suggestionGroup(page).waitFor();
+  }
+
+  async function tabTo(page: import("@playwright/test").Page, name: string) {
+    for (let index = 0; index < 16; index++) {
+      const focused = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return el ? el.getAttribute("aria-label") || el.textContent?.trim() || "" : "";
+      });
+      if (focused === name) return;
+      await page.keyboard.press("Tab");
+    }
+    throw new Error(`Could not reach ${name} with Tab`);
+  }
+
+  test("keeps the composer still across rounds at a 320px phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await openSuggestions(page);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return null;
+    });
+
+    const read = () =>
+      page.evaluate(() => {
+        const composer = document.querySelector(".welcome-composer")!;
+        const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
+        const composerTop = Math.round(composer.getBoundingClientRect().top);
+        const stageTop = Math.round(stage.getBoundingClientRect().top);
+        return {
+          gap: composerTop - stageTop,
+          stageHeight: Math.round(stage.getBoundingClientRect().height),
+          pillHeights: [...document.querySelectorAll("[data-suggestion-set] button")].map((pill) =>
+            Math.round(pill.getBoundingClientRect().height),
+          ),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+
+    const reads = [await read()];
+    for (const label of ["Personal loan", "Hospital plan"]) {
+      await page.getByRole("button", { name: "Next suggestions" }).click();
+      await page.getByRole("button", { name: label, exact: true }).waitFor();
+      reads.push(await read());
+    }
+
+    expect(new Set(reads.map((entry) => entry.stageHeight)).size).toBe(1);
+    const gaps = reads.map((entry) => entry.gap);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
+    expect(reads.flatMap((entry) => entry.pillHeights).every((height) => height >= 44)).toBe(true);
+    expect(Math.max(...reads.map((entry) => entry.overflow))).toBe(0);
+  });
+
+  test("Tab reaches a suggestion pill and Enter fills the composer", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSuggestions(page);
+
+    await tabTo(page, "Medical aid");
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByLabel(composerLabel)).toHaveValue(
+      "Compare medical aid for 2 adults and 2 children in Gauteng.",
+    );
+    await expect(page.getByLabel(composerLabel)).toBeFocused();
+    await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  });
+
+  test("Space advances Next and Enter toggles Pause then Resume from the keyboard", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSuggestions(page);
+
+    await tabTo(page, "Next suggestions");
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("button", { name: "Personal loan" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Pause suggestions" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Resume suggestions" })).toBeVisible();
+    await expect(page.locator("[data-new-chat-suggestions]")).toHaveAttribute(
+      "data-paused",
+      "true",
+    );
+
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("button", { name: "Pause suggestions" })).toBeVisible();
+    await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
+      "data-paused",
+      "true",
+    );
+  });
+
+  test("the outgoing set drifts down and the incoming set arrives from above", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSuggestions(page);
+    await page.evaluate(() => {
+      const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
+      const next = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="Next suggestions"]',
+      )!;
+      const samples = {
+        leaving: [] as number[],
+        entering: [] as number[],
+        leavingPointerEventsNone: false,
+      };
+      (window as unknown as { __suggestionSamples?: typeof samples }).__suggestionSamples = samples;
+      next.addEventListener(
+        "click",
+        () => {
+          const start = performance.now();
+          const tick = () => {
+            for (const set of stage.querySelectorAll<HTMLElement>("[data-suggestion-set]")) {
+              const style = getComputedStyle(set);
+              const y = Math.round(new DOMMatrixReadOnly(style.transform).m42);
+              const id = set.getAttribute("data-suggestion-set");
+              if (id === "cover-and-car") {
+                samples.leaving.push(y);
+                if (style.pointerEvents === "none") samples.leavingPointerEventsNone = true;
+              }
+              if (id === "borrowing") samples.entering.push(y);
+            }
+            if (performance.now() - start < 700) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        },
+        { once: true, capture: true },
+      );
+      return null;
+    });
+
+    await page.getByRole("button", { name: "Next suggestions" }).click();
+    await page.getByRole("button", { name: "Personal loan", exact: true }).waitFor();
+    const motion = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __suggestionSamples?: {
+              leaving: number[];
+              entering: number[];
+              leavingPointerEventsNone: boolean;
+            };
+          }
+        ).__suggestionSamples ?? null,
+    );
+
+    expect(motion?.leaving).toContain(0);
+    expect(motion?.leaving.some((y) => y > 0 && y <= 14)).toBe(true);
+    expect(motion?.entering.some((y) => y < 0 && y >= -14)).toBe(true);
+    expect(motion?.leavingPointerEventsNone).toBe(true);
+  });
+
+  test("reduced motion swaps suggestion sets with opacity only", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSuggestions(page);
+    await page.evaluate(() => {
+      const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
+      const next = document.querySelector<HTMLButtonElement>(
+        'button[aria-label="Next suggestions"]',
+      )!;
+      const samples = { transforms: [] as string[], opacities: [] as string[] };
+      (window as unknown as { __suggestionMotion?: typeof samples }).__suggestionMotion = samples;
+      next.addEventListener(
+        "click",
+        () => {
+          const start = performance.now();
+          const tick = () => {
+            for (const set of stage.querySelectorAll<HTMLElement>("[data-suggestion-set]")) {
+              const style = getComputedStyle(set);
+              samples.transforms.push(style.transform);
+              samples.opacities.push(style.opacity);
+            }
+            if (performance.now() - start < 700) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        },
+        { once: true, capture: true },
+      );
+      return null;
+    });
+
+    await page.getByRole("button", { name: "Next suggestions" }).click();
+    await page.getByRole("button", { name: "Personal loan", exact: true }).waitFor();
+    const samples = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __suggestionMotion?: { transforms: string[]; opacities: string[] };
+          }
+        ).__suggestionMotion ?? null,
+    );
+
+    expect(samples?.transforms.length).toBeGreaterThan(1);
+    expect(samples?.transforms.every((transform) => transform === "none")).toBe(true);
+    expect(samples?.opacities.length).toBeGreaterThan(1);
+  });
+
+  test.describe("touch input", () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+    test("a tap on a suggestion fills the composer", async ({ page }) => {
+      await openSuggestions(page);
+
+      await page.getByRole("button", { name: "Car cover", exact: true }).tap();
+
+      await expect(page.getByLabel(composerLabel)).toHaveValue(
+        "Compare car cover for a car worth R250\u00a0000.",
+      );
+      await expect(page.getByLabel(composerLabel)).toBeFocused();
+    });
+
+    test("taps on Next, Pause and Resume drive the strip", async ({ page }) => {
+      await openSuggestions(page);
+
+      await page.getByRole("button", { name: "Next suggestions" }).tap();
+      await expect(page.getByRole("button", { name: "Personal loan", exact: true })).toBeVisible();
+
+      await page.getByRole("button", { name: "Pause suggestions" }).tap();
+      await expect(page.getByRole("button", { name: "Resume suggestions" })).toBeVisible();
+      await expect(page.locator("[data-new-chat-suggestions]")).toHaveAttribute(
+        "data-paused",
+        "true",
+      );
+
+      await page.getByRole("button", { name: "Resume suggestions" }).tap();
+      await expect(page.getByRole("button", { name: "Pause suggestions" })).toBeVisible();
+      await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
+        "data-paused",
+        "true",
+      );
+    });
+
+    test("a cancelled touch press does not choose a suggestion", async ({ page }) => {
+      await openSuggestions(page);
+
+      await page.evaluate(() => {
+        const pill = [...document.querySelectorAll("[data-suggestion-set] button")].find(
+          (el) => el.textContent?.trim() === "Medical aid",
+        )!;
+        pill.dispatchEvent(
+          new PointerEvent("pointerdown", {
+            bubbles: true,
+            pointerType: "touch",
+            pointerId: 42,
+            isPrimary: true,
+          }),
+        );
+        pill.dispatchEvent(
+          new PointerEvent("pointercancel", {
+            bubbles: true,
+            pointerType: "touch",
+            pointerId: 42,
+            isPrimary: true,
+          }),
+        );
+        return null;
+      });
+
+      await expect(page.getByLabel(composerLabel)).toHaveValue("");
+      await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
+        "data-paused",
+        "true",
+      );
+    });
+  });
+});

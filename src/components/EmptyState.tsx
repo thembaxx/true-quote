@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { NewChatSuggestions } from "./NewChatSuggestions";
 import { VoiceBloom } from "./VoiceBloom";
 import { Segmented } from "./ui/Segmented";
 
@@ -49,6 +50,7 @@ export function EmptyState({
   recent?: ReactNode;
 }) {
   const [category, setCategory] = useState<keyof typeof examples>("popular");
+  const [composerFocused, setComposerFocused] = useState(false);
 
   return (
     <section className="desk-welcome mx-auto w-full max-w-[34rem]">
@@ -58,7 +60,17 @@ export function EmptyState({
           <span>What are you</span> <em>comparing?</em>
         </h1>
       </div>
-      <div className="welcome-composer">{composer}</div>
+      <NewChatSuggestions ready={ready} suspended={composerFocused} />
+      <div
+        className="welcome-composer"
+        onFocusCapture={() => setComposerFocused(true)}
+        onBlurCapture={(event) => {
+          const next = event.relatedTarget as Node | null;
+          if (!next || !event.currentTarget.contains(next)) setComposerFocused(false);
+        }}
+      >
+        {composer}
+      </div>
       <Segmented<keyof typeof examples>
         label="Comparison category"
         className="entry-categories mt-5 w-full"

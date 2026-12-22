@@ -20,6 +20,8 @@ const AREAS: Readonly<Record<string, readonly string[]>> = {
   "src/components/cards/": ["cards"],
   "src/components/IntentBar": ["followup", "desk"],
   "src/components/EmptyState": ["desk"],
+  "src/components/NewChatSuggestions": ["desk"],
+  "src/lib/entry-data": ["desk"],
   "src/components/OnboardingFlow": ["desk"],
   "src/components/AssistantReply.tsx": ["cards", "saved", "followup", "desk"],
   "src/components/CompareSavedSheet": ["saved"],

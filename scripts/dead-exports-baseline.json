@@ -22,11 +22,6 @@
       "reason": "Engine helper superseded by the option rows; kept for the next medical card change."
     },
     {
-      "name": "ENTRY_SAMPLE_NOTICE",
-      "file": "src/lib/entry-data.ts",
-      "reason": "Sample-prompt notice copy; the entry screen states the same thing inline."
-    },
-    {
       "name": "graphViewport",
       "file": "src/lib/graph-motion.ts",
       "reason": "Graph motion vocabulary kept as a set; prune the whole unused set together."

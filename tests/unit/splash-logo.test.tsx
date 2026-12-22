@@ -45,7 +45,7 @@ describe("SplashLogo", () => {
     renderSplash();
     const focusable = splashFocusable();
     expect(focusable).toHaveLength(0);
-    expect(document.querySelector("[data-splash-logo]").getAttribute("aria-hidden")).toBe("true");
+    expect(document.querySelector("[data-splash-logo]")?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("still renders the mark and wordmark under reduced motion", () => {
@@ -57,7 +57,7 @@ describe("SplashLogo", () => {
 
   it("never intercepts a tap on the overlay (pointer events stay off)", () => {
     renderSplash();
-    const overlay = document.querySelector("[data-splash-logo]");
+    const overlay = document.querySelector<HTMLElement>("[data-splash-logo]");
     expect(overlay?.style.pointerEvents).toBe("none");
     // A touch on the decorative layer must not reach a handler attached to it
     // as a gesture; the layer is purely presentational.

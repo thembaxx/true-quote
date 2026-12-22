@@ -26,6 +26,12 @@ beforeAll(() => {
   });
   (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn((query) => ({
     matches: reduced && query.includes("prefers-reduced-motion"),
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(() => false),
   }));
 });
 

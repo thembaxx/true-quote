@@ -45,6 +45,44 @@ export const ENTRY_SUGGESTIONS: readonly EntrySuggestion[] = [
   },
 ] as const;
 
+/**
+ * Prompt ideas for the suggestion pills above the entry composer, grouped into
+ * the rounds the welcome screen cycles through. Each is a worked example the
+ * person can edit before sending; choosing one only fills the composer.
+ */
+export interface NewChatSuggestionRound {
+  id: string;
+  suggestions: readonly EntrySuggestion[];
+}
+
+export const NEW_CHAT_SUGGESTION_ROUNDS: readonly NewChatSuggestionRound[] = [
+  {
+    id: "cover-and-car",
+    suggestions: [ENTRY_SUGGESTIONS[0], ENTRY_SUGGESTIONS[1]],
+  },
+  {
+    id: "borrowing",
+    suggestions: [ENTRY_SUGGESTIONS[2], ENTRY_SUGGESTIONS[3]],
+  },
+  {
+    id: "family-protection",
+    suggestions: [
+      {
+        id: "hospital-plan",
+        label: "Hospital plan",
+        detail: `${ENTRY_HOUSEHOLD.adults} adults`,
+        prompt: `Compare hospital plans for ${ENTRY_HOUSEHOLD.adults} adults in ${ENTRY_HOUSEHOLD.region}.`,
+      },
+      {
+        id: "life-cover",
+        label: "Life cover",
+        detail: `${ENTRY_HOUSEHOLD.children} children`,
+        prompt: `Compare life cover for ${ENTRY_HOUSEHOLD.adults} adults with ${ENTRY_HOUSEHOLD.children} children.`,
+      },
+    ],
+  },
+] as const;
+
 export const ENTRY_LEGAL_LINKS = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Help", href: "/help" },
@@ -74,4 +112,10 @@ console.assert(
   new Set(ENTRY_SUGGESTIONS.map((suggestion) => suggestion.prompt)).size ===
     ENTRY_SUGGESTIONS.length,
   "entry prompts must be distinct",
+);
+console.assert(
+  NEW_CHAT_SUGGESTION_ROUNDS.every(
+    (round) => new Set(round.suggestions.map((suggestion) => suggestion.prompt)).size === 2,
+  ),
+  "each suggestion round must show two distinct prompt ideas",
 );
