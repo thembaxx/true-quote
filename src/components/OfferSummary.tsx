@@ -55,7 +55,7 @@ export function OfferSummary({
             </button>
           )}
         </div>
-        <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
+        <p className="mt-2 text-pretty text-body text-ink">
           {lead ? (
             <CatchText text={lead} />
           ) : (
@@ -63,7 +63,7 @@ export function OfferSummary({
           )}
         </p>
         {rest && (
-          <p className="mt-2 text-pretty text-body leading-relaxed text-ink">
+          <p className="mt-2 text-pretty text-body text-ink">
             <CatchText text={rest} />
           </p>
         )}

@@ -277,9 +277,7 @@ export function OfferDetailSheet() {
           )}
 
           {(!offer.basis || offer.category !== "credit") && (
-            <p className="text-footnote leading-relaxed text-ink-subtle">
-              {priceScopeNote(offer.category).detail}
-            </p>
+            <p className="text-footnote text-ink-subtle">{priceScopeNote(offer.category).detail}</p>
           )}
 
           {offer.highlight && (
