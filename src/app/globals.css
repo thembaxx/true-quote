@@ -2157,6 +2157,8 @@ html:has([data-lite]) .working-change {
   justify-content: space-evenly;
   align-items: center;
   column-gap: 0.5rem;
+  row-gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 .quote-actions > button {
   min-height: 2.75rem;
