@@ -61,7 +61,7 @@ export function UnavailableCard({
         onClick={() => document.getElementById("intent")?.focus()}
         whileTap={press}
         transition={spring.snappy}
-        className="mx-1 mb-1 inline-flex min-h-11 items-center self-start rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mx-1 mb-1 inline-flex min-h-11 items-center self-start rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Ask something else
       </motion.button>

@@ -19,7 +19,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
-    "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-soft/40 disabled:border-line disabled:text-ink-faint",
+    "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
@@ -28,9 +28,9 @@ const VARIANT: Record<ButtonVariant, string> = {
    * as the accent without filling the row the way primary would. */
   outline:
     "border border-accent/40 bg-transparent text-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
-  /** Navy pill CTA from the DESIGN.md spec: the decisive exit on every card. */
+  /** Navy pill CTA: the decisive exit on every card. */
   brand:
-    "!rounded-full !bg-[#0A3361] text-white shadow-[0_10px_28px_-8px_rgba(17,19,21,0.10),0_2px_6px_rgba(17,19,21,0.04)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:!bg-[#0A3361]/90 disabled:!bg-muted disabled:text-ink-faint",
+    "rounded-full bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**

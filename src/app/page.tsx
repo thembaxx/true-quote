@@ -1483,10 +1483,16 @@ function DeskSession({ switched }: { switched: boolean }) {
                       {restored === null && (
                         <div role="alert" className="relative mx-auto max-w-prose text-body">
                           Could not open your saved conversation. New messages here won’t be saved.
-                          <button className="min-h-11 px-2 text-accent" onClick={activateDesk}>
+                          <button
+                            className="min-h-11 px-2 font-medium text-ink underline underline-offset-4"
+                            onClick={activateDesk}
+                          >
                             Retry restore
                           </button>
-                          <button className="min-h-11 px-2 text-accent" onClick={newComparison}>
+                          <button
+                            className="min-h-11 px-2 font-medium text-ink underline underline-offset-4"
+                            onClick={newComparison}
+                          >
                             Start fresh
                           </button>
                         </div>
@@ -1682,7 +1688,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 type="button"
                                 disabled={retrying}
                                 onClick={retry}
-                                className="min-h-11 font-semibold text-accent"
+                                className="min-h-11 font-semibold text-ink underline underline-offset-4"
                               >
                                 {retrying ? "Retrying comparison…" : "Retry comparison"}
                               </button>
@@ -1728,7 +1734,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                             <button
                               type="button"
                               aria-label="Jump to new answer"
-                              className="mx-auto block min-h-11 rounded-full bg-shell px-4 text-body text-accent"
+                              className="mx-auto block min-h-11 rounded-full border border-line/70 bg-shell px-4 text-body text-ink"
                               onClick={jumpToLatest}
                             >
                               <Icon icon={ArrowDown} weight="bold" className="inline" />
@@ -1743,7 +1749,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                 <button
                                   type="button"
                                   disabled={busy || !!error || !!openingProductId}
-                                  className="min-h-11 shrink-0 text-accent"
+                                  className="min-h-11 shrink-0 text-ink underline underline-offset-4"
                                   onClick={() => {
                                     try {
                                       rememberPosition(chatId);
@@ -1794,7 +1800,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     onClick={undoSaveToast}
                                     whileTap={press}
                                     transition={spring.snappy}
-                                    className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                    className="inline-flex min-h-11 shrink-0 items-center rounded-control px-3 text-footnote font-semibold text-ink underline underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                   >
                                     Undo
                                   </motion.button>

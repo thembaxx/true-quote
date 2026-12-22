@@ -269,7 +269,7 @@ export function TurnActivity({
         {model.failedCount > 0 ? (
           <WarningCircle aria-hidden weight="fill" className="size-4 shrink-0 text-catch" />
         ) : pending && model.active ? (
-          <WheelMark className="text-accent" />
+          <WheelMark className="text-ink-muted" />
         ) : pending ? (
           <Check aria-hidden weight="bold" className="size-4 shrink-0 text-ink-subtle" />
         ) : anyIssue ? (

@@ -41,7 +41,7 @@ import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
 const action =
-  "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
+  "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-medium text-ink underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 const field =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 const questions = {
@@ -206,7 +206,7 @@ function VisitChart({
           aria-hidden="true"
           viewBox="0 0 300 104"
           preserveAspectRatio="none"
-          className="h-28 w-full text-accent"
+          className="h-28 w-full text-ink"
         >
           <path d="M8 52 H292" stroke="currentColor" strokeDasharray="3 4" opacity=".65" />
           <polyline
@@ -220,7 +220,7 @@ function VisitChart({
         </svg>
         <span
           aria-hidden
-          className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-shell bg-accent-fill"
+          className="pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-shell bg-ink"
           style={{ left: x(visits) / 3 + "%", top: (y(gap) * 100) / 104 + "%" }}
         />
         <input
@@ -439,7 +439,7 @@ export function GpComparison({
               <div
                 className={
                   "h-full origin-left rounded-full motion-safe:transition-transform duration-micro " +
-                  (i ? "bg-ink" : "bg-accent-fill")
+                  (i ? "bg-ink" : "bg-ink-muted")
                 }
                 style={{ transform: "scaleX(" + amount / max + ")" }}
               />
@@ -521,7 +521,7 @@ export function GpComparison({
         return (
           <div
             key={i}
-            className="confirmed relative border-l-2 border-line py-2 pl-4 before:absolute before:top-6 before:-left-1.5 before:size-2.5 before:rounded-full before:bg-accent-fill"
+            className="confirmed relative border-l-2 border-line py-2 pl-4 before:absolute before:top-6 before:-left-1.5 before:size-2.5 before:rounded-full before:bg-ink"
           >
             <input
               className={field}
@@ -819,7 +819,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                               <div
                                 className={
                                   "h-full origin-left rounded-full motion-safe:transition-transform duration-short " +
-                                  (gap > 0 ? "bg-catch" : "bg-accent-fill")
+                                  (gap > 0 ? "bg-catch" : "bg-verify")
                                 }
                                 style={{
                                   transform: "scaleX(" + Math.min(1, o.monthlyZar / ceiling) + ")",

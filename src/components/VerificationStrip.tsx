@@ -155,7 +155,7 @@ export function VerificationPill({
             onClick={() => setOpen(true)}
             whileTap={press}
             transition={spring.snappy}
-            className="group inline-flex min-h-11 w-fit flex-wrap items-center gap-x-2 gap-y-0 rounded-xs py-2 text-body text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/40 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 w-fit flex-wrap items-center gap-x-2 gap-y-0 rounded-xs py-2 text-body text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {!stale && !unmatchedProse && (
               <SealCheck aria-hidden className="size-4 shrink-0 text-verify" />

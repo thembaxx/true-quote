@@ -86,7 +86,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
           title="Review an existing quote"
           compactHeader
           footer={
-            <Button fullWidth variant="brand" className="rounded-full" onClick={close}>
+            <Button fullWidth variant="brand" onClick={close}>
               Return to draft
             </Button>
           }

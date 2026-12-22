@@ -8,10 +8,10 @@ const TONE: Record<
   CalloutTone,
   { surface: string; text: string; icon?: ReactNode; label: string }
 > = {
-  // The catch is an amber-tinted inset inside a paper card so its
-  // condition stays visually unmistakable without heavy frames.
+  // The catch is a neutral inset inside a paper card; the amber label and
+  // icon carry the warning without tinting the whole panel.
   catch: {
-    surface: "rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3",
+    surface: "rounded-row border border-line/70 bg-inset px-3.5 py-3",
     text: "text-ink",
     icon: <WarningCircle weight="fill" aria-hidden className="size-3.5 shrink-0 text-catch" />,
     label: "The catch",
@@ -25,7 +25,7 @@ const TONE: Record<
   info: {
     surface: "rounded-row border border-line bg-inset/80 px-3.5 py-3",
     text: "text-ink",
-    icon: <Info aria-hidden className="size-3.5 shrink-0 text-accent" />,
+    icon: <Info aria-hidden className="size-3.5 shrink-0 text-ink-muted" />,
     label: "Note",
   },
 };
@@ -52,7 +52,7 @@ export function Callout({
 }) {
   const style = TONE[tone];
   const labelTone =
-    tone === "catch" ? "text-catch" : tone === "verified" ? "text-verify" : "text-accent";
+    tone === "catch" ? "text-catch" : tone === "verified" ? "text-verify" : "text-ink";
 
   return (
     <div role="note" className={`flex flex-col gap-1 ${style.surface} ${className}`}>

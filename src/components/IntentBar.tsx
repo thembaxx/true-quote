@@ -758,7 +758,7 @@ export function IntentBar({
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
   const canSend = !choosing && !busy && online && !!value.trim();
-  const formClassName = `composer-focus-ring relative flex items-center gap-1 rounded-input border border-line bg-shell p-1.5 shadow-composer focus-within:border-accent ${dock === "inline" ? "entry-field" : ""}`;
+  const formClassName = `composer-focus-ring relative flex items-center gap-1 rounded-input border border-line bg-shell p-1.5 shadow-composer ${dock === "inline" ? "entry-field" : ""}`;
   const fieldClassName =
     "composer-field min-w-0 block max-h-32 min-h-11 resize-none bg-transparent px-2 py-2 text-field text-ink outline-none placeholder:text-ink-muted";
   const placeholder =
@@ -812,7 +812,7 @@ export function IntentBar({
           {history?.some((m) => m.role === "assistant") && !busy && !value && (
             <button
               type="button"
-              className="block min-h-11 font-medium text-accent"
+              className="block min-h-11 font-medium text-ink underline underline-offset-4"
               onClick={() => onSubmit("Help me decide")}
             >
               Explore the latest answer offline
@@ -852,10 +852,10 @@ export function IntentBar({
 
           {listening && preview && !studio && (
             <p
-              className="mx-1 border-l-2 border-accent pl-3 text-body text-ink wrap-anywhere"
+              className="mx-1 border-l-2 border-line-strong pl-3 text-body text-ink wrap-anywhere"
               dir="auto"
             >
-              <span className="font-medium text-accent">Hearing… </span>
+              <span className="font-medium text-ink">Hearing… </span>
               {preview.length > 150 ? "…" + preview.slice(-150) : preview}
             </p>
           )}
@@ -954,7 +954,7 @@ export function IntentBar({
           {queueKey && (busy || !online) && value.trim() && !reply && queue.length < 4 && (
             <button
               type="button"
-              className="min-h-11 text-accent"
+              className="min-h-11 text-ink"
               onClick={() => {
                 enqueue([...queue, value]);
                 setValue("");
@@ -969,7 +969,7 @@ export function IntentBar({
           {queue.length > 0 && (
             <Disclosure
               label={<>{queue.length} queued · review before sending</>}
-              triggerClassName="py-2 text-accent"
+              triggerClassName="py-2 text-ink"
               className="bg-shell text-body"
               contentClassName="pb-0"
             >
@@ -979,7 +979,7 @@ export function IntentBar({
                     <p className="line-clamp-2 flex-1 wrap-anywhere">{q}</p>
                     <button
                       type="button"
-                      className="min-h-11 text-accent"
+                      className="min-h-11 text-ink"
                       disabled={!!reply}
                       onClick={() => {
                         enqueue(queue.filter((_, j) => i !== j));
@@ -991,7 +991,7 @@ export function IntentBar({
                     </button>
                     <button
                       type="button"
-                      className="min-h-11 text-accent"
+                      className="min-h-11 text-ink-muted"
                       onClick={() => enqueue(queue.filter((_, j) => i !== j))}
                     >
                       Remove
@@ -1013,7 +1013,7 @@ export function IntentBar({
                 <div
                   id={referenceId}
                   role="status"
-                  className="min-w-0 flex-1 border-l-2 border-accent pl-2 my-2"
+                  className="min-w-0 flex-1 border-l-2 border-line-strong pl-2 my-2"
                 >
                   <p className="truncate text-callout font-medium text-ink">
                     {reply.provider} · {reply.name}
@@ -1045,7 +1045,7 @@ export function IntentBar({
                     <button
                       type="button"
                       key={q}
-                      className="min-h-11 shrink-0 text-callout font-medium text-accent"
+                      className="min-h-11 shrink-0 text-callout font-medium text-ink"
                       onClick={() => {
                         setValue(q);
                         fieldRef.current?.focus();
@@ -1061,7 +1061,7 @@ export function IntentBar({
           {house && !value && !reply && !busy && dock === "inline" && (
             <button
               type="button"
-              className="min-h-11 text-left text-body text-accent"
+              className="min-h-11 text-left text-body text-ink"
               onClick={() => {
                 setValue(
                   "Compare medical aid for " +
@@ -1080,7 +1080,7 @@ export function IntentBar({
           {undo && value && (value === undo.before || value === undo.after) && (
             <button
               type="button"
-              className="min-h-11 self-start px-2 text-accent"
+              className="min-h-11 self-start px-2 text-ink"
               onClick={() => {
                 setValue(value === undo.before ? undo.after : undo.before);
                 focusField();
@@ -1099,7 +1099,7 @@ export function IntentBar({
               onDismiss={dismissComposer}
             />
           ) : drag ? (
-            <p className="rounded-input bg-accent-soft p-3 text-body text-accent">
+            <p className="rounded-input bg-inset p-3 text-body text-ink">
               Drop up to four quotes for local review
             </p>
           ) : (
@@ -1124,7 +1124,7 @@ export function IntentBar({
           {profile && !!value.trim() && !busy && !choosing && (
             <Disclosure
               label={once ? "This question only" : "Profile and context"}
-              triggerClassName="py-2 text-accent"
+              triggerClassName="py-2 text-ink"
               className="text-body"
               contentClassName="pb-0"
             >
@@ -1162,7 +1162,7 @@ export function IntentBar({
               </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   stopFill();
                   setValue("");
@@ -1299,7 +1299,7 @@ export function IntentBar({
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   aria-pressed={listening}
                   disabled={capture === "finishing"}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-accent hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-ink hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
                 >
                   {listening ? "Stop" : "Speak"}
                 </button>
@@ -1367,7 +1367,7 @@ export function IntentBar({
                 title="Review a quote on this device"
                 whileTap={reduceMotion ? undefined : press}
                 transition={spring.snappy}
-                className="relative grid size-11 shrink-0 place-items-center rounded-full text-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="relative grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => quote.open()}
               >
                 <Paperclip aria-hidden className="size-5" />
@@ -1460,7 +1460,7 @@ export function IntentBar({
                 aria-controls={extrasOpen ? extrasId : undefined}
                 whileTap={reduceMotion ? undefined : press}
                 transition={spring.snappy}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-accent-soft aria-expanded:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-inset aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   if (extrasOpen) setChecksOpen(false);
                   setExtrasOpen(!extrasOpen);
@@ -1547,7 +1547,7 @@ export function IntentBar({
                 {BET_VOICE && voiceSupported && !busy && (
                   <button
                     type="button"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-body text-accent hover:bg-accent-soft aria-expanded:bg-accent-soft"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-body text-ink hover:bg-inset aria-expanded:bg-inset"
                     aria-label="Voice input options"
                     aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
                     onClick={() => {
@@ -1625,7 +1625,7 @@ export function IntentBar({
 
                 {history && !reply && !busy && !value && (
                   <div
-                    className="flex flex-wrap gap-x-2 px-2 text-body text-accent"
+                    className="flex flex-wrap gap-x-2 px-2 text-body text-ink-muted"
                     onMouseDown={(e) => {
                       if (e.target instanceof HTMLButtonElement) e.preventDefault();
                     }}

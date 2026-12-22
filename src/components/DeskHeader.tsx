@@ -16,7 +16,7 @@ import { press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 const control =
-  "grid size-11 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "grid size-11 place-items-center rounded-full text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function DeskHeader({
   onNewComparison,
@@ -93,7 +93,7 @@ export function DeskHeader({
                 aria-label={`Compare ${savedCount} saved ${savedCount === 1 ? "quote" : "quotes"}`}
                 className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line/80 bg-shell px-3 text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <Scales aria-hidden className="size-4.5 text-accent" />
+                <Scales aria-hidden className="size-4.5" />
                 <span aria-hidden className="text-caption font-semibold tabular-nums">
                   {savedCount}
                 </span>

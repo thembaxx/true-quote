@@ -261,7 +261,7 @@ export function OfferDetailSheet() {
                           onClick={() => ask(row.label, row.value)}
                         >
                           {row.value}
-                          <ArrowBendUpLeft aria-hidden className="size-4 shrink-0 text-accent" />
+                          <ArrowBendUpLeft aria-hidden className="size-4 shrink-0 text-ink-muted" />
                         </motion.button>
                       )}
                     </dd>
@@ -277,7 +277,7 @@ export function OfferDetailSheet() {
 
           {offer.highlight && (
             <p className="flex items-start gap-2 text-body text-ink-muted">
-              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent" weight="bold" />
+              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
               <span>{keepMoneyTogether(offer.highlight)}</span>
             </p>
           )}

@@ -645,7 +645,7 @@ export function SectionGrid({
           onClick={adjustAndAskAgain}
           whileTap={press}
           transition={spring.snappy}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </motion.button>
@@ -767,7 +767,7 @@ export function SectionGrid({
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
                     className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                      tick.cheapest ? "size-3 bg-accent ring-2 ring-shell" : "size-2 bg-ink-muted"
+                      tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
                     }`}
                     style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
                   />
@@ -957,7 +957,7 @@ export function SectionGrid({
               onClick={adjustAndAskAgain}
               whileTap={press}
               transition={spring.snappy}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
             </motion.button>
@@ -978,7 +978,7 @@ export function SectionGrid({
                       aria-label="Previous option"
                       whileTap={active <= 0 || reducedMotion ? undefined : press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </motion.button>
@@ -999,7 +999,7 @@ export function SectionGrid({
                       aria-label="Next option"
                       whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}
                       transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <CaretRight aria-hidden className="size-4" weight="bold" />
                     </motion.button>

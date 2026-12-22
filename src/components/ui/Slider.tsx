@@ -56,7 +56,7 @@ export function Slider({
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <label
           htmlFor={id}
-          className="text-body font-medium text-ink transition-colors duration-short ease-ui group-focus-within/slider:text-accent"
+          className="text-body font-medium text-ink transition-colors duration-short ease-ui group-focus-within/slider:text-ink"
         >
           {label}
         </label>
@@ -104,7 +104,7 @@ export function Slider({
                 if (parsed > max) onChange(max);
                 else if (parsed >= min) onChange(parsed);
               }}
-              className={`figure min-h-11 min-w-0 rounded-input border border-line bg-inset px-2.5 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
+              className={`figure min-h-11 min-w-0 rounded-input border border-line bg-inset px-2.5 py-1 text-right text-field font-semibold text-ink outline-none focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${numericConfig.prefix ? "w-28" : "w-16"}`}
             />
             {numericConfig.suffix && (
               <span aria-hidden className="text-field text-ink-muted">
@@ -124,7 +124,7 @@ export function Slider({
             className="absolute inset-x-0 h-1.5 overflow-hidden rounded-full bg-line"
           >
             <span
-              className="block h-full w-full rounded-full bg-accent-fill"
+              className="block h-full w-full rounded-full bg-ink"
               style={{ transform: `translateX(-${100 - pct}%)` }}
             />
           </span>

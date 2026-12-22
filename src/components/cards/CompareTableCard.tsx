@@ -84,7 +84,7 @@ export function TermComparison({
                 {plot && typeof value === "number" && (
                   <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-inset">
                     <div
-                      className="h-full rounded-full bg-accent-fill"
+                      className="h-full rounded-full bg-ink"
                       style={{ width: `${(value / scale) * 100}%` }}
                     />
                   </div>
@@ -158,7 +158,7 @@ export function CompareTableCard({
               transition={spring.snappy}
               className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 showDiffsOnly
-                  ? "border-accent/30 bg-accent-soft/65 text-accent"
+                  ? "border-verify bg-verify-soft text-ink"
                   : "border-line/90 bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
               }`}
             >

@@ -218,7 +218,7 @@ export function LimitRangeBar({
             {showMarkerLabel && (
               <span
                 aria-hidden
-                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-caption font-medium tabular-nums text-accent"
+                className="absolute -top-7 -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-inset px-2 py-0.5 text-caption font-medium tabular-nums text-ink"
                 style={{ left: `${markerPct}%` }}
               >
                 {formatZar(desiredLimitZar as number)}
@@ -226,7 +226,7 @@ export function LimitRangeBar({
             )}
             <motion.span
               aria-hidden
-              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-accent-fill bg-shell"
+              className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-shell"
               initial={{ left: "0%" }}
               animate={{ left: `${displayPct ?? 0}%` }}
               transition={SPRING_TACTILE}

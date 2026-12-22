@@ -56,9 +56,9 @@ export function RadioOption({
         id={id}
         value={value}
         disabled={disabled}
-        className="grid size-5 shrink-0 place-items-center rounded-full border border-line-strong bg-shell text-accent transition-[border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:border-accent disabled:cursor-not-allowed"
+        className="grid size-5 shrink-0 place-items-center rounded-full border border-line-strong bg-shell transition-[border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:border-ink disabled:cursor-not-allowed"
       >
-        <RadioGroupPrimitive.Indicator className="block size-2.5 rounded-full bg-accent" />
+        <RadioGroupPrimitive.Indicator className="block size-2.5 rounded-full bg-ink" />
       </RadioGroupPrimitive.Item>
       <label
         htmlFor={id}

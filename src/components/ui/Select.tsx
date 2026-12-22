@@ -515,12 +515,12 @@ export function Select({
                     option.disabled
                       ? "cursor-not-allowed text-ink-subtle opacity-60"
                       : isSelected
-                        ? "cursor-pointer bg-accent-soft text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                        ? "cursor-pointer bg-inset text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                         : "cursor-pointer text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:bg-muted focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
                   )}
                 >
                   {option.label}
-                  {isSelected && <Check aria-hidden className="size-4 text-accent" weight="bold" />}
+                  {isSelected && <Check aria-hidden className="size-4 text-ink" weight="bold" />}
                 </div>
               </li>
             );

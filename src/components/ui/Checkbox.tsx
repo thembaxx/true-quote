@@ -38,7 +38,7 @@ export function Checkbox({
       onCheckedChange={(value) => onCheckedChange(value === true)}
       disabled={disabled}
       className={cn(
-        "grid size-5 shrink-0 place-items-center rounded-[5px] border border-line-strong bg-shell text-on-accent transition-[background-color,border-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:border-accent data-[state=checked]:bg-accent-fill disabled:cursor-not-allowed disabled:opacity-50",
+        "grid size-5 shrink-0 place-items-center rounded-[5px] border border-line-strong bg-shell text-on-accent transition-[background-color,border-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:border-ink data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
     >

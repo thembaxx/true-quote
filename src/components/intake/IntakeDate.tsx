@@ -481,7 +481,7 @@ export function IntakeDate({
           aria-controls={open ? popoverId : undefined}
           onClick={() => (open ? close(false) : openCalendar())}
           className={`absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-            open ? "text-accent" : ""
+            open ? "text-ink" : ""
           }`}
         >
           <CalendarDots aria-hidden className="size-5" weight="regular" />
@@ -532,7 +532,7 @@ export function IntakeDate({
                         ? `Choose year, showing ${title}`
                         : title
                   }
-                  className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
                 >
                   {title}
                   {view !== "years" && (
@@ -568,7 +568,7 @@ export function IntakeDate({
                       const enabled = isSelectable(date);
                       const isSelected = selected !== null && isoOf(selected) === key;
                       const tone = isSelected
-                        ? "bg-accent-fill font-semibold text-on-accent"
+                        ? "bg-ink font-semibold text-shell"
                         : !enabled
                           ? "cursor-not-allowed text-ink-faint opacity-60"
                           : outside
@@ -618,7 +618,7 @@ export function IntakeDate({
                           !available
                             ? "cursor-not-allowed text-ink-faint opacity-60"
                             : active
-                              ? "bg-accent-fill font-semibold text-on-accent"
+                              ? "bg-ink font-semibold text-shell"
                               : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
                         }`}
                       >
@@ -649,7 +649,7 @@ export function IntakeDate({
                           !available
                             ? "cursor-not-allowed text-ink-faint opacity-60"
                             : active
-                              ? "bg-accent-fill font-semibold text-on-accent"
+                              ? "bg-ink font-semibold text-shell"
                               : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
                         }`}
                       >

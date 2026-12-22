@@ -191,7 +191,7 @@ export function IntakeField({
               onClick={() => onChange(option)}
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {quickLabel(id, option)}
             </motion.button>
@@ -212,7 +212,7 @@ export function IntakeField({
               whileTap={press}
               transition={spring.snappy}
               aria-label={`More ${config.unit || field.label.toLowerCase()}`}
-              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               More
             </motion.button>

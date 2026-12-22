@@ -23,7 +23,7 @@ export function DeckCardSkeleton({ className = "" }: { className?: string }) {
         </div>
         <Skeleton className="h-[26px] w-[35px] self-start rounded-md" />
       </div>
-      <div className="mb-3 flex min-h-[168px] flex-col rounded-row border border-catch/30 bg-catch-soft px-3.5 py-3 md:min-h-[286px] lg:min-h-[262px]">
+      <div className="mb-3 flex min-h-[168px] flex-col rounded-row border border-line bg-inset px-3.5 py-3 md:min-h-[286px] lg:min-h-[262px]">
         <Skeleton className="mb-1.5 h-4 w-16" />
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-11/12" />
@@ -66,10 +66,7 @@ export function ResultSkeleton() {
         </div>
         <Skeleton className="h-4 w-12 rounded-full" />
       </div>
-      <div
-        aria-hidden
-        className="grid gap-2.5 rounded-row border border-catch/25 bg-catch-soft/75 px-3.5 py-3"
-      >
+      <div aria-hidden className="grid gap-2.5 rounded-row border border-line bg-inset px-3.5 py-3">
         <Skeleton className="h-3 w-1/4 rounded-full" />
         <Skeleton className="h-3.5 w-full rounded-full" />
         <Skeleton className="h-3.5 w-4/5 rounded-full" />

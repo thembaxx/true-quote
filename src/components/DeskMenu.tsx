@@ -228,7 +228,7 @@ function DetailsForm({
         {!tabOnly() && (
           <button
             type="button"
-            className="min-h-11 font-medium text-accent"
+            className="min-h-11 font-medium text-ink"
             onClick={() => {
               try {
                 rememberHousehold(answers);

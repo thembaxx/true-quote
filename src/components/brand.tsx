@@ -18,7 +18,7 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
         fill="none"
         aria-hidden
         className={
-          "shrink-0 text-accent motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04] " +
+          "shrink-0 text-ink motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04] " +
           className
         }
       >

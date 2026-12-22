@@ -43,13 +43,13 @@ export function LimitInsight({
   const cap = toCents(Number(work.limit));
   const fit = offers.filter((o) => toCents(o.monthlyZar) <= cap);
   return (
-    <div key={work.limit} className="working-change space-y-2 border-l-2 border-accent pl-3">
+    <div key={work.limit} className="working-change space-y-2 border-l-2 border-line-strong pl-3">
       <p role="status">
         {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
         Separate charges may still apply.
       </p>
       <details>
-        <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent">
+        <summary className="min-h-11 cursor-pointer py-2 font-medium text-ink">
           Check each gap
         </summary>
         {offers.map((o) => (
@@ -76,7 +76,7 @@ export function LimitInsight({
     </div>
   );
 }
-const action = "min-h-11 px-2 text-left font-medium text-accent";
+const action = "min-h-11 px-2 text-left font-medium text-ink";
 export default function WorkingArea({
   chatId,
   history,

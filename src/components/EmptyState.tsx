@@ -65,7 +65,7 @@ export function EmptyState({
           type="button"
           disabled={!ready}
           onClick={() => dispatchFillIntent(lastAsk)}
-          className="mt-3 min-h-11 w-full rounded-control bg-inset px-3 text-left font-medium text-accent disabled:opacity-60"
+          className="mt-3 min-h-11 w-full rounded-control bg-inset px-3 text-left font-medium text-ink disabled:opacity-60"
         >
           Reuse your last question
         </button>
@@ -95,7 +95,7 @@ export function EmptyState({
                 type="button"
                 disabled={!ready}
                 onClick={() => dispatchFillIntent(prompt)}
-                className="group flex min-h-15 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-body font-medium text-ink transition-[color,background-color,scale] duration-micro ease-ui motion-safe:active:not-focus-visible:scale-[0.98] active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                className="group flex min-h-15 w-full items-center gap-3 rounded-row px-2.5 py-2 text-left text-body font-medium text-ink transition-[color,background-color,scale] duration-micro ease-ui motion-safe:active:not-focus-visible:scale-[0.98] active:bg-inset disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/75 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
               >
                 <span
                   aria-hidden
@@ -107,7 +107,7 @@ export function EmptyState({
                 <ArrowUpRight
                   aria-hidden
                   weight="bold"
-                  className="size-4 shrink-0 text-ink-subtle motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-accent"
+                  className="size-4 shrink-0 text-ink-subtle motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
                 />
               </button>
             </div>

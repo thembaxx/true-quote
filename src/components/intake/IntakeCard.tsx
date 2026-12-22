@@ -4,7 +4,7 @@ import { signal } from "@/lib/quality";
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BrandMark } from "@/components/brand";
+import { BylineBrand } from "@/components/ReplyByline";
 import { Button } from "@/components/ui/Button";
 import { ActiveIntake, useIntake } from "@/components/quote-context";
 import { formatZar } from "@/lib/engine/money";
@@ -451,7 +451,7 @@ export function IntakeCard({
         {phase === "form" && stepCount > 1 && (
           <div aria-hidden className="h-1 overflow-hidden rounded-full bg-inset">
             <motion.div
-              className="h-full origin-left rounded-full bg-accent-fill"
+              className="h-full origin-left rounded-full bg-ink"
               animate={{ scaleX: progress / 100 }}
               transition={reduce ? { duration: 0 } : spring.snappy}
             />
@@ -761,12 +761,7 @@ export function IntakeCard({
   return (
     <div className="flex w-full max-w-[36rem] flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-ink">
-          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line/80 bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.06)]">
-            <BrandMark className="size-5" />
-          </span>
-          QuoteDesk
-        </span>
+        <BylineBrand />
         <button
           type="button"
           className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

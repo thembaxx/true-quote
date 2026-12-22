@@ -156,7 +156,7 @@ export function DecisionAnswer({
                   type="radio"
                   name={optionGroup}
                   checked={selected.productId === offer.productId}
-                  className="size-4 shrink-0 accent-accent-fill"
+                  className="size-4 shrink-0 accent-ink"
                   onChange={() => choose(offer.productId)}
                 />
                 <span className="min-w-0 break-words">{offerLabel(offer)}</span>
@@ -258,7 +258,7 @@ export function DecisionAnswer({
           <button
             type="button"
             aria-describedby={askDescription}
-            className="min-h-11 rounded-xs text-callout font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-xs text-callout font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() =>
               replyToOffer(selected, "selected offer", undefined, turnId, "selected-offer")
             }

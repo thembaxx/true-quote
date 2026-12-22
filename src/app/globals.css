@@ -51,7 +51,7 @@
   --color-accent-deep: #0f2749;
   --color-accent-soft: #edf0ff;
   --color-message: #e7f1e8;
-  --color-ground: #f3f3f1;
+  --color-ground: #f6f6f3;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
@@ -180,13 +180,13 @@
 
   --shadow-rest: 0 1px 2px rgb(17 17 19 / 0.04), 0 10px 24px -16px rgb(17 17 19 / 0.16);
   --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 30px -18px rgb(17 17 19 / 0.18);
-  --shadow-lift: 0 2px 8px rgb(20 56 46 / 0.08);
+  --shadow-lift: 0 2px 8px rgb(17 17 19 / 0.08);
   --shadow-overlay:
-    0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16),
-    0 22px 38px -20px rgb(35 71 53 / 0.157), 0 0 0 1px rgb(25 51 44 / 0.043);
-  --shadow-composer: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
+    0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16),
+    0 22px 38px -20px rgb(17 17 19 / 0.12), 0 0 0 1px rgb(17 17 19 / 0.04);
+  --shadow-composer: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 1px 2px rgb(20 56 46 / 0.04), 0 14px 26px -14px rgb(20 56 46 / 0.16);
+  --shadow-link-widget: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1263,8 +1263,8 @@
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 7%, transparent);
+    0 0 0 2px color-mix(in srgb, var(--color-ink) 45%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-ink) 6%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-micro) var(--ease-ui);
@@ -1275,13 +1275,13 @@
 }
 
 .composer-field {
-  caret-color: var(--color-accent);
+  caret-color: var(--color-ink);
 }
 
 .composer-focus-ring button[type="submit"]:enabled {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 3px 8px -3px color-mix(in srgb, var(--color-accent) 42%, transparent);
+    0 3px 8px -3px color-mix(in srgb, var(--color-ink) 32%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2092,7 +2092,7 @@ html:has([data-lite]) .working-change {
   border-radius: calc(var(--radius-input) - 3px);
 }
 .entry-categories [aria-checked="true"] {
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 .entry-field {
   border-radius: var(--radius-card);
@@ -2425,9 +2425,6 @@ html:has([data-lite]) .working-change {
     margin-inline-start: 0;
   }
 }
-  [data-theme="dark"] .desk-stage {
-  background: var(--color-ground);
-}
 [data-theme="dark"] .desk-stage:not([data-welcome]) > div > header,
 [data-theme="dark"] .desk-stage .conversation-dock {
   background: color-mix(in srgb, var(--color-page) 92%, transparent);
@@ -2437,16 +2434,6 @@ html:has([data-lite]) .working-change {
     inset 0 1px 0 var(--color-line),
     var(--shadow-overlay);
 }
-[data-theme="dark"] .desk-stage [data-user-turn] p {
-  background: var(--color-message);
-}
-[data-theme="dark"] .desk-stage .entry-categories {
-  background: var(--color-page);
-}
-[data-theme="dark"] .desk-stage .entry-categories [aria-checked="true"] {
-  color: var(--color-accent);
-}
-
 /* The question and its controls share a single reading column. */
 .desk-stage .welcome-body {
   padding-block: 0 max(1.5rem, env(safe-area-inset-bottom));
@@ -2536,22 +2523,15 @@ html:has([data-lite]) .working-change {
   font-size: 1.125rem;
   letter-spacing: -0.02em;
 }
-.composer-focus-ring > button:not(.voice-launch):not([aria-label="Stop this comparison"]) {
-  color: var(--color-ink);
-}
 .voice-launch {
-  color: var(--color-on-accent);
-  background: var(--color-accent-fill);
+  color: var(--color-ink);
+  background: var(--color-inset);
 }
 .entry-field .voice-launch {
   margin-inline-start: auto;
 }
 .entry-field .voice-launch + span {
   margin-inline-start: 0;
-}
-[data-can-send] .voice-launch {
-  color: var(--color-ink);
-  background: var(--color-inset);
 }
 .conversation-dock [data-can-send]:has(.voice-launch) {
   flex-wrap: wrap;
@@ -2567,9 +2547,6 @@ html:has([data-lite]) .working-change {
 .desk-stage header[data-material="chrome"] > div:first-child {
   min-height: 4rem;
 }
-.desk-stage header[data-material="chrome"] button {
-  color: var(--color-ink);
-}
 .desk-stage header[data-material="chrome"] > div:first-child > div:last-child {
   border-radius: 2rem;
   background: transparent;
@@ -2584,9 +2561,6 @@ html:has([data-lite]) .working-change {
 .entry-categories [role="radio"],
 .entry-categories [role="radio"] > span[aria-hidden] {
   border-radius: 2rem;
-}
-.desk-stage .entry-categories [aria-checked="true"] {
-  color: var(--color-ink);
 }
 .starter-list button {
   font-weight: 470;

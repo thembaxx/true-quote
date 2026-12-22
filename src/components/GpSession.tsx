@@ -262,7 +262,7 @@ export function AnnualResult({
         </p>
       )}
       <a
-        className="inline-flex min-h-11 items-center text-accent"
+        className="inline-flex min-h-11 items-center text-ink underline underline-offset-4"
         href={"#answer-" + request.source}
       >
         Review original comparison

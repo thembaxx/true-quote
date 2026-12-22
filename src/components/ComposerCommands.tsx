@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import type { ComposerOption, ComposerPicker } from "@/lib/composer-picker";
 const tap =
-  "block w-full min-h-11 rounded-control px-2 text-left text-body hover:bg-inset active:bg-accent-soft";
+  "block w-full min-h-11 rounded-control px-2 text-left text-body hover:bg-inset active:bg-inset";
 export default function ComposerCommands({
   picker,
   activeIndex,
@@ -50,7 +50,7 @@ export default function ComposerCommands({
           >
             {option.kind === "command" ? (
               <span lang={language}>
-                <strong className="text-accent">/{option.key}</strong> · {option.label}
+                <strong className="text-ink">/{option.key}</strong> · {option.label}
               </span>
             ) : (
               <span>{option.label}</span>
@@ -63,7 +63,7 @@ export default function ComposerCommands({
           No matches. Try a shorter search or type a question.
         </p>
       )}
-      <button type="button" className={tap + " text-accent"} onClick={onDismiss}>
+      <button type="button" className={tap + " text-ink-muted"} onClick={onDismiss}>
         Dismiss
       </button>
     </div>

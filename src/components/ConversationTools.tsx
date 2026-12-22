@@ -24,7 +24,7 @@ function ManageRoom() {
   }, []);
   return active ? (
     <details className="review-disclosure" onToggle={(e) => setShow(e.currentTarget.open)}>
-      <summary className="min-h-11 cursor-pointer px-2 py-2 text-body font-medium text-accent">
+      <summary className="min-h-11 cursor-pointer px-2 py-2 text-body font-medium text-ink">
         Manage live review
       </summary>
       {show && <HostRoom quotes={[]} />}
@@ -83,7 +83,7 @@ export function ConversationTools({
     find(results);
   }
   const action =
-    "flex min-h-11 w-full items-center gap-2 rounded-input px-2 py-2 text-left text-callout text-ink transition-colors duration-micro ease-strong-out active:bg-accent-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
+    "flex min-h-11 w-full items-center gap-2 rounded-input px-2 py-2 text-left text-callout text-ink transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
   return (
     <nav aria-label="Conversation tools" className="pb-3">
       <ManageRoom />
@@ -157,7 +157,7 @@ export function ConversationTools({
             onClick={() => afterClose(() => dispatchFillIntent(q, true))}
           >
             <span className="flex-1">{q}</span>
-            <ArrowUpRight aria-hidden className="size-4 text-accent" />
+            <ArrowUpRight aria-hidden className="size-4 text-ink-muted" />
           </button>
         ))}
       </div>

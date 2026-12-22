@@ -572,7 +572,7 @@ export function AssistantReply({
                 disabled={retrying}
                 whileTap={reduceMotion || retrying ? undefined : press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-accent transition-colors duration-micro ease-strong-out active:bg-accent-soft disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <ArrowClockwise aria-hidden className="size-4" />
                 {retrying ? "Generating answer…" : "Generate answer again"}

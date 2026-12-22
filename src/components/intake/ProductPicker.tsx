@@ -95,7 +95,7 @@ export function ProductPicker({
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <div className="flex items-center gap-2 rounded-input border border-line bg-inset pl-3 focus-within:border-accent-fill">
+      <div className="flex items-center gap-2 rounded-input border border-line bg-inset pl-3 focus-within:border-line-strong">
         <MagnifyingGlass aria-hidden className="size-5 shrink-0 text-ink-muted" />
         <input
           ref={input}
@@ -200,7 +200,7 @@ export function ProductPicker({
               No matches.{" "}
               <button
                 type="button"
-                className="min-h-11 font-medium text-accent"
+                className="min-h-11 font-medium text-ink"
                 onClick={() => {
                   setQuery("");
                   input.current?.focus();

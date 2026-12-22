@@ -208,7 +208,7 @@ function ShortlistDuel({ group }: { group: SavedGroup }) {
   };
   const catchLine = (quote: SavedQuote) =>
     quote.finePrintCatch ? (
-      <div className="rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
+      <div className="rounded-row border border-line/70 bg-inset px-3.5 py-3">
         <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
           <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
           The catch
@@ -617,7 +617,7 @@ export function CompareSavedSheet({
                         transition={spring.snappy}
                         className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           diffOnly
-                            ? "border-accent/35 bg-accent-soft/65 text-accent"
+                            ? "border-verify bg-verify-soft text-ink"
                             : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                         }`}
                       >
@@ -704,7 +704,7 @@ export function CompareSavedSheet({
                             </header>
 
                             {quote.finePrintCatch && (
-                              <div className="mt-3 rounded-row border border-catch/25 bg-catch-soft/55 px-3.5 py-3">
+                              <div className="mt-3 rounded-row border border-line/70 bg-inset px-3.5 py-3">
                                 <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
                                   <WarningCircle
                                     aria-hidden
@@ -727,7 +727,7 @@ export function CompareSavedSheet({
                                     Figures checked {savedDateLabel(quote.savedAt)}
                                   </p>
                                   {rateNotice && (
-                                    <p className="mt-2 rounded-row border border-catch/25 bg-catch-soft/55 px-3 py-2 text-footnote text-ink">
+                                    <p className="mt-2 rounded-row border border-line/70 bg-inset px-3 py-2 text-footnote text-ink">
                                       {rateNotice}
                                     </p>
                                   )}
