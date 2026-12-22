@@ -99,7 +99,7 @@ export function EmptyState({
               >
                 <span
                   aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-control bg-accent-soft text-accent"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-inset text-ink-muted"
                 >
                   <Icon className="size-5" weight="regular" />
                 </span>

@@ -20,7 +20,7 @@ import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
-const button = "min-h-11 px-2 text-left text-body font-medium text-accent hover:underline";
+const button = "min-h-11 px-2 text-left text-body font-medium text-ink hover:underline";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body text-ink";
 export function Branches({
@@ -108,7 +108,7 @@ export function Branches({
     <Disclosure
       label={
         <>
-          <GitBranch aria-hidden className="size-5 shrink-0 text-accent" />
+          <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
           <span className="min-w-0 flex-1 truncate">Branches · {current.name}</span>
         </>
       }
@@ -206,11 +206,11 @@ export function Branches({
                 key={b.id}
                 className={
                   "space-y-1 border-l-2 py-1 pl-3 wrap-anywhere " +
-                  (b.id === chatId ? "border-accent" : "border-line")
+                  (b.id === chatId ? "border-ink" : "border-line")
                 }
               >
                 {b.id === chatId ? (
-                  <p className="flex items-center gap-2 font-medium text-accent">
+                  <p className="flex items-center gap-2 font-medium text-ink">
                     <Check aria-hidden className="shrink-0" />
                     {b.name} · Current
                   </p>

@@ -73,7 +73,7 @@ function Split({
   return (
     <div className="space-y-2">
       {total > 0 && (
-        <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-accent-fill">
+        <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-line-strong/40">
           <div
             className="h-full bg-catch"
             style={{
@@ -89,7 +89,7 @@ function Split({
           <span className="text-ink-muted">
             <span
               aria-hidden
-              className={`mr-2 inline-block size-2.5 ${i === 0 ? "bg-catch" : "rounded-full bg-accent-fill"}`}
+              className={`mr-2 inline-block size-2.5 ${i === 0 ? "bg-catch" : "rounded-full bg-line-strong/60"}`}
             />
             {labels[i]}
           </span>
@@ -192,7 +192,7 @@ function Results({
                         className="absolute inset-0 -rotate-90 fill-none"
                         strokeWidth="10"
                       >
-                        <circle cx="50" cy="50" r="44" className="stroke-accent" />
+                        <circle cx="50" cy="50" r="44" className="stroke-line-strong/40" />
                         <circle
                           cx="50"
                           cy="50"
@@ -214,9 +214,9 @@ function Results({
                           {money(medical.outOfPocketZar)}
                         </strong>
                       </div>
-                      <div className="text-accent">
+                      <div className="text-ink-muted">
                         Scheme pays
-                        <strong className="figure block font-semibold tabular-nums">
+                        <strong className="figure block font-semibold text-ink tabular-nums">
                           {money(medical.medicalAidPaysZar)}
                         </strong>
                       </div>
@@ -263,8 +263,8 @@ function Results({
                   <Amount label="Total repayable" value={money(loan.next.totalRepayableZar)} />
                   <BalanceChart points={loan.next.balanceTrend} month={month} onMonth={setMonth} />
                   <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-accent">
-                      Payment breakdown <CaretDown aria-hidden />
+                    <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-ink">
+                      Payment breakdown <CaretDown aria-hidden className="text-ink-muted" />
                     </summary>
                     <Amount label="Annual interest rate" value={loan.next.annualRatePct + "%"} />
                     <Amount
@@ -366,7 +366,7 @@ export default function ScenarioExplorer({
         <button
           type="button"
           disabled={selected.value === initial}
-          className="inline-flex min-h-11 items-center gap-1 px-2 text-accent disabled:text-ink-muted"
+          className="inline-flex min-h-11 items-center gap-1 px-2 text-ink-muted hover:text-ink disabled:opacity-50"
           onClick={() => manual(initial)}
         >
           <ArrowCounterClockwise aria-hidden />

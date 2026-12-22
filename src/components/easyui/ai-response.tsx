@@ -650,7 +650,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
             return wrap(
               <Tag
                 className={cx(
-                  "space-y-2 pl-5 marker:font-medium marker:text-accent",
+                  "space-y-2 pl-5 marker:font-medium marker:text-ink-subtle",
                   b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
                 )}
               >
@@ -665,7 +665,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           }
           case "quote":
             return wrap(
-              <blockquote className="border-l-2 border-accent/40 pl-4 text-ink-muted">
+              <blockquote className="border-l-2 border-line-strong pl-4 text-ink-muted">
                 {renderInline(b.text)}
                 {caret}
               </blockquote>,

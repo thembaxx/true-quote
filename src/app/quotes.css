@@ -39,7 +39,9 @@
   font-variant-numeric: tabular-nums;
 }
 .quote-detail .offer-breakdown dd button {
-  color: var(--color-accent);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .quote-detail .quote-conditions button {
   min-width: 2.75rem;
@@ -62,22 +64,10 @@
 /* The sheet shares the welcome wash. Keep the moving scroll surface opaque enough
    that the title remains legible as figures pass behind it. */
 [data-sheet-scroll]:has(.quote-detail, .quote-import) {
-  background:
-    radial-gradient(
-      ellipse 90% 14rem at 96% 0%,
-      color-mix(in srgb, var(--color-accent) 12%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      ellipse 65% 12rem at 2% 3%,
-      color-mix(in srgb, var(--color-catch-soft) 55%, transparent),
-      transparent
-    ),
-    var(--color-shell);
-  background-attachment: local;
+  background: var(--color-shell);
 }
 [data-sheet-scroll]:has(.quote-detail, .quote-import) > [data-material="surface"] {
-  background: color-mix(in srgb, var(--color-shell) 85%, transparent);
+  background: color-mix(in srgb, var(--color-shell) 90%, transparent);
 }
 [data-sheet-scroll]:has(.quote-detail, .quote-import) > [data-material="surface"] button {
   margin-right: 0;
@@ -85,10 +75,7 @@
   color: var(--color-ink);
 }
 [data-theme="dark"] [data-sheet-scroll]:has(.quote-detail, .quote-import) {
-  background:
-    radial-gradient(ellipse 85% 16rem at 95% 0%, var(--color-accent-soft), transparent),
-    var(--color-page);
-  background-attachment: local;
+  background: var(--color-page);
 }
 .quote-picker {
   display: flex;
@@ -97,9 +84,9 @@
   gap: 1rem;
   padding: 1.125rem;
   cursor: pointer;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border: 1px dashed var(--color-accent);
+  color: var(--color-ink);
+  background: var(--color-inset);
+  border: 1px dashed var(--color-line-strong);
   border-radius: var(--radius-card);
 }
 .quote-picker[data-compact] {
@@ -114,7 +101,7 @@
   outline-offset: 3px;
 }
 .quote-import .quote-file[aria-pressed="true"] {
-  box-shadow: inset 3px 0 var(--color-accent);
+  box-shadow: inset 3px 0 var(--color-ink);
   font-weight: 550;
 }
 .quote-import .quote-reviewed {
@@ -134,7 +121,7 @@
   align-items: center;
   gap: 0.5rem;
   padding-inline: 0.875rem;
-  background: var(--color-accent-soft);
+  background: var(--color-inset);
   border-radius: var(--radius-control);
 }
 .quote-import .quote-amount > button:has(.confirmed) {

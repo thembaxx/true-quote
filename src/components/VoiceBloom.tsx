@@ -25,9 +25,9 @@ export function VoiceBloom({
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#2fb7c1" />
-          <stop offset=".45" stopColor="#345ce4" />
-          <stop offset="1" stopColor="#906ad9" />
+          <stop stopColor="#4f6d7a" />
+          <stop offset=".5" stopColor="#2c4257" />
+          <stop offset="1" stopColor="#6c757d" />
         </linearGradient>
       </defs>
       <g fill="none" stroke={`url(#${id})`} strokeWidth="1.6">

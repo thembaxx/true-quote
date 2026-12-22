@@ -106,7 +106,7 @@ export function ComparisonMic({
     return (
       <button
         type="button"
-        className="inline-flex min-h-11 items-center gap-2 justify-self-start text-accent"
+        className="inline-flex min-h-11 items-center gap-2 justify-self-start font-medium text-ink underline-offset-4 hover:underline"
         onClick={() => setOpen(true)}
         aria-expanded={false}
       >
@@ -122,7 +122,7 @@ export function ComparisonMic({
       </p>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-soft px-4 font-medium text-accent"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-inset px-4 font-medium text-ink aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
         onClick={listen}
         aria-pressed={active}
       >
@@ -131,7 +131,7 @@ export function ComparisonMic({
       </button>
       <button
         type="button"
-        className="min-h-11 px-3 text-accent"
+        className="min-h-11 px-3 text-ink-muted hover:text-ink"
         onClick={() => {
           stop.current?.();
           say("");

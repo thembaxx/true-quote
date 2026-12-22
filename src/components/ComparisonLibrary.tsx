@@ -146,7 +146,7 @@ export function ComparisonLibrary({
             {recent.count === 1 ? "branch" : "branches"}
           </span>
         </span>
-        <ArrowRight aria-hidden className="text-accent" />
+        <ArrowRight aria-hidden className="text-ink-muted" />
       </button>
       {error && <p role="alert">{error}</p>}
       <Accordion
@@ -157,7 +157,7 @@ export function ComparisonLibrary({
         className="review-disclosure relative mx-auto mt-4 w-full max-w-[36rem] text-body text-ink"
       >
         <AccordionItem value="saved">
-          <AccordionTrigger className="py-2 text-center font-medium text-accent">
+          <AccordionTrigger className="py-2 text-center font-medium text-ink">
             Saved comparisons on this device · {items.length}
           </AccordionTrigger>
           <AccordionContent>
@@ -284,7 +284,7 @@ export function ComparisonLibrary({
                               {new Date(a.at).toLocaleString("en-ZA")}
                             </span>
                           </span>
-                          <ArrowRight aria-hidden className="shrink-0 text-accent" />
+                          <ArrowRight aria-hidden className="shrink-0 text-ink-muted" />
                         </button>
                         {removing === a.root ? (
                           <>
@@ -323,7 +323,7 @@ export function ComparisonLibrary({
                       </div>
                       <Accordion type="single" collapsible>
                         <AccordionItem value="organise">
-                          <AccordionTrigger className="py-2 text-accent">
+                          <AccordionTrigger className="py-2 text-ink-muted hover:text-ink">
                             Organise comparison
                           </AccordionTrigger>
                           <AccordionContent>
@@ -348,12 +348,12 @@ export function ComparisonLibrary({
                                   maxLength={64}
                                 />
                               </label>
-                              <button type="submit" className="min-h-11 text-accent">
+                              <button type="submit" className="min-h-11 font-medium text-ink hover:underline">
                                 Save title
                               </button>
                               <button
                                 type="button"
-                                className="ml-4 min-h-11 text-accent"
+                                className="ml-4 min-h-11 text-ink-muted hover:text-ink hover:underline"
                                 onClick={() => label(a, a.title ?? "", !a.pinned)}
                               >
                                 {a.pinned ? "Unpin" : "Pin comparison"}

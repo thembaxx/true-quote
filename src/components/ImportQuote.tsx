@@ -157,9 +157,9 @@ export function ImportQuote({
         className="review-disclosure my-2 rounded-input bg-inset px-3 text-body"
       >
         <AccordionItem value="import">
-          <AccordionTrigger className="py-2 font-medium text-accent">
+          <AccordionTrigger className="py-2 font-medium text-ink">
             <span className="flex items-center gap-2">
-              <FilePdf className="size-5 shrink-0" aria-hidden />
+              <FilePdf className="size-5 shrink-0 text-ink-muted" aria-hidden />
               <span>{embedded ? "Check the amounts" : "Import an existing quote"}</span>
             </span>
           </AccordionTrigger>
@@ -175,7 +175,7 @@ export function ImportQuote({
               <input
                 type="file"
                 aria-label="Existing quote"
-                className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-accent"
+                className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-ink"
                 accept=".pdf,.txt,.csv"
                 disabled={reading}
                 onChange={(e) => {
@@ -187,7 +187,7 @@ export function ImportQuote({
             )}
             <div className="flex items-center gap-3 text-body">
               {reading && (
-                <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-accent" />
+                <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-ink-muted" />
               )}
               <p role="status" className="flex-1">
                 {note}
@@ -195,7 +195,7 @@ export function ImportQuote({
               {reading && (
                 <button
                   type="button"
-                  className="min-h-11 text-accent"
+                  className="min-h-11 text-ink-muted hover:text-ink"
                   onClick={() => {
                     active.current?.abort();
                     setReading(false);
@@ -210,7 +210,7 @@ export function ImportQuote({
               <>
                 <button
                   type="button"
-                  className="min-h-11 font-medium text-accent"
+                  className="min-h-11 font-medium text-ink hover:underline"
                   aria-expanded={masking}
                   onClick={() => mask(!masking)}
                 >
@@ -223,7 +223,7 @@ export function ImportQuote({
             {held && (
               <button
                 type="button"
-                className="min-h-11 text-accent"
+                className="min-h-11 font-medium text-ink underline underline-offset-4"
                 onClick={() => void read(held, true)}
               >
                 Download reader and scan · about 7 MB
@@ -233,7 +233,7 @@ export function ImportQuote({
               <Disclosure
                 label="Questions for the provider"
                 className="border-t border-line"
-                triggerClassName="py-2 font-medium text-accent"
+                triggerClassName="py-2 font-medium text-ink"
                 contentClassName="pb-0"
               >
                 <p>
@@ -299,7 +299,7 @@ export function ImportQuote({
                         href={preview + "#page=" + page}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center text-accent underline"
+                        className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
                       >
                         {source} · Page {page}
                       </a>
@@ -319,7 +319,7 @@ export function ImportQuote({
                     <Disclosure
                       label={<>Show source passage · Page {page}</>}
                       className="w-full"
-                      triggerClassName="py-2 font-medium text-accent"
+                      triggerClassName="py-2 font-medium text-ink"
                       contentClassName="pb-0"
                     >
                       {source === "Scan" && (
@@ -329,7 +329,7 @@ export function ImportQuote({
                       )}
                       <blockquote className="border-l-2 border-line-strong pl-3 whitespace-pre-wrap wrap-anywhere">
                         {excerpt.before}
-                        <mark className="bg-accent-soft font-semibold text-ink">
+                        <mark className="rounded-xs bg-catch-soft px-0.5 font-semibold text-ink">
                           {excerpt.match}
                         </mark>
                         {excerpt.after}
@@ -362,7 +362,7 @@ export function ImportQuote({
                   ) : key === "baseline" || charges.includes(key) ? (
                     <button
                       type="button"
-                      className="min-h-11 font-medium text-accent"
+                      className="min-h-11 font-medium text-ink"
                       onClick={() => {
                         if (source === "Scan")
                           signal(parsed === Number(amount) ? "scan-accepted" : "scan-corrected");
@@ -392,7 +392,7 @@ export function ImportQuote({
             })}
             {rows.length > 0 && (
               <button
-                className="min-h-11 text-accent"
+                className="min-h-11 text-ink-muted hover:text-ink"
                 type="button"
                 onClick={() => {
                   setRows([]);

@@ -97,7 +97,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
             {!file && (
               <div className="quote-intro">
                 <h3 className="quote-provider">
-                  Check your <em className="text-accent">quote</em>
+                  Check your <em className="not-italic text-ink-muted">quote</em>
                 </h3>
                 <p className="mt-2 text-ink-muted">
                   Check the amounts against the original, then choose which to use in your budget.
@@ -105,7 +105,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
               </div>
             )}
             <p className="flex items-start gap-2 text-ink-muted">
-              <LockSimple aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+              <LockSimple aria-hidden className="mt-0.5 size-5 shrink-0 text-ink-muted" />
               {file
                 ? "Files stay on this device. Refreshing clears selected amounts."
                 : "Your files stay on this device. Selected amounts stay in this conversation until you refresh."}
@@ -166,7 +166,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-pressed={current === i}
-                  className="quote-file min-h-12 min-w-0 flex-1 rounded-control px-3 py-2 text-left wrap-anywhere aria-pressed:bg-accent-soft aria-pressed:text-accent"
+                  className="quote-file min-h-12 min-w-0 flex-1 rounded-control px-3 py-2 text-left wrap-anywhere aria-pressed:bg-inset aria-pressed:text-ink"
                   onClick={() => select(i)}
                 >
                   {i + 1} · {f.name}{" "}
@@ -270,7 +270,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                   </button>
                   <button
                     type="button"
-                    className="min-h-11 px-2 text-accent"
+                    className="min-h-11 px-2 text-ink-muted hover:text-ink"
                     onClick={() => {
                       save({});
                       confirm([]);

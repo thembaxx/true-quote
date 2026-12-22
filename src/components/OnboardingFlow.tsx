@@ -185,7 +185,7 @@ function ChoiceRow({
       transition={SPRING_TACTILE}
       className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
         selected
-          ? "border-accent bg-accent-soft/50 "
+          ? "border-ink bg-inset "
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       }`}
     >
@@ -210,7 +210,7 @@ function IconTile({ selected, children }: { selected: boolean; children: ReactNo
     <span
       aria-hidden
       className={`grid choice-symbol size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:size-9 ${
-        selected ? "bg-accent-fill text-on-accent" : "bg-accent-soft/70 text-accent"
+        selected ? "bg-accent-fill text-on-accent" : "bg-inset text-ink-muted"
       }`}
     >
       {children}

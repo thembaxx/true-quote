@@ -60,7 +60,7 @@ export function BalanceChart({
         <div className="flex items-center">
           <button
             type="button"
-            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
+            className="grid size-11 place-items-center text-ink disabled:text-ink-muted"
             aria-label="Previous balance"
             disabled={index === 0}
             onClick={() => setIndex(index - 1)}
@@ -70,7 +70,7 @@ export function BalanceChart({
           <span className="tabular-nums">{points[index].label}</span>
           <button
             type="button"
-            className="grid size-11 place-items-center text-accent disabled:text-ink-muted"
+            className="grid size-11 place-items-center text-ink disabled:text-ink-muted"
             aria-label="Next balance"
             disabled={index === last}
             onClick={() => setIndex(index + 1)}
@@ -85,7 +85,7 @@ export function BalanceChart({
         initial={reduceMotion ? false : { opacity: 0.65, y: 2 }}
         animate={{ opacity: 1, y: 0 }}
         transition={markerTransition}
-        className="figure text-xl font-semibold text-accent tabular-nums"
+        className="figure text-xl font-semibold text-ink tabular-nums"
       >
         <span className="sr-only">{points[index].label} </span>
         {money(points[index].balanceZar)}
@@ -123,7 +123,7 @@ export function BalanceChart({
           }
         }}
       >
-        <svg aria-hidden viewBox="0 0 300 90" className="w-full text-accent">
+        <svg aria-hidden viewBox="0 0 300 90" className="w-full text-ink">
           <motion.path
             d={areaPath}
             initial={false}

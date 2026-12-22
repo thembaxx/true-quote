@@ -196,7 +196,7 @@ export function LiveWidget({
               {delta && row === rows[0] && (
                 <motion.div
                   data-live-delta=""
-                  className="grid gap-1 rounded-input bg-accent-soft px-3 py-2"
+                  className="grid gap-1 rounded-input border border-line bg-inset px-3 py-2"
                   initial={reduceMotion ? false : { opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={spring.snappy}
@@ -255,10 +255,10 @@ export function LiveWidget({
                       </span>
                       <span
                         aria-hidden
-                        className="h-1.5 overflow-hidden rounded-full bg-accent-soft"
+                        className="h-1.5 overflow-hidden rounded-full bg-line-strong/25"
                       >
                         <motion.span
-                          className="block h-full origin-left rounded-full bg-accent-fill"
+                          className="block h-full origin-left rounded-full bg-ink"
                           initial={false}
                           animate={{
                             scaleX: item.billZar > 0 ? item.personalZar / item.billZar : 0,
@@ -355,12 +355,12 @@ function CostSplit({ split }: { split: NonNullable<Comparison["rows"][number]["s
         <span>{care ? "You pay" : "Combined excess"}</span>
         <span>{formatZar(split.personalZar)}</span>
       </div>
-      <div aria-hidden className="h-3 overflow-hidden rounded-full bg-accent-soft">
+      <div aria-hidden className="h-3 overflow-hidden rounded-full bg-line-strong/25">
         <motion.div
           initial={reduce ? false : { scaleX: 0 }}
           animate={{ scaleX: share }}
           transition={reduce ? { duration: 0 } : spring.gentle}
-          className="h-full origin-left rounded-full bg-accent-fill"
+          className="h-full origin-left rounded-full bg-ink"
         />
       </div>
       <div className="flex flex-wrap justify-between gap-x-2">

@@ -773,9 +773,7 @@ export function IntentBar({
       : "Ask QuoteDesk…";
   const hasExtras =
     checksOpen ||
-    (BET_VOICE && voiceSupported) ||
     BET_PHOTO ||
-    savedChecks !== undefined ||
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
 
@@ -1469,30 +1467,86 @@ export function IntentBar({
                 <DotsThree aria-hidden className="options-icon size-5" weight="bold" />
               </motion.button>
             )}
+            {savedChecks && !busy && (
+              <Tooltip label="Saved checks">
+                <motion.button
+                  ref={bookmarkRef}
+                  type="button"
+                  onClick={() => {
+                    setExtrasOpen(false);
+                    setChecksOpen((open) => !open);
+                  }}
+                  aria-label="Saved checks"
+                  aria-expanded={checksOpen}
+                  aria-haspopup="menu"
+                  whileTap={reduceMotion ? undefined : press}
+                  transition={spring.snappy}
+                  className="composer-bookmark grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-inset aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <BookmarkSimple
+                    aria-hidden
+                    className="size-5"
+                    weight={checksOpen ? "fill" : "regular"}
+                  />
+                </motion.button>
+              </Tooltip>
+            )}
+            {BET_VOICE && voiceSupported && !busy && (
+              <Tooltip label="Voice input options">
+                <button
+                  type="button"
+                  className="composer-mic grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-inset aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  aria-label="Voice input options"
+                  aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
+                  onClick={() => {
+                    setExtrasOpen(false);
+                    if (voiceOpen || listening || voiceSession?.conversation) {
+                      endCapture();
+                      voiceSession?.changeMode(false);
+                      setVoiceOpen(false);
+                      setVoiceError("");
+                    } else setVoiceOpen(true);
+                  }}
+                >
+                  <Microphone
+                    aria-hidden
+                    className="size-5"
+                    weight={listening || voiceOpen ? "fill" : "regular"}
+                  />
+                </button>
+              </Tooltip>
+            )}
             {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
-              <button
-                type="button"
-                ref={studioOpener}
-                aria-label="Open voice comparison"
-                aria-haspopup="dialog"
-                onClick={() => {
-                  voiceSession?.interrupt();
-                  stopFill();
-                  setExtrasOpen(false);
-                  setVoiceOpen(false);
-                  setVoiceError("");
-                  if (!!history?.length && liveAvailable) {
-                    setStudio(false);
-                    setLive(true);
-                  } else {
-                    setLive(false);
-                    setStudio(true);
-                  }
-                }}
-                className="voice-launch grid size-11 shrink-0 place-items-center rounded-full"
-              >
-                <Waveform aria-hidden className="size-6" weight="bold" />
-              </button>
+              <Tooltip label="Open voice comparison">
+                <button
+                  type="button"
+                  ref={studioOpener}
+                  aria-label="Open voice comparison"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    voiceSession?.interrupt();
+                    stopFill();
+                    setExtrasOpen(false);
+                    setVoiceOpen(false);
+                    setVoiceError("");
+                    if (!!history?.length && liveAvailable) {
+                      setStudio(false);
+                      setLive(true);
+                    } else {
+                      setLive(false);
+                      setStudio(true);
+                    }
+                  }}
+                  data-primary={!value.trim() ? "" : undefined}
+                  className={`voice-launch grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    !value.trim()
+                      ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                      : "bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line"
+                  }`}
+                >
+                  <Waveform aria-hidden className="size-5.5" weight="bold" />
+                </button>
+              </Tooltip>
             )}
             <AnimatePresence initial={false}>
               {(busy && onStop) ||
@@ -1544,24 +1598,6 @@ export function IntentBar({
                 className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
-                {BET_VOICE && voiceSupported && !busy && (
-                  <button
-                    type="button"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-body text-ink hover:bg-inset aria-expanded:bg-inset"
-                    aria-label="Voice input options"
-                    aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
-                    onClick={() => {
-                      if (voiceOpen || listening || voiceSession?.conversation) {
-                        endCapture();
-                        voiceSession?.changeMode(false);
-                        setVoiceOpen(false);
-                        setVoiceError("");
-                      } else setVoiceOpen(true);
-                    }}
-                  >
-                    <Microphone aria-hidden className="size-5" /> <span aria-hidden>Voice</span>
-                  </button>
-                )}
                 {BET_PHOTO && (
                   <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
                     <span className="sr-only">Add a photo of your current cover</span>
@@ -1595,30 +1631,6 @@ export function IntentBar({
                     >
                       <SlidersHorizontal aria-hidden className="size-5" />
                       <span aria-hidden>Adjust details</span>
-                    </motion.button>
-                  </Tooltip>
-                )}
-
-                {savedChecks && (
-                  <Tooltip label="Saved checks. Reopen a comparison you keep asking for">
-                    <motion.button
-                      ref={bookmarkRef}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setChecksOpen((open) => !open)}
-                      aria-label="Saved checks"
-                      aria-expanded={checksOpen}
-                      aria-haspopup="menu"
-                      whileTap={busy ? undefined : press}
-                      transition={spring.snappy}
-                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-                    >
-                      <BookmarkSimple
-                        aria-hidden
-                        className="size-5"
-                        weight={checksOpen ? "fill" : "regular"}
-                      />
-                      <span aria-hidden>Saved checks</span>
                     </motion.button>
                   </Tooltip>
                 )}

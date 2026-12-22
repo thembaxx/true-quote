@@ -50,7 +50,7 @@ function RoleBadge({ role }: { role: ShareRole }) {
   const Icon = role === "advisor" ? UsersThree : Eye;
   const colours =
     role === "advisor"
-      ? "border-accent/30 bg-accent-soft text-accent"
+      ? "border-line-strong bg-shell text-ink"
       : "border-line bg-inset text-ink-muted";
   return (
     <span
@@ -101,8 +101,8 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
         {role === "advisor" && (
           <div className="flex flex-col gap-3">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-control bg-accent-soft">
-                <UsersThree aria-hidden className="size-4 text-accent" />
+              <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-control bg-inset">
+                <UsersThree aria-hidden className="size-4 text-ink" />
               </span>
               <div className="flex flex-col gap-1">
                 <p className="text-callout font-semibold text-ink">Advisor projection</p>
@@ -129,7 +129,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
                 <div className="flex items-start gap-2 text-footnote text-ink-muted">
                   <ShieldCheck
                     aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-accent"
+                    className="mt-0.5 size-4 shrink-0 text-ink-muted"
                     weight="fill"
                   />
                   <span>Rate card provenance shown above the catch on each card.</span>
@@ -139,7 +139,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
                 <div className="flex items-start gap-2 text-footnote text-ink-muted">
                   <ShieldCheck
                     aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-accent"
+                    className="mt-0.5 size-4 shrink-0 text-ink-muted"
                     weight="fill"
                   />
                   <span>Tool-call audit trail expanded by default.</span>
@@ -182,7 +182,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
         </p>
         <p className="mt-1.5 text-footnote text-ink-muted">
           Ask your client to open{" "}
-          <Link href="/" className="text-accent underline underline-offset-2">
+          <Link href="/" className="font-medium text-ink underline underline-offset-2">
             QuoteDesk
           </Link>{" "}
           and continue from their saved session to compare live. The comparison cards and the audit
@@ -192,7 +192,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
 
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-accent transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Start a comparison
@@ -235,7 +235,7 @@ function PartnerContent() {
           <p className="text-callout text-ink-muted">This link is for the full comparison desk.</p>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-accent transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowLeft aria-hidden className="size-4" />
             Open QuoteDesk
@@ -266,7 +266,7 @@ function PartnerContent() {
 export default function PartnerPage() {
   return (
     <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 py-8 text-ink">
-      <p className="font-medium text-accent">QuoteDesk</p>
+      <p className="font-medium text-ink">QuoteDesk</p>
       <Suspense fallback={<p className="min-h-12">Opening…</p>}>
         <PartnerContent />
       </Suspense>
