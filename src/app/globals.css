@@ -1242,6 +1242,26 @@
  * faded on opacity only. The composer never transitions box-shadow or
  * border-radius (motion.ts rule); the ring's radius inherits the field's,
  * so the fade cannot change shape. */
+.composer-focus-ring {
+  transition:
+    border-color var(--duration-short) var(--ease-ui),
+    background-color var(--duration-short) var(--ease-ui);
+}
+
+.composer-focus-ring::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent) 9%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.992);
+  transition:
+    opacity var(--duration-short) var(--ease-ui),
+    transform var(--duration-short) var(--ease-ui);
+}
+
 .composer-focus-ring::after {
   content: "";
   position: absolute;
@@ -1257,6 +1277,64 @@
 
 .composer-focus-ring:focus-within::after {
   opacity: 1;
+}
+
+.composer-focus-ring[data-listening],
+.desk-stage .composer-focus-ring[data-listening]:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-line-strong));
+}
+
+.composer-focus-ring[data-listening]::after {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 55%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 10%, transparent);
+  opacity: 1;
+}
+
+.composer-focus-ring[data-listening]::before {
+  opacity: 0.7;
+  transform: scale(1);
+}
+
+[data-theme="dark"] .composer-focus-ring[data-listening]::after {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 62%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+[data-theme="dark"] .composer-focus-ring[data-listening]::before {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer-focus-ring[data-listening]::after {
+    animation: composer-dictate-ring 2s var(--ease-ui) infinite;
+  }
+  .composer-focus-ring[data-listening]::before {
+    animation: composer-dictate-halo 2s var(--ease-ui) infinite;
+  }
+}
+
+@keyframes composer-dictate-ring {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes composer-dictate-halo {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.996);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.012);
+  }
 }
 
 .composer-field {
