@@ -1286,54 +1286,73 @@
 
 .composer-focus-ring[data-listening]::after {
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 55%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 10%, transparent);
+    inset 0 0 14px -2px color-mix(in srgb, var(--color-accent) 12%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 42%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 7%, transparent);
   opacity: 1;
 }
 
 .composer-focus-ring[data-listening]::before {
-  opacity: 0.7;
+  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--color-accent) 8%, transparent);
+  opacity: 0.65;
   transform: scale(1);
 }
 
 [data-theme="dark"] .composer-focus-ring[data-listening]::after {
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 62%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 16%, transparent);
+    inset 0 0 18px -2px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 50%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 [data-theme="dark"] .composer-focus-ring[data-listening]::before {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  box-shadow: 0 0 20px 2px color-mix(in srgb, var(--color-accent) 13%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .composer-focus-ring[data-listening]::after {
-    animation: composer-dictate-ring 2s var(--ease-ui) infinite;
+    animation: composer-dictate-ring 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   }
   .composer-focus-ring[data-listening]::before {
-    animation: composer-dictate-halo 2s var(--ease-ui) infinite;
+    animation: composer-dictate-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) -0.35s infinite;
   }
 }
 
 @keyframes composer-dictate-ring {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.58;
+    transform: scale(1);
   }
-  50% {
-    opacity: 1;
+  45% {
+    opacity: 0.96;
+    transform: scale(1.003);
+  }
+  70% {
+    opacity: 0.78;
+    transform: scale(1.001);
   }
 }
 
 @keyframes composer-dictate-halo {
   0%,
   100% {
-    opacity: 0.28;
+    opacity: 0.24;
     transform: scale(0.996);
   }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.012);
+  40% {
+    opacity: 0.72;
+    transform: scale(1.009);
+  }
+  68% {
+    opacity: 0.48;
+    transform: scale(1.004);
+  }
+  85% {
+    opacity: 0.62;
+    transform: scale(1.011);
   }
 }
 
@@ -2768,12 +2787,23 @@ html:has([data-lite]) .working-change {
 }
 
 /* Active dictation waveform bars (compositor-only scaleY). */
+.composer-focus-ring .composer-mic[aria-pressed="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 10px -2px rgb(255 255 255 / 0.16),
+    0 2px 10px -2px color-mix(in srgb, var(--color-accent) 42%, transparent);
+}
+.composer-mic-halo {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 26%, transparent);
+  opacity: 0.55;
+  transform: scale(1);
+}
 .dictate-wave {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 2.5px;
-  height: 1.125rem;
+  height: 1.25rem;
 }
 .dictate-wave > span {
   display: block;
@@ -2782,16 +2812,19 @@ html:has([data-lite]) .working-change {
   border-radius: 9999px;
   background: currentColor;
   transform-origin: center;
-  transform: scaleY(0.45);
+  transform: scaleY(0.42);
 }
-.dictate-wave > :nth-child(2) {
-  transform: scaleY(0.85);
+/* Symmetrical 5-bar silhouette inside the active dictation button. */
+.dictate-wave--button > :nth-child(1),
+.dictate-wave--button > :nth-child(5) {
+  transform: scaleY(0.38);
 }
-.dictate-wave > :nth-child(3) {
-  transform: scaleY(0.65);
+.dictate-wave--button > :nth-child(2),
+.dictate-wave--button > :nth-child(4) {
+  transform: scaleY(0.72);
 }
-.dictate-wave > :nth-child(4) {
-  transform: scaleY(0.4);
+.dictate-wave--button > :nth-child(3) {
+  transform: scaleY(0.96);
 }
 .dictate-wave--mini {
   gap: 2px;
@@ -2801,56 +2834,112 @@ html:has([data-lite]) .working-change {
 .dictate-wave--mini > span {
   width: 2px;
 }
+.dictate-wave--mini > :nth-child(2) {
+  transform: scaleY(0.85);
+}
 @media (prefers-reduced-motion: no-preference) {
+  .composer-mic-halo {
+    animation: dictate-mic-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
   .dictate-wave[data-phase="listening"] > span {
-    animation: dictate-bar 0.85s ease-in-out infinite alternate;
+    animation: dictate-bar-mid 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   }
   .dictate-wave[data-phase="listening"] > :nth-child(1) {
+    animation-name: dictate-bar-outer;
+    animation-duration: 1.05s;
     animation-delay: -0.2s;
   }
   .dictate-wave[data-phase="listening"] > :nth-child(2) {
-    animation-duration: 0.7s;
+    animation-name: dictate-bar-mid;
+    animation-duration: 0.78s;
     animation-delay: -0.45s;
   }
   .dictate-wave[data-phase="listening"] > :nth-child(3) {
-    animation-duration: 0.95s;
+    animation-name: dictate-bar-center;
+    animation-duration: 0.86s;
     animation-delay: -0.1s;
   }
   .dictate-wave[data-phase="listening"] > :nth-child(4) {
-    animation-duration: 0.75s;
+    animation-name: dictate-bar-mid;
+    animation-duration: 0.82s;
+    animation-delay: -0.58s;
+  }
+  .dictate-wave[data-phase="listening"] > :nth-child(5) {
+    animation-name: dictate-bar-outer;
+    animation-duration: 1.12s;
     animation-delay: -0.35s;
   }
   .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > span {
-    animation: dictate-bar-soft 1.1s ease-in-out infinite alternate;
+    animation: dictate-bar-soft 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   }
   .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(2) {
-    animation-delay: 0.15s;
+    animation-delay: 0.14s;
   }
   .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(3) {
-    animation-delay: 0.3s;
+    animation-delay: 0.28s;
   }
   .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(4) {
-    animation-delay: 0.45s;
+    animation-delay: 0.42s;
+  }
+  .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(5) {
+    animation-delay: 0.56s;
   }
 }
-@keyframes dictate-bar {
+@keyframes dictate-mic-halo {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.98);
+  }
+  45% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+  75% {
+    opacity: 0.44;
+    transform: scale(1.04);
+  }
+}
+@keyframes dictate-bar-outer {
   0% {
-    transform: scaleY(0.32);
+    transform: scaleY(0.24);
   }
   50% {
-    transform: scaleY(0.95);
+    transform: scaleY(0.56);
   }
   100% {
-    transform: scaleY(0.45);
+    transform: scaleY(0.32);
+  }
+}
+@keyframes dictate-bar-mid {
+  0% {
+    transform: scaleY(0.34);
+  }
+  50% {
+    transform: scaleY(0.84);
+  }
+  100% {
+    transform: scaleY(0.46);
+  }
+}
+@keyframes dictate-bar-center {
+  0% {
+    transform: scaleY(0.44);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0.58);
   }
 }
 @keyframes dictate-bar-soft {
   from {
-    transform: scaleY(0.35);
-    opacity: 0.55;
+    transform: scaleY(0.32);
+    opacity: 0.5;
   }
   to {
-    transform: scaleY(0.65);
+    transform: scaleY(0.62);
     opacity: 1;
   }
 }

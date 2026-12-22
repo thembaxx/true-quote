@@ -1513,7 +1513,7 @@ export function IntentBar({
                       {listening && (
                         <span
                           aria-hidden
-                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-accent/35 motion-safe:animate-pulse"
+                          className="composer-mic-halo pointer-events-none absolute inset-0 rounded-full"
                         />
                       )}
                       <AnimatePresence mode="popLayout" initial={false}>
@@ -1521,13 +1521,15 @@ export function IntentBar({
                           <motion.span
                             key="wave"
                             aria-hidden
-                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            data-waveform="active"
+                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
+                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
                             transition={{ duration: duration.micro, ease: ease.out }}
-                            className="dictate-wave"
+                            className="dictate-wave dictate-wave--button"
                             data-phase={capture}
                           >
+                            <span />
                             <span />
                             <span />
                             <span />
