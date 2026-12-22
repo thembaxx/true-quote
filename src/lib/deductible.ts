@@ -32,7 +32,10 @@ function finiteNonNegative(value: number | undefined): number | undefined {
 }
 
 /** Return the published deductible figure for a card under the chosen family metric. */
-export function deductibleValueFor(entry: DeductibleEntry, kind: DeductibleKind): number | undefined {
+export function deductibleValueFor(
+  entry: DeductibleEntry,
+  kind: DeductibleKind,
+): number | undefined {
   return kind === "excess"
     ? finiteNonNegative(entry.excessZar)
     : finiteNonNegative(entry.admissionCopayZar);
@@ -120,7 +123,9 @@ export function deriveDeductibleMeta(entries: readonly DeductibleEntry[]): Deduc
 }
 
 /** Build the ordered sort options tailored to the active deductible term. */
-export function deductibleSortOptions(kind: DeductibleKind): { value: DeductibleSort; label: string }[] {
+export function deductibleSortOptions(
+  kind: DeductibleKind,
+): { value: DeductibleSort; label: string }[] {
   const term = kind === "excess" ? "excess" : "co-payment";
   return [
     { value: "default", label: "Default order" },
@@ -142,8 +147,14 @@ export function compareByDeductibleSort(
 ): number {
   if (sort === "default") return 0;
   if (sort === "price-asc") {
-    const ap = typeof a.monthlyZar === "number" && Number.isFinite(a.monthlyZar) ? a.monthlyZar : Number.POSITIVE_INFINITY;
-    const bp = typeof b.monthlyZar === "number" && Number.isFinite(b.monthlyZar) ? b.monthlyZar : Number.POSITIVE_INFINITY;
+    const ap =
+      typeof a.monthlyZar === "number" && Number.isFinite(a.monthlyZar)
+        ? a.monthlyZar
+        : Number.POSITIVE_INFINITY;
+    const bp =
+      typeof b.monthlyZar === "number" && Number.isFinite(b.monthlyZar)
+        ? b.monthlyZar
+        : Number.POSITIVE_INFINITY;
     return ap - bp;
   }
   const av = deductibleValueFor(a, kind);
@@ -152,8 +163,14 @@ export function compareByDeductibleSort(
   if (av === undefined) return 1;
   if (bv === undefined) return -1;
   if (av === bv) {
-    const ap = typeof a.monthlyZar === "number" && Number.isFinite(a.monthlyZar) ? a.monthlyZar : Number.POSITIVE_INFINITY;
-    const bp = typeof b.monthlyZar === "number" && Number.isFinite(b.monthlyZar) ? b.monthlyZar : Number.POSITIVE_INFINITY;
+    const ap =
+      typeof a.monthlyZar === "number" && Number.isFinite(a.monthlyZar)
+        ? a.monthlyZar
+        : Number.POSITIVE_INFINITY;
+    const bp =
+      typeof b.monthlyZar === "number" && Number.isFinite(b.monthlyZar)
+        ? b.monthlyZar
+        : Number.POSITIVE_INFINITY;
     return ap - bp;
   }
   return sort === "deductible-asc" ? av - bv : bv - av;

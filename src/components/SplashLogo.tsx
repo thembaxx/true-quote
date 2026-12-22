@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { spring } from "@/lib/motion";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { BrandMark } from "@/components/brand";
@@ -33,9 +33,7 @@ interface SplashLogoProps {
  * mark reveal; nothing translates or scales.
  */
 export function SplashLogo({ show, onExitComplete }: SplashLogoProps) {
-  const reduce = useAppReducedMotion();
-  const reducedMedia = useReducedMotion();
-  const reduced = reduce || reducedMedia;
+  const reduced = useAppReducedMotion();
 
   const base = {
     bg: "radial-gradient(circle at 50% 40%, #1b1233 0%, #0a0a16 55%, #07050f 100%)",
@@ -68,17 +66,17 @@ export function SplashLogo({ show, onExitComplete }: SplashLogoProps) {
           className="fixed inset-0 z-[75] flex flex-col items-center justify-center pointer-events-none text-white"
           style={{ background: base.bg, pointerEvents: "none" }}
         >
-          {/* Static star field: never animated, never interactive. */}
-          {!reduced && (
-            <div
-              className="absolute inset-0 pointer-events-none opacity-30"
-              style={{
-                backgroundImage: base.stars,
-                backgroundRepeat: "repeat",
-                backgroundSize: "220px 220px",
-              }}
-            />
-          )}
+          {/* Static star field: never animated, never interactive. Always
+           * rendered so the tree matches the server under reduced motion;
+           * reduced-motion users still see the decoration. */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-30"
+            style={{
+              backgroundImage: base.stars,
+              backgroundRepeat: "repeat",
+              backgroundSize: "220px 220px",
+            }}
+          />
 
           {/* Animated mark: dot draws into a ring, then resolves into the logo. */}
           <motion.div
@@ -95,35 +93,41 @@ export function SplashLogo({ show, onExitComplete }: SplashLogoProps) {
             exit={{ opacity: 0, scale: 0.95, transition: spring.gentle }}
             className="relative shrink-0 flex items-center gap-2"
           >
-            {!reduced && (
-              <motion.circle
-                cx={24}
-                cy={24}
-                r={12}
-                stroke="currentColor"
-                strokeWidth="4"
-                fill="none"
-                strokeLinecap="round"
-                initial={{
-                  scale: 0.4,
-                  opacity: 0,
-                  strokeDasharray: 24 * 2 * Math.PI,
-                  strokeDashoffset: 24 * 2 * Math.PI,
-                }}
-                animate={{
-                  scale: 1,
-                  opacity: 1,
-                  strokeDashoffset: 0,
-                  transition: {
-                    scale: { ...spring.gentle, delay: 0.05 },
-                    opacity: { duration: 0.18 },
-                    strokeDashoffset: { duration: 0.55, ease: "easeInOut" },
-                  },
-                }}
-                exit={{ opacity: 0, scale: 0.6, transition: spring.gentle }}
-                className="shrink-0"
-              />
-            )}
+            <motion.circle
+              cx={24}
+              cy={24}
+              r={12}
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+              strokeLinecap="round"
+              initial={
+                reduced
+                  ? { scale: 1, opacity: 1, strokeDashoffset: 0 }
+                  : {
+                      scale: 0.4,
+                      opacity: 0,
+                      strokeDasharray: 24 * 2 * Math.PI,
+                      strokeDashoffset: 24 * 2 * Math.PI,
+                    }
+              }
+              animate={
+                reduced
+                  ? { scale: 1, opacity: 1, strokeDashoffset: 0, transition: { duration: 0 } }
+                  : {
+                      scale: 1,
+                      opacity: 1,
+                      strokeDashoffset: 0,
+                      transition: {
+                        scale: { ...spring.gentle, delay: 0.05 },
+                        opacity: { duration: 0.18 },
+                        strokeDashoffset: { duration: 0.55, ease: "easeInOut" },
+                      },
+                    }
+              }
+              exit={{ opacity: 0, scale: 0.6, transition: spring.gentle }}
+              className="shrink-0"
+            />
             <motion.div
               initial={{ scale: reduced ? 1 : 0.6, opacity: reduced ? 1 : 0 }}
               animate={{

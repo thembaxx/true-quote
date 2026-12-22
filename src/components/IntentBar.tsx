@@ -1465,7 +1465,13 @@ export function IntentBar({
                         </span>
                         <DictationVisualizer
                           active={listening && !studio}
-                          phase={capture === "listening" ? "listening" : capture === "finishing" ? "finishing" : "opening"}
+                          phase={
+                            capture === "listening"
+                              ? "listening"
+                              : capture === "finishing"
+                                ? "finishing"
+                                : "opening"
+                          }
                         />
                         <span className="ms-auto">
                           {capture === "opening"

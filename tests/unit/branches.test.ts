@@ -196,4 +196,3 @@ it("records directional branch transitions and clears them on consume or restore
   restoreTree(copy);
   expect(peekBranchTransition()).toBeNull();
 });
-

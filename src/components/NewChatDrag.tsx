@@ -38,11 +38,11 @@ import { Icon } from "@/components/ui/Icon";
  * across the ring → button morph.
  * ------------------------------------------------------------------ */
 
-const RING_R = 15;            // progress-ring radius
+const RING_R = 15; // progress-ring radius
 const STROKE = 3;
 const CIRCUMFERENCE = 2 * Math.PI * RING_R;
-const THRESHOLD_PX = 100;     // drag distance that commits
-const TAP_PX = 6;             // under this, a release is a tap, not a drag
+const THRESHOLD_PX = 100; // drag distance that commits
+const TAP_PX = 6; // under this, a release is a tap, not a drag
 
 interface NewChatDragProps {
   onNewChat: () => void;
@@ -210,9 +210,7 @@ export function NewChatDrag({ onNewChat }: NewChatDragProps) {
       }}
       className={`
         size-11 rounded-full flex items-center justify-center
-        ${committed
-          ? "bg-accent border-none shadow-lift"
-          : "bg-surface border border-line/70"}
+        ${committed ? "bg-accent border-none shadow-lift" : "bg-surface border border-line/70"}
         [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
       `}

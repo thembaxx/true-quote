@@ -109,9 +109,7 @@ export function BalanceChart({
           <span className="sr-only">{points[index].label} </span>
           {money(currentBalance)}
         </motion.strong>
-        <span className="text-caption tabular-nums text-ink-muted">
-          {paidPct}% paid down
-        </span>
+        <span className="text-caption tabular-nums text-ink-muted">{paidPct}% paid down</span>
       </div>
 
       <div

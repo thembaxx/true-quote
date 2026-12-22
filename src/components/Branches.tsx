@@ -224,9 +224,7 @@ export function Branches({
                   transition={SPRING_TACTILE}
                   className={
                     "relative space-y-1 rounded-2xl border p-3 wrap-anywhere transition-colors duration-micro ease-ui " +
-                    (isCurrent
-                      ? "border-line-strong bg-inset/75"
-                      : "border-line/70 bg-shell")
+                    (isCurrent ? "border-line-strong bg-inset/75" : "border-line/70 bg-shell")
                   }
                 >
                   {isCurrent ? (
@@ -246,7 +244,11 @@ export function Branches({
                       <span className="min-w-0 flex-1">
                         {isOpening ? `Opening ${b.name}…` : `Open ${b.name}`}
                       </span>
-                      <CaretRight aria-hidden className="size-4 shrink-0 text-ink-muted" weight="bold" />
+                      <CaretRight
+                        aria-hidden
+                        className="size-4 shrink-0 text-ink-muted"
+                        weight="bold"
+                      />
                     </motion.button>
                   )}
                   {b.parent && (

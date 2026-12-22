@@ -348,7 +348,10 @@ export function ComparisonLibrary({
                                   maxLength={64}
                                 />
                               </label>
-                              <button type="submit" className="min-h-11 font-medium text-ink hover:underline">
+                              <button
+                                type="submit"
+                                className="min-h-11 font-medium text-ink hover:underline"
+                              >
                                 Save title
                               </button>
                               <button

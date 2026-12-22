@@ -97,11 +97,7 @@ export function BranchBar({
   return (
     <motion.div
       initial={
-        transition && !reduce
-          ? { opacity: 0.4, y: -4 }
-          : transition
-            ? { opacity: 0 }
-            : false
+        transition && !reduce ? { opacity: 0.4, y: -4 } : transition ? { opacity: 0 } : false
       }
       animate={{ opacity: 1, y: 0 }}
       transition={
@@ -118,7 +114,11 @@ export function BranchBar({
           animate={{ scaleX: 1, opacity: 0 }}
           transition={{
             scaleX: { duration: duration.short * 1.4, ease: EASE_EDITORIAL },
-            opacity: { duration: duration.short, delay: duration.short * 1.1, ease: EASE_EDITORIAL },
+            opacity: {
+              duration: duration.short,
+              delay: duration.short * 1.1,
+              ease: EASE_EDITORIAL,
+            },
           }}
           className="pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left bg-accent"
         />

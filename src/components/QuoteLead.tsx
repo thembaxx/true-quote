@@ -19,11 +19,10 @@ export function QuoteLead({
   const fee = attributes?.initiationFeeZar;
   const included = (charge: RegExp, value: number) =>
     finePrintCatch.match(charge)?.[1]?.replace(/\s/g, "") === formatZar(value).replace(/\s/g, "");
-  const showExcess = excess !== undefined && !included(/excess(?: of)? (R[\d\s]+(?:\.\d+)?)/i, excess);
+  const showExcess =
+    excess !== undefined && !included(/excess(?: of)? (R[\d\s]+(?:\.\d+)?)/i, excess);
   const showFee =
-    fee !== undefined &&
-    fee > 0 &&
-    !included(/initiation fee(?: of)? (R[\d\s]+(?:\.\d+)?)/i, fee);
+    fee !== undefined && fee > 0 && !included(/initiation fee(?: of)? (R[\d\s]+(?:\.\d+)?)/i, fee);
 
   return (
     <>

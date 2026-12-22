@@ -151,9 +151,7 @@ export function OfferPair({
                 .map((row) => (
                   <div
                     key={row.title}
-                    className={
-                      row.catch ? "rounded-2xl bg-inset px-4 py-3 text-catch" : "py-3"
-                    }
+                    className={row.catch ? "rounded-2xl bg-inset px-4 py-3 text-catch" : "py-3"}
                   >
                     <dt
                       className={

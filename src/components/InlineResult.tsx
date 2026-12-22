@@ -19,7 +19,12 @@ import { duration, ease, spring } from "@/lib/motion";
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
-import type { InlineAdjustmentContext, InlineMetric, InlineOffer, InlineSummary } from "@/lib/inline-result";
+import type {
+  InlineAdjustmentContext,
+  InlineMetric,
+  InlineOffer,
+  InlineSummary,
+} from "@/lib/inline-result";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 
@@ -72,9 +77,7 @@ function OptionSpreadStrip({
             <span
               key={offer.productId}
               className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                isBest
-                  ? "z-10 size-3 bg-verify ring-2 ring-shell"
-                  : "size-2 bg-ink-subtle/70"
+                isBest ? "z-10 size-3 bg-verify ring-2 ring-shell" : "size-2 bg-ink-subtle/70"
               }`}
               style={{ left: `clamp(4px, ${pct}%, calc(100% - 4px))` }}
             />

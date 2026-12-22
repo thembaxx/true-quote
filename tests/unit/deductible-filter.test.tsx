@@ -269,9 +269,7 @@ describe("SectionGrid deductible filter and sort", () => {
       </SectionGrid>,
     );
 
-    expect(
-      screen.getByRole("group", { name: "Filter by hospital co-payment limit" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Filter by hospital co-payment limit" })).toBeTruthy();
 
     chooseSort("Sort options", "Lowest co-payment first");
     const sortedText = [...container.querySelectorAll("article[data-deck-card]")].map(

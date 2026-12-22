@@ -237,7 +237,9 @@ export function OfferDetailSheet() {
             <section aria-label="Offer breakdown" className="offer-breakdown">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2.5">
                 <h3 className="text-callout font-semibold tracking-tight text-ink">Breakdown</h3>
-                {!blocked && <span className="text-footnote text-ink-subtle">Tap a figure to ask</span>}
+                {!blocked && (
+                  <span className="text-footnote text-ink-subtle">Tap a figure to ask</span>
+                )}
               </div>
               <dl className="divide-y divide-line/60 border-y border-line/60">
                 {rows.map((row) => (
@@ -261,7 +263,10 @@ export function OfferDetailSheet() {
                           onClick={() => ask(row.label, row.value)}
                         >
                           {row.value}
-                          <ArrowBendUpLeft aria-hidden className="size-3.5 shrink-0 text-ink-subtle" />
+                          <ArrowBendUpLeft
+                            aria-hidden
+                            className="size-3.5 shrink-0 text-ink-subtle"
+                          />
                         </motion.button>
                       )}
                     </dd>
@@ -316,7 +321,9 @@ export function OfferDetailSheet() {
             <KnownGaps productId={offer.productId} category={offer.category} />
           </div>
           <div className="flex flex-col gap-1.5 pb-2">
-            {offer.source && <p className="text-footnote text-ink-subtle">Source · {offer.source}</p>}
+            {offer.source && (
+              <p className="text-footnote text-ink-subtle">Source · {offer.source}</p>
+            )}
             <RateCardNote productId={offer.productId} />
             <ReportFigure productId={offer.productId} />
           </div>

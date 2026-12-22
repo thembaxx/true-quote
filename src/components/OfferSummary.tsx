@@ -77,7 +77,8 @@ export function OfferSummary({
                 aria-label={"Ask about " + riskField + " " + formatZar(riskZar)}
                 onClick={() => ask(riskField, formatZar(riskZar))}
               >
-                {formatZar(riskZar)} <ArrowBendUpLeft aria-hidden className="size-4 text-ink-muted" />
+                {formatZar(riskZar)}{" "}
+                <ArrowBendUpLeft aria-hidden className="size-4 text-ink-muted" />
               </button>
             ) : (
               <strong className="font-semibold tabular-nums text-ink">{formatZar(riskZar)}</strong>

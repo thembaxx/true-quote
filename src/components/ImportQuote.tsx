@@ -187,7 +187,10 @@ export function ImportQuote({
             )}
             <div className="flex items-center gap-3 text-body">
               {reading && (
-                <SpinnerGap aria-hidden className="size-5 motion-safe:animate-spin text-ink-muted" />
+                <SpinnerGap
+                  aria-hidden
+                  className="size-5 motion-safe:animate-spin text-ink-muted"
+                />
               )}
               <p role="status" className="flex-1">
                 {note}

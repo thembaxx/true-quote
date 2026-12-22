@@ -2534,7 +2534,9 @@ html:has([data-lite]) .working-change {
   padding: 0.5rem;
   column-gap: 0.25rem;
 }
-.conversation-dock [data-can-send]:has(.voice-launch, .composer-bookmark, .composer-mic) .intent-content {
+.conversation-dock
+  [data-can-send]:has(.voice-launch, .composer-bookmark, .composer-mic)
+  .intent-content {
   flex-basis: 100%;
   order: -1;
 }
@@ -2938,4 +2940,3 @@ html:has([data-lite]) .working-change {
     opacity: 1;
   }
 }
-

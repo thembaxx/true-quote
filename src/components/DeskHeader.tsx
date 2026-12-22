@@ -69,7 +69,9 @@ export function DeskHeader({
         </Link>
         <div
           className={`flex shrink-0 items-center gap-0.5 ${
-            hasMessages ? "rounded-full border border-line/70 bg-shell/90 p-0.5 shadow-rest" : "gap-1"
+            hasMessages
+              ? "rounded-full border border-line/70 bg-shell/90 p-0.5 shadow-rest"
+              : "gap-1"
           }`}
         >
           {!hasMessages && (

@@ -126,7 +126,9 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
       </ul>
       <p className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line/45 pt-2.5 text-footnote">
         <span className="text-ink-muted">Lowest cover</span>
-        <span className={`font-medium tabular-nums ${lowest.pct < 100 ? "text-catch" : "text-ink"}`}>
+        <span
+          className={`font-medium tabular-nums ${lowest.pct < 100 ? "text-catch" : "text-ink"}`}
+        >
           {lowest.label} {lowest.pct}%
         </span>
       </p>

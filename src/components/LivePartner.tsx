@@ -13,7 +13,8 @@ import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 const primary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60";
-const action = "min-h-11 px-2 text-body font-medium text-ink underline-offset-4 hover:underline disabled:opacity-60";
+const action =
+  "min-h-11 px-2 text-body font-medium text-ink underline-offset-4 hover:underline disabled:opacity-60";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 function call(body: object, signal?: AbortSignal) {

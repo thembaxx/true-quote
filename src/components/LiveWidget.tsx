@@ -354,7 +354,8 @@ export function LiveWidget({
 function CostSplit({ split }: { split: NonNullable<Comparison["rows"][number]["split"]> }) {
   const reduce = useAppReducedMotion();
   const care = split.kind === "care";
-  const share = split.totalZar > 0 ? Math.min(Math.max(split.personalZar / split.totalZar, 0), 1) : 0;
+  const share =
+    split.totalZar > 0 ? Math.min(Math.max(split.personalZar / split.totalZar, 0), 1) : 0;
   const personalPct = Math.round(share * 100);
   const otherPct = Math.max(0, 100 - personalPct);
   return (

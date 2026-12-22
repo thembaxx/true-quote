@@ -237,7 +237,9 @@ export function ChargeComparison({
               className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line/60 bg-inset/55 p-2.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">{row.label}</span>
+                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">
+                  {row.label}
+                </span>
               </div>
               <dl className="grid min-w-0 grid-cols-1 gap-2">
                 {views.map((view) => {
