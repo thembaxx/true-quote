@@ -332,37 +332,63 @@ export function Sheet({
                             beginDrag(event);
                           }
                         }}
-                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 ${compactHeader ? "pt-4 pb-1.5 sm:pt-2.5 sm:pb-2.5" : "py-3"} backdrop-blur-sm sm:-mx-6 sm:px-6 ${
-                          hideHeaderTitle ? "justify-end" : "justify-between border-b border-line"
+                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 ${compactHeader ? "pt-4 pb-3 sm:pt-3 sm:pb-3" : "py-3.5"} backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                          hideHeaderTitle
+                            ? "justify-end"
+                            : compactHeader
+                              ? "grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] border-b border-line/50"
+                              : "justify-between border-b border-line/70"
                         }`}
                       >
                         {compactHeader && snap !== "full" && (
                           <span
                             aria-hidden
-                            className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-line-strong/60 sm:hidden"
+                            className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-line-strong/45 sm:hidden"
                           />
+                        )}
+                        {compactHeader && !hideHeaderTitle && (
+                          <Dialog.Close asChild>
+                            <motion.button
+                              type="button"
+                              aria-label="Close"
+                              title="Close"
+                              whileTap={press}
+                              transition={spring.snappy}
+                              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                              <X aria-hidden className="size-4.5" />
+                            </motion.button>
+                          </Dialog.Close>
                         )}
                         <Dialog.Title
                           className={
-                            hideHeaderTitle ? "sr-only" : "text-title-3 font-semibold text-ink"
+                            hideHeaderTitle
+                              ? "sr-only"
+                              : compactHeader
+                                ? "truncate text-center text-callout font-semibold text-ink"
+                                : "text-title-3 font-semibold text-ink"
                           }
                         >
                           {title}
                         </Dialog.Title>
-                        <Dialog.Close asChild>
-                          <motion.button
-                            type="button"
-                            aria-label="Close"
-                            title="Close"
-                            whileTap={press}
-                            transition={spring.snappy}
-                            className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            <X aria-hidden className="size-4.5" />
-                          </motion.button>
-                        </Dialog.Close>
+                        {compactHeader && !hideHeaderTitle ? (
+                          <span aria-hidden className="size-11 shrink-0" />
+                        ) : (
+                          <Dialog.Close asChild>
+                            <motion.button
+                              type="button"
+                              aria-label="Close"
+                              title="Close"
+                              whileTap={press}
+                              transition={spring.snappy}
+                              className="-mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-inset text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            >
+                              <X aria-hidden className="size-4.5" />
+                            </motion.button>
+                          </Dialog.Close>
+                        )}
                       </div>
-                      <div className={hideHeaderTitle ? "pt-2" : compactHeader ? "pt-4" : "pt-5"}>
+                      <div className={hideHeaderTitle ? "pt-2" : compactHeader ? "pt-5" : "pt-5"}>
                         {children}
                       </div>
                     </div>
@@ -376,7 +402,7 @@ export function Sheet({
                   </div>
                   {footer && (
                     <div
-                      className={`shrink-0 border-t border-line bg-shell px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 ${compactHeader ? "relative shadow-[0_-6px_24px_rgb(20_56_46/0.04)]" : ""}`}
+                      className={`shrink-0 border-t border-line/60 bg-shell px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 ${compactHeader ? "relative shadow-[0_-8px_24px_rgb(0_0_0/0.03)]" : ""}`}
                     >
                       {footer}
                     </div>

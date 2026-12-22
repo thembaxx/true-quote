@@ -184,10 +184,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-2.5 grid divide-y divide-line/60 border-t border-line/80">
+    <dl className="mt-3 grid divide-y divide-line/45 border-t border-line/50">
       {rows.map((row) =>
         row.stack ? (
-          <div key={row.label} className="flex flex-col gap-0.5 py-1.5 last:pb-0">
+          <div key={row.label} className="flex flex-col gap-0.5 py-2 last:pb-0">
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
@@ -196,7 +196,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
         ) : (
           <div
             key={row.label}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-3 py-1.5 last:pb-0"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-3 py-2 last:pb-0"
           >
             <dt className="min-w-0 text-caption font-medium text-ink-muted">
               <LabelWords label={row.label} />
@@ -324,7 +324,7 @@ export function CatchBlock({
   return (
     <CatchPulseBadge pulseKey={text} data-card-catch="">
       <div
-        className="quote-conditions mb-3 rounded-2xl bg-inset px-4 py-3"
+        className="quote-conditions mb-4 rounded-2xl bg-inset/80 px-4 py-3.5"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -351,7 +351,7 @@ export function CatchBlock({
           )}
         </div>
         <div ref={wrapRef} className="relative overflow-hidden">
-          <p id={catchId} data-catch className="mt-1 text-pretty text-callout text-ink">
+          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout leading-relaxed text-ink">
             <CatchText text={lead} />
             {catchClamps && (
               <span data-catch-rest>

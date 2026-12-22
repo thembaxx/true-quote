@@ -112,10 +112,10 @@ export function InlineResult({
         initial={enter}
         animate={settled}
         transition={spring.gentle}
-        className="flex w-full max-w-[34rem] flex-col gap-3 rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
+        className="flex w-full max-w-[34rem] flex-col gap-4 rounded-card border border-line/55 bg-shell p-5 shadow-rest sm:p-6"
       >
         {summary.metrics.length > 0 ? (
-          <dl className="flex flex-col divide-y divide-line/70">
+          <dl className="flex flex-col divide-y divide-line/50">
             {summary.metrics.map((item, index) => (
               <div key={`${item.label}-${index}`} className="flex flex-col gap-1 py-2">
                 <p className="text-caption text-ink-subtle">{item.label}</p>
@@ -212,7 +212,7 @@ export function InlineResult({
       animate={settled}
       transition={spring.gentle}
       data-surface="reply"
-      className="relative flex w-full max-w-[34rem] flex-col gap-4 rounded-card border border-line/70 bg-shell p-4 shadow-card max-[379px]:gap-2 sm:p-5 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-4"
+      className="relative flex w-full max-w-[34rem] flex-col gap-5 rounded-card border border-line/55 bg-shell p-5 shadow-rest max-[379px]:gap-3 sm:p-6 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-5"
     >
       <div className="relative z-10 flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
         <QuoteLead offer={best}>
@@ -305,12 +305,12 @@ export function InlineResult({
         </div>
       )}
 
-      <div className="border-t border-line pt-1 @min-[48rem]:col-span-2">
+      <div className="border-t border-line/50 pt-2 @min-[48rem]:col-span-2">
         <CatchComparison offers={summary.offers} />
       </div>
 
       {summary.metrics.length > 0 && (
-        <dl className="flex flex-col divide-y divide-line/70 @min-[48rem]:col-span-2">
+        <dl className="flex flex-col divide-y divide-line/50 @min-[48rem]:col-span-2">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
           ))}

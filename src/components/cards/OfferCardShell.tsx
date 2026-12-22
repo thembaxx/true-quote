@@ -304,11 +304,11 @@ export function OfferCardShell({
       data-deck-card=""
       data-entrance-delay={arriveDelay}
       {...(streaming ? { "data-streaming": "" } : {})}
-      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
+      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/60 bg-shell p-5 shadow-rest sm:p-6"
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-3"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4"
       >
         <ProviderTile
           name={provider}
@@ -478,7 +478,7 @@ export function OfferCardShell({
           Provenance is a sibling named part, not part of that group: phone
           decks hide [data-card-more], and the source/date line stays on the
           card next to the figure it prices instead of waiting in the sheet. */}
-      <div data-card-more className="mt-3 border-t border-line/70 pt-3">
+      <div data-card-more className="mt-3.5 border-t border-line/50 pt-3.5">
         <CoverLine
           cover={
             kinds.includes("cover-bars")
@@ -499,7 +499,7 @@ export function OfferCardShell({
           </p>
         )}
       </div>
-      <ProvenanceLine productId={productId} className="mt-3 border-t border-line/70 pt-3" />
+      <ProvenanceLine productId={productId} className="mt-3.5 border-t border-line/50 pt-3.5" />
 
       <div data-card-action="" className="mt-4">
         <motion.button
@@ -517,7 +517,7 @@ export function OfferCardShell({
           className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+              : "border-transparent bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70"
           }`}
         >
           {actionLabel}

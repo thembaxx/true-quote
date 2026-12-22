@@ -1536,7 +1536,7 @@
   color: #c9b8ff;
 }
 @media (min-width: 720px) {
-  .entry-field :is(textarea, .intent-content > div) {
+  .entry-field :is(textarea, .composer-typed-fill) {
     font-size: 1.125rem;
   }
 }
@@ -2319,11 +2319,13 @@ html:has([data-lite]) .working-change {
   border-color: var(--color-line-strong);
 }
 @media (max-width: 34rem) {
-  .desk-stage .composer-focus-ring[data-long-draft] {
+  .desk-stage .composer-focus-ring[data-long-draft],
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) {
     flex-wrap: wrap;
     border-radius: 1.5rem;
   }
-  .desk-stage .composer-focus-ring[data-long-draft] .intent-content {
+  .desk-stage .composer-focus-ring[data-long-draft] .intent-content,
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) .intent-content {
     order: -1;
     flex-basis: 100%;
     padding-inline: 0.25rem;
@@ -2418,7 +2420,7 @@ html:has([data-lite]) .working-change {
   column-gap: 0.35rem;
 }
 .desk-stage .entry-field textarea,
-.desk-stage .entry-field .intent-content > div {
+.desk-stage .entry-field .composer-typed-fill {
   padding: 0.55rem 0.75rem;
   font-size: 1.125rem;
   letter-spacing: -0.02em;
@@ -2426,20 +2428,12 @@ html:has([data-lite]) .working-change {
 .desk-stage .entry-field textarea {
   min-height: 3.25rem;
 }
-.entry-field .composer-mic,
-.conversation-dock [data-can-send] .composer-mic {
+.entry-field .voice-launch,
+.conversation-dock .composer-focus-ring .voice-launch {
   margin-inline-start: auto;
 }
-.entry-field .voice-launch:not(:has(~ *)),
-.entry-field .composer-mic + .voice-launch,
-.conversation-dock [data-can-send] .composer-mic + .voice-launch {
-  margin-inline-start: 0;
-}
-.entry-field .voice-launch:first-of-type:not(.composer-mic + .voice-launch),
-.conversation-dock [data-can-send] .voice-launch:not(.composer-mic + .voice-launch) {
-  margin-inline-start: auto;
-}
-.entry-field .voice-launch + span {
+.entry-field .voice-launch + span,
+.conversation-dock .composer-focus-ring .voice-launch + span {
   margin-inline-start: 0;
 }
 .conversation-dock [data-can-send]:has(.voice-launch, .composer-bookmark, .composer-mic) {
@@ -2613,7 +2607,7 @@ html:has([data-lite]) .working-change {
   }
   .desk-stage .conversation-dock [data-can-send]:not([data-long-draft]) .intent-content {
     order: 0;
-    flex-basis: 5rem;
+    flex-basis: 10rem;
   }
 }
 @media (max-height: 700px) {

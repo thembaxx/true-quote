@@ -319,7 +319,7 @@ export function LockQuoteSheet({
       className={
         bound
           ? "min-h-12 rounded-full py-2.5 font-semibold"
-          : "min-h-11 grow gap-1.5 px-1 text-verify"
+          : "min-h-11 grow gap-1.5 rounded-full px-3 text-ink-muted hover:text-ink"
       }
       size="sm"
       onClick={() => void download()}
@@ -389,10 +389,10 @@ export function LockQuoteSheet({
         )
       }
     >
-      <div className="quote-detail flex flex-col gap-3">
+      <div className="quote-detail flex flex-col gap-5">
         <OfferSummary quote={quote} />
         {!bound && lockFields.length > 0 && (
-          <section aria-labelledby="lock-details" className="border-y border-line">
+          <section aria-labelledby="lock-details" className="border-y border-line/60 py-0.5">
             <div>
               <h3 id="lock-details" className="sr-only">
                 A few details {quote.provider} uses
@@ -408,7 +408,7 @@ export function LockQuoteSheet({
                 aria-controls="lock-details-fields"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex w-full min-h-11 items-center justify-between gap-2 text-left text-callout font-medium text-accent transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex w-full min-h-12 items-center justify-between gap-2 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown
@@ -539,7 +539,7 @@ export function LockQuoteSheet({
 
         <section
           aria-labelledby="callback"
-          className="flex flex-col gap-2 border-t border-line pt-3"
+          className="flex flex-col gap-3 border-t border-line/60 pt-5"
         >
           {bound ? (
             <h3 className="sr-only" id="callback">
@@ -560,7 +560,7 @@ export function LockQuoteSheet({
           {bound ? (
             <p
               role="status"
-              className="flex items-start gap-2 rounded-row border border-line bg-shell px-4 py-3.5 text-footnote text-ink"
+              className="flex items-start gap-2 rounded-row border border-line/70 bg-shell px-4 py-3.5 text-footnote text-ink"
             >
               {callbackRecorded ? (
                 <CheckCircle
@@ -587,7 +587,7 @@ export function LockQuoteSheet({
                 setLockTouched(true);
                 setCallback((value) => !value);
               }}
-              className="flex min-h-11 w-full cursor-pointer items-start gap-2.5 rounded-input bg-inset/60 px-3 py-2.5 text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
+              className="flex min-h-12 w-full cursor-pointer items-start gap-3 rounded-2xl bg-inset/80 px-4 py-3 text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent"
             >
               <span
                 className="mt-0.5 flex shrink-0 items-center"
@@ -630,7 +630,7 @@ export function LockQuoteSheet({
               >
                 <div
                   id="lock-callback-consent"
-                  className="flex flex-col gap-2 rounded-row border border-accent/30 bg-accent-soft/40 px-3 py-2.5"
+                  className="flex flex-col gap-2 rounded-2xl border border-line bg-inset/80 px-4 py-3"
                 >
                   <p className="text-footnote text-ink">
                     I agree that QuoteDesk may share this comparison with {quote.provider}, and that
@@ -653,10 +653,10 @@ export function LockQuoteSheet({
           </AnimatePresence>
         </section>
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-center gap-x-3 border-y border-line text-verify">
+          <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-inset/60 p-1.5">
             <Button
               variant="ghost"
-              className="min-h-11 grow gap-1.5 px-1 text-verify"
+              className={`min-h-11 grow gap-1.5 rounded-xl px-3 ${isSaved ? "bg-shell text-verify shadow-rest" : "text-ink-muted hover:text-ink"}`}
               size="sm"
               aria-pressed={isSaved}
               aria-label={
@@ -676,7 +676,7 @@ export function LockQuoteSheet({
                 >
                   <BookmarkSimple
                     aria-hidden
-                    className="size-5"
+                    className="size-4.5"
                     weight={isSaved ? "fill" : "regular"}
                   />
                   {isSaved ? "Kept for comparison" : "Keep for comparison"}
@@ -685,10 +685,10 @@ export function LockQuoteSheet({
             </Button>
             <Button
               variant="ghost"
-              className="min-h-11 grow gap-1.5 px-1 text-verify"
+              className="min-h-11 grow gap-1.5 rounded-xl px-3 text-ink-muted hover:text-ink"
               size="sm"
               onClick={() => void share()}
-              icon={<ShareNetwork aria-hidden className="size-5" />}
+              icon={<ShareNetwork aria-hidden className="size-4.5" />}
             >
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
@@ -708,9 +708,9 @@ export function LockQuoteSheet({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on WhatsApp"
-                className="inline-flex min-h-11 grow items-center justify-center gap-1.5 text-footnote font-medium focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-xl px-3 text-footnote font-medium text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
-                <WhatsappLogo aria-hidden className="size-5" />
+                <WhatsappLogo aria-hidden className="size-4.5" />
                 <span>WhatsApp</span>
               </a>
             )}
@@ -724,7 +724,7 @@ export function LockQuoteSheet({
         {bound && (
           <button
             type="button"
-            className="mt-1 min-h-11 text-callout font-medium text-verify"
+            className="mt-1 min-h-11 text-callout font-medium text-ink underline underline-offset-4 hover:text-ink-muted"
             aria-label="Reopen details to revise and re-save"
             onClick={() => {
               setBound(null);

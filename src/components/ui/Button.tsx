@@ -19,15 +19,15 @@ const VARIANT: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
-    "border border-line-strong bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
+    "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
     "bg-warn text-canvas [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
-  /** Accent-outlined commit (shortlist from a live row): the action reads
-   * as the accent without filling the row the way primary would. */
+  /** Outlined commit (shortlist from a live row): reads clearly without
+   * filling the row or competing with the single primary button. */
   outline:
-    "border border-accent/40 bg-transparent text-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-accent/60 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent/[0.07] disabled:border-line disabled:text-ink-faint",
+    "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   /** Navy pill CTA: the decisive exit on every card. */
   brand:
     "rounded-full bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",

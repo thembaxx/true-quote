@@ -774,6 +774,7 @@ export function IntentBar({
   const hasExtras =
     checksOpen ||
     BET_PHOTO ||
+    (BET_VOICE && voiceSupported) ||
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
 
@@ -1396,55 +1397,93 @@ export function IntentBar({
                 </Tooltip>
               )}
             </AnimatePresence>
-            <div className="intent-content relative min-w-0 flex-1">
-              <textarea
-                data-composer-field=""
-                ref={fieldRef}
-                id="intent"
-                rows={1}
-                value={value}
-                onChange={(event) => {
-                  // A call here is the user taking over mid-fill (the
-                  // overlay ticks never touch this field's value), so the
-                  // fill stops and their edit stands.
-                  stopFill();
-                  setPickerActive(null);
-                  setValue(event.target.value);
-                }}
-                onPointerDown={() => stopFill()}
-                onKeyDown={handleKeyDown}
-                onFocus={handleFocus}
-                role={choosing ? "combobox" : undefined}
-                aria-expanded={choosing ? true : undefined}
-                aria-controls={choosing ? pickerListId : undefined}
-                aria-autocomplete={choosing ? "list" : undefined}
-                aria-haspopup={choosing ? "listbox" : undefined}
-                aria-activedescendant={choosing ? activePickerDomId : undefined}
-                aria-keyshortcuts={hasExtras && !busy ? "Enter Alt+ArrowUp" : "Enter"}
-                aria-describedby={
-                  [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
-                  undefined
-                }
-                lang={language}
-                placeholder={
-                  language === "en-ZA" ? placeholder : dock === "inline" ? words[1] : words[2]
-                }
-                autoComplete="off"
-                enterKeyHint={busy ? "enter" : "send"}
-                style={
-                  typedFill !== null
-                    ? { color: "transparent", caretColor: "transparent" }
-                    : undefined
-                }
-                className={`${fieldClassName} w-full`}
-              />
-              {typedFill !== null && (
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-2 py-2 text-field text-ink"
-                >
-                  {typedFill}
-                </div>
+            <div className="intent-content relative flex min-w-0 flex-1 items-center gap-1">
+              <div className="relative min-w-0 flex-1">
+                <textarea
+                  data-composer-field=""
+                  ref={fieldRef}
+                  id="intent"
+                  rows={1}
+                  value={value}
+                  onChange={(event) => {
+                    // A call here is the user taking over mid-fill (the
+                    // overlay ticks never touch this field's value), so the
+                    // fill stops and their edit stands.
+                    stopFill();
+                    setPickerActive(null);
+                    setValue(event.target.value);
+                  }}
+                  onPointerDown={() => stopFill()}
+                  onKeyDown={handleKeyDown}
+                  onFocus={handleFocus}
+                  role={choosing ? "combobox" : undefined}
+                  aria-expanded={choosing ? true : undefined}
+                  aria-controls={choosing ? pickerListId : undefined}
+                  aria-autocomplete={choosing ? "list" : undefined}
+                  aria-haspopup={choosing ? "listbox" : undefined}
+                  aria-activedescendant={choosing ? activePickerDomId : undefined}
+                  aria-keyshortcuts={hasExtras && !busy ? "Enter Alt+ArrowUp" : "Enter"}
+                  aria-describedby={
+                    [reply && referenceId, showStatus && statusId].filter(Boolean).join(" ") ||
+                    undefined
+                  }
+                  lang={language}
+                  placeholder={
+                    language === "en-ZA" ? placeholder : dock === "inline" ? words[1] : words[2]
+                  }
+                  autoComplete="off"
+                  enterKeyHint={busy ? "enter" : "send"}
+                  style={
+                    typedFill !== null
+                      ? { color: "transparent", caretColor: "transparent" }
+                      : undefined
+                  }
+                  className={`${fieldClassName} w-full`}
+                />
+                {typedFill !== null && (
+                  <div
+                    aria-hidden
+                    className="composer-typed-fill pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-2 py-2 text-field text-ink"
+                  >
+                    {typedFill}
+                  </div>
+                )}
+              </div>
+              {BET_VOICE && voiceSupported && !busy && (
+                <Tooltip label={listening ? "Stop voice dictation" : "Dictate with voice"}>
+                  <motion.button
+                    type="button"
+                    data-dictate-btn=""
+                    disabled={capture === "finishing"}
+                    aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
+                    title={listening ? "Stop voice dictation" : "Dictate with voice"}
+                    aria-pressed={listening}
+                    whileTap={reduceMotion ? undefined : press}
+                    transition={spring.snappy}
+                    className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
+                      listening
+                        ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                        : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                    }`}
+                    onClick={() => {
+                      stopFill();
+                      setExtrasOpen(false);
+                      toggleVoice();
+                    }}
+                  >
+                    {listening && (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-accent/40 motion-safe:animate-pulse"
+                      />
+                    )}
+                    {listening ? (
+                      <Stop aria-hidden className="size-3.5" weight="fill" />
+                    ) : (
+                      <Microphone aria-hidden className="size-5" weight="regular" />
+                    )}
+                  </motion.button>
+                </Tooltip>
               )}
             </div>
 
@@ -1491,31 +1530,6 @@ export function IntentBar({
                 </motion.button>
               </Tooltip>
             )}
-            {BET_VOICE && voiceSupported && !busy && (
-              <Tooltip label="Voice input options">
-                <button
-                  type="button"
-                  className="composer-mic grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink aria-expanded:bg-inset aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  aria-label="Voice input options"
-                  aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
-                  onClick={() => {
-                    setExtrasOpen(false);
-                    if (voiceOpen || listening || voiceSession?.conversation) {
-                      endCapture();
-                      voiceSession?.changeMode(false);
-                      setVoiceOpen(false);
-                      setVoiceError("");
-                    } else setVoiceOpen(true);
-                  }}
-                >
-                  <Microphone
-                    aria-hidden
-                    className="size-5"
-                    weight={listening || voiceOpen ? "fill" : "regular"}
-                  />
-                </button>
-              </Tooltip>
-            )}
             {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
               <Tooltip label="Open voice comparison">
                 <button
@@ -1537,9 +1551,9 @@ export function IntentBar({
                       setStudio(true);
                     }
                   }}
-                  data-primary={!value.trim() ? "" : undefined}
+                  data-primary={!value.trim() && !listening ? "" : undefined}
                   className={`voice-launch grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    !value.trim()
+                    !value.trim() && !listening
                       ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                       : "bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line"
                   }`}
@@ -1598,6 +1612,31 @@ export function IntentBar({
                 className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
+                {BET_VOICE && voiceSupported && (
+                  <button
+                    type="button"
+                    aria-label="Voice input options"
+                    aria-expanded={!!(voiceOpen || listening || voiceSession?.conversation)}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted aria-expanded:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      setExtrasOpen(false);
+                      if (voiceOpen || listening || voiceSession?.conversation) {
+                        endCapture();
+                        voiceSession?.changeMode(false);
+                        setVoiceOpen(false);
+                        setVoiceError("");
+                      } else setVoiceOpen(true);
+                    }}
+                  >
+                    <Microphone
+                      aria-hidden
+                      className="size-5"
+                      weight={listening || voiceOpen ? "fill" : "regular"}
+                    />
+                    <span aria-hidden>Voice input</span>
+                  </button>
+                )}
+
                 {BET_PHOTO && (
                   <label className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
                     <span className="sr-only">Add a photo of your current cover</span>

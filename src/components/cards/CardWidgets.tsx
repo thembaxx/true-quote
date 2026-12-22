@@ -43,7 +43,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
   const lowest = rows.reduce((min, row) => (row.pct < min.pct ? row : min), rows[0]);
 
   return (
-    <div className="mt-3 border-t border-line/80 pt-3">
+    <div className="mt-4 border-t border-line/50 pt-4">
       <WidgetLabel>Scheme pays</WidgetLabel>
       <ul className="mt-2.5 grid gap-2">
         {rows.map((row) => (
@@ -72,7 +72,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
           </li>
         ))}
       </ul>
-      <p className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line/70 pt-2 text-footnote">
+      <p className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line/45 pt-2.5 text-footnote">
         <span className="text-ink-muted">Lowest cover</span>
         <span className="font-medium tabular-nums text-ink">
           {lowest.label} {lowest.pct}%
@@ -86,7 +86,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
 export function ExcessSpotlight({ excessZar }: { excessZar?: number }) {
   if (excessZar === undefined) return null;
   return (
-    <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-t border-line/80 pt-3">
+    <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 border-t border-line/50 pt-4">
       <span
         aria-hidden
         className="flex size-9 shrink-0 items-center justify-center rounded-row border border-catch/20 bg-catch-soft/75 dark:border-catch/22 dark:bg-catch-soft/55"
@@ -128,7 +128,7 @@ export function InstalmentBreakdown({
   if (total <= 0) return null;
 
   return (
-    <div className="mt-3 border-t border-line/80 pt-3">
+    <div className="mt-4 border-t border-line/50 pt-4">
       <WidgetLabel>What the monthly total includes</WidgetLabel>
       <div aria-hidden data-bar-track="" className="mt-2.5 flex h-2 gap-0.5">
         {segments.map((segment) => (
@@ -200,7 +200,7 @@ export function LimitRangeBar({
   const displayPct = settled ? markerPct : 0;
 
   return (
-    <div className="mt-3 border-t border-line/80 pt-3">
+    <div className="mt-4 border-t border-line/50 pt-4">
       <WidgetLabel>Limit range</WidgetLabel>
       <div
         className="relative mt-8 h-2 rounded-full border border-line/55 bg-inset"
@@ -259,7 +259,7 @@ export function CostSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="mt-3 border-t border-line/80 pt-3">
+    <div className="mt-4 border-t border-line/50 pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-catch" />
@@ -288,7 +288,7 @@ export function ImpactSpotlight({
 }) {
   if (amountZar === undefined) return null;
   return (
-    <div className="border-b border-line pb-2">
+    <div className="border-b border-line/50 pb-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <WidgetLabel>{label}</WidgetLabel>
         <Figure value={formatZar(amountZar)} size="row" className="shrink-0" />
