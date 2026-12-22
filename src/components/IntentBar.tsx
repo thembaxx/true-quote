@@ -1481,10 +1481,7 @@ export function IntentBar({
                               : "Listening"}
                         </span>
                       </div>
-                      <p
-                        className="mt-1.5 text-body leading-snug text-ink wrap-anywhere"
-                        dir="auto"
-                      >
+                      <p className="mt-1.5 text-body text-ink wrap-anywhere" dir="auto">
                         {preview && capture !== "finishing" ? (
                           <>
                             <span className="sr-only">Hearing… </span>

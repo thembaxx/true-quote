@@ -23,8 +23,3 @@ export function deriveWidgetStage(streaming: boolean, hasToolResults: boolean): 
 export function barsSettled(stage: WidgetStage): boolean {
   return stage === "tool-ready" || stage === "final";
 }
-
-/** True once the turn has finished streaming and full interactive polish is active. */
-export function widgetInteractive(stage: WidgetStage): boolean {
-  return stage === "final";
-}
