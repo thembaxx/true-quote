@@ -271,3 +271,36 @@ export function writeSavedQuotes(storage: SavedQuoteStorage, list: readonly Save
     return false;
   }
 }
+
+/** Wipes every saved quote from device storage. */
+export function clearAllSavedQuotes(): boolean {
+  try {
+    window.localStorage.removeItem(savedQuotesStorageKey());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** One-time migration: strips the bearer decisionId credential from any
+ * saved quotes already at rest in device storage, so nothing that could
+ * confirm a decision persists beyond this tab. */
+export function migrateSavedQuotesAwayFromCredentials(): boolean {
+  try {
+    const raw = window.localStorage.getItem(savedQuotesStorageKey());
+    if (!raw) return true;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return true;
+    const dirty = parsed.some((item) => isRecord(item) && "decisionId" in item);
+    if (!dirty) return true;
+    const cleaned = parsed.map((item: unknown) => {
+      if (!isRecord(item)) return item;
+      const { decisionId: _removed, ...rest } = item;
+      return rest;
+    });
+    window.localStorage.setItem(savedQuotesStorageKey(), JSON.stringify(cleaned));
+    return true;
+  } catch {
+    return false;
+  }
+}

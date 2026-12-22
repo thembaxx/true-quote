@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import {
   addSavedQuote,
+  clearAllSavedQuotes,
   groupSavedQuotes,
+  migrateSavedQuotesAwayFromCredentials,
   readSavedQuotes,
   removeSavedQuote,
   savedQuoteKey,
@@ -116,6 +118,8 @@ export function useSavedQuotes({ quoteEvidence }: UseSavedQuotesProps): UseSaved
   // Read the shelf once after mount, mirroring the server-render contract: the
   // first client render matches the server HTML, then the stored shelf arrives.
   useEffect(() => {
+    // Strip any bearer decisionId credentials left at rest from an older build.
+    migrateSavedQuotesAwayFromCredentials();
     const refresh = (event?: StorageEvent) => {
       if (
         memoryOnly.current ||

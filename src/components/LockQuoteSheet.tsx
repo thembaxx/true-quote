@@ -37,6 +37,7 @@ import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
 import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
+import { useSettings } from "@/lib/settings";
 
 interface BoundCover {
   reference: string;
@@ -63,6 +64,7 @@ export function LockQuoteSheet({
   profile: Profile;
 }) {
   const reduceMotion = useReducedMotion();
+  const { prefs } = useSettings();
   const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   // Session draft keyed by product (a reopen proposes a fresh decisionId, so
   // the decision cannot key it): closing the sheet mid-fill keeps the details
@@ -77,7 +79,11 @@ export function LockQuoteSheet({
     () => "",
   );
   const [lockDraft] = useState(() => readLiveDraft(lockDraftKey));
-  const [callback, setCallback] = useState(lockDraft?.callback === true);
+  const [callback, setCallback] = useState(() => {
+    if (lockDraft?.callback === true) return true;
+    if (lockDraft?.callback === false) return false;
+    return prefs.contactConsentDefault;
+  });
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [callbackRecorded, setCallbackRecorded] = useState(false);
   const [copied, setCopied] = useState(false);

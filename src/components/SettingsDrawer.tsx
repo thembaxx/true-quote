@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useVoice } from "@/components/Voice";
 import { useDisplaySettings, useSettings } from "@/lib/settings";
+import { clearAllSavedQuotes, readSavedQuotes } from "@/lib/saved-quotes";
+import { downloadText } from "@/lib/desk-export";
 import {
   defaultPlayback,
   providerNames,
@@ -245,10 +247,21 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 label="Allow contact by default"
                 description="Opt-in. Contact never gates a comparison."
               />
-              <Button variant="secondary" onClick={() => {}}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  const quotes = readSavedQuotes(window.localStorage);
+                  downloadText("quotes.json", "application/json", JSON.stringify(quotes, null, 2));
+                }}
+              >
                 Export my data
               </Button>
-              <Button variant="secondary" onClick={() => {}}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  clearAllSavedQuotes();
+                }}
+              >
                 Delete saved quotes
               </Button>
             </div>
