@@ -30,6 +30,9 @@
 # production
 /build
 
+# generated PDF.js worker copied from node_modules during builds
+/public/pdf.worker.min.mjs
+
 # misc
 .DS_Store
 *.pem
