@@ -11,14 +11,22 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { useDifferencesOnlyPreference } from "@/lib/ui-preferences";
 import { ProviderTile } from "@/components/ui/ProviderMark";
-import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
+import {
+  buildChargeRows,
+  buildComparableOptions,
+  compareViews,
+  type ChargeRow,
+} from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
 import {
+  EASE_EDITORIAL,
   SPRING_TACTILE,
+  STAGGER_FAST,
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
   cardExit,
+  duration,
   press,
   spring,
 } from "@/lib/motion";
@@ -32,12 +40,7 @@ function formatValue(key: string, format: string, value: string | number | null)
   return String(value);
 }
 
-function formatDelta(
-  key: string,
-  format: string,
-  value: number,
-  baseline: number,
-): string | null {
+function formatDelta(key: string, format: string, value: number, baseline: number): string | null {
   const diff = value - baseline;
   if (diff === 0) return null;
   if (key === "ratePerMille") return `${diff > 0 ? "+" : ""}R${diff}`;
@@ -120,8 +123,7 @@ export function TermComparison({
         {views.map((view) => {
           const value = row.values[view.id] ?? null;
           const isNumeric = typeof value === "number";
-          const isBest =
-            hasSpread && isNumeric && (isCoverPct ? value === peak : value === floor);
+          const isBest = hasSpread && isNumeric && (isCoverPct ? value === peak : value === floor);
           const deltaLabel =
             hasSpread && isNumeric
               ? formatDelta(row.key, row.format, value, isCoverPct ? peak : floor)
@@ -141,9 +143,7 @@ export function TermComparison({
                       </span>
                     )}
                     {!isBest && deltaLabel && (
-                      <span className="text-micro tabular-nums text-ink-subtle">
-                        {deltaLabel}
-                      </span>
+                      <span className="text-micro tabular-nums text-ink-subtle">{deltaLabel}</span>
                     )}
                     <span className="figure font-medium tabular-nums text-ink">
                       <span className="sr-only">{row.label} </span>
@@ -168,6 +168,132 @@ export function TermComparison({
                 )}
               </div>
             </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Deductibles and co-payments side-by-side: one column per option, one row
+ * per charge, each figure read from the same rate row the card above used.
+ * A charge the row does not publish reads "Not published" and never R0, and
+ * the lowest published figure in a row is marked so the reader can see the
+ * spread without doing arithmetic.
+ *
+ * The columns arrive on the deck's 55ms stagger with a scale and fade, so a
+ * new comparison settles as one deck rather than popping in at once.
+ */
+export function ChargeComparison({
+  rows,
+  views,
+  entranceDelay = 0,
+}: {
+  rows: ChargeRow[];
+  views: CompareOptionView[];
+  entranceDelay?: number;
+}) {
+  const reduce = useAppReducedMotion();
+  if (rows.length === 0) return null;
+
+  // A bar only compares when at least two options publish the charge within
+  // the same row; a lone figure has nothing to sit beside.
+  const scales = new Map(
+    rows.map((row) => {
+      const amounts = Object.values(row.values).filter(
+        (value): value is number => typeof value === "number",
+      );
+      return [row.key, amounts.length >= 2 ? Math.max(0, ...amounts) : 0];
+    }),
+  );
+
+  return (
+    <section
+      aria-label="Deductibles and co-payments compared side-by-side"
+      data-deductible-comparison=""
+      className="grid min-w-0 gap-2.5 border-y border-line py-4"
+    >
+      <h4 className="text-callout font-medium text-ink">Deductibles and co-payments</h4>
+      <ul className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+        {views.map((view, index) => {
+          const delay = reduce ? 0 : entranceDelay + index * STAGGER_FAST;
+          return (
+            <motion.li
+              key={view.id}
+              data-charge-column=""
+              data-entrance-delay={delay}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 6 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              transition={{
+                ...SPRING_TACTILE,
+                delay,
+                opacity: {
+                  duration: reduce ? duration.micro : duration.short,
+                  ease: EASE_EDITORIAL,
+                  delay,
+                },
+              }}
+              className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line/60 bg-inset/55 p-2.5"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <ProviderTile name={view.provider} size="sm" />
+                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">
+                  {view.provider}
+                </span>
+              </div>
+              <dl className="grid min-w-0 gap-2">
+                {rows.map((row) => {
+                  const value = row.values[view.id] ?? null;
+                  const peak = scales.get(row.key) ?? 0;
+                  const amounts = Object.values(row.values).filter(
+                    (item): item is number => typeof item === "number",
+                  );
+                  const isLowest =
+                    typeof value === "number" &&
+                    amounts.length > 1 &&
+                    peak > Math.min(...amounts) &&
+                    value === Math.min(...amounts);
+                  return (
+                    <div
+                      key={row.key}
+                      className="grid min-w-0 grid-cols-1 gap-y-0.5 border-t border-line/45 pt-2 first:border-0 first:pt-0 sm:block"
+                    >
+                      <dt className="text-caption text-ink-muted wrap-anywhere">{row.label}</dt>
+                      <dd className="flex items-baseline justify-start gap-1.5 sm:mt-0.5 sm:justify-between">
+                        <span
+                          className={
+                            value === null
+                              ? "text-caption text-ink-subtle"
+                              : "figure text-callout text-ink"
+                          }
+                        >
+                          {value === null ? "Not published" : formatZar(value)}
+                        </span>
+                        {isLowest && (
+                          <span className="text-micro font-medium text-verify">Lowest</span>
+                        )}
+                      </dd>
+                      {typeof value === "number" && peak > 0 && (
+                        <div
+                          aria-hidden
+                          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-shell ring-1 ring-inset ring-line/45"
+                        >
+                          <span
+                            className={`block h-full origin-left rounded-full ${
+                              isLowest ? "bg-verify" : "bg-ink-subtle"
+                            }`}
+                            style={{
+                              width: `${Math.max((value / peak) * 100, value > 0 ? 4 : 0)}%`,
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </dl>
+            </motion.li>
           );
         })}
       </ul>
@@ -220,6 +346,7 @@ export function CompareTableCard({
           if (!Number.isFinite(bn)) return -1;
           return sortOrder === "excess-asc" ? an - bn : bn - an;
         });
+  const chargeRows = buildChargeRows(category, views);
   const diffRows = [...diff.differing, ...diff.shared.filter((row) => row.regulated)];
   const allRows = [...diff.differing, ...diff.shared];
   const canToggle = allRows.length > diffRows.length;
@@ -279,6 +406,7 @@ export function CompareTableCard({
           )}
         </div>
       </div>
+      <ChargeComparison rows={chargeRows} views={sortedViews} entranceDelay={arriveDelay} />
       {diff.differing.length > 0 && <TermComparison rows={diff.differing} views={sortedViews} />}
       {rows.length === 0 ? (
         <p className="px-2 pb-1 text-footnote text-ink-muted">
@@ -337,7 +465,9 @@ export function CompareTableCard({
                 return (
                   <tr
                     key={row.key}
-                    onClick={() => setPinnedRow((current) => (current === row.key ? null : row.key))}
+                    onClick={() =>
+                      setPinnedRow((current) => (current === row.key ? null : row.key))
+                    }
                     className={`group cursor-pointer transition-colors duration-micro ease-ui ${
                       pinned
                         ? "bg-accent-soft/55"

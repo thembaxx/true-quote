@@ -298,6 +298,63 @@ export function buildComparableOptions(
   return views;
 }
 
+/** One deductible or co-payment charge, read straight from the rate rows. */
+export interface ChargeRow {
+  key: string;
+  label: string;
+  /** One entry per compared option; null when the row publishes no rand amount. */
+  values: Record<string, number | null>;
+}
+
+function chargeValues(
+  ids: readonly string[],
+  read: (id: string) => number | undefined,
+): Record<string, number | null> {
+  return Object.fromEntries(ids.map((id) => [id, read(id) ?? null]));
+}
+
+/**
+ * The deductible and co-payment charges to show side-by-side for a category:
+ * the excess on an insurance claim, and the admission, GP and specialist
+ * co-payments a medical plan states as a rand amount. A field the rate row
+ * does not publish stays null (never zero), and a charge no option publishes
+ * is dropped. Other categories charge neither, so they get no rows.
+ */
+export function buildChargeRows(
+  category: Category,
+  views: readonly CompareOptionView[],
+): ChargeRow[] {
+  const ids = views.map((view) => view.id);
+  const rows: ChargeRow[] = [];
+
+  if (category === "insurance") {
+    rows.push({
+      key: "excessZar",
+      label: "Excess per claim",
+      values: chargeValues(ids, (id) => INSURANCE_PLANS.find((item) => item.id === id)?.excessZar),
+    });
+  } else if (category === "medical") {
+    const plan = (id: string) => MEDICAL_PLANS.find((item) => item.id === id);
+    rows.push({
+      key: "admissionCopayZar",
+      label: "Hospital admission co-payment",
+      values: chargeValues(ids, (id) => plan(id)?.admissionCopayZar),
+    });
+    rows.push({
+      key: "gpCopayZar",
+      label: "GP co-payment",
+      values: chargeValues(ids, (id) => plan(id)?.gpCopayZar),
+    });
+    rows.push({
+      key: "specialistCopayZar",
+      label: "Specialist co-payment",
+      values: chargeValues(ids, (id) => plan(id)?.specialistCopayZar),
+    });
+  }
+
+  return rows.filter((row) => Object.values(row.values).some((value) => typeof value === "number"));
+}
+
 /** Differing, shared and missing attributes across the given views, via the shared diff. */
 export function compareViews(views: readonly CompareOptionView[]) {
   return diffOptions(views.map((view) => view.option));
