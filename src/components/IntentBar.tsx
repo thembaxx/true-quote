@@ -45,6 +45,7 @@ import { duration, ease, press, spring } from "@/lib/motion";
 import { useVoice, VoiceSettings } from "./Voice";
 import { Sheet } from "./ui/Sheet";
 import { VoiceBloom } from "./VoiceBloom";
+import { DictationVisualizer } from "./DictationVisualizer";
 import { BET_PHOTO, BET_VOICE } from "@/lib/bets";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import {
@@ -1450,7 +1451,7 @@ export function IntentBar({
                       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={spring.snappy}
-                      className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(18.5rem,calc(100vw-2.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
+                      className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(19.5rem,calc(100vw-2.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
                     >
                       <div className="flex items-center gap-2 text-caption font-medium text-ink-muted">
                         <span
@@ -1462,9 +1463,13 @@ export function IntentBar({
                           <span />
                           <span />
                         </span>
-                        <span>
+                        <DictationVisualizer
+                          active={listening && !studio}
+                          phase={capture === "listening" ? "listening" : capture === "finishing" ? "finishing" : "opening"}
+                        />
+                        <span className="ms-auto">
                           {capture === "opening"
-                            ? "Starting microphone…"
+                            ? "Starting…"
                             : capture === "finishing"
                               ? "Finishing…"
                               : "Listening"}
