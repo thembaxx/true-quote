@@ -9,6 +9,7 @@ import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { DeskMenu } from "@/components/DeskMenu";
+import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -39,6 +40,7 @@ export function DeskHeader({
 }) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const reduce = useAppReducedMotion();
   const next = useRef<(() => void) | null>(null);
@@ -169,6 +171,10 @@ export function DeskHeader({
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onExitComplete={runNext}
+        onSettings={() => {
+          setMenuOpen(false);
+          setSettingsOpen(true);
+        }}
         profile={profile}
         onProfileChange={onProfileChange}
         onReplayOnboarding={onReplayOnboarding ? () => afterClose(onReplayOnboarding) : undefined}
@@ -178,6 +184,7 @@ export function DeskHeader({
           ) : undefined
         }
       />
+      <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </header>
   );
 }

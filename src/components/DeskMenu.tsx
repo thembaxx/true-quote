@@ -39,6 +39,7 @@ const DETAILS_DRAFT_KEY = "truequote.desk-details";
 
 /** Trust pages reachable from inside a conversation, kept beside Settings. */
 const HELP_LINKS: readonly { label: string; href: string }[] = [
+  { label: "Settings", href: "/settings" },
   { label: "How it works", href: "/help" },
   { label: "Data & privacy", href: "/data-usage" },
   { label: "Privacy Policy", href: "/privacy" },
@@ -300,6 +301,7 @@ export function DeskMenu({
   onProfileChange,
   onReplayOnboarding,
   onExitComplete,
+  onSettings,
   conversationTools,
 }: {
   open: boolean;
@@ -310,6 +312,8 @@ export function DeskMenu({
   onProfileChange: (profile: Profile) => void;
   /** Reopen the opening setup with the saved calibration pre-filled. */
   onReplayOnboarding?: () => void;
+  /** Open the settings drawer instead of navigating away. */
+  onSettings?: () => void;
 }) {
   const { mode, setMode } = useTheme();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -462,17 +466,35 @@ export function DeskMenu({
           <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="text-callout font-medium text-ink">{link.label}</span>
-                  <ArrowRight
-                    aria-hidden
-                    className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                    weight="bold"
-                  />
-                </Link>
+                {link.label === "Settings" && onSettings ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onSettings();
+                    }}
+                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <span className="text-callout font-medium text-ink">{link.label}</span>
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
+                      weight="bold"
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    href={link.href}
+                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <span className="text-callout font-medium text-ink">{link.label}</span>
+                    <ArrowRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
+                      weight="bold"
+                    />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
