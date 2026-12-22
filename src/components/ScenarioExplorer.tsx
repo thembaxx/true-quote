@@ -118,6 +118,7 @@ function Results({
   offers: InlineOffer[];
   value: string;
 }) {
+  const [month, setMonth] = useState(0);
   const care = input.kind === "medical" ? careScenarios(offers, value as MedicalScenario) : null;
   const claims = input.kind === "insurance" ? claimScenarios(input, offers, Number(value)) : null;
   const loans =
@@ -260,7 +261,7 @@ function Results({
                     labels={["Cost of credit", "Amount borrowed"]}
                   />
                   <Amount label="Total repayable" value={money(loan.next.totalRepayableZar)} />
-                  <BalanceChart key={value} points={loan.next.balanceTrend} />
+                  <BalanceChart points={loan.next.balanceTrend} month={month} onMonth={setMonth} />
                   <details>
                     <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-accent">
                       Payment breakdown <CaretDown aria-hidden />

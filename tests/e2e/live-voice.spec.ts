@@ -1,6 +1,54 @@
 import { test, expect } from "@playwright/test";
 import { openReady } from "./open-ready";
 
+test("explores medical events and claim costs from a saved voice comparison", async ({
+  page,
+  request,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const turns = [];
+  for (const input of [
+    { kind: "medical", adults: 1, children: 0, care: "gp_visit" },
+    { kind: "insurance", product: "car", ageYears: 34, sumInsuredZar: 200000, claims: 1 },
+  ]) {
+    const response = await request.post("/api/realtime/compare", { data: input });
+    const comparison = await response.json();
+    expect(comparison.rows.length).toBeGreaterThan(0);
+    turns.push({
+      id: "voice-" + input.kind,
+      role: "assistant",
+      metadata: { voice: { comparison } },
+      parts: [{ type: "text", text: comparison.title }],
+    });
+  }
+  await page.addInitScript((messages) => {
+    const id = "datedvoiceexampleseeded123456789";
+    sessionStorage.setItem("truequote.chat", id);
+    sessionStorage.setItem("truequote.messages." + id, JSON.stringify(messages));
+  }, turns);
+  await page.goto("/");
+  await openReady(page);
+  const widgets = page.getByRole("region", { name: "Live comparison" });
+  await expect(widgets).toHaveCount(2);
+  await widgets.nth(1).getByRole("button", { name: "2 claims" }).click();
+  await expect(widgets).toHaveCount(3);
+  await expect(widgets.last().getByText("Year including excess").first()).toBeVisible();
+  await widgets.first().getByText("Explore out-of-pocket costs").first().click();
+  await widgets
+    .first()
+    .getByRole("button", { name: /Hospital admission.*Example bill/i })
+    .first()
+    .click();
+  await expect(widgets).toHaveCount(4);
+  await expect(widgets.last().getByText("Medical aid pays").first()).toBeVisible();
+  await widgets
+    .last()
+    .getByRole("heading")
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.screenshot({ path: info.outputPath("care.png"), animations: "disabled" });
+});
+
 test("keeps text available without a browser audio stack", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "AudioContext", { value: undefined });
@@ -15,7 +63,7 @@ test("keeps text available without a browser audio stack", async ({ page }) => {
 
 test("live voice shares a scenario across speech, interruptions and touch, then releases the mic", async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.addInitScript(() => {
     if (!navigator.mediaDevices || !window.AudioContext) return;
@@ -30,6 +78,7 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   let sessions = 0;
   let audio = "";
   let touched = "";
+  let interruptConnection: () => void = () => {};
   await page.route("**/api/realtime*", async (route) => {
     if (route.request().method() === "POST") sessions++;
     await route.fulfill({
@@ -47,6 +96,7 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
     throw Error("No session");
   };
   await page.routeWebSocket("wss://generativelanguage.googleapis.com/**", (ws) => {
+    interruptConnection = () => void ws.close({ code: 1011, reason: "Temporary disconnect" });
     emit = (message) => ws.send(JSON.stringify(message));
     ws.onMessage((data) => {
       const msg = JSON.parse(data.toString());
@@ -114,8 +164,25 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   emit({ serverContent: { inputTranscription: { text: "Make it 48 months", finished: true } } });
   compare(48);
   await expect(chat.getByRole("heading", { name: /48 months/ })).toBeVisible();
+  const latest = chat.getByRole("region", { name: "Live comparison" }).last();
+  await latest.getByRole("button", { name: "Next balance" }).first().click();
+  const sliders = latest.getByRole("slider");
+  await expect(sliders.nth(1)).toHaveAttribute("aria-valuenow", "1");
+  await latest.getByRole("button", { name: "Compare side by side" }).click();
+  await latest.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("voice-widget.png"), animations: "disabled" });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
+  await latest.getByRole("button", { name: "Expand comparison" }).click();
+  const explorer = page.getByRole("dialog", { name: /48 months/ });
+  await expect(explorer).toBeVisible();
+  await expect(explorer.getByRole("button", { name: "End call" })).toBeVisible();
   emit({ serverContent: { turnComplete: true } });
-  await chat.getByRole("button", { name: "24 mo" }).last().click();
+  await explorer.getByRole("button", { name: "24 mo" }).click();
+  const updated = page.getByRole("dialog", { name: /24 months/ });
+  await expect(updated).toBeVisible();
+  await updated.getByRole("button", { name: "Close", exact: true }).click();
   await expect(chat.getByRole("heading", { name: /24 months/ })).toBeVisible();
   await expect.poll(() => touched).toContain('"termMonths":24');
   const track = () =>
@@ -127,6 +194,11 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
     );
   await bar.getByRole("button", { name: "Mute", exact: true }).click();
   await expect.poll(track).toBe("ended");
+  touched = "";
+  interruptConnection();
+  await expect.poll(() => touched, { timeout: 12000 }).toContain("reconnected");
+  await expect(bar.getByRole("button", { name: "Unmute" })).toBeEnabled();
+  expect(await track()).toBe("ended");
   await bar.getByRole("button", { name: "Unmute" }).click();
   await expect.poll(track).toBe("live");
   await bar.getByRole("button", { name: "End call" }).click();
@@ -143,7 +215,7 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   await openReady(page);
   await expect(widgets).toHaveCount(4);
   await expect(widgets.last().getByRole("heading", { name: /60 months/ })).toBeVisible();
-  expect(sessions).toBe(1);
+  expect(sessions).toBe(2);
   touched = "";
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   await expect(room).toBeHidden();

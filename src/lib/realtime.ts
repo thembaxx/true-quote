@@ -1,5 +1,5 @@
 export const liveModel = "gemini-3.1-flash-live-preview";
-export const callDuration = 5 * 60_000;
+export const callDuration = 10 * 60_000;
 export const careEvents = [
   "gp_visit",
   "specialist",

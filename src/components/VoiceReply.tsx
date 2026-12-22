@@ -7,10 +7,14 @@ import { LiveWidget } from "./LiveWidget";
 
 export default function VoiceReply({
   message,
+  previous,
+  latest,
   onAppend,
   busy,
 }: {
   message: UIMessage;
+  previous?: Comparison;
+  latest?: Comparison;
   onAppend: (turns: UIMessage[]) => void;
   busy: boolean;
 }) {
@@ -52,7 +56,12 @@ export default function VoiceReply({
       )}
       {note?.comparison && (
         <fieldset disabled={busy} className="min-w-0">
-          <LiveWidget result={note.comparison} adjust={adjust} />
+          <LiveWidget
+            result={note.comparison}
+            adjust={adjust}
+            previous={previous}
+            latest={latest}
+          />
         </fieldset>
       )}
       {status && <p role="status">{status}</p>}

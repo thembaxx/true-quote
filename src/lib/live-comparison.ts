@@ -45,7 +45,18 @@ const scenario = z
   })
   .strict();
 type Scenario = z.infer<typeof scenario>;
-type Row = InlineOffer & { details: Record<string, string>; balanceTrend?: BalancePoint[] };
+type Row = InlineOffer & {
+  details: Record<string, string>;
+  balanceTrend?: BalancePoint[];
+  split?: { kind: "care" | "claims"; personalZar: number; otherZar: number; totalZar: number };
+  repayableZar?: number;
+  coverage?: {
+    event: (typeof careEvents)[number];
+    label: string;
+    personalZar: number;
+    billZar: number;
+  }[];
+};
 export type LiveResult =
   | { error: string }
   | { input: Scenario; title: string; basis: string; notes: string[]; rows: Row[] };
@@ -84,7 +95,8 @@ export function compareLive(args: unknown): LiveResult {
       monthlyZar: o.monthlyPremiumZar,
       finePrintCatch: o.finePrintCatch,
     }));
-    const costs = care && careScenarios(offers, care);
+    const events = careEvents.map((event) => ({ event, costs: careScenarios(offers, event) }));
+    const costs = events.find((item) => item.event === care)?.costs;
     return finish(
       `Medical aid · ${input.adults} ${input.adults === 1 ? "adult" : "adults"}, ${input.children} ${input.children === 1 ? "child" : "children"}`,
       "monthly premium",
@@ -96,11 +108,39 @@ export function compareLive(args: unknown): LiveResult {
           details["Estimated out of pocket · " + care?.replaceAll("_", " ")] = money(
             cost.outOfPocketZar,
           );
-        return { ...o, details };
+        return {
+          ...o,
+          coverage: events.flatMap(({ event, costs }) => {
+            const estimate = costs[i];
+            return estimate
+              ? [
+                  {
+                    event,
+                    label: estimate.scenario,
+                    personalZar: estimate.outOfPocketZar,
+                    billZar: estimate.typicalCostZar,
+                  },
+                ]
+              : [];
+          }),
+          details,
+          ...(cost && {
+            split: {
+              kind: "care" as const,
+              personalZar: cost.outOfPocketZar,
+              otherZar: cost.medicalAidPaysZar,
+              totalZar: cost.typicalCostZar,
+            },
+          }),
+        };
       }),
     );
   }
   if (kind === "insurance") {
+    if (input.product === "life" && claims !== undefined)
+      return {
+        error: "A claim-count scenario isn’t available for life cover. Compare premiums instead.",
+      };
     const p = insuranceSearchSchema.safeParse(query);
     if (!p.success) return missing(p.error);
     const result = searchInsurance(p.data);
@@ -129,7 +169,18 @@ export function compareLive(args: unknown): LiveResult {
           details["Combined excess"] = money(cost.excess);
           details["Year including excess"] = money(cost.year);
         }
-        return { ...o, details };
+        return {
+          ...o,
+          details,
+          ...(cost && {
+            split: {
+              kind: "claims" as const,
+              personalZar: cost.excess,
+              otherZar: q.annualPremiumZar,
+              totalZar: cost.year,
+            },
+          }),
+        };
       }),
     );
   }
@@ -167,6 +218,7 @@ export function compareLive(args: unknown): LiveResult {
         name: o.product,
         monthlyZar: o.monthlyPaymentZar,
         balanceTrend: o.balanceTrend,
+        repayableZar: o.totalRepayableZar,
         finePrintCatch: `Monthly fee ${money(o.monthlyFeeZar)}. ${o.finePrintCatch}`,
         details: {
           "Months to settle": String(o.monthsToSettle),
@@ -194,6 +246,7 @@ export function compareLive(args: unknown): LiveResult {
       name: o.product,
       monthlyZar: o.monthlyTotalZar,
       balanceTrend: o.balanceTrend,
+      repayableZar: o.totalRepayableZar,
       finePrintCatch:
         ("initiationFeeZar" in o
           ? `Initiation fee ${money(o.initiationFeeZar)}. Monthly service fee ${money(o.monthlyServiceFeeZar)}. `

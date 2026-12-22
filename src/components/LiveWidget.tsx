@@ -9,6 +9,7 @@ import { readRand, terms } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 import { spring } from "@/lib/motion";
 import { Sheet } from "./ui/Sheet";
+import { ProviderTile } from "./ui/ProviderMark";
 import { useAppReducedMotion } from "./motion/primitives";
 
 const button =
@@ -27,15 +28,23 @@ function haptic() {
 }
 
 export function LiveWidget({
-  result,
+  result: original,
+  setDock,
+  latest,
   previous,
   adjust,
 }: {
   result: Comparison;
+  setDock?: (node: HTMLDivElement | null) => void;
+  latest?: Comparison;
   previous?: Comparison;
   adjust: (input: Comparison["input"]) => void;
 }) {
+  const [opened, setOpened] = useState<{ at?: Comparison } | null>(null);
+  const expanded = !!opened;
+  const result = opened && latest && latest !== opened.at ? latest : original;
   const { input, rows } = result;
+  const [month, setMonth] = useState(0);
   const reduceMotion = useAppReducedMotion();
   const choices = input.kind === "credit" ? terms.personal.choices : terms.home.choices;
   const cardField =
@@ -46,10 +55,9 @@ export function LiveWidget({
         : null;
   const [amount, setAmount] = useState("");
   const [sideBySide, setSideBySide] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const expandRef = useRef<HTMLButtonElement>(null);
   const rand = readRand(amount);
-  const delta = comparisonDelta(previous, result);
+  const delta = comparisonDelta(result === original ? previous : original, result);
 
   function triggerAdjust(next: Comparison["input"]) {
     haptic();
@@ -60,31 +68,19 @@ export function LiveWidget({
     const compareGrid =
       sideBySide && rows.length > 1
         ? inSheet
-          ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          : "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible"
+          ? "flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-3"
+          : "flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2"
         : "grid gap-0";
     return (
-      <div className="grid gap-3">
-        {delta && (
-          <motion.div
-            key={`${delta.change}-${delta.diffLabel}`}
-            initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={spring.snappy}
-            data-live-delta=""
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-input bg-accent-soft px-3 py-2 text-footnote text-ink"
-          >
-            <span className="font-semibold text-accent tabular-nums">{delta.diffLabel}</span>
-            {delta.change && <span className="text-ink-muted">{delta.change}</span>}
-          </motion.div>
-        )}
+      <div className="grid min-w-0 gap-3 text-body">
         {input.budgetZar !== undefined && (
-          <p className="text-footnote text-ink-muted">
+          <p className="text-ink-muted">
             Monthly budget {formatZar(input.budgetZar)}. Check each amount against your budget.
           </p>
         )}
         <div className="flex flex-wrap gap-2">
           {input.kind === "insurance" &&
+            input.product !== "life" &&
             [0, 1, 2, 3].map((claims) => (
               <button
                 type="button"
@@ -162,20 +158,55 @@ export function LiveWidget({
             ))}
           </details>
         )}
-        <div className={compareGrid}>
+        {input.kind === "insurance" && input.claims !== undefined && (
+          <p className="text-ink-muted">
+            Annual premium plus the full excess for each claim. Excludes payouts.
+          </p>
+        )}
+        {input.kind === "medical" && input.care && (
+          <p className="text-ink-muted">
+            {rows[0]?.coverage?.find((item) => item.event === input.care)?.label ??
+              input.care.replaceAll("_", " ")}{" "}
+            · First event of the year. Premiums are separate.
+          </p>
+        )}
+        {sideBySide && rows.length > 1 && (
+          <p className="text-ink-muted">
+            Swipe across offers
+            {rows[0].balanceTrend?.length ? ". Move one chart to update all balances" : ""}.
+          </p>
+        )}
+        <div className={compareGrid + " relative w-full [contain:inline-size]"}>
           {rows.map((row) => (
             <article
               key={row.productId}
               className={
                 sideBySide && rows.length > 1
-                  ? "grid min-w-[min(82vw,18rem)] snap-start content-start gap-2 rounded-card border border-line bg-shell p-4 sm:min-w-0"
+                  ? "grid min-w-0 shrink-0 grow basis-[min(84%,18rem)] snap-start content-start gap-3 border-t border-line py-4 pr-3"
                   : "grid gap-2 border-t border-line py-4"
               }
             >
-              <h4 className="font-semibold">
-                {row.provider} · {row.name}
+              <h4 className="flex items-center gap-2 font-semibold">
+                <ProviderTile name={row.provider} size="sm" />
+                <span>
+                  {row.provider} · {row.name}
+                </span>
               </h4>
               <p className="border-l-2 border-line-strong pl-3">{row.finePrintCatch}</p>
+              {delta && row === rows[0] && (
+                <motion.div
+                  data-live-delta=""
+                  className="grid gap-1 rounded-input bg-accent-soft px-3 py-2"
+                  initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={spring.snappy}
+                >
+                  {delta.change && <span>{delta.change}</span>}
+                  <strong className="tabular-nums">{delta.diffLabel}</strong>
+                  {delta.impact && <span>{delta.impact}</span>}
+                </motion.div>
+              )}
+              {row.split && <CostSplit split={row.split} />}
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <motion.strong
                   key={row.monthlyZar}
@@ -188,15 +219,58 @@ export function LiveWidget({
                 </motion.strong>
                 <span className="text-ink-muted">{result.basis}</span>
               </div>
-              <dl>
-                {Object.entries(row.details).map(([label, value]) => (
-                  <div className="flex flex-wrap justify-between gap-x-3 py-1" key={label}>
-                    <dt>{label}</dt>
-                    <dd className="font-semibold tabular-nums">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {!!row.balanceTrend?.length && <BalanceChart points={row.balanceTrend} />}
+              {!row.split && (
+                <dl>
+                  {Object.entries(row.details).map(([label, value]) => (
+                    <div className="flex flex-wrap justify-between gap-x-3 py-1" key={label}>
+                      <dt>{label}</dt>
+                      <dd className="font-semibold tabular-nums">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {!!row.balanceTrend?.length && (
+                <BalanceChart points={row.balanceTrend} month={month} onMonth={setMonth} />
+              )}
+              {!!row.coverage?.length && (
+                <details className="border-t border-line">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                    Explore out-of-pocket costs
+                  </summary>
+                  <p className="mb-2 text-ink-muted">
+                    Each example assumes the first event of the year. Check network rules and
+                    benefit limits. Pick an event to compare all plans.
+                  </p>
+                  {row.coverage.map((item) => (
+                    <button
+                      key={item.event}
+                      type="button"
+                      aria-pressed={input.care === item.event}
+                      className="grid min-h-14 w-full gap-2 rounded-control px-2 py-3 text-left aria-pressed:bg-inset"
+                      onClick={() => triggerAdjust({ ...input, care: item.event })}
+                    >
+                      <span className="flex flex-wrap justify-between gap-x-2">
+                        <span>{item.label}</span>
+                        <strong className="tabular-nums">{formatZar(item.personalZar)}</strong>
+                      </span>
+                      <span
+                        aria-hidden
+                        className="h-1.5 overflow-hidden rounded-full bg-accent-soft"
+                      >
+                        <motion.span
+                          className="block h-full origin-left rounded-full bg-accent-fill"
+                          initial={false}
+                          animate={{
+                            scaleX: item.billZar > 0 ? item.personalZar / item.billZar : 0,
+                          }}
+                          transition={reduceMotion ? { duration: 0 } : spring.snappy}
+                        />
+                      </span>
+                      <span className="text-ink-muted">Example bill {formatZar(item.billZar)}</span>
+                    </button>
+                  ))}
+                </details>
+              )}
             </article>
           ))}
         </div>
@@ -205,7 +279,7 @@ export function LiveWidget({
   }
 
   return (
-    <section aria-label="Live comparison" className="grid gap-3">
+    <section aria-label="Live comparison" className="grid min-w-0 gap-3">
       <div className="flex items-start justify-between gap-2">
         <h3 className="min-w-0 text-title-2 font-semibold tracking-tight">{result.title}</h3>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -236,23 +310,67 @@ export function LiveWidget({
             title="Expand comparison"
             onClick={() => {
               haptic();
-              setExpanded(true);
+              setOpened({ at: latest });
             }}
           >
             <ArrowsOutSimple aria-hidden className="size-5" weight="bold" />
           </button>
         </div>
       </div>
-      {renderBody(false)}
+      {!expanded && renderBody(false)}
       <Sheet
         open={expanded}
+        wide
+        footer={setDock ? <div className="mx-auto max-w-[36rem]" ref={setDock} /> : undefined}
         snap="full"
         title={result.title}
         returnFocus={() => expandRef.current}
-        onClose={() => setExpanded(false)}
+        onClose={() => setOpened(null)}
       >
-        <div className="mx-auto max-w-[60rem] pb-6">{renderBody(true)}</div>
+        <div className="mx-auto max-w-[60rem] pb-6">
+          {rows.length > 1 && (
+            <button
+              type="button"
+              className={button + " mb-3"}
+              aria-pressed={sideBySide}
+              onClick={() => setSideBySide((value) => !value)}
+            >
+              {sideBySide ? "Stack comparison" : "Compare side by side"}
+            </button>
+          )}
+          {renderBody(true)}
+        </div>
       </Sheet>
     </section>
+  );
+}
+
+function CostSplit({ split }: { split: NonNullable<Comparison["rows"][number]["split"]> }) {
+  const reduce = useAppReducedMotion();
+  const care = split.kind === "care";
+  const share = split.totalZar > 0 ? split.personalZar / split.totalZar : 0;
+  return (
+    <div className="grid gap-2 py-2 tabular-nums" data-cost-split={split.kind}>
+      <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
+        <span>{care ? "You pay" : "Combined excess"}</span>
+        <span>{formatZar(split.personalZar)}</span>
+      </div>
+      <div aria-hidden className="h-3 overflow-hidden rounded-full bg-accent-soft">
+        <motion.div
+          initial={reduce ? false : { scaleX: 0 }}
+          animate={{ scaleX: share }}
+          transition={reduce ? { duration: 0 } : spring.gentle}
+          className="h-full origin-left rounded-full bg-accent-fill"
+        />
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-2">
+        <span>{care ? "Medical aid pays" : "Annual premium"}</span>
+        <span>{formatZar(split.otherZar)}</span>
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-2 border-t border-line pt-2 font-semibold">
+        <span>{care ? "Typical event cost" : "Year including excess"}</span>
+        <span>{formatZar(split.totalZar)}</span>
+      </div>
+    </div>
   );
 }

@@ -3,11 +3,11 @@ import type { LiveResult } from "./live-comparison";
 import { liveConfig } from "./realtime";
 import { readableText } from "./reply-text";
 import { userFacingText } from "./intake";
-import { formatZar } from "./engine/money";
+import { formatZar, toCents, toZar } from "./engine/money";
 
 export type CaptionSegment = { text: string; figure: boolean };
 const FIGURE_RE =
-  /(\bR\s?\d{1,3}(?:[\s,\u00a0]\d{3})*(?:[.,]\d{1,2})?|\bR\s?\d+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?%|\b\d+\s?(?:months?|mo|years?|yrs?)\b)/gi;
+  /(\bR\s?(?:\d{1,3}(?:[\s,\u00a0]\d{3})+|\d+)(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?%|\b\d+\s?(?:months?|mo|years?|yrs?)\b)/gi;
 
 /** Splits live caption text into plain runs and spoken financial figures. */
 export function captionSegments(text: string): CaptionSegment[] {
@@ -25,6 +25,7 @@ export function captionSegments(text: string): CaptionSegment[] {
 }
 
 export type ComparisonDelta = {
+  impact?: string;
   change: string;
   beforeMonthlyZar: number;
   afterMonthlyZar: number;
@@ -38,8 +39,8 @@ export function comparisonDelta(
   current: Comparison,
 ): ComparisonDelta | null {
   if (!previous || previous.input.kind !== current.input.kind) return null;
-  const before = previous.rows[0];
   const after = current.rows[0];
+  const before = previous.rows.find((row) => row.productId === after?.productId);
   if (!before || !after) return null;
   const changes: string[] = [];
   const prev = previous.input;
@@ -73,12 +74,26 @@ export function comparisonDelta(
   ) {
     changes.push(`${formatZar(prev.desiredLimitZar)} → ${formatZar(next.desiredLimitZar)} limit`);
   }
-  const diff = after.monthlyZar - before.monthlyZar;
-  if (!changes.length && diff === 0) return null;
+  const difference = (a: number, b: number) => toZar(toCents(a) - toCents(b));
+  const diff = difference(after.monthlyZar, before.monthlyZar);
+  const impact = (amount: number, label: string) =>
+    amount === 0
+      ? undefined
+      : formatZar(Math.abs(amount)) + (amount > 0 ? " more " : " less ") + label;
+  let detail: string | undefined;
+  if (after.repayableZar !== undefined && before.repayableZar !== undefined)
+    detail = impact(difference(after.repayableZar, before.repayableZar), "repaid overall");
+  if (after.split && before.split?.kind === after.split.kind)
+    detail = impact(
+      difference(after.split.personalZar, before.split.personalZar),
+      after.split.kind === "care" ? "out of pocket" : "in excess for the year",
+    );
+  if (!changes.length && diff === 0 && !detail) return null;
   const diffLabel =
     diff === 0 ? "Same monthly amount" : `${diff > 0 ? "+" : "−"}${formatZar(Math.abs(diff))}/mo`;
   return {
     change: changes.join(" · "),
+    impact: detail,
     beforeMonthlyZar: before.monthlyZar,
     afterMonthlyZar: after.monthlyZar,
     diffMonthlyZar: diff,

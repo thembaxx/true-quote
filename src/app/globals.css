@@ -2482,6 +2482,32 @@ html:has([data-lite]) .working-change {
   z-index: 10;
   padding-block: 0.4rem 0.65rem;
 }
+.desk-stage[data-in-call][data-welcome] .desk-welcome > :not(.welcome-composer) {
+  display: none;
+}
+.desk-stage[data-in-call][data-welcome] .desk-welcome {
+  padding: 0;
+  margin: 0;
+}
+.desk-stage[data-in-call][data-welcome] .welcome-composer {
+  position: fixed;
+  inset-inline: 0.75rem;
+  bottom: env(safe-area-inset-bottom);
+  margin-inline: auto;
+  max-width: 36rem;
+}
+.desk-stage[data-in-call][data-welcome] #comparison {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1rem 1rem calc(14rem + env(safe-area-inset-bottom));
+}
+[data-live-turns] > :is([data-answer], [data-user-turn]) {
+  scroll-margin-top: 5rem;
+}
+[data-live-voice-bar] .voice-bloom {
+  width: 100%;
+}
 .desk-stage .composer-focus-ring {
   border-radius: 2rem;
   background: color-mix(in srgb, var(--color-shell) 94%, transparent);

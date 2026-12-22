@@ -41,7 +41,6 @@ const examples = {
 export function EmptyState({
   composer,
   ready = true,
-  _lastAsk,
   recent,
 }: {
   ready?: boolean;

@@ -1338,8 +1338,9 @@ export function IntentBar({
               halted={halted}
               onSave={onVoiceMessages}
               onSnapshot={onLiveSnapshot}
-              onEnd={() => {
+              onEnd={(close) => {
                 setLive(false);
+                setStudio(!close);
                 onLiveSnapshot?.(null);
                 requestAnimationFrame(() => (studioOpener.current ?? fieldRef.current)?.focus());
               }}

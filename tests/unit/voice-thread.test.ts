@@ -94,6 +94,7 @@ it("keeps late caption fragments on their original turn and drops aborted reques
 });
 
 it("highlights spoken ZAR figures, percentages and terms in live captions", () => {
+  expect(captionSegments("R50000.25")).toEqual([{ text: "R50000.25", figure: true }]);
   expect(captionSegments("That is R50 000 at 11.75% over 36 months.")).toEqual([
     { text: "That is ", figure: false },
     { text: "R50 000", figure: true },
@@ -113,5 +114,26 @@ it("computes factual deltas only between consecutive same-kind comparisons", () 
   expect(delta).not.toBeNull();
   expect(delta?.change).toBe("48 mo → 24 mo");
   expect(delta?.diffMonthlyZar).toBeGreaterThan(0);
+  expect(delta?.impact).toContain("less repaid overall");
+  expect(
+    comparisonDelta(
+      { ...longer, rows: longer.rows.filter((r) => r.productId !== short.rows[0].productId) },
+      short,
+    ),
+  ).toBeNull();
   expect(comparisonDelta(undefined, short)).toBeNull();
+});
+
+it("shows the cost split for one event and the annual effect of full excesses", () => {
+  const cover = { kind: "insurance", product: "car", ageYears: 34, sumInsuredZar: 200000 };
+  const first = compareLive({ ...cover, claims: 1 });
+  const next = compareLive({ ...cover, claims: 2 });
+  const care = compareLive({ kind: "medical", adults: 1, children: 0, care: "hospital_admission" });
+  if ("error" in first || "error" in next || "error" in care) throw Error("Expected comparisons");
+  for (const row of [...care.rows, ...next.rows]) {
+    const split = row.split!;
+    expect(split.personalZar + split.otherZar).toBeCloseTo(split.totalZar, 2);
+  }
+  expect(next.rows[0].split?.personalZar).toBe(first.rows[0].split!.personalZar * 2);
+  expect(comparisonDelta(first, next)?.impact).toContain("excess");
 });

@@ -50,6 +50,7 @@ export function Sheet({
   hideHeaderTitle = false,
   compactHeader = false,
   sidebar = false,
+  wide = false,
   footer,
 }: {
   open: boolean;
@@ -70,6 +71,7 @@ export function Sheet({
   /** Let the sticky title double as the mobile drag handle. */
   compactHeader?: boolean;
   sidebar?: boolean;
+  wide?: boolean;
   /** Pinned action bar at the sheet's foot, below the scroll area, so the
    * primary action stays reachable at any scroll depth. */
   footer?: ReactNode;
@@ -260,7 +262,7 @@ export function Sheet({
                   opener.focus();
                 }
               }}
-              className="fixed inset-x-0 bottom-0 top-auto z-50 mx-auto my-0 flex w-full max-w-[600px] flex-col border-0 bg-transparent p-0 shadow-none outline-none outline-transparent sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4"
+              className={`fixed inset-x-0 bottom-0 top-auto z-50 mx-auto my-0 flex w-full ${wide ? "max-w-[1056px]" : "max-w-[600px]"} flex-col border-0 bg-transparent p-0 shadow-none outline-none outline-transparent sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4`}
               data-snap={snap}
               data-sidebar={sidebar || undefined}
               style={{ outline: "none" }}

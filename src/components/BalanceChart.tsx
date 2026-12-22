@@ -6,14 +6,32 @@ import { formatZar as money, type BalancePoint } from "@/lib/engine/money";
 import { spring } from "@/lib/motion";
 import { useAppReducedMotion } from "./motion/primitives";
 
-export function BalanceChart({ points }: { points: BalancePoint[] }) {
-  const [selected, setIndex] = useState(0);
+export function BalanceChart({
+  points,
+  month,
+  onMonth,
+}: {
+  points: BalancePoint[];
+  month?: number;
+  onMonth?: (value: number) => void;
+}) {
+  const [selected, setSelected] = useState(0);
   const reduceMotion = useAppReducedMotion();
   const last = points.length - 1;
-  const index = Math.min(selected, last);
   if (last < 1 || points[0].balanceZar <= 0) return null;
   const months = points.map((point) => Number(point.label.replace("Month ", "")));
   if (!months[last] || months.some((n) => !Number.isFinite(n))) return null;
+  const index =
+    month === undefined
+      ? Math.min(selected, last)
+      : months.reduce(
+          (best, m, i) => (Math.abs(m - month) < Math.abs(months[best] - month) ? i : best),
+          0,
+        );
+  function setIndex(i: number) {
+    setSelected(i);
+    onMonth?.(months[i]);
+  }
   const positions = points.map((p, i) => ({
     x: 6 + (288 * months[i]) / months[last],
     y: 6 + 78 * (1 - p.balanceZar / points[0].balanceZar),

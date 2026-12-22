@@ -18,11 +18,12 @@ import { Icon } from "@/components/ui/Icon";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
-import { voiceNote, forTextChat, settledMessages } from "@/lib/voice-thread";
+import { voiceNote, forTextChat, settledMessages, type Comparison } from "@/lib/voice-thread";
 import type { LiveSnapshot } from "@/components/LiveVoice";
-const VoiceReply = dynamic(() => import("@/components/VoiceReply"));
-const LiveInlineTurns = dynamic(() =>
-  import("@/components/LiveVoice").then((module) => module.LiveInlineTurns),
+const VoiceReply = dynamic(() => import("@/components/VoiceReply"), { loading: () => null });
+const LiveInlineTurns = dynamic(
+  () => import("@/components/LiveVoice").then((module) => module.LiveInlineTurns),
+  { ssr: false, loading: () => null },
 );
 
 // The reply surface (card registry, live panels, receipt) is only needed
@@ -1010,11 +1011,28 @@ function DeskSession({ switched }: { switched: boolean }) {
   // use that selection. Named offers, new prices and explicit references win.
   const welcomeOrigin = useRef<ReturnType<typeof captureWelcome>>(null);
   const [liveSnapshot, setLiveSnapshot] = useState<LiveSnapshot | null>(null);
+  const voiceComparisons = useMemo(() => {
+    const previous = new Map<string, Comparison>();
+    let latest: Comparison | undefined;
+    for (const message of messages) {
+      const comparison = voiceNote(message)?.comparison;
+      if (!comparison) continue;
+      if (latest) previous.set(message.id, latest);
+      latest = comparison;
+    }
+    return { previous, latest };
+  }, [messages]);
   useEffect(() => {
     if (!liveSnapshot?.turns.length) return;
-    requestAnimationFrame(() =>
-      document.getElementById("comparison")?.scrollIntoView({ block: "end" }),
-    );
+    const frame = requestAnimationFrame(() => {
+      if (!document.querySelector('[role="dialog"]'))
+        Array.from(
+          document.querySelectorAll("[data-live-turns] > :is([data-answer],[data-user-turn])"),
+        )
+          .at(-1)
+          ?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [liveSnapshot?.turns.length]);
   const appendVoice = useCallback(
     (turns: UIMessage[]) => {
@@ -1412,6 +1430,7 @@ function DeskSession({ switched }: { switched: boolean }) {
             )}
             <div
               data-welcome={!hasMessages || undefined}
+              data-in-call={!!liveSnapshot || undefined}
               data-lite={lite || undefined}
               data-large={large || undefined}
               data-contrast={contrast || undefined}
@@ -1589,6 +1608,8 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   {voiceNote(message) ? (
                                     <VoiceReply
                                       message={message}
+                                      previous={voiceComparisons.previous.get(message.id)}
+                                      latest={voiceComparisons.latest}
                                       onAppend={appendVoice}
                                       busy={busy}
                                     />
