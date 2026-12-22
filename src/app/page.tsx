@@ -14,6 +14,7 @@ import {
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowDown, Check, WarningCircle, X } from "@phosphor-icons/react";
+import { Icon } from "@/components/ui/Icon";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
@@ -44,6 +45,7 @@ const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
 import { BrandMark, Wordmark } from "@/components/brand";
+import { useDockHeight } from "@/hooks/useDockHeight";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
 import { captureWelcome, enterFirstTurn } from "@/components/motion/first-turn";
@@ -68,7 +70,7 @@ import {
 import { ReplyRecovery } from "@/components/ReplyRecovery";
 import { AskSelection } from "@/components/AskSelection";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
-import { changedSources, rateCardFor } from "@/lib/rate-history";
+import { changedSources } from "@/lib/rate-history";
 const LockQuoteSheet = dynamic(() =>
   import("@/components/LockQuoteSheet").then((m) => m.LockQuoteSheet),
 );
@@ -107,31 +109,15 @@ import {
 } from "@/lib/profile";
 import { readLastAsk, writeLastAsk } from "@/lib/last-ask";
 import { inferCategory, writeLastIntent } from "@/lib/last-intent";
-import {
-  calibrationToSearchParams,
-  ONBOARDING_DRAFT_KEY,
-  onboardingPrompt,
-  parseOnboardingParams,
-  readStoredOnboarding,
-  recordOnboardingMetric,
-  writeStoredOnboarding,
-  type OnboardingCalibration,
-  type OnboardingMetricEvent,
-} from "@/lib/onboarding";
+import { ONBOARDING_DRAFT_KEY } from "@/lib/onboarding";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
-import {
-  addSavedQuote,
-  groupSavedQuotes,
-  readSavedQuotes,
-  removeSavedQuote,
-  savedQuoteKey,
-  savedQuotesStorageKey,
-  updateSavedQuotes,
-  type SavedQuote,
-} from "@/lib/saved-quotes";
+import type { SavedQuote } from "@/lib/saved-quotes";
+import { savedQuoteKey } from "@/lib/saved-quotes";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import { useSavedQuotes } from "@/hooks/useSavedQuotes";
 import {
   clearAllSavedChecks,
   emptySavedChecksState,
@@ -316,9 +302,6 @@ const transport = new DeskTransport({
 
 const NO_SUBSCRIBE = () => () => {};
 
-/** Layout-effect measurement without the SSR warning. */
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 /** The profile fields an intake answer (or a stated value) is stored under. */
 function profileWithAnswers(current: Profile, answers: IntakeAnswers): Profile {
   const next: Profile = { ...current };
@@ -442,10 +425,22 @@ function DeskSession({ switched }: { switched: boolean }) {
   // The opening setup: shown until it is finished or skipped once on this
   // device, then only when replayed from Settings or when a link carries a
   // calibration in its URL (params win over the stored copy).
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [onboardingMode, setOnboardingMode] = useState<"first" | "replay">("first");
-  const [onboardingInitial, setOnboardingInitial] = useState<OnboardingCalibration | null>(null);
-  const [onboardingNonce, setOnboardingNonce] = useState(0);
+  const {
+    onboardingOpen,
+    onboardingInitial,
+    onboardingNonce,
+    onMetric,
+    completeOnboarding,
+    dismissOnboarding,
+    replayOnboarding,
+  } = useOnboarding({
+    chatId,
+    initialMessagesLength: initialMessages.length,
+    status,
+    setProfile,
+    dispatchRefineQuery,
+    dispatchFillIntent,
+  });
   const [retrying, setRetrying] = useState(false);
   const [lockError, setLockError] = useState<string | null>(null);
   const [haltedIds, setHaltedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -455,7 +450,6 @@ function DeskSession({ switched }: { switched: boolean }) {
   const [stoppedTurn, setStoppedTurn] = useState(false);
   const [whatIfOpen, setWhatIfOpen] = useState(false);
   const [online, setOnline] = useState(true);
-  const [saved, setSaved] = useState<SavedQuote[]>([]);
   // The last submitted ask, remembered on this device for the entry fast
   // path (see lib/last-ask): filled into the composer, never auto-sent.
   const [lastAsk, setLastAsk] = useState<string | null>(null);
@@ -498,9 +492,6 @@ function DeskSession({ switched }: { switched: boolean }) {
       if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
     };
   }, [lockOpen, saveToast]);
-  // Keep edits in memory if device storage refuses access during this session.
-  const savedRef = useRef<SavedQuote[]>([]);
-  const memoryOnly = useRef(false);
   // The evidence behind the quote that is open right now, kept so a saved quote can
   // be proposed again later against the same turn or the same live inputs.
   const quoteEvidence = useRef<LockEvidence | undefined>(undefined);
@@ -508,8 +499,17 @@ function DeskSession({ switched }: { switched: boolean }) {
   // Measured height of the sticky dock, so the main column's bottom padding
   // tracks the real dock (verdict, toasts, lock error, safe-area) instead of
   // the fixed pb-40/pb-48 guess that drifted whenever dock chrome appeared.
-  const dockRef = useRef<HTMLDivElement>(null);
-  const [dockHeight, setDockHeight] = useState(0);
+  const hasMessages = messages.length > 0;
+  const { dockRef, dockHeight } = useDockHeight(hasMessages);
+  const {
+    saved,
+    savedGroups,
+    saveQuote,
+    unsaveQuote,
+    keepOnlySaved,
+    restoreSavedQuote,
+    clearSaved,
+  } = useSavedQuotes({ quoteEvidence });
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
@@ -524,26 +524,6 @@ function DeskSession({ switched }: { switched: boolean }) {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
-  }, []);
-
-  // Read the current value even for delayed events from another tab.
-  useEffect(() => {
-    const refresh = (event?: StorageEvent) => {
-      if (
-        memoryOnly.current ||
-        (event && event.key !== null && event.key !== savedQuotesStorageKey())
-      )
-        return;
-      try {
-        savedRef.current = readSavedQuotes(window.localStorage);
-        setSaved(savedRef.current);
-      } catch {
-        // Storage may be unavailable in private mode.
-      }
-    };
-    refresh();
-    window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
   }, []);
 
   // The last-ask fast path reads the same device-wide store once after
@@ -596,153 +576,6 @@ function DeskSession({ switched }: { switched: boolean }) {
       // A refused store only costs the restored profile after a reload.
     }
   }, [profile, profileReady]);
-
-  // Decide once, as soon as the tab's chat id resolves, whether the opening
-  // setup is up: a calibration in the URL always opens it pre-filled;
-  // otherwise it opens until the person finishes or skips it once here.
-  const onboardingDecided = useRef(false);
-  useEffect(() => {
-    if (!chatId || onboardingDecided.current) return;
-    onboardingDecided.current = true;
-    try {
-      const fromParams = parseOnboardingParams(window.location.search);
-      const stored = readStoredOnboarding(window.localStorage);
-      /* oxlint-disable react/set-state-in-effect -- reading URL and device storage, not deriving state */
-      if (fromParams) {
-        // A link's calibration wins over any interrupted-setup draft.
-        try {
-          window.sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
-        } catch {
-          // A refused store only costs the stale draft this visit.
-        }
-        setOnboardingInitial(fromParams);
-        setOnboardingMode("replay");
-        setOnboardingOpen(true);
-      } else if (stored?.calibration) {
-        // First visit lands on the hero, not in the setup dialog: the
-        // value (composer + examples) shows before any calibration is
-        // asked for. The setup stays one tap away ("Set defaults first"
-        // on the entry screen, or Replay in Settings) and completing it
-        // is still an explicit dispatch. A stored calibration only
-        // pre-fills that opt-in flow; it never opens it uninvited.
-        setOnboardingInitial(stored.calibration);
-      }
-      /* oxlint-enable react/set-state-in-effect */
-    } catch {
-      // A refused store only costs the setup this visit; the prompt still works.
-    }
-  }, [chatId, initialMessages.length]);
-
-  // Local funnel counters only: counts, never answers, never leaves the device.
-  const recordMetric = useCallback((event: OnboardingMetricEvent) => {
-    try {
-      recordOnboardingMetric(window.localStorage, event);
-    } catch {
-      // A refused store only costs the counter for this visit.
-    }
-  }, []);
-
-  const completeOnboarding = useCallback(
-    (calibration: OnboardingCalibration) => {
-      recordMetric("completed");
-      try {
-        writeStoredOnboarding(window.localStorage, { done: true, calibration });
-      } catch {
-        // The mirror in memory still carries the setup for this page view.
-      }
-      try {
-        window.history.replaceState(
-          null,
-          "",
-          `/?${calibrationToSearchParams(calibration).toString()}`,
-        );
-      } catch {
-        // A refused history write only costs the shareable snapshot.
-      }
-      setOnboardingInitial(calibration);
-      setOnboardingOpen(false);
-      if (calibration.category === "medical") {
-        setProfile((current) => ({
-          ...current,
-          adults: calibration.adults,
-          children: calibration.children,
-        }));
-      }
-      // Finishing the setup is an explicit "show me quotes": run it straight
-      // away, the first-value moment. While a stream is running the refine
-      // channel would drop it, so fall back to filling the composer instead.
-      // (Entry chips and links stay fill-only: nobody tapped a commit there.)
-      const prompt = onboardingPrompt(calibration);
-      if (status === "streaming" || status === "submitted") {
-        dispatchFillIntent(prompt);
-        // The dialog makes the background inert until it unmounts, so the focus
-        // lands on the composer after the close renders.
-        window.requestAnimationFrame(() => document.getElementById("intent")?.focus());
-      } else {
-        dispatchRefineQuery(prompt);
-      }
-    },
-    [recordMetric, status],
-  );
-
-  const dismissOnboarding = useCallback(() => {
-    recordMetric("skipped");
-    setOnboardingOpen(false);
-    if (onboardingMode === "first") {
-      // Skipping once marks the setup done on this device. Any calibration
-      // already kept rides along untouched; a mid-replay abort writes nothing.
-      try {
-        const stored = readStoredOnboarding(window.localStorage);
-        writeStoredOnboarding(window.localStorage, {
-          done: true,
-          calibration: stored?.calibration ?? onboardingInitial,
-        });
-      } catch {
-        // Nothing else to mark.
-      }
-    }
-    window.requestAnimationFrame(() => document.getElementById("intent")?.focus());
-  }, [onboardingInitial, onboardingMode, recordMetric]);
-
-  const replayOnboarding = useCallback(() => {
-    let initial = onboardingInitial;
-    try {
-      initial =
-        parseOnboardingParams(window.location.search) ??
-        readStoredOnboarding(window.localStorage)?.calibration ??
-        initial;
-    } catch {
-      // The in-memory copy is enough for this page view.
-    }
-    setOnboardingInitial(initial);
-    setOnboardingMode("replay");
-    setOnboardingNonce((nonce) => nonce + 1);
-    setOnboardingOpen(true);
-  }, [onboardingInitial]);
-
-  const commitSaved = useCallback((edit: (latest: SavedQuote[]) => SavedQuote[]) => {
-    const commit = () => {
-      let next: SavedQuote[] | null = null;
-      if (!memoryOnly.current) {
-        try {
-          next = updateSavedQuotes(window.localStorage, edit);
-        } catch {
-          // Access to localStorage itself can throw.
-        }
-      }
-      if (!next) {
-        memoryOnly.current = true;
-        next = edit(savedRef.current);
-      }
-      savedRef.current = next;
-      setSaved(next);
-    };
-    if (navigator.locks) {
-      void navigator.locks.request(savedQuotesStorageKey(), commit).catch(commit);
-    } else {
-      commit();
-    }
-  }, []);
 
   // A half-streamed reply must never be saved as though it were the whole answer, so the
   // transcript is only written between turns, and a stopped reply is left out entirely.
@@ -1032,61 +865,12 @@ function DeskSession({ switched }: { switched: boolean }) {
   const closeQuote = useCallback(() => setLockOpen(false), []);
   const clearLockError = useCallback(() => setLockError(null), []);
 
-  // Saving keeps the snapshot the server approved, plus where it came from, so the
-  // shelf can show it beside another quote and propose it again with fresh evidence.
-  const saveQuote = useCallback(
-    (candidate: LockedQuote) => {
-      const evidence = quoteEvidence.current;
-      const snapshot = rateCardFor(candidate.productId)?.meta;
-      const entry: SavedQuote = {
-        productId: candidate.productId,
-        category: candidate.category,
-        provider: candidate.provider,
-        name: candidate.name,
-        monthlyZar: candidate.monthlyZar,
-        savedAt: Date.now(),
-        ...(candidate.finePrintCatch ? { finePrintCatch: candidate.finePrintCatch } : {}),
-        ...(candidate.riskLabel ? { riskLabel: candidate.riskLabel } : {}),
-        ...(typeof candidate.riskZar === "number" ? { riskZar: candidate.riskZar } : {}),
-        ...(snapshot
-          ? { rateCardVersion: snapshot.rateCardVersion, effectiveFrom: snapshot.effectiveFrom }
-          : {}),
-        ...(candidate.decisionId ? { decisionId: candidate.decisionId } : {}),
-        ...(evidence ? { evidence } : {}),
-      };
-      commitSaved((latest) => addSavedQuote(latest, entry));
-      setSaveToast({ key: savedQuoteKey(entry), provider: entry.provider, name: entry.name });
-    },
-    [commitSaved],
-  );
-
-  const unsaveQuote = useCallback(
-    (key: string) => commitSaved((latest) => removeSavedQuote(latest, key)),
-    [commitSaved],
-  );
-
-  const keepOnlySaved = useCallback(
-    (_keep: SavedQuote, drop: SavedQuote[]) => {
-      commitSaved((latest) =>
-        drop.reduce((list, quote) => removeSavedQuote(list, savedQuoteKey(quote)), latest),
-      );
-    },
-    [commitSaved],
-  );
-
   const undoSaveToast = useCallback(() => {
     if (!saveToast) return;
     unsaveQuote(saveToast.key);
     setSaveToast(null);
     if (saveToastTimer.current) clearTimeout(saveToastTimer.current);
   }, [saveToast, unsaveQuote]);
-
-  const restoreSavedQuote = useCallback(
-    (quote: SavedQuote) => commitSaved((latest) => addSavedQuote(latest, quote)),
-    [commitSaved],
-  );
-
-  const clearSaved = useCallback(() => commitSaved(() => []), [commitSaved]);
 
   // The ref is the current saved-check state even when a recording, a save and
   // a dismiss land in the same tick; an unchanged state writes nothing.
@@ -1138,8 +922,6 @@ function DeskSession({ switched }: { switched: boolean }) {
     },
     [openQuote],
   );
-
-  const savedGroups = useMemo(() => groupSavedQuotes(saved), [saved]);
 
   // What the conversation had stated by each assistant turn, latest statement
   // winning per field, so an intake card on that turn seeds from the person's
@@ -1546,7 +1328,6 @@ function DeskSession({ switched }: { switched: boolean }) {
     });
   }, [lite]);
 
-  const hasMessages = messages.length > 0;
   useLayoutEffect(() => {
     if (!hasMessages) return;
     enterFirstTurn(welcomeOrigin.current);
@@ -1572,40 +1353,11 @@ function DeskSession({ switched }: { switched: boolean }) {
     const node = last.item(last.length - 1);
     if (!node) return;
     const check = () =>
-      setAbove(
-        node.getBoundingClientRect().top >
-          window.innerHeight - (dockRef.current?.offsetHeight ?? 0),
-      );
+      setAbove(node.getBoundingClientRect().top > window.innerHeight - (dockHeight ?? 0));
     window.addEventListener("scroll", check, { passive: true });
     check();
     return () => window.removeEventListener("scroll", check);
-  }, [messages.length]);
-  useIsomorphicLayoutEffect(() => {
-    const dock = dockRef.current;
-    if (!hasMessages || !dock) {
-      setDockHeight(0);
-      return;
-    }
-    const measure = () => {
-      const next = Math.round(dock.getBoundingClientRect().height);
-      setDockHeight((prev) => (Math.abs(prev - next) > 1 ? next : prev));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(dock);
-    return () => observer.disconnect();
-  }, [hasMessages]);
-  // Sticky chrome already occupies its own height in normal flow. Reserve
-  // the measured clearance only for focus and scrollIntoView targets.
-  useEffect(() => {
-    if (!hasMessages) return;
-    const root = document.documentElement;
-    root.style.setProperty("--dock-clearance", dockHeight + 16 + "px");
-    return () => {
-      root.style.removeProperty("--dock-clearance");
-    };
-  }, [dockHeight, hasMessages]);
+  }, [messages.length, dockHeight]);
 
   const mainClass = hasMessages
     ? "desk-thread mx-auto flex w-full flex-1 flex-col outline-none"
@@ -1626,7 +1378,15 @@ function DeskSession({ switched }: { switched: boolean }) {
           lockError={lockError}
           onClearLockError={clearLockError}
           saved={saved}
-          onSave={saveQuote}
+          onSave={(quote) => {
+            const entry = saveQuote(quote);
+            if (entry)
+              setSaveToast({
+                key: savedQuoteKey(entry),
+                provider: entry.provider,
+                name: entry.name,
+              });
+          }}
           onUnsave={unsaveQuote}
         >
           <DeskScope busy={busy} latest={latestAssistant?.id}>
@@ -1946,11 +1706,11 @@ function DeskSession({ switched }: { switched: boolean }) {
                           {above && (
                             <button
                               type="button"
+                              aria-label="Jump to new answer"
                               className="mx-auto block min-h-11 rounded-full bg-shell px-4 text-body text-accent"
                               onClick={jumpToLatest}
                             >
-                              New answer below
-                              <ArrowDown aria-hidden className="inline size-4" weight="bold" />
+                              <Icon icon={ArrowDown} weight="bold" className="inline" />
                             </button>
                           )}
                           {branches.length > 1 && chatId && (
@@ -1997,7 +1757,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     aria-hidden
                                     className="grid size-5 shrink-0 place-items-center rounded-full bg-verify text-on-verify"
                                   >
-                                    <Check aria-hidden className="size-3" weight="bold" />
+                                    <Icon icon={Check} weight="bold" className="size-3" />
                                   </span>
                                   <ProviderTile name={saveToast.provider} size="md" />
                                   <p className="min-w-0 flex-1 text-footnote text-ink-muted">
@@ -2025,7 +1785,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     transition={spring.snappy}
                                     className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                   >
-                                    <X aria-hidden className="size-3.5" />
+                                    <Icon icon={X} className="size-3.5" />
                                   </motion.button>
                                 </motion.div>
                               )}
@@ -2041,10 +1801,10 @@ function DeskSession({ switched }: { switched: boolean }) {
                                   transition={spring.gentle}
                                   className="mb-2 flex items-start gap-2 rounded-row border border-warn/35 bg-warn-soft/70 px-4 py-3 text-footnote text-ink"
                                 >
-                                  <WarningCircle
-                                    className="mt-px size-4 shrink-0 text-warn"
-                                    aria-hidden
+                                  <Icon
+                                    icon={WarningCircle}
                                     weight="fill"
+                                    className="mt-px size-4 shrink-0 text-warn"
                                   />
                                   <span className="flex-1 text-pretty">{lockError}</span>
                                   <motion.button
@@ -2055,7 +1815,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                                     transition={spring.snappy}
                                     className="-mr-2 -my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn/15 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                   >
-                                    <X className="size-3.5" aria-hidden />
+                                    <Icon icon={X} className="size-3.5" />
                                   </motion.button>
                                 </motion.div>
                               )}
@@ -2144,7 +1904,7 @@ function DeskSession({ switched }: { switched: boolean }) {
                   initial={onboardingInitial}
                   onComplete={completeOnboarding}
                   onDismiss={dismissOnboarding}
-                  onMetric={recordMetric}
+                  onMetric={onMetric}
                 />
               )}
             </AnimatePresence>
