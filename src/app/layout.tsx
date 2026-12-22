@@ -142,6 +142,13 @@ export const viewport: Viewport = {
 const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 /**
+ * Applies saved display settings (large text, high contrast) before first
+ * paint, so nothing flashes from small to large or low to high contrast.
+ * Runs before hydration; suppressHydrationWarning on <html> covers it.
+ */
+const DISPLAY_SETTINGS_SCRIPT = `try{let s;try{s=JSON.parse(localStorage.getItem("truequote.settings"))}catch(e){s=null}if(s){if(s.largeText)document.documentElement.dataset.largeText="true";if(s.highContrast)document.documentElement.dataset.highContrast="true"}}catch(e){}`;
+
+/**
  * Keeps keystrokes typed before hydration. On a slow connection the composer
  * paints before its chunk loads; typing straight away lands in the native
  * textarea, but hydration commits the controlled value ("") over it and the
@@ -202,6 +209,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     >
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DISPLAY_SETTINGS_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DRAFT_CAPTURE_SCRIPT }} />
         <script
           nonce={nonce}

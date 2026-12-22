@@ -9,6 +9,7 @@ import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { DeskMenu } from "@/components/DeskMenu";
+import { NotificationBell } from "@/components/NotificationBell";
 import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -126,6 +127,7 @@ export function DeskHeader({
               </motion.button>
             </Tooltip>
           )}
+          <NotificationBell />
           <Tooltip label="History, settings and help">
             <motion.button
               type="button"

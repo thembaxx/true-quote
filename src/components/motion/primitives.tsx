@@ -40,6 +40,7 @@ import {
   type Variants,
 } from "motion/react";
 import { EASE_EDITORIAL, SPRING_TACTILE, STAGGER_FAST, duration } from "@/lib/motion";
+import { useReducedMotionFromSettings } from "@/lib/settings";
 
 export {
   EASE_EDITORIAL,
@@ -64,9 +65,10 @@ const subscribeHydration = () => () => {};
 export function useAppReducedMotion(): boolean {
   const fromConfig = useReducedMotionConfig();
   const fromMedia = useReducedMotion();
+  const fromSettings = useReducedMotionFromSettings();
   return useSyncExternalStore(
     subscribeHydration,
-    () => Boolean(fromConfig || fromMedia),
+    () => Boolean(fromConfig || fromMedia || fromSettings),
     () => false,
   );
 }

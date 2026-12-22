@@ -268,6 +268,31 @@
   --shadow-link-widget: none;
 }
 
+/* ---- Display settings -----------------------------------------------------
+ * `data-large-text` scales body/callout/footnote up one step so readers who
+ * need larger type get it without zooming (which breaks layout on some phones).
+ * `data-high-contrast` strengthens muted text and lines so nothing relies on
+ * low-contrast greys.
+ * -------------------------------------------------------------------- */
+
+[data-large-text="true"] {
+  --text-body: 1.25rem;
+  --text-callout: 1.125rem;
+  --text-footnote: 1.125rem;
+  --text-caption: 1rem;
+  --text-micro: 0.9375rem;
+}
+
+[data-high-contrast="true"] {
+  --color-ink-muted: var(--color-ink);
+  --color-ink-subtle: var(--color-ink-muted);
+  --color-line: var(--color-line-strong);
+  --contrast-14: var(--color-line-strong);
+  --contrast-23: var(--color-ink-muted);
+  --contrast-45: var(--color-ink-muted);
+  --contrast-70: var(--color-ink);
+}
+
 /* ---- shadcn bridge ------------------------------------------------------
  * shadcn primitives read generic names. Map them onto this project's
  * semantic tokens instead of importing the default theme, radius or font.

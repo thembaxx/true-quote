@@ -9,6 +9,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useVoice } from "@/components/Voice";
+import { useDisplaySettings, useSettings } from "@/lib/settings";
 import {
   defaultPlayback,
   providerNames,
@@ -18,20 +19,7 @@ import {
   type Provider,
 } from "@/lib/speech";
 
-const PREFS_KEY = "truequote.settings";
-
 type Tab = "voice" | "display" | "privacy" | "notifications";
-
-const DEFAULT_PREFS = {
-  reducedMotion: false,
-  largeText: false,
-  highContrast: false,
-  contactConsentDefault: false,
-  quoteReminders: false,
-  offerUpdates: false,
-};
-
-type Prefs = typeof DEFAULT_PREFS;
 
 export interface SettingsDrawerProps {
   open: boolean;
@@ -40,22 +28,9 @@ export interface SettingsDrawerProps {
 
 export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   const session = useVoice();
+  const { prefs, setPref } = useSettings();
+  const { setLargeText, setHighContrast } = useDisplaySettings();
   const [tab, setTab] = useState<Tab>("voice");
-  const [prefs, setPrefs] = useState<Prefs>(() => {
-    try {
-      const raw = window.localStorage.getItem(PREFS_KEY);
-      if (raw) return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<Prefs>) };
-    } catch {}
-    return DEFAULT_PREFS;
-  });
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch {}
-  }, [prefs]);
-
-  const toggle = (key: keyof typeof prefs) => setPrefs((p) => ({ ...p, [key]: !p[key] }));
 
   // ---- Voice tab state ----
   const [voiceOptions, setVoiceOptions] = useState<PlaybackOptions>(
@@ -211,7 +186,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
 
               <Toggle
                 checked={prefs.reducedMotion}
-                onChange={() => toggle("reducedMotion")}
+                onChange={() => setPref("reducedMotion", !prefs.reducedMotion)}
                 label="Reduce motion"
                 description="Animation becomes a short fade; nothing loops while you read."
               />
@@ -243,19 +218,19 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
             <div className="space-y-3">
               <Toggle
                 checked={prefs.reducedMotion}
-                onChange={() => toggle("reducedMotion")}
+                onChange={() => setPref("reducedMotion", !prefs.reducedMotion)}
                 label="Reduce motion"
                 description="Animation becomes a short fade; nothing loops while you read."
               />
               <Toggle
                 checked={prefs.largeText}
-                onChange={() => toggle("largeText")}
+                onChange={() => setLargeText(!prefs.largeText)}
                 label="Larger text"
                 description="Increases body text size across the desk."
               />
               <Toggle
                 checked={prefs.highContrast}
-                onChange={() => toggle("highContrast")}
+                onChange={() => setHighContrast(!prefs.highContrast)}
                 label="High contrast"
                 description="Stronger borders and colour separation."
               />
@@ -266,7 +241,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
             <div className="space-y-3">
               <Toggle
                 checked={prefs.contactConsentDefault}
-                onChange={() => toggle("contactConsentDefault")}
+                onChange={() => setPref("contactConsentDefault", !prefs.contactConsentDefault)}
                 label="Allow contact by default"
                 description="Opt-in. Contact never gates a comparison."
               />
@@ -283,13 +258,13 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
             <div className="space-y-3">
               <Toggle
                 checked={prefs.quoteReminders}
-                onChange={() => toggle("quoteReminders")}
+                onChange={() => setPref("quoteReminders", !prefs.quoteReminders)}
                 label="Quote reminders"
                 description="Reminders for quotes you are weighing."
               />
               <Toggle
                 checked={prefs.offerUpdates}
-                onChange={() => toggle("offerUpdates")}
+                onChange={() => setPref("offerUpdates", !prefs.offerUpdates)}
                 label="Offer updates"
                 description="Alerts when a saved quote's figures change."
               />

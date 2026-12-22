@@ -58,6 +58,7 @@ import { NewChatDrag } from "@/components/NewChatDrag";
 const ComparisonLibrary = dynamic(() =>
   import("@/components/ComparisonLibrary").then((m) => m.ComparisonLibrary),
 );
+import { NotificationGenerator } from "@/components/NotificationGenerator";
 import {
   activateDesk,
   consumeBranchTransition,
@@ -336,6 +337,7 @@ export default function QuoteDesk() {
   return (
     <QuoteDrop key={deskState.epoch}>
       <DeskSession switched={deskState.epoch > 0} branchTransition={deskState.transition} />
+      <NotificationGenerator />
     </QuoteDrop>
   );
 }
