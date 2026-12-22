@@ -32,11 +32,20 @@ import { SPRING_TACTILE, duration, ease, press, spring, staggerFastDelay } from 
 import { MobileDeckCard, StaggerDeck, useAppReducedMotion } from "@/components/motion/primitives";
 
 import { Tooltip } from "@/components/ui/Tooltip";
+import { Select } from "@/components/ui/Select";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { useInlineAnswerAbove } from "@/components/inline-answer-context";
 import { useIntake } from "@/components/quote-context";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { EmptyCollage } from "@/components/ui/EmptyCollage";
+import {
+  compareByDeductibleSort,
+  deductibleSortOptions,
+  deductibleValueFor,
+  deriveDeductibleMeta,
+  type DeductibleEntry,
+  type DeductibleSort,
+} from "@/lib/deductible";
 
 /**
  * Full-width blocks that may sit inside a section but are not deck cards:
@@ -73,6 +82,17 @@ function rankOf(child: ReactNode): number | undefined {
   const element = props.element as { props?: Record<string, unknown> } | undefined;
   const nested = element?.props?.rank;
   return typeof nested === "number" ? nested : undefined;
+}
+
+function numberPropOf(child: ReactNode, key: string): number | undefined {
+  if (!isValidElement(child)) return undefined;
+  const props = child.props as Record<string, unknown>;
+  if (typeof props[key] === "number" && Number.isFinite(props[key] as number)) {
+    return props[key] as number;
+  }
+  const element = props.element as { props?: Record<string, unknown> } | undefined;
+  const nested = element?.props?.[key];
+  return typeof nested === "number" && Number.isFinite(nested) ? nested : undefined;
 }
 
 /**
@@ -180,11 +200,15 @@ export function SectionGrid({
   const glideFrame = useRef<number | null>(null);
   const glidingRef = useRef(false);
   const filterButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const deductibleButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reducedMotion = useAppReducedMotion();
   const [active, setActive] = useState(0);
   // Provider-filter thumb: keyboard activation lands instantly (Segmented pattern).
   const [filterKeyboard, setFilterKeyboard] = useState(false);
+  const [deductibleKeyboard, setDeductibleKeyboard] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
+  const [maxDeductible, setMaxDeductible] = useState<number | null>(null);
+  const [sortOrder, setSortOrder] = useState<DeductibleSort>("default");
   // Wide-grid form, measured from the section itself (the container the CSS
   // breakpoint reads), so layout transitions follow the grid/deck switch
   // exactly rather than approximating it from the viewport.
@@ -228,7 +252,29 @@ export function SectionGrid({
     else document.getElementById("intent")?.focus();
   };
   const registerCard = useDeckRowRegistration(setRegisteredRows);
-  const sourceRows = selectedProvider === null ? registeredRows : baselineRows;
+  const hasFilterState = selectedProvider !== null || maxDeductible !== null;
+  const sourceRows = hasFilterState ? baselineRows : registeredRows;
+  const rowById = useMemo(
+    () => new Map(sourceRows.map((row) => [row.productId, row])),
+    [sourceRows],
+  );
+
+  const entryOf = useCallback(
+    (child: ReactNode): DeductibleEntry => {
+      const id = cardIdentityOf(child);
+      const row = id ? rowById.get(id) : undefined;
+      return {
+        id,
+        excessZar: numberPropOf(child, "excessZar") ?? row?.excessZar,
+        admissionCopayZar: numberPropOf(child, "admissionCopayZar") ?? row?.admissionCopayZar,
+        monthlyZar:
+          numberPropOf(child, "monthlyZar") ??
+          numberPropOf(child, "monthlyPremiumZar") ??
+          row?.monthlyZar,
+      };
+    },
+    [rowById],
+  );
 
   const providerOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -249,10 +295,36 @@ export function SectionGrid({
     return Array.from(counts, ([name, count]) => ({ name, count }));
   }, [items, sourceRows]);
 
+  const deckEntries = useMemo(() => {
+    const fromItems = items
+      .filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""))
+      .map(entryOf);
+    const hasPublished = fromItems.some(
+      (entry) => entry.excessZar !== undefined || entry.admissionCopayZar !== undefined,
+    );
+    if (hasPublished) return fromItems;
+    return sourceRows.map((row) => ({
+      id: row.productId,
+      excessZar: row.excessZar,
+      admissionCopayZar: row.admissionCopayZar,
+      monthlyZar: row.monthlyZar,
+    }));
+  }, [items, entryOf, sourceRows]);
+
+  const deductibleMeta = useMemo(() => deriveDeductibleMeta(deckEntries), [deckEntries]);
+  const activeMaxDeductible =
+    deductibleMeta &&
+    maxDeductible !== null &&
+    deductibleMeta.thresholds.some((threshold) => threshold.maxZar === maxDeductible)
+      ? maxDeductible
+      : null;
+  const activeSortOrder: DeductibleSort = deductibleMeta ? sortOrder : "default";
+
   const activeProvider =
     selectedProvider && providerOptions.some((option) => option.name === selectedProvider)
       ? selectedProvider
       : null;
+  const filtersActive = activeProvider !== null || activeMaxDeductible !== null;
   // One tab stop for the whole filter row (roving tabindex, arrows move);
   // it follows the focused pill, defaulting to the chosen provider or "All".
   const [filterFocusIndex, setFilterFocusIndex] = useState<number | null>(null);
@@ -262,13 +334,45 @@ export function SectionGrid({
       ? 0
       : Math.max(0, providerOptions.findIndex((option) => option.name === activeProvider) + 1));
 
+  const [deductibleFocusIndex, setDeductibleFocusIndex] = useState<number | null>(null);
+  const activeDeductibleIndex =
+    deductibleFocusIndex ??
+    (activeMaxDeductible === null || !deductibleMeta
+      ? 0
+      : Math.max(
+          0,
+          deductibleMeta.thresholds.findIndex((t) => t.maxZar === activeMaxDeductible) + 1,
+        ));
+
   const visibleItems = useMemo(() => {
-    if (!activeProvider) return items;
-    return items.filter((child) => {
-      const provider = providerOf(child);
-      return !provider || provider === activeProvider;
+    const filtered = items.filter((child) => {
+      const isDeck = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
+      if (activeProvider) {
+        const provider = providerOf(child);
+        if (provider && provider !== activeProvider) return false;
+      }
+      if (activeMaxDeductible !== null && deductibleMeta && isDeck) {
+        const value = deductibleValueFor(entryOf(child), deductibleMeta.kind);
+        if (value === undefined || value > activeMaxDeductible) return false;
+      }
+      return true;
     });
-  }, [items, activeProvider]);
+    if (activeSortOrder === "default" || !deductibleMeta) return filtered;
+    const deckCards: ReactElement[] = [];
+    const extras: ReactElement[] = [];
+    for (const child of filtered) {
+      if (NON_DECK_TYPES.has(elementTypeOf(child) ?? "")) extras.push(child);
+      else deckCards.push(child);
+    }
+    const sortedDeck = [...deckCards].sort((a, b) =>
+      compareByDeductibleSort(entryOf(a), entryOf(b), activeSortOrder, deductibleMeta.kind),
+    );
+    return [...sortedDeck, ...extras];
+  }, [items, activeProvider, activeMaxDeductible, activeSortOrder, deductibleMeta, entryOf]);
+  const visibleDeckCount = visibleItems.filter(
+    (child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""),
+  ).length;
+  const filteredEmpty = filtersActive && visibleDeckCount === 0;
 
   // Stable grid keys: a priced card follows its productId through a filter
   // or a reorder, so Motion can glide the same node to its new slot instead
@@ -360,7 +464,10 @@ export function SectionGrid({
   // odd card left alone in the last row is centred at a card's width instead
   // of stretching. Both follow the measured grid, not the window.
   const featuredIndex =
-    recordGrid && gridColumnCount > 1 && keyedVisibleItems.length > 1
+    recordGrid &&
+    gridColumnCount > 1 &&
+    keyedVisibleItems.length > 1 &&
+    activeSortOrder === "default"
       ? keyedVisibleItems.findIndex(({ child }) => {
           const rank = rankOf(child);
           if (rank !== undefined) return rank === 1;
@@ -501,20 +608,54 @@ export function SectionGrid({
       if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
       cancelGlide();
     };
-  }, [measureGridShape, syncDeckMetrics, cancelGlide, visibleItems.length, activeProvider]);
+  }, [
+    measureGridShape,
+    syncDeckMetrics,
+    cancelGlide,
+    visibleItems.length,
+    activeProvider,
+    activeMaxDeductible,
+    activeSortOrder,
+  ]);
 
-  const selectProvider = (next: string | null) => {
-    const resolved = next === activeProvider ? null : next;
-    if (resolved !== null && activeProvider === null) {
-      setBaselineRows(registeredRows);
-    }
-    setSelectedProvider(resolved);
+  const resetDeckScroll = () => {
     cancelGlide();
     activeRef.current = 0;
     setActive(0);
     if (scroller.current) {
       scroller.current.scrollLeft = 0;
     }
+  };
+
+  const selectProvider = (next: string | null) => {
+    const resolved = next === activeProvider ? null : next;
+    if (resolved !== null && !filtersActive) {
+      setBaselineRows(registeredRows);
+    }
+    setSelectedProvider(resolved);
+    resetDeckScroll();
+  };
+
+  const selectMaxDeductible = (next: number | null) => {
+    const resolved = next === activeMaxDeductible ? null : next;
+    if (resolved !== null && !filtersActive) {
+      setBaselineRows(registeredRows);
+    }
+    setMaxDeductible(resolved);
+    resetDeckScroll();
+  };
+
+  const selectSortOrder = (next: string) => {
+    setSortOrder(next as DeductibleSort);
+    resetDeckScroll();
+  };
+
+  const resetAllFilters = () => {
+    setSelectedProvider(null);
+    setMaxDeductible(null);
+    setFilterFocusIndex(0);
+    setDeductibleFocusIndex(0);
+    resetDeckScroll();
   };
 
   // Interruptible 200ms ease-in-out-strong glide for the Prev/Next buttons
@@ -912,6 +1053,151 @@ export function SectionGrid({
           </div>
         )}
 
+        {!wrapsGrid && deductibleMeta && items.length > 0 && (
+          <div className="flex flex-col gap-2 px-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div
+                role="group"
+                aria-label={deductibleMeta.filterLabel}
+                className="filter-row flex flex-wrap items-center gap-2"
+                onPointerDownCapture={() => setDeductibleKeyboard(false)}
+                onKeyDownCapture={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    setDeductibleKeyboard(true);
+                    return;
+                  }
+                  const count = deductibleMeta.thresholds.length + 1;
+                  if (count < 2) return;
+                  const from = deductibleButtonRefs.current.findIndex(
+                    (el) => el === document.activeElement,
+                  );
+                  if (from < 0) return;
+                  let next: number;
+                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    next = (from + 1) % count;
+                  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    next = (from - 1 + count) % count;
+                  } else if (event.key === "Home") {
+                    next = 0;
+                  } else if (event.key === "End") {
+                    next = count - 1;
+                  } else {
+                    return;
+                  }
+                  event.preventDefault();
+                  setDeductibleKeyboard(true);
+                  setDeductibleFocusIndex(next);
+                  const target = deductibleButtonRefs.current[next];
+                  target?.focus();
+                  target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                }}
+              >
+                <span className="mr-0.5 text-caption font-medium text-ink-muted">
+                  Max {deductibleMeta.shortLabel}
+                </span>
+                <motion.button
+                  ref={(el) => {
+                    deductibleButtonRefs.current[0] = el;
+                  }}
+                  type="button"
+                  tabIndex={activeDeductibleIndex === 0 ? 0 : -1}
+                  aria-pressed={activeMaxDeductible === null}
+                  onClick={() => {
+                    setDeductibleFocusIndex(0);
+                    selectMaxDeductible(null);
+                  }}
+                  whileTap={reducedMotion ? undefined : press}
+                  transition={spring.snappy}
+                  className={
+                    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                    (activeMaxDeductible === null
+                      ? "border-transparent text-canvas"
+                      : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                  }
+                >
+                  {activeMaxDeductible === null && (
+                    <motion.span
+                      layoutId={`deductible-filter-${filterId}`}
+                      aria-hidden
+                      transition={
+                        reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
+                      }
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>Any</span>
+                  </span>
+                </motion.button>
+                {deductibleMeta.thresholds.map((threshold, index) => {
+                  const selected = activeMaxDeductible === threshold.maxZar;
+                  return (
+                    <motion.button
+                      key={threshold.maxZar}
+                      ref={(el) => {
+                        deductibleButtonRefs.current[index + 1] = el;
+                      }}
+                      type="button"
+                      tabIndex={activeDeductibleIndex === index + 1 ? 0 : -1}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setDeductibleFocusIndex(index + 1);
+                        selectMaxDeductible(threshold.maxZar);
+                      }}
+                      whileTap={reducedMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className={
+                        "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                        (selected
+                          ? "border-transparent text-canvas"
+                          : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                      }
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId={`deductible-filter-${filterId}`}
+                          aria-hidden
+                          transition={
+                            reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
+                          }
+                          className="absolute inset-0 rounded-full bg-ink"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>{threshold.label}</span>
+                        <span
+                          className={
+                            "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
+                          }
+                        >
+                          {threshold.count}
+                        </span>
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+
+              <Select
+                label="Sort options"
+                className="w-full min-w-0 sm:w-52"
+                value={activeSortOrder}
+                onChange={selectSortOrder}
+                options={deductibleSortOptions(deductibleMeta.kind)}
+              />
+            </div>
+
+            {deductibleMeta.unpublishedCount > 0 && activeMaxDeductible !== null && (
+              <p className="text-caption text-ink-muted">
+                {deductibleMeta.unpublishedCount}{" "}
+                {deductibleMeta.unpublishedCount === 1 ? "option does" : "options do"} not publish a{" "}
+                {deductibleMeta.shortLabel} and{" "}
+                {deductibleMeta.unpublishedCount === 1 ? "is" : "are"} excluded by this limit.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Pop the placeholder out of flow on exit so the first card takes its
           place immediately while the skeleton fades over it. */}
         <AnimatePresence initial={false} mode="popLayout">
@@ -960,6 +1246,33 @@ export function SectionGrid({
               className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Adjust and ask again
+            </motion.button>
+          </motion.div>
+        ) : filteredEmpty ? (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={spring.gentle}
+            className="flex flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
+          >
+            <p className="text-body font-medium text-ink">
+              No options match
+              {activeProvider ? ` ${activeProvider}` : ""}
+              {activeProvider && activeMaxDeductible !== null ? " with" : ""}
+              {activeMaxDeductible !== null && deductibleMeta
+                ? ` ${deductibleMeta.shortLabel} up to ${activeMaxDeductible === 0 ? "R0" : formatZar(activeMaxDeductible)}`
+                : ""}
+              .
+            </p>
+            <motion.button
+              type="button"
+              onClick={resetAllFilters}
+              whileTap={reducedMotion ? undefined : press}
+              transition={spring.snappy}
+              className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Reset filters
             </motion.button>
           </motion.div>
         ) : visibleItems.length > 0 ? (

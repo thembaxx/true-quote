@@ -117,6 +117,7 @@ export function AnnualCostCard({
     provider,
     name,
     annualTotalZar,
+    ...(admissionCopayZar !== undefined ? { admissionCopayZar } : {}),
   });
   // Phone decks are summary-only (globals.css hides `[data-card-more]`
   // under 40rem; the detail sheet carries those lines); wider surfaces

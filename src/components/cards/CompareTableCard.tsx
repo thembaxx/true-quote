@@ -202,9 +202,24 @@ export function CompareTableCard({
   const layoutTransitions = wideGrid && !reduce;
   const [showDiffsOnly, setShowDiffsOnly] = useDifferencesOnlyPreference(differencesOnly);
   const [pinnedRow, setPinnedRow] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<"default" | "excess-asc" | "excess-desc">("default");
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
   const diff = compareViews(views);
+  const excessRow = diff.differing.find((row) => row.key === "excessZar");
+  const sortedViews =
+    sortOrder === "default" || !excessRow
+      ? views
+      : [...views].sort((a, b) => {
+          const av = excessRow.values[a.id];
+          const bv = excessRow.values[b.id];
+          const an = typeof av === "number" ? av : Number.POSITIVE_INFINITY;
+          const bn = typeof bv === "number" ? bv : Number.POSITIVE_INFINITY;
+          if (an === bn) return 0;
+          if (!Number.isFinite(an)) return 1;
+          if (!Number.isFinite(bn)) return -1;
+          return sortOrder === "excess-asc" ? an - bn : bn - an;
+        });
   const diffRows = [...diff.differing, ...diff.shared.filter((row) => row.regulated)];
   const allRows = [...diff.differing, ...diff.shared];
   const canToggle = allRows.length > diffRows.length;
@@ -229,27 +244,42 @@ export function CompareTableCard({
             {diff.differing.length} differing · {views.length} options
           </p>
         </div>
-        {canToggle && (
-          <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
-            <motion.button
-              type="button"
-              aria-pressed={showDiffsOnly}
-              onClick={() => setShowDiffsOnly(!showDiffsOnly)}
-              whileTap={reduce ? undefined : press}
-              transition={spring.snappy}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                showDiffsOnly
-                  ? "border-verify bg-verify-soft text-ink"
-                  : "border-line/90 bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-              }`}
-            >
-              <SlidersHorizontal aria-hidden className="size-4 shrink-0" weight="bold" />
-              {showDiffsOnly ? "Differences only" : "All terms"}
-            </motion.button>
-          </Tooltip>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {excessRow && (
+            <Select
+              label="Sort comparison columns"
+              className="w-full min-w-0 sm:w-48"
+              value={sortOrder}
+              onChange={(value) => setSortOrder(value as "default" | "excess-asc" | "excess-desc")}
+              options={[
+                { value: "default", label: "Default order" },
+                { value: "excess-asc", label: "Lowest excess first" },
+                { value: "excess-desc", label: "Highest excess first" },
+              ]}
+            />
+          )}
+          {canToggle && (
+            <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
+              <motion.button
+                type="button"
+                aria-pressed={showDiffsOnly}
+                onClick={() => setShowDiffsOnly(!showDiffsOnly)}
+                whileTap={reduce ? undefined : press}
+                transition={spring.snappy}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  showDiffsOnly
+                    ? "border-verify bg-verify-soft text-ink"
+                    : "border-line/90 bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                }`}
+              >
+                <SlidersHorizontal aria-hidden className="size-4 shrink-0" weight="bold" />
+                {showDiffsOnly ? "Differences only" : "All terms"}
+              </motion.button>
+            </Tooltip>
+          )}
+        </div>
       </div>
-      {diff.differing.length > 0 && <TermComparison rows={diff.differing} views={views} />}
+      {diff.differing.length > 0 && <TermComparison rows={diff.differing} views={sortedViews} />}
       {rows.length === 0 ? (
         <p className="px-2 pb-1 text-footnote text-ink-muted">
           No published differences between these offers.
@@ -261,7 +291,7 @@ export function CompareTableCard({
           className="@container min-w-0 wrap-anywhere"
         >
           <div className="divide-y divide-line @min-[40rem]:hidden">
-            {views.map((view) => (
+            {sortedViews.map((view) => (
               <section key={view.id} aria-label={view.provider + " " + view.name} className="py-3">
                 <h4 className="font-medium">
                   {view.provider} · {view.name}
@@ -288,7 +318,7 @@ export function CompareTableCard({
                   className="sticky left-0 z-10 w-[10rem] bg-shell pb-2.5 align-bottom"
                   aria-hidden
                 />
-                {views.map((view) => (
+                {sortedViews.map((view) => (
                   <th key={view.id} scope="col" className="min-w-0 px-1.5 pb-3 align-top">
                     <span className="flex flex-col items-end gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
@@ -324,7 +354,7 @@ export function CompareTableCard({
                     >
                       {row.label}
                     </th>
-                    {views.map((view) => {
+                    {sortedViews.map((view) => {
                       const value = row.values[view.id] ?? null;
                       return (
                         <td key={view.id} className="px-1.5 py-2.5 text-right tabular-nums">

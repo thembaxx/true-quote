@@ -23,6 +23,10 @@ export interface DeckCardRow {
   annualTotalZar?: number;
   /** Like-for-like annual figure for the monthly/annual view toggle (plans/017 item 12). */
   annualFigureZar?: number;
+  /** Published per-claim excess (insurance) for deductible filtering and sorting. */
+  excessZar?: number;
+  /** Published hospital admission co-payment (medical aid) for deductible filtering and sorting. */
+  admissionCopayZar?: number;
 }
 
 /** Which cadence a deck is showing. Cards fall back to monthly without an annual figure. */
@@ -113,6 +117,8 @@ export function useDeckRegistration(row: DeckCardRow): void {
     name,
     annualTotalZar,
     annualFigureZar,
+    excessZar,
+    admissionCopayZar,
   } = row;
   useEffect(() => {
     if (!context) return;
@@ -125,6 +131,8 @@ export function useDeckRegistration(row: DeckCardRow): void {
       name,
       ...(annualTotalZar !== undefined ? { annualTotalZar } : {}),
       ...(annualFigureZar !== undefined ? { annualFigureZar } : {}),
+      ...(excessZar !== undefined ? { excessZar } : {}),
+      ...(admissionCopayZar !== undefined ? { admissionCopayZar } : {}),
     });
   }, [
     context,
@@ -136,6 +144,8 @@ export function useDeckRegistration(row: DeckCardRow): void {
     name,
     annualTotalZar,
     annualFigureZar,
+    excessZar,
+    admissionCopayZar,
   ]);
 }
 
@@ -156,7 +166,9 @@ export function useDeckRowRegistration(
           current.provider === row.provider &&
           current.name === row.name &&
           current.annualTotalZar === row.annualTotalZar &&
-          current.annualFigureZar === row.annualFigureZar
+          current.annualFigureZar === row.annualFigureZar &&
+          current.excessZar === row.excessZar &&
+          current.admissionCopayZar === row.admissionCopayZar
         ) {
           return previous;
         }
