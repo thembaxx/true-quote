@@ -31,6 +31,9 @@ function notify(): void {
 
 let prefsCache: SettingsPrefs | null = null;
 
+/** Stable default snapshot, returned — not rebuilt — when nothing is stored. */
+const DEFAULT_SNAPSHOT: SettingsPrefs = { ...DEFAULT_PREFS };
+
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
   const onStorage = () => {
@@ -61,11 +64,14 @@ function getPrefsSnapshot(): SettingsPrefs {
   } catch {
     // Private mode can refuse storage; defaults still work.
   }
-  return { ...DEFAULT_PREFS };
+  // Return one stable object, not a fresh literal each call: useSyncExternalStore
+  // compares snapshots with Object.is, so a new object every call re-renders forever.
+  prefsCache = DEFAULT_SNAPSHOT;
+  return prefsCache;
 }
 
 function getServerSnapshot(): SettingsPrefs {
-  return { ...DEFAULT_PREFS };
+  return DEFAULT_SNAPSHOT;
 }
 
 function setPrefs(next: Partial<SettingsPrefs>): void {

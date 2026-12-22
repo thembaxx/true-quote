@@ -22,6 +22,7 @@ import {
   Fragment,
   forwardRef,
   useEffect,
+  useMemo,
   useSyncExternalStore,
   useRef,
   type PointerEvent,
@@ -66,11 +67,14 @@ export function useAppReducedMotion(): boolean {
   const fromConfig = useReducedMotionConfig();
   const fromMedia = useReducedMotion();
   const fromSettings = useReducedMotionFromSettings();
-  return useSyncExternalStore(
-    subscribeHydration,
+  // Memoise so the snapshot handed to useSyncExternalStore is referentially
+  // stable when its inputs are; an inline arrow returning a derived boolean
+  // still works, but a new object from any source would loop the render.
+  const snapshot = useMemo(
     () => Boolean(fromConfig || fromMedia || fromSettings),
-    () => false,
+    [fromConfig, fromMedia, fromSettings],
   );
+  return useSyncExternalStore(subscribeHydration, () => snapshot, () => false);
 }
 
 /* ------------------------------------------------------------------ *
