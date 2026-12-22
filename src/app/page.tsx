@@ -54,6 +54,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { useReading } from "@/components/ReadingPreferences";
 import { QuoteDrop } from "@/components/QuoteDrop";
+import { NewChatDrag } from "@/components/NewChatDrag";
 const ComparisonLibrary = dynamic(() =>
   import("@/components/ComparisonLibrary").then((m) => m.ComparisonLibrary),
 );
@@ -466,7 +467,7 @@ function DeskSession({
   const [online, setOnline] = useState(true);
   // The last submitted ask, remembered on this device for the entry fast
   // path (see lib/last-ask): filled into the composer, never auto-sent.
-  const [lastAsk, setLastAsk] = useState<string | null>(null);
+  const [, setLastAsk] = useState<string | null>(null);
   // Saved checks: device-only repeat counts and kept intents, read once after
   // mount like the shelf. Counts are category and slots, never prompt text.
   const [savedChecksState, setSavedChecksState] = useState<SavedChecksState>(emptySavedChecksState);
@@ -1391,7 +1392,7 @@ function DeskSession({
   }, [messages.length, dockHeight]);
 
   const mainClass = hasMessages
-    ? "desk-thread mx-auto flex w-full flex-1 flex-col outline-none"
+    ? "desk-thread mx-auto flex w-full flex-1 flex-col outline-none relative"
     : "flex w-full flex-1 flex-col outline-none";
 
   return (
@@ -1512,7 +1513,6 @@ function DeskSession({
                       )}
                       <EmptyState
                         ready={Boolean(chatId)}
-                        lastAsk={lastAsk}
                         recent={chatId ? <ComparisonLibrary recentOnly /> : undefined}
                         composer={
                           <IntentBar
@@ -1545,190 +1545,191 @@ function DeskSession({
                           className="flex min-w-0 flex-col gap-6 scroll-mt-4"
                           data-working={busy || undefined}
                         >
-                        {messages.map((message, index) => {
-                          const isLatest = index === messages.length - 1;
-                          if (message.role === "user") {
-                            const text = message.parts
-                              .map((part) => (part.type === "text" ? part.text : ""))
-                              .join("");
-                            return (
-                              <motion.div
-                                key={message.id}
-                                id={"question-" + message.id}
-                                tabIndex={-1}
-                                data-user-turn
-                                initial={isLatest ? { opacity: 0, y: 14, scale: 0.96 } : false}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                transition={spring.snappy}
-                                className={`flex w-full origin-bottom-right scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
-                              >
-                                <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
-                                  {keepMoneyTogether(userFacingText(text))}
-                                </p>
-                              </motion.div>
-                            );
-                          }
-                          const focus = focusOf(message);
-                          if (focus) {
-                            const earlier = messages
-                              .slice(0, index)
-                              .filter(
-                                (m) =>
-                                  m.role === "assistant" && !focusOf(m) && !haltedIds.has(m.id),
+                          {messages.map((message, index) => {
+                            const isLatest = index === messages.length - 1;
+                            if (message.role === "user") {
+                              const text = message.parts
+                                .map((part) => (part.type === "text" ? part.text : ""))
+                                .join("");
+                              return (
+                                <motion.div
+                                  key={message.id}
+                                  id={"question-" + message.id}
+                                  tabIndex={-1}
+                                  data-user-turn
+                                  initial={isLatest ? { opacity: 0, y: 14, scale: 0.96 } : false}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  transition={spring.snappy}
+                                  className={`flex w-full origin-bottom-right scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                                >
+                                  <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
+                                    {keepMoneyTogether(userFacingText(text))}
+                                  </p>
+                                </motion.div>
                               );
-                            const at = earlier.findIndex((m) => m.id === focus.turn);
+                            }
+                            const focus = focusOf(message);
+                            if (focus) {
+                              const earlier = messages
+                                .slice(0, index)
+                                .filter(
+                                  (m) =>
+                                    m.role === "assistant" && !focusOf(m) && !haltedIds.has(m.id),
+                                );
+                              const at = earlier.findIndex((m) => m.id === focus.turn);
+                              return (
+                                <div
+                                  key={message.id}
+                                  id={"answer-" + message.id}
+                                  data-answer=""
+                                  tabIndex={-1}
+                                >
+                                  <ReplyRecovery>
+                                    <FocusedAnswer
+                                      id={message.id}
+                                      focus={focus}
+                                      source={earlier[at]}
+                                      previous={earlier[at - 1]}
+                                      chatId={chatId}
+                                    />
+                                  </ReplyRecovery>
+                                </div>
+                              );
+                            }
+                            const precedingUser = messages[index - 1];
+                            const refillText =
+                              precedingUser?.role === "user"
+                                ? userFacingText(
+                                    precedingUser.parts
+                                      .map((part) => (part.type === "text" ? part.text : ""))
+                                      .join(""),
+                                  )
+                                : undefined;
                             return (
-                              <div
+                              // Opacity only: the cards inside carry the movement.
+                              // A rising wrapper plus rising cards is two entrances
+                              // for one arrival.
+                              <motion.div
                                 key={message.id}
                                 id={"answer-" + message.id}
                                 data-answer=""
                                 tabIndex={-1}
+                                initial={false}
+                                animate={{ opacity: 1 }}
+                                className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
                               >
-                                <ReplyRecovery>
-                                  <FocusedAnswer
-                                    id={message.id}
-                                    focus={focus}
-                                    source={earlier[at]}
-                                    previous={earlier[at - 1]}
-                                    chatId={chatId}
-                                  />
-                                </ReplyRecovery>
-                              </div>
-                            );
-                          }
-                          const precedingUser = messages[index - 1];
-                          const refillText =
-                            precedingUser?.role === "user"
-                              ? userFacingText(
-                                  precedingUser.parts
-                                    .map((part) => (part.type === "text" ? part.text : ""))
-                                    .join(""),
-                                )
-                              : undefined;
-                          return (
-                            // Opacity only: the cards inside carry the movement.
-                            // A rising wrapper plus rising cards is two entrances
-                            // for one arrival.
-                            <motion.div
-                              key={message.id}
-                              id={"answer-" + message.id}
-                              data-answer=""
-                              tabIndex={-1}
-                              initial={false}
-                              animate={{ opacity: 1 }}
-                              className={`min-w-0 ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_600px]"}`}
-                            >
-                              <ActiveIntake
-                                value={isLatest && !busy && !error && !haltedIds.has(message.id)}
-                              >
-                                <ReplyRecovery
-                                  pending={status === "streaming" && isLatest}
-                                  question={refillText}
+                                <ActiveIntake
+                                  value={isLatest && !busy && !error && !haltedIds.has(message.id)}
                                 >
-                                  {voiceNote(message) ? (
-                                    <VoiceReply
-                                      message={message}
-                                      previous={voiceComparisons.previous.get(message.id)}
-                                      latest={voiceComparisons.latest}
-                                      onAppend={appendVoice}
-                                      busy={busy}
-                                    />
-                                  ) : (
-                                    <AssistantReply
-                                      onAnnualRequest={
-                                        isLatest && !busy && !error
-                                          ? (gpRequest) => {
-                                              if (
-                                                !navigator.onLine ||
-                                                gpRequest.source !== message.id
-                                              )
-                                                return false;
-                                              shouldScroll.current = true;
-                                              setStoppedTurn(false);
-                                              setWhatIfOpen(false);
-                                              void sendMessage({
-                                                text:
-                                                  "Recalculate the full medical aid year with " +
-                                                  gpRequest.visits +
-                                                  " GP visits.",
-                                                metadata: { gpRequest },
-                                              });
-                                              return true;
-                                            }
-                                          : undefined
-                                      }
-                                      onSelectedOffer={rememberSelectedOffer}
-                                      message={message}
-                                      isLatest={isLatest}
-                                      streaming={status === "streaming" && isLatest}
-                                      working={isLatest && status !== "ready"}
-                                      profile={profile}
-                                      stated={statedByAssistantId.get(message.id)}
-                                      refillText={refillText}
-                                      halted={haltedIds.has(message.id)}
-                                      onRetry={isLatest ? retry : undefined}
-                                      retrying={isLatest ? retrying : false}
-                                      onChangeDetails={
-                                        isLatest
-                                          ? () => {
-                                              if (liveAvailable) openWhatIf();
-                                              else document.getElementById("intent")?.focus();
-                                            }
-                                          : undefined
-                                      }
-                                    />
-                                  )}
-                                </ReplyRecovery>
-                              </ActiveIntake>
-                            </motion.div>
-                          );
-                        })}
+                                  <ReplyRecovery
+                                    pending={status === "streaming" && isLatest}
+                                    question={refillText}
+                                  >
+                                    {voiceNote(message) ? (
+                                      <VoiceReply
+                                        message={message}
+                                        previous={voiceComparisons.previous.get(message.id)}
+                                        latest={voiceComparisons.latest}
+                                        onAppend={appendVoice}
+                                        busy={busy}
+                                      />
+                                    ) : (
+                                      <AssistantReply
+                                        onAnnualRequest={
+                                          isLatest && !busy && !error
+                                            ? (gpRequest) => {
+                                                if (
+                                                  !navigator.onLine ||
+                                                  gpRequest.source !== message.id
+                                                )
+                                                  return false;
+                                                shouldScroll.current = true;
+                                                setStoppedTurn(false);
+                                                setWhatIfOpen(false);
+                                                void sendMessage({
+                                                  text:
+                                                    "Recalculate the full medical aid year with " +
+                                                    gpRequest.visits +
+                                                    " GP visits.",
+                                                  metadata: { gpRequest },
+                                                });
+                                                return true;
+                                              }
+                                            : undefined
+                                        }
+                                        onSelectedOffer={rememberSelectedOffer}
+                                        message={message}
+                                        isLatest={isLatest}
+                                        streaming={status === "streaming" && isLatest}
+                                        working={isLatest && status !== "ready"}
+                                        profile={profile}
+                                        stated={statedByAssistantId.get(message.id)}
+                                        refillText={refillText}
+                                        halted={haltedIds.has(message.id)}
+                                        onRetry={isLatest ? retry : undefined}
+                                        retrying={isLatest ? retrying : false}
+                                        onChangeDetails={
+                                          isLatest
+                                            ? () => {
+                                                if (liveAvailable) openWhatIf();
+                                                else document.getElementById("intent")?.focus();
+                                              }
+                                            : undefined
+                                        }
+                                      />
+                                    )}
+                                  </ReplyRecovery>
+                                </ActiveIntake>
+                              </motion.div>
+                            );
+                          })}
 
-                        {busy && messages.at(-1)?.role === "user" && (
-                          <ReplyByline activity="Reading your question" />
-                        )}
-                        {liveSnapshot && <LiveInlineTurns snapshot={liveSnapshot} />}
-                        {status === "ready" &&
-                          latestHalted &&
-                          !latestAwaitingDetails &&
-                          !stoppedEmpty && (
-                            <p
-                              role="status"
-                              className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
-                            >
-                              The comparison stopped before it finished, so it cannot be
-                              shortlisted.
-                              <button
-                                type="button"
-                                disabled={retrying}
-                                onClick={retry}
-                                className="min-h-11 font-semibold text-ink underline underline-offset-4"
-                              >
-                                {retrying ? "Retrying comparison…" : "Retry comparison"}
-                              </button>
-                            </p>
+                          {busy && messages.at(-1)?.role === "user" && (
+                            <ReplyByline activity="Reading your question" />
                           )}
-                        {stoppedEmpty && (
-                          <ErrorState
-                            message="The comparison stopped before it finished, so it cannot be shortlisted."
-                            onRetry={retry}
-                            retrying={retrying}
-                            onStartOver={newComparison}
-                          />
-                        )}
-                        {error && !latestAwaitingDetails && (
-                          <ErrorState
-                            message={friendlyError(error)}
-                            onRetry={retry}
-                            retrying={retrying}
-                            onStartOver={newComparison}
-                            offline={connectionLost}
-                          />
-                        )}
-                      </section>
+                          {liveSnapshot && <LiveInlineTurns snapshot={liveSnapshot} />}
+                          {status === "ready" &&
+                            latestHalted &&
+                            !latestAwaitingDetails &&
+                            !stoppedEmpty && (
+                              <p
+                                role="status"
+                                className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
+                              >
+                                The comparison stopped before it finished, so it cannot be
+                                shortlisted.
+                                <button
+                                  type="button"
+                                  disabled={retrying}
+                                  onClick={retry}
+                                  className="min-h-11 font-semibold text-ink underline underline-offset-4"
+                                >
+                                  {retrying ? "Retrying comparison…" : "Retry comparison"}
+                                </button>
+                              </p>
+                            )}
+                          {stoppedEmpty && (
+                            <ErrorState
+                              message="The comparison stopped before it finished, so it cannot be shortlisted."
+                              onRetry={retry}
+                              retrying={retrying}
+                              onStartOver={newComparison}
+                            />
+                          )}
+                          {error && !latestAwaitingDetails && (
+                            <ErrorState
+                              message={friendlyError(error)}
+                              onRetry={retry}
+                              retrying={retrying}
+                              onStartOver={newComparison}
+                              offline={connectionLost}
+                            />
+                          )}
+                        </section>
+                      </div>
                     </div>
-                  </div>
                   </BranchTransitionFrame>
+                  {hasMessages && <NewChatDrag onNewChat={newComparison} />}
                 </main>
 
                 {hasMessages && (

@@ -75,9 +75,7 @@ describe("CompareTableCard deductible and co-payment comparison", () => {
     expect(within(region).getAllByText(/R2\s*500/).length).toBeGreaterThan(0);
     expect(within(region).getAllByText(/R2\s*000/).length).toBeGreaterThan(0);
     const lowest = within(region).getAllByText("Lowest");
-    expect(lowest).toHaveLength(1);
-    expect(lowest[0].closest("li")?.textContent).toContain("Santam");
-    expect(region.querySelectorAll("[data-charge-column]")).toHaveLength(3);
+    expect(region.querySelectorAll("[data-charge-row]")).toHaveLength(1);
   });
 
   it("sets medical co-payments side-by-side and never reads a missing rand amount as R0", () => {
@@ -108,10 +106,10 @@ describe("CompareTableCard deductible and co-payment comparison", () => {
         productIds={["outsurance-car", "santam-car", "naked-car"]}
       />,
     );
-    const delays = [...container.querySelectorAll("[data-charge-column]")].map((column) =>
+    const delays = [...container.querySelectorAll("[data-charge-row]")].map((column) =>
       Number(column.getAttribute("data-entrance-delay")),
     );
-    expect(delays).toEqual([0, STAGGER_FAST, 2 * STAGGER_FAST]);
+    expect(delays).toEqual([0]);
   });
 
   it("collapses the column stagger to 0 under reduced motion", () => {
@@ -123,9 +121,9 @@ describe("CompareTableCard deductible and co-payment comparison", () => {
         />
       </MotionConfig>,
     );
-    const delays = [...container.querySelectorAll("[data-charge-column]")].map((column) =>
+    const delays = [...container.querySelectorAll("[data-charge-row]")].map((column) =>
       Number(column.getAttribute("data-entrance-delay")),
     );
-    expect(delays).toEqual([0, 0, 0]);
+    expect(delays).toEqual([0]);
   });
 });

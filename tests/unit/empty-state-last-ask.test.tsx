@@ -8,23 +8,19 @@ import { FILL_INTENT_EVENT, REFINE_QUERY_EVENT, type FillIntentDetail } from "@/
 
 afterEach(cleanup);
 
-const ASK = "Compare car cover for a car worth R250 000.";
 const composer = <textarea aria-label="What are you comparing?" />;
 
 describe("comparison entry", () => {
-  it.each([
-    ["Reuse your last question", ASK],
-    ["Can I afford a car loan?", "Can I afford a car loan?"],
-  ])("fills the composer without sending when choosing %s", (label, prompt) => {
+  it("fills the composer without sending when choosing a starter", () => {
     const fill = vi.fn();
     const send = vi.fn();
     window.addEventListener(FILL_INTENT_EVENT, fill);
     window.addEventListener(REFINE_QUERY_EVENT, send);
     try {
-      render(<EmptyState lastAsk={ASK} composer={composer} />);
-      fireEvent.click(screen.getByRole("button", { name: label }));
+      render(<EmptyState composer={composer} />);
+      fireEvent.click(screen.getByRole("button", { name: "Can I afford a car loan?" }));
       expect((fill.mock.calls[0][0] as CustomEvent<FillIntentDetail>).detail.promptText).toBe(
-        prompt,
+        "Can I afford a car loan?",
       );
       expect(send).not.toHaveBeenCalled();
     } finally {

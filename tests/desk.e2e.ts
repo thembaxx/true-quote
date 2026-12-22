@@ -343,29 +343,6 @@ describe("desk", () => {
   );
 
   test(
-    "your last comparison fills the composer on return",
-    { tags: ["desk"] },
-    async ({ app, screen, browser }) => {
-      await app.open("/");
-
-      // Seed the remembered ask, then reload: the entry surface offers it back.
-      await browser.evaluate(() => {
-        localStorage.setItem("truequote.lastAsk", "Compare car cover for a car worth R250 000.");
-        return null;
-      });
-      await app.open("/");
-      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
-
-      await screen.getByRole("button", /Reuse your last question/).click();
-
-      // The remembered ask lands in the composer for editing; nothing sends.
-      await expect(screen.getByLabel("What are you comparing?")).toHaveValue(/R250 000/);
-      await expect(screen.getByRole("button", "Send and compare")).toBeEnabled();
-      await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
-    },
-  );
-
-  test(
     "onboarding calibrates medical aid and runs the comparison",
     { tags: ["desk"] },
     async ({ app, screen, browser }) => {

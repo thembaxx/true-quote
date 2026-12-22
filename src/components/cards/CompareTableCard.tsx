@@ -216,12 +216,12 @@ export function ChargeComparison({
     >
       <h4 className="text-callout font-medium text-ink">Deductibles and co-payments</h4>
       <ul className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
-        {views.map((view, index) => {
-          const delay = reduce ? 0 : entranceDelay + index * STAGGER_FAST;
+        {rows.map((row, rowIndex) => {
+          const delay = reduce ? 0 : entranceDelay + rowIndex * STAGGER_FAST;
           return (
             <motion.li
-              key={view.id}
-              data-charge-column=""
+              key={row.key}
+              data-charge-row=""
               data-entrance-delay={delay}
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 6 }}
               animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
@@ -237,13 +237,10 @@ export function ChargeComparison({
               className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line/60 bg-inset/55 p-2.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <ProviderTile name={view.provider} size="sm" />
-                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">
-                  {view.provider}
-                </span>
+                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">{row.label}</span>
               </div>
-              <dl className="grid min-w-0 gap-2">
-                {rows.map((row) => {
+              <dl className="grid min-w-0 grid-cols-1 gap-2">
+                {views.map((view) => {
                   const value = row.values[view.id] ?? null;
                   const peak = scales.get(row.key) ?? 0;
                   const amounts = Object.values(row.values).filter(
@@ -256,10 +253,10 @@ export function ChargeComparison({
                     value === Math.min(...amounts);
                   return (
                     <div
-                      key={row.key}
+                      key={view.id}
                       className="grid min-w-0 grid-cols-1 gap-y-0.5 border-t border-line/45 pt-2 first:border-0 first:pt-0 sm:block"
                     >
-                      <dt className="text-caption text-ink-muted wrap-anywhere">{row.label}</dt>
+                      <dt className="text-caption text-ink-muted wrap-anywhere">{view.provider}</dt>
                       <dd className="flex items-baseline justify-start gap-1.5 sm:mt-0.5 sm:justify-between">
                         <span
                           className={
@@ -280,9 +277,7 @@ export function ChargeComparison({
                           className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-shell ring-1 ring-inset ring-line/45"
                         >
                           <span
-                            className={`block h-full origin-left rounded-full ${
-                              isLowest ? "bg-verify" : "bg-ink-subtle"
-                            }`}
+                            className={`block h-full origin-left rounded-full ${isLowest ? "bg-verify" : "bg-ink-subtle"}`}
                             style={{
                               width: `${Math.max((value / peak) * 100, value > 0 ? 4 : 0)}%`,
                             }}
