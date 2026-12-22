@@ -14,6 +14,7 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { buildComparableOptions, compareViews } from "@/lib/compare-attributes";
 import { formatZar } from "@/lib/engine/money";
 import {
+  SPRING_TACTILE,
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
@@ -31,6 +32,20 @@ function formatValue(key: string, format: string, value: string | number | null)
   return String(value);
 }
 
+function formatDelta(
+  key: string,
+  format: string,
+  value: number,
+  baseline: number,
+): string | null {
+  const diff = value - baseline;
+  if (diff === 0) return null;
+  if (key === "ratePerMille") return `${diff > 0 ? "+" : ""}R${diff}`;
+  if (format === "money") return `${diff > 0 ? "+" : "-"}${formatZar(Math.abs(diff))}`;
+  if (key.endsWith("Pct")) return `${diff > 0 ? "+" : ""}${diff}%`;
+  return `${diff > 0 ? "+" : ""}${diff}`;
+}
+
 export function TermComparison({
   rows,
   views,
@@ -38,14 +53,22 @@ export function TermComparison({
   rows: AttributeDiff[];
   views: CompareOptionView[];
 }) {
+  const reduce = useAppReducedMotion();
   const [selected, select] = useState("");
   const row =
     rows.find((item) => item.key === selected) ?? rows.find((item) => item.regulated) ?? rows[0];
   if (!row) return null;
+
   const amounts = Object.values(row.values).filter((v): v is number => typeof v === "number");
   const peak = Math.max(0, ...amounts);
-  const scale = row.key.endsWith("CoverPct") ? Math.max(100, peak) : peak;
+  const floor = amounts.length > 0 ? Math.min(...amounts) : 0;
+  const isCoverPct = row.key.endsWith("CoverPct");
+  const scale = isCoverPct ? Math.max(100, peak) : peak;
   const plot = amounts.length >= 2 && scale > 0 && amounts.every((v) => v >= 0);
+  const hasSpread = amounts.length >= 2 && peak > floor;
+  const quickRows = rows.slice(0, 4);
+  const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
+
   return (
     <section
       aria-label="Compare one term"
@@ -65,27 +88,81 @@ export function TermComparison({
           <span>{row.label}</span>
         )}
       </div>
-      <ul className="grid gap-4" aria-live="polite" aria-atomic="true">
+
+      {quickRows.length > 1 && (
+        <div
+          role="group"
+          aria-label="Quick term picks"
+          className="filter-row flex flex-wrap gap-1.5"
+        >
+          {quickRows.map((item) => {
+            const active = item.key === row.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => select(item.key)}
+                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-caption font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  active
+                    ? "border-transparent bg-ink text-canvas"
+                    : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <ul className="grid gap-3.5" aria-live="polite" aria-atomic="true">
         {views.map((view) => {
           const value = row.values[view.id] ?? null;
+          const isNumeric = typeof value === "number";
+          const isBest =
+            hasSpread && isNumeric && (isCoverPct ? value === peak : value === floor);
+          const deltaLabel =
+            hasSpread && isNumeric
+              ? formatDelta(row.key, row.format, value, isCoverPct ? peak : floor)
+              : null;
           return (
             <li key={view.id} className="flex items-start gap-3">
               <ProviderTile name={view.provider} size="sm" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <div className="min-w-0 text-ink-muted">
                     <span className="font-medium text-ink">{view.provider}</span> · {view.name}
                   </div>
-                  <span className="figure font-medium tabular-nums text-ink">
-                    <span className="sr-only">{row.label} </span>
-                    {formatValue(row.key, row.format, value)}
-                  </span>
+                  <div className="flex items-baseline gap-2">
+                    {isBest && (
+                      <span className="text-micro font-medium text-verify">
+                        {isCoverPct ? "Highest" : "Lowest"}
+                      </span>
+                    )}
+                    {!isBest && deltaLabel && (
+                      <span className="text-micro tabular-nums text-ink-subtle">
+                        {deltaLabel}
+                      </span>
+                    )}
+                    <span className="figure font-medium tabular-nums text-ink">
+                      <span className="sr-only">{row.label} </span>
+                      {formatValue(row.key, row.format, value)}
+                    </span>
+                  </div>
                 </div>
-                {plot && typeof value === "number" && (
-                  <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-inset">
-                    <div
-                      className="h-full rounded-full bg-ink"
-                      style={{ width: `${(value / scale) * 100}%` }}
+                {plot && isNumeric && (
+                  <div
+                    aria-hidden
+                    className="mt-2 h-2 overflow-hidden rounded-full bg-inset ring-1 ring-inset ring-line/45"
+                  >
+                    <motion.div
+                      className={`h-full w-full origin-left rounded-full ${
+                        isBest ? "bg-verify" : "bg-ink"
+                      }`}
+                      initial={false}
+                      animate={{ scaleX: Math.min(Math.max(value / scale, 0), 1) }}
+                      transition={barTransition}
                     />
                   </div>
                 )}
@@ -124,6 +201,7 @@ export function CompareTableCard({
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
   const [showDiffsOnly, setShowDiffsOnly] = useDifferencesOnlyPreference(differencesOnly);
+  const [pinnedRow, setPinnedRow] = useState<string | null>(null);
   const views = buildComparableOptions(category, productIds);
   if (views.length < 2) return null;
   const diff = compareViews(views);
@@ -147,6 +225,9 @@ export function CompareTableCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-callout font-medium text-ink">{title ?? "How they differ"}</h3>
+          <p className="mt-0.5 text-caption tabular-nums text-ink-subtle">
+            {diff.differing.length} differing · {views.length} options
+          </p>
         </div>
         {canToggle && (
           <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
@@ -221,35 +302,47 @@ export function CompareTableCard({
               </tr>
             </thead>
             <tbody className="divide-y divide-line/65">
-              {rows.map((row) => (
-                <tr
-                  key={row.key}
-                  className="group transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
-                >
-                  <th
-                    scope="row"
-                    className="sticky left-0 bg-shell py-2.5 pr-3 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
+              {rows.map((row) => {
+                const pinned = pinnedRow === row.key;
+                return (
+                  <tr
+                    key={row.key}
+                    onClick={() => setPinnedRow((current) => (current === row.key ? null : row.key))}
+                    className={`group cursor-pointer transition-colors duration-micro ease-ui ${
+                      pinned
+                        ? "bg-accent-soft/55"
+                        : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
+                    }`}
                   >
-                    {row.label}
-                  </th>
-                  {views.map((view) => {
-                    const value = row.values[view.id] ?? null;
-                    return (
-                      <td key={view.id} className="px-1.5 py-2.5 text-right tabular-nums">
-                        <span
-                          className={
-                            value === null
-                              ? "text-footnote text-ink-subtle"
-                              : "figure text-footnote text-ink"
-                          }
-                        >
-                          {formatValue(row.key, row.format, value)}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
+                    <th
+                      scope="row"
+                      className={`sticky left-0 py-2.5 pr-3 text-left text-footnote transition-colors duration-micro ease-ui ${
+                        pinned
+                          ? "bg-accent-soft/55 font-medium text-ink"
+                          : "bg-shell font-normal text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
+                      }`}
+                    >
+                      {row.label}
+                    </th>
+                    {views.map((view) => {
+                      const value = row.values[view.id] ?? null;
+                      return (
+                        <td key={view.id} className="px-1.5 py-2.5 text-right tabular-nums">
+                          <span
+                            className={
+                              value === null
+                                ? "text-footnote text-ink-subtle"
+                                : "figure text-footnote text-ink"
+                            }
+                          >
+                            {formatValue(row.key, row.format, value)}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

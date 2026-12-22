@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowsOutSimple, Columns, Rows } from "@phosphor-icons/react";
+import { ArrowsOutSimple, Columns, Rows, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { careEvents } from "@/lib/realtime";
 import { comparisonDelta, type Comparison } from "@/lib/voice-thread";
@@ -192,7 +192,13 @@ export function LiveWidget({
                   {row.provider} · {row.name}
                 </span>
               </h4>
-              <p className="border-l-2 border-line-strong pl-3">{row.finePrintCatch}</p>
+              <div className="rounded-2xl bg-inset/80 px-3.5 py-3">
+                <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+                  <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+                  The catch
+                </p>
+                <p className="mt-1 text-pretty text-callout text-ink">{row.finePrintCatch}</p>
+              </div>
               {delta && row === rows[0] && (
                 <motion.div
                   data-live-delta=""
@@ -348,11 +354,16 @@ export function LiveWidget({
 function CostSplit({ split }: { split: NonNullable<Comparison["rows"][number]["split"]> }) {
   const reduce = useAppReducedMotion();
   const care = split.kind === "care";
-  const share = split.totalZar > 0 ? split.personalZar / split.totalZar : 0;
+  const share = split.totalZar > 0 ? Math.min(Math.max(split.personalZar / split.totalZar, 0), 1) : 0;
+  const personalPct = Math.round(share * 100);
+  const otherPct = Math.max(0, 100 - personalPct);
   return (
     <div className="grid gap-2 py-2 tabular-nums" data-cost-split={split.kind}>
       <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
-        <span>{care ? "You pay" : "Combined excess"}</span>
+        <span>
+          {care ? "You pay" : "Combined excess"}{" "}
+          <span className="font-normal text-ink-muted">({personalPct}%)</span>
+        </span>
         <span>{formatZar(split.personalZar)}</span>
       </div>
       <div aria-hidden className="h-3 overflow-hidden rounded-full bg-line-strong/25">
@@ -364,7 +375,10 @@ function CostSplit({ split }: { split: NonNullable<Comparison["rows"][number]["s
         />
       </div>
       <div className="flex flex-wrap justify-between gap-x-2">
-        <span>{care ? "Medical aid pays" : "Annual premium"}</span>
+        <span>
+          {care ? "Medical aid pays" : "Annual premium"}{" "}
+          <span className="text-ink-muted">({otherPct}%)</span>
+        </span>
         <span>{formatZar(split.otherZar)}</span>
       </div>
       <div className="flex flex-wrap justify-between gap-x-2 border-t border-line pt-2 font-semibold">

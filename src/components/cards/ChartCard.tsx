@@ -3,9 +3,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
+import { useBarsSettled } from "@/components/streaming-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
+  SPRING_TACTILE,
   cardEntranceAnimate,
   cardEntranceInitial,
   cardEntranceTransition,
@@ -23,7 +25,7 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 
 /**
  * Evenly spaced indices into the full series, endpoints kept. Thinning only
- * ever picks points the tool returned — never interpolates — so every bar
+ * ever picks points the tool returned, never interpolates, so every bar
  * the person can tap still shows a figure the rate table produced; the
  * full series stays in the sr-only list below.
  */
@@ -39,8 +41,8 @@ function pickEvenlyIndices(length: number, max: number): number[] {
 /**
  * A balance-over-time chart. Points come from a tool's balanceTrend series
  * and are checked figure by figure before this renders as verified; the
- * bars only move by transform, and the full series stays available to
- * assistive tech as a list.
+ * bars animate smoothly via compositor transforms and the full series stays
+ * available to assistive tech as a list.
  */
 export function ChartCard({
   title = "Balance over time",
@@ -64,18 +66,14 @@ export function ChartCard({
   showEndpoint?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const settled = useBarsSettled();
   const arriveDelay = useDeckEntranceDelay();
-  // Wide-grid filtering/reordering glides this card; see OfferCardShell.
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
   const [selected, setSelected] = useState<number | null>(null);
-  // Bars are tap targets, so their count follows the card's measured width:
-  // at most one bar per 44px (a 31-point home-loan trend on a phone card
-  // would otherwise shrink each target to ~10px). The thinned set is
-  // recomputed as the card resizes; selection stores the index into the
-  // full series, so it survives thinning unchanged.
   const chartRef = useRef<HTMLDivElement>(null);
   const [tapMax, setTapMax] = useState(8);
+
   useIsomorphicLayoutEffect(() => {
     const node = chartRef.current;
     if (!node) return;
@@ -91,11 +89,13 @@ export function ChartCard({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
   const visibleIndices = useMemo(
     () => pickEvenlyIndices(points.length, tapMax),
     [points.length, tapMax],
   );
   if (points.length < 2) return null;
+
   const comparison =
     comparisonPoints && comparisonPoints.length >= 2 ? comparisonPoints : undefined;
   const max = Math.max(
@@ -106,6 +106,7 @@ export function ChartCard({
   );
   const first = points[0];
   const last = points[points.length - 1];
+  const totalDelta = last.valueZar - first.valueZar;
   const barHeight = (valueZar: number) => Math.max((valueZar / max) * 100, valueZar > 0 ? 2 : 0);
   const selectedPoint =
     selected !== null && selected >= 0 && selected < points.length ? points[selected] : undefined;
@@ -116,6 +117,7 @@ export function ChartCard({
         ? ` · ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
         : "")
     : "Tap or focus a bar for its value.";
+  const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
 
   return (
     <motion.article
@@ -128,15 +130,29 @@ export function ChartCard({
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
     >
-      <div>
-        <h3 className="text-callout font-medium text-ink">{title}</h3>
-        {subtitle && (
-          <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-callout font-medium text-ink">{title}</h3>
+          {subtitle && (
+            <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
+          )}
+          {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
+        </div>
+        {totalDelta !== 0 && (
+          <p className="shrink-0 text-right text-caption font-medium tabular-nums text-ink-muted">
+            {totalDelta < 0 ? "-" : "+"}
+            {formatZar(Math.abs(totalDelta))}
+            <span className="block text-micro font-normal text-ink-subtle">
+              {first.label} to {last.label}
+            </span>
+          </p>
         )}
-        {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
       </div>
 
-      <p role="status" className="min-h-5 text-caption tabular-nums text-ink-muted">
+      <p
+        role="status"
+        className="min-h-6 rounded-control bg-inset/70 px-3 py-1 text-caption tabular-nums text-ink-muted"
+      >
         {selectedText}
       </p>
 
@@ -159,7 +175,7 @@ export function ChartCard({
               const point = points[index];
               const other = comparison?.[index];
               const isSelected = selected === index;
-              const barOpacity = selected === null || isSelected ? 1 : 0.45;
+              const barOpacity = selected === null || isSelected ? 1 : 0.4;
               return (
                 <button
                   key={`${point.label}-${index}`}
@@ -173,29 +189,35 @@ export function ChartCard({
                   }
                   onClick={() => setSelected(index)}
                   onFocus={() => setSelected(index)}
-                  className="flex min-w-0 flex-1 px-0.5 origin-bottom cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs transition-transform duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex min-w-0 flex-1 origin-bottom cursor-pointer items-end gap-0.5 self-stretch rounded-t-xs px-0.5 transition-transform duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <motion.span
                     aria-hidden
-                    className={`relative min-w-0 flex-1 rounded-t-xs bg-ink-muted ${showEndpoint && index === points.length - 1 ? "after:absolute after:-top-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full after:bg-ink after:ring-2 after:ring-shell" : ""}`}
+                    className={`relative min-w-0 flex-1 origin-bottom rounded-t-xs ${
+                      isSelected ? "bg-ink" : "bg-ink-muted"
+                    } ${
+                      showEndpoint && index === points.length - 1
+                        ? "after:absolute after:-top-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full after:bg-ink after:ring-2 after:ring-shell"
+                        : ""
+                    }`}
                     style={{ height: `${barHeight(point.valueZar)}%` }}
                     initial={false}
-                    animate={{ opacity: barOpacity }}
+                    animate={{ opacity: barOpacity, scaleY: settled ? 1 : 0 }}
                     transition={{
-                      duration: reduce ? 0 : duration.micro,
-                      ease: ease.out,
+                      opacity: { duration: reduce ? 0 : duration.micro, ease: ease.out },
+                      scaleY: barTransition,
                     }}
                   />
                   {other && (
                     <motion.span
                       aria-hidden
-                      className="min-w-0 flex-1 rounded-t-xs bg-catch/70"
+                      className="min-w-0 flex-1 origin-bottom rounded-t-xs bg-catch/70"
                       style={{ height: `${barHeight(other.valueZar)}%` }}
                       initial={false}
-                      animate={{ opacity: barOpacity }}
+                      animate={{ opacity: barOpacity, scaleY: settled ? 1 : 0 }}
                       transition={{
-                        duration: reduce ? 0 : duration.micro,
-                        ease: ease.out,
+                        opacity: { duration: reduce ? 0 : duration.micro, ease: ease.out },
+                        scaleY: barTransition,
                       }}
                     />
                   )}
@@ -229,9 +251,6 @@ export function ChartCard({
             </span>
           </p>
         )}
-        {/* Endpoint figures render at their verified values: the bars
-            carry the motion, and counting the axis labels in would
-            paint intermediate rand values the series never priced. */}
         <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
             {first.label} · {formatZar(first.valueZar)}

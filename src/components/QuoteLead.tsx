@@ -19,6 +19,11 @@ export function QuoteLead({
   const fee = attributes?.initiationFeeZar;
   const included = (charge: RegExp, value: number) =>
     finePrintCatch.match(charge)?.[1]?.replace(/\s/g, "") === formatZar(value).replace(/\s/g, "");
+  const showExcess = excess !== undefined && !included(/excess(?: of)? (R[\d\s]+(?:\.\d+)?)/i, excess);
+  const showFee =
+    fee !== undefined &&
+    fee > 0 &&
+    !included(/initiation fee(?: of)? (R[\d\s]+(?:\.\d+)?)/i, fee);
 
   return (
     <>
@@ -40,16 +45,22 @@ export function QuoteLead({
           provider={provider}
           name={name}
         />
-        {excess !== undefined && !included(/excess(?: of)? (R[\d\s]+(?:\.\d+)?)/i, excess) && (
-          <p className="mt-1 font-semibold text-catch">{formatZar(excess)} excess per claim</p>
+        {(showExcess || showFee) && (
+          <dl className="mt-2.5 grid gap-1 border-t border-line/55 pt-2.5 text-callout">
+            {showExcess && (
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <dt className="text-ink-muted">Excess per claim</dt>
+                <dd className="figure font-semibold text-catch">{formatZar(excess)}</dd>
+              </div>
+            )}
+            {showFee && (
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <dt className="text-ink-muted">Once-off initiation fee</dt>
+                <dd className="figure font-semibold text-catch">{formatZar(fee)}</dd>
+              </div>
+            )}
+          </dl>
         )}
-        {fee !== undefined &&
-          fee > 0 &&
-          !included(/initiation fee(?: of)? (R[\d\s]+(?:\.\d+)?)/i, fee) && (
-            <p className="mt-1 flex flex-wrap justify-between gap-x-2 text-callout font-medium text-catch">
-              Once-off initiation fee <strong className="tabular-nums">{formatZar(fee)}</strong>
-            </p>
-          )}
       </div>
     </>
   );

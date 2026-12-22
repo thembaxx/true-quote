@@ -19,7 +19,7 @@ import { duration, ease, spring } from "@/lib/motion";
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
-import type { InlineAdjustmentContext, InlineMetric, InlineSummary } from "@/lib/inline-result";
+import type { InlineAdjustmentContext, InlineMetric, InlineOffer, InlineSummary } from "@/lib/inline-result";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 
@@ -32,9 +32,62 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
     <div className="flex flex-col gap-1 py-2">
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-callout text-ink-muted">{metric.label}</dt>
-        <dd className="text-right text-callout font-semibold text-ink">{metric.value}</dd>
+        <dd className="text-right text-callout font-semibold tabular-nums text-ink">
+          {metric.value}
+        </dd>
       </div>
       {metric.hint && <p className="text-callout text-ink-muted">{metric.hint}</p>}
+    </div>
+  );
+}
+
+/** Compact price-spread strip derived strictly from the turn's verified offers. */
+function OptionSpreadStrip({
+  offers,
+  bestId,
+  annual,
+}: {
+  offers: readonly InlineOffer[];
+  bestId: string;
+  annual: boolean;
+}) {
+  if (offers.length < 2) return null;
+  const values = offers.map((offer) =>
+    annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar,
+  );
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
+  if (span <= 0) return null;
+
+  return (
+    <div className="mt-2 pt-2 border-t border-line/45" data-option-spread="">
+      <div className="relative h-1.5 rounded-full bg-inset" aria-hidden>
+        {offers.map((offer) => {
+          const val =
+            annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar;
+          const pct = ((val - min) / span) * 100;
+          const isBest = offer.productId === bestId;
+          return (
+            <span
+              key={offer.productId}
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                isBest
+                  ? "z-10 size-3 bg-verify ring-2 ring-shell"
+                  : "size-2 bg-ink-subtle/70"
+              }`}
+              style={{ left: `clamp(4px, ${pct}%, calc(100% - 4px))` }}
+            />
+          );
+        })}
+      </div>
+      <p className="mt-1.5 flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle">
+        <span>{formatZar(min)}</span>
+        <span className="text-ink-muted">
+          {offers.length} priced {annual ? "/ yr" : "/ mo"}
+        </span>
+        <span>{formatZar(max)}</span>
+      </p>
     </div>
   );
 }
@@ -46,12 +99,6 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
  * number and catch here is copied from a card that verifySpec has already read.
  * Presented as a left aligned packet like the full card: provider tile and
  * name, then the catch, then the amount, in the same order.
- *
- * The reading order is the answer, the catch, the principal figure, one
- * relevant adjustment, one primary action, then supporting details. The wide
- * form is a container query on the reply column (`.reply-column`), not a
- * viewport breakpoint: the panel takes the row whenever the column it sits in
- * is wide enough, so a 1024px laptop gets the same record as a 1440px desk.
  */
 export function InlineResult({
   summary,
@@ -83,10 +130,6 @@ export function InlineResult({
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
   );
-  // One cadence rule for offer surfaces: the monthly figure is the hero, and
-  // the yearly figure is the opt-in tab (and the pinned annual summary).
-  // Cards already lead monthly, so the inline answer stays comparable to them.
-  // The choice itself is the same remembered preference the decks use.
   const [cadence, setCadence] = useCadencePreference();
   const view: FigureView = cadence === "annual" ? "year" : "month";
 
@@ -162,10 +205,6 @@ export function InlineResult({
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
   const rank = best.rank ?? 1;
-  // Adjustments are keyed by turn plus product below: a re-render of this
-  // turn (streaming updates, a parent re-render) keeps the element identity,
-  // so a term or visit count the person already chose is not reset, while a
-  // new turn mounts fresh from its own tool inputs.
   const medicalAdjustment =
     context?.kind === "medical" && best.category === "medical" && summary.offers.length > 1 ? (
       <InlineGpAdjustment
@@ -178,9 +217,6 @@ export function InlineResult({
         adaptive={adaptiveGp}
       />
     ) : null;
-  // One live adjustment under the top row at every width: controls and
-  // outcome share the full reply column on wide screens instead of stacking
-  // under the price and leaving the catch column with dead space.
   const adjustment =
     medicalAdjustment ??
     (context?.kind === "insurance" ? (
@@ -219,7 +255,6 @@ export function InlineResult({
           {summary.count > 1 && (
             <div data-rank-caption="" className="shrink-0 self-start text-right">
               <span className="inline-flex items-center gap-1.5 text-caption font-medium text-ink-muted">
-                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
                 {summary.basis === "rank" ? "Top ranked" : "Lowest price"}
               </span>
               <span className="block text-caption font-semibold tabular-nums text-ink">
@@ -233,8 +268,6 @@ export function InlineResult({
       <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">
         <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
-          {/* The digits roll; the unit crossfades on the same beat so the
-              whole figure changes as one. */}
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={unit}
@@ -267,6 +300,12 @@ export function InlineResult({
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
+        <OptionSpreadStrip
+          offers={summary.offers}
+          bestId={best.productId}
+          annual={hasAnnual && view === "year"}
+        />
+
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
             {primaryAction}
@@ -277,10 +316,6 @@ export function InlineResult({
         {hasAnnual && (
           <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
             <div ref={period} className="shrink-0">
-              {/* The same Segmented radio control (and the same words:
-                  Monthly/Annual, label "Price period") the deck cadence
-                  toggle uses, so the short answer and the cards it
-                  summarises speak one vocabulary for one preference. */}
               <Segmented
                 label="Price period"
                 value={cadence}

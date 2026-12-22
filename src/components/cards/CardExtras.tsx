@@ -351,7 +351,7 @@ export function CatchBlock({
           )}
         </div>
         <div ref={wrapRef} className="relative overflow-hidden">
-          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout leading-relaxed text-ink">
+          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
             <CatchText text={lead} />
             {catchClamps && (
               <span data-catch-rest>

@@ -394,7 +394,13 @@ export function OfferCardShell({
             );
           }
           if (kind === "excess") {
-            return <ExcessSpotlight key={kind} excessZar={excessZar} />;
+            return (
+              <ExcessSpotlight
+                key={kind}
+                excessZar={excessZar}
+                annualPremiumZar={annualPremiumZar}
+              />
+            );
           }
           if (kind === "instalment-breakdown") {
             return (
@@ -413,6 +419,7 @@ export function OfferCardShell({
                 key={kind}
                 label="Cost to settle"
                 amountZar={totalCostZar}
+                totalRepayableZar={totalRepayableZar}
                 hint={
                   monthsToSettle !== undefined
                     ? `Settles in ${monthsToSettle} months at ${formatZar(monthlyZar)} a month, spending nothing more.`
@@ -426,6 +433,7 @@ export function OfferCardShell({
               key={kind}
               label="Total cost of credit"
               amountZar={totalCostZar}
+              totalRepayableZar={totalRepayableZar}
               hint="Registration and transfer costs are not included."
             />
           );

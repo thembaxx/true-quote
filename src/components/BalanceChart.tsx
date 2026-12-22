@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { motion } from "motion/react";
@@ -21,6 +22,7 @@ export function BalanceChart({
   if (last < 1 || points[0].balanceZar <= 0) return null;
   const months = points.map((point) => Number(point.label.replace("Month ", "")));
   if (!months[last] || months.some((n) => !Number.isFinite(n))) return null;
+
   const index =
     month === undefined
       ? Math.min(selected, last)
@@ -28,19 +30,30 @@ export function BalanceChart({
           (best, m, i) => (Math.abs(m - month) < Math.abs(months[best] - month) ? i : best),
           0,
         );
+
   function setIndex(i: number) {
     setSelected(i);
     onMonth?.(months[i]);
   }
+
+  const startBalance = points[0].balanceZar;
+  const currentBalance = points[index].balanceZar;
+  const paidPct = Math.min(
+    100,
+    Math.max(0, Math.round(((startBalance - currentBalance) / startBalance) * 100)),
+  );
+  const midpoint = Math.round(last / 2);
+
   const positions = points.map((p, i) => ({
     x: 6 + (288 * months[i]) / months[last],
-    y: 6 + 78 * (1 - p.balanceZar / points[0].balanceZar),
+    y: 6 + 78 * (1 - p.balanceZar / startBalance),
   }));
   const linePath = positions
     .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
     .join(" ");
   const areaPath = `M6 84 ${positions.map((p) => `L${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ")} L294 84 Z`;
   const current = positions[index];
+
   function scrub(node: HTMLDivElement, clientX: number) {
     const rect = node.getBoundingClientRect();
     const x = ((clientX - rect.left) * 300) / rect.width;
@@ -51,26 +64,30 @@ export function BalanceChart({
       ),
     );
   }
+
   const curveTransition = reduceMotion ? { duration: 0 } : spring.gentle;
   const markerTransition = reduceMotion ? { duration: 0 } : spring.snappy;
+
   return (
-    <div className="grid gap-1 border-y border-line py-2">
-      <div className="flex flex-wrap items-center justify-between">
-        <span className="font-medium">Balance left</span>
+    <div className="grid gap-1.5 border-y border-line py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-medium text-ink">Balance left</span>
         <div className="flex items-center">
           <button
             type="button"
-            className="grid size-11 place-items-center text-ink disabled:text-ink-muted"
+            className="grid size-11 place-items-center rounded-full text-ink disabled:text-ink-muted focus-visible:outline-2 focus-visible:outline-accent"
             aria-label="Previous balance"
             disabled={index === 0}
             onClick={() => setIndex(index - 1)}
           >
             <CaretLeft aria-hidden weight="bold" />
           </button>
-          <span className="tabular-nums">{points[index].label}</span>
+          <span className="min-w-20 text-center tabular-nums text-callout text-ink-muted">
+            {points[index].label}
+          </span>
           <button
             type="button"
-            className="grid size-11 place-items-center text-ink disabled:text-ink-muted"
+            className="grid size-11 place-items-center rounded-full text-ink disabled:text-ink-muted focus-visible:outline-2 focus-visible:outline-accent"
             aria-label="Next balance"
             disabled={index === last}
             onClick={() => setIndex(index + 1)}
@@ -79,17 +96,24 @@ export function BalanceChart({
           </button>
         </div>
       </div>
-      <motion.strong
-        key={`${index}-${points[index].balanceZar}`}
-        role="status"
-        initial={reduceMotion ? false : { opacity: 0.65, y: 2 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={markerTransition}
-        className="figure text-xl font-semibold text-ink tabular-nums"
-      >
-        <span className="sr-only">{points[index].label} </span>
-        {money(points[index].balanceZar)}
-      </motion.strong>
+
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <motion.strong
+          key={`${index}-${currentBalance}`}
+          role="status"
+          initial={reduceMotion ? false : { opacity: 0.65, y: 2 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={markerTransition}
+          className="figure text-xl font-semibold tabular-nums text-ink"
+        >
+          <span className="sr-only">{points[index].label} </span>
+          {money(currentBalance)}
+        </motion.strong>
+        <span className="text-caption tabular-nums text-ink-muted">
+          {paidPct}% paid down
+        </span>
+      </div>
+
       <div
         role="slider"
         aria-label="Loan balance over time"
@@ -97,7 +121,7 @@ export function BalanceChart({
         aria-valuemin={0}
         aria-valuemax={last}
         aria-valuenow={index}
-        aria-valuetext={points[index].label + ", " + money(points[index].balanceZar)}
+        aria-valuetext={points[index].label + ", " + money(currentBalance)}
         className="touch-pan-y cursor-crosshair rounded-control focus-visible:outline-2 focus-visible:outline-accent"
         onPointerDown={(e) => {
           if (e.button === 0) {
@@ -193,8 +217,32 @@ export function BalanceChart({
           />
         </svg>
       </div>
-      <div className="flex justify-between text-ink-muted">
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-muted">
         <span>{points[0].label}</span>
+        {last >= 2 && (
+          <div role="group" aria-label="Jump to milestone" className="flex items-center gap-1">
+            {[
+              { label: "Start", idx: 0 },
+              { label: "Halfway", idx: midpoint },
+              { label: "End", idx: last },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                aria-pressed={index === item.idx}
+                onClick={() => setIndex(item.idx)}
+                className={`min-h-11 rounded-full px-3 text-caption font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  index === item.idx
+                    ? "bg-ink text-canvas"
+                    : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
         <span>{points[last].label}</span>
       </div>
     </div>
