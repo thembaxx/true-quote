@@ -1,12 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import {
-  barsSettled,
-  deriveWidgetStage,
-  widgetInteractive,
-  type WidgetStage,
-} from "@/lib/widget-envelope";
+import { barsSettled, deriveWidgetStage, type WidgetStage } from "@/lib/widget-envelope";
 
 // ── Per-turn streaming flag ───────────────────────────────────────────────────
 
@@ -53,19 +48,9 @@ export function WidgetStageScope({
   return <WidgetStageContext.Provider value={stage}>{children}</WidgetStageContext.Provider>;
 }
 
-/** Returns the current widget lifecycle stage for this turn. */
-export function useWidgetStage(): WidgetStage {
-  return useContext(WidgetStageContext);
-}
-
 /** Returns true when verified figures are ready and bars may animate to target. */
 export function useBarsSettled(): boolean {
   return barsSettled(useContext(WidgetStageContext));
-}
-
-/** Returns true when the turn has finished and full interactive polish is active. */
-export function useWidgetInteractive(): boolean {
-  return widgetInteractive(useContext(WidgetStageContext));
 }
 
 // ── Desk-wide busy flag ───────────────────────────────────────────────────────
