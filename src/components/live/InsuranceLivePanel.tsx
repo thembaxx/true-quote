@@ -142,12 +142,12 @@ export function InsuranceLivePanel({
           plan && selected ? (
             <>
               <span className="font-medium text-ink">{selected.provider}</span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="text-ink">{selected.plan}</span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="figure text-ink">{formatZar(selected.monthlyPremiumZar)}</span>
               <span className="text-ink-subtle">/mo</span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="figure text-catch">{formatZar(selected.excessZar)}</span>
               <span className="text-ink-subtle"> excess</span>
             </>
@@ -227,7 +227,7 @@ export function InsuranceLivePanel({
                 { label: "Annual premium", value: formatZar(annualPremiumZar) },
                 {
                   label: "Cover",
-                  value: `${PRODUCT_LABEL[initial.product]} · ${formatZar(deferredInput.sumInsuredZar)}`,
+                  value: `${PRODUCT_LABEL[initial.product]}, ${formatZar(deferredInput.sumInsuredZar)}`,
                 },
               ]}
             />

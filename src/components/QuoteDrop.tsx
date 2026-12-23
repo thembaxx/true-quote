@@ -118,7 +118,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                     {file ? "Add another quote" : "Choose up to four quotes"}
                   </span>
                   {!file && (
-                    <span className="block text-ink-muted">PDF, TXT or CSV · 5 MB per file</span>
+                    <span className="block text-ink-muted">PDF, TXT or CSV, 5 MB per file</span>
                   )}
                 </span>
                 <input
@@ -169,7 +169,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                   className="quote-file min-h-12 min-w-0 flex-1 rounded-control px-3 py-2 text-left wrap-anywhere aria-pressed:bg-inset aria-pressed:text-ink"
                   onClick={() => select(i)}
                 >
-                  {i + 1} · {f.name}{" "}
+                  {i + 1}, {f.name}{" "}
                   {confirmed[i] && (
                     <span className="flex items-center gap-1 text-verify">
                       <CheckCircle aria-hidden className="size-4" /> Reviewed amounts
@@ -227,12 +227,12 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                         <strong>{label}</strong>
                         {rows.map(({ value, i }) => (
                           <p className="wrap-anywhere" key={i}>
-                            {names[i]} · {formatZar(value)}
+                            {names[i]}, {formatZar(value)}
                           </p>
                         ))}
                         {rows.length === 2 && (
                           <p>
-                            Difference ·{" "}
+                            Difference,{" "}
                             {formatZar(
                               toZar(Math.abs(toCents(rows[0].value) - toCents(rows[1].value))),
                             )}
@@ -247,10 +247,10 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
             {Object.keys(values).length > 0 && (
               <div className="grid gap-2">
                 <p role="status">
-                  Ready for a budget check ·{" "}
+                  Ready for a budget check,{" "}
                   {Object.entries(values)
                     .map(([key, v]) => labels[key] + " " + formatZar(Number(v)))
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <button

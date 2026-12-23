@@ -74,14 +74,7 @@ function Split({
     <div className="space-y-2">
       {total > 0 && (
         <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-line-strong/40">
-          <div
-            className="h-full bg-catch"
-            style={{
-              width: (first / total) * 100 + "%",
-              backgroundImage:
-                "repeating-linear-gradient(120deg,transparent 0 4px, rgb(255 255 255 / 0.25) 4px 6px)",
-            }}
-          />
+          <div className="h-full bg-catch" style={{ width: (first / total) * 100 + "%" }} />
         </div>
       )}
       {[first, second].map((amount, i) => (
@@ -171,11 +164,10 @@ function Results({
               <h4 className="flex items-center gap-3 font-semibold">
                 <ProviderTile name={offer.provider} size="sm" />
                 <span>
-                  {offer.provider}{" "}
-                  <span className="font-normal text-ink-muted">· {offer.name}</span>
+                  {offer.provider} <span className="font-normal text-ink-muted">{offer.name}</span>
                 </span>
               </h4>
-              <p className="border-l-2 border-catch pl-3 text-catch">{catchText}</p>
+              <p className="text-catch">{catchText}</p>
               {unavailable && (
                 <p>
                   This option can’t be priced here. Choose another scenario or request a fresh
@@ -362,7 +354,7 @@ export default function ScenarioExplorer({
   return (
     <div data-scenario-explorer="" className="grid min-w-0 gap-3 text-body text-ink wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between">
-        <span className="font-semibold">Scenario or term</span>
+        <span className="font-semibold">Comparison details</span>
         <button
           type="button"
           disabled={selected.value === initial}

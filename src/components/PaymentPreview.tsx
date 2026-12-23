@@ -80,7 +80,7 @@ export function PaymentPreview({
           />
         </label>
         <label className="block">
-          Rate change · {shift} percentage points
+          Rate change, {shift} percentage points
           <input
             type="range"
             className="block min-h-11 w-full accent-accent"
@@ -103,7 +103,7 @@ export function PaymentPreview({
         {plan && row ? (
           <>
             <p role="status">
-              At {Number(plan.rate.toFixed(4))}% a year · {plan.schedule.length} payments ·{" "}
+              At {Number(plan.rate.toFixed(4))}% a year, {plan.schedule.length} payments,{" "}
               {formatZar(plan.total)} total including {formatZar(plan.upfront)} once off.{" "}
               {plan.difference === 0
                 ? "Same total as the quote."

@@ -243,11 +243,11 @@ export function MedicalLivePanel({
               <span className="font-medium text-ink">
                 {plan.scheme} {plan.plan}
               </span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               {annual ? (
                 <>
                   <span className="figure text-ink">{formatZar(annualTotalZar)}</span>
-                  <span className="text-ink-subtle"> / year · </span>
+                  <span className="text-ink-subtle"> / year, </span>
                   <span className="whitespace-nowrap text-ink-subtle">
                     {formatZar(selectedMonthly ?? 0)} a month
                   </span>
@@ -256,7 +256,7 @@ export function MedicalLivePanel({
                 <>
                   <span className="figure text-ink">{formatZar(selectedMonthly ?? 0)}</span>
                   <span className="text-ink-subtle"> / mo</span>
-                  <span className="text-ink-subtle"> · </span>
+                  <span className="text-ink-subtle">, </span>
                   <span className="figure text-catch">{formatZar(annualCareZar)}</span>
                   <span className="whitespace-nowrap text-ink-subtle"> a year out-of-pocket</span>
                 </>

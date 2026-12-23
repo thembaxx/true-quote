@@ -171,8 +171,8 @@ export function BalanceChart({
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
-            strokeLinejoin="round"
-            strokeLinecap="round"
+            strokeLinejoin="miter"
+            strokeLinecap="square"
           />
           <motion.line
             x1={current.x}
@@ -186,32 +186,17 @@ export function BalanceChart({
             opacity=".35"
           />
           {positions.map((p, i) => (
-            <circle
-              key={i}
-              cx={p.x}
-              cy={p.y}
-              r={i === index ? 4 : 1.75}
-              fill="currentColor"
-              opacity={i === index ? 0.45 : 0.6}
-            />
+            <rect key={i} x={p.x - 3} y={p.y - 3} width="6" height="6" fill="currentColor" />
           ))}
-          <motion.circle
-            cx={current.x}
-            cy={current.y}
-            r="5"
+          <motion.rect
+            x={current.x - 5}
+            y={current.y - 5}
+            width="10"
+            height="10"
             initial={false}
-            animate={{ cx: current.x, cy: current.y }}
+            animate={{ x: current.x - 5, y: current.y - 5 }}
             transition={markerTransition}
             fill="currentColor"
-          />
-          <motion.circle
-            cx={current.x}
-            cy={current.y}
-            r="2"
-            initial={false}
-            animate={{ cx: current.x, cy: current.y }}
-            transition={markerTransition}
-            className="fill-shell"
           />
         </svg>
       </div>

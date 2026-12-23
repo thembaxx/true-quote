@@ -169,11 +169,11 @@ export function AnnualCostCard({
       data-surface="card"
       data-deck-card=""
       data-entrance-delay={arriveDelay}
-      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
+      className="relative grid h-full grid-rows-[auto_auto_1fr_auto]"
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 pb-2.5"
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 pb-2.5"
       >
         <ProviderTile
           name={provider}
@@ -186,16 +186,6 @@ export function AnnualCostCard({
             {name}
           </span>
         </h3>
-        {rank ? (
-          <span
-            aria-hidden
-            className={`shrink-0 self-start text-caption font-medium tabular-nums ${
-              rank === 1 ? "text-ink" : "text-ink-subtle"
-            }`}
-          >
-            {String(rank).padStart(2, "0")}
-          </span>
-        ) : null}
       </header>
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
@@ -233,10 +223,14 @@ export function AnnualCostCard({
               transition={{ ...spring.gentle, delay: arriveDelay + staggerDelay(1) }}
             />
           </div>
-          <p className="mt-2 text-footnote tabular-nums text-ink-subtle">
-            Premiums {formatZar(annualPremiumZar)} ({premiumShare}%) · expected care{" "}
-            {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
-          </p>
+          <div className="mt-2 grid grid-cols-2 gap-3 text-footnote tabular-nums text-ink-subtle">
+            <span>
+              Premiums {formatZar(annualPremiumZar)} ({premiumShare}%)
+            </span>
+            <span className="text-right">
+              Expected care {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
+            </span>
+          </div>
         </div>
         <AttributeRows
           attributes={{

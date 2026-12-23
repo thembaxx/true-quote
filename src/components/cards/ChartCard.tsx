@@ -114,7 +114,7 @@ export function ChartCard({
   const selectedText = selectedPoint
     ? `${selectedPoint.label}: ${formatZar(selectedPoint.valueZar)}` +
       (selectedOther
-        ? ` · ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
+        ? `, ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
         : "")
     : "Tap or focus a bar for its value.";
   const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
@@ -236,7 +236,7 @@ export function ChartCard({
         </div>
         {threshold && (
           <p className="mt-2 text-ink-muted">
-            {threshold.label} · {formatZar(threshold.valueZar)}
+            {threshold.label}, {formatZar(threshold.valueZar)}
           </p>
         )}
         {comparison && (
@@ -253,10 +253,10 @@ export function ChartCard({
         )}
         <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
-            {first.label} · {formatZar(first.valueZar)}
+            {first.label}, {formatZar(first.valueZar)}
           </span>
           <span>
-            {last.label} · {formatZar(last.valueZar)}
+            {last.label}, {formatZar(last.valueZar)}
           </span>
         </div>
         {caption && (

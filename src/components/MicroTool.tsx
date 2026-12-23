@@ -41,7 +41,7 @@ export function MicroTool({
       </label>
       {result && (
         <p className="mt-3 text-body">
-          {planA}: {formatZar(result.first)} · {planB}: {formatZar(result.second)}
+          {planA}: {formatZar(result.first)}, {planB}: {formatZar(result.second)}
           {result.switchAt !== null && (
             <span className="block text-footnote text-ink-muted">
               Plans switch at {result.switchAt} visits.

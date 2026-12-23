@@ -35,7 +35,7 @@ test("dark mode keeps the prompt list on the page surface", async ({ page }) => 
   await openReady(page);
   const prompts = page.getByRole("group", { name: "Example comparisons" }).getByRole("button");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(prompts).toHaveCount(3);
+  await expect(prompts).toHaveCount(4);
   await expect(prompts.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
@@ -519,11 +519,11 @@ test("sections stack at phone width and caveats precede sources", async ({ page 
   // side-by-side swipe items (a squashed sliver of the next section
   // peeking in at the edge), and "Worth knowing" reads as the receipt's
   // footnote below the matched-figures pill, not as a deck card.
-  await expect(page.getByRole("button", { name: /\d+ figures matched/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sources and checks" })).toBeVisible();
   const layout = await page.evaluate(() => {
     const root = document.querySelector(".result-grid");
     const pill = [...document.querySelectorAll("button")].find((b) =>
-      /\d+ figures matched/.test(b.textContent),
+      b.textContent.includes("Sources and checks"),
     );
     const caveats = [...document.querySelectorAll('article[data-surface="card"]')].find((a) =>
       a.textContent.includes("Worth knowing"),

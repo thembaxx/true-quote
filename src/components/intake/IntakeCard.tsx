@@ -22,6 +22,8 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 import { termOptions } from "@/lib/entry-values";
+import { FieldHint } from "@/components/ui/FieldHint";
+
 import { IntakeField } from "./IntakeField";
 import { useIntakeDraft } from "./useIntakeDraft";
 
@@ -90,7 +92,7 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
   if (id === "dateOfBirth") {
     const text = String(value);
     try {
-      return `${formatIsoDateLong(text)} · age ${ageFromDateOfBirth(text)}`;
+      return `${formatIsoDateLong(text)}, age ${ageFromDateOfBirth(text)}`;
     } catch {
       return text;
     }
@@ -118,7 +120,7 @@ function formatAnswer(id: FieldId, value: IntakeValue): string {
     if (!Array.isArray(value) || value.length === 0) return "Not provided";
     return value
       .map((age, index) => `Child ${index + 1}: ${typeof age === "number" ? age : "no age"}`)
-      .join(" · ");
+      .join(", ");
   }
   if (isPickerField(id)) return choiceLabel(id, value) ?? String(value);
   if (id === "loanTerm") return `${Number(value)} months`;
@@ -210,7 +212,6 @@ export function IntakeCard({
   const reduce = useReducedMotion();
   const baseId = useId();
   const titleId = `${baseId}-title`;
-  const helperId = `${baseId}-helper`;
   const errorId = `${baseId}-error`;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusKey = `${phase}:${stepIndex}`;
@@ -430,7 +431,7 @@ export function IntakeCard({
       // level must carry them above it (measured: the user bubble otherwise
       // paints over the popover header). Still below the desk header (z-40)
       // and dock (z-20), which the popover fit math treats as occluders.
-      className="relative z-10 flex w-full max-w-[36rem] scroll-mb-44 flex-col gap-3 rounded-card border border-line/70 bg-shell p-4 shadow-card sm:p-5"
+      className="relative z-10 flex w-full scroll-mb-44 flex-col gap-3 text-body"
     >
       <header className={picking || phase === "review" ? "sr-only" : "flex flex-col gap-2"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -439,12 +440,7 @@ export function IntakeCard({
           </h2>
           {currentId && (stepCount > 1 || !FIELDS[currentId].required) && (
             <span className="text-caption tabular-nums text-ink-muted">
-              {stepCount > 1 && (
-                <>
-                  Step {stepIndex + 1} of {stepCount}
-                </>
-              )}
-              {!FIELDS[currentId].required && (stepCount > 1 ? " · Optional" : "Optional")}
+              {!FIELDS[currentId].required && "Optional"}
             </span>
           )}
         </div>
@@ -457,7 +453,7 @@ export function IntakeCard({
             />
           </div>
         )}
-        {intro && <p className="max-w-[58ch] text-footnote text-ink-muted">{intro}</p>}
+        {intro && <FieldHint label={comparisonTitle} text={intro} />}
       </header>
 
       {phase === "form" && (
@@ -479,7 +475,7 @@ export function IntakeCard({
             className="flex flex-col gap-4"
             onKeyDown={onKeyDown}
           >
-            <div className="flex flex-col">
+            <div className="flex items-start gap-1">
               <h3
                 ref={headingRef}
                 tabIndex={-1}
@@ -487,43 +483,38 @@ export function IntakeCard({
               >
                 {FIELDS[currentId].question}
               </h3>
-              <p
-                id={helperId}
-                className={picking ? "sr-only" : "mt-1 max-w-[58ch] text-footnote text-ink-muted"}
-              >
-                {FIELDS[currentId].helper}
-              </p>
-
-              <div className="mt-3.5">
-                <IntakeField
-                  key={currentId}
-                  question={productQuestion}
-                  id={currentId}
-                  value={currentValue}
-                  answers={answers}
-                  onChange={(value) => setAnswer(currentId, value)}
-                  describedBy={`${helperId}${showError ? ` ${errorId}` : ""}`}
-                  invalid={Boolean(showError)}
-                />
-              </div>
-
-              <AnimatePresence initial={false}>
-                {showError && error && (
-                  <motion.p
-                    id={errorId}
-                    aria-live="polite"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: duration.micro, ease: ease.out }}
-                    className="mt-2.5 flex items-start gap-1.5 text-footnote text-warn"
-                  >
-                    <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
-                    <span>{error.message}</span>
-                  </motion.p>
-                )}
-              </AnimatePresence>
+              <FieldHint label={FIELDS[currentId].question} text={FIELDS[currentId].helper} />
             </div>
+
+            <div className="mt-3.5">
+              <IntakeField
+                key={currentId}
+                question={productQuestion}
+                id={currentId}
+                value={currentValue}
+                answers={answers}
+                onChange={(value) => setAnswer(currentId, value)}
+                describedBy={showError ? errorId : undefined}
+                invalid={Boolean(showError)}
+              />
+            </div>
+
+            <AnimatePresence initial={false}>
+              {showError && error && (
+                <motion.p
+                  id={errorId}
+                  aria-live="polite"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: duration.micro, ease: ease.out }}
+                  className="mt-2.5 flex items-start gap-1.5 text-footnote text-warn"
+                >
+                  <WarningCircle aria-hidden className="mt-0.5 size-4 shrink-0" weight="fill" />
+                  <span>{error.message}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
 
             <div className={picking && !currentValue ? "hidden" : "flex items-center gap-2"}>
               {stepIndex > 0 && (
@@ -587,7 +578,7 @@ export function IntakeCard({
           >
             <div className="flex items-center justify-between gap-3">
               <p className="text-caption text-ink-subtle">
-                Review · {steps.length} {steps.length === 1 ? "detail" : "details"}
+                Review, {steps.length} {steps.length === 1 ? "detail" : "details"}
               </p>
             </div>
 
@@ -771,7 +762,7 @@ export function IntakeCard({
             if (!typing) document.getElementById("intent")?.focus();
           }}
         >
-          {typing ? "Resume details · " + title : "Type instead"}
+          {typing ? "Resume details, " + title : "Type instead"}
         </button>
       </div>
       <div className="detail-resume" hidden={typing}>

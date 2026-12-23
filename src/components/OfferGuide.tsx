@@ -83,11 +83,11 @@ export function OfferGuide({ offer }: { offer: InlineOffer }) {
         <p>{guide[offer.category]}</p>
         {amount !== undefined && (
           <p className="text-catch">
-            {label} · {formatZar(amount)}
+            {label}, {formatZar(amount)}
           </p>
         )}
         <p>
-          {guide.month} · {formatZar(offer.monthlyZar)}
+          {guide.month}, {formatZar(offer.monthlyZar)}
         </p>
       </div>
     </details>

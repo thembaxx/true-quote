@@ -17,6 +17,7 @@ import { IntakeDate } from "./IntakeDate";
 import { Select } from "@/components/ui/Select";
 import { FIELD_INPUT } from "./field-styles";
 import { press, spring } from "@/lib/motion";
+import { FieldHint } from "@/components/ui/FieldHint";
 
 import { personalLoanLimitZar, readRand, termOptions, terms } from "@/lib/entry-values";
 import { useState } from "react";
@@ -133,7 +134,7 @@ export function IntakeField({
                 disabled={!!i && !exact}
                 aria-pressed={!!i === inYears}
                 onClick={() => setYears(!!i)}
-                className="min-h-11 rounded-control px-2 text-callout aria-pressed:bg-shell aria-pressed:font-semibold aria-pressed:text-verify disabled:opacity-60"
+                className="min-h-11 rounded-control px-2 text-callout aria-pressed:bg-shell aria-pressed:text-verify disabled:opacity-60"
               >
                 {unit}
               </button>
@@ -153,9 +154,16 @@ export function IntakeField({
     );
   }
   if (field.control === "date") {
+    const formatHint =
+      "DD/MM/YYYY. Use arrow keys to move; Page Up moves a month. Type a date or choose it from the calendar.";
     return (
       <IntakeDate
-        label={field.label}
+        label={
+          <>
+            <span>{field.label}</span>
+            <FieldHint label={`${field.label} help`} text={formatHint} />
+          </>
+        }
         value={typeof value === "string" ? value : undefined}
         onChange={onChange}
         describedBy={describedBy}

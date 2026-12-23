@@ -947,13 +947,7 @@
     margin-inline: -1rem;
     padding-inline: 1.25rem;
     scroll-padding-inline: 1.25rem;
-    /* A short fade at the trailing edge guarantees the affordance the peek
-       cannot: cumulative pill widths can land the next pill flush with the
-       screen edge, leaving nothing visible to hint at the rest. At scroll
-       end the fade falls in the 24px padding past the last pill, so no
-       pill itself is ever faded there. */
-    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    /* The next pill peeking into view is the cue for horizontal scrolling. */
   }
 
   .filter-row::-webkit-scrollbar {
@@ -1273,114 +1267,14 @@
     background-color var(--duration-short) var(--ease-ui);
 }
 
-.composer-focus-ring::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent) 9%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.992);
-  transition:
-    opacity var(--duration-short) var(--ease-ui),
-    transform var(--duration-short) var(--ease-ui);
+.composer-focus-ring:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
-.composer-focus-ring::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-ink) 45%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-ink) 6%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-micro) var(--ease-ui);
+.composer-focus-ring[data-listening] {
+  border-color: var(--color-accent);
 }
-
-.composer-focus-ring:focus-within::after {
-  opacity: 1;
-}
-
-.composer-focus-ring[data-listening],
-.desk-stage .composer-focus-ring[data-listening]:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-line-strong));
-}
-
-.composer-focus-ring[data-listening]::after {
-  box-shadow:
-    inset 0 0 14px -2px color-mix(in srgb, var(--color-accent) 12%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 42%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 7%, transparent);
-  opacity: 1;
-}
-
-.composer-focus-ring[data-listening]::before {
-  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--color-accent) 8%, transparent);
-  opacity: 0.65;
-  transform: scale(1);
-}
-
-[data-theme="dark"] .composer-focus-ring[data-listening]::after {
-  box-shadow:
-    inset 0 0 18px -2px color-mix(in srgb, var(--color-accent) 18%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent),
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 50%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 12%, transparent);
-}
-
-[data-theme="dark"] .composer-focus-ring[data-listening]::before {
-  box-shadow: 0 0 20px 2px color-mix(in srgb, var(--color-accent) 13%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .composer-focus-ring[data-listening]::after {
-    animation: composer-dictate-ring 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  }
-  .composer-focus-ring[data-listening]::before {
-    animation: composer-dictate-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) -0.35s infinite;
-  }
-}
-
-@keyframes composer-dictate-ring {
-  0%,
-  100% {
-    opacity: 0.58;
-    transform: scale(1);
-  }
-  45% {
-    opacity: 0.96;
-    transform: scale(1.003);
-  }
-  70% {
-    opacity: 0.78;
-    transform: scale(1.001);
-  }
-}
-
-@keyframes composer-dictate-halo {
-  0%,
-  100% {
-    opacity: 0.24;
-    transform: scale(0.996);
-  }
-  40% {
-    opacity: 0.72;
-    transform: scale(1.009);
-  }
-  68% {
-    opacity: 0.48;
-    transform: scale(1.004);
-  }
-  85% {
-    opacity: 0.62;
-    transform: scale(1.011);
-  }
-}
-
 .composer-field {
   caret-color: var(--color-ink);
 }
@@ -1447,82 +1341,7 @@
    buttons are), so a hover shadow would signpost a click target that does
    nothing — and it snapped on with no transition while siblings sprang. */
 
-/* Subtle horizontal sweep used only while a live rate-table query is running. */
-@keyframes audit-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.audit-sweep {
-  animation: audit-sweep 1.8s linear infinite;
-}
-
-/* ---- Skeleton shimmer (plans/016, Squint sk-shimmer) ----------------------
- * One shared CSS sweep instead of a JS animation loop per block. The global
- * reduced-motion block collapses this to its settled (empty) state. */
-@keyframes skeleton-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton-shimmer {
-  animation: skeleton-shimmer 1.6s linear infinite;
-}
-
-/* ---- Receipt paper grain and sheen (plans/016) ----------------------------
- * The taste-slab finish adapted to paper: inline SVG turbulence grain (no
- * asset download) at low opacity, plus a pointer sheen whose position the
- * Receipt component sets as --sx/--sy custom properties. Decorative only. */
-.receipt-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
-  opacity: 0.35;
-}
-
-/* The sheen element itself is translated to the pointer (Receipt.tsx writes
-   its transform directly): a radial gradient riding a movable 320px disc.
-   Writing inherited CSS variables on the container instead would recalc
-   every child of the receipt on each pointer frame. */
-.receipt-sheen {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 320px;
-  height: 320px;
-  margin: -160px 0 0 -160px;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 70%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-/* ---- Looping indicators (CSS, off the main thread) -------------------------
- * Working dots, the streaming caret, the thinking shimmer and the orb are
- * predetermined loops: CSS animations stay smooth while JS (token streaming)
- * owns the main thread, where Motion rAF loops drop frames. The global
- * reduced-motion block collapses each to its settled state. */
-@keyframes dot-breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.dots-breathe {
-  animation: dot-breathe 1.4s var(--ease-inout) infinite;
-}
+/* Skeletons match the finished layout without shimmer or placeholder copy. */
 
 @keyframes caret-blink {
   0%,
@@ -1537,76 +1356,18 @@
   animation: caret-blink 1.1s var(--ease-inout) infinite;
 }
 
-@keyframes text-shimmer-pulse {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-.text-shimmer-pulse {
-  animation: text-shimmer-pulse 1.8s var(--ease-inout) infinite;
-}
-
-@keyframes orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.orb-spin {
-  animation: orb-spin 7s linear infinite;
-}
-
-@keyframes loading-bar-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.loading-bar-pulse {
-  animation: loading-bar-pulse 1.6s var(--ease-inout) infinite;
-}
-
 @utility graph-frame {
-  background-image:
-    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
-  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
-  background-position:
-    0 0,
-    100% 0,
-    0 100%,
-    0 0;
-  background-size:
-    100% 1px,
-    1px 100%,
-    100% 1px,
-    1px 100%;
+  border: 1px solid var(--graph-frame);
 }
 
 @utility graph-rule {
   height: 1px;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--graph-frame) 0 2px,
-    transparent 2px 7px
-  );
+  background: var(--graph-frame);
 }
 
 @utility graph-rule-y {
   width: 1px;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--graph-frame) 0 2px,
-    transparent 2px 7px
-  );
+  background: var(--graph-frame);
 }
 
 @utility text-micro {
@@ -1684,36 +1445,7 @@
   }
 }
 
-/* Pointer-reactive hairline sheen (Cult UI / Aceternity spotlight tuned for
- * quiet Swiss paper). Active only on hover-capable fine pointers with motion
- * allowed; GPU opacity transition only, zero box-shadow transitions. */
-.pointer-sheen {
-  opacity: 0;
-  background: radial-gradient(
-    280px circle at var(--mx, -999px) var(--my, -999px),
-    color-mix(in srgb, var(--color-accent) 5.5%, transparent),
-    transparent 70%
-  );
-  transition: opacity var(--duration-short) var(--ease-ui);
-}
-
-[data-theme="dark"] .pointer-sheen {
-  background: radial-gradient(
-    300px circle at var(--mx, -999px) var(--my, -999px),
-    rgb(255 255 255 / 0.045),
-    transparent 70%
-  );
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is([data-surface="card"], [data-surface="reply"], [data-sheen-host]):hover > .pointer-sheen {
-    opacity: 1;
-  }
-}
-
-[data-lite] .pointer-sheen {
-  display: none;
-}
+/* Pointer effects are not used on result surfaces. */
 @media (max-width: 359px) {
   .welcome-body {
     padding-inline: 0.75rem;
@@ -1754,11 +1486,6 @@
   .reply-activity,
   .reply-prose[aria-busy="true"] > div {
     animation: draft-reveal var(--duration-short) var(--ease-strong-out);
-  }
-  .reply-sweep {
-    background: linear-gradient(105deg, transparent 25%, var(--color-page) 50%, transparent 75%);
-    opacity: 0.65;
-    animation: skeleton-shimmer 1.8s var(--ease-inout) infinite;
   }
 }
 [data-lite] .reply-sweep {
@@ -2309,16 +2036,6 @@ html:has([data-lite]) .working-change {
   [data-answer-comparison] {
     animation: desk-expand 260ms var(--ease-ui) both;
   }
-  .desk-stage:has([data-listening]) header a[href="/"] svg,
-  [data-phase="reading"] .reply-mark {
-    animation: desk-pulse 880ms ease-in-out infinite alternate;
-  }
-  [data-phase="checking"] .reply-mark {
-    animation: desk-check 1.25s cubic-bezier(0.5, 0, 0.25, 1) infinite;
-  }
-  [data-phase="writing"] .reply-mark {
-    animation: desk-write 1.15s ease-in-out infinite;
-  }
   [data-phase="ready"] .reply-mark,
   [data-save-confirmation] svg:first-child {
     animation: desk-arrive 380ms var(--ease-ui);
@@ -2370,42 +2087,6 @@ html:has([data-lite]) .working-change {
     opacity: 0;
     rotate: -36deg;
     scale: 0.75;
-  }
-}
-@keyframes desk-pulse {
-  from {
-    rotate: -12deg;
-    scale: 0.91;
-  }
-  to {
-    rotate: 9deg;
-    scale: 1.09;
-  }
-}
-
-@keyframes desk-check {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  45% {
-    rotate: -42deg;
-    scale: 0.87;
-  }
-  72% {
-    rotate: 6deg;
-  }
-}
-@keyframes desk-write {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  35% {
-    translate: 0 -3px;
-  }
-  65% {
-    translate: 0 1px;
   }
 }
 
@@ -2786,19 +2467,6 @@ html:has([data-lite]) .working-change {
     animation: desk-expand 240ms var(--ease-editorial) backwards;
   }
 }
-@keyframes bloom-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes bloom-breathe {
-  from {
-    scale: 0.91;
-  }
-  to {
-    scale: 1.07;
-  }
-}
 @media (prefers-reduced-transparency: reduce) {
   .desk-stage .composer-focus-ring {
     backdrop-filter: none;
@@ -2862,9 +2530,6 @@ html:has([data-lite]) .working-change {
   transform: scaleY(0.85);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .composer-mic-halo {
-    animation: dictate-mic-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  }
   .dictate-wave[data-phase="listening"] > span {
     animation: dictate-bar-mid 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   }
@@ -2907,21 +2572,6 @@ html:has([data-lite]) .working-change {
   }
   .dictate-wave:is([data-phase="opening"], [data-phase="finishing"]) > :nth-child(5) {
     animation-delay: 0.56s;
-  }
-}
-@keyframes dictate-mic-halo {
-  0%,
-  100% {
-    opacity: 0.28;
-    transform: scale(0.98);
-  }
-  45% {
-    opacity: 0.72;
-    transform: scale(1.1);
-  }
-  75% {
-    opacity: 0.44;
-    transform: scale(1.04);
   }
 }
 @keyframes dictate-bar-outer {

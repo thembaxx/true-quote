@@ -81,13 +81,13 @@ export default function SecondOpinion({
   const action = "min-h-11 text-left font-medium text-accent";
   return (
     <details className="space-y-3 border-t border-line">
-      <summary className={action}>Second opinion · search and review</summary>
+      <summary className={action}>Second opinion, search and review</summary>
       <p className="text-catch">
         Check the original document. A missed label does not establish that a fee or exclusion is
         absent.
       </p>
       <p>
-        {pages.length} pages read · {rows.length} labelled amounts ·{" "}
+        {pages.length} pages read, {rows.length} labelled amounts,{" "}
         {rows.filter((r) => r.source === "Scan").length} from scans
       </p>
       {conflicts.length > 0 && (
@@ -97,7 +97,7 @@ export default function SecondOpinion({
       )}
       {repeated.length > 0 && (
         <p>
-          Repeated labels and amounts · {[...new Set(repeated.map((r) => r.label))].join(", ")}.
+          Repeated labels and amounts, {[...new Set(repeated.map((r) => r.label))].join(", ")}.
           Check before counting them twice.
         </p>
       )}
@@ -106,7 +106,7 @@ export default function SecondOpinion({
           <strong>Dates to confirm</strong>
           {dates.map((d, i) => (
             <p key={i}>
-              Page {d.page} · {d.text}
+              Page {d.page}, {d.text}
             </p>
           ))}
         </div>
@@ -139,7 +139,7 @@ export default function SecondOpinion({
               ) : (
                 "Page " + h.page
               )}{" "}
-              · {h.before}
+              , {h.before}
               <mark>{h.match}</mark>
               {h.after}
             </p>
@@ -162,7 +162,7 @@ export default function SecondOpinion({
       {draft && (
         <>
           <label className="block">
-            Editable draft · nothing is sent
+            Editable draft, nothing is sent
             <Textarea
               rows={8}
               className="bg-shell p-2"

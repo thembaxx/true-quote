@@ -154,7 +154,7 @@ export function HouseholdDecision({
             <li key={part.category} className="space-y-2 py-3">
               <h3 className="font-semibold text-ink">
                 {labels[part.category]}
-                {options.length > 1 ? "" : ` · ${part.provider} ${part.name}`}
+                {options.length > 1 ? "" : `, ${part.provider} ${part.name}`}
               </h3>
               {options.length > 1 && (
                 <Select
@@ -162,7 +162,7 @@ export function HouseholdDecision({
                   value={part.productId}
                   options={options.map((option) => ({
                     value: option.productId,
-                    label: `${option.provider} · ${option.name}`,
+                    label: `${option.provider}, ${option.name}`,
                   }))}
                   onChange={(productId) =>
                     setChoices((current) => ({ ...current, [part.category]: productId }))
@@ -177,12 +177,12 @@ export function HouseholdDecision({
                 name={part.name}
               />
               <p className="tabular-nums">
-                {formatZar(part.monthlyZar)} a month · {formatZar(part.annualZar)} over the next 12
+                {formatZar(part.monthlyZar)} a month, {formatZar(part.annualZar)} over the next 12
                 months
               </p>
               {part.productId !== originalPart.productId && (
                 <p className="text-ink-muted">
-                  Originally: {originalPart.provider} {originalPart.name} ·{" "}
+                  Originally: {originalPart.provider} {originalPart.name},{" "}
                   {formatZar(originalPart.monthlyZar)} a month
                 </p>
               )}
@@ -208,8 +208,8 @@ export function HouseholdDecision({
         {adjusted && (
           <p className="text-ink-muted">
             {partial ? "Original priced subtotal" : "Original totals"}:{" "}
-            {formatZar(output.monthlyTotalZar)} a month · {formatZar(output.annualTotalZar)} over
-            the next 12 months
+            {formatZar(output.monthlyTotalZar)} a month, {formatZar(output.annualTotalZar)} over the
+            next 12 months
           </p>
         )}
       </div>

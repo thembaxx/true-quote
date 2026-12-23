@@ -170,9 +170,9 @@ export function RateCardNote({
             weight="fill"
           />
           <span className="font-medium text-ink">{publisher}</span>{" "}
-          {published ? "rate card" : "indicative dataset"} · effective{" "}
+          {published ? "rate card" : "indicative dataset"}, effective{" "}
           <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
-          {current ? "" : " · this may be out of date"}
+          {current ? "" : ", this may be out of date"}
         </p>
         <p className="text-ink-subtle">{meta.rateCardVersion}</p>
         {published && meta.sourceUrl ? (

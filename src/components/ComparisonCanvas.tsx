@@ -1,5 +1,7 @@
 "use client";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Segmented } from "./ui/Segmented";
 import type { UIMessage } from "ai";
 import { CommitmentPlanner } from "./CommitmentPlanner";
 import { useReading } from "./ReadingPreferences";
@@ -14,6 +16,7 @@ import { Checkbox } from "./ui/Checkbox";
 import { DecisionLab } from "./DecisionLab";
 import { RateCardNote } from "./RateCardNote";
 import { Limits, GpComparison } from "./DecisionTools";
+import { OfferName } from "./ui/OfferName";
 const wide = "(min-width: 1200px)";
 const watch = (cb: () => void) => {
   const m = matchMedia(wide);
@@ -21,7 +24,7 @@ const watch = (cb: () => void) => {
   return () => m.removeEventListener("change", cb);
 };
 const button = "min-h-11 text-left font-medium text-accent hover:underline";
-export default function ComparisonCanvas({
+function ComparisonContent({
   turn,
   messages,
   chatId,
@@ -34,7 +37,10 @@ export default function ComparisonCanvas({
   halted: ReadonlySet<string>;
   close: () => void;
 }) {
-  const { copy, language } = useReading();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { copy } = useReading();
   const desktop = useSyncExternalStore(
     watch,
     () => matchMedia(wide).matches,
@@ -58,9 +64,33 @@ export default function ComparisonCanvas({
       return [];
     }
   });
-  const [selected, select] = useState(turn);
+  const [selected, select] = useState(searchParams.get("canvasComparison") ?? turn);
   const row = rows.find((r) => r.id === selected) ?? rows.at(-1);
-  const [tab, change] = useState("Explore");
+  const [tab, setTab] = useState(searchParams.get("canvasTab") ?? "Explore");
+
+  // Keep existing scroll and selection state synchronized with browser history.
+  // oxlint-disable-next-line react/set-state-in-effect
+  useEffect(() => {
+    const selectedId = searchParams.get("canvasComparison");
+    // oxlint-disable-next-line react/set-state-in-effect -- synchronize UI state with browser navigation.
+    select(selectedId && rows.some((item) => item.id === selectedId) ? selectedId : turn);
+    const nextTab = searchParams.get("canvasTab");
+    // oxlint-disable-next-line react/set-state-in-effect -- synchronize UI state with browser navigation.
+    setTab(
+      nextTab && ["Pin offers", "Household", "Budget", "GP visits"].includes(nextTab)
+        ? nextTab
+        : "Explore",
+    );
+  }, [searchParams, rows, turn]);
+
+  function change(next: string) {
+    setTab(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "Explore") params.delete("canvasTab");
+    else params.set("canvasTab", next);
+    const search = params.toString();
+    router.replace(pathname + (search ? `?${search}` : ""), { scroll: false });
+  }
   const all = rows.flatMap((r, i) =>
     r.offers.map((o) => ({
       offer: o,
@@ -81,49 +111,41 @@ export default function ComparisonCanvas({
   const content = row ? (
     <div className="space-y-4 text-body wrap-anywhere text-ink">
       <div className="block">
-        <span className="text-ink-muted">Comparison</span>
         <Select
+          showLabel
           label="Comparison"
           value={row.id}
           onChange={(value) => {
+            const params = new URLSearchParams(searchParams.toString());
+            params.set("canvasComparison", value);
+            params.delete("canvasTab");
             select(value);
-            change("Explore");
+            setTab("Explore");
+            router.replace(`${pathname}?${params}`, { scroll: false });
           }}
           options={rows.map((r, i) => ({
             value: r.id,
-            label: `${i + 1} · ${r.offers[0].provider} · ${
-              r.chips.map((c) => c.label).join(" · ") || r.offers[0].name
+            label: `${i + 1}, ${r.offers[0].provider}, ${
+              r.chips.map((c) => c.label).join(", ") || r.offers[0].name
             }`,
           }))}
         />
       </div>
-      <div className="flex flex-wrap gap-x-4 border-b border-line">
-        {[
-          "Explore",
-          "Pin offers",
-          "Household",
-          "Budget",
-          ...(row.offers[0].category === "medical" && row.offers.length > 1 ? ["GP visits"] : []),
-        ].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={button + " aria-pressed:border-b-2 aria-pressed:border-accent"}
-            aria-pressed={tab === t}
-            onClick={() => change(t)}
-          >
-            <span lang={language}>
-              {(
-                {
-                  Explore: copy.explore,
-                  "Pin offers": copy.pin,
-                  Household: copy.house,
-                  Budget: copy.limit,
-                } as Record<string, string>
-              )[t] ?? t}
-            </span>
-          </button>
-        ))}
+      <div className="overflow-x-auto">
+        <Segmented
+          value={tab}
+          label="Comparison tools"
+          options={[
+            { value: "Explore", label: copy.explore },
+            { value: "Pin offers", label: copy.pin },
+            { value: "Household", label: copy.house },
+            { value: "Budget", label: copy.limit },
+            ...(row.offers[0].category === "medical" && row.offers.length > 1
+              ? [{ value: "GP visits", label: "GP visits" }]
+              : []),
+          ]}
+          onValueChange={change}
+        />
       </div>
       <div hidden={tab !== "Household"}>
         <CommitmentPlanner
@@ -163,17 +185,15 @@ export default function ComparisonCanvas({
                     disabled={pins.length >= 6 && !pins.includes(id)}
                     onCheckedChange={() => toggle(id)}
                   />
-                  {o.provider} · {o.name}
+                  <OfferName provider={o.provider} name={o.name} />
                 </label>
               ))}
             {all
               .filter((v) => pins.includes(v.id))
-              .map(({ offer: o, row: r, id, number }) => (
+              .map(({ offer: o, row: r, id }) => (
                 <section className="space-y-1 border-t border-line pt-3" key={id}>
-                  <strong>
-                    {number} · {o.provider} · {o.name}
-                  </strong>
-                  <p>{r.chips.map((c) => c.label).join(" · ")}</p>
+                  <OfferName provider={o.provider} name={o.name} />
+                  <p>{r.chips.map((c) => c.label).join(", ")}</p>
                   <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
                   <p className="font-semibold tabular-nums">{formatZar(o.monthlyZar)} a month</p>
                   <RateCardNote productId={o.productId} />
@@ -234,5 +254,13 @@ export default function ComparisonCanvas({
     <Sheet open title="Comparison canvas" onClose={close}>
       {content}
     </Sheet>
+  );
+}
+
+export default function ComparisonCanvas(props: Parameters<typeof ComparisonContent>[0]) {
+  return (
+    <Suspense>
+      <ComparisonContent {...props} />
+    </Suspense>
   );
 }

@@ -45,7 +45,6 @@ const AssistantReply = dynamic(
 const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
-import { SplashLogo } from "@/components/SplashLogo";
 import { useDockHeight } from "@/hooks/useDockHeight";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
@@ -1455,14 +1454,6 @@ function DeskSession({
                 (canvas ? " min-[1200px]:mr-[26rem]" : "")
               }
             >
-              {/* Launch splash: covers the whole desk until the chat id
-                  mints (the same commit that first paints either the
-                  restored conversation or the empty state), so the
-                  server-rendered empty state is never seen in place of
-                  a restored conversation on a slow connection — the
-                  column, header buttons and dock all change geometry
-                  at that swap. CSS dismisses it if JS never arrives. */}
-              <SplashLogo show={!chatId} />
               <div className="flex min-h-dvh min-w-0 flex-col">
                 <DeskHeader
                   onNewComparison={newComparison}
@@ -1688,7 +1679,7 @@ function DeskSession({
                             !stoppedEmpty && (
                               <p
                                 role="status"
-                                className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
+                                className="flex flex-wrap items-center gap-x-4 text-body text-ink-muted"
                               >
                                 The comparison stopped before it finished, so it cannot be
                                 shortlisted.

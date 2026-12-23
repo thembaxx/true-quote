@@ -81,7 +81,7 @@ export function DraftControls({
         changes.map((c) => (
           <div key={c.label} className="flex flex-wrap items-center gap-x-2">
             <span>
-              {c.label} · {c.previous} in your profile, {c.next} in this draft
+              {c.label}, {c.previous} in your profile, {c.next} in this draft
             </span>
             <button className={tap} type="button" onClick={() => fill(c.restore)}>
               Use profile value
@@ -190,7 +190,7 @@ export function DraftControls({
                     set(String(chip.amount));
                   }}
                 >
-                  · {chip.label}
+                  , {chip.label}
                 </button>
               ))}
             </div>

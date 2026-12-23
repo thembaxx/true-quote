@@ -12,6 +12,7 @@ import {
 } from "react";
 import { CalendarDots, CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import {
   ageFromDateOfBirth,
   formatIsoDateLong,
@@ -128,7 +129,7 @@ export function IntakeDate({
   shake = "",
   shakeRef,
 }: {
-  label: string;
+  label: ReactNode;
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   describedBy?: string;
@@ -421,7 +422,7 @@ export function IntakeDate({
       ageText = `Age ${age}. The oldest age priced is ${MAX_AGE}.`;
       ageWarn = true;
     } else {
-      ageText = `Age ${age} · born ${formatIsoDateLong(isoOf(selected))}`;
+      ageText = `Age ${age}, born ${formatIsoDateLong(isoOf(selected))}`;
     }
   } else if (text.length === 10) {
     ageText = "That date does not exist. Check the day and month.";
@@ -435,6 +436,13 @@ export function IntakeDate({
 
   return (
     <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
+      <label
+        id={`${baseId}-label`}
+        htmlFor={`${baseId}-input`}
+        className="flex items-center gap-1 text-field font-medium"
+      >
+        {label}
+      </label>
       <div
         ref={wrapperRef}
         className="relative"
@@ -446,6 +454,7 @@ export function IntakeDate({
         }}
       >
         <input
+          id={`${baseId}-input`}
           type="text"
           inputMode="numeric"
           autoComplete="bday"
@@ -467,7 +476,7 @@ export function IntakeDate({
               close(true);
             }
           }}
-          aria-label={label}
+          aria-labelledby={`${baseId}-label`}
           aria-invalid={invalid || undefined}
           aria-describedby={described}
           className={`${FIELD_INPUT} pr-12 tabular-nums`}
@@ -475,7 +484,7 @@ export function IntakeDate({
         <button
           ref={triggerRef}
           type="button"
-          aria-label={`Open calendar to choose ${label.toLowerCase()}`}
+          aria-label="Open calendar to choose date of birth"
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? popoverId : undefined}
@@ -493,7 +502,7 @@ export function IntakeDate({
               id={popoverId}
               ref={dialogRef}
               role="dialog"
-              aria-label={`Choose ${label.toLowerCase()}`}
+              aria-label="Choose your date of birth"
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.preventDefault();

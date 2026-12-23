@@ -88,7 +88,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-footnote text-ink-muted">QuoteDesk · Shared comparison</p>
+          <p className="text-footnote text-ink-muted">QuoteDesk, Shared comparison</p>
           <h1 className="text-title-2 font-semibold text-ink">
             {role === "advisor" ? "Advisor view" : "Shared comparison"}
           </h1>

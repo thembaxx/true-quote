@@ -27,9 +27,9 @@ export default function ReadingRoom({
   const metrics = sharedMetrics(offers);
   const label = metrics.find((m) => m.key === metric)?.label ?? "Monthly payment";
   const statements = offers.map((o) => [
-    o.provider + " · " + o.name,
+    o.provider + ", " + o.name,
     o.finePrintCatch,
-    label + " · " + formatZar(metricValue(o, metric) ?? o.monthlyZar),
+    label + ", " + formatZar(metricValue(o, metric) ?? o.monthlyZar),
   ]);
   const text = [
     "QuoteDesk. Indicative comparison.",
@@ -77,9 +77,7 @@ export default function ReadingRoom({
         ))}
         <details>
           <summary className={action}>Inputs used</summary>
-          <p className="pt-2">
-            {inputs.join(" · ") || "Review the original question for details."}
-          </p>
+          <p className="pt-2">{inputs.join(", ") || "Review the original question for details."}</p>
         </details>
         <button
           className={action}

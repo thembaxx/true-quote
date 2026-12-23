@@ -66,11 +66,18 @@ export default {
     {
       engine: web(),
       app: {
-        url: "http://localhost:3000",
+        url: `http://localhost:${process.env.PORT ?? "3000"}`,
         // Next.js: the dev server here, or one you already started on that port.
         // CI serves the production build: run `pnpm build` before `e2e run`.
         command: ci
-          ? { ...pnpmCommand("start"), log: ".e2e/logs/app.log" }
+          ? {
+              ...pnpmCommand("start"),
+              args:
+                process.platform === "win32"
+                  ? ["/c", "pnpm", "exec", "next", "start", "-p", process.env.PORT ?? "3000"]
+                  : ["exec", "next", "start", "-p", process.env.PORT ?? "3000"],
+              log: ".e2e/logs/app.log",
+            }
           : {
               ...pnpmCommand("dev"),
               reuseExisting: true,

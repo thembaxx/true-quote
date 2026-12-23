@@ -104,7 +104,7 @@ export function OfferSummary({
           )}
         </div>
         <p className="mt-1.5 text-footnote text-ink-subtle">
-          Indicative · {priceScopeNote(category).short}
+          Indicative, {priceScopeNote(category).short}
         </p>
       </div>
     </div>

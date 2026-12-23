@@ -320,7 +320,7 @@ export function OfferDetailSheet() {
           </div>
           <div className="flex flex-col gap-1.5 pb-2">
             {offer.source && (
-              <p className="text-footnote text-ink-subtle">Source · {offer.source}</p>
+              <p className="text-footnote text-ink-subtle">Source, {offer.source}</p>
             )}
             <RateCardNote productId={offer.productId} />
             <ReportFigure productId={offer.productId} />

@@ -37,7 +37,7 @@ import { useCadencePreference } from "@/lib/ui-preferences";
 import { useInlineAnswerAbove } from "@/components/inline-answer-context";
 import { useIntake } from "@/components/quote-context";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { EmptyCollage } from "@/components/ui/EmptyCollage";
+
 import {
   compareByDeductibleSort,
   deductibleSortOptions,
@@ -889,8 +889,7 @@ export function SectionGrid({
         {priceSummary && (
           <>
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
-              <span className="tabular-nums">{priceSummary.count} priced options</span>
-              <span aria-hidden>·</span>
+              <span className="tabular-nums">{priceSummary.count} priced options from</span>
               <span className="figure text-ink">
                 {priceSummary.allEqual
                   ? formatZar(priceSummary.min)
@@ -907,7 +906,7 @@ export function SectionGrid({
                   <span
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
-                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${
                       tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
                     }`}
                     style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
@@ -917,7 +916,7 @@ export function SectionGrid({
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
                   <span className="font-medium text-ink">Lowest:</span>{" "}
-                  {priceSummary.cheapest.join(" · ")}
+                  {priceSummary.cheapest.join(", ")}
                 </p>
               )}
             </div>
@@ -1235,7 +1234,6 @@ export function SectionGrid({
             className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
           >
             <div className="flex w-full flex-col items-start gap-3">
-              <EmptyCollage />
               <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
             </div>
             <motion.button
