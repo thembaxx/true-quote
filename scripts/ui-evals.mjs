@@ -442,7 +442,7 @@ try {
       check((await home.count()) > 0, "not-found: link back to desk");
       await home.click();
       await page
-        .getByRole("heading", { name: /What are you comparing/i })
+        .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       check(true, "not-found: link returns to entry");
       check(errors.length === 0, "not-found: no page errors", errors.join("; "));
@@ -461,7 +461,7 @@ try {
         height: 900,
       });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-      const heading = page.getByRole("heading", { name: /What are you comparing/i });
+      const heading = page.getByRole("heading", { name: /What do you want to compare/i });
       await heading.waitFor({ timeout: 12000 });
       check(await heading.isVisible(), "entry: headline visible");
       const box = page.getByLabel("What are you comparing?");
@@ -489,7 +489,7 @@ try {
         `${await examples.getByRole("button").count()} tiles`,
       );
 
-      await page.getByRole("button", { name: /Compare medical aid for my family/ }).click();
+      await examples.getByRole("button", { name: "Medical aid" }).click();
       await poll(async () => /medical aid/i.test(await box.inputValue()), 5000);
       const value = await box.inputValue();
       check(/medical aid/i.test(value), "entry: example fills the composer", value.slice(0, 42));
@@ -606,7 +606,7 @@ try {
       });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What are you comparing/i })
+        .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
 
@@ -643,7 +643,7 @@ try {
 
       await page.reload({ waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What are you comparing/i })
+        .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
       check(
@@ -725,10 +725,32 @@ try {
         "results: restored turn makes no model call",
         `${requests.length} calls`,
       );
-      check(
-        (await page.getByText(/\d+ figures matched/i).count()) > 0,
-        "results: source summary reports matched figures",
-      );
+      // The verification strip is now a button ("Sources and checks") that
+      // opens a sheet stating how many figures were re-derived.
+      const verification = page.getByRole("button", { name: "Sources and checks" }).first();
+      check((await verification.count()) > 0, "results: source summary is present");
+      let matchedFigures = false;
+      if ((await verification.count()) > 0) {
+        await verification.click();
+        matchedFigures = await poll(
+          () =>
+            page
+              .getByText(/\d+ figures? re-derived from \d+ tool results?\./i)
+              .count()
+              .then((n) => n > 0),
+          8000,
+        );
+        await page.keyboard.press("Escape");
+        await poll(
+          () =>
+            page
+              .getByRole("dialog")
+              .count()
+              .then((n) => n === 0),
+          4000,
+        );
+      }
+      check(matchedFigures, "results: source summary reports matched figures");
       const cards = await deck.locator("[data-deck-card]").count();
       check(cards === 5, "results: priced cards render", `${cards} cards`);
       const cardText = await firstCard.innerText();
@@ -995,7 +1017,7 @@ try {
       const visits = page.getByLabel("Exact visits per year");
       await visits.waitFor({ timeout: 15000 });
       await visits.fill("7");
-      await page.getByText("GP visits per year · 7").waitFor({ timeout: 10000 });
+      await page.getByText("GP visits per year, 7").waitFor({ timeout: 10000 });
       check(true, "gp scenario: exact visit count updates");
       await page.getByLabel("Scenario name").fill("Winter visits");
       await page.getByRole("button", { name: "Keep scenario" }).click();
@@ -1004,7 +1026,7 @@ try {
       check((await overflowPx(page)) <= 1, "gp scenario: no overflow at 320");
 
       await page.getByText("Review decision", { exact: true }).click();
-      const note = page.getByText(/^Private note ·/).first();
+      const note = page.getByText(/^Private note, /).first();
       await note.waitFor({ timeout: 15000 });
       await note.click();
       await page
@@ -1033,7 +1055,7 @@ try {
       await page.getByText("More comparison tools", { exact: true }).click();
       await page.getByText("Review decision", { exact: true }).click();
       await page
-        .getByText(/^Private note ·/)
+        .getByText(/^Private note, /)
         .first()
         .click();
       const keptNote = await poll(
@@ -1133,7 +1155,7 @@ try {
         const reviewOpen = await poll(
           () =>
             page
-              .getByText(/^Private note ·/)
+              .getByText(/^Private note, /)
               .count()
               .then((n) => n > 0),
           5000,
@@ -1417,7 +1439,11 @@ try {
         "intake: no model call until submit",
         `${requests.length} calls`,
       );
-      check((await overflowPx(page)) <= 1, "intake: no overflow at 320");
+      // The step change slides in from x: 22px; let it settle before measuring
+      // the page width so a mid-transition frame is not read as overflow.
+      await settle(page, 500);
+      const intakeOverflow = await overflowPx(page);
+      check(intakeOverflow <= 1, "intake: no overflow at 320", `${intakeOverflow}px`);
       check(errors.length === 0, "intake: no page errors", errors.join("; "));
       await context.close();
     }
@@ -1481,7 +1507,7 @@ try {
       const { context, page } = await launchPage(browser, { width: 390, height: 844, theme });
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What are you comparing/i })
+        .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 600);
       const where = `entry-${theme} @ 390`;
@@ -1571,7 +1597,7 @@ try {
       });
       await page.goto(`${BASE}/`, { waitUntil: "load" });
       await page
-        .getByRole("heading", { name: /What are you comparing/i })
+        .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 500);
       const resources = await page.evaluate(() =>

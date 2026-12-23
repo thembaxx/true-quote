@@ -99,16 +99,25 @@ export function WhyThisPrice({
     <details data-why-price="" className={className}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span>Why this price?</span>
-        <CaretDown aria-hidden className="ml-auto shrink-0" />
+        {/* An indicative dataset is the catch: keep that label outside the
+            disclosure, where it is visible before the figures are read. */}
+        {!source.published && (
+          <span className="ml-auto rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
+            Indicative rates
+          </span>
+        )}
+        <CaretDown aria-hidden className={source.published ? "ml-auto shrink-0" : "shrink-0"} />
       </summary>
       <div className="mt-1 rounded-input bg-inset/60 px-3 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <p className="text-callout font-semibold text-ink">
             The rate-table row behind every figure for {source.publisher}.
           </p>
-          <span className="rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
-            {source.published ? "Published rates" : "Indicative rates"}
-          </span>
+          {source.published && (
+            <span className="rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
+              Published rates
+            </span>
+          )}
         </div>
         {offer?.productId === productId &&
           offer.annualPremiumZar !== undefined &&
