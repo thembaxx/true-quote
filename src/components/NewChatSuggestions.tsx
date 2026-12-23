@@ -6,14 +6,14 @@ import { ArrowRight } from "@phosphor-icons/react";
 
 export function NewChatSuggestions({ ready = true }: { ready?: boolean }) {
   return (
-    <div className="mt-5" data-new-chat-suggestions>
+    <div data-new-chat-suggestions>
       <div className="grid gap-x-3 sm:grid-cols-2" aria-label="Example comparisons" role="group">
         {ENTRY_SUGGESTIONS.map((suggestion) => (
           <button
             key={suggestion.id}
             type="button"
             disabled={!ready}
-            className="group flex min-h-14 items-center justify-between gap-3 text-start text-body text-ink active:text-accent disabled:opacity-50"
+            className="group flex min-h-13 items-center justify-between gap-3 text-start text-body text-ink active:text-accent disabled:opacity-50"
             onClick={() => dispatchFillIntent(suggestion.prompt, false)}
           >
             <span>{suggestion.label}</span>

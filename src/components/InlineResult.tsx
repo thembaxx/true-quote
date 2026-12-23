@@ -86,7 +86,9 @@ function OptionSpreadStrip({
       </div>
       <p className="mt-1.5 flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle">
         <span>{formatZar(min)}</span>
-        <span className="text-ink-muted">
+        {/* Quiet on phones so the low and high figures carry the strip; still
+            announced to screen readers. */}
+        <span className="text-ink-muted max-[399px]:sr-only">
           {offers.length} priced {annual ? "/ yr" : "/ mo"}
         </span>
         <span>{formatZar(max)}</span>

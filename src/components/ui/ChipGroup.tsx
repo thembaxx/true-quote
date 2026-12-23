@@ -39,7 +39,7 @@ export function ChipGroup({
             aria-label={option.ariaLabel}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex min-h-11 items-center justify-center rounded-full border px-3.5 text-callout tabular-nums transition-[background-color,border-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]",
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3.5 text-callout tabular-nums transition-[background-color,border-color,color] duration-micro ease-strong-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.97]",
               selected
                 ? "border-verify bg-verify-soft font-semibold text-ink"
                 : "border-line bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong hover:text-ink",

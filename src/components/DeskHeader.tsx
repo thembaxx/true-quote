@@ -2,12 +2,11 @@
 
 import { useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { ClockCounterClockwise, List, Plus, Scales } from "@phosphor-icons/react";
+import { List, Plus, Scales } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
-import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { DeskMenu } from "@/components/DeskMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SettingsDrawer } from "@/components/SettingsDrawer";
@@ -39,7 +38,6 @@ export function DeskHeader({
   onReplayOnboarding?: () => void;
   conversationTools?: Omit<ComponentProps<typeof ConversationTools>, "afterClose">;
 }) {
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -77,21 +75,6 @@ export function DeskHeader({
               : "gap-1"
           }`}
         >
-          {!hasMessages && (
-            <Tooltip label="Comparison history">
-              <motion.button
-                type="button"
-                aria-label="Open comparison history"
-                aria-haspopup="dialog"
-                onClick={() => setHistoryOpen(true)}
-                whileTap={reduce ? undefined : press}
-                transition={spring.snappy}
-                className={control}
-              >
-                <ClockCounterClockwise aria-hidden className="size-5" />
-              </motion.button>
-            </Tooltip>
-          )}
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
               <motion.button
@@ -160,14 +143,6 @@ export function DeskHeader({
             Start new
           </Button>
         </div>
-      </Sheet>
-      <Sheet
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        title="Comparison history"
-        sidebar
-      >
-        <ComparisonLibrary onReturn={() => setHistoryOpen(false)} />
       </Sheet>
       <DeskMenu
         open={menuOpen}
