@@ -437,9 +437,7 @@ export function IntakeCard({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2
             id={titleId}
-            className={
-              picking ? "sr-only" : "text-footnote font-medium text-ink-muted"
-            }
+            className={picking ? "sr-only" : "text-footnote font-medium text-ink-muted"}
           >
             {comparisonTitle}
           </h2>
