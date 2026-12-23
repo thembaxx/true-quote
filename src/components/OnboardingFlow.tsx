@@ -13,7 +13,6 @@ import {
   Lock,
   Minus,
   Plus,
-  Receipt,
   X,
 } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -539,36 +538,6 @@ export function OnboardingFlow({
         ? "Which catch matters most to you?"
         : "Check your details";
 
-  // The pinned one-line summary above the footer CTA: the persistent anchor
-  // across steps (Anything's fixed composer, translated). It only ever
-  // restates choices already made on screen, so it can never promise a
-  // figure the rate tables do not carry.
-  const baselineSummary = ((): string => {
-    // Nothing picked yet: the summary must not claim a category the user
-    // never chose (a fresh open preselects none).
-    if (!category) return "Choose an option to continue";
-    switch (category) {
-      case "car":
-        return `Car cover · ${formatZar(draft.valueZar)}`;
-      case "loan":
-        return `Personal loan · ${formatZar(draft.amountZar)} · ${draft.termMonths} months`;
-      case "card":
-        return draft.cardIntent === "limit"
-          ? `Credit card · ${formatZar(draft.limitZar)} limit`
-          : `Pay off ${formatZar(draft.balanceZar)} · ${formatZar(draft.paymentZar)}/mo`;
-      default: {
-        const adults = draft.adults === 1 ? "1 adult" : `${draft.adults} adults`;
-        const children =
-          draft.children === 0
-            ? "no children"
-            : draft.children === 1
-              ? "1 child"
-              : `${draft.children} children`;
-        return `Medical aid · ${adults} · ${children}`;
-      }
-    }
-  })();
-
   const renderSlide1 = () => (
     <>
       <StaggerDeck
@@ -906,71 +875,6 @@ export function OnboardingFlow({
     return step === 1 && !category;
   };
 
-  const categoryCard = CATEGORY_CARDS.find((card) => card.id === category);
-  const selectedCatches = category
-    ? CATCHES_FOR_CATEGORY[category]
-        .filter((catchId: CatchId) => draft.catches.includes(catchId))
-        .map((catchId: CatchId) => CATCH_LABELS[catchId])
-    : [];
-  const priorityLabel =
-    category === "medical"
-      ? PRIORITIES.find((priority) => priority.id === draft.priority)?.label
-      : undefined;
-  // The live brief: every line restates a choice already on screen, so it can
-  // never promise a figure the rate tables do not carry. Desktop keeps it
-  // beside the choices; phones keep the pinned footer summary instead.
-  const briefPreview = (
-    <aside
-      aria-label="Your brief"
-      className="hidden w-full self-start rounded-card border border-line bg-shell/70 p-4 lg:sticky lg:top-2 lg:flex lg:flex-col lg:gap-4"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="inline-flex items-center gap-1.5 text-caption font-semibold text-ink-muted">
-          <Receipt aria-hidden className="size-4.5 text-accent" weight="duotone" />
-          Your brief
-        </p>
-        <span className="rounded-full bg-inset px-2 py-0.5 text-caption text-ink-muted">
-          This tab
-        </span>
-      </div>
-      <div className="flex flex-col gap-1 border-b border-line pb-3">
-        <p className="text-caption text-ink-muted">Comparing</p>
-        <p className="text-callout font-semibold text-ink">
-          {categoryCard ? categoryCard.label : "Not chosen yet"}
-        </p>
-      </div>
-      <div className="flex flex-col gap-1 border-b border-line pb-3">
-        <p className="text-caption text-ink-muted">What we will price</p>
-        <p className="text-pretty text-callout font-medium text-ink">{baselineSummary}</p>
-        {priorityLabel && <p className="mt-1 text-caption text-ink-muted">{priorityLabel}</p>}
-      </div>
-      <div className="flex flex-col gap-2 border-b border-line pb-3">
-        <p className="text-caption text-ink-muted">Catches to lead with</p>
-        {selectedCatches.length > 0 ? (
-          <ul className="flex flex-wrap gap-1.5">
-            {selectedCatches.map((label) => (
-              <li
-                key={label}
-                className="rounded-full bg-catch-soft px-2.5 py-1 text-caption font-medium text-catch"
-              >
-                {label}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-pretty text-callout text-ink-muted">
-            {category
-              ? "None picked yet. Every card still shows its catch first."
-              : "Pick a category to see the catches."}
-          </p>
-        )}
-      </div>
-      <p className="text-pretty text-caption text-ink-muted">
-        Nothing is sent until you tap Show side-by-side quotes.
-      </p>
-    </aside>
-  );
-
   return (
     <Dialog.Root open onOpenChange={(next) => (!next ? dismiss() : undefined)}>
       <Dialog.Portal>
@@ -1098,7 +1002,6 @@ export function OnboardingFlow({
                         </h2>
                         {renderSlide(step)}
                       </StepTransition>
-                      {briefPreview}
                     </div>
                   </div>
                 </div>
@@ -1106,16 +1009,6 @@ export function OnboardingFlow({
 
               <footer className="shrink-0 border-t border-line/70 bg-shell/55 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-8 [@media(max-height:700px)]:pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:700px)]:pt-2">
                 <div className="mx-auto flex w-full max-w-xl flex-col gap-1 lg:max-w-4xl">
-                  {/* Decorative restatement of the choices above: dropped on
-                      short phones, where step 1's four rows need the height. */}
-                  <div
-                    aria-hidden
-                    className="flex h-5 items-center justify-center overflow-hidden px-2 [@media(max-height:700px)]:hidden"
-                  >
-                    <span className="block max-w-full truncate text-center text-footnote text-ink-muted">
-                      {baselineSummary}
-                    </span>
-                  </div>
                   {step < 3 ? (
                     <motion.button
                       type="button"

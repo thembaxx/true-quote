@@ -167,7 +167,7 @@ export function LiveWidget({
           <p className="text-ink-muted">
             {rows[0]?.coverage?.find((item) => item.event === input.care)?.label ??
               input.care.replaceAll("_", " ")}{" "}
-            · First event of the year. Premiums are separate.
+            , First event of the year. Premiums are separate.
           </p>
         )}
         {sideBySide && rows.length > 1 && (
@@ -189,7 +189,7 @@ export function LiveWidget({
               <h4 className="flex items-center gap-2 font-semibold">
                 <ProviderTile name={row.provider} size="sm" />
                 <span>
-                  {row.provider} · {row.name}
+                  {row.provider}, {row.name}
                 </span>
               </h4>
               <div className="rounded-2xl bg-inset/80 px-3.5 py-3">

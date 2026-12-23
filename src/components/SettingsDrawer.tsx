@@ -22,6 +22,12 @@ import {
 } from "@/lib/speech";
 
 type Tab = "voice" | "display" | "privacy" | "notifications";
+const SETTINGS_TAB = "settingsTab";
+
+export function readSettingsTab(search: string): Tab {
+  const value = new URLSearchParams(search).get(SETTINGS_TAB);
+  return value === "display" || value === "privacy" || value === "notifications" ? value : "voice";
+}
 
 export interface SettingsDrawerProps {
   open: boolean;
@@ -109,6 +115,21 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
     );
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const sync = () => setTab(readSettingsTab(window.location.search));
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [open]);
+
+  const changeTab = (next: Tab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set(SETTINGS_TAB, next);
+    window.history.replaceState(window.history.state, "", url);
+  };
+
   return (
     <Sheet
       open={open}
@@ -127,8 +148,9 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
         <div className="space-y-1 px-2">
           <Segmented
             label="Settings sections"
+            className="grid w-full grid-cols-2 min-[400px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
             value={tab}
-            onValueChange={(v) => setTab(v as Tab)}
+            onValueChange={changeTab}
             options={[
               { value: "voice", label: "Voice" },
               { value: "display", label: "Display" },
@@ -141,50 +163,37 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
         <section className="space-y-4">
           {tab === "voice" && (
             <div className="space-y-4">
-              <div className="space-y-1 px-2">
-                <p className="text-body text-ink-muted">
-                  Choose your playback voice, provider and speaking speed.
-                </p>
-              </div>
+              <Select
+                showLabel
+                label="Voice provider"
+                value={voiceOptions.provider}
+                onChange={setProvider}
+                options={[
+                  { value: "device", label: "On this device" },
+                  ...(providers ?? [])
+                    .filter((p) => p !== "device")
+                    .map((p) => ({ value: p, label: providerNames[p] ?? p })),
+                ]}
+              />
 
-              <div className="space-y-1">
-                <span className="text-callout font-medium text-ink">Voice provider</span>
-                <Select
-                  label="Voice provider"
-                  value={voiceOptions.provider}
-                  onChange={setProvider}
-                  options={[
-                    { value: "device", label: "On this device" },
-                    ...(providers ?? [])
-                      .filter((p) => p !== "device")
-                      .map((p) => ({ value: p, label: providerNames[p] ?? p })),
-                  ]}
-                />
-              </div>
+              <Select
+                showLabel
+                label="Playback voice"
+                value={voiceOptions.voice}
+                onChange={(value) => saveVoice({ ...voiceOptions, voice: value })}
+                options={voices}
+                disabled={!ready}
+              />
 
-              <div className="space-y-1">
-                <span className="text-callout font-medium text-ink">Playback voice</span>
-                <Select
-                  label="Playback voice"
-                  value={voiceOptions.voice}
-                  onChange={(value) => saveVoice({ ...voiceOptions, voice: value })}
-                  options={voices}
-                  disabled={!ready}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-callout font-medium text-ink">Speaking speed</span>
-                <Slider
-                  label="Speaking speed"
-                  value={voiceOptions.speed}
-                  min={0.6}
-                  max={1.6}
-                  step={0.1}
-                  format={(value) => `${value.toFixed(1)}×`}
-                  onChange={(value) => saveVoice({ ...voiceOptions, speed: value })}
-                />
-              </div>
+              <Slider
+                label="Speaking speed"
+                value={voiceOptions.speed}
+                min={0.6}
+                max={1.6}
+                step={0.1}
+                format={(value) => `${value.toFixed(1)}×`}
+                onChange={(value) => saveVoice({ ...voiceOptions, speed: value })}
+              />
 
               <Toggle
                 checked={prefs.reducedMotion}

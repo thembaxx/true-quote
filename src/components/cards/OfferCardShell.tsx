@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight, Check } from "@phosphor-icons/react";
+import { CaretRight } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";
@@ -41,19 +41,7 @@ import {
   InstalmentBreakdown,
   LimitRangeBar,
 } from "@/components/cards/CardWidgets";
-import { Pill } from "@/components/ui/Pill";
 import { cardWidgetKinds } from "@/lib/card-widgets";
-
-/** Origin-style category eyebrow a row may carry (SAVINGS, CREDIT, RESERVES…). */
-export type OfferCategoryChip = "cash-flow" | "spending" | "reserves" | "savings" | "credit";
-
-const CATEGORY_CHIP_LABEL: Record<OfferCategoryChip, string> = {
-  "cash-flow": "Cash flow",
-  spending: "Spending",
-  reserves: "Reserves",
-  savings: "Savings",
-  credit: "Credit",
-};
 
 /** Every prop any offer card variant can hero or list, copied from a tool row. */
 export interface OfferCardProps {
@@ -71,7 +59,6 @@ export interface OfferCardProps {
   impactLabel?: string;
   /** Overrides the card's one detail action label; the catch still leads. */
   nextActionLabel?: string;
-  categoryChip?: OfferCategoryChip;
   tier?: "hospital-only" | "saver" | "comprehensive";
   excessZar?: number;
   annualPremiumZar?: number;
@@ -141,7 +128,6 @@ export function OfferCardShell({
     impactZar,
     impactLabel,
     nextActionLabel,
-    categoryChip,
     tier,
     excessZar,
     annualPremiumZar,
@@ -306,11 +292,11 @@ export function OfferCardShell({
       data-deck-card=""
       data-entrance-delay={arriveDelay}
       {...(streaming ? { "data-streaming": "" } : {})}
-      className="card-specular relative grid h-full grid-rows-[auto_auto_1fr_auto] rounded-card border border-line/60 bg-shell p-5 shadow-rest sm:p-6"
+      className="relative grid h-full grid-rows-[auto_auto_1fr_auto]"
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 pb-4"
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 pb-4"
       >
         <ProviderTile
           name={provider}
@@ -323,19 +309,6 @@ export function OfferCardShell({
             {name}
           </span>
         </h3>
-        <div className="flex shrink-0 flex-col items-end gap-1 self-start">
-          {categoryChip && <Pill tone="neutral">{CATEGORY_CHIP_LABEL[categoryChip]}</Pill>}
-          {rank ? (
-            <span
-              aria-hidden
-              className={`shrink-0 self-end text-micro font-medium tabular-nums ${
-                rank === 1 ? "text-ink" : "text-ink-subtle"
-              }`}
-            >
-              {String(rank).padStart(2, "0")}
-            </span>
-          ) : null}
-        </div>
       </header>
 
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
@@ -488,7 +461,7 @@ export function OfferCardShell({
           Provenance is a sibling named part, not part of that group: phone
           decks hide [data-card-more], and the source/date line stays on the
           card next to the figure it prices instead of waiting in the sheet. */}
-      <div data-card-more className="mt-3.5 border-t border-line/50 pt-3.5">
+      <div data-card-more className="mt-3.5">
         <CoverLine
           cover={
             kinds.includes("cover-bars")
@@ -503,13 +476,10 @@ export function OfferCardShell({
           }
         />
         {highlight && (
-          <p className="mt-3 flex gap-2 text-footnote text-ink-muted">
-            <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
-            <span>{keepMoneyTogether(highlight)}</span>
-          </p>
+          <p className="mt-3 text-footnote text-ink-muted">{keepMoneyTogether(highlight)}</p>
         )}
       </div>
-      <ProvenanceLine productId={productId} className="mt-3.5 border-t border-line/50 pt-3.5" />
+      <ProvenanceLine productId={productId} className="mt-3.5" />
 
       <div data-card-action="" className="mt-4">
         <motion.button

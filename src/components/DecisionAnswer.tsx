@@ -6,6 +6,7 @@ import { Figure } from "./ui/Figure";
 import { WhyThisPrice } from "./RateCardNote";
 import dynamic from "next/dynamic";
 import { useEffect, useState, useId } from "react";
+import { OfferName } from "./ui/OfferName";
 
 import { DecisionBudget } from "@/components/DecisionBudget";
 import { useOfferDetail } from "@/components/offer-detail-context";
@@ -39,7 +40,7 @@ const LoanTermPreview = dynamic(
 );
 
 function offerLabel(offer: InlineOffer) {
-  return `${offer.provider} · ${offer.name}`;
+  return `${offer.provider}, ${offer.name}`;
 }
 
 export function DecisionAnswer({
@@ -157,9 +158,12 @@ export function DecisionAnswer({
                   name={optionGroup}
                   checked={selected.productId === offer.productId}
                   className="size-4 shrink-0 accent-ink"
+                  aria-label={offerLabel(offer)}
                   onChange={() => choose(offer.productId)}
                 />
-                <span className="min-w-0 break-words">{offerLabel(offer)}</span>
+                <span className="min-w-0 break-words">
+                  <OfferName provider={offer.provider} name={offer.name} />
+                </span>
               </label>
             ))}
           </div>
@@ -266,7 +270,7 @@ export function DecisionAnswer({
             Ask about it
           </button>
           <span id={askDescription} hidden>
-            {loan || insurance ? "Original offer · " : ""}
+            {loan || insurance ? "Original offer, " : ""}
             {offerLabel(selected)}
           </span>
         </div>

@@ -37,11 +37,6 @@ export function ReplyByline({
             {activity}
           </span>
         </span>
-      ) : category ? (
-        <>
-          <span aria-hidden>·</span>
-          <span>{category === "credit" ? "Credit estimate" : "Comparison"}</span>
-        </>
       ) : null}
     </div>
   );

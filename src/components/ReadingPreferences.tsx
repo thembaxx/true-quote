@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
+import { FieldHint } from "./ui/FieldHint";
 const languages = {
   "en-ZA": [
     "English",
@@ -108,25 +109,24 @@ export function useReading() {
   };
 }
 export function ReadingPreferences() {
-  const { language, words, lite, change, large, contrast } = useReading();
+  const { language, lite, change, large, contrast } = useReading();
   return (
     <section aria-labelledby="menu-reading" className="flex flex-col gap-3">
       <div>
-        <h3 id="menu-reading" className="font-sans text-title-3 font-semibold text-ink">
+        <h3
+          id="menu-reading"
+          className="flex items-center gap-1 font-sans text-title-3 font-semibold text-ink"
+        >
           Reading &amp; language
+          <FieldHint
+            label="Reading and language"
+            text="Saved in this browser only. Verified terms and explanations stay in English."
+          />
         </h3>
-        <p className="mt-1 text-footnote text-ink-muted">
-          Saved in this browser only. Verified terms and explanations stay in English.
-        </p>
       </div>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
-        <label className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <span className="inline-flex items-center gap-2 text-callout font-medium text-ink">
-            Writing language
-            <span className="rounded-full bg-shell px-2 py-0.5 text-caption font-normal text-ink-muted">
-              This browser
-            </span>
-          </span>
+      <div className="divide-y divide-line">
+        <label className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-3">
+          <span className="text-callout font-medium text-ink">Writing language</span>
           <Select
             label="Writing language"
             className="min-w-32"
@@ -138,40 +138,27 @@ export function ReadingPreferences() {
             }))}
           />
         </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
           <Checkbox
             checked={large}
             onCheckedChange={(checked) => change(language, lite, checked)}
           />
           <span className="flex-1 text-callout font-medium text-ink">Larger text</span>
         </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
           <Checkbox
             checked={contrast}
             onCheckedChange={(checked) => change(language, lite, large, checked)}
           />
           <span className="flex-1 text-callout font-medium text-ink">Stronger contrast</span>
         </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
           <Checkbox checked={lite} onCheckedChange={(checked) => change(language, checked)} />
           <span className="flex-1 text-callout font-medium text-ink">
             Save data and reduce motion
           </span>
         </label>
       </div>
-      <p className="text-footnote text-ink-muted">
-        Changes writing prompts, shortcuts and key comparison controls. Use text-first comparisons
-        and ask before downloading the scan reader. PDF text extraction still loads a PDF reader.
-      </p>
-      {language !== "en-ZA" && (
-        <div
-          lang={language}
-          className="rounded-row border border-line bg-shell/60 px-4 py-3 text-footnote text-ink-muted"
-        >
-          <p>{words[3]} · Monthly payment</p>
-          <p>{words[4]} · Total cost</p>
-        </div>
-      )}
     </section>
   );
 }

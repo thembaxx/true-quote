@@ -37,7 +37,7 @@ const explanations: Record<string, string> = {
   monthlyFeeZar: "The account fee applies each month.",
   annualRatePct: "This is the annual interest rate used in the comparison.",
 };
-const name = (o: InlineOffer) => o.provider + " · " + o.name;
+const name = (o: InlineOffer) => o.provider + ", " + o.name;
 const action =
   "inline-flex min-h-11 items-center rounded-control text-left font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 function figure(o: InlineOffer, key: string) {
@@ -111,7 +111,7 @@ function Charge({
         <>
           {key !== "catch" && (
             <p>
-              {label} ·{" "}
+              {label},{" "}
               <strong className="figure text-figure-row font-semibold tabular-nums">{value}</strong>
             </p>
           )}
@@ -133,7 +133,7 @@ function Charge({
             >
               {alternatives.map((o) => (
                 <p className="border-t border-line py-3" key={o.productId}>
-                  {name(o)} · {keepMoneyTogether(figure(o, key) ?? "Not listed")}
+                  {name(o)}, {keepMoneyTogether(figure(o, key) ?? "Not listed")}
                 </p>
               ))}
             </Disclosure>
@@ -416,7 +416,7 @@ export function FocusedAnswer({
         return (
           <>
             <p>
-              {now.headlineLabel} · {now.cadence}
+              {now.headlineLabel}, {now.cadence}
             </p>
             {data.chips.map((chip) => {
               const prior = before.chips.find((c) => c.key === chip.key);
@@ -428,7 +428,7 @@ export function FocusedAnswer({
             })}
             <p className="text-catch">{now.cheapest?.finePrintCatch ?? now.basis}</p>
             <p>
-              {formatZar(old.headlineZar)} → {formatZar(now.headlineZar)} ·{" "}
+              {formatZar(old.headlineZar)} → {formatZar(now.headlineZar)},{" "}
               {delta
                 ? formatZar(delta.zar) + (delta.tone === "gain" ? " less" : " more")
                 : "Unchanged"}
@@ -482,7 +482,7 @@ export function FocusedAnswer({
           triggerClassName="py-2 font-medium text-accent"
           contentClassName="pb-0"
         >
-          <p className="text-ink-muted">{data.chips.map((c) => c.label).join(" · ")}</p>
+          <p className="text-ink-muted">{data.chips.map((c) => c.label).join(", ")}</p>
           {data.caveats.map((item, i) => (
             <p className="text-ink-muted" key={i}>
               {keepMoneyTogether(item)}

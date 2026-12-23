@@ -5,11 +5,12 @@ import * as Switch from "@radix-ui/react-switch";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { FieldHint } from "./FieldHint";
 
 /**
  * A quiet physical switch on the Radix switch behaviour. The track inks in
  * when checked, the thumb glides with spring physics, and the label text and
- * description stay in the row so the whole row toggles.
+ * moves the switch. Optional help stays in a tooltip beside the label.
  */
 export function Toggle({
   checked,
@@ -22,14 +23,13 @@ export function Toggle({
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: ReactNode;
-  description?: ReactNode;
+  description?: string;
   /** Content revealed to the right of the label, e.g. a status word. */
   trailing?: ReactNode;
   /** A recorded decision is final; the switch stays readable but cannot change. */
   disabled?: boolean;
 }) {
   const labelId = useId();
-  const descriptionId = useId();
   const reduceMotion = useReducedMotion();
   // Keyboard toggles (Space on the switch) land instantly: no thumb glide,
   // no trailing-word crossfade — the Segmented pattern.
@@ -42,8 +42,8 @@ export function Toggle({
       onKeyDownCapture={(event) => {
         if (event.key === " " || event.key === "Enter") setKeyboardModality(true);
       }}
-      onClick={() => {
-        if (!disabled) onChange(!checked);
+      onClick={(event) => {
+        if (!disabled && !(event.target as HTMLElement).closest("button")) onChange(!checked);
       }}
       whileTap={!disabled ? press : undefined}
       transition={spring.snappy}
@@ -52,14 +52,12 @@ export function Toggle({
         disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer",
       )}
     >
-      <span className="min-w-0 flex-1">
-        <span id={labelId} className="block text-callout font-medium text-ink">
+      <span className="flex min-w-0 flex-1 items-center gap-1">
+        <span id={labelId} className="text-callout font-medium text-ink">
           {label}
         </span>
         {description && (
-          <span id={descriptionId} className="mt-0.5 block text-footnote text-ink-subtle">
-            {description}
-          </span>
+          <FieldHint label={typeof label === "string" ? label : "Setting"} text={description} />
         )}
       </span>
       {trailing &&
@@ -90,7 +88,6 @@ export function Toggle({
         }}
         onClick={(event) => event.stopPropagation()}
         aria-labelledby={labelId}
-        aria-describedby={description ? descriptionId : undefined}
         className={cn(
           "relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border p-[3px] transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked

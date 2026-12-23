@@ -72,6 +72,7 @@ export function Select({
   invalid = false,
   disabled = false,
   className = "",
+  showLabel = false,
 }: {
   label: string;
   options: readonly (SelectOption | string)[];
@@ -82,6 +83,7 @@ export function Select({
   invalid?: boolean;
   disabled?: boolean;
   className?: string;
+  showLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [openVia, setOpenVia] = useState<OpenVia>("keyboard");
@@ -91,6 +93,7 @@ export function Select({
   const menuRef = useRef<HTMLUListElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const listId = useId();
+  const triggerId = useId();
   const items = normalize(options);
   const selected = items.find((option) => option.value === value);
   const pendingFocus = useRef(0);
@@ -434,13 +437,19 @@ export function Select({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative", className)}
+      className={cn("relative", showLabel && "flex flex-col gap-1", className)}
       onBlur={(event) => {
         if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) closeList();
       }}
     >
+      {showLabel && (
+        <label htmlFor={triggerId} className="text-field font-medium text-ink">
+          {label}
+        </label>
+      )}
       <button
         ref={triggerRef}
+        id={triggerId}
         type="button"
         disabled={disabled}
         aria-label={label}

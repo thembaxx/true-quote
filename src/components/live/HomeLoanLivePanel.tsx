@@ -123,10 +123,10 @@ export function HomeLoanLivePanel({
               <span className="font-medium text-ink">
                 {selected.lender} {selected.product}
               </span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="figure text-ink">{formatZar(selected.monthlyTotalZar)}</span>
               <span className="text-ink-subtle">/mo</span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="figure text-catch">{formatZar(selected.totalCostZar)}</span>
               <span className="text-ink-subtle"> cost of credit</span>
             </>

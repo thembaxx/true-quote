@@ -106,7 +106,6 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                     className="px-2 pb-2 pt-0.5 text-caption tabular-nums text-ink-muted"
                   >
                     Scheme covers <span className="font-medium text-ink">{clamped}%</span>
-                    <span aria-hidden> · </span>
                     {gap > 0 ? (
                       <>
                         Your share <span className="font-medium text-catch">{gap}%</span> (subject

@@ -204,13 +204,13 @@ export function DecisionReview({
               </p>
               {result.values.length > 0 && (
                 <p className="font-semibold tabular-nums">
-                  {result.label} · {formatZar(result.values[i])}
+                  {result.label}, {formatZar(result.values[i])}
                 </p>
               )}
               {state.field !== "monthlyZar" && <p>{formatZar(o.monthlyZar)} a month</p>}
               <details>
                 <summary className={button}>
-                  Private note · {o.name}
+                  Private note, {o.name}
                   {state.notes[o.productId] ? " (1)" : ""}
                 </summary>
                 <label className="block">
@@ -259,14 +259,14 @@ export function DecisionReview({
             { value: "", label: "Still deciding" },
             ...pair.map((o) => ({
               value: o.productId,
-              label: `${o.provider} · ${o.name}`,
+              label: `${o.provider}, ${o.name}`,
             })),
           ]}
         />
       </section>
       <details className="space-y-3">
         <summary className={button}>
-          Decision journal{state.savedAt ? " · " + state.savedAt : ""}
+          Decision journal{state.savedAt ? ", " + state.savedAt : ""}
         </summary>
         <p>These entries stay private with your saved decision. Save after editing to keep them.</p>
         <label className="block">

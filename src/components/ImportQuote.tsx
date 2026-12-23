@@ -229,7 +229,7 @@ export function ImportQuote({
                 className="min-h-11 font-medium text-ink underline underline-offset-4"
                 onClick={() => void read(held, true)}
               >
-                Download reader and scan · about 7 MB
+                Download reader and scan, about 7 MB
               </button>
             )}
             {rows.length > 0 && (
@@ -304,12 +304,12 @@ export function ImportQuote({
                         rel="noopener noreferrer"
                         className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
                       >
-                        {source} · Page {page}
+                        {source}, Page {page}
                       </a>
                     ) : (
                       source
                     )}{" "}
-                    · <span className="capitalize">{label}</span> ·{" "}
+                    , <span className="capitalize">{label}</span>,{" "}
                     <strong className="tabular-nums">{formatZar(Number(amount))}</strong>
                   </span>
                   <span
@@ -320,7 +320,7 @@ export function ImportQuote({
                   </span>
                   {excerpt && (
                     <Disclosure
-                      label={<>Show source passage · Page {page}</>}
+                      label={<>Show source passage, Page {page}</>}
                       className="w-full"
                       triggerClassName="py-2 font-medium text-ink"
                       contentClassName="pb-0"
@@ -330,7 +330,7 @@ export function ImportQuote({
                           Machine reading can miss digits. Check the original page.
                         </p>
                       )}
-                      <blockquote className="border-l-2 border-line-strong pl-3 whitespace-pre-wrap wrap-anywhere">
+                      <blockquote className="whitespace-pre-wrap wrap-anywhere">
                         {excerpt.before}
                         <mark className="rounded-xs bg-catch-soft px-0.5 font-semibold text-ink">
                           {excerpt.match}

@@ -134,7 +134,7 @@ export function TermComparison({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <div className="min-w-0 text-ink-muted">
-                    <span className="font-medium text-ink">{view.provider}</span> · {view.name}
+                    <span className="font-medium text-ink">{view.provider}</span>, {view.name}
                   </div>
                   <div className="flex items-baseline gap-2">
                     {isBest && (
@@ -365,7 +365,7 @@ export function CompareTableCard({
         <div>
           <h3 className="text-callout font-medium text-ink">{title ?? "How they differ"}</h3>
           <p className="mt-0.5 text-caption tabular-nums text-ink-subtle">
-            {diff.differing.length} differing · {views.length} options
+            {diff.differing.length} differing, {views.length} options
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -419,7 +419,7 @@ export function CompareTableCard({
             {sortedViews.map((view) => (
               <section key={view.id} aria-label={view.provider + " " + view.name} className="py-3">
                 <h4 className="font-medium">
-                  {view.provider} · {view.name}
+                  {view.provider}, {view.name}
                 </h4>
                 <dl>
                   {rows.map((row) => (

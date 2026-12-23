@@ -26,14 +26,14 @@ export default function Image() {
       }}
     >
       <div style={{ fontSize: 28, letterSpacing: "0.18em", opacity: 0.85 }}>
-        {`QUOTEDESK · ${SITE_OPERATOR.toUpperCase()}`}
+        {`QUOTEDESK, ${SITE_OPERATOR.toUpperCase()}`}
       </div>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 28 }}>
         <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.05 }}>Ask once.</div>
         <div style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.05 }}>Compare side by side.</div>
       </div>
       <div style={{ fontSize: 34, marginTop: 36, opacity: 0.92 }}>
-        Medical aid · Car cover · Personal loans
+        Medical aid, Car cover, Personal loans
       </div>
       <div style={{ fontSize: 24, marginTop: 18, opacity: 0.75 }}>
         Indicative rates, with the fine print attached. No sign-up.

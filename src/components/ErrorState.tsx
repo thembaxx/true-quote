@@ -25,7 +25,7 @@ export function ErrorState({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: duration.short, ease: ease.out }}
-      className="flex flex-col gap-3 border-l-2 border-warn pl-4"
+      className="flex flex-col gap-3"
     >
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-2 font-sans text-title-2 font-semibold text-ink">
@@ -35,9 +35,7 @@ export function ErrorState({
 
         <div className="flex flex-col gap-1.5">
           <p className="max-w-narrow text-body text-ink-muted">
-            {offline
-              ? "Reconnect to continue. Your unfinished comparison was not saved, so it cannot be shortlisted."
-              : message}
+            {offline ? "Reconnect to continue. Your unfinished comparison was not saved." : message}
           </p>
         </div>
       </div>

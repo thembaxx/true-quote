@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -21,13 +21,6 @@ import {
   projectMomentum,
   spring,
 } from "@/lib/motion";
-
-function readScrollEdges(el: HTMLElement): { top: boolean; bottom: boolean } {
-  return {
-    top: el.scrollTop <= 1,
-    bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
-  };
-}
 
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
@@ -98,7 +91,6 @@ export function Sheet({
   const startedRef = useRef(false);
   const lastScroll = useRef(0);
   const openerRef = useRef<HTMLElement | null>(null);
-  const [scrollEdges, setScrollEdges] = useState({ top: true, bottom: true });
 
   // These sheets are controlled (context state), so no Radix Trigger exists
   // for focus restore to return to: close would drop focus on <body> and a
@@ -137,36 +129,16 @@ export function Sheet({
     }
   }, [open, dragY]);
 
-  // Put the reader back where they were if the sheet was dismissed and
-  // reopened, and track whether more content remains below the fold. The ref
-  // callback (not a mount effect) is the hook that sees the scroller: Radix's
-  // portal mounts its content one commit after `open` flips, so an effect on
-  // `open` alone would run once against a null node.
+  // Restore the reader's position after reopening.
   const attachScroller = useCallback(
     (el: HTMLDivElement | null) => {
       if (!el || !open) return;
-      const syncEdges = () => {
-        const next = readScrollEdges(el);
-        setScrollEdges((previous) =>
-          previous.top === next.top && previous.bottom === next.bottom ? previous : next,
-        );
-      };
+
       const frame = window.requestAnimationFrame(() => {
         // Each offer must open on its conditions, even after reading a different offer.
         el.scrollTop = compactHeader ? 0 : lastScroll.current;
-        syncEdges();
       });
-      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
-      if (observer) {
-        observer.observe(el);
-        for (const child of Array.from(el.children)) {
-          if (child instanceof Element) observer.observe(child);
-        }
-      }
-      return () => {
-        window.cancelAnimationFrame(frame);
-        observer?.disconnect();
-      };
+      return () => window.cancelAnimationFrame(frame);
     },
     [open, compactHeader],
   );
@@ -315,12 +287,6 @@ export function Sheet({
                       onScroll={(event) => {
                         const el = event.currentTarget;
                         lastScroll.current = el.scrollTop;
-                        const next = readScrollEdges(el);
-                        setScrollEdges((previous) =>
-                          previous.top === next.top && previous.bottom === next.bottom
-                            ? previous
-                            : next,
-                        );
                       }}
                       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8"
                       data-sheet-scroll=""
@@ -392,13 +358,6 @@ export function Sheet({
                         {children}
                       </div>
                     </div>
-                    <div
-                      aria-hidden
-                      data-scroll-fade=""
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-shell to-transparent transition-opacity duration-short ease-ui ${
-                        scrollEdges.bottom ? "opacity-0" : "opacity-100"
-                      }`}
-                    />
                   </div>
                   {footer && (
                     <div

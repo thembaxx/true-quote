@@ -3,16 +3,22 @@ import { Skeleton } from "@/components/ui/Skeleton";
 
 export default function Loading() {
   return (
-    // Not a <main>: the page keeps its own main landmark, and a loading
-    // skeleton that streams in beside it would be a second one. role=status
-    // is the whole semantics this needs.
     <div
       role="status"
-      className="flex min-h-svh flex-col items-center justify-center gap-5 bg-page"
+      className="mx-auto flex min-h-svh w-full max-w-desk flex-col items-center justify-center gap-10 bg-page px-(--gutter)"
     >
       <Brand crowded={false} />
-      <Skeleton className="h-1 w-32" />
-      <span className="sr-only">Loading QuoteDesk</span>
+      <div className="w-full max-w-text space-y-5" aria-hidden>
+        <Skeleton className="mx-auto h-16 w-3/4" />
+        <Skeleton className="h-24 w-full" />
+        <div className="grid grid-cols-2 gap-2">
+          <Skeleton className="h-11" />
+          <Skeleton className="h-11" />
+          <Skeleton className="h-11" />
+          <Skeleton className="h-11" />
+        </div>
+      </div>
+      <span className="sr-only">Loading comparisons</span>
     </div>
   );
 }

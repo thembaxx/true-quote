@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import {
   addSavedQuote,
-  clearAllSavedQuotes,
   groupSavedQuotes,
   migrateSavedQuotesAwayFromCredentials,
   readSavedQuotes,

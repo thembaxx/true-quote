@@ -93,7 +93,7 @@ describe("GP session", () => {
     fireEvent.change(screen.getByLabelText("GP plan 2"), { target: { value: plans[2].productId } });
     expect(screen.queryByText("Review full-year inputs")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
-    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 5")).toBeTruthy();
     fireEvent.click(screen.getByText("Review full-year inputs"));
     fireEvent.click(screen.getByText("Recalculate the full year"));
     expect(send).toHaveBeenCalledWith(
@@ -105,7 +105,7 @@ describe("GP session", () => {
       }),
     );
     fireEvent.click(screen.getByText("Reset to 4 visits"));
-    expect(screen.getByText("GP visits per year · 4")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 4")).toBeTruthy();
   });
   it("restores the chosen pair and draft after reopening", () => {
     mount();
@@ -116,7 +116,7 @@ describe("GP session", () => {
     expect((screen.getByLabelText("GP plan 2") as HTMLSelectElement).value).toBe(
       plans[2].productId,
     );
-    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 5")).toBeTruthy();
   });
   it("keeps reruns off when disabled", () => {
     const send = mount(false);

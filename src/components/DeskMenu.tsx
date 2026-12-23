@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { FieldHint } from "@/components/ui/FieldHint";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { Disclosure } from "@/components/ui/Accordion";
 import { Sheet } from "@/components/ui/Sheet";
@@ -193,22 +194,21 @@ function DetailsForm({
   return (
     <div ref={fieldsRef} className="flex flex-col gap-5">
       {DETAIL_FIELDS.map((id) => {
-        const helperId = `menu-${id}-helper`;
         const errorId = `menu-${id}-error`;
         const error = errors[id];
         return (
           <div key={id} data-field={id} className="flex flex-col gap-1">
-            <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-            <p id={helperId} className="text-footnote text-ink-muted">
-              {FIELDS[id].helper}
-            </p>
+            <div className="flex items-center gap-1">
+              <p className="text-callout font-medium text-ink">{FIELDS[id].label}</p>
+              {FIELDS[id].helper && <FieldHint label={FIELDS[id].label} text={FIELDS[id].helper} />}
+            </div>
             <div className="mt-1.5">
               <IntakeField
                 id={id}
                 value={answers[id]}
                 answers={answers}
                 onChange={(value) => setAnswer(id, value)}
-                describedBy={`${helperId}${error ? ` ${errorId}` : ""}`}
+                describedBy={error ? errorId : undefined}
                 invalid={Boolean(error)}
               />
             </div>
@@ -224,44 +224,42 @@ function DetailsForm({
           </div>
         );
       })}
-      <div className="border-t border-line pt-3 text-body">
-        <p>Household shortcut</p>
-        {!tabOnly() && (
-          <button
-            type="button"
-            className="min-h-11 font-medium text-ink"
-            onClick={() => {
-              try {
-                rememberHousehold(answers);
-                refresh(readHousehold());
-                report("Household shortcut saved.");
-              } catch {
-                report("Check both counts and device storage.");
-              }
-            }}
-          >
-            {stored ? "Update" : "Save"} household shortcut
-          </button>
-        )}
-        {stored && (
-          <button
-            type="button"
-            className="block min-h-11 text-catch"
-            onClick={() => {
-              try {
-                forgetHousehold();
-                refresh(null);
-                report("Household shortcut removed.");
-              } catch {
-                report("Check device storage and try again.");
-              }
-            }}
-          >
-            Remove household shortcut
-          </button>
-        )}
-        <p role="status">{feedback}</p>
-      </div>
+
+      {!tabOnly() && (
+        <button
+          type="button"
+          className="min-h-11 font-medium text-ink"
+          onClick={() => {
+            try {
+              rememberHousehold(answers);
+              refresh(readHousehold());
+              report("Household shortcut saved.");
+            } catch {
+              report("Check both counts and device storage.");
+            }
+          }}
+        >
+          {stored ? "Update" : "Save"} household shortcut
+        </button>
+      )}
+      {stored && (
+        <button
+          type="button"
+          className="block min-h-11 text-catch"
+          onClick={() => {
+            try {
+              forgetHousehold();
+              refresh(null);
+              report("Household shortcut removed.");
+            } catch {
+              report("Check device storage and try again.");
+            }
+          }}
+        >
+          Remove household shortcut
+        </button>
+      )}
+      {feedback && <p role="status">{feedback}</p>}
       <motion.button
         type="button"
         onClick={save}
@@ -380,16 +378,6 @@ export function DeskMenu({
           </Disclosure>
         </div>
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
-          <div>
-            <h3 id="menu-details" className="font-sans text-title-3 font-semibold text-ink">
-              Your details
-            </h3>
-            <p className="mt-1 text-footnote text-ink-muted">
-              Details are optional. Closing this tab clears unsaved details. Saved quotes,
-              comparisons and household shortcuts stay on this device.
-            </p>
-          </div>
-
           <motion.button
             type="button"
             onClick={() => {
@@ -400,12 +388,10 @@ export function DeskMenu({
             aria-controls="menu-details-fields"
             whileTap={press}
             transition={spring.snappy}
-            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-0 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           >
             <span className="inline-flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
-                <UserCircle aria-hidden weight="fill" className="size-4.5" />
-              </span>
+              <UserCircle aria-hidden className="size-4.5 text-ink-muted" />
               {hasDetails ? "Edit your details" : "Add your details"}
             </span>
             <CaretDown

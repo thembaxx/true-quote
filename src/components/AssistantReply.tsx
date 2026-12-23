@@ -544,7 +544,7 @@ export function AssistantReply({
             )}
           {changed.length > 0 && (
             <p role="status" className="text-body text-catch">
-              Rate source changed · {changed.join(", ")}. These figures belong to an earlier
+              Rate source changed, {changed.join(", ")}. These figures belong to an earlier
               comparison. Ask again for current terms before choosing.
             </p>
           )}
@@ -564,7 +564,7 @@ export function AssistantReply({
           )}
 
           {emptyTurn && onRetry ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-catch pl-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-body text-ink-muted">The reply came back empty.</p>
               <motion.button
                 type="button"

@@ -28,7 +28,7 @@ import { Checkbox } from "./ui/Checkbox";
 const control =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-2 text-body";
 const action = "min-h-11 text-left font-medium text-accent hover:underline";
-const name = (o: InlineOffer) => o.provider + " · " + o.name;
+const name = (o: InlineOffer) => o.provider + ", " + o.name;
 const money = (v: number) => keepMoneyTogether(formatZar(v));
 const questions = [
   "Confirm exclusions and provider eligibility",
@@ -95,7 +95,7 @@ export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: 
             className="h-12 rounded-full"
             onClick={() => set(values.baseline)}
           >
-            Use reviewed payment · {money(Number(values.baseline))}
+            Use reviewed payment, {money(Number(values.baseline))}
           </Button>
         )}
         <label className="block">
@@ -126,7 +126,7 @@ export function Switching({ offer, expanded }: { offer: InlineOffer; expanded?: 
                   : "Switching costs recovered by month " + result.breakEven + "."}
             </p>
             <label className="block">
-              Projection · {months} months
+              Projection, {months} months
               <input
                 type="range"
                 min={1}
@@ -334,7 +334,7 @@ export function DecisionLab({
                 <strong>{name(best)}</strong>
                 <p className="text-catch">{best.finePrintCatch}</p>
                 <button type="button" className={action} onClick={() => change([m.key, order[0]])}>
-                  Prioritise {m.label.toLowerCase()} · {money(metricValue(best, m.key)!)}
+                  Prioritise {m.label.toLowerCase()}, {money(metricValue(best, m.key)!)}
                 </button>
               </div>
             );
@@ -352,7 +352,7 @@ export function DecisionLab({
             className="space-y-1 py-3"
           >
             <strong>
-              {i + 1} · {name(o)}
+              {i + 1}, {name(o)}
             </strong>
             <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
             {Array.from(new Set([...order, "monthlyZar"])).map((k) => (
@@ -427,7 +427,7 @@ export function DecisionLab({
         </p>
         <label className="flex min-h-11 items-center gap-2">
           <Checkbox checked={onlyChanges} onCheckedChange={filter} />
-          {copy.differences} · {differences.length}
+          {copy.differences}, {differences.length}
         </label>
         {onlyChanges && !differences.length && (
           <p>All shared amounts match. Check the restrictions separately.</p>
@@ -441,7 +441,7 @@ export function DecisionLab({
               <div key={m.key} className="py-2">
                 <dt>{m.label}</dt>
                 <dd className="tabular-nums">
-                  {money(first)} vs {money(second)} ·{" "}
+                  {money(first)} vs {money(second)},{" "}
                   <strong>
                     {delta === 0
                       ? "Equal"
@@ -461,7 +461,7 @@ export function DecisionLab({
               excesses apply to the same events.
             </p>
             <label className="block">
-              Claims per year · {claims}
+              Claims per year, {claims}
               <input
                 className="block h-11 w-full accent-accent"
                 type="range"
@@ -473,7 +473,7 @@ export function DecisionLab({
             </label>
             {[a, b].map((o) => (
               <p key={o.productId}>
-                {o.name} ·{" "}
+                {o.name},{" "}
                 {money(
                   toZar(
                     12 * toCents(o.monthlyZar) + claims * toCents(metricValue(o, "excessZar")!),
@@ -488,7 +488,7 @@ export function DecisionLab({
         <Disclosure
           label={
             <>
-              Before choosing · {checked.length} of {questions.length} checked
+              Before choosing, {checked.length} of {questions.length} checked
             </>
           }
           triggerClassName={action}

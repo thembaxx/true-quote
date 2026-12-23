@@ -7,6 +7,7 @@ import { useAppReducedMotion } from "@/components/motion/primitives";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import type { InlineOffer } from "@/lib/inline-result";
 import { CatchText } from "@/components/ui/CatchText";
+import { OfferName } from "@/components/ui/OfferName";
 import { duration, ease } from "@/lib/motion";
 
 /**
@@ -48,8 +49,7 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
                 <ProviderTile name={offer.provider} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="text-callout font-semibold text-ink">
-                    {offer.provider}
-                    <span className="font-normal text-ink-muted"> · {offer.name}</span>
+                    <OfferName provider={offer.provider} name={offer.name} />
                   </p>
                   <p className="mt-1 text-pretty text-callout text-ink">
                     <CatchText text={offer.finePrintCatch} />

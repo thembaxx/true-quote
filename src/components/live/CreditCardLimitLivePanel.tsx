@@ -82,9 +82,9 @@ export function CreditCardLimitLivePanel({
               <span className="font-medium text-ink">
                 {selected.lender} {selected.product}
               </span>
-              <span className="text-ink-subtle"> · </span>
+              <span className="text-ink-subtle">, </span>
               <span className="figure text-ink">{formatZar(selected.monthlyFeeZar)}/mo</span>
-              <span className="text-ink-subtle"> account fee · </span>
+              <span className="text-ink-subtle"> account fee, </span>
               <span className="figure text-ink">{selected.annualRatePct}% a year</span>
               <span className="text-ink-subtle"> interest</span>
             </>

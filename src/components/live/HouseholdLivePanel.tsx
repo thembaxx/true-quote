@@ -229,7 +229,7 @@ export function HouseholdLivePanel({
         summary={
           <>
             <span className="figure text-ink">{formatZar(result.monthlyTotalZar)}</span>
-            <span className="text-ink-subtle"> a month · </span>
+            <span className="text-ink-subtle"> a month, </span>
             <span className="figure text-ink">{formatZar(result.annualTotalZar)}</span>
             <span className="text-ink-subtle"> a year</span>
           </>

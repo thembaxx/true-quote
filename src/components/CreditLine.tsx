@@ -21,7 +21,7 @@ export function CreditLine({
         onHero ? "text-on-hero" : "text-ink-subtle"
       } ${className}`}
     >
-      <span suppressHydrationWarning>© {COPYRIGHT_YEAR} QuoteDesk · Built by</span>
+      <span suppressHydrationWarning>© {COPYRIGHT_YEAR} QuoteDesk, Built by</span>
       <a
         href="https://themba.dev"
         target="_blank"

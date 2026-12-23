@@ -91,7 +91,7 @@ export function InlineGpAdjustment({
   const delta = visits - original;
   const recordedValid = validVisits(recorded);
   const caption = adaptive
-    ? "Yearly premiums + GP costs only · among these plans"
+    ? "Yearly premiums + GP costs only, among these plans"
     : "Yearly premiums + GP costs only";
   const preview = (
     <div
@@ -100,11 +100,7 @@ export function InlineGpAdjustment({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
-          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-verify" />
           Live estimate
-          <span className="font-normal tabular-nums text-ink-subtle">
-            · {visits} {visits === 1 ? "visit" : "visits"} a year
-          </span>
         </span>
         {!adaptive && delta !== 0 && (
           <span className="inline-flex flex-wrap items-center gap-x-2 text-caption tabular-nums text-ink-muted">
@@ -242,7 +238,7 @@ export function InlineGpAdjustment({
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}
-            {recordedValid ? ` · recorded ${original}` : ""}
+            {recordedValid ? `, recorded ${original}` : ""}
           </span>
           <button
             type="button"
@@ -309,13 +305,13 @@ function Review({ inputs: i, visits }: { inputs: AnnualRerunInputs; visits: numb
         the original offer does not save this preview.
       </p>
       <p>
-        Adults {i.adults ?? 1} · Children {i.children}
+        Adults {i.adults ?? 1}, Children {i.children}
         {i.childAges?.length ? " (ages " + i.childAges.join(", ") + ")" : ""}
       </p>
       {i.ageYears !== undefined && <p>Member age {i.ageYears}</p>}
       {i.creditableCoverYears !== undefined && <p>Previous cover {i.creditableCoverYears} years</p>}
       <p>
-        Specialist visits {i.specialistVisitsPerYear} · Admissions {i.admissionsPerYear}
+        Specialist visits {i.specialistVisitsPerYear}, Admissions {i.admissionsPerYear}
       </p>
       {i.chronicMonthlyZar !== undefined && (
         <p>Monthly chronic medicine {formatZar(i.chronicMonthlyZar)}</p>
