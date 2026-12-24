@@ -191,6 +191,28 @@ async function deskReady(page) {
     .catch(() => {});
 }
 
+/**
+ * The skip link streams inside the page's Suspense payload, and when React
+ * hydrates that boundary it hides the content with `display: none !important`
+ * before revealing it. A Tab pressed inside that window lands on nothing and
+ * the Enter after it goes nowhere, so wait until the link is in the live tree
+ * and stays rendered across a short settle before tabbing to it.
+ */
+async function skipLinkReady(page) {
+  const ready = () =>
+    page.evaluate(() => {
+      const link = document.querySelector('a[href="#main"]');
+      if (!link || link.closest("[hidden]")) return false;
+      const box = link.getBoundingClientRect();
+      return getComputedStyle(link).display !== "none" && box.width > 0 && box.height > 0;
+    });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await poll(ready, 8000, 50);
+    await settle(page, 150);
+    if (await ready()) return;
+  }
+}
+
 async function bodyText(page) {
   return page.locator("body").innerText();
 }
@@ -569,15 +591,20 @@ try {
       await heading.waitFor({ timeout: 12000 });
       // A focused link replaced by hydration never receives Enter.
       await deskReady(page);
+      await skipLinkReady(page);
       await page.keyboard.press("Tab");
       const firstFocus = await page.evaluate(() => {
         const el = document.activeElement;
-        return { text: (el?.textContent ?? "").trim(), href: el?.getAttribute("href") ?? "" };
+        return {
+          tag: el?.tagName ?? "",
+          text: (el?.textContent ?? "").trim(),
+          href: el?.getAttribute("href") ?? "",
+        };
       });
       check(
-        /skip/i.test(firstFocus.text),
+        firstFocus.tag === "A" && firstFocus.href === "#main" && /skip/i.test(firstFocus.text),
         "keyboard: skip link is the first tab stop",
-        firstFocus.text,
+        `${firstFocus.tag} ${firstFocus.href} ${firstFocus.text.slice(0, 40)}`,
       );
       await page.keyboard.press("Enter");
       await settle(page, 250);
