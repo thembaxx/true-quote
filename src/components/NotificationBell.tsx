@@ -36,7 +36,7 @@ export function NotificationBell() {
               animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
               transition={reduce ? { duration: duration.micro } : spring.snappy}
-              className="pointer-events-none absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent-fill px-1 text-[11px] font-semibold leading-none tabular-nums text-on-accent ring-2 ring-page"
+              className="pointer-events-none absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent-fill px-1 text-micro font-semibold leading-none tabular-nums text-on-accent ring-2 ring-page"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
             </motion.span>
