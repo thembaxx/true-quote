@@ -1208,9 +1208,7 @@ export function SectionGrid({
               key="deck-skeleton"
               aria-hidden
               exit={
-                reducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
+                reducedMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
               }
               transition={{ duration: duration.micro, ease: ease.out }}
               className="grid w-full gap-4 md:grid-cols-2"

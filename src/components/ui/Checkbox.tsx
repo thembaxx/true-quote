@@ -52,12 +52,7 @@ export function Checkbox({
         )}
       >
         <CheckboxPrimitive.Indicator asChild>
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            fill="none"
-            className="size-3.5 text-canvas"
-          >
+          <svg aria-hidden viewBox="0 0 16 16" fill="none" className="size-3.5 text-canvas">
             <motion.path
               d="M3.25 8.5L6.5 11.75L12.75 4.75"
               stroke="currentColor"
@@ -67,7 +62,12 @@ export function Checkbox({
               initial={reduce ? false : { pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 1 }}
               transition={
-                reduce ? { duration: 0 } : { pathLength: { duration: 0.2, ease: [0.16, 1, 0.3, 1] }, opacity: { duration: 0.08 } }
+                reduce
+                  ? { duration: 0 }
+                  : {
+                      pathLength: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                      opacity: { duration: 0.08 },
+                    }
               }
             />
           </svg>
