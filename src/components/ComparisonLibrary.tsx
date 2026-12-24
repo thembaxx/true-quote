@@ -1,9 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { UIMessage } from "ai";
-import { ArrowRight, GitBranch, Trash } from "@phosphor-icons/react";
+import { ArrowRight, GitBranch, PushPin, Trash } from "@phosphor-icons/react";
+import { animate, motion, useMotionValue } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
+import { triggerHaptic } from "@/lib/haptics";
+import { spring } from "@/lib/motion";
 import { reminderStatus } from "@/lib/desk-export";
 import { changedSources } from "@/lib/rate-history";
 import { signal } from "@/lib/quality";
@@ -17,6 +21,88 @@ import { Badge } from "./ui/Badge";
 const PAGE_SIZE = 5;
 
 type Archive = ReturnType<typeof archives>[number];
+
+function SwipeLibraryRow({
+  label,
+  pinned,
+  onTogglePin,
+  onDelete,
+  children,
+}: {
+  label: string;
+  pinned: boolean;
+  onTogglePin: () => void;
+  onDelete: () => void;
+  children: ReactNode;
+}) {
+  const x = useMotionValue(0);
+  const reduce = useAppReducedMotion();
+  const [revealed, setRevealed] = useState(false);
+  const trayWidth = 148;
+
+  const snapTo = (target: number, velocity = 0) => {
+    setRevealed(target < 0);
+    if (reduce) {
+      x.set(target);
+      return;
+    }
+    animate(x, target, { ...spring.gentle, velocity });
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-control">
+      <div
+        aria-hidden={!revealed}
+        inert={!revealed}
+        className="absolute inset-y-0 right-0 flex items-stretch"
+        style={{ width: trayWidth }}
+      >
+        <button
+          type="button"
+          aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
+          onClick={() => {
+            triggerHaptic("tick");
+            snapTo(0);
+            onTogglePin();
+          }}
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-accent px-2 text-caption font-semibold text-on-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
+        >
+          <PushPin aria-hidden className="size-4" />
+          <span>{pinned ? "Unpin" : "Pin"}</span>
+        </button>
+        <button
+          type="button"
+          aria-label={`Remove ${label}`}
+          onClick={() => {
+            triggerHaptic("tick");
+            snapTo(0);
+            onDelete();
+          }}
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-warn px-2 text-caption font-semibold text-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-canvas"
+        >
+          <Trash aria-hidden className="size-4" />
+          <span>Delete</span>
+        </button>
+      </div>
+      <motion.div
+        style={{ x }}
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: -trayWidth, right: 0 }}
+        dragElastic={{ left: 0.15, right: 0.05 }}
+        dragMomentum={false}
+        onDragEnd={(_, info) => {
+          const shouldReveal = info.offset.x < -trayWidth * 0.45 || info.velocity.x < -300;
+          if (shouldReveal !== revealed) triggerHaptic("tick");
+          snapTo(shouldReveal ? -trayWidth : 0, info.velocity.x);
+        }}
+        className="relative bg-page"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 function archivePreview(a: Archive) {
   try {
@@ -246,6 +332,12 @@ export function ComparisonLibrary({
               const preview = previews.get(a.root);
               return (
                 <div key={a.root} className="library-item border-b border-line last:border-b-0">
+                  <SwipeLibraryRow
+                    label={a.title || a.name}
+                    pinned={Boolean(a.pinned)}
+                    onTogglePin={() => label(a, a.title ?? "", !a.pinned)}
+                    onDelete={() => setRemoving(a.root)}
+                  >
                   <div className="flex items-center gap-2 py-2">
                     <button
                       className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
@@ -303,6 +395,7 @@ export function ComparisonLibrary({
                       </Button>
                     )}
                   </div>
+                  </SwipeLibraryRow>
                   <Accordion type="single" collapsible>
                     <AccordionItem value="organise">
                       <AccordionTrigger className="py-2 text-ink-muted hover:text-ink">

@@ -2180,6 +2180,14 @@ html:has([data-lite]) .working-change {
   gap: 0;
   padding-top: clamp(1rem, calc(16svh - 4rem), 4.5rem);
 }
+@media (max-width: 639.98px) and (min-height: 740px) {
+  .desk-stage[data-welcome]:not([data-in-call]) .desk-welcome {
+    min-height: calc(100svh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+    padding-bottom: clamp(1rem, 6svh, 3.25rem);
+  }
+}
 /* One focal column on an 8px grid: intro -> examples 20px, examples ->
    composer 16px (composer margin), composer -> recent 16px. */
 .welcome-intro {
@@ -2632,5 +2640,44 @@ html:has([data-lite]) .working-change {
   to {
     transform: scaleY(0.62);
     opacity: 1;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+.desk-header-vt {
+  view-transition-name: desk-header;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-fade-out 150ms var(--ease-ui) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-fade-in 220ms var(--ease-editorial) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }

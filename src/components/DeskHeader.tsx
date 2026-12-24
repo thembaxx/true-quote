@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
@@ -13,7 +13,7 @@ import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 const control =
@@ -42,15 +42,34 @@ export function DeskHeader({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [condensedTitle, setCondensedTitle] = useState("");
   const reduce = useAppReducedMotion();
   const next = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (!hasMessages || y <= 32) {
+        setCondensedTitle("");
+        return;
+      }
+      const headings = document.querySelectorAll<HTMLElement>(
+        "[data-answer-comparison] .quote-section-title, [data-answer-comparison] h2",
+      );
+      let current = "";
+      for (const node of headings) {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < 64 && node.textContent) {
+          current = node.textContent.trim();
+        }
+      }
+      setCondensedTitle(current);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [hasMessages]);
   function afterClose(action: () => void) {
     next.current = action;
     setMenuOpen(false);
@@ -64,7 +83,7 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className={`sticky top-0 z-40 border-b bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150 transition-colors duration-short ease-ui ${
+      className={`desk-header-vt sticky top-0 z-40 border-b bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150 transition-colors duration-short ease-ui ${
         hasMessages && scrolled ? "border-line/70" : "border-transparent"
       }`}
     >
@@ -72,10 +91,27 @@ export function DeskHeader({
         <Link
           href="/"
           aria-label="QuoteDesk home"
-          className="group inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {hasMessages ? <Brand crowded /> : <Wordmark className="text-title-3" />}
         </Link>
+        <div className="min-w-0 flex-1 overflow-hidden px-1 sm:hidden">
+          <AnimatePresence initial={false} mode="wait">
+            {hasMessages && scrolled && condensedTitle && (
+              <motion.span
+                key={condensedTitle}
+                data-header-condensed-title=""
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
+                className="block truncate text-center text-callout font-semibold tracking-tight text-ink"
+              >
+                {condensedTitle}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
         <div className="flex shrink-0 items-center gap-1">
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">

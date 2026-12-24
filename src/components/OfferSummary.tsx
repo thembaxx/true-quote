@@ -38,7 +38,7 @@ export function OfferSummary({
           </span>
         )}
       </header>
-      <div className="quote-conditions rounded-2xl bg-inset/80 px-4 py-4 text-catch">
+      <div className="quote-conditions rounded-card-sm bg-catch-soft/65 px-4 py-4 text-catch dark:bg-catch-soft/75">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h3 className="flex items-center gap-1.5 text-body font-semibold">
             <WarningCircle aria-hidden className="size-4" weight="fill" />

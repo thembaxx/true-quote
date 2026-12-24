@@ -20,7 +20,7 @@ import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /** Carry the source amount through review without parsing a formatted display row. */
@@ -232,8 +232,18 @@ export function OfferDetailSheet() {
             tileLayoutId={morph ? tileLayoutId : undefined}
             ask={blocked ? undefined : ask}
           />
-          {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
-          {rows.length > 0 && (
+          <motion.div
+            initial={instant ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              instant
+                ? { duration: 0 }
+                : { duration: duration.short, delay: morph ? 0.06 : 0, ease: ease.out }
+            }
+            className="flex flex-col gap-5"
+          >
+            {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
+            {rows.length > 0 && (
             <section aria-label="Offer breakdown" className="offer-breakdown">
               <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2.5">
                 <h3 className="text-callout font-semibold tracking-tight text-ink">Breakdown</h3>
@@ -325,6 +335,7 @@ export function OfferDetailSheet() {
             <RateCardNote productId={offer.productId} />
             <ReportFigure productId={offer.productId} />
           </div>
+          </motion.div>
         </motion.div>
       )}
     </Sheet>

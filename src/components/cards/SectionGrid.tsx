@@ -28,6 +28,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { triggerHaptic } from "@/lib/haptics";
 import { SPRING_TACTILE, duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
 import { MobileDeckCard, StaggerDeck, useAppReducedMotion } from "@/components/motion/primitives";
 
@@ -691,8 +692,10 @@ export function SectionGrid({
             )
           : targetIndex * step;
 
+    const changed = activeRef.current !== targetIndex;
     activeRef.current = targetIndex;
     setActive(targetIndex);
+    if (changed) triggerHaptic("tick");
     cancelGlide();
 
     if (reducedMotion || instant || typeof el.scrollLeft !== "number") {
@@ -1204,7 +1207,11 @@ export function SectionGrid({
             <motion.div
               key="deck-skeleton"
               aria-hidden
-              exit={{ opacity: 0 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
+              }
               transition={{ duration: duration.micro, ease: ease.out }}
               className="grid w-full gap-4 md:grid-cols-2"
             >

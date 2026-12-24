@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
+import { triggerHaptic } from "@/lib/haptics";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { FieldHint } from "./FieldHint";
@@ -44,7 +45,10 @@ export function Toggle({
         if (event.key === " " || event.key === "Enter") setKeyboardModality(true);
       }}
       onClick={(event) => {
-        if (!disabled && !(event.target as HTMLElement).closest("button")) onChange(!checked);
+        if (!disabled && !(event.target as HTMLElement).closest("button")) {
+          triggerHaptic("tick");
+          onChange(!checked);
+        }
       }}
       whileTap={!disabled && !reduceMotion ? press : undefined}
       transition={spring.snappy}
@@ -85,7 +89,10 @@ export function Toggle({
         checked={checked}
         disabled={disabled}
         onCheckedChange={(next) => {
-          if (!disabled) onChange(Boolean(next));
+          if (!disabled) {
+            triggerHaptic("tick");
+            onChange(Boolean(next));
+          }
         }}
         onClick={(event) => event.stopPropagation()}
         aria-labelledby={labelId}

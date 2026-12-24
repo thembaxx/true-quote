@@ -31,6 +31,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
+import { triggerHaptic } from "@/lib/haptics";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
@@ -281,6 +282,7 @@ export function LockQuoteSheet({
             : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
+      triggerHaptic("confirm");
       setDownloaded(false);
       setDownloadError(null);
       // The choice is recorded now: clear the draft inputs so a later reopen

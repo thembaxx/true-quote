@@ -234,6 +234,12 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 label="High contrast"
                 description="Stronger borders and colour separation."
               />
+              <Toggle
+                checked={prefs.haptics}
+                onChange={() => setPref("haptics", !prefs.haptics)}
+                label="Subtle haptics"
+                description="Light vibration for switches, deck snaps, and confirmations on supported phones."
+              />
             </div>
           )}
 
