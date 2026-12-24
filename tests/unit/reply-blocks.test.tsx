@@ -173,7 +173,7 @@ describe("resolveReplyBlock", () => {
     expect(isSafeTurnKey("prototype")).toBe(false);
     expect(isSafeTurnKey("gpVisits")).toBe(true);
 
-    const deep = { a: { b: { c: { d: { e: 1 } } } } };
+    const deep = { a: { b: { c: { d: { e: { f: 1 } } } } } };
     const result = resolveReplyBlock(
       { kind: "block", id: "b0", code: JSON.stringify(deep), pending: false },
       null,
@@ -259,20 +259,21 @@ describe("TurnStateProvider & interleaved InlineReplyBlock", () => {
     );
     expect(screen.getByRole("button", { name: "count:4" })).toBeTruthy();
 
+    const validCode = JSON.stringify({
+      kind: "control",
+      key: "gpVisits",
+      label: "Visits",
+      min: 0,
+      max: 24,
+      initial: 6,
+    });
     const blockRender = render(
       <TurnStateProvider turnId="attempt-2">
         <InlineReplyBlock
           part={{
             kind: "block",
             id: "b0",
-            code: JSON.stringify({
-              kind: "control",
-              key: "gpVisits",
-              label: "Visits",
-              min: 0,
-              max: 24,
-              initial: 6,
-            }),
+            code: validCode,
             pending: false,
           }}
         />
@@ -283,6 +284,27 @@ describe("TurnStateProvider & interleaved InlineReplyBlock", () => {
     expect(wrapperBefore?.getAttribute("data-entrance-delay")).toBe("0");
     expect(screen.getByRole("region", { name: "Visits" })).toBeTruthy();
 
+    // Same-prefix broken continuation keeps the last verified block live.
+    blockRender.rerender(
+      <TurnStateProvider turnId="attempt-2">
+        <InlineReplyBlock
+          part={{
+            kind: "block",
+            id: "b0",
+            code: `${validCode.slice(0, -1)}, "extra":`,
+            pending: false,
+          }}
+        />
+      </TurnStateProvider>,
+    );
+
+    expect(blockRender.container.querySelector('[data-reply-block-id="b0"]')).toBe(wrapperBefore);
+    expect(screen.getByRole("region", { name: "Visits" })).toBeTruthy();
+    expect(
+      screen.getAllByRole("status").some((el) => el.textContent?.includes("last verified view")),
+    ).toBe(true);
+
+    // Unrelated invalid replacement fails closed instead of keeping stale controls.
     blockRender.rerender(
       <TurnStateProvider turnId="attempt-2">
         <InlineReplyBlock
@@ -296,10 +318,9 @@ describe("TurnStateProvider & interleaved InlineReplyBlock", () => {
       </TurnStateProvider>,
     );
 
-    expect(blockRender.container.querySelector('[data-reply-block-id="b0"]')).toBe(wrapperBefore);
-    expect(screen.getByRole("region", { name: "Visits" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Visits" })).toBeNull();
     expect(
-      screen.getAllByRole("status").some((el) => el.textContent?.includes("last verified view")),
+      screen.getAllByRole("status").some((el) => el.textContent?.includes("did not match allowed")),
     ).toBe(true);
   });
 });

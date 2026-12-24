@@ -50,6 +50,7 @@ import { gpPilotEnabled } from "@/lib/kill-switch";
 import { waitForTurn, isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
 import { SYSTEM_RULES } from "@/lib/system-prompt";
+import { withReplyBlocksPrompt } from "@/lib/reply-block-prompt";
 import {
   clientIp,
   createRateLimiter,
@@ -499,7 +500,7 @@ export function createGenerateHandler(
       // The journal must finish even when a tab disconnects. Bound the entire
       // tool loop independently and reserve time for recording the outcome.
       timeout: Math.max(1, generationBudgetMs - (Date.now() - requestStartedAt)),
-      system: `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`,
+      system: withReplyBlocksPrompt(`${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`, "standard"),
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,

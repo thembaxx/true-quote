@@ -13,12 +13,41 @@ function stripJsonlPatches(text: string): string {
   return lines.join("\n");
 }
 
+const DIRECTIVE_FENCE = /^ {0,3}(`{3,}|~{3,})\s*(quotedesk|qblock)\s*$/i;
+
 /**
  * Keeps interleaved `quotedesk` / `qblock` directive fences intact for the
- * native reply renderer while stripping JSONL patches and truncated fragments.
+ * native reply renderer while stripping JSONL patches and truncated fragments
+ * outside those fences.
  */
 export function replyTextWithBlocks(text: string): string {
-  return stripJsonlPatches(text)
+  const input = text.split("\n");
+  const out: string[] = [];
+  let openMark: string | null = null;
+  for (const line of input) {
+    if (openMark) {
+      out.push(line);
+      const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line);
+      if (close && close[1]!.startsWith(openMark)) openMark = null;
+      continue;
+    }
+    const open = DIRECTIVE_FENCE.exec(line);
+    if (open) {
+      openMark = open[1]!;
+      out.push(line);
+      continue;
+    }
+    if (PATCH_LINE.test(line)) continue;
+    out.push(line);
+  }
+  if (!openMark) {
+    const last = out[out.length - 1];
+    if (last !== undefined && FRAGMENT_LINE.test(last) && !last.trim().endsWith("}")) {
+      out.pop();
+    }
+  }
+  return out
+    .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

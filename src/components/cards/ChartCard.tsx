@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { useBarsSettled } from "@/components/streaming-context";
+import { usePauseOffscreen } from "@/lib/use-pause-offscreen";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
@@ -73,6 +74,7 @@ export function ChartCard({
   const layoutTransitions = wideGrid && !reduce;
   const [selected, setSelected] = useState<number | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
+  const paused = usePauseOffscreen(chartRef);
   const [tapMax, setTapMax] = useState(8);
 
   useIsomorphicLayoutEffect(() => {
@@ -118,7 +120,7 @@ export function ChartCard({
         ? `, ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
         : "")
     : "Tap or focus a bar for its value.";
-  const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
+  const barTransition = paused ? { duration: 0 } : SPRING_TACTILE;
 
   return (
     <motion.article
@@ -252,7 +254,21 @@ export function ChartCard({
             </span>
           </p>
         )}
-        <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
+        <div className="mt-1 flex items-center gap-3">
+          <input
+            type="range"
+            data-chart-scrubber=""
+            min={0}
+            max={points.length - 1}
+            step={1}
+            value={selected ?? points.length - 1}
+            aria-label={`${title} scrubber`}
+            aria-valuetext={selectedText}
+            onChange={(event) => setSelected(Number(event.target.value))}
+            className="min-h-11 w-full cursor-pointer accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          />
+        </div>
+        <div className="mt-1 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
             {first.label}, {formatZar(first.valueZar)}
           </span>

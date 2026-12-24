@@ -50,6 +50,7 @@ import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
 import { readableText, replyTextWithBlocks, specHasIntake } from "@/lib/reply-text";
+import { parseReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
 import { TurnStateProvider } from "@/components/turn-state-context";
 import { InlineReplyBlock } from "@/components/InlineReplyBlock";
 
@@ -126,6 +127,9 @@ export function AssistantReply({
   const rawReplyText = getTextFromParts(message.parts);
   const text = readableText(rawReplyText);
   const interactiveText = replyTextWithBlocks(rawReplyText);
+  const composedBlocks = parseReplyBlocks(interactiveText, streaming).filter(
+    (part): part is ReplyBlockPart => part.kind === "block",
+  );
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
   // spec build and the evidence projection below run once per finished turn
@@ -505,7 +509,7 @@ export function AssistantReply({
       inputs={gpPlan.plan?.primary === "review_annual_inputs" ? annualInputs : null}
       send={onAnnualRequest}
     >
-      <TurnStateProvider turnId={message.id}>
+      <TurnStateProvider turnId={message.id} persistDraft>
         <OfferDetailProvider>
           <article className="assistant-turn relative flex flex-col gap-4">
           {!awaitingDetails && (
@@ -626,6 +630,13 @@ export function AssistantReply({
                       onSelectedOffer={onSelectedOffer}
                     />
                   ) : null}
+                  {composed && !awaitingDetails && composedBlocks.length > 0 && (
+                    <div className="flex flex-col gap-3" data-composed-blocks="">
+                      {composedBlocks.map((part) => (
+                        <InlineReplyBlock key={part.id} part={part} />
+                      ))}
+                    </div>
+                  )}
                   {composed && text ? (
                     <Accordion
                       type="single"
