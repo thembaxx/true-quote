@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { NewChatSuggestions } from "./NewChatSuggestions";
 
 export function EmptyState({
@@ -19,6 +20,16 @@ export function EmptyState({
       </div>
       <NewChatSuggestions ready={ready} />
       <div className="welcome-composer">{composer}</div>
+      <p className="mt-4 px-1 text-callout text-ink-muted">
+        Holding a January medical aid renewal letter?{" "}
+        <Link
+          href="/renewal"
+          className="rounded-mini font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Check your renewal
+        </Link>
+        .
+      </p>
       {recent}
     </section>
   );

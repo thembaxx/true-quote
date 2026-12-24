@@ -66,6 +66,7 @@
     "check:secrets": "node scripts/secret-check.mjs",
     "check:trends": "node scripts/eval-trend.mjs",
     "check:dead-exports": "node scripts/dead-export-check.mjs",
+    "check:experiments": "node scripts/experiment-check.mjs",
     "check:bundle": "node scripts/bundle-budget.mjs",
     "visual:audit": "node scripts/visual-audit.mjs",
     "visual:diff": "node scripts/visual-diff.mjs",
