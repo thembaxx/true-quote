@@ -21,6 +21,7 @@ import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { shareUrl } from "@/lib/share-role";
+import { comparisonSharePath } from "@/lib/comparison-share";
 import type { SavedQuote } from "@/lib/saved-quotes";
 import { Tooltip } from "@/components/ui/Tooltip";
 
@@ -31,9 +32,11 @@ export interface ComparisonSnapshotProps {
 }
 
 /**
- * A "Share comparison" button that copies the advisor share URL to the
- * clipboard. The URL encodes chatId and role=advisor so an advisor or broker
- * can open the same comparison in read-only mode with the AuditFeed expanded.
+ * A "Share comparison" button that copies a stateless link to the clipboard.
+ * The figures travel in the URL fragment (never sent to the server), so the
+ * recipient can read the catch-first comparison without an account, the
+ * sender's device or the live session. No household or contact detail enters
+ * the link.
  */
 export function ComparisonSnapshot({ chatId, quotes, className = "" }: ComparisonSnapshotProps) {
   const [copied, setCopied] = useState(false);
@@ -42,7 +45,9 @@ export function ComparisonSnapshot({ chatId, quotes, className = "" }: Compariso
   if (quotes.length === 0) return null;
 
   const handleShare = async () => {
-    const url = new URL(shareUrl(chatId, "advisor"), window.location.origin).toString();
+    const path =
+      comparisonSharePath(quotes, { chatId, role: "read-only" }) || shareUrl(chatId, "advisor");
+    const url = new URL(path, window.location.origin).toString();
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -63,8 +68,8 @@ export function ComparisonSnapshot({ chatId, quotes, className = "" }: Compariso
         transition={spring.snappy}
         aria-label={
           copied
-            ? "Advisor link copied to clipboard"
-            : `Share this comparison with an advisor (${quotes.length} ${quotes.length === 1 ? "quote" : "quotes"})`
+            ? "Comparison link copied to clipboard"
+            : `Share this comparison (${quotes.length} ${quotes.length === 1 ? "quote" : "quotes"})`
         }
         className={`inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-callout font-medium text-accent transition-[color,background-color] duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
       >
@@ -81,7 +86,7 @@ export function ComparisonSnapshot({ chatId, quotes, className = "" }: Compariso
             <LinkIcon weight="regular" className="size-4" aria-hidden />
           )}
         </motion.span>
-        <span>{copied ? "Advisor link copied" : "Share with advisor"}</span>
+        <span>{copied ? "Comparison link copied" : "Share comparison"}</span>
       </motion.button>
     </Tooltip>
   );

@@ -186,3 +186,138 @@ describe("buildRenewalWhatsAppUrl", () => {
     expect(decodeURIComponent(url)).toContain("https://quotedesk.co.za/renewal");
   });
 });
+
+describe("renewalCheck premium breakdown", () => {
+  it("prices a child at the adult rate at or over the scheme child age limit", () => {
+    const outcome = renewalCheck(
+      {
+        planId: bonitas.id,
+        currentMonthlyZar: 5236,
+        adults: 2,
+        children: 1,
+        childAges: [26],
+      },
+      IN_2027,
+    );
+    expect(outcome.status).toBe("priced");
+    if (outcome.status !== "priced") return;
+    expect(outcome.breakdown.childRateBelowAge).toBe(25);
+    expect(outcome.breakdown.adultRatedChildren).toBe(1);
+    expect(outcome.breakdown.childDependants).toBe(0);
+    expect(outcome.breakdown.totalCents).toBe(218900 + 208200 + 208200);
+    expect(outcome.nextMonthlyZar).toBe(6353);
+    expect(outcome.childAges).toEqual([26]);
+  });
+
+  it("caps charged children at the scheme limit and marks the rest free", () => {
+    const outcome = renewalCheck(
+      {
+        planId: discovery.id,
+        currentMonthlyZar: 11000,
+        adults: 2,
+        children: 4,
+        childAges: [4, 8, 12, 16],
+      },
+      IN_2027,
+    );
+    expect(outcome.status).toBe("priced");
+    if (outcome.status !== "priced") return;
+    expect(outcome.breakdown.chargedChildren).toBe(3);
+    expect(outcome.breakdown.freeChildren).toBe(1);
+    expect(outcome.breakdown.totalCents).toBe(233200 + 233200 + 3 * 233200);
+    expect(outcome.nextMonthlyZar).toBe(11660);
+  });
+
+  it("adds the late-joiner penalty only when both history inputs are given, and matches the engine total", () => {
+    const without = renewalCheck(
+      { planId: bonitas.id, currentMonthlyZar: 2189, adults: 1, children: 0 },
+      IN_2027,
+    );
+    expect(without.status).toBe("priced");
+    if (without.status !== "priced") return;
+    expect(without.breakdown.lateJoinerPct).toBeNull();
+    expect(without.breakdown.lateJoinerCents).toBeNull();
+    expect(renewalShareText(without)).toContain("Late-joiner penalty not included");
+
+    const withHistory = renewalCheck(
+      {
+        planId: bonitas.id,
+        currentMonthlyZar: 2189,
+        adults: 1,
+        children: 0,
+        ageYears: 45,
+        creditableCoverYears: 0,
+      },
+      IN_2027,
+    );
+    expect(withHistory.status).toBe("priced");
+    if (withHistory.status !== "priced") return;
+    expect(withHistory.breakdown.lateJoinerPct).toBe(25);
+    expect(withHistory.breakdown.lateJoinerCents).toBe(54725);
+    expect(withHistory.breakdown.totalCents).toBe(218900 + 54725);
+    expect(withHistory.nextMonthlyZar).toBe(2736.25);
+    expect(renewalShareText(withHistory)).toContain("Includes late-joiner penalty");
+  });
+
+  it("rejects partial histories and partial child ages", () => {
+    expect(
+      renewalCheck(
+        {
+          planId: bonitas.id,
+          currentMonthlyZar: 2189,
+          adults: 1,
+          children: 1,
+          childAges: [],
+        },
+        IN_2027,
+      ).status,
+    ).toBe("invalid");
+    expect(
+      renewalCheck(
+        {
+          planId: bonitas.id,
+          currentMonthlyZar: 2189,
+          adults: 1,
+          children: 0,
+          ageYears: 40,
+        },
+        IN_2027,
+      ).status,
+    ).toBe("invalid");
+    expect(
+      renewalCheck(
+        {
+          planId: bonitas.id,
+          currentMonthlyZar: 2189,
+          adults: 1,
+          children: 0,
+          creditableCoverYears: 4,
+        },
+        IN_2027,
+      ).status,
+    ).toBe("invalid");
+  });
+});
+
+describe("renewal landing links and checklist", () => {
+  it("keeps only a coarse source token in the landing link", async () => {
+    const mod = await import("@/lib/renewal-check");
+    expect(mod.parseRenewalSource("whatsapp")).toBe("whatsapp");
+    expect(mod.parseRenewalSource("phone-number")).toBeNull();
+    expect(mod.parseRenewalSource(null)).toBeNull();
+    expect(mod.renewalLandingUrl("https://quotedesk.co.za/", "desk")).toBe(
+      "https://quotedesk.co.za/renewal?from=desk",
+    );
+    const pack = mod.renewalPackText("pack body", "https://quotedesk.co.za", "share");
+    expect(pack).toContain("Check yours: https://quotedesk.co.za/renewal?from=share");
+    expect(mod.renewalPackText("", "https://quotedesk.co.za")).toBe("");
+  });
+
+  it("numbers the questions into a copyable checklist", async () => {
+    const { renewalQuestionsChecklist } = await import("@/lib/renewal-check");
+    expect(renewalQuestionsChecklist([])).toBe("");
+    expect(renewalQuestionsChecklist(["First?", "Second?"])).toBe(
+      "Ask the scheme:\n1. First?\n2. Second?",
+    );
+  });
+});

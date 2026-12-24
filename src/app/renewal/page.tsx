@@ -5,8 +5,6 @@ import { CreditLine } from "@/components/CreditLine";
 import { RenewalCheck } from "@/components/RenewalCheck";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 
-export const dynamic = "force-static";
-
 export const metadata: Metadata = {
   title: "Medical aid renewal check",
   description:

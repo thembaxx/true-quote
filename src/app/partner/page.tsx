@@ -21,6 +21,12 @@ import { Suspense, useSyncExternalStore } from "react";
 import { ArrowLeft, Eye, ShieldCheck, UsersThree } from "@phosphor-icons/react";
 import { LivePartner } from "@/components/LivePartner";
 import {
+  decodeComparisonHash,
+  sharedComparisonBasis,
+  type SharedComparisonQuote,
+} from "@/lib/comparison-share";
+import { formatZar } from "@/lib/engine/money";
+import {
   parseShareRole,
   ROLE_LABELS,
   auditFeedExpanded,
@@ -201,6 +207,65 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
   );
 }
 
+// ── Stateless comparison snapshot ────────────────────────────────────────────
+
+function SharedSnapshotView({
+  quotes,
+  role,
+}: {
+  quotes: SharedComparisonQuote[];
+  role: ShareRole;
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-footnote text-ink-muted">QuoteDesk, Shared comparison</p>
+          <h1 className="text-title-2 font-semibold text-ink">Shared comparison</h1>
+        </div>
+        <RoleBadge role={role} />
+      </div>
+      <p className="text-callout text-ink-muted">
+        These figures came from the sender&apos;s saved comparison, in a read-only link. No account
+        is needed, and nothing on this page can lock or shortlist a quote.
+      </p>
+      <ul className="flex flex-col gap-3">
+        {quotes.map((quote) => (
+          <li
+            key={quote.category + ":" + quote.productId}
+            className="flex flex-col gap-2 rounded-card border border-line bg-shell px-4 py-4 sm:px-5"
+          >
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-body font-semibold text-ink">
+                {quote.provider} {quote.name}
+              </h2>
+              <p className="text-body text-ink">
+                {formatZar(quote.monthlyZar)} a month, indicative
+              </p>
+            </div>
+            <p className="text-body text-ink-muted">
+              The catch:{" "}
+              {quote.finePrintCatch || "Not stated in this comparison. Check with the provider."}
+            </p>
+            <p className="text-footnote text-ink-muted">{sharedComparisonBasis(quote)}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="text-footnote text-ink-muted">
+        Indicative amounts only. Final terms and underwriting sit with the provider. The sender can
+        regenerate this link from their saved comparison at any time; it is not stored on a server.
+      </p>
+      <Link
+        href="/"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <ArrowLeft aria-hidden className="size-4" />
+        Start your own comparison
+      </Link>
+    </div>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function PartnerContent() {
@@ -209,6 +274,27 @@ function PartnerContent() {
 
   const chatId = searchParams.get("id");
   const role = parseShareRole(searchParams.get("role"));
+
+  // Stateless comparison snapshot in the fragment: readable without the
+  // sender's device or a live session.
+  if (hashKey !== null && hashKey.startsWith("compare=")) {
+    const quotes = decodeComparisonHash(hashKey);
+    if (quotes.length > 0) return <SharedSnapshotView quotes={quotes} role={role} />;
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-callout text-ink-muted">
+          This shared comparison link could not be read. Ask the sender to copy it again, or start
+          your own comparison.
+        </p>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink underline underline-offset-4"
+        >
+          Open QuoteDesk
+        </Link>
+      </div>
+    );
+  }
 
   // Legacy hash-based live room (existing /partner#<key> flow)
   if (hashKey !== null) {

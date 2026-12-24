@@ -1,0 +1,15 @@
+{
+  "note": "Initial mobile load budgets for the public entry routes, measured against a production server at 390x844. Measured 2026-12-24: / 904-953KB transfer, /renewal 504-506KB transfer, both CLS 0. Transfer is transferred bytes over the wire; timings are local production-build evidence, not field data. Raise only with a reason in the same change.",
+  "routes": {
+    "/": {
+      "transferKb": 1100,
+      "lcpMs": 4000,
+      "cls": 0.1
+    },
+    "/renewal?from=desk": {
+      "transferKb": 600,
+      "lcpMs": 4000,
+      "cls": 0.1
+    }
+  }
+}

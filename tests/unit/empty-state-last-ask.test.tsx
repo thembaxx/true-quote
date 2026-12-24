@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState, isRenewalSeason } from "@/components/EmptyState";
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
@@ -33,5 +33,25 @@ describe("comparison entry", () => {
     fireEvent.click(screen.getByRole("button", { name: "Medical aid" }));
     expect(prompts).toEqual([{ promptText: ENTRY_SUGGESTIONS[0].prompt, append: false }]);
     window.removeEventListener(FILL_INTENT_EVENT, onFill);
+  });
+
+  it("leads with the renewal check during December and January while keeping the general desk", () => {
+    const { container } = render(<EmptyState composer={composer} renewalSeason />);
+    expect(container.querySelector("[data-renewal-entry]")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Check your renewal" });
+    expect(link.getAttribute("href")).toBe("/renewal?from=desk");
+    expect(screen.getByRole("heading", { name: "What do you want to compare?" })).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+
+    cleanup();
+    const off = render(<EmptyState composer={composer} renewalSeason={false} />);
+    expect(off.container.querySelector("[data-renewal-entry]")).toBeNull();
+    expect(
+      screen.getAllByRole("link", { name: "Check your renewal" })[0].getAttribute("href"),
+    ).toBe("/renewal?from=desk");
+    expect(isRenewalSeason(new Date("2026-12-24T10:00:00Z"))).toBe(true);
+    expect(isRenewalSeason(new Date("2027-01-15T10:00:00Z"))).toBe(true);
+    expect(isRenewalSeason(new Date("2027-06-15T10:00:00Z"))).toBe(false);
+    expect(isRenewalSeason(new Date("2027-02-01T10:00:00Z"))).toBe(false);
   });
 });

@@ -2683,3 +2683,34 @@ html:has([data-lite]) .working-change {
     translate: 0 0;
   }
 }
+
+/* Low-data font fallback: under data-saver or lite mode the mono face is not
+   requested at all; mono-role labels fall back to the system monospace stack. */
+html[data-low-data] {
+  --font-mono:
+    ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono,
+    "Courier New", monospace;
+}
+[data-lite] {
+  --font-mono:
+    ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono,
+    "Courier New", monospace;
+}
+
+/* Renewal switch pack print / PDF: hide the interactive screen chrome and
+   print the clean catch-first switch pack and question checklist instead. */
+.renewal-print-sheet {
+  display: none;
+}
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  .renewal-print-sheet {
+    display: block;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+}

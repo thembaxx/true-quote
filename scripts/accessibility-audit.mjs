@@ -169,6 +169,118 @@ const summary = { base: BASE, checks: [], failures: [] };
   await context.close();
 }
 
+// --- Renewal check: landmarks, reading order, keyboard, copy controls ------
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error).slice(0, 160)));
+  await page.goto(`${BASE}/renewal?from=desk`, { waitUntil: "networkidle", timeout: 30000 });
+  await page
+    .getByRole("heading", { name: "Check your medical aid renewal" })
+    .waitFor({ timeout: 20000 });
+
+  check((await page.locator("main").count()) === 1, "renewal: exactly one main landmark");
+  check((await page.locator("html").getAttribute("lang")) === "en-ZA", "renewal: html lang en-ZA");
+  const unnamed = await page.evaluate(() => {
+    const names = [];
+    for (const btn of document.querySelectorAll("button")) {
+      const name = (btn.getAttribute("aria-label") ?? btn.innerText ?? "").trim();
+      if (!name) names.push(btn.className.slice(0, 40));
+    }
+    return names;
+  });
+  check(unnamed.length === 0, `renewal: every button named (${unnamed.length} unnamed)`);
+
+  let selectFocused = false;
+  let selectOutline = "";
+  for (let i = 0; i < 20 && !selectFocused; i++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      const cs = el ? getComputedStyle(el) : null;
+      return {
+        label: el?.getAttribute("aria-label") ?? "",
+        outline: cs ? `${cs.outlineStyle} ${cs.outlineWidth}` : "",
+      };
+    });
+    if (state.label === "Your current medical plan") {
+      selectFocused = true;
+      selectOutline = state.outline;
+    }
+  }
+  check(selectFocused, "renewal: keyboard Tab reaches the plan control");
+  check(!/^none 0px$/.test(selectOutline), `renewal: plan focus is visible (${selectOutline})`);
+
+  const pick = async (label, steps) => {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const list = page.getByRole("listbox", { name: label });
+    await list.waitFor();
+    for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await list.waitFor({ state: "hidden" });
+  };
+  await pick("Your current medical plan", 0);
+  await pick("Adults on the policy", 1);
+  await pick("Child dependants", 1);
+  await page.getByLabel("What you pay now a month (R)").fill("4000");
+  await page.getByRole("button", { name: "Check my renewal" }).click();
+  await page.getByRole("heading", { name: "Bonitas BonStart Plus in 2027" }).waitFor();
+
+  const resultText = await page.locator('section[aria-live="polite"]').innerText();
+  const catchIndex = resultText.search(/the catch/i);
+  const priceIndex = resultText.search(/R5[\s\u00a0\u202f]236/);
+  check(catchIndex >= 0, "renewal: result states the catch");
+  check(priceIndex > catchIndex, "renewal: catch precedes the 2027 figure in reading order");
+  check(
+    resultText.includes("How this premium is built"),
+    "renewal: premium arithmetic breakdown is rendered",
+  );
+  check(
+    /Late-joiner penalty not included/.test(resultText),
+    "renewal: omitted late-joiner penalty caveat is stated",
+  );
+  const copyCount = await page
+    .getByRole("button", { name: /Copy (switch pack|questions checklist)/ })
+    .count();
+  check(copyCount === 2, `renewal: copy controls present (${copyCount})`);
+  check(errors.length === 0, `renewal: no page errors (${errors.join("; ")})`);
+  await page.screenshot({ path: join(OUT, "renewal-390.png"), fullPage: false });
+  await context.close();
+}
+// --- Renewal check at 320px: no overflow, 44px targets ---------------------
+{
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 } });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/renewal?from=desk`, { waitUntil: "networkidle", timeout: 30000 });
+  await page
+    .getByRole("heading", { name: "Check your medical aid renewal" })
+    .waitFor({ timeout: 20000 });
+  const metrics = await page.evaluate(() => {
+    const small = [];
+    for (const node of document.querySelectorAll("button, input, textarea")) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const style = getComputedStyle(node);
+      if (style.visibility === "hidden" || style.display === "none") continue;
+      if (rect.height < 44 || rect.width < 44) {
+        const label =
+          node.getAttribute("aria-label") ?? node.textContent?.trim().slice(0, 40) ?? node.tagName;
+        small.push(`${label}: ${Math.round(rect.width)}x${Math.round(rect.height)}`);
+      }
+    }
+    return { overflow: document.documentElement.scrollWidth - window.innerWidth, small };
+  });
+  check(metrics.overflow <= 1, `renewal 320: no horizontal overflow (${metrics.overflow}px)`);
+  check(
+    metrics.small.length === 0,
+    `renewal 320: controls meet 44px targets (${metrics.small.join(", ")})`,
+  );
+  await page.screenshot({ path: join(OUT, "renewal-320.png"), fullPage: false });
+  summary.checks.push("renewal");
+  await context.close();
+}
+
 await browser.close();
 summary.failures = failures;
 writeFileSync(join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
