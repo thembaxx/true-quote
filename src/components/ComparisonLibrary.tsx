@@ -338,63 +338,63 @@ export function ComparisonLibrary({
                     onTogglePin={() => label(a, a.title ?? "", !a.pinned)}
                     onDelete={() => setRemoving(a.root)}
                   >
-                  <div className="flex items-center gap-2 py-2">
-                    <button
-                      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
-                      type="button"
-                      onClick={() => open(a)}
-                    >
-                      <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
-                      <span className="min-w-0 flex-1">
-                        <strong className="block font-medium wrap-anywhere">
-                          {a.title || a.name}
-                        </strong>
-                        {preview?.needsRecheck && (
-                          <Badge tone="catch" className="mt-1">
-                            Needs rechecking
-                          </Badge>
-                        )}
-                        {preview?.description && (
-                          <span className="block text-callout text-ink-muted wrap-anywhere">
-                            {preview.description}
-                          </span>
-                        )}
-                      </span>
-                      <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
-                    </button>
-                    {removing === a.root ? (
-                      <div className="flex gap-1">
+                    <div className="flex items-center gap-2 py-2">
+                      <button
+                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
+                        type="button"
+                        onClick={() => open(a)}
+                      >
+                        <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                        <span className="min-w-0 flex-1">
+                          <strong className="block font-medium wrap-anywhere">
+                            {a.title || a.name}
+                          </strong>
+                          {preview?.needsRecheck && (
+                            <Badge tone="catch" className="mt-1">
+                              Needs rechecking
+                            </Badge>
+                          )}
+                          {preview?.description && (
+                            <span className="block text-callout text-ink-muted wrap-anywhere">
+                              {preview.description}
+                            </span>
+                          )}
+                        </span>
+                        <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
+                      </button>
+                      {removing === a.root ? (
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            className="text-catch"
+                            onClick={() => {
+                              try {
+                                removeTree(a.root);
+                                setItems(archives());
+                                setRemoving("");
+                              } catch {
+                                setError("Could not delete this comparison.");
+                              }
+                            }}
+                          >
+                            Delete comparison
+                          </Button>
+                          <Button variant="ghost" onClick={() => setRemoving("")}>
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : (
                         <Button
                           variant="ghost"
-                          className="text-catch"
-                          onClick={() => {
-                            try {
-                              removeTree(a.root);
-                              setItems(archives());
-                              setRemoving("");
-                            } catch {
-                              setError("Could not delete this comparison.");
-                            }
-                          }}
+                          size="sm"
+                          className="size-11 px-0"
+                          aria-label={`Delete ${a.title || a.name}`}
+                          onClick={() => setRemoving(a.root)}
                         >
-                          Delete comparison
+                          <Trash aria-hidden />
                         </Button>
-                        <Button variant="ghost" onClick={() => setRemoving("")}>
-                          Cancel
-                        </Button>
-                      </div>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="size-11 px-0"
-                        aria-label={`Delete ${a.title || a.name}`}
-                        onClick={() => setRemoving(a.root)}
-                      >
-                        <Trash aria-hidden />
-                      </Button>
-                    )}
-                  </div>
+                      )}
+                    </div>
                   </SwipeLibraryRow>
                   <Accordion type="single" collapsible>
                     <AccordionItem value="organise">

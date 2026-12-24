@@ -27,7 +27,7 @@ test("connects the working budget, answer and canvas without a model", async ({ 
   const explorer = page.getByRole("region", { name: "Decision explorer" });
   await explorer.getByText("Explore trade-offs", { exact: true }).click();
   await expect(explorer.getByText(/Both axes start/)).toBeVisible();
-  await explorer.getByText(/Scenario Studio ·/).click();
+  await explorer.getByText(/Scenario Studio/).click();
   await expect(explorer.getByLabel("Monthly budget (R)", { exact: true })).toHaveValue("4000");
   await expect(explorer.getByText("Check each gap", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -60,9 +60,9 @@ test("local document search finds a term and flags duplicate labels", async ({ p
       "Monthly premium R100\nMonthly premium R100\nRenewal date 2028-12-01\nPrivate wording",
     ),
   });
-  await page.getByText(/Second opinion ·/).click();
+  await page.getByText("Second opinion, search and review").click();
   await expect(page.getByText(/Repeated labels/)).toBeVisible();
-  await expect(page.getByText(/Page 1 · Renewal date/)).toBeVisible();
+  await expect(page.getByText(/Page 1, Renewal date/)).toBeVisible();
   await page.getByLabel("Search document text").fill("wording");
   await expect(page.locator("mark").filter({ hasText: "wording" })).toBeVisible();
   await page.getByRole("button", { name: "Draft questions for the provider" }).click();

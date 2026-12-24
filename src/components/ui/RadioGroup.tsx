@@ -59,12 +59,7 @@ export function RadioOption({
         className,
       )}
     >
-      <RadioGroupPrimitive.Item
-        id={id}
-        value={value}
-        disabled={disabled}
-        asChild
-      >
+      <RadioGroupPrimitive.Item id={id} value={value} disabled={disabled} asChild>
         <motion.button
           type="button"
           whileTap={disabled || reduce ? undefined : { scale: 0.9 }}

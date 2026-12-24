@@ -55,7 +55,12 @@ export function NotificationBell() {
                 Mark all read
               </Button>
             )}
-            <Button variant="primary" fullWidth className="rounded-full" onClick={() => setOpen(false)}>
+            <Button
+              variant="primary"
+              fullWidth
+              className="rounded-full"
+              onClick={() => setOpen(false)}
+            >
               Done
             </Button>
           </div>

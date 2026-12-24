@@ -99,12 +99,7 @@ export function useReading() {
     contrast: high,
     words: languages[language],
     lite,
-    change: (
-      lang: string,
-      nextLite: boolean,
-      nextLarge = large,
-      nextHigh = high,
-    ) => {
+    change: (lang: string, nextLite: boolean, nextLarge = large, nextHigh = high) => {
       setPref("reducedMotion", nextLite);
       setPref("largeText", nextLarge);
       setPref("highContrast", nextHigh);

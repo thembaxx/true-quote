@@ -64,9 +64,7 @@ export function MicroTool({
               {firstPlan?.finePrintCatch && (
                 <span className="text-callout text-catch">{firstPlan.finePrintCatch}</span>
               )}
-              <span className="text-callout font-semibold text-ink">
-                {formatZar(result.first)}
-              </span>
+              <span className="text-callout font-semibold text-ink">{formatZar(result.first)}</span>
             </dd>
           </div>
           <div className="grid gap-0.5">

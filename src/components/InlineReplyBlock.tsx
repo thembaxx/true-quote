@@ -26,11 +26,7 @@ import {
   runMedicalBreakeven,
   runMicroTool,
 } from "@/lib/micro-tool";
-import {
-  cardEntranceAnimate,
-  cardEntranceInitial,
-  cardEntranceTransition,
-} from "@/lib/motion";
+import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
 import {
   resolveReplyBlock,
   type ReplyBlockPart,
@@ -38,11 +34,7 @@ import {
   type ReplyLeafBlockSpec,
 } from "@/lib/reply-blocks";
 
-function InlineControlBlock({
-  spec,
-}: {
-  spec: Extract<ReplyLeafBlockSpec, { kind: "control" }>;
-}) {
+function InlineControlBlock({ spec }: { spec: Extract<ReplyLeafBlockSpec, { kind: "control" }> }) {
   const controlType = spec.controlType ?? "stepper";
   const [value, setValue] = useTurnValue<TurnPrimitive>(spec.key, spec.initial);
 
@@ -125,9 +117,7 @@ function InlineControlBlock({
   const numericValue = typeof value === "number" ? value : Number(spec.initial) || min;
   const clamped = Math.min(max, Math.max(min, numericValue));
   const unit = spec.unit?.trim();
-  const format = unit
-    ? (n: number) => (unit === "R" ? formatZar(n) : `${n} ${unit}`)
-    : undefined;
+  const format = unit ? (n: number) => (unit === "R" ? formatZar(n) : `${n} ${unit}`) : undefined;
 
   return (
     <section
@@ -257,9 +247,7 @@ function InlineLoanExplorerBlock({
         </div>
         <div>
           <dt className="text-caption text-ink-subtle">Total cost of credit</dt>
-          <dd className="text-callout font-semibold text-ink">
-            {formatZar(result.totalCostZar)}
-          </dd>
+          <dd className="text-callout font-semibold text-ink">{formatZar(result.totalCostZar)}</dd>
         </div>
         <div>
           <dt className="text-caption text-ink-subtle">Initiation fee</dt>
@@ -271,9 +259,7 @@ function InlineLoanExplorerBlock({
         </div>
       </dl>
       {result.budgetGapZar !== undefined && (
-        <p
-          className={`mt-2.5 text-callout ${result.withinBudget ? "text-verify" : "text-catch"}`}
-        >
+        <p className={`mt-2.5 text-callout ${result.withinBudget ? "text-verify" : "text-catch"}`}>
           {result.withinBudget
             ? `${formatZar(result.budgetGapZar)} under your monthly budget.`
             : `${formatZar(Math.abs(result.budgetGapZar))} over your monthly budget.`}
@@ -385,7 +371,10 @@ function InlineMedicalBreakevenBlock({
 }: {
   spec: Extract<ReplyLeafBlockSpec, { kind: "medical-breakeven" }>;
 }) {
-  const [gpVisits] = useTurnValue<number>(spec.gpVisitsKey ?? "gpVisits", spec.gpVisitsPerYear ?? 4);
+  const [gpVisits] = useTurnValue<number>(
+    spec.gpVisitsKey ?? "gpVisits",
+    spec.gpVisitsPerYear ?? 4,
+  );
   const [specialists] = useTurnValue<number>(
     spec.specialistKey ?? "specialistVisits",
     spec.specialistVisitsPerYear ?? 0,
@@ -559,7 +548,10 @@ function renderSpec(spec: ReplyBlockSpec) {
       style={gridStyle}
     >
       {spec.items.map((item, idx) => (
-        <div key={`${item.kind}-${idx}`} className={spec.layout === "row" ? "min-w-0 flex-1" : "min-w-0"}>
+        <div
+          key={`${item.kind}-${idx}`}
+          className={spec.layout === "row" ? "min-w-0 flex-1" : "min-w-0"}
+        >
           {renderLeaf(item)}
         </div>
       ))}

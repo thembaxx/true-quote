@@ -489,12 +489,7 @@ export function Select({
       </button>
 
       {mobileSheet ? (
-        <Sheet
-          open={open}
-          onClose={closeList}
-          title={label}
-          returnFocus={() => triggerRef.current}
-        >
+        <Sheet open={open} onClose={closeList} title={label} returnFocus={() => triggerRef.current}>
           <ul
             role="listbox"
             aria-label={label}
@@ -522,7 +517,9 @@ export function Select({
                     )}
                   >
                     <span>{option.label}</span>
-                    {isSelected && <Check aria-hidden className="size-4.5 shrink-0 text-accent" weight="bold" />}
+                    {isSelected && (
+                      <Check aria-hidden className="size-4.5 shrink-0 text-accent" weight="bold" />
+                    )}
                   </motion.button>
                 </li>
               );
@@ -603,7 +600,9 @@ export function Select({
                       )}
                     >
                       {option.label}
-                      {isSelected && <Check aria-hidden className="size-4 text-ink" weight="bold" />}
+                      {isSelected && (
+                        <Check aria-hidden className="size-4 text-ink" weight="bold" />
+                      )}
                     </div>
                   </li>
                 );

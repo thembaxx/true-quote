@@ -230,7 +230,9 @@ export function useResetTurnKeys(): (defaults: Record<string, TurnPrimitive>) =>
  * while preserving discrete updates immediately. Modeled on openblocks-ui's
  * input-queue coalescing for responsive dragging on mid-range mobile devices.
  */
-function useCoalescedUpdate<T>(commit: (value: T) => void): (value: T, continuous?: boolean) => void {
+function useCoalescedUpdate<T>(
+  commit: (value: T) => void,
+): (value: T, continuous?: boolean) => void {
   const frameRef = useRef<number | null>(null);
   const pendingRef = useRef<{ value: T } | null>(null);
   const commitRef = useRef(commit);
