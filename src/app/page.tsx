@@ -1714,7 +1714,13 @@ function DeskSession({
                       </div>
                     </div>
                   </BranchTransitionFrame>
-                  {hasMessages && <NewChatDrag onNewChat={newComparison} />}
+                  {/* The drag ring needs room and a discoverable gesture; on
+                      phones the header "+" is the new-comparison control. */}
+                  {hasMessages && (
+                    <div className="hidden justify-center py-4 sm:flex">
+                      <NewChatDrag onNewChat={newComparison} />
+                    </div>
+                  )}
                 </main>
 
                 {hasMessages && (

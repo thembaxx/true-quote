@@ -122,6 +122,7 @@ describe("Minimal UI", () => {
       // Keep the sticky page header behind the scrim at a stable position.
       await browser.evaluate(() => {
         window.scrollTo({ top: 0, behavior: "instant" });
+        return null;
       });
       expect(
         await browser.evaluate(

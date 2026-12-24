@@ -113,26 +113,55 @@ const summary = { base: BASE, checks: [], failures: [] };
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await seedPage(context, INTAKE);
 
-  const bodyText = await page.locator("body").innerText();
-  check(/Step 1 of/.test(bodyText) || /Optional/.test(bodyText), "intake: step progress stated");
+  // State-based: wait for the intake card itself (a labelled section that
+  // carries the focusable step heading) rather than racing the home screen.
+  const card = page.locator('section[aria-labelledby]:has(h3[tabindex="-1"])').first();
+  await card.waitFor({ timeout: 20000 });
+
+  const progress = await card.evaluate((el) => {
+    const bar = el.querySelector('[role="progressbar"]');
+    return {
+      bar: Boolean(bar),
+      now: bar?.getAttribute("aria-valuenow") ?? "",
+      max: bar?.getAttribute("aria-valuemax") ?? "",
+      steps: /Step \d+ of \d+/.test(el.textContent ?? ""),
+      optional: /Optional/.test(el.textContent ?? ""),
+    };
+  });
   check(
-    /Used for this comparison only\. Nothing is sent to a provider\./.test(bodyText),
+    progress.bar || progress.steps || progress.optional,
+    `intake: step progress stated (${
+      progress.bar
+        ? `progressbar ${progress.now}/${progress.max}`
+        : progress.steps
+          ? "step counter"
+          : "optional tag"
+    })`,
+  );
+  if (progress.bar) {
+    const now = Number(progress.now);
+    const max = Number(progress.max);
+    check(
+      max > 1 && now >= 1 && now <= max,
+      `intake: progressbar value within range (${progress.now} of ${progress.max})`,
+    );
+  }
+
+  const trustLine = card.locator("[data-intake-trust]").first();
+  const trustText = (await trustLine.count()) > 0 ? await trustLine.innerText() : "";
+  check(
+    /Nothing is sent to a provider|Nothing goes to a provider/.test(trustText),
     "intake: trust line present",
   );
 
-  const controlCount = await page
-    .locator(
-      'section button, section input, section select, section textarea, section [role="combobox"], section [role="spinbutton"]',
-    )
+  const controlCount = await card
+    .locator('button, input, select, textarea, [role="combobox"], [role="spinbutton"]')
     .count();
   check(controlCount > 0, `intake: labelled controls present (${controlCount})`);
 
   // The step heading is programmatically focusable (the flow moves focus
   // there on step change for screen-reader users).
-  const focusableHeading = await page.evaluate(() => {
-    const h = document.querySelector('section h3[tabindex="-1"]');
-    return Boolean(h);
-  });
+  const focusableHeading = (await card.locator('h3[tabindex="-1"]').count()) > 0;
   check(focusableHeading, "intake: step heading takes focus on step change");
 
   await page.screenshot({ path: join(OUT, "intake-390.png"), fullPage: false });

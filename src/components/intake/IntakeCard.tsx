@@ -433,19 +433,34 @@ export function IntakeCard({
       // and dock (z-20), which the popover fit math treats as occluders.
       className="relative z-10 flex w-full scroll-mb-44 flex-col gap-3 text-body"
     >
-      <header className={picking || phase === "review" ? "sr-only" : "flex flex-col gap-2"}>
+      <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 id={titleId} className="text-footnote font-medium text-ink-muted">
+          <h2
+            id={titleId}
+            className={picking ? "sr-only" : "text-footnote font-medium text-ink-muted"}
+          >
             {comparisonTitle}
           </h2>
           {currentId && (stepCount > 1 || !FIELDS[currentId].required) && (
-            <span className="text-caption tabular-nums text-ink-muted">
-              {!FIELDS[currentId].required && "Optional"}
-            </span>
+            <p className="flex items-center gap-2 text-caption tabular-nums text-ink-muted">
+              {stepCount > 1 && (
+                <span>
+                  Step {stepIndex + 1} of {stepCount}
+                </span>
+              )}
+              {!FIELDS[currentId].required && <span>Optional</span>}
+            </p>
           )}
         </div>
         {phase === "form" && stepCount > 1 && (
-          <div aria-hidden className="h-1 overflow-hidden rounded-full bg-inset">
+          <div
+            role="progressbar"
+            aria-label="Details progress"
+            aria-valuemin={1}
+            aria-valuemax={stepCount}
+            aria-valuenow={stepIndex + 1}
+            className="h-1 overflow-hidden rounded-full bg-inset"
+          >
             <motion.div
               className="h-full origin-left rounded-full bg-ink"
               animate={{ scaleX: progress / 100 }}
@@ -457,7 +472,7 @@ export function IntakeCard({
       </header>
 
       {phase === "form" && (
-        <p className="max-w-wide text-footnote text-ink-subtle">
+        <p data-intake-trust="" className="max-w-wide text-footnote text-ink-subtle">
           Used for this comparison only. Nothing is sent to a provider.
         </p>
       )}
@@ -714,7 +729,7 @@ export function IntakeCard({
       </AnimatePresence>
 
       {!picking && phase === "form" && (
-        <p className="border-t border-line pt-3 text-caption text-ink-muted">
+        <p data-intake-trust="" className="border-t border-line pt-3 text-caption text-ink-muted">
           No account or phone number needed. Nothing goes to a provider.
         </p>
       )}
