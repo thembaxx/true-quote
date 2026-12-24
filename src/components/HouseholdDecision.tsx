@@ -8,11 +8,7 @@ import { DecisionBudget } from "@/components/DecisionBudget";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Select } from "@/components/ui/Select";
 import { formatZar } from "@/lib/engine/money";
-import {
-  cardEntranceAnimate,
-  cardEntranceInitial,
-  cardEntranceTransition,
-} from "@/lib/motion";
+import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
 import type { HouseholdChoices, prepareHouseholdSwitches } from "@/lib/household-switching";
 
 const category = z.enum(["medical", "insurance", "credit"]);

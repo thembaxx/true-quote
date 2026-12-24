@@ -503,10 +503,7 @@ export interface AIResponseContentProps {
   renderBlock?: (part: ReplyBlockPart) => React.ReactNode;
 }
 
-export const AIResponseContent: React.FC<AIResponseContentProps> = ({
-  className,
-  renderBlock,
-}) => {
+export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className, renderBlock }) => {
   const { content, status, onRegenerate } = useAIResponseContext();
   const streaming = status === "streaming";
   const parts = useMemo(

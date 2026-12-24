@@ -219,12 +219,18 @@ const resetBlockSchema = z
   .object({
     kind: z.literal("reset"),
     label: z.string().min(1).max(40).optional(),
-    defaults: z.record(safeKeySchema, z.union([z.number().finite(), z.boolean(), z.string().max(60)])),
+    defaults: z.record(
+      safeKeySchema,
+      z.union([z.number().finite(), z.boolean(), z.string().max(60)]),
+    ),
   })
   .strict()
-  .refine((data) => Object.keys(data.defaults).length > 0 && Object.keys(data.defaults).length <= 8, {
-    message: "reset requires 1 to 8 defaults",
-  });
+  .refine(
+    (data) => Object.keys(data.defaults).length > 0 && Object.keys(data.defaults).length <= 8,
+    {
+      message: "reset requires 1 to 8 defaults",
+    },
+  );
 
 const leafBlockSchema = z.discriminatedUnion("kind", [
   gpCompareBlockSchema,
@@ -260,7 +266,8 @@ export type ReplyBlockSpec = z.infer<typeof replyBlockSchema>;
 export const REPLY_BLOCK_CATALOG = [
   {
     kind: "control",
-    props: "controlType stepper|switch|tabs|select, key, label, initial, min/max/step/unit/choices or options[{label,value}]",
+    props:
+      "controlType stepper|switch|tabs|select, key, label, initial, min/max/step/unit/choices or options[{label,value}]",
     role: "Turn-scoped input synced with readouts and explorers",
   },
   {
@@ -275,7 +282,8 @@ export const REPLY_BLOCK_CATALOG = [
   },
   {
     kind: "medical-breakeven",
-    props: "planA, planB, adults?, children?, gpVisitsPerYear?, specialistVisitsPerYear?, admissionsPerYear?, gpVisitsKey?, specialistKey?, admissionsKey?",
+    props:
+      "planA, planB, adults?, children?, gpVisitsPerYear?, specialistVisitsPerYear?, admissionsPerYear?, gpVisitsKey?, specialistKey?, admissionsKey?",
     role: "12-month medical comparison with care counts and catch first",
   },
   {
@@ -285,7 +293,8 @@ export const REPLY_BLOCK_CATALOG = [
   },
   {
     kind: "bond-rate-shock",
-    props: "offerId, principalZar, termMonths, rateDeltaPct?, principalKey?, termKey?, rateDeltaKey?",
+    props:
+      "offerId, principalZar, termMonths, rateDeltaPct?, principalKey?, termKey?, rateDeltaKey?",
     role: "Real home-loan rate-shock comparison",
   },
   {
@@ -398,7 +407,13 @@ export function parseReplyBlocks(text: string, streaming = false): ReplyPart[] {
       }
     }
 
-    if (streaming && lf < 0 && !open?.active && (!open || open.index === end) && isPartialOpener(row)) {
+    if (
+      streaming &&
+      lf < 0 &&
+      !open?.active &&
+      (!open || open.index === end) &&
+      isPartialOpener(row)
+    ) {
       pushProse(offset);
       return result;
     }

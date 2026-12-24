@@ -19,11 +19,7 @@ import { productSource } from "@/lib/categories";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import type { InlineOffer } from "@/lib/inline-result";
-import {
-  cardEntranceAnimate,
-  cardEntranceInitial,
-  cardEntranceTransition,
-} from "@/lib/motion";
+import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { signal } from "@/lib/quality";

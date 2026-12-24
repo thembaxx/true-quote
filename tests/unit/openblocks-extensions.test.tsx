@@ -61,7 +61,8 @@ describe("reply-block prompt & security guards", () => {
     });
     expect(clean).toEqual({ gpVisits: 6, chronic: true, mode: "annual" });
 
-    const prev = '{"kind":"control","key":"gpVisits","label":"Visits","min":0,"max":12,"initial":4}';
+    const prev =
+      '{"kind":"control","key":"gpVisits","label":"Visits","min":0,"max":12,"initial":4}';
     expect(followsPreviousPrefix(prev, prev.slice(0, -1) + ',"step":1}')).toBe(true);
     expect(followsPreviousPrefix(prev, prev.slice(0, 24))).toBe(true);
     expect(followsPreviousPrefix(prev, '{"kind":"bad-kind"}')).toBe(false);
@@ -194,11 +195,7 @@ describe("Units, Ring, ChartCard scrubber, and grouped InlineReplyBlock", () => 
     };
 
     render(
-      <TurnStateProvider
-        turnId="group-test"
-        onState={onState}
-        persistDraft
-      >
+      <TurnStateProvider turnId="group-test" onState={onState} persistDraft>
         <InlineReplyBlock
           part={{ kind: "block", id: "b0", code: JSON.stringify(spec), pending: false }}
         />

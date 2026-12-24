@@ -52,8 +52,7 @@ export function Units({
         style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: count }, (_, index) => {
-          const tone =
-            index >= used ? "bg-inset" : index < base ? "bg-catch/80" : "bg-ink";
+          const tone = index >= used ? "bg-inset" : index < base ? "bg-catch/80" : "bg-ink";
           return (
             <span
               key={index}

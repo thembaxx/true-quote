@@ -19,7 +19,7 @@ const MINIMAL_RULES = [
 ].join("\n");
 
 const STANDARD_RULES = [
-  "Layout grammar: group peer controls and readouts inside one `group` block (`layout: \"stack\" | \"row\" | \"grid\"`, with `minColPx` for adaptive columns or `cols` 1..3). Avoid wrapping every single number in its own separate block.",
+  'Layout grammar: group peer controls and readouts inside one `group` block (`layout: "stack" | "row" | "grid"`, with `minColPx` for adaptive columns or `cols` 1..3). Avoid wrapping every single number in its own separate block.',
   "Place the first useful control early. Reuse the same `key` across `control`, readouts, explorers, `units`, and `ring` so everything updates from one turn state. Pair editable groups with a `reset` block holding the original defaults.",
   "Keep fixed facts and caveats in prose; derive live rand amounts strictly from engine-backed blocks. Do not emit full directive blocks during intake-only turns.",
 ].join("\n");

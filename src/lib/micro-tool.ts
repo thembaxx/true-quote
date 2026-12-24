@@ -266,13 +266,16 @@ export function runExcessTradeoff(input: ExcessTradeoffInput): ExcessTradeoffRes
       excessToAnnualPct,
     };
   };
-  const rows = secondPlan && secondPlan.id !== firstPlan.id
-    ? [buildRow(firstPlan), buildRow(secondPlan)]
-    : [buildRow(firstPlan)];
+  const rows =
+    secondPlan && secondPlan.id !== firstPlan.id
+      ? [buildRow(firstPlan), buildRow(secondPlan)]
+      : [buildRow(firstPlan)];
   return {
     rows,
     monthlyDiffZar:
-      rows.length === 2 ? toZar(toCents(rows[1].monthlyPremiumZar) - toCents(rows[0].monthlyPremiumZar)) : null,
+      rows.length === 2
+        ? toZar(toCents(rows[1].monthlyPremiumZar) - toCents(rows[0].monthlyPremiumZar))
+        : null,
     excessDiffZar:
       rows.length === 2 ? toZar(toCents(rows[1].excessZar) - toCents(rows[0].excessZar)) : null,
   };
@@ -300,7 +303,9 @@ export function runMedicalBreakeven(input: MedicalBreakevenInput): MedicalBreake
   };
   const first = medicalYear(planA, children, adults, mix);
   const second = medicalYear(planB, children, adults, mix);
-  const annualDiffZar = Math.abs(toZar(toCents(first.annualTotalZar) - toCents(second.annualTotalZar)));
+  const annualDiffZar = Math.abs(
+    toZar(toCents(first.annualTotalZar) - toCents(second.annualTotalZar)),
+  );
   const cheaperId =
     first.annualTotalZar < second.annualTotalZar
       ? first.planId

@@ -500,7 +500,10 @@ export function createGenerateHandler(
       // The journal must finish even when a tab disconnects. Bound the entire
       // tool loop independently and reserve time for recording the outcome.
       timeout: Math.max(1, generationBudgetMs - (Date.now() - requestStartedAt)),
-      system: withReplyBlocksPrompt(`${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`, "standard"),
+      system: withReplyBlocksPrompt(
+        `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`,
+        "standard",
+      ),
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
