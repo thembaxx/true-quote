@@ -1727,7 +1727,7 @@ function DeskSession({
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line/50 bg-page/75 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl saturate-150"
                   >
                     <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-6">
                       <p className="sr-only" role="status" aria-live="polite">

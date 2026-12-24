@@ -31,7 +31,7 @@ describe("reading preferences persistence", () => {
       "Afrikaans",
     );
     expect(
-      screen.getByRole("checkbox", { name: /Stronger contrast/ }).getAttribute("aria-checked"),
+      screen.getByRole("switch", { name: /Stronger contrast/ }).getAttribute("aria-checked"),
     ).toBe("true");
   });
 });

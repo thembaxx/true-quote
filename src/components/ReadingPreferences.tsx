@@ -2,8 +2,9 @@
 import { deskCopy } from "@/lib/desk-language";
 import { useSyncExternalStore } from "react";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { useSettings, useDisplaySettings } from "@/lib/settings";
 import { Select } from "./ui/Select";
-import { Checkbox } from "./ui/Checkbox";
+import { Toggle } from "./ui/Toggle";
 import { FieldHint } from "./ui/FieldHint";
 const languages = {
   "en-ZA": [
@@ -85,24 +86,36 @@ function writeStored(value: string) {
 }
 export function useReading() {
   const raw = useSyncExternalStore(listen, snapshot, () => "");
+  const { prefs, setPref } = useSettings();
   const [code, mode, size, contrast] = raw.split("/");
   const language = Object.hasOwn(languages, code) ? (code as keyof typeof languages) : "en-ZA";
+  const large = prefs.largeText || size === "large";
+  const high = prefs.highContrast || contrast === "high";
+  const lite = prefs.reducedMotion || mode === "lite";
   return {
     language,
     copy: deskCopy[language],
-    large: size === "large",
-    contrast: contrast === "high",
+    large,
+    contrast: high,
     words: languages[language],
-    lite: mode === "lite",
-    change: (lang: string, lite: boolean, large = size === "large", high = contrast === "high") => {
+    lite,
+    change: (
+      lang: string,
+      nextLite: boolean,
+      nextLarge = large,
+      nextHigh = high,
+    ) => {
+      setPref("reducedMotion", nextLite);
+      setPref("largeText", nextLarge);
+      setPref("highContrast", nextHigh);
       writeStored(
         lang +
           "/" +
-          (lite ? "lite" : "full") +
+          (nextLite ? "lite" : "full") +
           "/" +
-          (large ? "large" : "normal") +
+          (nextLarge ? "large" : "normal") +
           "/" +
-          (high ? "high" : "normal"),
+          (nextHigh ? "high" : "normal"),
       );
       window.dispatchEvent(new Event(event));
     },
@@ -110,6 +123,7 @@ export function useReading() {
 }
 export function ReadingPreferences() {
   const { language, lite, change, large, contrast } = useReading();
+  useDisplaySettings();
   return (
     <section aria-labelledby="menu-reading" className="flex flex-col gap-3">
       <div>
@@ -124,12 +138,12 @@ export function ReadingPreferences() {
           />
         </h3>
       </div>
-      <div className="divide-y divide-line">
-        <label className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-3">
+      <div className="divide-y divide-line overflow-hidden rounded-row bg-inset px-4">
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
           <span className="text-callout font-medium text-ink">Writing language</span>
           <Select
             label="Writing language"
-            className="min-w-32"
+            className="min-w-36"
             value={language}
             onChange={(value) => change(value, lite)}
             options={Object.entries(languages).map(([code, labels]) => ({
@@ -137,27 +151,28 @@ export function ReadingPreferences() {
               label: labels[0],
             }))}
           />
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
-          <Checkbox
+        </div>
+        <div className="py-1">
+          <Toggle
             checked={large}
-            onCheckedChange={(checked) => change(language, lite, checked)}
+            onChange={(checked) => change(language, lite, checked)}
+            label="Larger text"
           />
-          <span className="flex-1 text-callout font-medium text-ink">Larger text</span>
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
-          <Checkbox
+        </div>
+        <div className="py-1">
+          <Toggle
             checked={contrast}
-            onCheckedChange={(checked) => change(language, lite, large, checked)}
+            onChange={(checked) => change(language, lite, large, checked)}
+            label="Stronger contrast"
           />
-          <span className="flex-1 text-callout font-medium text-ink">Stronger contrast</span>
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 py-3">
-          <Checkbox checked={lite} onCheckedChange={(checked) => change(language, checked)} />
-          <span className="flex-1 text-callout font-medium text-ink">
-            Save data and reduce motion
-          </span>
-        </label>
+        </div>
+        <div className="py-1">
+          <Toggle
+            checked={lite}
+            onChange={(checked) => change(language, checked)}
+            label="Save data and reduce motion"
+          />
+        </div>
       </div>
     </section>
   );

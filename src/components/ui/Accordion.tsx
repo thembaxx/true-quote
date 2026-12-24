@@ -5,9 +5,8 @@ import { CaretDown } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 /**
  * The desk's accordion: Radix owns the disclosure semantics (button trigger,
- * aria-expanded, roving focus), the height motion and the tokens are ours.
- * Use one root per disclosure group; a single standalone disclosure is a
- * `type="single"` root with one item and `collapsible`.
+ * aria-expanded, roving focus), with smooth grid-row + opacity reveal and
+ * crisp chevron rotation on the house curve.
  */
 function Accordion({ ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
@@ -34,7 +33,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-control py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50",
+          "group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-control py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         {...props}
@@ -42,7 +41,8 @@ function AccordionTrigger({
         {children}
         <CaretDown
           aria-hidden
-          className="size-4 shrink-0 transition-transform duration-short ease-ui group-data-[state=open]:rotate-180"
+          weight="bold"
+          className="size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui group-data-[state=open]:rotate-180 group-data-[state=open]:text-ink"
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -56,10 +56,12 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-body"
+      className="accordion-grid overflow-hidden text-body"
       {...props}
     >
-      <div className={cn("pb-3", className)}>{children}</div>
+      <div className="accordion-grid-inner">
+        <div className={cn("pb-3", className)}>{children}</div>
+      </div>
     </AccordionPrimitive.Content>
   );
 }

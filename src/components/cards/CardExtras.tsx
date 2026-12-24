@@ -320,7 +320,7 @@ export function CatchBlock({
   return (
     <div data-card-catch="">
       <div
-        className="quote-conditions mb-4 rounded-2xl bg-inset/80 px-4 py-3.5"
+        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">

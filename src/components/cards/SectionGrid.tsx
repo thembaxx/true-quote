@@ -1294,8 +1294,29 @@ export function SectionGrid({
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </motion.button>
                   </Tooltip>
-                  <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
-                    <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
+                  <div aria-hidden className="flex items-center gap-2 px-2 py-2">
+                    {cardCount <= 6 && (
+                      <span className="flex items-center gap-1.5">
+                        {Array.from({ length: cardCount }, (_, index) => {
+                          const isCurrent = index === Math.min(active, cardCount - 1);
+                          return (
+                            <motion.span
+                              key={index}
+                              initial={false}
+                              animate={{
+                                width: isCurrent ? 16 : 6,
+                                opacity: isCurrent ? 1 : 0.35,
+                              }}
+                              transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                              className={`h-1.5 rounded-full ${
+                                isCurrent ? "bg-ink" : "bg-ink-subtle"
+                              }`}
+                            />
+                          );
+                        })}
+                      </span>
+                    )}
+                    <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
                       <span className="font-medium text-ink">
                         {Math.min(active + 1, cardCount)}
                       </span>

@@ -2,7 +2,8 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -34,9 +35,7 @@ export function Segmented<V extends string>({
   className?: string;
 }) {
   const layoutId = useId();
-  const reduceConfig = useReducedMotionConfig();
-  const reduceMedia = useReducedMotion();
-  const reduce = Boolean(reduceConfig || reduceMedia);
+  const reduce = useAppReducedMotion();
   // Input modality, tracked in the capture phase so the render that changes
   // the selection already knows how it was triggered: the thumb glides for
   // pointer/touch selection but lands instantly for keyboard selection —

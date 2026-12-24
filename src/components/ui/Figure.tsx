@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
@@ -51,9 +52,7 @@ export function Figure({
   post?: string;
   className?: string;
 }) {
-  const reducedConfig = useReducedMotionConfig();
-  const reducedMedia = useReducedMotion();
-  const reduced = Boolean(reducedConfig || reducedMedia);
+  const reduced = useAppReducedMotion();
   // Kept for the life of this figure so a change can be announced once to
   // assistive tech without reading the initial value as an update.
   const [initialValue] = useState(value);
@@ -117,7 +116,7 @@ export function Figure({
     }
     const delay = Math.min((changedAt.get(slot) ?? 0) * 0.035, 0.14);
     return (
-      <span key={`slot${slot}`} className="relative inline-block">
+      <span key={`slot${slot}`} className="relative inline-block overflow-hidden align-bottom">
         <AnimatePresence mode="popLayout">
           <motion.span
             key={`${fromRight}-${ch}`}

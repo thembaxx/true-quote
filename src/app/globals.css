@@ -1338,6 +1338,11 @@
 [data-surface="card"] {
   box-shadow: var(--shadow-card);
 }
+[data-theme="dark"] [data-surface="card"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    var(--shadow-card);
+}
 
 /* No hover lift on .card-specular: cards are not controls (their footer
    buttons are), so a hover shadow would signpost a click target that does
@@ -1806,32 +1811,29 @@ html:has([data-lite]) .working-change {
   transform: rotate(180deg);
 }
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-short) var(--ease-ui),
+    opacity var(--duration-micro) var(--ease-ui);
 }
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
+.accordion-grid[data-state="open"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
-
-[data-slot="accordion-content"][data-state="open"] {
-  animation: accordion-down var(--duration-short) var(--ease-ui);
+.accordion-grid[data-state="closed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
-[data-slot="accordion-content"][data-state="closed"] {
-  animation: accordion-up var(--duration-short) var(--ease-ui);
+.accordion-grid-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="accordion-content"][data-state] {
-    animation: none;
+  .accordion-grid {
+    transition: opacity 120ms ease;
   }
 }
 
@@ -2008,10 +2010,27 @@ html:has([data-lite]) .working-change {
   isolation: isolate;
   background: var(--color-ground);
 }
-.desk-stage > div > header,
+.desk-stage > div > header {
+  background-color: color-mix(in srgb, var(--color-page) 75%, transparent);
+}
 .desk-stage .conversation-dock {
-  background-color: color-mix(in srgb, var(--color-ground) 82%, transparent);
-  border-color: transparent;
+  background-color: color-mix(in srgb, var(--color-page) 75%, transparent);
+  border-color: color-mix(in srgb, var(--color-line) 50%, transparent);
+}
+@media (max-width: 639.98px) {
+  .desk-stage .conversation-dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 1.5rem;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-page) 80%, transparent),
+      transparent
+    );
+  }
 }
 .desk-stage[data-welcome] header {
   background-color: transparent;
@@ -2065,8 +2084,11 @@ html:has([data-lite]) .working-change {
       transition: scale 250ms var(--ease-editorial);
       transform-origin: top center;
     }
+    html[style*="--sheet-progress"] .desk-stage:not([data-lite]) main {
+      transition: none;
+    }
     body:has([role="dialog"][data-snap][data-state="open"]) .desk-stage:not([data-lite]) main {
-      scale: 0.98;
+      scale: calc(0.975 + var(--sheet-progress, 0) * 0.025);
     }
   }
   .desk-stage .composer-focus-ring button {
@@ -2107,7 +2129,7 @@ html:has([data-lite]) .working-change {
 }
 .desk-stage [data-inline-figure] .figure {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.032em;
   font-weight: 580;
 }
 .desk-stage [data-inline-result] [data-rank-caption] {
@@ -2141,7 +2163,7 @@ html:has([data-lite]) .working-change {
 }
 [data-theme="dark"] .desk-stage:not([data-welcome]) > div > header,
 [data-theme="dark"] .desk-stage .conversation-dock {
-  background: color-mix(in srgb, var(--color-page) 92%, transparent);
+  background: color-mix(in srgb, var(--color-page) 78%, transparent);
 }
 [data-theme="dark"] .desk-stage .composer-focus-ring {
   box-shadow:

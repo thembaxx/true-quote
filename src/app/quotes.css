@@ -32,7 +32,7 @@
 }
 .quote-detail .quote-price .figure {
   font-size: clamp(2.125rem, 6vw, 2.75rem);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.032em;
   font-variant-numeric: tabular-nums;
 }
 .quote-detail .offer-breakdown dd {

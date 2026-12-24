@@ -154,7 +154,7 @@ export function ChartCard({
 
       <p
         role="status"
-        className="min-h-6 rounded-control bg-inset/70 px-3 py-1 text-caption tabular-nums text-ink-muted"
+        className="min-h-8 rounded-control bg-inset/70 px-3 py-1.5 text-caption tabular-nums text-ink-muted"
       >
         {selectedText}
       </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
 import { motion } from "motion/react";
@@ -41,8 +41,16 @@ export function DeskHeader({
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const reduce = useAppReducedMotion();
   const next = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   function afterClose(action: () => void) {
     next.current = action;
     setMenuOpen(false);
@@ -56,8 +64,8 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className={`sticky top-0 z-40 border-b bg-page/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md transition-colors duration-short ease-ui ${
-        hasMessages ? "border-line/70" : "border-transparent"
+      className={`sticky top-0 z-40 border-b bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150 transition-colors duration-short ease-ui ${
+        hasMessages && scrolled ? "border-line/70" : "border-transparent"
       }`}
     >
       <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
@@ -68,13 +76,7 @@ export function DeskHeader({
         >
           {hasMessages ? <Brand crowded /> : <Wordmark className="text-title-3" />}
         </Link>
-        <div
-          className={`flex shrink-0 items-center gap-0.5 ${
-            hasMessages
-              ? "rounded-full border border-line/70 bg-shell/90 p-0.5 shadow-rest"
-              : "gap-1"
-          }`}
-        >
+        <div className="flex shrink-0 items-center gap-1">
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
               <motion.button

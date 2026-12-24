@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { press, spring } from "@/lib/motion";
 
 /**
@@ -39,7 +40,7 @@ export function Stepper({
   format?: (value: number) => string;
   displayFormatted?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const text = format(value);
   const [draft, setDraft] = useState<string | null>(null);
   const buttonClass =

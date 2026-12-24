@@ -137,28 +137,24 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       title="Settings"
       sidebar
       footer={
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            Done
-          </Button>
-        </div>
+        <Button variant="primary" fullWidth className="rounded-full" onClick={onClose}>
+          Done
+        </Button>
       }
     >
       <div className="space-y-6">
-        <div className="space-y-1 px-2">
-          <Segmented
-            label="Settings sections"
-            className="grid w-full grid-cols-2 min-[400px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
-            value={tab}
-            onValueChange={changeTab}
-            options={[
-              { value: "voice", label: "Voice" },
-              { value: "display", label: "Display" },
-              { value: "privacy", label: "Privacy" },
-              { value: "notifications", label: "Notifications" },
-            ]}
-          />
-        </div>
+        <Segmented
+          label="Settings sections"
+          className="grid w-full grid-cols-2 min-[400px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
+          value={tab}
+          onValueChange={changeTab}
+          options={[
+            { value: "voice", label: "Voice" },
+            { value: "display", label: "Display" },
+            { value: "privacy", label: "Privacy" },
+            { value: "notifications", label: "Notifications" },
+          ]}
+        />
 
         <section className="space-y-4">
           {tab === "voice" && (
@@ -193,13 +189,6 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 step={0.1}
                 format={(value) => `${value.toFixed(1)}×`}
                 onChange={(value) => saveVoice({ ...voiceOptions, speed: value })}
-              />
-
-              <Toggle
-                checked={prefs.reducedMotion}
-                onChange={() => setPref("reducedMotion", !prefs.reducedMotion)}
-                label="Reduce motion"
-                description="Animation becomes a short fade; nothing loops while you read."
               />
 
               {ready ? (

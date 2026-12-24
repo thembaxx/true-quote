@@ -14,7 +14,8 @@ import {
   UserCircle,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
@@ -137,7 +138,7 @@ function DetailsForm({
   );
   const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
   const [saved, setSaved] = useState(false);
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const fieldsRef = useRef<HTMLDivElement>(null);
 
   const setAnswer = (id: FieldId, value: IntakeValue) => {
@@ -314,6 +315,7 @@ export function DeskMenu({
   onSettings?: () => void;
 }) {
   const { mode, setMode } = useTheme();
+  const reduce = useAppReducedMotion();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The seven-field form mounts on first expand only: mounting it with the
   // sheet made first-open hitch on low-end phones. Draft edits persist to
@@ -348,7 +350,7 @@ export function DeskMenu({
         <motion.button
           type="button"
           onClick={onClose}
-          whileTap={press}
+          whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >

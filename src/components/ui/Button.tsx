@@ -2,13 +2,8 @@
 
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useReducedMotionConfig,
-  type HTMLMotionProps,
-} from "motion/react";
+import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -76,9 +71,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const blocked = disabled || loading;
-  const reduceConfig = useReducedMotionConfig();
-  const reduceMedia = useReducedMotion();
-  const reduceMotion = Boolean(reduceConfig || reduceMedia);
+  const reduceMotion = useAppReducedMotion();
   // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
   // the swap reads as one surface morphing instead of two glyphs trading
   // places. Reduced motion drops the blur and keeps the opacity fade.
