@@ -1,9 +1,27 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openReady } from "./open-ready";
 
 // No agent steps here: exact locators and assertions only, so the suite needs no model
 // key and gives the same result on every run.
+
+// The composer cannot send an empty field. Where voice is available the voice
+// launch is the primary action and the send button appears only once
+// something is typed; elsewhere the send button stays and is disabled.
+async function expectCannotSendEmpty(page: Page) {
+  const send = page.getByRole("button", { name: "Send and compare" });
+  if ((await send.count()) > 0) await expect(send).toBeDisabled();
+  else await expect(page.getByRole("button", { name: "Open voice comparison" })).toBeVisible();
+}
+
+// The composer always offers one primary control, whichever it is here.
+async function expectComposerAction(page: Page) {
+  await expect(
+    page
+      .getByRole("button", { name: "Send and compare" })
+      .or(page.getByRole("button", { name: "Open voice comparison" })),
+  ).toBeVisible();
+}
 
 test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/");
@@ -23,10 +41,10 @@ test("the desk renders its empty state", async ({ page }) => {
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeDisabled();
+  await expectCannotSendEmpty(page);
 });
 
 test("dark mode keeps the prompt list on the page surface", async ({ page }) => {
@@ -231,16 +249,16 @@ test("an ages-only intake card seeds its inputs from the counts the prompt state
 test("an example chip fills the composer instead of sending", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
+  await page.getByRole("group", { name: "Example comparisons" }).waitFor();
 
-  await page.getByRole("button", { name: "Compare medical aid for my family" }).click();
+  await page.getByRole("button", { name: "Medical aid", exact: true }).click();
 
   // The full worked prompt lands in the composer for editing; nothing is sent.
   await expect(page.getByLabel("What are you comparing?")).toHaveValue(
-    "Compare medical aid for my family",
+    "Compare medical aid for 2 adults and 2 children in Gauteng.",
   );
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
 });
 
 test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
@@ -248,7 +266,7 @@ test("example fill holds the full prompt in the composer while it types in", asy
 
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Compare medical aid for my family" }).click();
+  await page.getByRole("button", { name: "Medical aid", exact: true }).click();
 
   // The typewriter is visual-only (an aria-hidden overlay): the field's
   // value is the complete prompt within a frame of the tap, never the
@@ -257,7 +275,7 @@ test("example fill holds the full prompt in the composer while it types in", asy
     .poll(async () => page.getByLabel("What are you comparing?").inputValue(), {
       timeout: 400,
     })
-    .toBe("Compare medical aid for my family");
+    .toBe("Compare medical aid for 2 adults and 2 children in Gauteng.");
 });
 
 test("onboarding calibrates medical aid and runs the comparison", async ({ page }) => {
@@ -345,6 +363,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
     return null;
   });
   await page.goto("/");
+  await openReady(page);
 
   // The dev overlay badge parks over the header corner; production has none.
   await page.evaluate(() =>
@@ -385,13 +404,8 @@ test("typing an intent enables sending", async ({ page }) => {
   // Keystrokes that land before the launch splash lifts are swallowed when
   // the composer hydrates (the same slow-engine window as the tap above);
   // a person cannot tap through the splash, but scripted focus can. Wait
-  // for the mount signal IntentBar emits from its restore effect and for
-  // the splash (rendered until the chat id mints) to be gone, then type.
-  await page.waitForFunction(
-    () =>
-      performance.getEntriesByName("quotedesk.editable").length > 0 &&
-      !document.querySelector(".launch-mark"),
-  );
+  // until the desk is interactive, then type.
+  await openReady(page);
 
   // Real keystrokes, not fill(): Playwright's fill() does not set a value
   // React's controlled textarea accepts in WebKit (verified live), while
@@ -423,7 +437,7 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.goto("/");
 
   // A phone visitor lands on the hero; the setup opens only on tap.
-  await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
   // The dev overlay badge parks over the header corner at phone widths.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
@@ -438,7 +452,7 @@ test("the desk renders at phone width", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
 });
 
@@ -449,12 +463,12 @@ test("the docked follow-up field keeps focus while scrolling on a phone", async 
   // The editable field must survive scrolling without losing native focus.
   const field = page.getByLabel("Ask a follow-up", { exact: true });
   await expect(field).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  await expectComposerAction(page);
   // Wait for the seeded reply before scrolling.
   await expect(page.getByRole("heading", { name: "Bonitas" })).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect(field).toHaveAttribute("placeholder", "Follow up…");
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  await expectComposerAction(page);
 
   // The dev server's overlay badge parks over the bottom corner at phone
   // widths and intercepts the tap point; production has no overlay.
@@ -464,17 +478,17 @@ test("the docked follow-up field keeps focus while scrolling on a phone", async 
   await field.click();
 
   // The same node now holds focus, wears the expanded follow-up dress (not
-  // the entry placeholder) and offers the send button.
+  // the entry placeholder) and keeps its primary action.
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("placeholder", "Follow up…");
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  await expectComposerAction(page);
 
   // Focus and the keyboard opening scroll the page on a phone. That scroll
   // must not collapse the bar back to the pill and drop the field.
   await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
   await page.waitForTimeout(400);
   await expect(field).toBeFocused();
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  await expectComposerAction(page);
 
   await field.pressSequentially("What if the excess is lower?");
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
@@ -601,7 +615,7 @@ test("the follow-up stays editable at compact phone width", async ({ page }) => 
 
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute("placeholder", "Follow up…");
-  await expect(page.getByRole("button", { name: "Send and compare" })).toBeVisible();
+  await expectComposerAction(page);
 });
 
 test("mobile result cards keep the catch and charges on the card, full details one tap away", async ({
@@ -830,14 +844,15 @@ test("/quote redirects to the desk", async ({ page }) => {
 
 test("settings switches appearance and it persists", async ({ page }) => {
   await page.goto("/");
+  await openReady(page);
 
   // The dev overlay badge parks over the header corner; production has none.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
   );
   await page.getByRole("button", { name: "Open settings and history" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Your details" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
 
   await page.getByRole("radio", { name: "Dark" }).click();
   const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? null);
@@ -1016,7 +1031,7 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
   );
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
 
   await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Saved checks" }).click();
@@ -1052,8 +1067,9 @@ test("settings sheet swipes down to dismiss", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await openReady(page);
   await page.getByRole("button", { name: "Open settings and history" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
   const handle = page.locator('[role="dialog"] .touch-none').first();
   const box = await handle.boundingBox();
   if (!box) throw new Error("sheet drag handle has no box");
@@ -1269,7 +1285,7 @@ for (const finish of ["complete", "stop"] as const) {
       };
     });
     await page.goto("/");
-    await page.getByRole("button", { name: "Compare medical aid for my family" }).click();
+    await page.getByRole("button", { name: "Medical aid", exact: true }).click();
     await page.getByRole("button", { name: "Send and compare" }).click();
     await expect(page.getByText("Which cover do you need?")).toBeVisible();
     const draft = page.getByLabel("Ask a follow-up");
@@ -1391,11 +1407,11 @@ test("a charge reply returns focus to the draft", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Remove reply reference" })).toBeVisible();
   await expect(page.getByLabel("Ask a follow-up")).toBeFocused();
 });
-
 test.describe("new chat suggestions", () => {
   const composerLabel = "What are you comparing?";
+  const suggestionLabels = ["Medical aid", "Car cover", "Personal loan", "Credit card"];
   const suggestionGroup = (page: import("@playwright/test").Page) =>
-    page.getByRole("group", { name: "Suggested prompts" });
+    page.getByRole("group", { name: "Example comparisons" });
 
   async function openSuggestions(page: import("@playwright/test").Page) {
     await page.goto("/");
@@ -1415,7 +1431,9 @@ test.describe("new chat suggestions", () => {
     throw new Error(`Could not reach ${name} with Tab`);
   }
 
-  test("keeps the composer still across rounds at a 320px phone width", async ({ page }) => {
+  test("lists every starter at a 320px phone width with 44px targets and no overflow", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await openSuggestions(page);
     await page.evaluate(async () => {
@@ -1424,37 +1442,22 @@ test.describe("new chat suggestions", () => {
       return null;
     });
 
-    const read = () =>
-      page.evaluate(() => {
-        const composer = document.querySelector(".welcome-composer")!;
-        const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
-        const composerTop = Math.round(composer.getBoundingClientRect().top);
-        const stageTop = Math.round(stage.getBoundingClientRect().top);
-        return {
-          gap: composerTop - stageTop,
-          stageHeight: Math.round(stage.getBoundingClientRect().height),
-          pillHeights: [...document.querySelectorAll("[data-suggestion-set] button")].map((pill) =>
-            Math.round(pill.getBoundingClientRect().height),
-          ),
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        };
-      });
-
-    const reads = [await read()];
-    for (const label of ["Personal loan", "Hospital plan"]) {
-      await page.getByRole("button", { name: "Next suggestions" }).click();
-      await page.getByRole("button", { name: label, exact: true }).waitFor();
-      reads.push(await read());
-    }
-
-    expect(new Set(reads.map((entry) => entry.stageHeight)).size).toBe(1);
-    const gaps = reads.map((entry) => entry.gap);
-    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
-    expect(reads.flatMap((entry) => entry.pillHeights).every((height) => height >= 44)).toBe(true);
-    expect(Math.max(...reads.map((entry) => entry.overflow))).toBe(0);
+    await expect(suggestionGroup(page).getByRole("button")).toHaveText(suggestionLabels);
+    const heights = await suggestionGroup(page)
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => Math.round(button.getBoundingClientRect().height)),
+      );
+    expect(heights.every((height) => height >= 44)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+    await expect(page.locator(".welcome-composer")).toBeVisible();
   });
 
-  test("Tab reaches a suggestion pill and Enter fills the composer", async ({ page }) => {
+  test("Tab reaches a suggestion and Enter fills the composer", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openSuggestions(page);
 
@@ -1465,138 +1468,7 @@ test.describe("new chat suggestions", () => {
       "Compare medical aid for 2 adults and 2 children in Gauteng.",
     );
     await expect(page.getByLabel(composerLabel)).toBeFocused();
-    await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
-  });
-
-  test("Space advances Next and Enter toggles Pause then Resume from the keyboard", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await openSuggestions(page);
-
-    await tabTo(page, "Next suggestions");
-    await page.keyboard.press("Space");
-    await expect(page.getByRole("button", { name: "Personal loan" })).toBeVisible();
-
-    await page.getByRole("button", { name: "Pause suggestions" }).focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Resume suggestions" })).toBeVisible();
-    await expect(page.locator("[data-new-chat-suggestions]")).toHaveAttribute(
-      "data-paused",
-      "true",
-    );
-
-    await page.keyboard.press("Space");
-    await expect(page.getByRole("button", { name: "Pause suggestions" })).toBeVisible();
-    await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
-      "data-paused",
-      "true",
-    );
-  });
-
-  test("the outgoing set drifts down and the incoming set arrives from above", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await openSuggestions(page);
-    await page.evaluate(() => {
-      const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
-      const next = document.querySelector<HTMLButtonElement>(
-        'button[aria-label="Next suggestions"]',
-      )!;
-      const samples = {
-        leaving: [] as number[],
-        entering: [] as number[],
-        leavingPointerEventsNone: false,
-      };
-      (window as unknown as { __suggestionSamples?: typeof samples }).__suggestionSamples = samples;
-      next.addEventListener(
-        "click",
-        () => {
-          const start = performance.now();
-          const tick = () => {
-            for (const set of stage.querySelectorAll<HTMLElement>("[data-suggestion-set]")) {
-              const style = getComputedStyle(set);
-              const y = Math.round(new DOMMatrixReadOnly(style.transform).m42);
-              const id = set.getAttribute("data-suggestion-set");
-              if (id === "cover-and-car") {
-                samples.leaving.push(y);
-                if (style.pointerEvents === "none") samples.leavingPointerEventsNone = true;
-              }
-              if (id === "borrowing") samples.entering.push(y);
-            }
-            if (performance.now() - start < 700) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        },
-        { once: true, capture: true },
-      );
-      return null;
-    });
-
-    await page.getByRole("button", { name: "Next suggestions" }).click();
-    await page.getByRole("button", { name: "Personal loan", exact: true }).waitFor();
-    const motion = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            __suggestionSamples?: {
-              leaving: number[];
-              entering: number[];
-              leavingPointerEventsNone: boolean;
-            };
-          }
-        ).__suggestionSamples ?? null,
-    );
-
-    expect(motion?.leaving).toContain(0);
-    expect(motion?.leaving.some((y) => y > 0 && y <= 14)).toBe(true);
-    expect(motion?.entering.some((y) => y < 0 && y >= -14)).toBe(true);
-    expect(motion?.leavingPointerEventsNone).toBe(true);
-  });
-
-  test("reduced motion swaps suggestion sets with opacity only", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await openSuggestions(page);
-    await page.evaluate(() => {
-      const stage = document.querySelector("[data-suggestion-set]")!.parentElement!;
-      const next = document.querySelector<HTMLButtonElement>(
-        'button[aria-label="Next suggestions"]',
-      )!;
-      const samples = { transforms: [] as string[], opacities: [] as string[] };
-      (window as unknown as { __suggestionMotion?: typeof samples }).__suggestionMotion = samples;
-      next.addEventListener(
-        "click",
-        () => {
-          const start = performance.now();
-          const tick = () => {
-            for (const set of stage.querySelectorAll<HTMLElement>("[data-suggestion-set]")) {
-              const style = getComputedStyle(set);
-              samples.transforms.push(style.transform);
-              samples.opacities.push(style.opacity);
-            }
-            if (performance.now() - start < 700) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        },
-        { once: true, capture: true },
-      );
-      return null;
-    });
-
-    await page.getByRole("button", { name: "Next suggestions" }).click();
-    await page.getByRole("button", { name: "Personal loan", exact: true }).waitFor();
-    const samples = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            __suggestionMotion?: { transforms: string[]; opacities: string[] };
-          }
-        ).__suggestionMotion ?? null,
-    );
-
-    expect(samples?.transforms.length).toBeGreaterThan(1);
-    expect(samples?.transforms.every((transform) => transform === "none")).toBe(true);
-    expect(samples?.opacities.length).toBeGreaterThan(1);
+    await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
   });
 
   test.describe("touch input", () => {
@@ -1605,7 +1477,7 @@ test.describe("new chat suggestions", () => {
     test("a tap on a suggestion fills the composer", async ({ page }) => {
       await openSuggestions(page);
 
-      await page.getByRole("button", { name: "Car cover", exact: true }).tap();
+      await suggestionGroup(page).getByRole("button", { name: "Car cover", exact: true }).tap();
 
       await expect(page.getByLabel(composerLabel)).toHaveValue(
         "Compare car cover for a car worth R250\u00a0000.",
@@ -1613,35 +1485,14 @@ test.describe("new chat suggestions", () => {
       await expect(page.getByLabel(composerLabel)).toBeFocused();
     });
 
-    test("taps on Next, Pause and Resume drive the strip", async ({ page }) => {
-      await openSuggestions(page);
-
-      await page.getByRole("button", { name: "Next suggestions" }).tap();
-      await expect(page.getByRole("button", { name: "Personal loan", exact: true })).toBeVisible();
-
-      await page.getByRole("button", { name: "Pause suggestions" }).tap();
-      await expect(page.getByRole("button", { name: "Resume suggestions" })).toBeVisible();
-      await expect(page.locator("[data-new-chat-suggestions]")).toHaveAttribute(
-        "data-paused",
-        "true",
-      );
-
-      await page.getByRole("button", { name: "Resume suggestions" }).tap();
-      await expect(page.getByRole("button", { name: "Pause suggestions" })).toBeVisible();
-      await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
-        "data-paused",
-        "true",
-      );
-    });
-
     test("a cancelled touch press does not choose a suggestion", async ({ page }) => {
       await openSuggestions(page);
 
       await page.evaluate(() => {
-        const pill = [...document.querySelectorAll("[data-suggestion-set] button")].find(
+        const button = [...document.querySelectorAll("[data-new-chat-suggestions] button")].find(
           (el) => el.textContent?.trim() === "Medical aid",
         )!;
-        pill.dispatchEvent(
+        button.dispatchEvent(
           new PointerEvent("pointerdown", {
             bubbles: true,
             pointerType: "touch",
@@ -1649,7 +1500,7 @@ test.describe("new chat suggestions", () => {
             isPrimary: true,
           }),
         );
-        pill.dispatchEvent(
+        button.dispatchEvent(
           new PointerEvent("pointercancel", {
             bubbles: true,
             pointerType: "touch",
@@ -1661,10 +1512,6 @@ test.describe("new chat suggestions", () => {
       });
 
       await expect(page.getByLabel(composerLabel)).toHaveValue("");
-      await expect(page.locator("[data-new-chat-suggestions]")).not.toHaveAttribute(
-        "data-paused",
-        "true",
-      );
     });
   });
 });

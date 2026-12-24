@@ -8,12 +8,14 @@ test.describe("mobile desk", () => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
       await openReady(page);
-      await page.getByRole("button", { name: "Can I afford a car loan?" }).click();
+      await page.getByRole("button", { name: "Car cover", exact: true }).click();
 
       await expect(page.getByRole("textbox", { name: "What are you comparing?" })).toHaveValue(
-        "Can I afford a car loan?",
+        "Compare car cover for a car worth R250\u00a0000.",
       );
-      await expect(page.getByRole("heading", { name: "What are you comparing?" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "What do you want to compare?" }),
+      ).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       );

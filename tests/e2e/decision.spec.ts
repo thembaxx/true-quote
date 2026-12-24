@@ -57,7 +57,7 @@ test.describe("Verified decisions", () => {
   test("a private decision survives reload and is excluded from the report", async ({ page }) => {
     await page.getByText("More comparison tools", { exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
-    const note = page.getByText(/^Private note ·/).first();
+    const note = page.getByText(/^Private note,/).first();
     await note.click();
     await page
       .getByLabel(/^Note for/)

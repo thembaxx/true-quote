@@ -49,10 +49,10 @@ test("explores verified offers and projects switching locally", async ({ page })
   await page.getByLabel("Current monthly payment (R)").fill("1");
   await page.getByLabel("Total switching costs (R)").fill("0");
   await expect(page.getByText("No monthly saving at these prices.")).toBeVisible();
-  await page.getByRole("button", { name: "Pin offers", exact: true }).click();
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByRole("radio", { name: "Pin offers", exact: true }).click();
+  await page.getByRole("radio", { name: "Explore", exact: true }).click();
   await expect(page.getByLabel("Current monthly payment (R)")).toHaveValue("1");
-  await page.getByText(/Scenario Studio ·/).click();
+  await page.getByText(/Scenario Studio/).click();
   const studio = page.getByRole("region", { name: "Decision explorer" });
   await studio.getByLabel("Monthly budget (R)", { exact: true }).fill("2000");
   await studio.getByLabel("Scenario name").fill("Baseline");
@@ -70,7 +70,7 @@ test("explores verified offers and projects switching locally", async ({ page })
     .getByRole("button", { name: /Open comparison canvas/ })
     .first()
     .click();
-  await expect(page.getByText(/Scenario Studio · 1 saved/)).toBeVisible();
+  await expect(page.getByText(/Scenario Studio, 1 saved/)).toBeVisible();
   expect(calls).toBe(0);
 });
 
@@ -100,9 +100,9 @@ test("adding another quote preserves the amounts already reviewed", async ({ pag
   await dialog.getByText("R456", { exact: true }).first().waitFor();
   await apply.click();
 
-  await expect(dialog.getByText("123.txt · R123")).toBeVisible();
-  await expect(dialog.getByText("456.txt · R456")).toBeVisible();
-  await expect(dialog.getByText(/Difference ·/)).toContainText("333");
+  await expect(dialog.getByText("123.txt, R123")).toBeVisible();
+  await expect(dialog.getByText("456.txt, R456")).toBeVisible();
+  await expect(dialog.getByText(/Difference,/)).toContainText("333");
 });
 
 test("review two quotes without sending a prompt", async ({ page }) => {
@@ -112,9 +112,9 @@ test("review two quotes without sending a prompt", async ({ page }) => {
   await expect(dialog.locator("mark")).toHaveText("Monthly premium: R123");
   const apply = dialog.getByRole("button", { name: "Use as current payment" });
   await apply.click();
-  await dialog.getByRole("button", { name: /2 · 456/ }).click();
+  await dialog.getByRole("button", { name: /2, 456\.txt/ }).click();
   await apply.click();
-  await expect(dialog.getByText(/Difference ·/)).toContainText("333");
+  await expect(dialog.getByText(/Difference,/)).toContainText("333");
   await dialog.getByLabel("Remove 123.txt").click();
-  await expect(dialog.getByText(/Difference ·/)).toHaveCount(0);
+  await expect(dialog.getByText(/Difference,/)).toHaveCount(0);
 });
