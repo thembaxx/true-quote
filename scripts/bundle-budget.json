@@ -1,6 +1,7 @@
 {
-  "note": "Gzipped client bundle under .next/static. Measured 2026-12-16: 1621KB total, 359KB largest chunk (pdf.worker). Raise only with a reason in the same change.",
+  "note": "Gzipped client bundle under .next/static. Measured 2026-12-24: 1530KB JS/CSS total, 131KB largest chunk, 138KB self-hosted fonts. Raise only with a reason in the same change.",
   "totalGzipKb": 1700,
   "largestChunkGzipKb": 380,
+  "fontGzipKb": 180,
   "reportTop": 5
 }

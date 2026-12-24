@@ -90,16 +90,6 @@
       "name": "useMDXComponents",
       "file": "src/mdx-components.tsx",
       "reason": "Next.js MDX convention export, called by the framework at build time."
-    },
-    {
-      "name": "EmptyCollage",
-      "file": "src/components/ui/EmptyCollage.tsx",
-      "reason": "Added for plans/017 item 9 (empty state in SectionGrid and UnavailableCard) and not wired yet; delete or wire in."
-    },
-    {
-      "name": "useFinePointer",
-      "file": "src/lib/use-fine-pointer.ts",
-      "reason": "Added for plans/016 fine-pointer gating and not wired yet (components gate in CSS); delete or wire in."
     }
   ]
 }

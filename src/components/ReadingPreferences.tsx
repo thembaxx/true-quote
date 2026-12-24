@@ -84,14 +84,43 @@ function writeStored(value: string) {
     /* In memory only. */
   }
 }
+type SaveDataConnection = EventTarget & { saveData?: boolean };
+
+function saveDataConnection(): SaveDataConnection | undefined {
+  try {
+    return (navigator as Navigator & { connection?: SaveDataConnection }).connection;
+  } catch {
+    return undefined;
+  }
+}
+
+function subscribeSaveData(onChange: () => void): () => void {
+  const connection = saveDataConnection();
+  if (!connection?.addEventListener) return () => {};
+  connection.addEventListener("change", onChange);
+  return () => connection.removeEventListener("change", onChange);
+}
+
+function readSaveData(): boolean {
+  return Boolean(saveDataConnection()?.saveData);
+}
+
+function serverSaveData(): boolean {
+  return false;
+}
+
 export function useReading() {
   const raw = useSyncExternalStore(listen, snapshot, () => "");
+  const saveData = useSyncExternalStore(subscribeSaveData, readSaveData, serverSaveData);
   const { prefs, setPref } = useSettings();
   const [code, mode, size, contrast] = raw.split("/");
   const language = Object.hasOwn(languages, code) ? (code as keyof typeof languages) : "en-ZA";
   const large = prefs.largeText || size === "large";
   const high = prefs.highContrast || contrast === "high";
-  const lite = prefs.reducedMotion || mode === "lite";
+  // Honour the browser/OS data-saver signal alongside this page's own
+  // toggle, so slow connections get the text-first desk without having to
+  // find the setting first.
+  const lite = prefs.reducedMotion || mode === "lite" || saveData;
   return {
     language,
     copy: deskCopy[language],

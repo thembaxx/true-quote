@@ -44,6 +44,7 @@ export function Figure({
   tone = "ink",
   post,
   className = "",
+  announce = true,
 }: {
   value: string;
   size?: FigureSize;
@@ -51,6 +52,8 @@ export function Figure({
   /** Unit text set on the same baseline, e.g. "/ month". */
   post?: string;
   className?: string;
+  /** Skip the extra live region when a surrounding result region already announces. */
+  announce?: boolean;
 }) {
   const reduced = useAppReducedMotion();
   // Kept for the life of this figure so a change can be announced once to
@@ -139,14 +142,16 @@ export function Figure({
         {rendered}
       </span>
       <span className="sr-only">{value}</span>
-      <span
-        role="status"
-        aria-live="polite"
-        data-figure-updated={changed ? "" : undefined}
-        className="sr-only"
-      >
-        {changed ? `Updated to ${value}` : ""}
-      </span>
+      {announce && (
+        <span
+          role="status"
+          aria-live="polite"
+          data-figure-updated={changed ? "" : undefined}
+          className="sr-only"
+        >
+          {changed ? `Updated to ${value}` : ""}
+        </span>
+      )}
       {post && <span className="font-sans text-footnote text-ink-subtle">{post}</span>}
     </span>
   );

@@ -6,6 +6,7 @@ import { Check, Copy } from "@phosphor-icons/react";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { CatchText } from "@/components/ui/CatchText";
 import { Button } from "@/components/ui/Button";
+import { Figure } from "@/components/ui/Figure";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
@@ -25,10 +26,33 @@ const NOT_IN_TABLES = "__not-in-tables";
 const fieldLabel = "block text-callout font-medium text-ink";
 const panel = "rounded-card border border-line bg-shell px-4 py-4 sm:px-5";
 
+/**
+ * Reads a rand amount as people actually type it: "5200", "R5 200",
+ * "R5,200" (thousands comma), "5200,50" (decimal comma), "5 200.50".
+ * Returns null rather than guessing when the text is not a valid amount.
+ */
 function parseRand(text: string): number | null {
-  const cleaned = text.replace(/[Rr\s\u00a0]/g, "").replace(",", ".");
-  if (!/^\d+(?:\.\d{1,2})?$/.test(cleaned)) return null;
-  const value = Number(cleaned);
+  const cleaned = text.replace(/[Rr\s\u00a0\u202f]/g, "");
+  if (!/^\d[\d.,]*$/.test(cleaned)) return null;
+  const lastComma = cleaned.lastIndexOf(",");
+  const lastDot = cleaned.lastIndexOf(".");
+  let normalized: string;
+  if (lastComma !== -1 && lastDot !== -1) {
+    // Both separators present: the rightmost one is the decimal mark.
+    normalized =
+      lastComma > lastDot
+        ? cleaned.replace(/\./g, "").replace(",", ".")
+        : cleaned.replace(/,/g, "");
+  } else if (lastComma !== -1) {
+    const parts = cleaned.split(",");
+    const tail = parts[parts.length - 1] ?? "";
+    // "5,200" and "1,250,000" are grouping; "5200,50" is a decimal comma.
+    normalized = parts.length === 2 && tail.length !== 3 ? `${parts[0]}.${tail}` : parts.join("");
+  } else {
+    normalized = cleaned;
+  }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
+  const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
 }
 
@@ -54,6 +78,7 @@ export function RenewalCheck() {
   const [result, setResult] = useState<RenewalOutcome | null>(null);
   const [origin, setOrigin] = useState("");
   const [notice, setNotice] = useState("");
+  const [showPreview, setShowPreview] = useState(false);
 
   function edited() {
     setResult(null);
@@ -98,6 +123,11 @@ export function RenewalCheck() {
 
   const shareText = result ? renewalShareText(result) : "";
   const shareable = result?.status === "priced" || result?.status === "not-in-tables";
+  const steps = [
+    { label: "Current plan", done: Boolean(planChoice) },
+    { label: "Who is covered", done: true },
+    { label: "What you pay now", done: parseRand(premium) !== null },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,6 +138,28 @@ export function RenewalCheck() {
           check();
         }}
       >
+        <ol
+          aria-label="Renewal check steps"
+          className="flex flex-wrap gap-2 text-caption text-ink-muted"
+        >
+          {steps.map((step, index) => (
+            <li
+              key={step.label}
+              data-step-done={step.done ? "true" : undefined}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 ${
+                step.done ? "border-transparent bg-inset text-ink" : "border-line"
+              }`}
+            >
+              <span
+                aria-hidden
+                className="grid size-4 place-items-center rounded-full text-micro font-semibold"
+              >
+                {step.done ? <Check className="size-3.5" weight="bold" /> : index + 1}
+              </span>
+              {step.label}
+            </li>
+          ))}
+        </ol>
         <div className="flex flex-col gap-1.5">
           <span className={fieldLabel}>Your current medical plan</span>
           <Select
@@ -174,8 +226,9 @@ export function RenewalCheck() {
             id={headingId + "-premium"}
             type="text"
             inputMode="decimal"
+            enterKeyHint="done"
             autoComplete="off"
-            placeholder="For example 5200"
+            placeholder="For example 5200 or R5 200"
             value={premium}
             onChange={(event) => {
               edited();
@@ -183,7 +236,8 @@ export function RenewalCheck() {
             }}
           />
           <p className="text-footnote text-ink-muted">
-            Use the figure on your renewal letter or latest statement. Nothing is uploaded or saved.
+            Use the figure on your renewal letter or latest statement. Type it with or without a
+            comma: 5200, R5 200 and R5,200 all work. Nothing is uploaded or saved.
           </p>
         </div>
 
@@ -213,7 +267,10 @@ export function RenewalCheck() {
         {result?.status === "priced" && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <h2 id={headingId + "-result"} className="text-title-3 font-semibold text-ink">
+              <h2
+                id={headingId + "-result"}
+                className="text-balance text-title-2 font-semibold text-ink"
+              >
                 {result.plan.scheme} {result.plan.plan} in 2027
               </h2>
               <div className={panel}>
@@ -230,8 +287,9 @@ export function RenewalCheck() {
                   2027 monthly contribution for{" "}
                   {renewalHouseholdLabel(result.adults, result.children)}
                 </dt>
-                <dd className="text-title-2 font-semibold text-ink">
-                  {formatZar(result.nextMonthlyZar)}
+                <dd className="flex flex-wrap items-baseline gap-x-2">
+                  <Figure value={formatZar(result.nextMonthlyZar)} size="figure" announce={false} />
+                  <span className="text-footnote text-ink-muted">a month in 2027</span>
                 </dd>
                 <dd className="text-callout text-ink-muted">
                   {formatZar(result.nextAnnualZar)} over twelve months at this table
@@ -311,7 +369,10 @@ export function RenewalCheck() {
         {result?.status === "not-in-tables" && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <h2 id={headingId + "-result"} className="text-title-3 font-semibold text-ink">
+              <h2
+                id={headingId + "-result"}
+                className="text-balance text-title-2 font-semibold text-ink"
+              >
                 Your plan is not in these tables
               </h2>
               <p className={panel + " text-body text-ink"}>
@@ -377,6 +438,14 @@ export function RenewalCheck() {
               >
                 {notice.startsWith("Copied") ? "Copied" : "Copy switch pack"}
               </Button>
+              <button
+                type="button"
+                aria-expanded={showPreview}
+                onClick={() => setShowPreview((open) => !open)}
+                className="inline-flex min-h-11 items-center rounded-control px-2 text-footnote font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {showPreview ? "Hide switch pack preview" : "Preview switch pack"}
+              </button>
               {BET_WHATSAPP && origin && (
                 <a
                   href={buildRenewalWhatsAppUrl(shareText, origin)}
@@ -391,6 +460,15 @@ export function RenewalCheck() {
             <p role="status" className="text-footnote text-ink-muted">
               {notice}
             </p>
+            {showPreview && (
+              <pre
+                aria-label="Switch pack text"
+                tabIndex={0}
+                className="max-h-64 overflow-auto whitespace-pre-wrap rounded-row border border-line bg-inset px-3 py-2.5 text-callout text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {shareText}
+              </pre>
+            )}
           </div>
         )}
 

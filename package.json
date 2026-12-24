@@ -15,6 +15,7 @@
     "test": "vitest run",
     "smoke:live": "node scripts/live-smoke.mjs",
     "test:e2e": "playwright test",
+    "perf:ui": "pnpm run build && pnpm run check:bundle",
     "test:e2e:list": "playwright test --list",
     "test:e2e:fast": "e2e run --changed-since HEAD --pass-with-no-tests",
     "test:e2e:failed": "e2e run --last-failed --pass-with-no-tests",

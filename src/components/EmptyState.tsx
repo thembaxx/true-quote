@@ -30,6 +30,9 @@ export function EmptyState({
         </Link>
         .
       </p>
+      <p className="mt-2 px-1 text-caption text-ink-muted">
+        No sign-up. Contact stays optional. Every rand names the table it came from.
+      </p>
       {recent}
     </section>
   );

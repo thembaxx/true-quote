@@ -15,6 +15,10 @@
 //   font-serif      banned; the desk is one sans family (Geist Serif removed)
 //   legacy tokens   text-control / text-meta / text-title (pre-ramp names)
 //   important       !-prefixed utilities; theme the component instead
+//   transition-all  animate named properties only, never every property
+//   decorative-loop animate-bounce / animate-ping loops banned
+//   will-change     no speculative GPU layer hints on the desk
+//   title-ramp      --text-title-1/2/3 must descend monotonically
 
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -44,6 +48,28 @@ const NONE_ALLOWLIST = new Set([
 
 const failures = [];
 let total = 0;
+
+// Typography is a system, not a pile of one-off sizes: the named heading
+// ramp must descend monotonically from title-1 to title-3 so a heading can
+// never compute smaller than the tier below it (modular-scale audit).
+const globalsPath = path.join(srcDir, "app", "globals.css");
+const globalsCss = readFileSync(globalsPath, "utf8");
+const ramp = [
+  ["title-1", /--text-title-1:\s*clamp\(([\d.]+)rem/],
+  ["title-2", /--text-title-2:\s*clamp\(([\d.]+)rem/],
+  ["title-3", /--text-title-3:\s*([\d.]+)rem/],
+].map(([label, pattern]) => [label, Number(globalsCss.match(pattern)?.[1])]);
+total += 1;
+if (
+  !ramp.every(([, size]) => Number.isFinite(size) && size > 0) ||
+  !(ramp[0][1] > ramp[1][1] && ramp[1][1] > ramp[2][1])
+) {
+  failures.push(
+    `src/app/globals.css  title-ramp — expected title-1 > title-2 > title-3, read ${ramp
+      .map(([label, size]) => `${label} ${size}rem`)
+      .join(", ")}`,
+  );
+}
 
 for (const file of walk(srcDir)) {
   const rel = path.relative(path.join(here, ".."), file).replaceAll("\\", "/");
@@ -75,6 +101,9 @@ for (const file of walk(srcDir)) {
       fail("legacy token", line);
     if (/!(?:max-w|text|leading|py|pt|px|pb|pl|pr|p|m|mt|mb|mx|my)-/.test(line))
       fail("important utility", line);
+    if (/transition-all\b/.test(line)) fail("transition-all", line);
+    if (/animate-(?:bounce|ping)\b/.test(line)) fail("decorative-loop", line);
+    if (/\bwill-change\b/.test(line)) fail("will-change", line);
   });
 }
 

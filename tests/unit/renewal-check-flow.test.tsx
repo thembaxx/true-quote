@@ -133,6 +133,23 @@ describe("RenewalCheck", () => {
     expect(within(section).getAllByRole("listitem").length).toBe(MEDICAL_PLANS.length);
   });
 
+  it("reads rand amounts typed with grouping commas or a decimal comma", () => {
+    render(<RenewalCheck />);
+    pick("Your current medical plan", "Bonitas BonStart Plus");
+    const premium = screen.getByLabelText("What you pay now a month (R)");
+    fireEvent.change(premium, { target: { value: "R5,200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
+    expect(squash(document.body.textContent ?? "")).toContain(
+      squash(`You said ${formatZar(5200)} a month.`),
+    );
+
+    fireEvent.change(premium, { target: { value: "5 200,50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
+    expect(squash(document.body.textContent ?? "")).toContain(
+      squash(`You said ${formatZar(5200.5)} a month.`),
+    );
+  });
+
   it("offers the switch pack with no account and no phone number", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
@@ -154,5 +171,11 @@ describe("RenewalCheck", () => {
     await vi.waitFor(() => expect(screen.getByRole("status").textContent).toContain("Copied"));
     expect(screen.getByText(/No account and no phone number\./)).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Share on WhatsApp" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Preview switch pack" }));
+    const preview = screen.getByLabelText("Switch pack text");
+    expect(preview.textContent).toBe(copied);
+    fireEvent.click(screen.getByRole("button", { name: "Hide switch pack preview" }));
+    expect(screen.queryByLabelText("Switch pack text")).toBeNull();
   });
 });
