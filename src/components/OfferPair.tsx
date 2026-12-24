@@ -132,8 +132,10 @@ export function OfferPair({
                   selected={offer}
                   exclude={pair[1 - index].productId}
                   choose={(id) => {
-                    const next = ids.map((old, i) => (i === index ? id : old));
-                    if (session) session.setPair(next.map((value) => value ?? ""));
+                    const next: [string, string] = ids.map((old, i) =>
+                      i === index ? id : old,
+                    ) as [string, string];
+                    if (session) session.setPair(next);
                     else setLocalIds(next);
                     setFull(false);
                     setCopy("idle");

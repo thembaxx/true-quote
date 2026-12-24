@@ -85,6 +85,18 @@ describe("composeAnnualRerun", () => {
   it.each([-1, 1.5, 25])("refuses %i", (visits) =>
     expect(composeAnnualRerun(confirmedAnnualInputs(call)!, visits)).toBeNull(),
   );
+
+  it.each([0, 0.56])("preserves an explicit money boundary of R%i", (amount) => {
+    const base = confirmedAnnualInputs({
+      ...call,
+      inputs: { ...call.inputs, chronicMonthlyZar: amount, maxMonthlyBudgetZar: amount },
+    })!;
+    expect(composeAnnualRerun(base, 7)).toMatchObject({
+      chronicMonthlyZar: amount,
+      maxMonthlyBudgetZar: amount,
+      gpVisitsPerYear: 7,
+    });
+  });
 });
 
 describe("both plans present before comparing", () => {

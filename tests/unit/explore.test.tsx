@@ -84,8 +84,9 @@ it("keeps the draft and refers to the selected offer without making the amount a
 });
 it("restores a kept visit count", async () => {
   setup();
+  fireEvent.click(screen.getByText("Ask about a figure or check my budget"));
   fireEvent.click(screen.getByText(/Can GP visits/));
-  const slider = (await screen.findByRole("slider")) as HTMLInputElement;
+  const slider = (await screen.findByLabelText("GP visits per year")) as HTMLInputElement;
   fireEvent.change(slider, { target: { value: "7" } });
   fireEvent.click(screen.getByText("Keep scenario"));
   fireEvent.change(slider, { target: { value: "2" } });
@@ -125,16 +126,20 @@ it("keeps missing charges distinct from zero when filtering", async () => {
 
 it("reopens a named GP scenario after remount", async () => {
   setup();
+  fireEvent.click(screen.getByText("Ask about a figure or check my budget"));
   fireEvent.click(screen.getByText(/Can GP visits/));
-  fireEvent.change(await screen.findByRole("slider"), { target: { value: "9" } });
+  fireEvent.change(await screen.findByLabelText("GP visits per year"), {
+    target: { value: "9" },
+  });
   fireEvent.change(screen.getByLabelText("Scenario name"), { target: { value: "More visits" } });
   fireEvent.click(screen.getByText("Keep scenario"));
   cleanup();
   setup();
+  fireEvent.click(screen.getByText("Ask about a figure or check my budget"));
   fireEvent.click(screen.getByText(/Can GP visits/));
   expect(await screen.findByDisplayValue("More visits")).toBeTruthy();
   fireEvent.click(screen.getByText("Restore"));
-  expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("9");
+  expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("9");
 });
 it("uses the original charge in each language", () => {
   for (const [lang, name] of [

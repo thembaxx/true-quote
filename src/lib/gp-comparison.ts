@@ -6,9 +6,27 @@
  * the deeper comparison can never drift in wording, units or labels.
  */
 import { compareGp, MAX_GP_VISITS, visitCurve } from "@/lib/engine/explore";
+import { eventShareCents } from "@/lib/engine/medical";
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { productLabel } from "@/lib/categories";
 import type { InlineOffer } from "@/lib/inline-result";
+
+export type GpPairCohort = "known_base_reversal" | "complete_known_base" | "incomplete_base";
+
+export function gpPairCohort(a: InlineOffer, b: InlineOffer, visits = 0): GpPairCohort {
+  const first = MEDICAL_PLANS.find((plan) => a.category === "medical" && plan.id === a.productId);
+  const second = MEDICAL_PLANS.find((plan) => b.category === "medical" && plan.id === b.productId);
+  if (!first || !second) return "incomplete_base";
+  if (eventShareCents(first, "gp_visit") === null || eventShareCents(second, "gp_visit") === null)
+    return "incomplete_base";
+  const outcome = describeGpOutcome(a, b, visits);
+  return outcome.kind === "tie_then_reversal" || outcome.kind === "reversal_no_tie"
+    ? "known_base_reversal"
+    : outcome.kind === "missing"
+      ? "incomplete_base"
+      : "complete_known_base";
+}
 
 export type GpOutcomeKind =
   | "missing"

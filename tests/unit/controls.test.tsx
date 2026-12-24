@@ -17,6 +17,8 @@ import { Stepper } from "@/components/ui/Stepper";
 import { formatZar } from "@/lib/engine/money";
 import type { IntakeAnswers, IntakeValue } from "@/lib/intake";
 import { DEFAULT_PROFILE } from "@/lib/profile";
+import type { UIMessage } from "ai";
+import fixture from "../fixtures/medical-transcript.json";
 import { COMPOSER_DRAFT_KEY, IntentBar } from "@/components/IntentBar";
 import { Tooltip } from "@/components/ui/Tooltip";
 
@@ -268,6 +270,20 @@ describe("intake spec detection and deck skeleton", () => {
     );
     expect(screen.getByRole("status", { name: "Loading comparison" })).toBeTruthy();
     expect(screen.getByText("Checking the rate tables")).toBeTruthy();
+  });
+
+  it("withholds a complete priced deck while its reply is still streaming", () => {
+    stubMatchMedia();
+    const message = fixture.messages[1] as unknown as UIMessage;
+    const { container } = render(
+      <AssistantReply message={message} streaming profile={DEFAULT_PROFILE} />,
+    );
+
+    expect(container.textContent).not.toContain("BonStart Plus");
+    expect(container.textContent).not.toMatch(/6\s201/);
+    expect(screen.queryByRole("button", { name: /shortlist|choose this plan/i })).toBeNull();
+    expect(screen.queryByText(/figures matched|All figures matched/)).toBeNull();
+    expect(screen.getByRole("status", { name: "Loading comparison" })).toBeTruthy();
   });
 
   it("gives a settled empty turn a retry affordance", () => {

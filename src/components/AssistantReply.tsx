@@ -60,8 +60,9 @@ import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
 import { sendGpTelemetry } from "@/lib/gp-telemetry";
 import { confirmedAnnualInputs } from "@/lib/annual-handoff";
+import type { AnnualRerunRequest } from "@/lib/annual-handoff";
 import { viewPolicy } from "@/lib/view-flags";
-import type { GpRequest } from "@/lib/annual-handoff";
+import { gpPairCohort, resolveGpPair } from "@/lib/gp-comparison";
 import { GpSession, AnnualResult } from "./GpSession";
 
 function ResultDetails({ label, children }: { label?: string; children: ReactNode }) {
@@ -116,7 +117,7 @@ export function AssistantReply({
   stated?: IntakeAnswers;
   /** The person's ask for this turn, so an empty deck can refill the composer with it. */
   refillText?: string;
-  onAnnualRequest?: (request: GpRequest) => boolean;
+  onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const intake = useIntake();
@@ -257,11 +258,19 @@ export function AssistantReply({
       ? budgetValue
       : undefined;
   const [gpRequested, requestGp] = useState(false);
+  const selectedGpPair = resolveGpPair(inline?.offers ?? [], {
+    blocked,
+    firstId: inline?.best?.productId,
+  });
+  const selectedGpCohort = selectedGpPair.ok
+    ? gpPairCohort(selectedGpPair.pair[0], selectedGpPair.pair[1])
+    : "incomplete_base";
   const gpPlan = selectAnswerPlan({
     question: gpRequested ? "Compare GP visits" : (refillText ?? null),
     category: inline?.best?.category ?? null,
     offerCount: inline?.offers.length ?? 0,
-    pairResolvable: medical && (inline?.offers.length ?? 0) > 1,
+    pairResolvable: selectedGpPair.ok,
+    gpCohort: selectedGpCohort,
     blocked: blocked.has("*"),
     pending: pendingEarly,
     halted,
@@ -269,6 +278,7 @@ export function AssistantReply({
     canReprice: !!annualInputs,
     flagEnabled:
       policy.adaptiveGp &&
+      selectedGpCohort === "known_base_reversal" &&
       !!singleCall &&
       ["planMedicalYear", "searchMedicalPlans"].includes(singleCall.tool) &&
       !!inline?.offers.every(
@@ -493,12 +503,17 @@ export function AssistantReply({
 
   return (
     <GpSession
-      enabled={adaptiveGp}
+      // The adaptive view is cohort-gated; sharing a pair draft and its guarded
+      // typed handoff is not. Give both surfaces the same session whenever a
+      // complete annual observation and a resolvable pair are available.
+      enabled={Boolean(
+        annualInputs && (adaptiveGp || policy.rerun !== undefined || selectedGpPair.ok),
+      )}
       turnId={message.id}
       offers={inline?.offers ?? []}
       recorded={annualInputs?.gpVisitsPerYear ?? initialVisits ?? 0}
       request={policy.rerun}
-      inputs={gpPlan.plan?.primary === "review_annual_inputs" ? annualInputs : null}
+      inputs={annualInputs}
       send={onAnnualRequest}
     >
       <OfferDetailProvider>
@@ -591,6 +606,7 @@ export function AssistantReply({
                       request={policy.rerun}
                       offers={inline?.offers ?? []}
                       count={annualInputs?.gpVisitsPerYear}
+                      inputs={annualInputs}
                     />
                   )}
                   {household ? (
@@ -660,6 +676,8 @@ export function AssistantReply({
                           secondaryAction={inlineSecondaryAction}
                           turnId={message.id}
                           adaptiveGp={adaptiveGp}
+                          annual={annualInputs}
+                          onAnnualRequest={onAnnualRequest}
                           budgetZar={budget}
                         />
                       )}
@@ -676,6 +694,8 @@ export function AssistantReply({
                         secondaryAction={inlineSecondaryAction}
                         turnId={message.id}
                         adaptiveGp={adaptiveGp}
+                        annual={annualInputs}
+                        onAnnualRequest={onAnnualRequest}
                         budgetZar={budget}
                       />
                     )

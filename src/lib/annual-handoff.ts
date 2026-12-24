@@ -11,14 +11,27 @@ export type AnnualRerunInputs = z.infer<typeof medicalYearSearchSchema> & {
   admissionsPerYear: number;
 };
 
+export const annualCareSchema = z.strictObject({
+  gpVisitsPerYear: medicalYearSearchSchema.shape.gpVisitsPerYear.unwrap(),
+  specialistVisitsPerYear: medicalYearSearchSchema.shape.specialistVisitsPerYear.unwrap(),
+  chronicMonthlyZar: medicalYearSearchSchema.shape.chronicMonthlyZar.unwrap().optional(),
+  admissionsPerYear: medicalYearSearchSchema.shape.admissionsPerYear.unwrap(),
+});
+export type AnnualCareInputs = z.infer<typeof annualCareSchema>;
+
 export const gpRequestSchema = z.strictObject({
   source: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   ids: z.tuple([z.string().min(1).max(80), z.string().min(1).max(80)]).refine(([a, b]) => a !== b),
   visits: medicalYearSearchSchema.shape.gpVisitsPerYear.unwrap(),
   revision: z.number().int().nonnegative(),
-  requestId: z.uuid(),
+  requestId: z.string().uuid(),
+  /** Entire declared year, not only the field whose button was pressed. */
+  care: annualCareSchema,
 });
 export type GpRequest = z.infer<typeof gpRequestSchema>;
+/** Client handoff before DeskTransport stamps it with its user-message id. */
+export type AnnualRerunRequest = Omit<GpRequest, "requestId"> &
+  Partial<Pick<GpRequest, "requestId">>;
 
 export function confirmedAnnualInputs(
   call: { tool: string; inputs: unknown } | undefined,
@@ -37,6 +50,21 @@ export function confirmedAnnualInputs(
 }
 
 // Reprice only the GP count. Preserve the schema's full set of optional fields.
+export function annualCare(
+  inputs: AnnualRerunInputs,
+  visits = inputs.gpVisitsPerYear,
+  specialistVisitsPerYear = inputs.specialistVisitsPerYear,
+): AnnualCareInputs {
+  return {
+    gpVisitsPerYear: visits,
+    specialistVisitsPerYear,
+    ...(inputs.chronicMonthlyZar !== undefined
+      ? { chronicMonthlyZar: inputs.chronicMonthlyZar }
+      : {}),
+    admissionsPerYear: inputs.admissionsPerYear,
+  };
+}
+
 export function composeAnnualRerun(inputs: AnnualRerunInputs, gpVisitsPerYear: number) {
   if (!validVisits(gpVisitsPerYear)) return null;
   return confirmedAnnualInputs({ tool: "planMedicalYear", inputs: { ...inputs, gpVisitsPerYear } });
@@ -65,7 +93,7 @@ export type AnnualEligibility = "comparable" | "outside-results" | "unavailable"
  * supports an eligibility claim.
  */
 export function annualEligibility(
-  offers: readonly InlineOffer[],
+  offers: readonly { productId: string; category?: string }[],
   ids: readonly string[],
 ): AnnualEligibility {
   const known = new Set(MEDICAL_PLANS.map((plan) => plan.id));
@@ -73,5 +101,9 @@ export function annualEligibility(
   // not return is outside the results, and only a plan that is both known and
   // present supports an eligibility claim.
   for (const id of ids) if (!known.has(id)) return "unavailable";
-  return bothOfferIdsPresent(offers, ids) ? "comparable" : "outside-results";
+  return ids.every((id) =>
+    offers.some((offer) => offer.category === "medical" && offer.productId === id),
+  )
+    ? "comparable"
+    : "outside-results";
 }

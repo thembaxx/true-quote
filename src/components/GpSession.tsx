@@ -9,11 +9,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { annualEligibility, type AnnualRerunInputs, type GpRequest } from "@/lib/annual-handoff";
+import { annualDraftFor, annualInputsForPair } from "./annual-request";
+import {
+  annualEligibility,
+  gpRequestSchema,
+  type AnnualRerunInputs,
+  type GpRequest,
+  type AnnualRerunRequest,
+} from "@/lib/annual-handoff";
 import { sendGpTelemetry } from "@/lib/gp-telemetry";
 import { useIntake } from "./quote-context";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
 import type { InlineOffer } from "@/lib/inline-result";
+import { GpAnnualCounts, GpCountSummary, GpPairPicker } from "./GpComparisonControls";
 import { formatZar } from "@/lib/engine/money";
 import {
   completeScenario,
@@ -33,12 +41,17 @@ import {
   readLiveDraft,
   ScenarioContext,
 } from "./live/useLiveDraft";
+import { MAX_SPECIALIST_VISITS } from "./GpComparisonControls";
 
 interface Session {
-  ids: string[];
+  source: string;
+  draft: GpRequest;
+  ids: [string, string];
   visits: number;
+  specialistVisits: number;
+  setSpecialistVisits: (n: number) => void;
   setVisits: (n: number) => void;
-  setPair: (ids: string[]) => void;
+  setPair: (ids: [string, string]) => void;
   reset: () => void;
   handoff?: { inputs: AnnualRerunInputs; submit: () => void; problem: string };
 }
@@ -54,7 +67,7 @@ interface Props {
   recorded: number;
   request?: GpRequest;
   inputs?: AnnualRerunInputs | null;
-  send?: (request: GpRequest) => boolean;
+  send?: (request: AnnualRerunRequest) => boolean;
   enabled: boolean;
 }
 
@@ -67,8 +80,8 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   const selectionKey = liveDraftKey(turnId, "gp-selection");
   const branch = useContext(ScenarioContext);
   const stored = useScenarioDraft(branch?.temporary ? null : selectionKey);
-  const [ids, choose] = useState<string[]>(() => {
-    const saved = stored?.ids;
+  const [ids, choose] = useState<[string, string]>(() => {
+    const saved = stored?.ids as [string, string] | undefined;
     if (
       Array.isArray(saved) &&
       saved.length === 2 &&
@@ -76,7 +89,7 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
       saved.every((id) => offers.some((o) => o.productId === id))
     )
       return saved;
-    return request?.ids ?? [offers[0].productId, offers.length === 2 ? offers[1].productId : ""];
+    return request?.ids ?? [offers[0].productId, offers[1].productId ?? ""];
   });
   usePersistLiveDraft(selectionKey, { ids });
   const baseline = (pair: string[]): ScenarioBaseline => ({
@@ -98,11 +111,15 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
     );
   };
   const [state, setState] = useState(() => load(ids));
-  const pending = useRef<string | null>(null);
-  const ready = !!send;
-  useEffect(() => {
-    if (ready) pending.current = null;
-  }, [ready]);
+  const visits = state.draft.gpVisitsPerYear;
+  const pending = useRef<GpRequest | null>(null);
+  const [specialistVisits, setSpecialistVisits] = useState(inputs?.specialistVisitsPerYear ?? 0);
+  const specialistSource = inputs?.specialistVisitsPerYear ?? 0;
+  const [previousSpecialistSource, setPreviousSpecialistSource] = useState(specialistSource);
+  if (previousSpecialistSource !== specialistSource) {
+    setPreviousSpecialistSource(specialistSource);
+    setSpecialistVisits(specialistSource);
+  }
   const [problem, setProblem] = useState("");
   // Journey telemetry: the first local edit starts the clock, submission stops
   // it, and the accepted receipt measures the run. Coarse counts and durations
@@ -110,12 +127,27 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   const { chatId } = useIntake();
   const firstEditAt = useRef<number | null>(null);
   const submittedAt = useRef<number | null>(null);
+  const [lineage, setLineage] = useState({
+    requestId: request?.requestId,
+    revision: request?.revision ?? -1,
+  });
+  // `policy.rerun` is the request that created this turn, not its origin's
+  // frozen lineage. The next request from this receipt is its child.
+  if (request && request.requestId !== lineage.requestId) {
+    setLineage({
+      requestId: request.requestId,
+      revision: Math.max(lineage.revision, request.revision),
+    });
+  }
+  const revision = lineage.revision + 1;
   const journey = useCallback(
     (
       event: "submitted" | "completed" | "send-failed",
-      requestId: string,
+      requestId: string | undefined,
       extra: { visits: number; revision: number; editMs?: number; runMs?: number },
     ) => {
+      // A handoff without its transported id has no event to join.
+      if (!requestId) return;
       sendGpTelemetry({
         event,
         turnId,
@@ -129,10 +161,29 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   usePersistLiveDraft(gpScenarioKey(turnId, ids), { ...state });
   useEffect(() => {
     const accept = (event: Event) => {
-      const result = (event as CustomEvent<GpRequest>).detail;
-      if (!result || result.source !== turnId || result.requestId !== pending.current) return;
+      const parsed = gpRequestSchema.safeParse((event as CustomEvent<unknown>).detail);
+      if (!parsed.success) return;
+      const result = parsed.data;
+      if (!result || result.source !== turnId || pending.current === null) return;
       const submitted = submittedAt.current;
-      journey("completed", result.requestId, {
+      const submittedRequest = pending.current;
+      if (
+        result.requestId !== submittedRequest.requestId ||
+        result.revision !== submittedRequest.revision ||
+        result.visits !== submittedRequest.visits ||
+        result.ids.some((id, index) => id !== submittedRequest.ids[index]) ||
+        result.care.specialistVisitsPerYear !== submittedRequest.care.specialistVisitsPerYear ||
+        result.care.gpVisitsPerYear !== submittedRequest.care.gpVisitsPerYear ||
+        result.care.admissionsPerYear !== submittedRequest.care.admissionsPerYear ||
+        result.care.chronicMonthlyZar !== submittedRequest.care.chronicMonthlyZar
+      )
+        return;
+      setLineage((current) => ({
+        ...current,
+        revision: Math.max(current.revision, result.revision),
+      }));
+      setProblem("");
+      journey("completed", submittedRequest.requestId, {
         visits: result.visits,
         revision: result.revision,
         ...(submitted !== null ? { runMs: Date.now() - submitted } : {}),
@@ -147,10 +198,36 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
     window.addEventListener(completed, accept);
     return () => window.removeEventListener(completed, accept);
   }, [turnId, journey]);
-  const visits = state.draft.gpVisitsPerYear;
+
+  const preparedInputs = inputs ? annualInputsForPair(offers, ids, inputs) : null;
   const session: Session = {
+    source: turnId,
     ids,
+    specialistVisits,
     visits,
+    draft: {
+      source: turnId,
+      ids,
+      visits,
+      revision,
+      requestId: request?.requestId ?? crypto.randomUUID(),
+      care: {
+        gpVisitsPerYear: visits,
+        specialistVisitsPerYear: specialistVisits,
+        ...(inputs?.chronicMonthlyZar !== undefined
+          ? { chronicMonthlyZar: inputs.chronicMonthlyZar }
+          : {}),
+        admissionsPerYear: inputs?.admissionsPerYear ?? 0,
+      },
+    },
+    setSpecialistVisits(n) {
+      if (Number.isInteger(n) && n >= 0 && n <= MAX_SPECIALIST_VISITS) {
+        pending.current = null;
+        submittedAt.current = null;
+        setSpecialistVisits(n);
+        setProblem("");
+      }
+    },
     setPair(next) {
       if (
         next.length !== 2 ||
@@ -159,53 +236,77 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
       )
         return;
       pending.current = null;
-      // A new pair starts a new scenario: the edit clock and the run clock reset.
-      firstEditAt.current = null;
       submittedAt.current = null;
-      // Flush the previous pair even when selection changes within the debounce window.
-      if (!branch?.temporary) {
+      firstEditAt.current = null;
+      // A discrete pair change must survive a hard reload even before the
+      // trailed hook runs. Keep high-frequency visit edits on the debounced path.
+      if (selectionKey && !branch?.temporary) {
+        try {
+          window.sessionStorage.setItem(selectionKey, JSON.stringify({ ids: next }));
+        } catch {
+          /* Storage is optional; the visible choice still applies. */
+        }
+        // Flush the previous pair even when selection changes within the debounce window.
         try {
           window.sessionStorage.setItem(gpScenarioKey(turnId, ids), JSON.stringify(state));
         } catch {
           /* Storage is optional. */
         }
       }
-      choose(next);
-      setState(load(next));
       setProblem("");
+      choose(next);
+      setSpecialistVisits(specialistSource);
+      setState(load(next));
     },
     setVisits(n) {
+      pending.current = null;
+      submittedAt.current = null;
       if (!validVisits(n)) return;
+      setProblem("");
       if (n !== state.draft.gpVisitsPerYear) firstEditAt.current ??= Date.now();
       setState((current) => editScenario(current, { gpVisitsPerYear: n }));
     },
     reset() {
       pending.current = null;
+      submittedAt.current = null;
       firstEditAt.current = null;
       setState(resetScenario);
+      setSpecialistVisits(inputs?.specialistVisitsPerYear ?? 0);
       setProblem("");
     },
     handoff:
-      inputs && send
+      preparedInputs && send
         ? {
-            inputs,
+            inputs: {
+              ...preparedInputs,
+              gpVisitsPerYear: visits,
+              specialistVisitsPerYear: specialistVisits,
+            },
             problem,
             submit() {
               const [a, b] = ids;
               if (!a || !b || a === b || !validVisits(visits) || pending.current) return;
-              const requestId = crypto.randomUUID();
-              if (
-                !send({ source: turnId, ids: [a, b], visits, revision: state.revision, requestId })
-              ) {
-                journey("send-failed", requestId, { visits, revision: state.revision });
+              const annualDraft = annualDraftFor(
+                turnId,
+                inputs!,
+                ids,
+                visits,
+                specialistVisits,
+                revision,
+              );
+              if (!annualDraft || !send(annualDraft)) {
+                journey("send-failed", annualDraft?.requestId, {
+                  visits,
+                  revision,
+                });
                 setProblem("Unable to submit. Check your connection and try again.");
                 return;
               }
-              pending.current = requestId;
+              pending.current = annualDraft;
               submittedAt.current = Date.now();
-              journey("submitted", requestId, {
+              journey("submitted", annualDraft.requestId, {
                 visits,
-                revision: state.revision,
+                revision,
                 ...(firstEditAt.current !== null
                   ? { editMs: Date.now() - firstEditAt.current }
                   : {}),
@@ -218,17 +319,35 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   return <Context.Provider value={session}>{children}</Context.Provider>;
 }
 
+export function AnnualRequestButton() {
+  const session = useGpSession();
+  if (!session?.handoff || session.handoff.problem) return null;
+  return (
+    <button type="button" className="buttonprimary w-fit" onClick={session.handoff.submit}>
+      Recalculate the full year
+    </button>
+  );
+}
+
 // A receipt describes only the pair actually requested, independent of the
 // ranking and of any newer, unsent draft on the original turn.
 export function AnnualResult({
   request,
   offers,
   count,
+  inputs,
 }: {
   request: GpRequest;
   offers: InlineOffer[];
   count?: number;
+  inputs?: AnnualRerunInputs | null;
 }) {
+  const session = useGpSession();
+  const draft = session?.draft ?? { ...request, ids: [...request.ids] as [string, string] };
+  const ids = draft.ids;
+  const visits = draft.visits;
+  const specialistVisits = draft.care.specialistVisitsPerYear;
+  const showControls = Boolean(inputs && session?.handoff);
   const pair = resolveGpPair(offers, { firstId: request.ids[0], secondId: request.ids[1] });
   const available =
     pair.ok && count === request.visits && pair.pair.every((o) => o.annualTotalZar !== undefined);
@@ -261,6 +380,55 @@ export function AnnualResult({
           Review the original or choose another pair.
         </p>
       )}
+      {inputs ? (
+        <>
+          {showControls && (
+            <>
+              <GpPairPicker
+                ids={ids}
+                offers={offers}
+                onChange={(next) => session?.setPair(next)}
+                legend="Full recalculation pair"
+              />
+              <GpAnnualCounts
+                care={{
+                  visits,
+                  specialistVisits,
+                  chronicMonthlyZar: draft.care.chronicMonthlyZar ?? 0,
+                  admissionsPerYear: draft.care.admissionsPerYear,
+                }}
+                onChange={(next) => {
+                  session?.setVisits(next.visits);
+                  session?.setSpecialistVisits(next.specialistVisits);
+                }}
+              />
+              <p className="text-caption text-ink-muted">
+                <GpCountSummary
+                  as="span"
+                  care={{
+                    visits,
+                    specialistVisits,
+                    chronicMonthlyZar: draft.care.chronicMonthlyZar ?? 0,
+                    admissionsPerYear: draft.care.admissionsPerYear,
+                  }}
+                />{" "}
+                · prepares a new comparison
+              </p>
+            </>
+          )}
+        </>
+      ) : null}
+      {inputs && session?.handoff && !session.handoff.problem ? <AnnualRequestButton /> : null}
+      {inputs ? (
+        <p className="text-caption text-ink-muted">
+          You will review the complete household, previous claims and affordability profile first.
+        </p>
+      ) : null}
+      {inputs && session?.handoff?.problem ? (
+        <p className="text-body text-catch" role="alert">
+          {session.handoff.problem}
+        </p>
+      ) : null}
       <a
         className="inline-flex min-h-11 items-center text-ink underline underline-offset-4"
         href={"#answer-" + request.source}
