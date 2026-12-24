@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { SlidersHorizontal } from "@phosphor-icons/react";
+import { useTurnValue } from "@/components/turn-state-context";
 import { MICRO_TOOL_LABELS, runMicroTool, type MicroToolId } from "@/lib/micro-tool";
 import { formatZar } from "@/lib/engine/money";
 
@@ -14,12 +14,17 @@ export function MicroTool({
   id = "gp-compare",
   planA,
   planB,
+  stateKey,
+  initialVisits = 4,
 }: {
   id?: MicroToolId;
   planA: string;
   planB: string;
+  /** Optional turn-scoped state key shared with sibling blocks in the reply. */
+  stateKey?: string;
+  initialVisits?: number;
 }) {
-  const [visits, setVisits] = useState(4);
+  const [visits, setVisits] = useTurnValue<number>(stateKey ?? "gpVisits", initialVisits);
   const label = MICRO_TOOL_LABELS[id];
   const result = runMicroTool(id, { planA, planB, visits });
   return (

@@ -49,7 +49,9 @@ import { VerifiedScope } from "@/components/verify-context";
 import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
-import { readableText, specHasIntake } from "@/lib/reply-text";
+import { readableText, replyTextWithBlocks, specHasIntake } from "@/lib/reply-text";
+import { TurnStateProvider } from "@/components/turn-state-context";
+import { InlineReplyBlock } from "@/components/InlineReplyBlock";
 
 export { specHasIntake };
 const ScenarioExplorer = dynamic(() => import("./ScenarioExplorer"), {
@@ -121,7 +123,9 @@ export function AssistantReply({
 }) {
   const intake = useIntake();
   const reduceMotion = useAppReducedMotion();
-  const text = readableText(getTextFromParts(message.parts));
+  const rawReplyText = getTextFromParts(message.parts);
+  const text = readableText(rawReplyText);
+  const interactiveText = replyTextWithBlocks(rawReplyText);
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
   // spec build and the evidence projection below run once per finished turn
@@ -479,7 +483,7 @@ export function AssistantReply({
   // A settled turn that streamed nothing (no text, no spec, no tool activity)
   // shows only the badge and an empty column. It is never a checked turn, so
   // it does not belong on the verified path — it gets the retry affordance.
-  const emptyTurn = !pending && !text && !spec && !renderedSpec;
+  const emptyTurn = !pending && !text && !interactiveText && !spec && !renderedSpec;
 
   const activity = pending
     ? hasToolActivity
@@ -501,8 +505,9 @@ export function AssistantReply({
       inputs={gpPlan.plan?.primary === "review_annual_inputs" ? annualInputs : null}
       send={onAnnualRequest}
     >
-      <OfferDetailProvider>
-        <article className="assistant-turn relative flex flex-col gap-4">
+      <TurnStateProvider turnId={message.id}>
+        <OfferDetailProvider>
+          <article className="assistant-turn relative flex flex-col gap-4">
           {!awaitingDetails && (
             <ReplyByline
               activity={activity}
@@ -644,14 +649,16 @@ export function AssistantReply({
                         </AccordionContent>
                       </AccordionItem>
                     </Accordion>
-                  ) : !composed && text ? (
+                  ) : !composed && interactiveText ? (
                     <AIResponse
-                      content={keepMoneyTogether(text)}
+                      content={keepMoneyTogether(interactiveText)}
                       status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
                       className="min-w-0"
                       onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
                     >
-                      <AIResponseContent />
+                      <AIResponseContent
+                        renderBlock={(part) => <InlineReplyBlock part={part} />}
+                      />
                       {showInline && inline && (
                         <InlineResult
                           summary={inline}
@@ -893,8 +900,9 @@ export function AssistantReply({
               verified={checked && !blocked.has("*")}
             />
           </div>
-        </article>
-      </OfferDetailProvider>
+          </article>
+        </OfferDetailProvider>
+      </TurnStateProvider>
     </GpSession>
   );
 }

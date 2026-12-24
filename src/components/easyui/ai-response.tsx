@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
+import { parseReplyBlocks, stripReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
 
 /* -------------------------------------------------------------------------- */
 /*  AIResponse — a streaming-ready AI message: markdown, code, sources, tools, */
@@ -498,12 +499,21 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
 
 export interface AIResponseContentProps {
   className?: string;
+  /** Optional renderer for inline `quotedesk` / `qblock` directive fences. */
+  renderBlock?: (part: ReplyBlockPart) => React.ReactNode;
 }
 
-export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className }) => {
+export const AIResponseContent: React.FC<AIResponseContentProps> = ({
+  className,
+  renderBlock,
+}) => {
   const { content, status, onRegenerate } = useAIResponseContext();
-  const blocks = useMemo(() => parseMarkdown(content), [content]);
   const streaming = status === "streaming";
+  const parts = useMemo(
+    () => (renderBlock ? parseReplyBlocks(content, streaming) : null),
+    [content, renderBlock, streaming],
+  );
+  const blocks = useMemo(() => (parts ? [] : parseMarkdown(content)), [content, parts]);
 
   if (status === "generating" && !content) {
     return (
@@ -545,6 +555,117 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   if (!content) {
     return <p className={`py-8 text-center text-footnote ${muted}`}>Ready when you are.</p>;
+  }
+
+  if (parts && renderBlock) {
+    const lastPartIdx = parts.length - 1;
+    return (
+      <div
+        aria-live={streaming ? "polite" : "off"}
+        aria-busy={streaming}
+        className={cx("reply-prose max-w-wide wrap-anywhere text-body text-ink", className)}
+      >
+        {parts.map((part, pIdx) => {
+          if (part.kind === "block") {
+            return <React.Fragment key={part.id}>{renderBlock(part)}</React.Fragment>;
+          }
+          const segmentBlocks = parseMarkdown(part.text);
+          const isFinalPart = pIdx === lastPartIdx;
+          const segmentLast = segmentBlocks.length - 1;
+          return (
+            <React.Fragment key={`m${pIdx}`}>
+              {segmentBlocks.map((b, idx) => {
+                const key = `m${pIdx}-${idx}-${b.type}`;
+                const caret = streaming && isFinalPart && idx === segmentLast ? <Caret /> : null;
+                const wrap = (node: React.ReactNode) => <div key={key}>{node}</div>;
+                switch (b.type) {
+                  case "heading": {
+                    const size = {
+                      1: "text-title-2",
+                      2: "text-title-3",
+                      3: "text-callout",
+                      4: "text-callout",
+                    }[b.level];
+                    const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
+                    return wrap(
+                      <Heading
+                        className={`${size} text-balance font-sans font-semibold tracking-tight text-ink`}
+                      >
+                        {renderInline(b.text)}
+                        {caret}
+                      </Heading>,
+                    );
+                  }
+                  case "paragraph":
+                    return wrap(
+                      <p className="break-words">
+                        {renderInline(b.text)}
+                        {caret}
+                      </p>,
+                    );
+                  case "code":
+                    return wrap(<CodeBlock language={b.lang} code={b.code} />);
+                  case "list": {
+                    const Tag = b.ordered ? "ol" : "ul";
+                    return wrap(
+                      <Tag
+                        className={cx(
+                          "space-y-2 pl-5 marker:font-medium marker:text-ink-subtle",
+                          b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
+                        )}
+                      >
+                        {b.items.map((it, j) => (
+                          <li key={j} className="break-words pl-1">
+                            {renderInline(it)}
+                            {caret && j === b.items.length - 1 ? caret : null}
+                          </li>
+                        ))}
+                      </Tag>,
+                    );
+                  }
+                  case "quote":
+                    return wrap(
+                      <blockquote className="whitespace-pre-wrap wrap-anywhere text-ink-muted">
+                        {renderInline(b.text)}
+                        {caret}
+                      </blockquote>,
+                    );
+                  case "hr":
+                    return wrap(<hr className="border-line" />);
+                  case "table":
+                    return wrap(
+                      <div className={`overflow-x-auto rounded-card ${hair}`}>
+                        <table className="w-full min-w-[320px] border-collapse text-left text-callout tabular-nums">
+                          <thead>
+                            <tr className={`${wash} text-caption font-medium ${muted}`}>
+                              {b.headers.map((h, j) => (
+                                <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
+                                  {renderInline(h)}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-line">
+                            {b.rows.map((row, r) => (
+                              <tr key={r}>
+                                {row.map((cell, c) => (
+                                  <td key={c} className="px-3.5 py-2.5 text-ink">
+                                    {renderInline(cell)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>,
+                    );
+                }
+              })}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    );
   }
 
   const lastIdx = blocks.length - 1;
@@ -975,7 +1096,7 @@ export const AIResponse: React.FC<AIResponseProps> = ({
     modelName,
     sources,
     copied,
-    copyContent: () => void copy(content),
+    copyContent: () => void copy(stripReplyBlocks(content)),
     onRegenerate,
     onFeedback: onFeedback
       ? (type) => {

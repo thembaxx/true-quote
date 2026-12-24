@@ -1,6 +1,7 @@
 "use client";
 
 import { CaretDown } from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { QuoteLead } from "./QuoteLead";
 import { Figure } from "./ui/Figure";
 import { WhyThisPrice } from "./RateCardNote";
@@ -9,6 +10,7 @@ import { useEffect, useState, useId } from "react";
 import { OfferName } from "./ui/OfferName";
 
 import { DecisionBudget } from "@/components/DecisionBudget";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Segmented } from "@/components/ui/Segmented";
 import { useGpSession } from "./GpSession";
@@ -17,6 +19,11 @@ import { productSource } from "@/lib/categories";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import type { InlineOffer } from "@/lib/inline-result";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+} from "@/lib/motion";
 import { useCadencePreference } from "@/lib/ui-preferences";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { signal } from "@/lib/quality";
@@ -71,6 +78,7 @@ export function DecisionAnswer({
   checkBudget?: boolean;
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
+  const reduce = useAppReducedMotion();
   const optionGroup = useId();
   const askDescription = useId();
   const draftKey = liveDraftKey(turnId, "decision-option");
@@ -139,9 +147,13 @@ export function DecisionAnswer({
     setId(productId);
   }
   return (
-    <section
+    <motion.section
       data-surface="reply"
+      data-entrance-delay={0}
       aria-label="Compare options"
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(0, reduce)}
       className="flex w-full flex-col gap-3 text-body [&>:not([data-why-price])]:max-w-[34rem]"
     >
       {offers.length === 2 && (
@@ -291,6 +303,6 @@ export function DecisionAnswer({
         productId={selected.productId}
         className="border-t border-line"
       />
-    </section>
+    </motion.section>
   );
 }

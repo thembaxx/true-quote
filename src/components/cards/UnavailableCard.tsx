@@ -1,8 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { cardExit, press, spring } from "@/lib/motion";
-import { useDeckLayoutTransitions } from "@/components/deck-context";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  cardExit,
+  press,
+  spring,
+} from "@/lib/motion";
+import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 
 /**
  * A quiet notice for a question the desk cannot answer with the data or tools it
@@ -20,18 +28,20 @@ export function UnavailableCard({
   canStill?: string;
   nextStep?: string;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
+  const arriveDelay = useDeckEntranceDelay();
   // Wide-grid filtering/reordering glides this card; see OfferCardShell.
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
 
   return (
     <motion.article
+      data-entrance-delay={arriveDelay}
       layout={layoutTransitions}
       exit={wideGrid ? cardExit(reduce) : undefined}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      transition={spring.gentle}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
       className="flex w-full flex-col gap-3 text-body"
     >
       <div className="gap-3">

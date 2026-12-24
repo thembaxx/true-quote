@@ -15,7 +15,13 @@ import { WhyThisPrice } from "@/components/RateCardNote";
 import { productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, ease, spring } from "@/lib/motion";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  duration,
+  ease,
+} from "@/lib/motion";
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
@@ -128,9 +134,6 @@ export function InlineResult({
   budgetZar?: number;
 }) {
   const reduce = useAppReducedMotion();
-
-  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
-  const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
@@ -156,10 +159,11 @@ export function InlineResult({
     return (
       <motion.section
         data-inline-result=""
+        data-entrance-delay={0}
         aria-label="Short answer"
-        initial={enter}
-        animate={settled}
-        transition={spring.gentle}
+        initial={cardEntranceInitial(reduce)}
+        animate={cardEntranceAnimate(reduce)}
+        transition={cardEntranceTransition(0, reduce)}
         className="flex w-full max-w-[34rem] flex-col gap-4 rounded-card border border-line/55 bg-shell p-5 shadow-rest sm:p-6"
       >
         {summary.metrics.length > 0 ? (
@@ -247,10 +251,11 @@ export function InlineResult({
   return (
     <motion.section
       data-inline-result=""
+      data-entrance-delay={0}
       aria-label="Short answer"
-      initial={enter}
-      animate={settled}
-      transition={spring.gentle}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(0, reduce)}
       data-surface="reply"
       className="relative flex w-full max-w-[34rem] flex-col gap-5 rounded-card border border-line/55 bg-shell p-5 shadow-rest max-[379px]:gap-3 sm:p-6 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-5"
     >

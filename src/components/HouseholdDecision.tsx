@@ -1,11 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { z } from "zod";
 import { CatchBlock } from "@/components/cards/CardExtras";
 import { DecisionBudget } from "@/components/DecisionBudget";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Select } from "@/components/ui/Select";
 import { formatZar } from "@/lib/engine/money";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+} from "@/lib/motion";
 import type { HouseholdChoices, prepareHouseholdSwitches } from "@/lib/household-switching";
 
 const category = z.enum(["medical", "insurance", "credit"]);
@@ -53,6 +60,7 @@ export function HouseholdDecision({
   turnId: string;
   onRecheck?: () => void;
 }) {
+  const reduce = useAppReducedMotion();
   const [switches, setSwitches] = useState<SwitchState>({ status: "idle" });
   const [choices, setChoices] = useState<HouseholdChoices>({});
   async function loadAlternatives() {
@@ -79,7 +87,14 @@ export function HouseholdDecision({
     "min-h-11 rounded-control px-2 font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:text-ink-muted aria-disabled:no-underline";
 
   return (
-    <section aria-label="Household affordability" className="space-y-4 text-body">
+    <motion.section
+      aria-label="Household affordability"
+      data-entrance-delay={0}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(0, reduce)}
+      className="space-y-4 text-body"
+    >
       <h2 className="text-title-3 font-semibold text-ink">Household affordability</h2>
       {partial && (
         <div className="space-y-1 text-catch">
@@ -235,6 +250,6 @@ export function HouseholdDecision({
         partial={partial}
         turnId={turnId}
       />
-    </section>
+    </motion.section>
   );
 }

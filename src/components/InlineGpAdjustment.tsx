@@ -9,6 +9,7 @@ import { formatZar } from "@/lib/engine/money";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
 import { validVisits } from "@/lib/scenario-state";
 import type { InlineOffer } from "@/lib/inline-result";
+import { useTurnValue } from "@/components/turn-state-context";
 import { useGpSession } from "./GpSession";
 import type { AnnualRerunInputs } from "@/lib/annual-handoff";
 
@@ -30,7 +31,7 @@ export function InlineGpAdjustment({
 }) {
   const session = useGpSession();
   const original = validVisits(recorded) ? recorded : validVisits(initial) ? initial : 0;
-  const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
+  const [local, setLocal] = useTurnValue<number>("gpVisits", validVisits(initial) ? initial : 0);
   const [split, setSplit] = useState(false);
   const visits = session?.visits ?? (onVisitsChange && validVisits(initial) ? initial : local);
   const change = session?.setVisits ?? onVisitsChange ?? setLocal;

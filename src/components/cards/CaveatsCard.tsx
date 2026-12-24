@@ -1,8 +1,9 @@
 "use client";
 
 import { CaretDown, WarningCircle } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
   cardEntranceAnimate,
@@ -23,7 +24,7 @@ export function CaveatsCard({
   title?: string;
   items: string[];
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const arriveDelay = useDeckEntranceDelay();
   // Wide-grid filtering/reordering glides this card; see OfferCardShell.
   const wideGrid = useDeckLayoutTransitions();

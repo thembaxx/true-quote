@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { useBarsSettled } from "@/components/streaming-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
@@ -65,7 +66,7 @@ export function ChartCard({
   threshold?: ChartPoint;
   showEndpoint?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const settled = useBarsSettled();
   const arriveDelay = useDeckEntranceDelay();
   const wideGrid = useDeckLayoutTransitions();

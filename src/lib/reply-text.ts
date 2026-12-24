@@ -1,6 +1,27 @@
+import { stripReplyBlocks } from "@/lib/reply-blocks";
+
 const PATCH_LINE = /^\s*\{\s*"op"/;
 const FENCE_LINE = /^\s*```/;
 const FRAGMENT_LINE = /^\s*\{\s*"/;
+
+function stripJsonlPatches(text: string): string {
+  const lines = text.split("\n").filter((line) => !PATCH_LINE.test(line));
+  const last = lines[lines.length - 1];
+  if (last !== undefined && FRAGMENT_LINE.test(last) && !last.trim().endsWith("}")) {
+    lines.pop();
+  }
+  return lines.join("\n");
+}
+
+/**
+ * Keeps interleaved `quotedesk` / `qblock` directive fences intact for the
+ * native reply renderer while stripping JSONL patches and truncated fragments.
+ */
+export function replyTextWithBlocks(text: string): string {
+  return stripJsonlPatches(text)
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 /**
  * The UI arrives as JSONL patches, which the stream transform lifts out of the prose. A run
@@ -8,13 +29,8 @@ const FRAGMENT_LINE = /^\s*\{\s*"/;
  * to be read, so the reader is shown the sentences only.
  */
 export function readableText(text: string): string {
-  const lines = text.split("\n").filter((line) => !PATCH_LINE.test(line) && !FENCE_LINE.test(line));
-
-  // A patch that was still being written has no closing brace, so it is dropped as a whole.
-  const last = lines[lines.length - 1];
-  if (last !== undefined && FRAGMENT_LINE.test(last) && !last.trim().endsWith("}")) {
-    lines.pop();
-  }
+  const withoutDirectives = stripReplyBlocks(stripJsonlPatches(text));
+  const lines = withoutDirectives.split("\n").filter((line) => !FENCE_LINE.test(line));
 
   return lines
     .join("\n")

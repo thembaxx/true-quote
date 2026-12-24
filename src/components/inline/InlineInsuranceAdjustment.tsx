@@ -1,6 +1,6 @@
 "use client";
 import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
-import { useState } from "react";
+import { useTurnValue } from "@/components/turn-state-context";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { Stepper } from "@/components/ui/Stepper";
@@ -13,7 +13,7 @@ export function InlineInsuranceAdjustment({
   inputs: Extract<InlineAdjustmentContext, { kind: "insurance" }>;
   offer: InlineOffer;
 }) {
-  const [cover, setCover] = useState(inputs.sumInsuredZar);
+  const [cover, setCover] = useTurnValue<number>("coverZar", inputs.sumInsuredZar);
   const row = searchInsurance({ ...inputs, sumInsuredZar: cover, limit: undefined }).quotes.find(
     (q) => q.planId === offer.productId,
   );
