@@ -3,7 +3,6 @@ import { BRAND_COLORS, BRAND_MARK_PATH } from "@/lib/brand-mark";
 import { SITE_NAME, SITE_OPERATOR } from "@/lib/site";
 
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
-export const OG_CONTENT_TYPE = "image/png";
 export const OG_ALT = "QuoteDesk: ask once, compare side by side";
 
 /**

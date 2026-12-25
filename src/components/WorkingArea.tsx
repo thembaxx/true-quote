@@ -42,12 +42,39 @@ export function LimitInsight({
   if (!work.limit) return null;
   const cap = toCents(Number(work.limit));
   const fit = offers.filter((o) => toCents(o.monthlyZar) <= cap);
+  const previousLimit = readRand(work.previous);
+  const previousFit =
+    previousLimit === null
+      ? null
+      : offers.filter((o) => toCents(o.monthlyZar) <= toCents(previousLimit)).length;
   return (
-    <div key={work.limit} className="working-change space-y-3">
-      <p role="status">
-        {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
-        Separate charges may still apply.
-      </p>
+    <section key={work.limit} className="working-change space-y-3" aria-label="Budget change">
+      <div role="status" className="space-y-2">
+        <h4 className="text-body font-semibold">
+          Monthly limit
+          {work.changed && previousLimit !== null ? (
+            <>
+              : {formatZar(previousLimit)} → {formatZar(Number(work.limit))}
+            </>
+          ) : (
+            <>: {formatZar(Number(work.limit))}</>
+          )}
+        </h4>
+        {work.changed && (
+          <p className="text-callout text-ink-muted">
+            {previousLimit === null || previousFit === offers.length
+              ? `Before this limit, all ${offers.length} monthly payments were included.`
+              : `Before this limit, ${previousFit} of ${offers.length} monthly payments fit.`}
+          </p>
+        )}
+        <p>
+          {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
+        </p>
+        <p className="text-catch">
+          Monthly payments only. The limit does not change provider prices. Separate charges may
+          still apply.
+        </p>
+      </div>
       <details>
         <summary className="min-h-11 cursor-pointer py-2 font-medium text-ink">
           Check each gap
@@ -73,7 +100,7 @@ export function LimitInsight({
           Undo
         </button>
       )}
-    </div>
+    </section>
   );
 }
 const action = "min-h-11 px-2 text-left font-medium text-ink";
@@ -107,8 +134,13 @@ export default function WorkingArea({
   const matches = (limit: number) =>
     offers.filter((o) => toCents(o.monthlyZar) <= toCents(limit)).length;
   return (
-    <div className={open ? "basis-full rounded-input bg-inset px-2 text-ink" : "ml-auto"}>
+    <div
+      className={
+        open || working.limit ? "basis-full rounded-input bg-inset px-2 text-ink" : "ml-auto"
+      }
+    >
       <button
+        aria-label={open ? "Close monthly budget" : "Adjust monthly budget"}
         aria-expanded={open}
         type="button"
         className={action}
@@ -201,6 +233,7 @@ export default function WorkingArea({
           </div>
         </div>
       )}
+      <LimitInsight scope={scope} offers={offers} />
     </div>
   );
 }

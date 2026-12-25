@@ -46,6 +46,8 @@ import { MAX_SPECIALIST_VISITS } from "./GpComparisonControls";
 interface Session {
   source: string;
   draft: GpRequest;
+  /** The recorded pair and visit count for the current plan pair. */
+  baseline: { ids: [string, string]; visits: number };
   ids: [string, string];
   visits: number;
   specialistVisits: number;
@@ -202,6 +204,7 @@ function ActiveSession({ turnId, offers, recorded, request, inputs, send, childr
   const preparedInputs = inputs ? annualInputsForPair(offers, ids, inputs) : null;
   const session: Session = {
     source: turnId,
+    baseline: { ids: [...ids], visits: state.baseline.inputs.gpVisitsPerYear },
     ids,
     specialistVisits,
     visits,
