@@ -27,6 +27,31 @@ export interface DeckCardRow {
   excessZar?: number;
   /** Published hospital admission co-payment (medical aid) for deductible filtering and sorting. */
   admissionCopayZar?: number;
+  tier?: string;
+  annualPremiumZar?: number;
+  annualZar?: number;
+  totalCostZar?: number;
+  annualRatePct?: number;
+  monthlyInstalmentZar?: number;
+  monthlyServiceFeeZar?: number;
+  monthlyCreditLifeZar?: number;
+  initiationFeeZar?: number;
+  lateJoinerPenaltyPct?: number;
+  lateJoinerPenaltyZar?: number;
+  totalRepayableZar?: number;
+  monthsToSettle?: number;
+  monthlyFeeZar?: number;
+  minLimitZar?: number;
+  maxLimitZar?: number;
+  gpCopayZar?: number;
+  specialistCopayZar?: number;
+  dayToDayNote?: string;
+  waitingPeriodNote?: string;
+  gpCoverPct?: number;
+  specialistCoverPct?: number;
+  dayClinicCoverPct?: number;
+  admissionCoverPct?: number;
+  chronicMedsCoverPct?: number;
 }
 
 /** Which cadence a deck is showing. Cards fall back to monthly without an annual figure. */
@@ -46,6 +71,39 @@ interface DeckContextValue {
 const DeckContext = createContext<DeckContextValue | null>(null);
 const DeckRowsContext = createContext<readonly DeckCardRow[]>([]);
 const DeckSlotStaggerContext = createContext<number | null>(null);
+
+export interface DeckCompareContextValue {
+  enabled: boolean;
+  selectedIds: readonly string[];
+  maxCompare: number;
+  atLimit: boolean;
+  toggleCompare: (productId: string) => void;
+}
+
+const DEFAULT_COMPARE_VALUE: DeckCompareContextValue = {
+  enabled: false,
+  selectedIds: [],
+  maxCompare: 4,
+  atLimit: false,
+  toggleCompare: () => {},
+};
+
+const DeckCompareContext = createContext<DeckCompareContextValue>(DEFAULT_COMPARE_VALUE);
+
+export function DeckCompareProvider({
+  value,
+  children,
+}: {
+  value: DeckCompareContextValue;
+  children: ReactNode;
+}) {
+  return <DeckCompareContext value={value}>{children}</DeckCompareContext>;
+}
+
+/** Selection state for the side-by-side comparison drawer inside a SectionGrid. */
+export function useDeckCompare(): DeckCompareContextValue {
+  return useContext(DeckCompareContext);
+}
 
 export function DeckRegistrationProvider({
   registerCard,
@@ -120,45 +178,11 @@ export function useDeckCadence(): DeckCadence {
  */
 export function useDeckRegistration(row: DeckCardRow): void {
   const context = useContext(DeckContext);
-  const {
-    productId,
-    category,
-    monthlyZar,
-    finePrintCatch,
-    provider,
-    name,
-    annualTotalZar,
-    annualFigureZar,
-    excessZar,
-    admissionCopayZar,
-  } = row;
+  const serialized = JSON.stringify(row);
   useEffect(() => {
     if (!context) return;
-    return context.registerCard({
-      productId,
-      category,
-      monthlyZar,
-      finePrintCatch,
-      provider,
-      name,
-      ...(annualTotalZar !== undefined ? { annualTotalZar } : {}),
-      ...(annualFigureZar !== undefined ? { annualFigureZar } : {}),
-      ...(excessZar !== undefined ? { excessZar } : {}),
-      ...(admissionCopayZar !== undefined ? { admissionCopayZar } : {}),
-    });
-  }, [
-    context,
-    productId,
-    category,
-    monthlyZar,
-    finePrintCatch,
-    provider,
-    name,
-    annualTotalZar,
-    annualFigureZar,
-    excessZar,
-    admissionCopayZar,
-  ]);
+    return context.registerCard(JSON.parse(serialized) as DeckCardRow);
+  }, [context, serialized]);
 }
 
 /** Stable registration callback factory for SectionGrid's row state. */
@@ -170,20 +194,7 @@ export function useDeckRowRegistration(
       setRows((previous) => {
         const index = previous.findIndex((entry) => entry.productId === row.productId);
         if (index === -1) return [...previous, row];
-        const current = previous[index];
-        if (
-          current.category === row.category &&
-          current.monthlyZar === row.monthlyZar &&
-          current.finePrintCatch === row.finePrintCatch &&
-          current.provider === row.provider &&
-          current.name === row.name &&
-          current.annualTotalZar === row.annualTotalZar &&
-          current.annualFigureZar === row.annualFigureZar &&
-          current.excessZar === row.excessZar &&
-          current.admissionCopayZar === row.admissionCopayZar
-        ) {
-          return previous;
-        }
+        if (JSON.stringify(previous[index]) === JSON.stringify(row)) return previous;
         const next = [...previous];
         next[index] = row;
         return next;
