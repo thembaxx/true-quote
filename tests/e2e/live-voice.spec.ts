@@ -118,26 +118,60 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 840 });
   await page.addInitScript(() => {
-    // WebKit runs init scripts before it attaches navigator.mediaDevices and
-    // window.AudioContext, so installing the stub cannot be gated on them
-    // here; the stream is built only when the call asks for the mic. In
-    // Chromium and Firefox the real mediaDevices object already exists and is
-    // patched in place. (The test skips engines that cannot route audio.)
-    const getUserMedia = async () => {
-      const stream = new AudioContext().createMediaStreamDestination().stream;
-      Object.assign(window, { liveStream: stream });
-      return stream;
+    // WebKit runs init scripts before it attaches navigator.mediaDevices,
+    // MediaDevices and window.AudioContext, so installing the stub cannot be
+    // gated on them here; the stream is built only when the call asks for the
+    // mic. Patching the prototype as well as shadowing the navigator property
+    // keeps the stub in place when WebKit attaches its media stack later (the
+    // real getUserMedia finds no microphone in CI and the call ends with
+    // "Allow microphone access"). (The test skips engines that cannot route
+    // audio.)
+    const mediaDevices = {
+      getUserMedia: async () => {
+        const context = new AudioContext();
+        void context.resume().catch(() => {});
+        const destination = context.createMediaStreamDestination();
+        const tone = context.createOscillator();
+        tone.connect(destination);
+        tone.start();
+        const stream = destination.stream;
+        // Keep the context and tone alive: a collected context ends its track.
+        Object.assign(window, { liveStream: stream, liveMicContext: context });
+        const state = window as Window & { liveMicCalls?: number };
+        state.liveMicCalls = (state.liveMicCalls ?? 0) + 1;
+        return stream;
+      },
     };
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        configurable: true,
-        value: getUserMedia,
-      });
-    } else {
-      Object.defineProperty(navigator, "mediaDevices", {
-        configurable: true,
-        value: { getUserMedia },
-      });
+    const getUserMedia = mediaDevices.getUserMedia;
+    const install = () => {
+      const proto = window.MediaDevices?.prototype;
+      if (proto) {
+        try {
+          Object.defineProperty(proto, "getUserMedia", {
+            configurable: true,
+            writable: true,
+            value: getUserMedia,
+          });
+        } catch {
+          /* The browser owns this prototype. */
+        }
+      }
+      try {
+        Object.defineProperty(navigator, "mediaDevices", {
+          configurable: true,
+          get: () => mediaDevices,
+        });
+      } catch {
+        /* The browser owns this property. */
+      }
+    };
+    install();
+    if (!window.MediaDevices) {
+      const timer = setInterval(() => {
+        install();
+        if (window.MediaDevices) clearInterval(timer);
+      }, 10);
+      setTimeout(() => clearInterval(timer), 5000);
     }
   });
   let sessions = 0;
@@ -192,9 +226,27 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   await expect(bar.getByText(/Google Gemini/)).toBeVisible();
   expect(sessions).toBe(0);
   await bar.getByRole("button", { name: "Start live call" }).click();
-  await expect(bar.getByRole("button", { name: "Mute", exact: true })).toBeVisible({
-    timeout: 20000,
-  });
+  const mute = bar.getByRole("button", { name: "Mute", exact: true });
+  await expect(mute)
+    .toBeVisible({ timeout: 20000 })
+    .catch(async (error: unknown) => {
+      // Name the state the call ended in, so a failing CI run explains itself.
+      const state = await page.evaluate(() => {
+        const w = window as Window & {
+          liveMicCalls?: number;
+          liveStream?: MediaStream;
+        };
+        return {
+          micCalls: w.liveMicCalls ?? 0,
+          tracks: w.liveStream?.getAudioTracks().map((t) => `${t.readyState}/${t.muted}`) ?? [],
+          audioContext: typeof window.AudioContext,
+        };
+      });
+      throw new Error(
+        `${error instanceof Error ? error.message : String(error)}\n` +
+          `bar: ${(await bar.innerText()).replace(/\n/g, " | ")}\nstate: ${JSON.stringify(state)}`,
+      );
+    });
   await expect.poll(() => audio).toBe("audio/pcm;rate=16000");
   const compare = (termMonths: number) =>
     emit({
