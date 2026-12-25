@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI, google } from "@ai-sdk/google";
+import { logServerEvent, safeErrorName } from "@/lib/log";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -451,6 +452,9 @@ export function createGenerateHandler(
         claimedTurnId = turnId;
     };
 
+    if (gateCard && rerun.success && claimedRevision && !claimedTurnId) {
+      releaseAnnualRevision(chatId, rerun.data);
+    }
     const intent =
       verifiedArgs && !gateCard
         ? { tool: "planMedicalYear" as const, category: "medical" as const, args: verifiedArgs }
@@ -466,6 +470,9 @@ export function createGenerateHandler(
     // when it is the only key configured or after retirement. Gate and
     // deterministic turns need no key and are never blocked by its absence.
     if (!gateCard && !intent && !googleApiKey() && !floviaConfigFromEnv().enabled) {
+      if (rerun.success && claimedRevision && !claimedTurnId) {
+        releaseAnnualRevision(chatId, rerun.data);
+      }
       return Response.json(
         {
           error:
@@ -529,9 +536,12 @@ export function createGenerateHandler(
 
     const noteRetired = (error: unknown) => {
       if (models.noteError(error, stage)) {
-        console.error(
-          `[model] ${stage} is unavailable; subsequent requests use ${models.current()}.`,
-        );
+        logServerEvent({
+          level: "error",
+          route: "/api/generate-ui",
+          code: "model_stage_retired",
+          errorName: safeErrorName(error),
+        });
       }
     };
 
@@ -615,7 +625,13 @@ export function createGenerateHandler(
       startedAtMs: requestStartedAt,
       network: networkQuestion(latestUserText),
     }).catch((error: unknown) => {
-      console.error("run journal unavailable", error);
+      logServerEvent({
+        level: "error",
+        route: "/api/generate-ui",
+        code: "run_journal_unavailable",
+        errorName: safeErrorName(error),
+        durationMs: Date.now() - requestStartedAt,
+      });
       return null;
     });
 
@@ -650,7 +666,13 @@ export function createGenerateHandler(
       } catch (error) {
         if (rerun.success && claimedRevision && !claimedTurnId)
           releaseAnnualRevision(chatId, rerun.data);
-        console.error("run journal failed", error instanceof Error ? error.message : String(error));
+        logServerEvent({
+          level: "error",
+          route: "/api/generate-ui",
+          code: "run_journal_failed",
+          errorName: safeErrorName(error),
+          durationMs: Date.now() - requestStartedAt,
+        });
       }
     });
 

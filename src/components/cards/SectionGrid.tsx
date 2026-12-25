@@ -14,16 +14,19 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Scales, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { DeckCardSkeleton } from "@/components/cards/ResultSkeleton";
+import { PlanCompareDrawer } from "@/components/cards/PlanCompareDrawer";
 import { useStreaming } from "@/components/streaming-context";
 import {
+  DeckCompareProvider,
   DeckRegistrationProvider,
   DeckSlotStaggerProvider,
   useDeckRowRegistration,
   type DeckCardRow,
 } from "@/components/deck-context";
+import { MAX_COMPARE_PLANS } from "@/lib/compare-plans";
 import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
@@ -239,6 +242,9 @@ export function SectionGrid({
     (repeatChild?.props as { element?: { repeat?: unknown } } | undefined)?.element?.repeat,
   );
   const [registeredRows, setRegisteredRows] = useState<DeckCardRow[]>([]);
+  const [comparedIds, setComparedIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const compareOpenerRef = useRef<HTMLButtonElement>(null);
   // One remembered cadence for every section and inline answer on this
   // device, instead of each section resetting to monthly on its own.
   const [cadence, setCadence] = useCadencePreference();
@@ -255,6 +261,49 @@ export function SectionGrid({
   const registerCard = useDeckRowRegistration(setRegisteredRows);
   const hasFilterState = selectedProvider !== null || maxDeductible !== null;
   const sourceRows = hasFilterState ? baselineRows : registeredRows;
+  const comparePool = useMemo(() => {
+    const byId = new Map<string, DeckCardRow>();
+    for (const row of baselineRows) byId.set(row.productId, row);
+    for (const row of registeredRows) byId.set(row.productId, row);
+    return Array.from(byId.values());
+  }, [baselineRows, registeredRows]);
+  const selectedComparePlans = useMemo(
+    () =>
+      comparedIds
+        .map((id) => comparePool.find((row) => row.productId === id))
+        .filter((row): row is DeckCardRow => Boolean(row)),
+    [comparedIds, comparePool],
+  );
+  const toggleCompare = useCallback((productId: string) => {
+    setComparedIds((current) => {
+      if (current.includes(productId)) return current.filter((id) => id !== productId);
+      if (current.length >= MAX_COMPARE_PLANS) return current;
+      return [...current, productId];
+    });
+  }, []);
+  const addCompare = useCallback((productId: string) => {
+    setComparedIds((current) => {
+      if (current.includes(productId) || current.length >= MAX_COMPARE_PLANS) return current;
+      return [...current, productId];
+    });
+  }, []);
+  const removeCompare = useCallback((productId: string) => {
+    setComparedIds((current) => current.filter((id) => id !== productId));
+  }, []);
+  const clearCompare = useCallback(() => {
+    setComparedIds([]);
+  }, []);
+  const compareEnabled = !wrapsGrid && comparePool.length >= 2;
+  const compareContextValue = useMemo(
+    () => ({
+      enabled: compareEnabled,
+      selectedIds: comparedIds,
+      maxCompare: MAX_COMPARE_PLANS,
+      atLimit: comparedIds.length >= MAX_COMPARE_PLANS,
+      toggleCompare,
+    }),
+    [compareEnabled, comparedIds, toggleCompare],
+  );
   const rowById = useMemo(
     () => new Map(sourceRows.map((row) => [row.productId, row])),
     [sourceRows],
@@ -798,647 +847,721 @@ export function SectionGrid({
   }
 
   return (
-    <DeckRegistrationProvider
-      registerCard={registerCard}
-      cadence={showingAnnual ? "annual" : "monthly"}
-      layoutTransitions={desktopGrid}
-    >
-      <section
-        aria-label={heading || undefined}
-        className={
-          wrapsGrid
-            ? "section-grid relative flex w-full scroll-mt-4 flex-col gap-3"
-            : "section-grid relative flex w-full scroll-mt-4 flex-col gap-3 sm:gap-4"
-        }
+    <DeckCompareProvider value={compareContextValue}>
+      <DeckRegistrationProvider
+        registerCard={registerCard}
+        rows={sourceRows}
+        cadence={showingAnnual ? "annual" : "monthly"}
+        layoutTransitions={desktopGrid}
       >
-        {wrapsGrid ? (
-          (heading || subtitle) && (
-            // A group that only wraps other sections labels the set, it does
-            // not title it: an eyebrow above the section headings, so the two
-            // never read as one heading repeated at the same weight.
-            // Keep meaningful group names visible. A generic wrapper already
-            // has an accessible name, so give its space to the first offer.
-            <header
-              className={
-                displayHeading === "Comparison"
-                  ? "hidden flex-col gap-1.5 px-1 sm:flex"
-                  : "flex flex-col gap-1.5 px-1"
-              }
-            >
-              {heading && (
-                <h2 className="font-sans text-caption font-medium text-ink-subtle">
-                  {displayHeading}
-                </h2>
-              )}
-              {subtitle && (
-                <p className="hidden max-w-wide text-footnote text-ink-muted sm:block">
-                  {subtitle}
-                </p>
-              )}
-            </header>
-          )
-        ) : (
-          <header className="flex flex-col gap-1.5 px-1">
-            <div className="min-w-0">
-              {heading && (
-                <h2 className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink">
-                  <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
-                  <span className="hidden min-[360px]:inline">{displayHeading}</span>
-                </h2>
-              )}
-              {displayMeta && (
-                <p
-                  className={
-                    "mt-1 text-footnote text-ink-muted " +
-                    (subtitle ? "hidden max-[359px]:block" : "")
-                  }
-                >
-                  {displayMeta}
-                </p>
-              )}
-              {subtitle && (
-                <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
-              )}
-            </div>
-          </header>
-        )}
-
-        {showCadence && (
-          <div className="flex flex-col gap-1.5">
-            <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
-              <div className="px-1">
-                <Segmented
-                  label="Price period"
-                  value={cadence}
-                  onValueChange={setCadence}
-                  options={[
-                    { value: "monthly", label: "Monthly" },
-                    { value: "annual", label: "Annual" },
-                  ]}
-                />
-              </div>
-            </Tooltip>
-            {/* The definition the tooltip carries on hover, in the open once
-                Annual is showing: touch readers never see the hover text. */}
-            {showingAnnual && (
-              <p className="px-1 text-caption text-ink-muted">
-                Annual = 12 monthly premiums
-                {annualIncludesCare ? ", plus expected out-of-pocket care for medical aid" : ""}.
-              </p>
-            )}
-          </div>
-        )}
-
-        {priceSummary && (
-          <>
-            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
-              <span className="tabular-nums">{priceSummary.count} priced options from</span>
-              <span className="figure text-ink">
-                {priceSummary.allEqual
-                  ? formatZar(priceSummary.min)
-                  : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
-              </span>
-              <span>
-                {priceSummary.cadence === "month" ? "a month" : "a year"}
-                {priceSummary.allEqual ? " each" : ""}
-              </span>
-            </p>
-            <div className="flex flex-col gap-2">
-              <div aria-hidden className="relative mx-1 my-1 h-1 rounded-full bg-line">
-                {priceSummary.ticks.map((tick) => (
-                  <span
-                    key={tick.id}
-                    title={`${tick.label}: ${formatZar(tick.value)}`}
-                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${
-                      tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
-                    }`}
-                    style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
-                  />
-                ))}
-              </div>
-              {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
-                <p className="px-1 text-caption text-ink-muted">
-                  <span className="font-medium text-ink">Lowest:</span>{" "}
-                  {priceSummary.cheapest.join(", ")}
-                </p>
-              )}
-            </div>
-          </>
-        )}
-
-        {!wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
-          <div
-            role="group"
-            aria-label="Filter by provider"
-            className="filter-row flex flex-wrap items-center gap-2 px-1"
-            onPointerDownCapture={() => setFilterKeyboard(false)}
-            onKeyDownCapture={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                setFilterKeyboard(true);
-                return;
-              }
-              const count = providerOptions.length + 1;
-              if (count < 2) return;
-              const from = filterButtonRefs.current.findIndex(
-                (el) => el === document.activeElement,
-              );
-              if (from < 0) return;
-              let next: number;
-              if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-                next = (from + 1) % count;
-              } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-                next = (from - 1 + count) % count;
-              } else if (event.key === "Home") {
-                next = 0;
-              } else if (event.key === "End") {
-                next = count - 1;
-              } else {
-                return;
-              }
-              event.preventDefault();
-              setFilterKeyboard(true);
-              setFilterFocusIndex(next);
-              const target = filterButtonRefs.current[next];
-              target?.focus();
-              target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-            }}
-          >
-            <motion.button
-              ref={(el) => {
-                filterButtonRefs.current[0] = el;
-              }}
-              type="button"
-              tabIndex={activeFilterIndex === 0 ? 0 : -1}
-              aria-pressed={activeProvider === null}
-              onClick={() => {
-                setFilterFocusIndex(0);
-                selectProvider(null);
-              }}
-              whileTap={reducedMotion ? undefined : press}
-              transition={spring.snappy}
-              className={
-                "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                (activeProvider === null
-                  ? "border-transparent text-canvas"
-                  : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-              }
-            >
-              {activeProvider === null && (
-                <motion.span
-                  layoutId={`provider-filter-${filterId}`}
-                  aria-hidden
-                  transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
-                  className="absolute inset-0 rounded-full bg-ink"
-                />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-1.5">
-                <span>All</span>
-                <span
-                  className={
-                    "tabular-nums " +
-                    (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
-                  }
-                >
-                  {providerOptions.reduce((sum, option) => sum + option.count, 0)}
-                </span>
-              </span>
-            </motion.button>
-            {providerOptions.map((option, index) => {
-              const selected = activeProvider === option.name;
-              return (
-                <motion.button
-                  key={option.name}
-                  ref={(el) => {
-                    filterButtonRefs.current[index + 1] = el;
-                  }}
-                  type="button"
-                  tabIndex={activeFilterIndex === index + 1 ? 0 : -1}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setFilterFocusIndex(index + 1);
-                    selectProvider(option.name);
-                  }}
-                  whileTap={reducedMotion ? undefined : press}
-                  transition={spring.snappy}
-                  className={
-                    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                    (selected
-                      ? "border-transparent text-canvas"
-                      : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                  }
-                >
-                  {selected && (
-                    <motion.span
-                      layoutId={`provider-filter-${filterId}`}
-                      aria-hidden
-                      transition={
-                        reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
-                      }
-                      className="absolute inset-0 rounded-full bg-ink"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <span>{option.name}</span>
-                    {option.count > 1 && (
-                      <span
-                        className={
-                          "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
-                        }
-                      >
-                        {option.count}
-                      </span>
-                    )}
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
-        )}
-
-        {!wrapsGrid && deductibleMeta && items.length > 0 && (
-          <div className="flex flex-col gap-2 px-1">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <div
-                role="group"
-                aria-label={deductibleMeta.filterLabel}
-                className="filter-row flex flex-wrap items-center gap-2"
-                onPointerDownCapture={() => setDeductibleKeyboard(false)}
-                onKeyDownCapture={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    setDeductibleKeyboard(true);
-                    return;
-                  }
-                  const count = deductibleMeta.thresholds.length + 1;
-                  if (count < 2) return;
-                  const from = deductibleButtonRefs.current.findIndex(
-                    (el) => el === document.activeElement,
-                  );
-                  if (from < 0) return;
-                  let next: number;
-                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-                    next = (from + 1) % count;
-                  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-                    next = (from - 1 + count) % count;
-                  } else if (event.key === "Home") {
-                    next = 0;
-                  } else if (event.key === "End") {
-                    next = count - 1;
-                  } else {
-                    return;
-                  }
-                  event.preventDefault();
-                  setDeductibleKeyboard(true);
-                  setDeductibleFocusIndex(next);
-                  const target = deductibleButtonRefs.current[next];
-                  target?.focus();
-                  target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-                }}
+        <section
+          aria-label={heading || undefined}
+          className={
+            wrapsGrid
+              ? "section-grid relative flex w-full scroll-mt-4 flex-col gap-3"
+              : "section-grid relative flex w-full scroll-mt-4 flex-col gap-3 sm:gap-4"
+          }
+        >
+          {wrapsGrid ? (
+            (heading || subtitle) && (
+              // A group that only wraps other sections labels the set, it does
+              // not title it: an eyebrow above the section headings, so the two
+              // never read as one heading repeated at the same weight.
+              // Keep meaningful group names visible. A generic wrapper already
+              // has an accessible name, so give its space to the first offer.
+              <header
+                className={
+                  displayHeading === "Comparison"
+                    ? "hidden flex-col gap-1.5 px-1 sm:flex"
+                    : "flex flex-col gap-1.5 px-1"
+                }
               >
-                <span className="mr-0.5 text-caption font-medium text-ink-muted">
-                  Max {deductibleMeta.shortLabel}
-                </span>
-                <motion.button
-                  ref={(el) => {
-                    deductibleButtonRefs.current[0] = el;
-                  }}
+                {heading && (
+                  <h2 className="font-sans text-caption font-medium text-ink-subtle">
+                    {displayHeading}
+                  </h2>
+                )}
+                {subtitle && (
+                  <p className="hidden max-w-wide text-footnote text-ink-muted sm:block">
+                    {subtitle}
+                  </p>
+                )}
+              </header>
+            )
+          ) : (
+            <header className="flex flex-col gap-1.5 px-1">
+              <div className="min-w-0">
+                {heading && (
+                  <h2 className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink">
+                    <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
+                    <span className="hidden min-[360px]:inline">{displayHeading}</span>
+                  </h2>
+                )}
+                {displayMeta && (
+                  <p
+                    className={
+                      "mt-1 text-footnote text-ink-muted " +
+                      (subtitle ? "hidden max-[359px]:block" : "")
+                    }
+                  >
+                    {displayMeta}
+                  </p>
+                )}
+                {subtitle && (
+                  <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
+                )}
+              </div>
+            </header>
+          )}
+          {compareEnabled && selectedComparePlans.length > 0 && (
+            <motion.div
+              role="region"
+              aria-label="Selected plans to compare"
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
+              className="flex flex-col gap-2.5 rounded-row border border-line bg-shell px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="text-footnote font-medium text-ink-muted tabular-nums">
+                  {selectedComparePlans.length} of {MAX_COMPARE_PLANS} selected
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedComparePlans.map((plan) => (
+                    <button
+                      key={plan.productId}
+                      type="button"
+                      aria-label={`Remove ${plan.provider} ${plan.name} from compare tray`}
+                      onClick={() => removeCompare(plan.productId)}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-inset px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <span className="max-w-[12rem] truncate">{plan.provider}</span>
+                      <X aria-hidden className="size-3.5 shrink-0 text-ink-muted" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
                   type="button"
-                  tabIndex={activeDeductibleIndex === 0 ? 0 : -1}
-                  aria-pressed={activeMaxDeductible === null}
-                  onClick={() => {
-                    setDeductibleFocusIndex(0);
-                    selectMaxDeductible(null);
-                  }}
+                  onClick={clearCompare}
+                  className="inline-flex min-h-11 items-center rounded-control px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Clear
+                </button>
+                <motion.button
+                  ref={compareOpenerRef}
+                  type="button"
+                  disabled={selectedComparePlans.length < 2}
                   whileTap={reducedMotion ? undefined : press}
                   transition={spring.snappy}
-                  className={
-                    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                    (activeMaxDeductible === null
-                      ? "border-transparent text-canvas"
-                      : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                  }
+                  onClick={() => setCompareOpen(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-fill px-4 text-callout font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-inset disabled:text-ink-muted"
                 >
-                  {activeMaxDeductible === null && (
-                    <motion.span
-                      layoutId={`deductible-filter-${filterId}`}
-                      aria-hidden
-                      transition={
-                        reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
-                      }
-                      className="absolute inset-0 rounded-full bg-ink"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <span>Any</span>
-                  </span>
+                  <Scales aria-hidden className="size-4 shrink-0" />
+                  {selectedComparePlans.length < 2
+                    ? "Pick 1 more"
+                    : `Compare ${selectedComparePlans.length} side by side`}
                 </motion.button>
-                {deductibleMeta.thresholds.map((threshold, index) => {
-                  const selected = activeMaxDeductible === threshold.maxZar;
-                  return (
-                    <motion.button
-                      key={threshold.maxZar}
-                      ref={(el) => {
-                        deductibleButtonRefs.current[index + 1] = el;
-                      }}
-                      type="button"
-                      tabIndex={activeDeductibleIndex === index + 1 ? 0 : -1}
-                      aria-pressed={selected}
-                      onClick={() => {
-                        setDeductibleFocusIndex(index + 1);
-                        selectMaxDeductible(threshold.maxZar);
-                      }}
-                      whileTap={reducedMotion ? undefined : press}
-                      transition={spring.snappy}
-                      className={
-                        "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                        (selected
-                          ? "border-transparent text-canvas"
-                          : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                      }
-                    >
-                      {selected && (
-                        <motion.span
-                          layoutId={`deductible-filter-${filterId}`}
-                          aria-hidden
-                          transition={
-                            reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
-                          }
-                          className="absolute inset-0 rounded-full bg-ink"
-                        />
-                      )}
-                      <span className="relative z-10 inline-flex items-center gap-1.5">
-                        <span>{threshold.label}</span>
+              </div>
+            </motion.div>
+          )}
+
+          {showCadence && (
+            <div className="flex flex-col gap-1.5">
+              <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+                <div className="px-1">
+                  <Segmented
+                    label="Price period"
+                    value={cadence}
+                    onValueChange={setCadence}
+                    options={[
+                      { value: "monthly", label: "Monthly" },
+                      { value: "annual", label: "Annual" },
+                    ]}
+                  />
+                </div>
+              </Tooltip>
+              {/* The definition the tooltip carries on hover, in the open once
+                Annual is showing: touch readers never see the hover text. */}
+              {showingAnnual && (
+                <p className="px-1 text-caption text-ink-muted">
+                  Annual = 12 monthly premiums
+                  {annualIncludesCare ? ", plus expected out-of-pocket care for medical aid" : ""}.
+                </p>
+              )}
+            </div>
+          )}
+
+          {priceSummary && (
+            <>
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
+                <span className="tabular-nums">{priceSummary.count} priced options from</span>
+                <span className="figure text-ink">
+                  {priceSummary.allEqual
+                    ? formatZar(priceSummary.min)
+                    : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
+                </span>
+                <span>
+                  {priceSummary.cadence === "month" ? "a month" : "a year"}
+                  {priceSummary.allEqual ? " each" : ""}
+                </span>
+              </p>
+              <div className="flex flex-col gap-2">
+                <div aria-hidden className="relative mx-1 my-1 h-1 rounded-full bg-line">
+                  {priceSummary.ticks.map((tick) => (
+                    <span
+                      key={tick.id}
+                      title={`${tick.label}: ${formatZar(tick.value)}`}
+                      className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${
+                        tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
+                      }`}
+                      style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
+                    />
+                  ))}
+                </div>
+                {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
+                  <p className="px-1 text-caption text-ink-muted">
+                    <span className="font-medium text-ink">Lowest:</span>{" "}
+                    {priceSummary.cheapest.join(", ")}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {!wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
+            <div
+              role="group"
+              aria-label="Filter by provider"
+              className="filter-row flex flex-wrap items-center gap-2 px-1"
+              onPointerDownCapture={() => setFilterKeyboard(false)}
+              onKeyDownCapture={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  setFilterKeyboard(true);
+                  return;
+                }
+                const count = providerOptions.length + 1;
+                if (count < 2) return;
+                const from = filterButtonRefs.current.findIndex(
+                  (el) => el === document.activeElement,
+                );
+                if (from < 0) return;
+                let next: number;
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                  next = (from + 1) % count;
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                  next = (from - 1 + count) % count;
+                } else if (event.key === "Home") {
+                  next = 0;
+                } else if (event.key === "End") {
+                  next = count - 1;
+                } else {
+                  return;
+                }
+                event.preventDefault();
+                setFilterKeyboard(true);
+                setFilterFocusIndex(next);
+                const target = filterButtonRefs.current[next];
+                target?.focus();
+                target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+              }}
+            >
+              <motion.button
+                ref={(el) => {
+                  filterButtonRefs.current[0] = el;
+                }}
+                type="button"
+                tabIndex={activeFilterIndex === 0 ? 0 : -1}
+                aria-pressed={activeProvider === null}
+                onClick={() => {
+                  setFilterFocusIndex(0);
+                  selectProvider(null);
+                }}
+                whileTap={reducedMotion ? undefined : press}
+                transition={spring.snappy}
+                className={
+                  "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                  (activeProvider === null
+                    ? "border-transparent text-canvas"
+                    : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                }
+              >
+                {activeProvider === null && (
+                  <motion.span
+                    layoutId={`provider-filter-${filterId}`}
+                    aria-hidden
+                    transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
+                    className="absolute inset-0 rounded-full bg-ink"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <span>All</span>
+                  <span
+                    className={
+                      "tabular-nums " +
+                      (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
+                    }
+                  >
+                    {providerOptions.reduce((sum, option) => sum + option.count, 0)}
+                  </span>
+                </span>
+              </motion.button>
+              {providerOptions.map((option, index) => {
+                const selected = activeProvider === option.name;
+                return (
+                  <motion.button
+                    key={option.name}
+                    ref={(el) => {
+                      filterButtonRefs.current[index + 1] = el;
+                    }}
+                    type="button"
+                    tabIndex={activeFilterIndex === index + 1 ? 0 : -1}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setFilterFocusIndex(index + 1);
+                      selectProvider(option.name);
+                    }}
+                    whileTap={reducedMotion ? undefined : press}
+                    transition={spring.snappy}
+                    className={
+                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                      (selected
+                        ? "border-transparent text-canvas"
+                        : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                    }
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId={`provider-filter-${filterId}`}
+                        aria-hidden
+                        transition={
+                          reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
+                        }
+                        className="absolute inset-0 rounded-full bg-ink"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <span>{option.name}</span>
+                      {option.count > 1 && (
                         <span
                           className={
                             "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
                           }
                         >
-                          {threshold.count}
+                          {option.count}
                         </span>
-                      </span>
-                    </motion.button>
-                  );
-                })}
+                      )}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          )}
+
+          {!wrapsGrid && deductibleMeta && items.length > 0 && (
+            <div className="flex flex-col gap-2 px-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div
+                  role="group"
+                  aria-label={deductibleMeta.filterLabel}
+                  className="filter-row flex flex-wrap items-center gap-2"
+                  onPointerDownCapture={() => setDeductibleKeyboard(false)}
+                  onKeyDownCapture={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      setDeductibleKeyboard(true);
+                      return;
+                    }
+                    const count = deductibleMeta.thresholds.length + 1;
+                    if (count < 2) return;
+                    const from = deductibleButtonRefs.current.findIndex(
+                      (el) => el === document.activeElement,
+                    );
+                    if (from < 0) return;
+                    let next: number;
+                    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                      next = (from + 1) % count;
+                    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                      next = (from - 1 + count) % count;
+                    } else if (event.key === "Home") {
+                      next = 0;
+                    } else if (event.key === "End") {
+                      next = count - 1;
+                    } else {
+                      return;
+                    }
+                    event.preventDefault();
+                    setDeductibleKeyboard(true);
+                    setDeductibleFocusIndex(next);
+                    const target = deductibleButtonRefs.current[next];
+                    target?.focus();
+                    target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                  }}
+                >
+                  <span className="mr-0.5 text-caption font-medium text-ink-muted">
+                    Max {deductibleMeta.shortLabel}
+                  </span>
+                  <motion.button
+                    ref={(el) => {
+                      deductibleButtonRefs.current[0] = el;
+                    }}
+                    type="button"
+                    tabIndex={activeDeductibleIndex === 0 ? 0 : -1}
+                    aria-pressed={activeMaxDeductible === null}
+                    onClick={() => {
+                      setDeductibleFocusIndex(0);
+                      selectMaxDeductible(null);
+                    }}
+                    whileTap={reducedMotion ? undefined : press}
+                    transition={spring.snappy}
+                    className={
+                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                      (activeMaxDeductible === null
+                        ? "border-transparent text-canvas"
+                        : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                    }
+                  >
+                    {activeMaxDeductible === null && (
+                      <motion.span
+                        layoutId={`deductible-filter-${filterId}`}
+                        aria-hidden
+                        transition={
+                          reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
+                        }
+                        className="absolute inset-0 rounded-full bg-ink"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <span>Any</span>
+                    </span>
+                  </motion.button>
+                  {deductibleMeta.thresholds.map((threshold, index) => {
+                    const selected = activeMaxDeductible === threshold.maxZar;
+                    return (
+                      <motion.button
+                        key={threshold.maxZar}
+                        ref={(el) => {
+                          deductibleButtonRefs.current[index + 1] = el;
+                        }}
+                        type="button"
+                        tabIndex={activeDeductibleIndex === index + 1 ? 0 : -1}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setDeductibleFocusIndex(index + 1);
+                          selectMaxDeductible(threshold.maxZar);
+                        }}
+                        whileTap={reducedMotion ? undefined : press}
+                        transition={spring.snappy}
+                        className={
+                          "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          (selected
+                            ? "border-transparent text-canvas"
+                            : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                        }
+                      >
+                        {selected && (
+                          <motion.span
+                            layoutId={`deductible-filter-${filterId}`}
+                            aria-hidden
+                            transition={
+                              reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
+                            }
+                            className="absolute inset-0 rounded-full bg-ink"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <span>{threshold.label}</span>
+                          <span
+                            className={
+                              "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
+                            }
+                          >
+                            {threshold.count}
+                          </span>
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                <Select
+                  label="Sort options"
+                  className="w-full min-w-0 sm:w-52"
+                  value={activeSortOrder}
+                  onChange={selectSortOrder}
+                  options={deductibleSortOptions(deductibleMeta.kind)}
+                />
               </div>
 
-              <Select
-                label="Sort options"
-                className="w-full min-w-0 sm:w-52"
-                value={activeSortOrder}
-                onChange={selectSortOrder}
-                options={deductibleSortOptions(deductibleMeta.kind)}
-              />
+              {deductibleMeta.unpublishedCount > 0 && activeMaxDeductible !== null && (
+                <p className="text-caption text-ink-muted">
+                  {deductibleMeta.unpublishedCount}{" "}
+                  {deductibleMeta.unpublishedCount === 1 ? "option does" : "options do"} not publish
+                  a {deductibleMeta.shortLabel} and{" "}
+                  {deductibleMeta.unpublishedCount === 1 ? "is" : "are"} excluded by this limit.
+                </p>
+              )}
             </div>
+          )}
 
-            {deductibleMeta.unpublishedCount > 0 && activeMaxDeductible !== null && (
-              <p className="text-caption text-ink-muted">
-                {deductibleMeta.unpublishedCount}{" "}
-                {deductibleMeta.unpublishedCount === 1 ? "option does" : "options do"} not publish a{" "}
-                {deductibleMeta.shortLabel} and{" "}
-                {deductibleMeta.unpublishedCount === 1 ? "is" : "are"} excluded by this limit.
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Pop the placeholder out of flow on exit so the first card takes its
+          {/* Pop the placeholder out of flow on exit so the first card takes its
           place immediately while the skeleton fades over it. */}
-        <AnimatePresence initial={false} mode="popLayout">
-          {items.length === 0 && streaming && (
-            <motion.div
-              key="deck-skeleton"
-              aria-hidden
-              exit={
-                reducedMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
-              }
-              transition={{ duration: duration.micro, ease: ease.out }}
-              className="grid w-full gap-4 md:grid-cols-2"
-            >
-              {[0, 1].map((index) => (
-                <motion.div
-                  key={index}
-                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...spring.gentle, delay: staggerFastDelay(index) }}
-                >
-                  {/* Same card as ResultSkeleton, sized to the measured
+          <AnimatePresence initial={false} mode="popLayout">
+            {items.length === 0 && streaming && (
+              <motion.div
+                key="deck-skeleton"
+                aria-hidden
+                exit={
+                  reducedMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
+                }
+                transition={{ duration: duration.micro, ease: ease.out }}
+                className="grid w-full gap-4 md:grid-cols-2"
+              >
+                {[0, 1].map((index) => (
+                  <motion.div
+                    key={index}
+                    initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...spring.gentle, delay: staggerFastDelay(index) }}
+                  >
+                    {/* Same card as ResultSkeleton, sized to the measured
                       first-card heights (744 mobile deck / 669 md /
                       645 lg / 533 xl featured) — the chrome above it
                       (header, filters, pager) is already rendered. */}
-                  <DeckCardSkeleton className="min-h-[744px] md:min-h-[669px] lg:min-h-[645px] xl:min-h-[533px]" />
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                    <DeckCardSkeleton className="min-h-[744px] md:min-h-[669px] lg:min-h-[645px] xl:min-h-[533px]" />
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-        {items.length === 0 && !streaming ? (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={spring.gentle}
-            className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
-          >
-            <div className="flex w-full flex-col items-start gap-3">
-              <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
-            </div>
-            <motion.button
-              type="button"
-              onClick={adjustAndAskAgain}
-              whileTap={press}
-              transition={spring.snappy}
-              className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          {items.length === 0 && !streaming ? (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={spring.gentle}
+              className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
             >
-              Adjust and ask again
-            </motion.button>
-          </motion.div>
-        ) : filteredEmpty ? (
-          <motion.div
-            role="status"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={spring.gentle}
-            className="flex flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
-          >
-            <p className="text-body font-medium text-ink">
-              No options match
-              {activeProvider ? ` ${activeProvider}` : ""}
-              {activeProvider && activeMaxDeductible !== null ? " with" : ""}
-              {activeMaxDeductible !== null && deductibleMeta
-                ? ` ${deductibleMeta.shortLabel} up to ${activeMaxDeductible === 0 ? "R0" : formatZar(activeMaxDeductible)}`
-                : ""}
-              .
-            </p>
-            <motion.button
-              type="button"
-              onClick={resetAllFilters}
-              whileTap={reducedMotion ? undefined : press}
-              transition={spring.snappy}
-              className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              <div className="flex w-full flex-col items-start gap-3">
+                <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
+              </div>
+              <motion.button
+                type="button"
+                onClick={adjustAndAskAgain}
+                whileTap={press}
+                transition={spring.snappy}
+                className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Adjust and ask again
+              </motion.button>
+            </motion.div>
+          ) : filteredEmpty ? (
+            <motion.div
+              role="status"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={spring.gentle}
+              className="flex flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
             >
-              Reset filters
-            </motion.button>
-          </motion.div>
-        ) : visibleItems.length > 0 ? (
-          <>
-            {inlineAnswer.stacked && !priceSummary && cardCount > 1 && (
-              <p className="text-footnote text-ink-muted">{cardCount} priced options</p>
-            )}
-            {!inlineAnswer.stacked && cardCount > 1 && (
-              <>
-                <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
-                  <Tooltip label="Previous option">
-                    <motion.button
-                      type="button"
-                      onClick={(event) => scrollDeck(-1, event.detail === 0)}
-                      disabled={active <= 0}
-                      aria-label="Previous option"
-                      whileTap={active <= 0 || reducedMotion ? undefined : press}
-                      transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <CaretLeft aria-hidden className="size-4" weight="bold" />
-                    </motion.button>
-                  </Tooltip>
-                  <div aria-hidden className="flex items-center gap-2 px-2 py-2">
-                    {cardCount <= 6 && (
-                      <span className="flex items-center gap-1.5">
-                        {Array.from({ length: cardCount }, (_, index) => {
-                          const isCurrent = index === Math.min(active, cardCount - 1);
-                          return (
-                            <motion.span
-                              key={index}
-                              initial={false}
-                              animate={{
-                                width: isCurrent ? 16 : 6,
-                                opacity: isCurrent ? 1 : 0.35,
-                              }}
-                              transition={reducedMotion ? { duration: 0 } : spring.snappy}
-                              className={`h-1.5 rounded-full ${
-                                isCurrent ? "bg-ink" : "bg-ink-subtle"
-                              }`}
-                            />
-                          );
-                        })}
+              <p className="text-body font-medium text-ink">
+                No options match
+                {activeProvider ? ` ${activeProvider}` : ""}
+                {activeProvider && activeMaxDeductible !== null ? " with" : ""}
+                {activeMaxDeductible !== null && deductibleMeta
+                  ? ` ${deductibleMeta.shortLabel} up to ${activeMaxDeductible === 0 ? "R0" : formatZar(activeMaxDeductible)}`
+                  : ""}
+                .
+              </p>
+              <motion.button
+                type="button"
+                onClick={resetAllFilters}
+                whileTap={reducedMotion ? undefined : press}
+                transition={spring.snappy}
+                className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Reset filters
+              </motion.button>
+            </motion.div>
+          ) : visibleItems.length > 0 ? (
+            <>
+              {inlineAnswer.stacked && !priceSummary && cardCount > 1 && (
+                <p className="text-footnote text-ink-muted">{cardCount} priced options</p>
+              )}
+              {!inlineAnswer.stacked && cardCount > 1 && (
+                <>
+                  <div className="hidden items-center justify-center gap-2.5 @max-[40rem]:flex">
+                    <Tooltip label="Previous option">
+                      <motion.button
+                        type="button"
+                        onClick={(event) => scrollDeck(-1, event.detail === 0)}
+                        disabled={active <= 0}
+                        aria-label="Previous option"
+                        whileTap={active <= 0 || reducedMotion ? undefined : press}
+                        transition={spring.snappy}
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <CaretLeft aria-hidden className="size-4" weight="bold" />
+                      </motion.button>
+                    </Tooltip>
+                    <div aria-hidden className="flex items-center gap-2 px-2 py-2">
+                      {cardCount <= 6 && (
+                        <span className="flex items-center gap-1.5">
+                          {Array.from({ length: cardCount }, (_, index) => {
+                            const isCurrent = index === Math.min(active, cardCount - 1);
+                            return (
+                              <motion.span
+                                key={index}
+                                initial={false}
+                                animate={{
+                                  width: isCurrent ? 16 : 6,
+                                  opacity: isCurrent ? 1 : 0.35,
+                                }}
+                                transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                                className={`h-1.5 rounded-full ${
+                                  isCurrent ? "bg-ink" : "bg-ink-subtle"
+                                }`}
+                              />
+                            );
+                          })}
+                        </span>
+                      )}
+                      <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
+                        <span className="font-medium text-ink">
+                          {Math.min(active + 1, cardCount)}
+                        </span>
+                        <span className="text-ink-subtle">/ {cardCount}</span>
                       </span>
-                    )}
-                    <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
-                      <span className="font-medium text-ink">
-                        {Math.min(active + 1, cardCount)}
-                      </span>
-                      <span className="text-ink-subtle">/ {cardCount}</span>
-                    </span>
+                    </div>
+                    <Tooltip label="Next option">
+                      <motion.button
+                        type="button"
+                        onClick={(event) => scrollDeck(1, event.detail === 0)}
+                        disabled={active >= cardCount - 1}
+                        aria-label="Next option"
+                        whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}
+                        transition={spring.snappy}
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <CaretRight aria-hidden className="size-4" weight="bold" />
+                      </motion.button>
+                    </Tooltip>
                   </div>
-                  <Tooltip label="Next option">
-                    <motion.button
-                      type="button"
-                      onClick={(event) => scrollDeck(1, event.detail === 0)}
-                      disabled={active >= cardCount - 1}
-                      aria-label="Next option"
-                      whileTap={active >= cardCount - 1 || reducedMotion ? undefined : press}
-                      transition={spring.snappy}
-                      className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      <CaretRight aria-hidden className="size-4" weight="bold" />
-                    </motion.button>
-                  </Tooltip>
-                </div>
-                <p className="sr-only" role="status" aria-live="polite">
-                  Option {Math.min(active + 1, cardCount)} of {cardCount}
-                </p>
-              </>
-            )}
-            <StaggerDeck
-              ref={scroller}
-              className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              data-columns={columns}
-              // A single card has nowhere to scroll, so it is not a tab stop.
-              // The deck keeps the focusable group for keyboard scrolling.
-              tabIndex={!inlineAnswer.stacked && cardCount > 1 ? 0 : undefined}
-              role={cardCount > 1 ? "group" : undefined}
-              aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
-              onPointerDown={() => {
-                cancelGlide();
-              }}
-              onTouchStart={() => {
-                cancelGlide();
-              }}
-              onWheel={() => {
-                cancelGlide();
-              }}
-              onKeyDown={(event) => {
-                if (inlineAnswer.stacked || event.target !== event.currentTarget || cardCount <= 1)
-                  return;
-                if (event.key === "ArrowRight") {
-                  event.preventDefault();
-                  scrollDeck(1, true);
-                } else if (event.key === "ArrowLeft") {
-                  event.preventDefault();
-                  scrollDeck(-1, true);
-                } else if (event.key === "Home") {
-                  event.preventDefault();
-                  scrollToIndex(0, true);
-                } else if (event.key === "End") {
-                  event.preventDefault();
-                  scrollToIndex(cardCount - 1, true);
-                }
-              }}
-              onScroll={() => {
-                if (scrollFrame.current !== null) return;
-                scrollFrame.current = window.requestAnimationFrame(() => {
-                  scrollFrame.current = null;
-                  syncDeckMetrics();
-                });
-              }}
-            >
-              {/* popLayout on the wide grid: a filtered-out card leaves the
+                  <p className="sr-only" role="status" aria-live="polite">
+                    Option {Math.min(active + 1, cardCount)} of {cardCount}
+                  </p>
+                </>
+              )}
+              <StaggerDeck
+                ref={scroller}
+                className="result-grid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                data-columns={columns}
+                // A single card has nowhere to scroll, so it is not a tab stop.
+                // The deck keeps the focusable group for keyboard scrolling.
+                tabIndex={!inlineAnswer.stacked && cardCount > 1 ? 0 : undefined}
+                role={cardCount > 1 ? "group" : undefined}
+                aria-label={cardCount > 1 ? heading || "Comparison options" : undefined}
+                onPointerDown={() => {
+                  cancelGlide();
+                }}
+                onTouchStart={() => {
+                  cancelGlide();
+                }}
+                onWheel={() => {
+                  cancelGlide();
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    inlineAnswer.stacked ||
+                    event.target !== event.currentTarget ||
+                    cardCount <= 1
+                  )
+                    return;
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    scrollDeck(1, true);
+                  } else if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    scrollDeck(-1, true);
+                  } else if (event.key === "Home") {
+                    event.preventDefault();
+                    scrollToIndex(0, true);
+                  } else if (event.key === "End") {
+                    event.preventDefault();
+                    scrollToIndex(cardCount - 1, true);
+                  }
+                }}
+                onScroll={() => {
+                  if (scrollFrame.current !== null) return;
+                  scrollFrame.current = window.requestAnimationFrame(() => {
+                    scrollFrame.current = null;
+                    syncDeckMetrics();
+                  });
+                }}
+              >
+                {/* popLayout on the wide grid: a filtered-out card leaves the
                   layout at once (its exit fades over its old slot) while the
                   survivors glide into the gap on their layout spring, and a
                   reorder glides every card to its new slot. Below the grid
                   breakpoint cards carry no layout or exit, so the phone deck
                   keeps swapping instantly as before. */}
-              <AnimatePresence initial={false} mode="popLayout">
-                {keyedVisibleItems.map(({ child, key }, index) => {
-                  // Keep the shared layout owner mounted across breakpoints. Remounting
-                  // a card while its detail sheet is open can steal the shared animation.
-                  const placement = {
-                    "data-featured": index === featuredIndex ? "" : undefined,
-                    "data-lone-last": index === loneLastIndex ? "" : undefined,
-                    "data-lone-cols": index === loneLastIndex ? String(gridColumnCount) : undefined,
-                  };
-                  if (inlineAnswer.stacked)
+                <AnimatePresence initial={false} mode="popLayout">
+                  {keyedVisibleItems.map(({ child, key }, index) => {
+                    // Keep the shared layout owner mounted across breakpoints. Remounting
+                    // a card while its detail sheet is open can steal the shared animation.
+                    const placement = {
+                      "data-featured": index === featuredIndex ? "" : undefined,
+                      "data-lone-last": index === loneLastIndex ? "" : undefined,
+                      "data-lone-cols":
+                        index === loneLastIndex ? String(gridColumnCount) : undefined,
+                    };
+                    if (inlineAnswer.stacked)
+                      return (
+                        <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
+                          <div className="min-w-0" {...(desktopGrid ? placement : {})}>
+                            {child}
+                          </div>
+                        </DeckSlotStaggerProvider>
+                      );
+                    const deckCard = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
+                    // On the phone deck only the card in view is in the tab
+                    // order; the pager and swipe move to the next one, so the
+                    // five cards do not add ten hidden stops before the dock.
+                    const offscreenDeckCard =
+                      gridReady && !desktopGrid && cardCount > 1 && deckCard && index !== active;
                     return (
                       <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                        <div className="min-w-0" {...(desktopGrid ? placement : {})}>
+                        <MobileDeckCard
+                          containerRef={scroller}
+                          index={index}
+                          enabled={!desktopGrid && deckCard}
+                          inert={offscreenDeckCard || undefined}
+                          className="min-w-0"
+                          {...placement}
+                        >
                           {child}
-                        </div>
+                        </MobileDeckCard>
                       </DeckSlotStaggerProvider>
                     );
-                  const deckCard = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
-                  // On the phone deck only the card in view is in the tab
-                  // order; the pager and swipe move to the next one, so the
-                  // five cards do not add ten hidden stops before the dock.
-                  const offscreenDeckCard =
-                    gridReady && !desktopGrid && cardCount > 1 && deckCard && index !== active;
-                  return (
-                    <DeckSlotStaggerProvider key={key} slotIndex={repeatSection ? null : index}>
-                      <MobileDeckCard
-                        containerRef={scroller}
-                        index={index}
-                        enabled={!desktopGrid && deckCard}
-                        inert={offscreenDeckCard || undefined}
-                        className="min-w-0"
-                        {...placement}
-                      >
-                        {child}
-                      </MobileDeckCard>
-                    </DeckSlotStaggerProvider>
-                  );
-                })}
-              </AnimatePresence>
-            </StaggerDeck>
-          </>
-        ) : null}
-      </section>
-    </DeckRegistrationProvider>
+                  })}
+                </AnimatePresence>
+              </StaggerDeck>
+            </>
+          ) : null}
+          {compareEnabled && (
+            <PlanCompareDrawer
+              open={compareOpen}
+              onClose={() => setCompareOpen(false)}
+              selectedPlans={selectedComparePlans}
+              availablePlans={comparePool}
+              initialCadence={showingAnnual ? "annual" : "monthly"}
+              onRemove={removeCompare}
+              onAdd={addCompare}
+              onClear={clearCompare}
+              returnFocus={() => compareOpenerRef.current}
+            />
+          )}
+        </section>
+      </DeckRegistrationProvider>
+    </DeckCompareProvider>
   );
 }

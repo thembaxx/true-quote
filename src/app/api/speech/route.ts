@@ -46,8 +46,26 @@ export async function POST(request: Request) {
   const guard = guardPostRequest(request);
   if (guard) return guard;
 
-  if (!limiter.allow(clientIp(request.headers)).allowed || !globalLimit.allow("speech").allowed)
-    return reject(429);
+  const clientDecision = limiter.allow(clientIp(request.headers));
+  if (!clientDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: {
+        ...noStore,
+        "Retry-After": String(Math.ceil(clientDecision.retryAfterMs / 1000)),
+      },
+    });
+  }
+  const globalDecision = globalLimit.allow("speech");
+  if (!globalDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: {
+        ...noStore,
+        "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)),
+      },
+    });
+  }
   const body = await readJsonWithLimit(request, 24000);
   if (body.status !== "ok") return reject(body.status === "too-large" ? 413 : 400);
   const {
@@ -73,6 +91,18 @@ export async function POST(request: Request) {
   const units = provider === "azure" ? escaped.length : text.length;
   // Keep the original Azure month keys so existing reservations still count.
   const month = (provider === "azure" ? "" : provider + ":") + new Date().toISOString().slice(0, 7);
+  let reservedUnits = 0;
+  const refund = () => {
+    if (!reservedUnits) return;
+    try {
+      store()
+        .prepare("UPDATE speech_usage SET used = MAX(0, used - ?) WHERE month = ?")
+        .run(reservedUnits, month);
+      reservedUnits = 0;
+    } catch {
+      /* Best-effort quota refund on upstream failure. */
+    }
+  };
   try {
     if (units > settings.limit) return reject(429);
     const reserved = store()
@@ -80,6 +110,7 @@ export async function POST(request: Request) {
   ON CONFLICT(month) DO UPDATE SET used=used+excluded.used WHERE used+excluded.used<=?`)
       .run(month, units, settings.limit);
     if (!reserved.changes) return reject(429);
+    reservedUnits = units;
     const init: RequestInit = {
       method: "POST",
       redirect: "error",
@@ -117,7 +148,10 @@ export async function POST(request: Request) {
           }),
         },
       );
-      if (!response.ok) return reject(502);
+      if (!response.ok) {
+        refund();
+        return reject(502);
+      }
       const data = (await response.json()) as {
         steps?: { type: string; content?: { type: string; data?: string }[] }[];
       };
@@ -125,14 +159,19 @@ export async function POST(request: Request) {
         ?.filter((s) => s.type === "model_output")
         .flatMap((s) => s.content ?? [])
         .findLast((c) => c.type === "audio")?.data;
-      if (typeof audio !== "string") return reject(502);
+      if (typeof audio !== "string") {
+        refund();
+        return reject(502);
+      }
       const wave = Buffer.from(audio, "base64");
       if (
         wave.length <= 44 ||
         wave.toString("ascii", 0, 4) !== "RIFF" ||
         wave.toString("ascii", 8, 12) !== "WAVE"
-      )
+      ) {
+        refund();
         return reject(502);
+      }
       return new Response(wave, { headers: { ...noStore, "Content-Type": "audio/wav" } });
     }
     if (provider === "elevenlabs") {
@@ -145,6 +184,7 @@ export async function POST(request: Request) {
             body: JSON.stringify({ text, model_id: "eleven_v3" }),
           },
         ),
+        refund,
       );
     }
     const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${voice.slice(0, 5)}"><voice name="${voice}">${escaped}</voice></speak>`;
@@ -161,13 +201,16 @@ export async function POST(request: Request) {
         body: ssml,
       },
     );
-    return mp3(response);
+    return mp3(response, refund);
   } catch {
+    refund();
     return reject(503);
   }
 }
-function mp3(response: Response) {
-  if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/"))
+function mp3(response: Response, refund: () => void) {
+  if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/")) {
+    refund();
     return reject(502);
+  }
   return new Response(response.body, { headers: { ...noStore, "Content-Type": "audio/mpeg" } });
 }

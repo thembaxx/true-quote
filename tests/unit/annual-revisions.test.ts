@@ -98,4 +98,26 @@ describe("annual revision claims", () => {
       false,
     );
   });
+
+  it("recreates annual_requests cleanly on a new DATA_DIR store after closeStore()", async () => {
+    const freshDir = await mkdtemp(join(tmpdir(), "annual-revisions-fresh-"));
+    try {
+      closeStore();
+      vi.stubEnv("DATA_DIR", freshDir);
+      expect(annualProvenance("missing-turn")).toBeNull();
+      const { openRunJournal } = await import("@/lib/runs");
+      const first = await openRunJournal("same-chat", { startRetention: false });
+      await first.push({ type: "start", messageId: "turn-fresh-1" });
+      await first.abort();
+      // Slot is released even after abort, so reopening works cleanly.
+      const second = await openRunJournal("same-chat", { startRetention: false });
+      await second.push({ type: "start", messageId: "turn-fresh-2" });
+      const turn = await second.end();
+      expect(turn?.turnId).toBe("turn-fresh-2");
+    } finally {
+      closeStore();
+      vi.stubEnv("DATA_DIR", dir);
+      await rm(freshDir, { force: true, recursive: true });
+    }
+  });
 });

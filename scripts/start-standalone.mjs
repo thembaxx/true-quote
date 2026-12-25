@@ -67,7 +67,16 @@ const child = spawn(process.execPath, [entry], {
   stdio: "inherit",
   env: { ...process.env, PORT: port, HOSTNAME: hostname },
 });
+let shuttingDown = false;
 for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, () => child.kill(signal));
+  process.on(signal, () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    child.kill(signal);
+    const timer = setTimeout(() => {
+      if (child.exitCode === null) child.kill("SIGKILL");
+    }, 10_000);
+    timer.unref();
+  });
 }
 child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));

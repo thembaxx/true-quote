@@ -1,14 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Copy } from "@phosphor-icons/react";
 import { z } from "zod";
 import { CatchBlock } from "@/components/cards/CardExtras";
 import { DecisionBudget } from "@/components/DecisionBudget";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Select } from "@/components/ui/Select";
 import { formatZar } from "@/lib/engine/money";
-import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  duration,
+  ease,
+  press,
+  spring,
+} from "@/lib/motion";
+import { householdShareText } from "@/lib/share-plan";
 import type { HouseholdChoices, prepareHouseholdSwitches } from "@/lib/household-switching";
 
 const category = z.enum(["medical", "insurance", "credit"]);
@@ -59,6 +69,14 @@ export function HouseholdDecision({
   const reduce = useAppReducedMotion();
   const [switches, setSwitches] = useState<SwitchState>({ status: "idle" });
   const [choices, setChoices] = useState<HouseholdChoices>({});
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
   async function loadAlternatives() {
     setSwitches({ status: "loading" });
     try {
@@ -224,17 +242,99 @@ export function HouseholdDecision({
           </p>
         )}
       </div>
-      {switches.status === "ready" && (
-        <button
+      <div className="flex flex-wrap items-center gap-3">
+        {switches.status === "ready" && (
+          <button
+            type="button"
+            className={button}
+            aria-disabled={!adjusted}
+            onClick={() => {
+              if (adjusted) setChoices({});
+            }}
+          >
+            Reset to original options
+          </button>
+        )}
+        <motion.button
           type="button"
-          className={button}
-          aria-disabled={!adjusted}
-          onClick={() => {
-            if (adjusted) setChoices({});
+          whileTap={reduce ? undefined : press}
+          transition={spring.snappy}
+          className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          onClick={async () => {
+            const text = householdShareText({
+              parts: selection.parts,
+              unpriced: output.unpriced,
+              monthlyTotalZar: selection.monthlyTotalZar,
+              annualTotalZar: selection.annualTotalZar,
+            });
+            let ok = false;
+            try {
+              if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+              }
+            } catch {
+              ok = false;
+            }
+            if (!ok) {
+              try {
+                const area = document.createElement("textarea");
+                area.value = text;
+                area.setAttribute("readonly", "");
+                area.className = "sr-only";
+                document.body.appendChild(area);
+                area.select();
+                ok = document.execCommand("copy");
+                area.remove();
+              } catch {
+                ok = false;
+              }
+            }
+            setCopyState(ok ? "copied" : "failed");
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+            copyTimerRef.current = setTimeout(() => setCopyState("idle"), 2400);
           }}
         >
-          Reset to original options
-        </button>
+          <AnimatePresence mode="wait" initial={false}>
+            {copyState === "copied" ? (
+              <motion.span
+                key="copied"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
+                className="inline-flex"
+              >
+                <Check aria-hidden className="size-4 text-verify" weight="bold" />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="copy"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
+                className="inline-flex"
+              >
+                <Copy aria-hidden className="size-4" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+          <span>
+            {copyState === "copied"
+              ? "Summary copied"
+              : copyState === "failed"
+                ? "Could not copy summary"
+                : "Copy household summary"}
+          </span>
+        </motion.button>
+      </div>
+      {copyState !== "idle" && (
+        <p role="status" className="text-footnote text-ink-muted">
+          {copyState === "copied"
+            ? "Copied catches and 12-month totals. Private notes and household details were left out."
+            : "Clipboard access was blocked. Select the figures above to copy them."}
+        </p>
       )}
       <p className="text-ink-muted">
         The 12-month view includes expected medical care costs, assumes no insurance claims, and

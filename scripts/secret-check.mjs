@@ -9,7 +9,7 @@
 // `pnpm check`).
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -60,12 +60,41 @@ export async function run() {
     if (!ok) problems.push(`fixture failed: ${name}`);
   }
 
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  })
-    .split("\0")
-    .filter(Boolean);
+  const listFilesFallback = (dir = ROOT, prefix = "") => {
+    const out = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (
+        entry.name === "node_modules" ||
+        entry.name === ".next" ||
+        entry.name === ".git" ||
+        entry.name === ".aistudio" ||
+        entry.name === ".data" ||
+        entry.name === "test-results" ||
+        entry.name === ".e2e" ||
+        entry.name === "out" ||
+        entry.name === "build" ||
+        entry.name === ".tear-failures"
+      ) {
+        continue;
+      }
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) out.push(...listFilesFallback(join(dir, entry.name), rel));
+      else out.push(rel);
+    }
+    return out;
+  };
+  let files;
+  try {
+    files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\0")
+      .filter(Boolean);
+  } catch {
+    files = listFilesFallback();
+  }
 
   for (const relative of files) {
     cases += 1;

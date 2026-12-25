@@ -85,10 +85,11 @@ export function ProviderTile({
   const { box, text } = TILE_CLASSES[size];
   // A logo that fails to load (missing asset, refused fetch) must never
   // leave a blank or broken tile: fall back to the monogram, which is
-  // drawn locally and cannot fail.
-  const [imgFailed, setImgFailed] = useState(false);
+  // drawn locally and cannot fail. Keyed by logo path so a new provider
+  // rendered in the same slot tries its own logo instead of staying stuck.
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
-  if (logo && !imgFailed) {
+  if (logo && failedLogo !== logo) {
     const aspect = providerLogoAspect(name);
     return (
       <motion.span
@@ -100,13 +101,14 @@ export function ProviderTile({
       >
         {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
         <img
+          key={logo}
           src={logo}
           alt=""
           draggable={false}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           decoding="async"
-          onError={() => setImgFailed(true)}
+          onError={() => setFailedLogo(logo)}
           className={`h-full w-full object-contain ${LOGO_IMG_PADDING[size]}`}
         />
       </motion.span>

@@ -489,11 +489,11 @@ export async function openRunJournal(
   chatId: string,
   options: RunJournalOptions = {},
 ): Promise<RunJournal> {
-  if (activeJournals.has(chatId)) {
+  const file = streamFile(chatId);
+  if (activeJournals.has(file)) {
     throw new Error("A run is already in progress for this comparison.");
   }
-  activeJournals.add(chatId);
-  const file = streamFile(chatId);
+  activeJournals.add(file);
   let handle: Awaited<ReturnType<typeof open>>;
   let journalIno = 0;
   try {
@@ -509,7 +509,7 @@ export async function openRunJournal(
     handle = await open(file, "w", 0o600);
     journalIno = (await handle.stat()).ino;
   } catch (error) {
-    activeJournals.delete(chatId);
+    activeJournals.delete(file);
     throw error;
   }
 
@@ -542,51 +542,14 @@ export async function openRunJournal(
       return buffer.length >= FLUSH_BYTES ? flush() : writing;
     },
     async end() {
-      await flush();
-      await handle.write("data: [DONE]\n\n", null, "utf8");
-      closed = true;
-      await handle.close();
-      // Erasure unlinks the journal file mid-run; finishing afterwards must not resurrect
-      // it (the .done marker, or the turn and event rows) for a chat already erased. The
-      // inode check catches replacement too, where the platform reports one.
-      let erased = false;
       try {
-        const now = await stat(file);
-        erased = journalIno !== 0 && now.ino !== 0 && now.ino !== journalIno;
-      } catch {
-        erased = true;
-      }
-      activeJournals.delete(chatId);
-      if (erased) return null;
-      await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
-
-      const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
-      if (!turn) return null;
-      // The live route binds the claimed request to the generated message id.
-      // Replaying its disk journal must never claim or rebind a revision.
-      commitTurn(turn);
-      return turn;
-    },
-    async abort() {
-      // Nothing buffered is worth keeping, and the handle must not outlive the run.
-      const wasClosed = closed;
-      buffer = "";
-      await writing.catch(() => {});
-      if (!closed) {
+        await flush();
+        await handle.write("data: [DONE]\n\n", null, "utf8");
         closed = true;
-        await handle.close().catch(() => {});
-      }
-      // Ownership of the chat slot is released only after cleanup below:
-      // releasing it before the stat/commit wait would let a reopened
-      // journal truncate this same stream file (same inode) and then have
-      // its file removed by this abort.
-      // Journal ratchet (plan 037): a cut-short turn must not vanish from the
-      // record, or failed turns understate the revert rate and never become
-      // grounding fixtures. Record it as a failed, aborted turn, unless the
-      // chat was erased mid-run (the inode check end() uses): an erased chat
-      // stays erased, turn row included.
-      if (!wasClosed && evidence.turnId !== null) {
-        releaseAnnualTurn(evidence.turnId, chatId);
+        await handle.close();
+        // Erasure unlinks the journal file mid-run; finishing afterwards must not resurrect
+        // it (the .done marker, or the turn and event rows) for a chat already erased. The
+        // inode check catches replacement too, where the platform reports one.
         let erased = false;
         try {
           const now = await stat(file);
@@ -594,21 +557,68 @@ export async function openRunJournal(
         } catch {
           erased = true;
         }
-        if (!erased) {
-          evidence.aborted = true;
-          const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
-          if (turn) {
-            try {
-              commitTurn(turn);
-            } catch (error) {
-              console.error("run journal abort record failed", error);
+        if (erased) return null;
+        await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
+
+        const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
+        if (!turn) return null;
+        // The live route binds the claimed request to the generated message id.
+        // Replaying its disk journal must never claim or rebind a revision.
+        commitTurn(turn);
+        return turn;
+      } finally {
+        activeJournals.delete(file);
+      }
+    },
+    async abort() {
+      try {
+        // Nothing buffered is worth keeping, and the handle must not outlive the run.
+        const wasClosed = closed;
+        buffer = "";
+        await writing.catch(() => {});
+        if (!closed) {
+          closed = true;
+          await handle.close().catch(() => {});
+        }
+        // Ownership of the chat slot is released only after cleanup below:
+        // releasing it before the stat/commit wait would let a reopened
+        // journal truncate this same stream file (same inode) and then have
+        // its file removed by this abort.
+        // Journal ratchet (plan 037): a cut-short turn must not vanish from the
+        // record, or failed turns understate the revert rate and never become
+        // grounding fixtures. Record it as a failed, aborted turn, unless the
+        // chat was erased mid-run (the inode check end() uses): an erased chat
+        // stays erased, turn row included.
+        if (!wasClosed && evidence.turnId !== null) {
+          try {
+            releaseAnnualTurn(evidence.turnId, chatId);
+          } catch (error) {
+            console.error("run journal annual release failed", error);
+          }
+          let erased = false;
+          try {
+            const now = await stat(file);
+            erased = journalIno !== 0 && now.ino !== 0 && now.ino !== journalIno;
+          } catch {
+            erased = true;
+          }
+          if (!erased) {
+            evidence.aborted = true;
+            const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
+            if (turn) {
+              try {
+                commitTurn(turn);
+              } catch (error) {
+                console.error("run journal abort record failed", error);
+              }
             }
           }
         }
+        await rm(file, { force: true }).catch(() => {});
+        await rm(doneFile(chatId), { force: true }).catch(() => {});
+      } finally {
+        activeJournals.delete(file);
       }
-      await rm(file, { force: true }).catch(() => {});
-      await rm(doneFile(chatId), { force: true }).catch(() => {});
-      activeJournals.delete(chatId);
     },
   };
 }

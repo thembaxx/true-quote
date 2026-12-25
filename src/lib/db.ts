@@ -35,6 +35,7 @@ const SCHEMA = `
     at INTEGER NOT NULL,
     body TEXT NOT NULL
   );
+  CREATE INDEX IF NOT EXISTS turns_chat_id ON turns (chat_id);
 
   CREATE TABLE IF NOT EXISTS decisions (
     id TEXT NOT NULL,
@@ -45,9 +46,37 @@ const SCHEMA = `
     PRIMARY KEY (id, type)
   );
   CREATE UNIQUE INDEX IF NOT EXISTS decisions_reference ON decisions (reference);
+
+  CREATE TABLE IF NOT EXISTS annual_requests (
+    chat_id TEXT NOT NULL,
+    source_turn TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    pair_a TEXT NOT NULL,
+    pair_b TEXT NOT NULL,
+    result_turn TEXT,
+    PRIMARY KEY (chat_id, source_turn, revision),
+    UNIQUE (chat_id, request_id)
+  );
 `;
 
 let database: DatabaseSync | null = null;
+let shutdownHookInstalled = false;
+
+function installShutdownCheckpoint(): void {
+  if (shutdownHookInstalled || typeof process === "undefined") return;
+  shutdownHookInstalled = true;
+  const checkpoint = () => {
+    if (!database) return;
+    try {
+      database.exec("PRAGMA wal_checkpoint(PASSIVE)");
+    } catch {
+      // Best-effort flush during shutdown; SQLite WAL recovers cleanly on restart.
+    }
+  };
+  process.once("SIGTERM", checkpoint);
+  process.once("SIGINT", checkpoint);
+}
 
 /** Opens the store once per process, creating the schema if needed. */
 export function store(): DatabaseSync {
@@ -75,12 +104,18 @@ export function store(): DatabaseSync {
   }
 
   database = opened;
+  installShutdownCheckpoint();
   return opened;
 }
 
 /** Releases the file handle. Checks use it before deleting a throwaway directory. */
 export function closeStore(): void {
   if (!database) return;
+  try {
+    database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  } catch {
+    // Closing a read-only or busy store must not fail teardown.
+  }
   database.close();
   database = null;
 }

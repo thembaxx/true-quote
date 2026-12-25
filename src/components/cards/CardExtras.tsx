@@ -294,11 +294,14 @@ export function CatchBlock({
               type="button"
               aria-expanded={catchExpanded}
               aria-controls={catchId}
-              className="-my-2.5 text-left inline-flex min-h-11 items-center gap-1 text-footnote font-medium text-ink-muted sm:hidden"
+              className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-left text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
               onClick={toggleCatch}
             >
               {catchExpanded ? "Show less" : "See all conditions"}
-              <CaretDown aria-hidden className="shrink-0" />
+              <CaretDown
+                aria-hidden
+                className={`size-4 shrink-0 transition-transform duration-micro ease-ui ${catchExpanded ? "rotate-180" : ""}`}
+              />
             </button>
           )}
         </div>
@@ -339,10 +342,13 @@ export function CatchBlock({
                   ? `Show less of the conditions for ${provider} ${name}`
                   : `See all conditions for ${provider} ${name}`
               }
-              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control text-footnote font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control px-1.5 text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {catchExpanded ? "Show less" : <span>See all conditions</span>}
-              <CaretDown aria-hidden className="size-4 shrink-0" />
+              <CaretDown
+                aria-hidden
+                className={`size-4 shrink-0 transition-transform duration-micro ease-ui ${catchExpanded ? "rotate-180" : ""}`}
+              />
             </button>
           )}
         </div>

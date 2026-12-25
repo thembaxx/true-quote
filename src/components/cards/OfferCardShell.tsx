@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight } from "@phosphor-icons/react";
+import { CaretRight, Check, Scales } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";
@@ -19,9 +19,11 @@ import { useOfferDetail } from "@/components/offer-detail-context";
 import { useStreaming } from "@/components/streaming-context";
 import {
   useDeckCadence,
+  useDeckCompare,
   useDeckEntranceDelay,
   useDeckLayoutTransitions,
   useDeckRegistration,
+  useDeckRows,
 } from "@/components/deck-context";
 import { productSource } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
@@ -186,7 +188,32 @@ export function OfferCardShell({
   const annualFigure = annualZar ?? annualPremiumZar;
   const source = productSource(category, productId);
   const cadenceMode = useDeckCadence();
+  const deckRows = useDeckRows();
+  const compare = useDeckCompare();
+  const isCompared = compare.selectedIds.includes(productId);
+  const compareBlocked = !isCompared && compare.atLimit;
   const showAnnual = cadenceMode === "annual" && annualFigure !== undefined;
+  const priceDeltaLine = (() => {
+    const peers = deckRows.filter((row) => row.category === category);
+    if (peers.length < 2) return null;
+    const comparableAnnual = showAnnual && peers.every((row) => row.annualFigureZar !== undefined);
+    const valueOf = (row: (typeof peers)[number]) =>
+      comparableAnnual ? (row.annualFigureZar as number) : row.monthlyZar;
+    const selfValue = comparableAnnual ? (annualFigure as number) : monthlyZar;
+    const period = comparableAnnual ? "year" : "month";
+    const sorted = peers.map(valueOf).sort((a, b) => a - b);
+    const lowest = sorted[0];
+    const diffFromLowest = Math.round((selfValue - lowest) * 100) / 100;
+    if (diffFromLowest > 0) {
+      return `${formatZar(diffFromLowest)} / ${period} more than lowest here`;
+    }
+    const nextHigher = sorted.find((value) => value > lowest);
+    if (nextHigher !== undefined) {
+      const gap = Math.round((nextHigher - lowest) * 100) / 100;
+      return `Lowest here · ${formatZar(gap)} / ${period} less than next`;
+    }
+    return `Same ${comparableAnnual ? "annual" : "monthly"} price across options`;
+  })();
   // Widgets the row earned: figures they already show are not repeated as
   // attribute rows beneath them (the detail sheet still lists every row).
   const kinds = cardWidgetKinds(card);
@@ -205,6 +232,31 @@ export function OfferCardShell({
     ...(annualFigure !== undefined ? { annualFigureZar: annualFigure } : {}),
     ...(excessZar !== undefined ? { excessZar } : {}),
     ...(admissionCopayZar !== undefined ? { admissionCopayZar } : {}),
+    ...(tier !== undefined ? { tier } : {}),
+    ...(annualPremiumZar !== undefined ? { annualPremiumZar } : {}),
+    ...(annualZar !== undefined ? { annualZar } : {}),
+    ...(totalCostZar !== undefined ? { totalCostZar } : {}),
+    ...(annualRatePct !== undefined ? { annualRatePct } : {}),
+    ...(monthlyInstalmentZar !== undefined ? { monthlyInstalmentZar } : {}),
+    ...(monthlyServiceFeeZar !== undefined ? { monthlyServiceFeeZar } : {}),
+    ...(monthlyCreditLifeZar !== undefined ? { monthlyCreditLifeZar } : {}),
+    ...(initiationFeeZar !== undefined ? { initiationFeeZar } : {}),
+    ...(lateJoinerPenaltyPct !== undefined ? { lateJoinerPenaltyPct } : {}),
+    ...(lateJoinerPenaltyZar !== undefined ? { lateJoinerPenaltyZar } : {}),
+    ...(totalRepayableZar !== undefined ? { totalRepayableZar } : {}),
+    ...(monthsToSettle !== undefined ? { monthsToSettle } : {}),
+    ...(monthlyFeeZar !== undefined ? { monthlyFeeZar } : {}),
+    ...(minLimitZar !== undefined ? { minLimitZar } : {}),
+    ...(maxLimitZar !== undefined ? { maxLimitZar } : {}),
+    ...(gpCopayZar !== undefined ? { gpCopayZar } : {}),
+    ...(specialistCopayZar !== undefined ? { specialistCopayZar } : {}),
+    ...(dayToDayNote !== undefined ? { dayToDayNote } : {}),
+    ...(waitingPeriodNote !== undefined ? { waitingPeriodNote } : {}),
+    ...(gpCoverPct !== undefined ? { gpCoverPct } : {}),
+    ...(specialistCoverPct !== undefined ? { specialistCoverPct } : {}),
+    ...(dayClinicCoverPct !== undefined ? { dayClinicCoverPct } : {}),
+    ...(admissionCoverPct !== undefined ? { admissionCoverPct } : {}),
+    ...(chronicMedsCoverPct !== undefined ? { chronicMedsCoverPct } : {}),
   });
   // Phone decks are summary-only (globals.css hides `[data-card-more]`
   // under 40rem; the detail sheet carries those lines); wider surfaces
@@ -326,6 +378,9 @@ export function OfferCardShell({
             cadence={showAnnual ? "/ year" : "/ month"}
             caption={heroCaption}
           />
+          {priceDeltaLine && (
+            <p className="mt-1.5 text-caption text-ink-muted tabular-nums">{priceDeltaLine}</p>
+          )}
         </div>
         {/* The budget verdict sits with the figure it judges, before the
             widgets and cost rows, so the phone glance is catch, figure,
@@ -481,7 +536,7 @@ export function OfferCardShell({
       </div>
       <ProvenanceLine productId={productId} className="mt-3.5" />
 
-      <div data-card-action="" className="mt-4">
+      <div data-card-action="" className={`mt-4 ${compare.enabled ? "flex gap-2" : ""}`}>
         <motion.button
           type="button"
           onClick={open}
@@ -494,18 +549,47 @@ export function OfferCardShell({
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
           aria-label={`${actionLabel} for ${provider} ${name} and shortlist`}
-          className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`group inline-flex min-h-12 ${compare.enabled ? "min-w-0 flex-1" : "w-full"} items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
               : "border-transparent bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70"
           }`}
         >
-          {actionLabel}
+          <span className="truncate">{actionLabel}</span>
           <CaretRight
             aria-hidden
-            className="size-4 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+            className="size-4 shrink-0 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
           />
         </motion.button>
+        {compare.enabled && (
+          <motion.button
+            type="button"
+            aria-pressed={isCompared}
+            aria-label={
+              isCompared
+                ? `Remove ${provider} ${name} from side-by-side comparison`
+                : compareBlocked
+                  ? `Comparison limit of ${compare.maxCompare} plans reached`
+                  : `Add ${provider} ${name} to side-by-side comparison`
+            }
+            disabled={compareBlocked}
+            whileTap={reduce || compareBlocked ? undefined : press}
+            transition={spring.snappy}
+            onClick={() => compare.toggleCompare(productId)}
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+              isCompared
+                ? "border-accent bg-accent-soft text-accent"
+                : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+            }`}
+          >
+            {isCompared ? (
+              <Check aria-hidden className="size-4 shrink-0" weight="bold" />
+            ) : (
+              <Scales aria-hidden className="size-4 shrink-0" />
+            )}
+            <span>{isCompared ? "Comparing" : "Compare"}</span>
+          </motion.button>
+        )}
       </div>
     </motion.article>
   );

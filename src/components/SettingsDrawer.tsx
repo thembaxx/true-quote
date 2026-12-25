@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpeakerHigh, Stop } from "@phosphor-icons/react";
 import { Segmented } from "@/components/ui/Segmented";
@@ -7,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { Slider } from "@/components/ui/Slider";
 import { Toggle } from "@/components/ui/Toggle";
 import { Button } from "@/components/ui/Button";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { useVoice } from "@/components/Voice";
 import { useDisplaySettings, useSettings } from "@/lib/settings";
@@ -47,21 +49,41 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   const [providers, setProviders] = useState<Provider[] | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [note, setNote] = useState("");
+  const [privacyStatus, setPrivacyStatus] = useState("");
   const player = useRef<ReturnType<typeof startPlayback> | null>(null);
 
   useEffect(() => {
+    if (!open || providers !== null) return;
     const controller = new AbortController();
     void fetch("/api/speech", { signal: controller.signal, cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) =>
-        setProviders(
-          Object.keys(cloudVoices)
-            .filter((p) => data.providers?.includes(p) || p === "device")
-            .map((p) => p as Provider),
-        ),
-      )
-      .catch(() => setProviders(["device"]));
+      .then((r) => (r.ok ? r.json() : { providers: [] }))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const allowed = Array.isArray(data.providers) ? data.providers : [];
+        setProviders([
+          "device",
+          ...(Object.keys(cloudVoices).filter((p) => allowed.includes(p)) as Provider[]),
+        ]);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setProviders(["device"]);
+      });
     return () => controller.abort();
+  }, [open, providers]);
+
+  useEffect(() => {
+    if (!open && player.current) {
+      player.current.stop();
+      player.current = null;
+      setPreviewing(false);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      player.current?.stop();
+      player.current = null;
+    };
   }, []);
 
   const saveVoice = useCallback(
@@ -244,30 +266,65 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
           )}
 
           {tab === "privacy" && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <Toggle
                 checked={prefs.contactConsentDefault}
                 onChange={() => setPref("contactConsentDefault", !prefs.contactConsentDefault)}
                 label="Allow contact by default"
                 description="Opt-in. Contact never gates a comparison."
               />
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  const quotes = readSavedQuotes(window.localStorage);
-                  downloadText("quotes.json", "application/json", JSON.stringify(quotes, null, 2));
-                }}
-              >
-                Export my data
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  clearAllSavedQuotes();
-                }}
-              >
-                Delete saved quotes
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const quotes = readSavedQuotes(window.localStorage);
+                    downloadText(
+                      "quotes.json",
+                      "application/json",
+                      JSON.stringify(quotes, null, 2),
+                    );
+                    setPrivacyStatus(
+                      `Exported ${quotes.length} ${quotes.length === 1 ? "saved quote" : "saved quotes"}.`,
+                    );
+                  }}
+                >
+                  Export my data
+                </Button>
+                <HoldToConfirmButton
+                  ariaLabel="Hold to delete all saved quotes from this device"
+                  idleLabel="Delete saved quotes"
+                  holdingLabel="Keep holding…"
+                  confirmedLabel="Deleted"
+                  dialogTitle="Delete all saved quotes?"
+                  dialogDescription="This removes every saved quote stored in this browser. Your current tab conversation stays until you start a new comparison."
+                  dialogConfirmLabel="Delete saved quotes"
+                  onConfirm={() => {
+                    const count = readSavedQuotes(window.localStorage).length;
+                    clearAllSavedQuotes();
+                    setPrivacyStatus(
+                      count > 0
+                        ? `Deleted ${count} ${count === 1 ? "saved quote" : "saved quotes"} from this device.`
+                        : "There were no saved quotes to delete.",
+                    );
+                  }}
+                />
+              </div>
+              {privacyStatus && (
+                <p role="status" className="text-footnote text-ink-muted">
+                  {privacyStatus}
+                </p>
+              )}
+              <p className="text-footnote text-ink-muted">
+                Read how QuoteDesk handles your details in the{" "}
+                <Link
+                  href="/privacy"
+                  onClick={onClose}
+                  className="font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
           )}
 

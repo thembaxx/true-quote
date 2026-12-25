@@ -10,6 +10,7 @@ services:
         # legal pages and PDF schedule. Rebuild after changing it.
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
         NEXT_PUBLIC_CONTACT_PHONE: ${NEXT_PUBLIC_CONTACT_PHONE:-}
+        REQUIRE_CONTACT_EMAIL: ${REQUIRE_CONTACT_EMAIL:-0}
     ports:
       - "3000:3000"
     environment:
@@ -29,6 +30,16 @@ services:
       REVERT_PAUSE_WINDOW: ${REVERT_PAUSE_WINDOW:-}
     volumes:
       - truequote-data:/data
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2
+    stop_grace_period: 15s
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]

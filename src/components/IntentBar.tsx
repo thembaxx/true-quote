@@ -993,59 +993,62 @@ export function IntentBar({
               </div>
             </Disclosure>
           )}
-          {reply && (
-            <motion.div
-              key={reply.provider + reply.name + reply.field}
-              initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-              className="rounded-input bg-shell px-3 shadow-rest"
-            >
-              <div className="flex items-center gap-2">
-                <div id={referenceId} role="status" className="my-2 min-w-0 flex-1">
-                  <p className="truncate text-callout font-medium text-ink">
-                    {reply.provider}, {reply.name}
-                  </p>
-                  <p className="line-clamp-2 text-callout text-ink-muted">
-                    {reply.field}
-                    {reply.value && ", " + reply.value}
-                  </p>
+          <AnimatePresence initial={false}>
+            {reply && (
+              <motion.div
+                key={reply.provider + reply.name + reply.field}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
+                className="rounded-input bg-shell px-3 shadow-rest"
+              >
+                <div className="flex items-center gap-2">
+                  <div id={referenceId} role="status" className="my-2 min-w-0 flex-1">
+                    <p className="truncate text-callout font-medium text-ink">
+                      {reply.provider}, {reply.name}
+                    </p>
+                    <p className="line-clamp-2 text-callout text-ink-muted">
+                      {reply.field}
+                      {reply.value && ", " + reply.value}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove reply reference"
+                    className="grid size-11 shrink-0 place-items-center rounded-control text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-95 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      setReply(null);
+                      fieldRef.current?.focus();
+                    }}
+                  >
+                    <X aria-hidden />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Remove reply reference"
-                  className="grid size-11 place-items-center text-ink"
-                  onClick={() => {
-                    setReply(null);
-                    fieldRef.current?.focus();
-                  }}
-                >
-                  <X aria-hidden />
-                </button>
-              </div>
-              {!value.trim() && (
-                <div className="flex gap-3 overflow-x-auto">
-                  {[
-                    "Explain this simply.",
-                    "How do the other options compare?",
-                    "What are the questions to ask the provider?",
-                  ].map((q) => (
-                    <button
-                      type="button"
-                      key={q}
-                      className="min-h-11 shrink-0 text-callout font-medium text-ink"
-                      onClick={() => {
-                        setValue(q);
-                        fieldRef.current?.focus();
-                      }}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          )}
+                {!value.trim() && (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {[
+                      "Explain this simply.",
+                      "How do the other options compare?",
+                      "What are the questions to ask the provider?",
+                    ].map((q) => (
+                      <button
+                        type="button"
+                        key={q}
+                        className="min-h-11 shrink-0 rounded-control px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        onClick={() => {
+                          setValue(q);
+                          fieldRef.current?.focus();
+                        }}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
           {house && !value && !reply && !busy && dock === "inline" && (
             <button
               type="button"
@@ -1140,9 +1143,13 @@ export function IntentBar({
             </Disclosure>
           )}
           {restoredDraft && value === restoredDraft && !busy && (
-            <div
+            <motion.div
+              key="restored-draft"
               role="status"
               data-draft-restored=""
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: duration.micro, ease: ease.out }}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-input border border-line bg-inset px-3 py-1.5 text-footnote text-ink"
             >
               <span className="min-w-0 text-pretty">
@@ -1150,7 +1157,7 @@ export function IntentBar({
               </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-control px-2 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   stopFill();
                   setValue("");
@@ -1165,7 +1172,7 @@ export function IntentBar({
               >
                 Clear draft
               </button>
-            </div>
+            </motion.div>
           )}
           <Sheet
             open={studio && !live}

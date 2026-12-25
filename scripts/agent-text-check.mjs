@@ -357,12 +357,40 @@ export async function run() {
   }
 
   // 7. Docs name the package manager the repo actually pins.
-  const trackedDocs = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
-    cwd: ROOT,
-    encoding: "utf8",
-  })
-    .split("\0")
-    .filter(Boolean);
+  const listMarkdownFallback = (dir = ROOT, prefix = "") => {
+    const out = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (
+        entry.name === "node_modules" ||
+        entry.name === ".next" ||
+        entry.name === ".git" ||
+        entry.name === ".aistudio" ||
+        entry.name === ".data" ||
+        entry.name === "test-results" ||
+        entry.name === ".e2e" ||
+        entry.name === "out" ||
+        entry.name === "build"
+      ) {
+        continue;
+      }
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) out.push(...listMarkdownFallback(join(dir, entry.name), rel));
+      else if (entry.name.endsWith(".md")) out.push(rel);
+    }
+    return out;
+  };
+  let trackedDocs;
+  try {
+    trackedDocs = execFileSync("git", ["ls-files", "-z", "--", "*.md"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\0")
+      .filter(Boolean);
+  } catch {
+    trackedDocs = listMarkdownFallback();
+  }
   for (const path of trackedDocs) {
     if (path.startsWith("design/")) continue; // historical briefs, kept verbatim
     cases += 1;

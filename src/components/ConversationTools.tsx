@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { UIMessage } from "ai";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { dispatchFillIntent } from "@/lib/refine-event";
@@ -61,6 +61,15 @@ export function ConversationTools({
   const turns = messages.filter((m) => m.role === "user");
   const [query, search] = useState("");
   const [hits, find] = useState<Record<string, { id: string; snippet: string }>>({});
+  const locatedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const locatedElRef = useRef<HTMLElement | null>(null);
+  useEffect(
+    () => () => {
+      if (locatedTimerRef.current) clearTimeout(locatedTimerRef.current);
+      if (locatedElRef.current) delete locatedElRef.current.dataset.located;
+    },
+    [],
+  );
   function lookup(text: string) {
     search(text);
     const q = text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -126,8 +135,17 @@ export function ConversationTools({
               afterClose(() => {
                 const target = document.getElementById(hits[turn.id]?.id ?? "question-" + turn.id);
                 if (target) {
+                  if (locatedTimerRef.current) clearTimeout(locatedTimerRef.current);
+                  if (locatedElRef.current && locatedElRef.current !== target) {
+                    delete locatedElRef.current.dataset.located;
+                  }
+                  locatedElRef.current = target;
                   target.dataset.located = "true";
-                  setTimeout(() => delete target.dataset.located, 1600);
+                  locatedTimerRef.current = setTimeout(() => {
+                    delete target.dataset.located;
+                    if (locatedElRef.current === target) locatedElRef.current = null;
+                    locatedTimerRef.current = null;
+                  }, 1600);
                 }
                 target?.focus({ preventScroll: true });
                 target?.scrollIntoView({
