@@ -42,10 +42,7 @@ const GeistMono = localFont({
   weight: "100 900",
   preload: false,
 });
-<<<<<<< HEAD
 import { OG_IMAGE } from "@/lib/seo";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
-=======
 import {
   SITE_COUNTRY,
   SITE_DESCRIPTION,
@@ -54,7 +51,6 @@ import {
   SITE_TAGLINE,
   SITE_URL,
 } from "@/lib/site";
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 import "./globals.css";
 
 // Geist only (see the font tokens in globals.css): the spec's
@@ -114,11 +110,6 @@ export const metadata: Metadata = {
   },
   keywords: [
     "medical aid comparison South Africa",
-<<<<<<< HEAD
-    "medical aid renewal 2027",
-    "car insurance comparison South Africa",
-    "personal loan comparison South Africa",
-=======
     "hospital plan South Africa",
     "medical aid renewal 2027",
     "car insurance comparison South Africa",
@@ -126,7 +117,6 @@ export const metadata: Metadata = {
     "personal loan comparison South Africa",
     "credit card comparison South Africa",
     "home loan affordability South Africa",
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
     "indicative rates",
     "QuoteDesk",
     "ClearCompare SA",
@@ -136,7 +126,6 @@ export const metadata: Metadata = {
     locale: "en_ZA",
     url: "/",
     siteName: SITE_NAME,
-<<<<<<< HEAD
     title: "QuoteDesk: Ask once. Compare side by side.",
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
@@ -146,17 +135,6 @@ export const metadata: Metadata = {
     title: "QuoteDesk: Ask once. Compare side by side.",
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
-=======
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description:
-      "Ask once. Compare side by side. South African medical aid, car cover and personal loans, with the catch and rate-table line behind every rand.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description:
-      "Ask once. Compare side by side. South African rates, with the fine print attached and no sign-up.",
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
   },
 };
 

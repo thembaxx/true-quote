@@ -6,7 +6,8 @@ import { chromium } from "playwright";
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("requestfailed", (r) => {
     const u = r.url();
-    if (u.match(/GeistSmart|woff/i)) errors.push("FAIL font " + u + " => " + r.failure()?.errorText);
+    if (u.match(/GeistSmart|woff/i))
+      errors.push("FAIL font " + u + " => " + r.failure()?.errorText);
   });
   await page.goto("http://127.0.0.1:3000/help", { waitUntil: "networkidle", timeout: 20000 });
   await page.waitForTimeout(2000);
@@ -30,4 +31,7 @@ import { chromium } from "playwright";
   console.log("fonts:", JSON.stringify(fontStatus));
   console.log("computed:", JSON.stringify(info, null, 2));
   await browser.close();
-})().catch((e) => { console.error(e.stack); process.exit(1); });
+})().catch((e) => {
+  console.error(e.stack);
+  process.exit(1);
+});

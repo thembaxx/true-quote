@@ -252,7 +252,9 @@
 :root {
   color-scheme: light;
   font-family: "Geist Smart", var(--font-sans);
-  font-feature-settings: "ss01" 1, "ss02" 1;
+  font-feature-settings:
+    "ss01" 1,
+    "ss02" 1;
   font-palette: --smart-light;
   --graph-accent: var(--color-accent);
   --graph-accent-2: var(--graph-accent);
@@ -2750,10 +2752,18 @@ html:has([data-lite]) .working-change {
  * the default light/dark palettes already mask secrets on their own.
  * Example: <span class="smart-exposed">API_KEY=abc</span> or
  * <kbd class="smart-tomato">⌘K</kbd>. */
-.smart-exposed { font-palette: --smart-shown-light; }
-html[data-theme="dark"] .smart-exposed { font-palette: --smart-shown-dark; }
-.smart-cream { font-palette: --smart-cream; }
-.smart-tomato { font-palette: --smart-tomato; }
+.smart-exposed {
+  font-palette: --smart-shown-light;
+}
+html[data-theme="dark"] .smart-exposed {
+  font-palette: --smart-shown-dark;
+}
+.smart-cream {
+  font-palette: --smart-cream;
+}
+.smart-tomato {
+  font-palette: --smart-tomato;
+}
 
 html[data-low-data] {
   --font-mono:
