@@ -21,11 +21,19 @@ describe("canonical site facts", () => {
 describe("sitemap", () => {
   it("lists the content routes, home first at priority 1", () => {
     const urls = sitemap();
-    expect(urls).toHaveLength(6);
+    expect(urls).toHaveLength(7);
     expect(urls[0].url).toBe(SITE_URL);
     expect(urls[0].priority).toBe(1);
     const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
-    expect(paths).toEqual(["/", "/renewal", "/help", "/data-usage", "/privacy", "/accessibility"]);
+    expect(paths).toEqual([
+      "/",
+      "/renewal",
+      "/help",
+      "/data-usage",
+      "/limits",
+      "/privacy",
+      "/accessibility",
+    ]);
   });
 
   it("excludes api and redirect routes and dates every entry", () => {
