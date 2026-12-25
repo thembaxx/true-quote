@@ -32,7 +32,7 @@ export function useWorkingLimit(key?: string) {
   };
 }
 /** The composer presents the single readout for a comparison's shared limit. */
-function LimitInsight({
+export function LimitInsight({
   offers,
   scope,
 }: {
