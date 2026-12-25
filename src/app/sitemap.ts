@@ -37,12 +37,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
-      url: `${SITE_URL}/limits`,
-      lastModified: new Date("2026-12-25"),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
       url: `${SITE_URL}/privacy`,
       lastModified: reviewed,
       changeFrequency: "yearly",

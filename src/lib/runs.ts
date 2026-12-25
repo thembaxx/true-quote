@@ -1,7 +1,7 @@
 import { annualProof } from "./annual-proof";
 import { annualProvenance, releaseAnnualTurn } from "./annual-revisions";
 import { mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { applySpecPatch, type Spec } from "@json-render/core";
 import { dataDir } from "@/lib/data-dir";
@@ -481,8 +481,8 @@ function journalChunkForDisk(chunk: RunChunk): unknown {
   return redactSensitiveValues(copy, 0);
 }
 
-/** One live journal per chat: a second concurrent run would truncate and interleave frames. */
-const activeJournals = new Set<string>();
+/** One live journal per chat per store: a second concurrent run would truncate and interleave frames. */
+const activeJournals = new Map<string, symbol>();
 
 /** Opens the replay log for a chat and clears whatever the previous turn left there. */
 export async function openRunJournal(
@@ -490,17 +490,25 @@ export async function openRunJournal(
   options: RunJournalOptions = {},
 ): Promise<RunJournal> {
   const file = streamFile(chatId);
-  if (activeJournals.has(file)) {
+  const done = doneFile(chatId);
+  const lockKey = resolve(file);
+  if (activeJournals.has(lockKey)) {
     throw new Error("A run is already in progress for this comparison.");
   }
-  activeJournals.add(file);
+  const owner = Symbol(lockKey);
+  activeJournals.set(lockKey, owner);
+  const releaseLock = () => {
+    if (activeJournals.get(lockKey) === owner) {
+      activeJournals.delete(lockKey);
+    }
+  };
   let handle: Awaited<ReturnType<typeof open>>;
   let journalIno = 0;
   try {
     if (options.startRetention !== false) kickOffRetention();
     await mkdir(streamsDir(), { recursive: true, mode: 0o700 });
     await writeFile(file, "", "utf8");
-    await rm(doneFile(chatId), { force: true });
+    await rm(done, { force: true });
 
     // A stream of small frames is one file, not one file open per frame. Frames collect in
     // `buffer` and reach the handle in one write per FLUSH_BYTES, which keeps the journal off
@@ -509,7 +517,7 @@ export async function openRunJournal(
     handle = await open(file, "w", 0o600);
     journalIno = (await handle.stat()).ino;
   } catch (error) {
-    activeJournals.delete(file);
+    releaseLock();
     throw error;
   }
 
@@ -558,7 +566,7 @@ export async function openRunJournal(
           erased = true;
         }
         if (erased) return null;
-        await writeFile(doneFile(chatId), "", { encoding: "utf8", mode: 0o600 });
+        await writeFile(done, "", { encoding: "utf8", mode: 0o600 });
 
         const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
         if (!turn) return null;
@@ -567,10 +575,24 @@ export async function openRunJournal(
         commitTurn(turn);
         return turn;
       } finally {
-        activeJournals.delete(file);
+        if (!closed) {
+          await writing.catch(() => {});
+          closed = true;
+          await handle.close().catch(() => {});
+        }
+        releaseLock();
       }
     },
     async abort() {
+      if (activeJournals.get(lockKey) !== owner) {
+        buffer = "";
+        if (!closed) {
+          await writing.catch(() => {});
+          closed = true;
+          await handle.close().catch(() => {});
+        }
+        return;
+      }
       try {
         // Nothing buffered is worth keeping, and the handle must not outlive the run.
         const wasClosed = closed;
@@ -615,9 +637,9 @@ export async function openRunJournal(
           }
         }
         await rm(file, { force: true }).catch(() => {});
-        await rm(doneFile(chatId), { force: true }).catch(() => {});
+        await rm(done, { force: true }).catch(() => {});
       } finally {
-        activeJournals.delete(file);
+        releaseLock();
       }
     },
   };

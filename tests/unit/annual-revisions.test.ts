@@ -99,25 +99,46 @@ describe("annual revision claims", () => {
     );
   });
 
-  it("recreates annual_requests cleanly on a new DATA_DIR store after closeStore()", async () => {
+  it("recreates annual_requests cleanly and enforces owner-scoped journal locks across DATA_DIR stores", async () => {
     const freshDir = await mkdtemp(join(tmpdir(), "annual-revisions-fresh-"));
+    const otherDir = await mkdtemp(join(tmpdir(), "annual-revisions-other-"));
     try {
       closeStore();
       vi.stubEnv("DATA_DIR", freshDir);
       expect(annualProvenance("missing-turn")).toBeNull();
       const { openRunJournal } = await import("@/lib/runs");
+
       const first = await openRunJournal("same-chat", { startRetention: false });
       await first.push({ type: "start", messageId: "turn-fresh-1" });
+      await expect(openRunJournal("same-chat", { startRetention: false })).rejects.toThrow(
+        "A run is already in progress for this comparison.",
+      );
       await first.abort();
+
       // Slot is released even after abort, so reopening works cleanly.
       const second = await openRunJournal("same-chat", { startRetention: false });
       await second.push({ type: "start", messageId: "turn-fresh-2" });
+
+      // A stale abort on the first handle must not drop the second run's lock.
+      await first.abort();
+      await expect(openRunJournal("same-chat", { startRetention: false })).rejects.toThrow(
+        "A run is already in progress for this comparison.",
+      );
+
+      // Opening the same chatId in a separate DATA_DIR store does not collide.
+      vi.stubEnv("DATA_DIR", otherDir);
+      const isolated = await openRunJournal("same-chat", { startRetention: false });
+      await isolated.push({ type: "start", messageId: "turn-other-1" });
+      await isolated.abort();
+
+      vi.stubEnv("DATA_DIR", freshDir);
       const turn = await second.end();
       expect(turn?.turnId).toBe("turn-fresh-2");
     } finally {
       closeStore();
       vi.stubEnv("DATA_DIR", dir);
       await rm(freshDir, { force: true, recursive: true });
+      await rm(otherDir, { force: true, recursive: true });
     }
   });
 });

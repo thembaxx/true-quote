@@ -63,15 +63,7 @@ section("Sitemap (src/app/sitemap.ts)");
 const urls = sitemap();
 const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
 // The same list tests/unit/agent-readiness.test.ts asserts, in sitemap order.
-const CONTENT_ROUTES = [
-  "/",
-  "/renewal",
-  "/help",
-  "/data-usage",
-  "/limits",
-  "/privacy",
-  "/accessibility",
-];
+const CONTENT_ROUTES = ["/", "/renewal", "/help", "/data-usage", "/privacy", "/accessibility"];
 check(
   "sitemap",
   "the content routes, in order, with no extras",
