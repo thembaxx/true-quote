@@ -39,7 +39,7 @@ describe("NextMoves", () => {
     const single = offer();
     const { container } = render(<NextMoves summary={summary([single], single)} />);
     expect(container.innerHTML).toBe("");
-    expect(screen.queryByRole("group", { name: "Next moves" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Decision questions" })).toBeNull();
   });
 
   it("renders a chip per derived move and sends the prompt on press", () => {
@@ -59,7 +59,8 @@ describe("NextMoves", () => {
     window.addEventListener(REFINE_QUERY_EVENT, listener);
     try {
       render(<NextMoves summary={summary([best, peer], best)} />);
-      const group = screen.getByRole("group", { name: "Next moves" });
+      expect(screen.getByText("Questions from this comparison")).toBeTruthy();
+      const group = screen.getByRole("group", { name: "Decision questions" });
       const chips = group.querySelectorAll("button");
       expect(chips.length).toBeGreaterThanOrEqual(1);
       expect(chips.length).toBeLessThanOrEqual(2);
@@ -88,12 +89,16 @@ describe("NextMoves", () => {
         <NextMoves summary={summary([best, peer], best)} />
       </DeskBusyScope>,
     );
-    const busyChip = screen.getByRole("group", { name: "Next moves" }).querySelector("button");
+    const busyChip = screen
+      .getByRole("group", { name: "Decision questions" })
+      .querySelector("button");
     expect(busyChip?.hasAttribute("disabled")).toBe(true);
     unmount();
     // Outside a busy scope the same chip is live again.
     render(<NextMoves summary={summary([best, peer], best)} />);
-    const liveChip = screen.getByRole("group", { name: "Next moves" }).querySelector("button");
+    const liveChip = screen
+      .getByRole("group", { name: "Decision questions" })
+      .querySelector("button");
     expect(liveChip?.hasAttribute("disabled")).toBe(false);
   });
 });

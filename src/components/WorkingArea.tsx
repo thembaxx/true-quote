@@ -31,6 +31,7 @@ export function useWorkingLimit(key?: string) {
     undo: () => write({ previous: "", limit: state.previous, changed: false }),
   };
 }
+/** One readout, kept outside the dismissible options drawer by BudgetFeedback. */
 export function LimitInsight({
   offers,
   scope,
@@ -42,12 +43,39 @@ export function LimitInsight({
   if (!work.limit) return null;
   const cap = toCents(Number(work.limit));
   const fit = offers.filter((o) => toCents(o.monthlyZar) <= cap);
+  const previousLimit = readRand(work.previous);
+  const previousFit =
+    previousLimit === null
+      ? null
+      : offers.filter((o) => toCents(o.monthlyZar) <= toCents(previousLimit)).length;
   return (
-    <div key={work.limit} className="working-change space-y-3">
-      <p role="status">
-        {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
-        Separate charges may still apply.
-      </p>
+    <section key={work.limit} className="working-change space-y-3" aria-label="Budget change">
+      <div role="status" className="space-y-2">
+        <h4 className="text-body font-semibold">
+          Monthly limit
+          {work.changed && previousLimit !== null ? (
+            <>
+              : {formatZar(previousLimit)} → {formatZar(Number(work.limit))}
+            </>
+          ) : (
+            <>: {formatZar(Number(work.limit))}</>
+          )}
+        </h4>
+        {work.changed && (
+          <p className="text-callout text-ink-muted">
+            {previousLimit === null || previousFit === offers.length
+              ? `Before this limit, all ${offers.length} monthly payments were included.`
+              : `Before this limit, ${previousFit} of ${offers.length} monthly payments fit.`}
+          </p>
+        )}
+        <p>
+          {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
+        </p>
+        <p className="text-catch">
+          Monthly payments only. The limit does not change provider prices. Separate charges may
+          still apply.
+        </p>
+      </div>
       <details>
         <summary className="min-h-11 cursor-pointer py-2 font-medium text-ink">
           Check each gap
@@ -73,19 +101,40 @@ export function LimitInsight({
           Undo
         </button>
       )}
-    </div>
+    </section>
   );
 }
 const action = "min-h-11 px-2 text-left font-medium text-ink";
+type ComposerHistory = {
+  chatId: string;
+  history: UIMessage[];
+  halted?: ReadonlySet<string>;
+};
+
+/** Survives closing the options drawer, without duplicating the readout in tools. */
+export function BudgetFeedback({ chatId, history, halted }: ComposerHistory) {
+  const source = useMemo(
+    () => [...history].reverse().find((m) => m.role === "assistant" && !focusOf(m)),
+    [history],
+  );
+  const info = useMemo(
+    () => (source && !halted?.has(source.id) ? evidenceFor(source) : null),
+    [source, halted],
+  );
+  if (!source || !info?.comparable) return null;
+  return (
+    <div className="w-full px-2 text-ink">
+      <LimitInsight scope={`truequote.canvas.${chatId}.${source.id}`} offers={info.offers} />
+    </div>
+  );
+}
+
 export default function WorkingArea({
   chatId,
   history,
   halted,
   fill,
-}: {
-  chatId: string;
-  history: UIMessage[];
-  halted?: ReadonlySet<string>;
+}: ComposerHistory & {
   fill: (t: string) => void;
 }) {
   const source = useMemo(
@@ -100,15 +149,26 @@ export default function WorkingArea({
   const { copy } = useReading();
   const scope = "truequote.canvas." + chatId + "." + source?.id;
   const working = useWorkingLimit(scope);
-  const [draft, edit] = useState("");
+  const [draft, edit] = useState(working.limit);
+  const [draftLimit, setDraftLimit] = useState(working.limit);
+  if (draftLimit !== working.limit) {
+    // Reset the open editor after a shared Clear or Undo restores another limit.
+    setDraftLimit(working.limit);
+    edit(working.limit);
+  }
   if (!source || !info?.comparable) return null;
   const offers = info.offers;
   const n = readRand(draft);
   const matches = (limit: number) =>
     offers.filter((o) => toCents(o.monthlyZar) <= toCents(limit)).length;
   return (
-    <div className={open ? "basis-full rounded-input bg-inset px-2 text-ink" : "ml-auto"}>
+    <div
+      className={
+        open || working.limit ? "basis-full rounded-input bg-inset px-2 text-ink" : "ml-auto"
+      }
+    >
       <button
+        aria-label={open ? "Close monthly budget" : "Adjust monthly budget"}
         aria-expanded={open}
         type="button"
         className={action}
@@ -161,7 +221,7 @@ export default function WorkingArea({
             >
               {draft ? "Use in this answer" : "Clear limit"}
             </button>
-            {working.changed && (
+            {!working.limit && working.changed && readRand(working.previous) !== null && (
               <button
                 type="button"
                 className={action}

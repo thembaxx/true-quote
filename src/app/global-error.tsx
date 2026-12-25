@@ -36,12 +36,7 @@ export default function GlobalError({
         >
           <div className="inline-flex items-center gap-2 text-ink">
             <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" className="size-7 shrink-0">
-              <path
-                d={BRAND_MARK_PATH}
-                fill="currentColor"
-                fillRule="evenodd"
-                clipRule="evenodd"
-              />
+              <path d={BRAND_MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
             </svg>
             <span className="font-display text-title-3 font-semibold tracking-tight">
               QuoteDesk
