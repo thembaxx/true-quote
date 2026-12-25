@@ -49,6 +49,22 @@ const SCHEMA = `
 `;
 
 let database: DatabaseSync | null = null;
+let shutdownHookInstalled = false;
+
+function installShutdownCheckpoint(): void {
+  if (shutdownHookInstalled || typeof process === "undefined") return;
+  shutdownHookInstalled = true;
+  const checkpoint = () => {
+    if (!database) return;
+    try {
+      database.exec("PRAGMA wal_checkpoint(PASSIVE)");
+    } catch {
+      // Best-effort flush during shutdown; SQLite WAL recovers cleanly on restart.
+    }
+  };
+  process.once("SIGTERM", checkpoint);
+  process.once("SIGINT", checkpoint);
+}
 
 /** Opens the store once per process, creating the schema if needed. */
 export function store(): DatabaseSync {
@@ -76,12 +92,18 @@ export function store(): DatabaseSync {
   }
 
   database = opened;
+  installShutdownCheckpoint();
   return opened;
 }
 
 /** Releases the file handle. Checks use it before deleting a throwaway directory. */
 export function closeStore(): void {
   if (!database) return;
+  try {
+    database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+  } catch {
+    // Closing a read-only or busy store must not fail teardown.
+  }
   database.close();
   database = null;
 }

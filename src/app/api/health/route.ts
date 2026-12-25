@@ -3,6 +3,8 @@ import { store } from "@/lib/db";
 import { dockerDataVolumeMounted, storeMode } from "@/lib/data-dir";
 import { floviaConfigFromEnv } from "@/lib/flovia";
 import { hasContactChannel } from "@/lib/contact";
+import { INDICATIVE_2026_META, rateCardFreshness } from "@/lib/data/rate-card";
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 
 /**
  * Deploy truth, probed rather than inferred from env shape alone. A
@@ -68,12 +70,16 @@ export async function GET(): Promise<Response> {
   const { mode, persistent } = storeMode();
   const database = databaseProbe();
   const flovia = floviaConfigFromEnv();
+  const rateCardsFresh =
+    rateCardFreshness(INDICATIVE_2026_META).status !== "stale" &&
+    MEDICAL_PLANS.every((plan) => rateCardFreshness(plan).status !== "stale");
   const ok = persistent && dockerDataVolumeMounted() && database;
   return Response.json(
     {
       ok,
       store: mode,
       database: database ? "ok" : "unavailable",
+      rateCardsFresh,
       modelKeyConfigured:
         Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY) ||
         flovia.enabled,
@@ -82,6 +88,9 @@ export async function GET(): Promise<Response> {
       // launchable until a POPIA rights channel is published at build time.
       contactConfigured: hasContactChannel,
     },
-    { status: ok ? 200 : 503 },
+    {
+      status: ok ? 200 : 503,
+      headers: { "Cache-Control": "no-store" },
+    },
   );
 }

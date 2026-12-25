@@ -18,7 +18,14 @@ export default function DeskError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[desk] render failed", error);
+    console.error(
+      JSON.stringify({
+        level: "error",
+        surface: "desk-error-boundary",
+        code: error.name || "Error",
+        digest: error.digest ?? null,
+      }),
+    );
   }, [error]);
 
   return (
@@ -31,6 +38,11 @@ export default function DeskError({
               We couldn’t show your comparison
             </h1>
             <p className="text-body text-ink-muted">Your conversation is saved in this tab.</p>
+            {error.digest && (
+              <p className="text-footnote text-ink-muted tabular-nums">
+                Error reference: {error.digest}
+              </p>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 px-1 pb-1">

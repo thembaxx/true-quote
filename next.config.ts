@@ -22,7 +22,7 @@ const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://www.google.com",
+  "img-src 'self' data:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
   // WebSocket allowances exist only for the dev client's HMR; in production a wildcard
@@ -31,6 +31,7 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "frame-ancestors 'none'",
 ].join("; ");
 
 const nextConfig: NextConfig = {
@@ -77,7 +78,7 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "www.google.com", pathname: "/s2/favicons" }],
+    remotePatterns: [],
   },
   async headers() {
     return [
@@ -96,6 +97,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: CSP },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
