@@ -79,8 +79,8 @@ jobs:
       - name: Install browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      # CI starts `next start` (the Playwright webServer), so the production
-      # build must exist first.
+      # CI serves the standalone build (scripts/start-standalone.mjs, also
+      # Playwright's webServer), so the production build must exist first.
       - name: Build
         run: pnpm build
 
@@ -128,7 +128,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           pkill -f "next-server" || true
-          pkill -f "next start" || true
+          pkill -f "start-standalone" || true
+          pkill -f "standalone/server.js" || true
 
       - name: Run e2e
         run: pnpm exec playwright test

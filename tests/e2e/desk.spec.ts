@@ -1033,7 +1033,9 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Composer options" }).click();
+  // The bookmark opens the saved checks directly: on entry there is no
+  // conversation history, and the options drawer only exists when the
+  // browser has voice or photo extras (WebKit has neither).
   await page.getByRole("button", { name: "Saved checks" }).click();
   await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
   await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
@@ -1042,6 +1044,29 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
     "Price medical aid over twelve months for 2 adults and 2 children.",
   );
 });
+
+// The sheet slides in on a spring after it mounts. A box measured while it
+// is still travelling puts the pointer outside the target, so wait for two
+// consecutive reads to agree before aiming.
+async function settledBox(locator: import("@playwright/test").Locator) {
+  let previous = await locator.boundingBox();
+  for (let i = 0; i < 60; i += 1) {
+    await locator.page().waitForTimeout(50);
+    const next = await locator.boundingBox();
+    if (
+      previous &&
+      next &&
+      Math.abs(next.x - previous.x) < 0.5 &&
+      Math.abs(next.y - previous.y) < 0.5 &&
+      Math.abs(next.width - previous.width) < 0.5 &&
+      Math.abs(next.height - previous.height) < 0.5
+    )
+      return next;
+    previous = next;
+  }
+  if (!previous) throw new Error("drag target has no box");
+  return previous;
+}
 
 // Pointer drag with intermediate timed moves so motion velocity tracking
 // sees a flick, not a teleport.
@@ -1071,8 +1096,7 @@ test("settings sheet swipes down to dismiss", async ({ page }) => {
   await page.getByRole("button", { name: "Open settings and history" }).click();
   await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
   const handle = page.locator('[role="dialog"] .touch-none').first();
-  const box = await handle.boundingBox();
-  if (!box) throw new Error("sheet drag handle has no box");
+  const box = await settledBox(handle);
   await dragPointer(
     page,
     { x: box.x + box.width / 2, y: box.y + box.height / 2 },
@@ -1126,8 +1150,7 @@ test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: /Compare 2 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
   const card = page.locator("article", { hasText: "BonStart Plus" }).first();
-  const box = await card.boundingBox();
-  if (!box) throw new Error("saved card has no box");
+  const box = await settledBox(card);
   await dragPointer(page, { x: box.x + 36, y: box.y + 28 }, { x: box.x + 320, y: box.y + 28 });
   await expect(page.getByText("Removed Bonitas BonStart Plus.")).toBeVisible();
   await expect(page.locator("article", { hasText: "BonStart Plus" })).toHaveCount(0);

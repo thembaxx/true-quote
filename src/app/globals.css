@@ -2145,13 +2145,17 @@ html:has([data-lite]) .working-change {
   border-color: var(--color-line-strong);
 }
 @media (max-width: 34rem) {
+  /* Keep the field on its own full-width row once the composer has more
+     than a send button. Without a mic (WebKit, or a browser without voice)
+     the bookmark and options buttons otherwise squeeze the field to a sliver
+     and wrap its placeholder. */
   .desk-stage .composer-focus-ring[data-long-draft],
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) {
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) {
     flex-wrap: wrap;
     border-radius: 1.5rem;
   }
   .desk-stage .composer-focus-ring[data-long-draft] .intent-content,
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) .intent-content {
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) .intent-content {
     order: -1;
     flex-basis: 100%;
     padding-inline: 0.25rem;

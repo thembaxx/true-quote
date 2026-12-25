@@ -12,6 +12,18 @@ async function pick(page: Page, label: string, downSteps: number) {
   await expect(list).toBeHidden();
 }
 
+// The page is server-rendered; the `from` source is only read on the client,
+// so its attribute appearing proves hydration attached the handlers. Typing
+// or tapping before that lands on the server HTML and is lost.
+async function openRenewal(page: Page, source: "desk" | "letter" | "pack") {
+  await page.goto(`/renewal?from=${source}`);
+  // WebKit hydrates slowly on a loaded runner; the 10 s default occasionally
+  // missed it, so the gate waits longer than the action timeout.
+  await expect(page.locator(".renewal-check")).toHaveAttribute("data-renewal-source", source, {
+    timeout: 30_000,
+  });
+}
+
 async function priceBonitas(page: Page, premium = "4000") {
   await pick(page, "Your current medical plan", 0);
   await pick(page, "Adults on the policy", 1);
@@ -23,7 +35,7 @@ async function priceBonitas(page: Page, premium = "4000") {
 test.describe("renewal check", () => {
   test("shows the catch before the 2027 figure and the premium breakdown", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/renewal?from=desk");
+    await openRenewal(page, "desk");
     await expect(
       page.getByRole("heading", { name: "Check your medical aid renewal" }),
     ).toBeVisible();
@@ -47,7 +59,7 @@ test.describe("renewal check", () => {
 
   test("matches a pasted renewal letter only after confirmation", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/renewal?from=letter");
+    await openRenewal(page, "letter");
     await page
       .getByLabel("Renewal letter or card text")
       .fill(
@@ -67,13 +79,24 @@ test.describe("renewal check", () => {
     ).toBeVisible();
   });
 
-  test("offers a copyable switch pack with a privacy-safe landing link", async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("offers a copyable switch pack with a privacy-safe landing link", async ({ page }) => {
+    // Clipboard permission names differ per engine (grantPermissions rejects
+    // clipboard-read in Firefox and clipboard-write in WebKit), so capture
+    // writeText in the page and read it back the same way the product does.
+    await page.addInitScript(() => {
+      const writes: string[] = [];
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            writes.push(text);
+          },
+          readText: async () => writes.at(-1) ?? "",
+        },
+      });
+    });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/renewal?from=pack");
+    await openRenewal(page, "pack");
     await priceBonitas(page);
 
     await page.getByRole("button", { name: "Copy questions checklist" }).click();
@@ -93,7 +116,7 @@ test.describe("renewal check", () => {
 
   test("fits a 320px phone without horizontal overflow or small tap targets", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.goto("/renewal?from=desk");
+    await openRenewal(page, "desk");
     await expect(
       page.getByRole("heading", { name: "Check your medical aid renewal" }),
     ).toBeVisible();

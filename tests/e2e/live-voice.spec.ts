@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { openReady } from "./open-ready";
 
+// The production build registers a service worker for the offline page; in
+// WebKit requests it controls bypass page.route, so the POSTed realtime token
+// reached the real server (503 without a key) instead of the fixture.
+test.use({ serviceWorkers: "block" });
+
 test("explores medical events and claim costs from a saved voice comparison", async ({
   page,
   request,
@@ -61,20 +66,162 @@ test("keeps text available without a browser audio stack", async ({ page }) => {
   await expect(page.getByLabel("What are you comparing?")).toBeEditable();
 });
 
+// Headless CI has no audio device: Firefox does not run its Web Audio graph
+// and WebKit fails to build the capture context, so a stream from
+// createMediaStreamDestination never reaches the encoder there. Install a
+// small synthetic Web Audio context instead: the capture processor receives
+// silent buffers on a timer and playback buffers end on the clock, which runs
+// the same live-call journey in every browser without an audio backend.
+function installChromiumMic() {
+  if (!navigator.mediaDevices || !window.AudioContext) return;
+  Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+    value: async () => {
+      const stream = new AudioContext().createMediaStreamDestination().stream;
+      Object.assign(window, { liveStream: stream });
+      return stream;
+    },
+  });
+}
+
+function installFakeAudio() {
+  const clock = () => performance.now() / 1000;
+  class FakeTrack {
+    enabled = true;
+    muted = false;
+    readyState = "live";
+    private listeners = new Map<string, Set<() => void>>();
+    stop() {
+      if (this.readyState === "ended") return;
+      this.readyState = "ended";
+      for (const listener of [...(this.listeners.get("ended") ?? [])]) listener();
+    }
+    addEventListener(type: string, listener: () => void) {
+      const set = this.listeners.get(type) ?? new Set<() => void>();
+      set.add(listener);
+      this.listeners.set(type, set);
+    }
+    removeEventListener(type: string, listener: () => void) {
+      this.listeners.get(type)?.delete(listener);
+    }
+  }
+  class FakeAudioContext {
+    state = "running";
+    onstatechange: (() => void) | null = null;
+    sampleRate: number;
+    destination = {};
+    constructor(options?: { sampleRate?: number }) {
+      this.sampleRate = options?.sampleRate ?? 48000;
+    }
+    get currentTime() {
+      return clock();
+    }
+    resume() {
+      return Promise.resolve();
+    }
+    close() {
+      return Promise.resolve();
+    }
+    createMediaStreamSource() {
+      return { connect() {}, disconnect() {} };
+    }
+    createScriptProcessor() {
+      let timer: ReturnType<typeof setInterval> | null = null;
+      const input = new Float32Array(1024);
+      const node = {
+        onaudioprocess: null as
+          | ((event: { inputBuffer: { getChannelData: (channel: number) => Float32Array } }) => void)
+          | null,
+        connect() {
+          if (timer !== null) return;
+          timer = setInterval(() => {
+            node.onaudioprocess?.({ inputBuffer: { getChannelData: () => input } });
+          }, 40);
+        },
+        disconnect() {
+          if (timer === null) return;
+          clearInterval(timer);
+          timer = null;
+        },
+      };
+      return node;
+    }
+    createAnalyser() {
+      return {
+        fftSize: 256,
+        frequencyBinCount: 128,
+        getByteTimeDomainData(buffer: Uint8Array) {
+          buffer.fill(128);
+        },
+        connect() {},
+        disconnect() {},
+      };
+    }
+    createBuffer(_channels: number, length: number, sampleRate: number) {
+      const data = new Float32Array(length);
+      return { duration: length / sampleRate, getChannelData: () => data };
+    }
+    createBufferSource() {
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const source = {
+        buffer: null as { duration: number } | null,
+        onended: null as (() => void) | null,
+        connect() {},
+        disconnect() {},
+        start(when = 0) {
+          const delay = Math.max(0, when - clock()) * 1000 + (source.buffer?.duration ?? 0) * 1000;
+          timer = setTimeout(() => {
+            timer = null;
+            source.onended?.();
+          }, delay);
+        },
+        stop() {
+          if (timer !== null) clearTimeout(timer);
+          timer = null;
+        },
+      };
+      return source;
+    }
+  }
+  Object.defineProperty(window, "AudioContext", {
+    configurable: true,
+    writable: true,
+    value: FakeAudioContext,
+  });
+  Object.defineProperty(window, "webkitAudioContext", {
+    configurable: true,
+    writable: true,
+    value: FakeAudioContext,
+  });
+  const streamFor = () => {
+    const track = new FakeTrack();
+    return {
+      getTracks: () => [track],
+      getAudioTracks: () => [track],
+    };
+  };
+  const mediaDevices = navigator.mediaDevices ?? ({} as MediaDevices);
+  Object.defineProperty(mediaDevices, "getUserMedia", {
+    configurable: true,
+    value: async () => {
+      const stream = streamFor();
+      Object.assign(window, { liveStream: stream });
+      return stream;
+    },
+  });
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: mediaDevices });
+}
+
 test("live voice shares a scenario across speech, interruptions and touch, then releases the mic", async ({
   page,
+  browserName,
 }, info) => {
+  // A long journey with a reconnect backoff; the 60 s default leaves no
+  // room for slower engines.
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 390, height: 840 });
-  await page.addInitScript(() => {
-    if (!navigator.mediaDevices || !window.AudioContext) return;
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-      value: async () => {
-        const stream = new AudioContext().createMediaStreamDestination().stream;
-        Object.assign(window, { liveStream: stream });
-        return stream;
-      },
-    });
-  });
+  // Chromium runs the real Web Audio stack in headless CI; Firefox and WebKit
+  // have no working audio backend there, so they get the synthetic one.
+  await page.addInitScript(browserName === "chromium" ? installChromiumMic : installFakeAudio);
   let sessions = 0;
   let audio = "";
   let touched = "";

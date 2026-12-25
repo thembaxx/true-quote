@@ -242,7 +242,7 @@ For load testing, stop the browsers and start the built app on loopback with a f
 500 ms p95 budget. Replace both with deployment targets when available.
 
 ```sh
-pnpm exec next start -H 127.0.0.1 -p 3187
+pnpm start -- -H 127.0.0.1 -p 3187
 # In another terminal
 pnpm load:test --base-url http://127.0.0.1:3187 --forecast-rps 10 --p95-ms 500 --requests 1000 --concurrency 4
 pnpm load:soak 3187 10 180 500

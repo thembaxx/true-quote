@@ -108,7 +108,6 @@ export function Select({
   const travelRef = useRef(0);
   const tappedRef = useRef(-1);
   const pressedWithRef = useRef("mouse");
-  const placedRef = useRef({ left: 0, top: 0 });
   const itemsRef = useRef(items);
   const chooseRef = useRef<(option: SelectOption) => void>(() => {});
 
@@ -222,12 +221,12 @@ export function Select({
       top = up ? -(renderedHeight + GAP) : rect.height + GAP;
     }
 
-    placedRef.current = { left: rect.left, top: rect.top };
     setAnchor({ placement, top, maxHeight });
   }, [open, openVia, anchor, items, value, mobileSheet]);
 
   // Focus the initial option, close on outside presses, support press-drag-
-  // release on a pointer, and close when the trigger moves or the page hides.
+  // release on a pointer, close once the trigger scrolls out of view, and
+  // close when the page hides.
   useEffect(() => {
     if (!open || mobileSheet) return;
     const frame = window.requestAnimationFrame(() => {
@@ -280,13 +279,13 @@ export function Select({
       }
       const trigger = triggerRef.current;
       if (!trigger) return;
+      // The list is positioned inside the trigger's wrapper, so it travels
+      // with the trigger when the page scrolls: a small scroll (a browser
+      // scrolling an option into view, a layout shift) must not close it.
+      // Close once the trigger itself leaves the viewport, where the menu
+      // and its focused option would be unreachable off-screen.
       const rect = trigger.getBoundingClientRect();
-      if (
-        Math.abs(rect.left - placedRef.current.left) > 1 ||
-        Math.abs(rect.top - placedRef.current.top) > 1
-      ) {
-        closeList();
-      }
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight) closeList();
     };
     const onResize = () => closeList();
     const onVisibility = () => {
