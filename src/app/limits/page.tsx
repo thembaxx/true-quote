@@ -5,21 +5,11 @@ import { join } from "node:path";
 import { CreditLine } from "@/components/CreditLine";
 import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
-export const metadata: Metadata = {
-  title: "What QuoteDesk cannot answer yet",
-  description:
-    "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
-  alternates: { canonical: "/limits" },
-  openGraph: {
-    title: "What QuoteDesk cannot answer yet",
-    description:
-      "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
-    url: "/limits",
-  },
-};
+export const metadata: Metadata = pageMetadata("/limits");
 
 function readLimits() {
   try {

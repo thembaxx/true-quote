@@ -42,6 +42,7 @@ const GeistMono = localFont({
   weight: "100 900",
   preload: false,
 });
+import { OG_IMAGE } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -96,8 +97,9 @@ export const metadata: Metadata = {
   },
   keywords: [
     "medical aid comparison South Africa",
-    "car insurance comparison",
-    "personal loan comparison",
+    "medical aid renewal 2027",
+    "car insurance comparison South Africa",
+    "personal loan comparison South Africa",
     "indicative rates",
     "QuoteDesk",
   ],
@@ -107,14 +109,14 @@ export const metadata: Metadata = {
     url: "/",
     siteName: SITE_NAME,
     title: "QuoteDesk: Ask once. Compare side by side.",
-    description:
-      "Ask once. Compare side by side. Medical aid, car cover and personal loans, with the rate-table line behind every rand.",
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE }],
   },
   twitter: {
     card: "summary_large_image",
     title: "QuoteDesk: Ask once. Compare side by side.",
-    description:
-      "Ask once. Compare side by side. South African rates, with the fine print attached.",
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE }],
   },
 };
 

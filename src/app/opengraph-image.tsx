@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { OG_IMAGE } from "@/lib/seo";
 import { SITE_OPERATOR } from "@/lib/site";
 
-export const alt = "QuoteDesk: ask once, compare side by side";
+export const alt = OG_IMAGE.alt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

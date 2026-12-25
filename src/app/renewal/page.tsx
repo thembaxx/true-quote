@@ -4,19 +4,9 @@ import { CreditLine } from "@/components/CreditLine";
 import { PageHeader } from "@/components/PageHeader";
 import { RenewalCheck } from "@/components/RenewalCheck";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Medical aid renewal check",
-  description:
-    "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
-  alternates: { canonical: "/renewal" },
-  openGraph: {
-    title: "Medical aid renewal check",
-    description:
-      "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
-    url: "/renewal",
-  },
-};
+export const metadata: Metadata = pageMetadata("/renewal");
 
 export default function RenewalPage() {
   return (

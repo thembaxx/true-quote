@@ -3,17 +3,9 @@ import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
 import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
 import { LegalPage } from "@/components/LegalPage";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Data Usage",
-  description: "How QuoteDesk uses your question and details to build a checked comparison.",
-  alternates: { canonical: "/data-usage" },
-  openGraph: {
-    title: "Data Usage: QuoteDesk",
-    description: "How QuoteDesk uses your question and details to build a checked comparison.",
-    url: "/data-usage",
-  },
-};
+export const metadata: Metadata = pageMetadata("/data-usage");
 
 /**
  * Miniature card anatomies for the check trio below. Decorative only

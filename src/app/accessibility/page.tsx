@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description: "The accessibility features QuoteDesk supports, and what is still being tested.",
-  alternates: { canonical: "/accessibility" },
-  openGraph: {
-    title: "Accessibility: QuoteDesk",
-    description: "The accessibility features QuoteDesk supports, and what is still being tested.",
-    url: "/accessibility",
-  },
-};
+export const metadata: Metadata = pageMetadata("/accessibility");
 
 export default function AccessibilityPage() {
   return (

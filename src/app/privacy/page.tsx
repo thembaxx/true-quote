@@ -2,17 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "What QuoteDesk collects, where it is kept, and the choices you have.",
-  alternates: { canonical: "/privacy" },
-  openGraph: {
-    title: "Privacy Policy: QuoteDesk",
-    description: "What QuoteDesk collects, where it is kept, and the choices you have.",
-    url: "/privacy",
-  },
-};
+export const metadata: Metadata = pageMetadata("/privacy");
 
 export default function PrivacyPage() {
   return (

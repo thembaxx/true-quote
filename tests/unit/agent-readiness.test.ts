@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, pageMetadata, SEO_ROUTES } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // The agent/SEO surfaces from the discoverability pass, locked as behaviour:
 // canonical facts, sitemap coverage, AI-crawler robots rules, and the
@@ -21,19 +22,74 @@ describe("canonical site facts", () => {
 describe("sitemap", () => {
   it("lists the content routes, home first at priority 1", () => {
     const urls = sitemap();
-    expect(urls).toHaveLength(6);
+    expect(urls).toHaveLength(SEO_ROUTES.length);
     expect(urls[0].url).toBe(SITE_URL);
     expect(urls[0].priority).toBe(1);
     const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
-    expect(paths).toEqual(["/", "/renewal", "/help", "/data-usage", "/privacy", "/accessibility"]);
+    expect(paths).toEqual([
+      "/",
+      "/renewal",
+      "/help",
+      "/limits",
+      "/data-usage",
+      "/privacy",
+      "/accessibility",
+    ]);
   });
 
   it("excludes api and redirect routes and dates every entry", () => {
     for (const entry of sitemap()) {
       expect(entry.url).not.toContain("/api/");
       expect(entry.url.endsWith("/quote")).toBe(false);
+      expect(entry.url.endsWith("/partner")).toBe(false);
       expect(entry.lastModified).toBeInstanceOf(Date);
     }
+  });
+});
+
+describe("page metadata and social cards", () => {
+  it("gives every indexable route its own canonical, description and social card", () => {
+    for (const route of SEO_ROUTES) {
+      const meta = pageMetadata(route.path);
+      expect(meta.description).toBe(route.description);
+      expect(String(meta.description).length).toBeLessThanOrEqual(160);
+      expect(String(meta.description)).not.toContain("—");
+      expect(meta.alternates?.canonical).toBe(route.path);
+      const og = meta.openGraph as {
+        url?: string;
+        title?: string;
+        description?: string;
+        images?: Array<{ url: string; width: number; height: number; alt?: string }>;
+      };
+      expect(og.url).toBe(route.path);
+      expect(og.description).toBe(route.description);
+      expect(og.title).toContain(SITE_NAME);
+      expect(og.images?.[0]).toMatchObject({
+        url: OG_IMAGE.url,
+        width: 1200,
+        height: 630,
+      });
+      expect(og.images?.[0]?.alt).toBe(OG_IMAGE.alt);
+      const twitter = meta.twitter as {
+        card?: string;
+        title?: string;
+        description?: string;
+        images?: Array<{ url: string; alt?: string; width?: number; height?: number }>;
+      };
+      expect(twitter.card).toBe("summary_large_image");
+      expect(twitter.description).toBe(route.description);
+      expect(twitter.images?.[0]).toMatchObject({
+        url: OG_IMAGE.url,
+        alt: OG_IMAGE.alt,
+        width: 1200,
+        height: 630,
+      });
+    }
+  });
+
+  it("descriptions are unique across routes", () => {
+    const descriptions = SEO_ROUTES.map((route) => route.description);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
   });
 });
 
