@@ -2,13 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { type ReactNode } from "react";
 import localFont from "next/font/local";
-
 // Geist Smart (the all-eight-features mix of blakecyze/smart-fonts) is the
 // global sans face and is declared in globals.css from public/fonts, so the
 // standalone build copies it with the public directory. It is preloaded in
 // the head below. The old Geist Sans webfont is no longer loaded: keeping it
 // would ship a second ~70KB sans face that nothing uses.
-
 // Geist Mono is the geist package's own localFont definition with
 // preloading turned off: nothing above the fold on any route renders in
 // mono (it is the receipt reference, code blocks, audit timestamps and
@@ -43,14 +41,12 @@ import {
   SITE_URL,
 } from "@/lib/site";
 import "./globals.css";
-
 // Fonts (see the font tokens in globals.css): Geist Smart carries display,
 // prose, labels and figures, with all eight smart-fonts features on.
 // Geist Mono is kept only where a fixed advance matters (reference codes,
 // code blocks, timestamps, graph frames), loaded through next/font/local so
 // it is self-hosted and not preloaded. No request leaves for a font CDN at
 // runtime.
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -92,6 +88,16 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
+  // Apple-specific metadata for Smart Stand and Safari optimizations
+
+  // iOS home screen and web app metadata
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE }],
+  },
+  // Search engine optimizations
   keywords: [
     "medical aid comparison South Africa",
     "hospital plan South Africa",
@@ -105,26 +111,10 @@ export const metadata: Metadata = {
     "QuoteDesk",
     "ClearCompare SA",
   ],
-  openGraph: {
-    type: "website",
-    locale: "en_ZA",
-    url: "/",
-    siteName: SITE_NAME,
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-    images: [{ ...OG_IMAGE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-    images: [{ ...OG_IMAGE }],
-  },
 };
-
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f6f3" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
     { media: "(prefers-color-scheme: dark)", color: "#101012" },
   ],
   colorScheme: "light dark",
@@ -137,21 +127,18 @@ export const viewport: Viewport = {
   // of underneath it. iOS ignores the directive and keeps its own model.
   interactiveWidget: "resizes-content",
 };
-
 /**
  * Applies the saved theme before first paint, so neither theme flashes.
  * Runs before hydration; the html element carries suppressHydrationWarning
  * because the attribute is set outside React.
  */
 const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
-
 /**
- * Applies saved display settings (large text, high contrast) before first
- * paint, so nothing flashes from small to large or low to high contrast.
+ * Applies saved display settings (large text, high contrast, reduced motion)
+ * before first paint, so nothing flashes from small to large or low to high contrast.
  * Runs before hydration; suppressHydrationWarning on <html> covers it.
  */
 const DISPLAY_SETTINGS_SCRIPT = `try{let s;try{s=JSON.parse(localStorage.getItem("truequote.settings"))}catch(e){s=null}if(s){if(s.largeText)document.documentElement.dataset.largeText="true";if(s.highContrast)document.documentElement.dataset.highContrast="true"}try{let r=null;try{r=localStorage.getItem("truequote:reading")||sessionStorage.getItem("truequote:reading")}catch(e){}if((s&&s.reducedMotion)||(r&&r.split("/")[1]==="lite")||(navigator.connection&&navigator.connection.saveData))document.documentElement.dataset.lowData="true"}catch(e){}}catch(e){}`;
-
 /**
  * Keeps keystrokes typed before hydration. On a slow connection the composer
  * paints before its chunk loads; typing straight away lands in the native
@@ -163,7 +150,6 @@ const DISPLAY_SETTINGS_SCRIPT = `try{let s;try{s=JSON.parse(localStorage.getItem
  * After hydration it writes the same value React's own draft effect writes.
  */
 const DRAFT_CAPTURE_SCRIPT = `try{addEventListener("input",function(e){var t=e.target;if(t&&t.id==="intent"){try{sessionStorage.setItem("truequote.composer",t.value)}catch(_){}}},true)}catch(e){}`;
-
 /**
  * Structured data for search and answer engines: who operates QuoteDesk,
  * the site itself, and the application. Facts only (no ratings, reviews or
@@ -222,7 +208,6 @@ const STRUCTURED_DATA = JSON.stringify({
     },
   ],
 }).replace(/</g, "\\u003c");
-
 // Read the nonce before rendering any shell, including the loading boundary.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -231,8 +216,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       lang="en-ZA"
       suppressHydrationWarning
       className={`${GeistMono.variable} h-full antialiased`}
+      data-theme="light"
     >
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <link
           rel="preload"
           href="/fonts/GeistSmart-2.0.0.woff2"

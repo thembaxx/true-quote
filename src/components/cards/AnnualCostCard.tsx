@@ -188,7 +188,7 @@ export function AnnualCostCard({
         </h3>
       </header>
 
-      <CatchBlock text={finePrintCatch} provider={provider} name={name} />
+      <CatchBlock catchText={finePrintCatch} provider={provider} name={name} />
 
       <div data-card-body="" className="flex flex-col">
         <MoneyPair
