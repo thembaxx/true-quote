@@ -609,75 +609,93 @@ export function AssistantReply({
                 <StreamingScope streaming={streaming}>
                   {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-                <div className="reply-column space-y-4 empty:hidden">
-                  {checked && policy.rerun && (
-                    <AnnualResult
-                      request={policy.rerun}
-                      offers={inline?.offers ?? []}
-                      count={annualInputs?.gpVisitsPerYear}
-                      inputs={annualInputs}
-                    />
-                  )}
-                  {household ? (
-                    <HouseholdDecision
-                      key={message.id}
-                      output={household}
-                      turnId={message.id}
-                      onRecheck={isLatest && !retrying ? onRetry : undefined}
-                    />
-                  ) : comparison ? (
-                    <DecisionAnswer
-                      key={message.id}
-                      {...comparison}
-                      turnId={message.id}
-                      gp={
-                        singleCall?.tool === "searchMedicalPlans" &&
-                        (adaptiveGp || (!checkBudget && !comparePair))
-                      }
-                      initialVisits={initialVisits}
-                      adaptiveGp={adaptiveGp}
-                      pair={comparePair}
-                      loan={!checkBudget && !comparePair ? loan : undefined}
-                      insurance={
-                        adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
-                      }
-                      budget={budget}
-                      checkBudget={checkBudget && !comparePair}
-                      onSelectedOffer={onSelectedOffer}
-                    />
-                  ) : null}
-                  {composed && text ? (
-                    <Accordion
-                      type="single"
-                      collapsible
-                      className="review-disclosure -mt-4 border-t border-line"
-                    >
-                      <AccordionItem value="written">
-                        <AccordionTrigger className="py-2 text-body text-ink">
-                          Read the written reply
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <AIResponse
-                            content={keepMoneyTogether(text)}
-                            status="complete"
-                            className="min-w-0"
-                            onRegenerate={onRetry && !retrying ? onRetry : undefined}
-                          >
-                            <AIResponseContent />
-                            <AIResponseActions />
-                          </AIResponse>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
-                  ) : !composed && text ? (
-                    <AIResponse
-                      content={keepMoneyTogether(text)}
-                      status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-                      className="min-w-0"
-                      onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
-                    >
-                      <AIResponseContent />
-                      {showInline && inline && (
+                  <div className="reply-column space-y-4 empty:hidden">
+                    {checked && policy.rerun && (
+                      <AnnualResult
+                        request={policy.rerun}
+                        offers={inline?.offers ?? []}
+                        count={annualInputs?.gpVisitsPerYear}
+                        inputs={annualInputs}
+                      />
+                    )}
+                    {household ? (
+                      <HouseholdDecision
+                        key={message.id}
+                        output={household}
+                        turnId={message.id}
+                        onRecheck={isLatest && !retrying ? onRetry : undefined}
+                      />
+                    ) : comparison ? (
+                      <DecisionAnswer
+                        key={message.id}
+                        {...comparison}
+                        turnId={message.id}
+                        gp={
+                          singleCall?.tool === "searchMedicalPlans" &&
+                          (adaptiveGp || (!checkBudget && !comparePair))
+                        }
+                        initialVisits={initialVisits}
+                        adaptiveGp={adaptiveGp}
+                        pair={comparePair}
+                        loan={!checkBudget && !comparePair ? loan : undefined}
+                        insurance={
+                          adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
+                        }
+                        budget={budget}
+                        checkBudget={checkBudget && !comparePair}
+                        onSelectedOffer={onSelectedOffer}
+                      />
+                    ) : null}
+                    {composed && text ? (
+                      <Accordion
+                        type="single"
+                        collapsible
+                        className="review-disclosure -mt-4 border-t border-line"
+                      >
+                        <AccordionItem value="written">
+                          <AccordionTrigger className="py-2 text-body text-ink">
+                            Read the written reply
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            <AIResponse
+                              content={keepMoneyTogether(text)}
+                              status="complete"
+                              className="min-w-0"
+                              onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                            >
+                              <AIResponseContent />
+                              <AIResponseActions />
+                            </AIResponse>
+                          </AccordionContent>
+                        </AccordionItem>
+                      </Accordion>
+                    ) : !composed && text ? (
+                      <AIResponse
+                        content={keepMoneyTogether(text)}
+                        status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                        className="min-w-0"
+                        onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+                      >
+                        <AIResponseContent />
+                        {showInline && inline && (
+                          <InlineResult
+                            summary={inline}
+                            adjustmentContext={adjustmentContext}
+                            primaryAction={compareAllAction}
+                            secondaryAction={inlineSecondaryAction}
+                            turnId={message.id}
+                            adaptiveGp={adaptiveGp}
+                            annual={annualInputs}
+                            onAnnualRequest={onAnnualRequest}
+                            budgetZar={budget}
+                          />
+                        )}
+                        {!pending && <AIResponseActions />}
+                      </AIResponse>
+                    ) : (
+                      !composed &&
+                      showInline &&
+                      inline && (
                         <InlineResult
                           summary={inline}
                           adjustmentContext={adjustmentContext}
@@ -689,36 +707,18 @@ export function AssistantReply({
                           onAnnualRequest={onAnnualRequest}
                           budgetZar={budget}
                         />
-                      )}
-                      {!pending && <AIResponseActions />}
-                    </AIResponse>
-                  ) : (
-                    !composed &&
-                    showInline &&
-                    inline && (
-                      <InlineResult
-                        summary={inline}
-                        adjustmentContext={adjustmentContext}
-                        primaryAction={compareAllAction}
-                        secondaryAction={inlineSecondaryAction}
-                        turnId={message.id}
-                        adaptiveGp={adaptiveGp}
-                        annual={annualInputs}
-                        onAnnualRequest={onAnnualRequest}
-                        budgetZar={budget}
-                      />
-                    )
-                  )}
-                  {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
-                    <button
-                      type="button"
-                      onClick={() => requestGp(true)}
-                      className="min-h-11 text-body font-medium text-ink"
-                    >
-                      Choose plans for a GP comparison
-                    </button>
-                  )}
-                  {/* The derived next moves sit inside the answer's flow, under
+                      )
+                    )}
+                    {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
+                      <button
+                        type="button"
+                        onClick={() => requestGp(true)}
+                        className="min-h-11 text-body font-medium text-ink"
+                      >
+                        Choose plans for a GP comparison
+                      </button>
+                    )}
+                    {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
                     {!composed &&

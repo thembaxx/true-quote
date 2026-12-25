@@ -1,6 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import { openReady } from "./open-ready";
 
+// The production build registers a service worker for the offline page. A
+// request it controls bypasses page.route in WebKit, so the realtime token
+// POST reached the real server (503 without a key) instead of the fixture and
+// the call never started. The live call needs no offline page.
+test.use({ serviceWorkers: "block" });
+
 /**
  * Headless Firefox and WebKit can expose AudioContext and mediaDevices yet
  * never run a capture graph: the SDK's ScriptProcessorNode gets no frames, so
