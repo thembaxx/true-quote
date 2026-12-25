@@ -188,7 +188,7 @@ export function AnnualCostCard({
         </h3>
       </header>
 
-      <CatchBlock catchText={finePrintCatch} provider={provider} name={name} />
+      <CatchBlock catchText={finePrintCatch as string} />
 
       <div data-card-body="" className="flex flex-col">
         <MoneyPair
@@ -234,14 +234,14 @@ export function AnnualCostCard({
         </div>
         <AttributeRows
           attributes={{
-            tier,
-            lateJoinerPenaltyZar,
-            lateJoinerPenaltyPct,
-            gpCopayZar,
-            specialistCopayZar,
-            admissionCopayZar,
-            dayToDayNote,
-            waitingPeriodNote,
+            tier: String(tier ?? ''),
+            lateJoinerPenaltyZar: String(lateJoinerPenaltyZar ?? ''),
+            lateJoinerPenaltyPct: String(lateJoinerPenaltyPct ?? ''),
+            gpCopayZar: String(gpCopayZar ?? ''),
+            specialistCopayZar: String(specialistCopayZar ?? ''),
+            admissionCopayZar: String(admissionCopayZar ?? ''),
+            dayToDayNote: String(dayToDayNote ?? ''),
+            waitingPeriodNote: String(waitingPeriodNote ?? ''),
           }}
         />
       </div>

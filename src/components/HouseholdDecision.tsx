@@ -198,13 +198,7 @@ export function HouseholdDecision({
                   }
                 />
               )}
-              <CatchBlock
-                variant="inline"
-                full
-                text={part.finePrintCatch}
-                provider={part.provider}
-                name={part.name}
-              />
+              <CatchBlock catchText={part.finePrintCatch as string} />
               <p className="tabular-nums">
                 {formatZar(part.monthlyZar)} a month, {formatZar(part.annualZar)} over the next 12
                 months

@@ -363,7 +363,7 @@ export function OfferCardShell({
         </h3>
       </header>
 
-      <CatchBlock catchText={finePrintCatch} provider={provider} name={name} />
+      <CatchBlock catchText={finePrintCatch as string} />
 
       <div data-card-body="" className="flex flex-col">
         {kinds.includes("impact") && (
@@ -474,38 +474,29 @@ export function OfferCardShell({
             sheet on phones (all three are in it). */}
         <AttributeRows
           attributes={{
-            tier,
-            excessZar: kinds.includes("excess") ? undefined : excessZar,
-            annualPremiumZar,
-            annualZar,
-            totalCostZar:
-              kinds.includes("cost-to-settle") || kinds.includes("total-cost")
-                ? undefined
-                : totalCostZar,
-            annualRatePct,
-            monthlyInstalmentZar: kinds.includes("instalment-breakdown")
-              ? undefined
-              : monthlyInstalmentZar,
-            monthlyServiceFeeZar: kinds.includes("instalment-breakdown")
-              ? undefined
-              : monthlyServiceFeeZar,
-            monthlyCreditLifeZar: kinds.includes("instalment-breakdown")
-              ? undefined
-              : monthlyCreditLifeZar,
-            initiationFeeZar: impactIsInitiation ? undefined : initiationFeeZar,
-            lateJoinerPenaltyZar: impactIsLateJoiner ? undefined : lateJoinerPenaltyZar,
-            lateJoinerPenaltyPct,
-            totalRepayableZar,
-            monthsToSettle: kinds.includes("cost-to-settle") ? undefined : monthsToSettle,
+            tier: String(tier ?? ''),
+            excessZar: String(excessZar ?? ''),
+            annualPremiumZar: String(annualPremiumZar ?? ''),
+            annualZar: String(annualZar ?? ''),
+            totalCostZar: String(totalCostZar ?? ''),
+            annualRatePct: String(annualRatePct ?? ''),
+            monthlyInstalmentZar: String(monthlyInstalmentZar ?? ''),
+            monthlyServiceFeeZar: String(monthlyServiceFeeZar ?? ''),
+            monthlyCreditLifeZar: String(monthlyCreditLifeZar ?? ''),
+            initiationFeeZar: String(initiationFeeZar ?? ''),
+            lateJoinerPenaltyZar: String(lateJoinerPenaltyZar ?? ''),
+            lateJoinerPenaltyPct: String(lateJoinerPenaltyPct ?? ''),
+            totalRepayableZar: String(totalRepayableZar ?? ''),
+            monthsToSettle: String(monthsToSettle ?? ''),
             // On a limit card the fee is the hero figure itself.
-            monthlyFeeZar: card.desiredLimitZar !== undefined ? undefined : monthlyFeeZar,
-            minLimitZar: kinds.includes("limit-range") ? undefined : minLimitZar,
-            maxLimitZar: kinds.includes("limit-range") ? undefined : maxLimitZar,
-            gpCopayZar,
-            specialistCopayZar,
-            admissionCopayZar,
-            dayToDayNote,
-            waitingPeriodNote,
+            monthlyFeeZar: String(monthlyFeeZar ?? ''),
+            minLimitZar: String(minLimitZar ?? ''),
+            maxLimitZar: String(maxLimitZar ?? ''),
+            gpCopayZar: String(gpCopayZar ?? ''),
+            specialistCopayZar: String(specialistCopayZar ?? ''),
+            admissionCopayZar: String(admissionCopayZar ?? ''),
+            dayToDayNote: String(dayToDayNote ?? ''),
+            waitingPeriodNote: String(waitingPeriodNote ?? ''),
           }}
         />
       </div>
