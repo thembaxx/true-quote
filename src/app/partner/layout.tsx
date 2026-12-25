@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { OG_IMAGE } from "@/lib/seo";
-import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 /**
  * Shared comparison rooms carry query/hash state and must not be indexed,
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: SITE_LOCALE,
+    locale: "en_ZA",
     siteName: SITE_NAME,
     title: `Shared comparison: ${SITE_NAME}`,
     description:
