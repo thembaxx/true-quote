@@ -106,7 +106,7 @@ test.describe("renewal check", () => {
     expect(checklist.replace(/\r\n/g, "\n")).toMatch(/^Ask the scheme:\n1\. /);
 
     await page.getByRole("button", { name: "Copy switch pack" }).click();
-    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
     const pack = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n");
     expect(pack.split("\n")[1]).toContain("The catch:");
     expect(pack).toContain("/renewal?from=pack");

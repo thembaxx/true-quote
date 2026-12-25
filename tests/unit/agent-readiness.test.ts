@@ -22,7 +22,11 @@ describe("canonical site facts", () => {
 describe("sitemap", () => {
   it("lists the content routes, home first at priority 1", () => {
     const urls = sitemap();
+<<<<<<< HEAD
     expect(urls).toHaveLength(SEO_ROUTES.length);
+=======
+    expect(urls).toHaveLength(7);
+>>>>>>> 296901d1998dd723c1ff4fe2ba27d2d124dabd1b
     expect(urls[0].url).toBe(SITE_URL);
     expect(urls[0].priority).toBe(1);
     const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");

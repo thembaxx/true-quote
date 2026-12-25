@@ -12,11 +12,7 @@ export interface BreadcrumbItem {
 export function JsonLd({ data, nonce }: { data: Record<string, unknown>; nonce?: string }) {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return (
-    <script
-      nonce={nonce}
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: json }}
-    />
+    <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
   );
 }
 
