@@ -1,5 +1,4 @@
 "use client";
-import { LimitInsight } from "./WorkingArea";
 import { GpChangeSummary } from "./GpChangeSummary";
 import { cn } from "@/lib/utils";
 import { signal } from "@/lib/quality";
@@ -972,12 +971,6 @@ export function DecisionTools({
   );
   return (
     <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
-      {comparable && (
-        <LimitInsight
-          offers={offers}
-          scope={storageKey?.replace("truequote.gp.", "truequote.canvas.")}
-        />
-      )}
       {comparable && (
         <div className="flex flex-wrap items-center gap-2 py-3">
           {turnId && offers.length > 1 && (

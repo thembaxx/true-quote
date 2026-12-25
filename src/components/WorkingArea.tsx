@@ -31,7 +31,8 @@ export function useWorkingLimit(key?: string) {
     undo: () => write({ previous: "", limit: state.previous, changed: false }),
   };
 }
-export function LimitInsight({
+/** The composer presents the single readout for a comparison's shared limit. */
+function LimitInsight({
   offers,
   scope,
 }: {
@@ -193,18 +194,6 @@ export default function WorkingArea({
             >
               {draft ? "Use in this answer" : "Clear limit"}
             </button>
-            {working.changed && (
-              <button
-                type="button"
-                className={action}
-                onClick={() => {
-                  edit(working.previous);
-                  working.undo();
-                }}
-              >
-                Undo
-              </button>
-            )}
             {offers.length > 1 && (
               <button
                 type="button"

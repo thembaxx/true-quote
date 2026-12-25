@@ -66,5 +66,12 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
     await expect(change).toContainText("The limit does not change provider prices.");
     await adjust.tap();
     await expect(screen.getByLabel("Monthly budget (R)")).toHaveValue("8000");
+    await expect(screen.getByRole("button", "Clear limit")).toHaveCount(1);
+    await expect(screen.getByRole("button", "Undo")).toHaveCount(1);
+    await screen.getByRole("button", "More comparison tools").press("Enter");
+    await screen.getByRole("button", "Review decision").waitFor();
+    await expect(screen.getByRole("region", "Budget change")).toHaveCount(1);
+    await expect(screen.getByRole("button", "Clear limit")).toHaveCount(1);
+    await expect(screen.getByRole("button", "Undo")).toHaveCount(1);
   });
 });
