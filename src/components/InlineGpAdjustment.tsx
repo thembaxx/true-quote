@@ -80,7 +80,13 @@ export function InlineGpAdjustment({
   const picker = (session || annual) && (
     <GpPairPicker offers={offers} ids={ids} onChange={changePair} legend="Plans to compare" />
   );
-  if (!pair.ok || (ids && !ids[1]))
+  if (!pair.ok || (ids && !ids[1])) {
+    const missingId =
+      !pair.ok && pair.reason === "missing_first"
+        ? ids[0]
+        : !pair.ok && pair.reason === "missing_second"
+          ? ids[1]
+          : null;
     return (
       <div
         data-inline-adjustment=""
@@ -90,10 +96,13 @@ export function InlineGpAdjustment({
         <p role="status">
           {ids && !ids[1]
             ? "Choose a second plan to compare GP costs."
-            : "This pair cannot be compared. Review the original offers or choose another plan."}
+            : missingId
+              ? `The requested plan (${missingId}) is outside the returned results. Choose another plan or run the original comparison again.`
+              : "This pair cannot be compared. Review the original offers or choose another plan."}
         </p>
       </div>
     );
+  }
   const [first, second] = pair.pair;
   const outcome = describeGpOutcome(first, second, visits);
   const largest = Math.max(outcome.first ?? 0, outcome.second ?? 0);
@@ -183,15 +192,19 @@ export function InlineGpAdjustment({
                         <>
                           <span
                             aria-hidden
-                            className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
+                            className="relative mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-line"
                           >
                             <span
-                              className="bg-verify"
-                              style={{ width: (100 * parts.premium) / largest + "%" }}
+                              className="absolute inset-0 origin-left bg-catch transition-transform duration-short ease-ui motion-reduce:transition-none"
+                              style={{
+                                transform: `scaleX(${Math.min(1, (parts.premium + parts.care) / largest)})`,
+                              }}
                             />
                             <span
-                              className="bg-catch"
-                              style={{ width: (100 * parts.care) / largest + "%" }}
+                              className="absolute inset-0 origin-left bg-verify transition-transform duration-short ease-ui motion-reduce:transition-none"
+                              style={{
+                                transform: `scaleX(${Math.min(1, parts.premium / largest)})`,
+                              }}
                             />
                           </span>
                           {split && (
@@ -233,16 +246,18 @@ export function InlineGpAdjustment({
           )}
           {adaptive && outcome.switchAt !== null && (
             <div className="flex flex-wrap gap-2">
-              {[outcome.switchAt - 1, outcome.switchAt].map((n) => (
-                <button
-                  type="button"
-                  className="min-h-11 font-medium text-ink-muted"
-                  key={n}
-                  onClick={() => change(n)}
-                >
-                  Inspect {n} {n === 1 ? "visit" : "visits"}
-                </button>
-              ))}
+              {[outcome.switchAt - 1, outcome.switchAt]
+                .filter((n) => n >= 0)
+                .map((n) => (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                    key={n}
+                    onClick={() => change(n)}
+                  >
+                    Inspect {n} {n === 1 ? "visit" : "visits"}
+                  </button>
+                ))}
             </div>
           )}
         </div>
@@ -262,10 +277,13 @@ export function InlineGpAdjustment({
           </button>
 
           {handoff && outcome.first !== null && (
-            <details key={JSON.stringify([ids, visits])} className="w-full">
-              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-ink">
+            <details key={ids.join("|")} className="group w-full">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 Review full-year inputs
-                <CaretDown aria-hidden className="size-4 shrink-0" />
+                <CaretDown
+                  aria-hidden
+                  className="size-4 shrink-0 transition-transform duration-micro ease-ui group-open:rotate-180 motion-reduce:transition-none"
+                />
               </summary>
               <Review inputs={handoff.inputs} visits={visits} />
               <p className="mt-2 text-callout text-ink-muted">

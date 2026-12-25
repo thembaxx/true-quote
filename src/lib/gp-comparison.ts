@@ -210,7 +210,7 @@ export function describeGpOutcome(a: InlineOffer, b: InlineOffer, visits: number
     const after = cheaperAt(switchAt);
     if (result.tie !== null && result.tie < switchAt) {
       const tie = result.tie;
-      const before = cheaperAt(tie - 1);
+      const before = tie > 0 ? cheaperAt(tie - 1) : null;
       const beforeText = before
         ? ` Before the tie, ${offerSeriesLabel(before)} costs less through ${tie - 1} ${unit(
             tie - 1,

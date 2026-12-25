@@ -32,17 +32,46 @@ export async function POST(request: Request) {
   if (new URL(request.url).searchParams.get("consent") !== "1") return reject(400);
   const config = settings();
   if (!config) return reject(503);
-  if (!client.allow(clientIp(request.headers)).allowed || !globalLimit.allow("live").allowed)
-    return reject(429);
+  const clientDecision = client.allow(clientIp(request.headers));
+  if (!clientDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: {
+        ...headers,
+        "Retry-After": String(Math.ceil(clientDecision.retryAfterMs / 1000)),
+      },
+    });
+  }
+  const globalDecision = globalLimit.allow("live");
+  if (!globalDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: {
+        ...headers,
+        "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)),
+      },
+    });
+  }
   const body = await readJsonWithLimit(request, 16000);
   if (body.status !== "ok") return reject(body.status === "too-large" ? 413 : 400);
+  const month = "live:" + new Date().toISOString().slice(0, 7);
+  let reservedSlot = false;
+  const refund = () => {
+    if (!reservedSlot) return;
+    try {
+      store().prepare("UPDATE speech_usage SET used = MAX(0, used - 1) WHERE month = ?").run(month);
+      reservedSlot = false;
+    } catch {
+      /* Best-effort quota refund on upstream failure. */
+    }
+  };
   try {
-    const month = "live:" + new Date().toISOString().slice(0, 7);
     const reserved = store()
       .prepare(`INSERT INTO speech_usage(month,used) VALUES (?,1)
  ON CONFLICT(month) DO UPDATE SET used=used+1 WHERE used<?`)
       .run(month, config.limit);
     if (!reserved.changes) return reject(429);
+    reservedSlot = true;
     // Lock the setup on the server. Never mint an unrestricted token from browser input.
     const setup = google.experimental_realtime(liveModel).buildSessionConfig!(liveConfig);
     const now = Date.now();
@@ -60,9 +89,15 @@ export async function POST(request: Request) {
         bidiGenerateContentSetup: setup,
       }),
     });
-    if (!response.ok) return reject(response.status === 429 ? 429 : 502);
+    if (!response.ok) {
+      refund();
+      return reject(response.status === 429 ? 429 : 502);
+    }
     const data = await response.json();
-    if (typeof data.name !== "string" || !data.name.startsWith("auth_tokens/")) return reject(502);
+    if (typeof data.name !== "string" || !data.name.startsWith("auth_tokens/")) {
+      refund();
+      return reject(502);
+    }
     return Response.json(
       {
         token: data.name,
@@ -72,6 +107,7 @@ export async function POST(request: Request) {
       { headers },
     );
   } catch {
+    refund();
     return reject(503);
   }
 }

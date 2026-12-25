@@ -35,6 +35,7 @@ const SCHEMA = `
     at INTEGER NOT NULL,
     body TEXT NOT NULL
   );
+  CREATE INDEX IF NOT EXISTS turns_chat_id ON turns (chat_id);
 
   CREATE TABLE IF NOT EXISTS decisions (
     id TEXT NOT NULL,

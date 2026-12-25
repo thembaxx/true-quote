@@ -12,7 +12,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ass
           ? "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"
           : null;
   if (!file) return new Response(null, { status: 404 });
-  const data = await readFile(join(process.cwd(), "node_modules", file));
+  let data: Buffer;
+  try {
+    data = await readFile(join(process.cwd(), "node_modules", file));
+  } catch {
+    return new Response(null, { status: 404 });
+  }
   return new Response(new Uint8Array(data), {
     headers: {
       "Content-Type": asset.endsWith(".gz") ? "application/gzip" : "text/javascript",

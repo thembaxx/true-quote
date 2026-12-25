@@ -451,6 +451,9 @@ export function createGenerateHandler(
         claimedTurnId = turnId;
     };
 
+    if (gateCard && rerun.success && claimedRevision && !claimedTurnId) {
+      releaseAnnualRevision(chatId, rerun.data);
+    }
     const intent =
       verifiedArgs && !gateCard
         ? { tool: "planMedicalYear" as const, category: "medical" as const, args: verifiedArgs }
@@ -466,6 +469,9 @@ export function createGenerateHandler(
     // when it is the only key configured or after retirement. Gate and
     // deterministic turns need no key and are never blocked by its absence.
     if (!gateCard && !intent && !googleApiKey() && !floviaConfigFromEnv().enabled) {
+      if (rerun.success && claimedRevision && !claimedTurnId) {
+        releaseAnnualRevision(chatId, rerun.data);
+      }
       return Response.json(
         {
           error:

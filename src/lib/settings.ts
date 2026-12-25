@@ -59,9 +59,16 @@ function getPrefsSnapshot(): SettingsPrefs {
   try {
     const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (stored) {
-      const parsed = JSON.parse(stored) as Partial<SettingsPrefs>;
-      prefsCache = { ...DEFAULT_PREFS, ...parsed };
-      return prefsCache;
+      const parsed: unknown = JSON.parse(stored);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const record = parsed as Record<string, unknown>;
+        const next: SettingsPrefs = { ...DEFAULT_PREFS };
+        for (const key of Object.keys(DEFAULT_PREFS) as (keyof SettingsPrefs)[]) {
+          if (typeof record[key] === "boolean") next[key] = record[key];
+        }
+        prefsCache = next;
+        return prefsCache;
+      }
     }
   } catch {
     // Private mode can refuse storage; defaults still work.
@@ -98,13 +105,9 @@ export function useSettings(): {
     setPrefs({ [key]: value });
   }, []);
 
-  const resetPref = useCallback(
-    (key: keyof SettingsPrefs) => {
-      const { [key]: _removed, ...rest } = prefs;
-      setPrefs(rest);
-    },
-    [prefs],
-  );
+  const resetPref = useCallback((key: keyof SettingsPrefs) => {
+    setPrefs({ [key]: DEFAULT_PREFS[key] });
+  }, []);
 
   return { prefs, setPref, resetPref };
 }

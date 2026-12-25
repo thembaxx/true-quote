@@ -105,8 +105,20 @@ function room(hash: string) {
 export async function POST(request: Request) {
   const denied = guardPostRequest(request);
   if (denied) return denied;
-  if (!limit.allow(clientIp(request.headers)).allowed || !globalLimit.allow("global").allowed)
-    return new Response(null, { status: 429 });
+  const clientDecision = limit.allow(clientIp(request.headers));
+  if (!clientDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(clientDecision.retryAfterMs / 1000)) },
+    });
+  }
+  const globalDecision = globalLimit.allow("global");
+  if (!globalDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+    });
+  }
   const raw = await readJsonWithLimit(request, 24576);
   if (raw.status !== "ok")
     return new Response(null, { status: raw.status === "too-large" ? 413 : 400 });
@@ -116,6 +128,15 @@ export async function POST(request: Request) {
   const db = store();
   db.prepare("DELETE FROM partner_rooms WHERE expires<=?").run(Date.now());
   if (input.action === "start") {
+    const active = db.prepare("SELECT COUNT(*) AS count FROM partner_rooms").get() as
+      | { count?: number }
+      | undefined;
+    if ((active?.count ?? 0) >= 2000) {
+      return Response.json(
+        { error: "Too many active review rooms right now. Try again shortly." },
+        { status: 503, headers },
+      );
+    }
     const host = randomBytes(32).toString("hex"),
       guest = randomBytes(32).toString("hex");
     const blank = JSON.stringify({ priority: "", pick: null });

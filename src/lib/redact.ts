@@ -111,7 +111,11 @@ export function incomeRedactions(text: string): string[] {
   const pattern = /\b(?:monthlyIncomeZar|monthly income)\b[^\dR]{0,12}(R\s?[\d\s\u00a0.,]+)/gi;
 
   for (const match of text.matchAll(pattern)) {
-    const digits = match[1].replace(/\D/g, "");
+    const raw = match[1].replace(/[\s\u00a0.,]+$/, "");
+    if (!raw) continue;
+    values.add(raw);
+    const wholePart = raw.replace(/[.,]\d{1,2}$/, "");
+    const digits = wholePart.replace(/\D/g, "");
     if (!digits) continue;
 
     const amount = Number(digits);
@@ -125,8 +129,9 @@ export function incomeRedactions(text: string): string[] {
   // an ordinary small figure elsewhere in the log is never masked by coincidence.
   const barePattern = /\b(?:monthlyIncomeZar|monthly income)\b[^\dR]{0,12}([\d\s\u00a0.,]{5,})/gi;
   for (const match of text.matchAll(barePattern)) {
-    const raw = match[1].trim();
-    const digits = raw.replace(/\D/g, "");
+    const raw = match[1].replace(/[\s\u00a0.,]+$/, "").trim();
+    const wholePart = raw.replace(/[.,]\d{1,2}$/, "");
+    const digits = wholePart.replace(/\D/g, "");
     if (digits.length < 5) continue;
     const amount = Number(digits);
     if (!Number.isFinite(amount) || amount <= 0) continue;

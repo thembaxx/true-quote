@@ -13,6 +13,7 @@
     "build/**",
     "next-env.d.ts",
     ".agents/**",
+    ".aistudio/**",
     ".claude/**",
     ".data/**",
     "tests/tear-regressions/**",

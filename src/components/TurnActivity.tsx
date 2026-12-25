@@ -144,9 +144,9 @@ function StepRow({ step, pending }: { step: TurnStep; pending: boolean }) {
         {open && (
           <motion.div
             key="detail"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: motionTime, ease: EASE_EDITORIAL }}
             className="overflow-hidden"
           >
@@ -308,9 +308,9 @@ export function TurnActivity({
         {expanded && (
           <motion.div
             key="steps"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: motionTime, ease: EASE_EDITORIAL }}
             className="overflow-hidden"
           >
