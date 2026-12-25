@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fixture from "../fixtures/medical-transcript.json";
+import { settledClick } from "./settle";
 
 test.describe("Verified decisions", () => {
   test.use({ serviceWorkers: "block" });
@@ -41,8 +42,10 @@ test.describe("Verified decisions", () => {
   test("a preferred offer survives reload after saving the decision", async ({ page }) => {
     await page.getByText("More comparison tools", { exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
-    await page.getByRole("button", { name: "Preferred offer" }).click();
-    await page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1).click();
+    await settledClick(page.getByRole("button", { name: "Preferred offer" }));
+    await settledClick(
+      page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1),
+    );
     await page.getByRole("button", { name: "Save decision" }).click();
     await page.getByText("Decision saved on this device.").waitFor();
     await page.evaluate(() => sessionStorage.clear());
