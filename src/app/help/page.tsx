@@ -6,35 +6,10 @@ import { CreditLine } from "@/components/CreditLine";
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { datasetFreshnessLine, datasetScopeLine } from "@/lib/dataset-scope";
-<<<<<<< HEAD
 import { pageMetadata } from "@/lib/seo";
 import HelpFaq from "./faq.mdx";
 
 export const metadata: Metadata = pageMetadata("/help");
-=======
-import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
-import HelpFaq from "./faq.mdx";
-
-export const metadata: Metadata = {
-  title: "Help & frequently asked questions",
-  description: "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
-  alternates: { canonical: "/help" },
-  openGraph: {
-    type: "website",
-    locale: SITE_LOCALE,
-    siteName: SITE_NAME,
-    title: "Help & frequently asked questions: QuoteDesk",
-    description:
-      "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
-    url: "/help",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Help & frequently asked questions: QuoteDesk",
-    description:
-      "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
-  },
-};
 
 const HELP_FAQ_SCHEMA: Record<string, unknown> = {
   "@context": "https://schema.org",
@@ -90,7 +65,6 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
     },
   ],
 };
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 /**
  * Help centre (Link support pattern, research doc 08 §3): short answers
