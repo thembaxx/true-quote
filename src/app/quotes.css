@@ -2,7 +2,7 @@
 .quote-intro .quote-provider,
 [data-answer-comparison] .quote-section-title {
   font: 600 clamp(1.5rem, 4.5vw, 1.75rem) / 1.2 var(--font-sans);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   text-wrap: balance;
 }
 .quote-detail [data-offer-summary] {
@@ -13,7 +13,7 @@
 }
 .quote-detail .quote-provider {
   font: 600 var(--text-provider) / 1.25 var(--font-sans);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 .quote-detail .text-body {
   font-size: 1rem;
@@ -28,11 +28,11 @@
   padding: 0.625rem 0.75rem;
 }
 .quote-detail .quote-conditions h3 {
-  letter-spacing: -0.015em;
+  letter-spacing: normal;
 }
 .quote-detail .quote-price .figure {
   font-size: clamp(2.125rem, 6vw, 2.75rem);
-  letter-spacing: -0.032em;
+  letter-spacing: normal;
   font-variant-numeric: tabular-nums;
 }
 .quote-detail .offer-breakdown dd {
@@ -133,14 +133,14 @@
 }
 .quote-import .quote-amount input {
   font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 [data-answer-comparison] [data-card-header] h3 {
   font-size: 1.25rem;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 [data-answer-comparison] [data-card-header] h3 > span + span {
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 [data-answer-comparison] [data-card-action] button {
   font-size: 1rem;

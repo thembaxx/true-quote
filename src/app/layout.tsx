@@ -42,8 +42,19 @@ const GeistMono = localFont({
   weight: "100 900",
   preload: false,
 });
+<<<<<<< HEAD
 import { OG_IMAGE } from "@/lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
+=======
+import {
+  SITE_COUNTRY,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_OPERATOR,
+  SITE_TAGLINE,
+  SITE_URL,
+} from "@/lib/site";
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 import "./globals.css";
 
 // Geist only (see the font tokens in globals.css): the spec's
@@ -71,6 +82,12 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_OPERATOR }],
   publisher: SITE_OPERATOR,
   category: "Finance",
+  referrer: "strict-origin-when-cross-origin",
+  formatDetection: {
+    telephone: false,
+    address: false,
+    email: false,
+  },
   alternates: {
     canonical: "/",
     // Agent discovery: the plain-text briefing for AI agents and answer
@@ -92,22 +109,34 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "QuoteDesk",
+    title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
   keywords: [
     "medical aid comparison South Africa",
+<<<<<<< HEAD
     "medical aid renewal 2027",
     "car insurance comparison South Africa",
     "personal loan comparison South Africa",
+=======
+    "hospital plan South Africa",
+    "medical aid renewal 2027",
+    "car insurance comparison South Africa",
+    "car insurance excess",
+    "personal loan comparison South Africa",
+    "credit card comparison South Africa",
+    "home loan affordability South Africa",
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
     "indicative rates",
     "QuoteDesk",
+    "ClearCompare SA",
   ],
   openGraph: {
     type: "website",
     locale: "en_ZA",
     url: "/",
     siteName: SITE_NAME,
+<<<<<<< HEAD
     title: "QuoteDesk: Ask once. Compare side by side.",
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
@@ -117,6 +146,17 @@ export const metadata: Metadata = {
     title: "QuoteDesk: Ask once. Compare side by side.",
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
+=======
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description:
+      "Ask once. Compare side by side. South African medical aid, car cover and personal loans, with the catch and rate-table line behind every rand.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description:
+      "Ask once. Compare side by side. South African rates, with the fine print attached and no sign-up.",
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
   },
 };
 
@@ -175,12 +215,25 @@ const STRUCTURED_DATA = JSON.stringify({
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_OPERATOR,
+      alternateName: SITE_NAME,
+      url: `${SITE_URL}/`,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/logo-512.png`,
+        width: 512,
+        height: 512,
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "South Africa",
+      },
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
+      alternateName: SITE_OPERATOR,
       description: SITE_DESCRIPTION,
       inLanguage: "en-ZA",
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -194,6 +247,14 @@ const STRUCTURED_DATA = JSON.stringify({
       operatingSystem: "Web",
       description: SITE_DESCRIPTION,
       inLanguage: "en-ZA",
+      countriesSupported: SITE_COUNTRY,
+      featureList: [
+        "Medical aid and hospital plan comparison from published scheme rate cards",
+        "2027 medical aid renewal check",
+        "Indicative car, home, and life insurance comparisons with excesses upfront",
+        "Indicative personal loan comparisons and affordability scenarios",
+        "No account or phone number required to compare",
+      ],
       publisher: { "@id": `${SITE_URL}/#organization` },
       offers: { "@type": "Offer", price: "0", priceCurrency: "ZAR" },
     },

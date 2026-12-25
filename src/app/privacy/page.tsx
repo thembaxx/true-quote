@@ -2,14 +2,40 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+<<<<<<< HEAD
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/privacy");
+=======
+import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
+import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "What QuoteDesk collects, where it is kept, and the choices you have.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
+    title: "Privacy Policy: QuoteDesk",
+    description: "What QuoteDesk collects, where it is kept, and the choices you have.",
+    url: "/privacy",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy: QuoteDesk",
+    description: "What QuoteDesk collects, where it is kept, and the choices you have.",
+  },
+};
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 export default function PrivacyPage() {
   return (
-    <LegalPage
-      title="Privacy Policy"
+    <>
+      <JsonLd data={breadcrumbSchema([{ name: "Privacy Policy", path: "/privacy" }])} />
+      <LegalPage
+        title="Privacy Policy"
       updated="December 2026"
       intro="QuoteDesk compares South African medical aid, cover and loans. This page says what the quote desk collects, where it is kept, and what you can do about it. You can compare without an account, without a phone number and without giving us your contact details."
       toc={[
@@ -182,6 +208,7 @@ export default function PrivacyPage() {
         This policy describes the current build. When the desk starts keeping something new, this
         page is updated first, not after.
       </p>
-    </LegalPage>
+      </LegalPage>
+    </>
   );
 }

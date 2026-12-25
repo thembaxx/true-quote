@@ -1,14 +1,40 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+<<<<<<< HEAD
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/accessibility");
+=======
+import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
+import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Accessibility",
+  description: "The accessibility features QuoteDesk supports, and what is still being tested.",
+  alternates: { canonical: "/accessibility" },
+  openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
+    title: "Accessibility: QuoteDesk",
+    description: "The accessibility features QuoteDesk supports, and what is still being tested.",
+    url: "/accessibility",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Accessibility: QuoteDesk",
+    description: "The accessibility features QuoteDesk supports, and what is still being tested.",
+  },
+};
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 export default function AccessibilityPage() {
   return (
-    <LegalPage
-      title="Accessibility"
+    <>
+      <JsonLd data={breadcrumbSchema([{ name: "Accessibility", path: "/accessibility" }])} />
+      <LegalPage
+        title="Accessibility"
       updated="December 2026"
       intro="QuoteDesk is a comparison desk you can use without an account, on a phone, at arm's length. This page lists the accessibility features the desk supports today, in plain language. Where testing is still catching up, it says so."
       toc={[
@@ -116,6 +142,7 @@ export default function AccessibilityPage() {
         will be updated as that testing lands. If something blocks your assistive technology, please
         tell us: <ContactNote variant="help" />
       </p>
-    </LegalPage>
+      </LegalPage>
+    </>
   );
 }

@@ -92,22 +92,22 @@
 
   --text-large-title: clamp(2.125rem, 1.5rem + 2vw, 3.25rem);
   --text-large-title--line-height: 1.1;
-  --text-large-title--letter-spacing: -0.05em;
+  --text-large-title--letter-spacing: normal;
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
   --text-title-1--line-height: 1.22;
-  --text-title-1--letter-spacing: -0.035em;
+  --text-title-1--letter-spacing: normal;
   --text-title-2: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
   --text-title-2--line-height: 1.35;
-  --text-title-2--letter-spacing: -0.03em;
+  --text-title-2--letter-spacing: normal;
   --text-title-3: 1.25rem;
   --text-title-3--line-height: 1.4;
-  --text-title-3--letter-spacing: -0.03em;
+  --text-title-3--letter-spacing: normal;
   --text-provider: 1.25rem;
   --text-provider--line-height: 1.25;
-  --text-provider--letter-spacing: -0.02em;
+  --text-provider--letter-spacing: normal;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.5;
-  --text-body--letter-spacing: -0.012em;
+  --text-body--letter-spacing: normal;
   --text-callout: 1rem;
   --text-callout--line-height: 1.5;
   --text-callout--letter-spacing: 0;
@@ -122,13 +122,13 @@
   --text-micro--letter-spacing: 0;
   --text-figure-hero: clamp(2.25rem, 2rem + 1vw, 2.5rem);
   --text-figure-hero--line-height: 1.1;
-  --text-figure-hero--letter-spacing: -0.03em;
+  --text-figure-hero--letter-spacing: normal;
   --text-figure: clamp(2.125rem, 1.8rem + 0.8vw, 2.25rem);
   --text-figure--line-height: 1.15;
-  --text-figure--letter-spacing: -0.025em;
+  --text-figure--letter-spacing: normal;
   --text-figure-row: 1.125rem;
   --text-figure-row--line-height: 1.2;
-  --text-figure-row--letter-spacing: -0.02em;
+  --text-figure-row--letter-spacing: normal;
 
   /* ---- Reading measures ------------------------------------------------
    * Three named line lengths, so prose stops drifting between 46ch, 52ch
@@ -204,8 +204,56 @@
   --spacing-field: 3.375rem;
 }
 
+/* Geist Smart 2.0.0 (blakecyze/smart-fonts, OFL 1.1, no Reserved Font Name).
+ * All eight features: calendars, secrets, markdown, hex, shortcuts, charts,
+ * subtext (calt) with proof correction (calt). ss01/ss02 enable the extra
+ * features beyond calt. The font ships in public/fonts so the standalone
+ * build copies it automatically. font-palette support: ~96 % (caniuse.com).
+ * NOTE: calt (and all features) disable whenever letter-spacing becomes non-zero.
+ * Every stylesheet that sets negative tracking for optical alignment of large
+ * text has been changed to `letter-spacing: normal` to keep the features live.
+ * Do not add non-zero letter-spacing on top of this font system. */
+@font-face {
+  font-family: "Geist Smart";
+  src: url("/fonts/GeistSmart-2.0.0.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Six named palettes for the all-eight mix.
+ * base-palette index: 0=light, 1=dark, 2=shown-light, 3=shown-dark,
+ *                      4=cream-keys-light, 5=tomato-keys-light. */
+@font-palette-values --smart-light {
+  font-family: "Geist Smart";
+  base-palette: 0;
+}
+@font-palette-values --smart-dark {
+  font-family: "Geist Smart";
+  base-palette: 1;
+}
+@font-palette-values --smart-shown-light {
+  font-family: "Geist Smart";
+  base-palette: 2;
+}
+@font-palette-values --smart-shown-dark {
+  font-family: "Geist Smart";
+  base-palette: 3;
+}
+@font-palette-values --smart-cream {
+  font-family: "Geist Smart";
+  base-palette: 4;
+}
+@font-palette-values --smart-tomato {
+  font-family: "Geist Smart";
+  base-palette: 5;
+}
+
 :root {
   color-scheme: light;
+  font-family: "Geist Smart", var(--font-sans);
+  font-feature-settings: "ss01" 1, "ss02" 1;
+  font-palette: --smart-light;
   --graph-accent: var(--color-accent);
   --graph-accent-2: var(--graph-accent);
   --graph-accent-3: var(--graph-accent);
@@ -220,6 +268,7 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
+  font-palette: --smart-dark;
 
   --color-canvas: #101012;
   --color-canvas-deep: #1a1a1e;
@@ -487,7 +536,7 @@
     /* Headings carry emphasis by size and weight together, with the
      * tight display tracking the financial hierarchy uses. */
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: normal;
     text-wrap: balance;
     hanging-punctuation: first allow-end;
   }
@@ -527,7 +576,7 @@
     font-family: var(--font-sans);
     font-weight: 600;
     font-variant-numeric: tabular-nums lining-nums;
-    letter-spacing: -0.025em;
+    letter-spacing: normal;
     word-spacing: normal;
   }
 
@@ -1475,7 +1524,7 @@
 
 .reply-prose {
   line-height: 1.6;
-  letter-spacing: -0.008em;
+  letter-spacing: normal;
 }
 .reply-prose > div + div {
   margin-block-start: 0.85em;
@@ -1755,10 +1804,10 @@ html:has([data-lite]) .working-change {
 [data-surface="reply"] .text-provider {
   font-size: 1.375rem;
   line-height: 1.2;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 [data-surface="reply"] :is(.text-callout, .text-footnote) {
-  letter-spacing: -0.012em;
+  letter-spacing: normal;
 }
 [data-surface="reply"] [role="radiogroup"][aria-label="Price period"] {
   width: 100%;
@@ -1859,11 +1908,11 @@ html:has([data-lite]) .working-change {
 [data-surface="reply"] {
   font-size: 1rem;
   line-height: 1.4;
-  letter-spacing: -0.012em;
+  letter-spacing: normal;
 }
 [data-surface="reply"] [data-inline-figure] .figure {
   font-size: var(--text-figure);
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
 }
 
 /* The provider, material terms and price share a left edge on every quote. */
@@ -1893,7 +1942,7 @@ html:has([data-lite]) .working-change {
 .quote-conditions [data-catch-block] p,
 [data-deck-card] [data-catch] {
   line-height: 1.375;
-  letter-spacing: -0.012em;
+  letter-spacing: normal;
 }
 .quote-heading select {
   height: 100%;
@@ -1903,7 +1952,7 @@ html:has([data-lite]) .working-change {
 }
 [data-surface="reply"] [data-inline-adjustment] {
   font-size: var(--text-callout);
-  letter-spacing: -0.012em;
+  letter-spacing: normal;
 }
 [data-surface="reply"] [data-primary-action] {
   font-weight: 600;
@@ -1965,7 +2014,7 @@ html:has([data-lite]) .working-change {
 }
 .pair-view .pair-figures > span {
   font-size: clamp(1rem, 5.2cqi, 1.1875rem);
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 .pair-view .pair-conditions {
   line-height: 1.375;
@@ -2131,7 +2180,7 @@ html:has([data-lite]) .working-change {
 }
 .desk-stage [data-inline-figure] .figure {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.032em;
+  letter-spacing: normal;
   font-weight: 580;
 }
 .desk-stage [data-inline-result] [data-rank-caption] {
@@ -2213,7 +2262,7 @@ html:has([data-lite]) .working-change {
 }
 .welcome-title {
   font: 570 clamp(1.9rem, 7.75vw, 2.8rem)/1.06 var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   margin: 0;
   text-wrap: balance;
 }
@@ -2270,7 +2319,7 @@ html:has([data-lite]) .working-change {
 .desk-stage .entry-field .composer-typed-fill {
   padding: 0.55rem 0.75rem;
   font-size: 1.125rem;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .desk-stage .entry-field textarea {
   min-height: 3.25rem;
@@ -2305,7 +2354,7 @@ html:has([data-lite]) .working-change {
 }
 .starter-list button {
   font-weight: 470;
-  letter-spacing: -0.018em;
+  letter-spacing: normal;
   padding-inline: 0.25rem;
 }
 .desk-stage [data-user-turn] p {
@@ -2313,7 +2362,7 @@ html:has([data-lite]) .working-change {
   background: var(--color-message);
 }
 .desk-stage [data-quote-byline] {
-  letter-spacing: -0.018em;
+  letter-spacing: normal;
 }
 .desk-stage [data-attribute-comparison] [aria-label="Compare one term"] {
   border-color: var(--color-line);
@@ -2329,7 +2378,7 @@ html:has([data-lite]) .working-change {
 }
 .desk-menu-sections > section > div:first-child > h3 {
   font-size: 1.125rem;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 .desk-menu-sections .review-disclosure {
   background: var(--color-inset);
@@ -2347,14 +2396,14 @@ html:has([data-lite]) .working-change {
   flex-wrap: wrap;
 }
 [data-scenario-explorer] section h4 {
-  letter-spacing: -0.024em;
+  letter-spacing: normal;
   font-size: 1.125rem;
 }
 [data-scenario-explorer] [aria-haspopup="listbox"] {
   border-radius: 1rem;
 }
 [data-scenario-explorer] .figure {
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 [data-snap] [data-material="surface"] button[aria-label="Close"] {
   border-radius: 50%;
@@ -2362,7 +2411,7 @@ html:has([data-lite]) .working-change {
   color: var(--color-ink);
 }
 [data-snap] [data-material="surface"] h2 {
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 [data-snap="full"] {
   inset: 0;
@@ -2427,7 +2476,7 @@ html:has([data-lite]) .working-change {
   line-height: 1.45;
 }
 .voice-room h2 {
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 @media (min-width: 640px) {
   .desk-welcome {
@@ -2695,6 +2744,17 @@ html:has([data-lite]) .working-change {
 
 /* Low-data font fallback: under data-saver or lite mode the mono face is not
    requested at all; mono-role labels fall back to the system monospace stack. */
+/* Shown / exposed-state palettes: override font-palette on the element that
+ * should reveal its secret, plus the alternate key palettes for keyboard
+ * shortcuts. These are opt-in hooks for surfaces that want the reveal state;
+ * the default light/dark palettes already mask secrets on their own.
+ * Example: <span class="smart-exposed">API_KEY=abc</span> or
+ * <kbd class="smart-tomato">⌘K</kbd>. */
+.smart-exposed { font-palette: --smart-shown-light; }
+html[data-theme="dark"] .smart-exposed { font-palette: --smart-shown-dark; }
+.smart-cream { font-palette: --smart-cream; }
+.smart-tomato { font-palette: --smart-tomato; }
+
 html[data-low-data] {
   --font-mono:
     ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono,

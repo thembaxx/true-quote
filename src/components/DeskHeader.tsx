@@ -5,7 +5,7 @@ import Link from "next/link";
 import { List, Plus, Scales } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { Brand, Wordmark } from "@/components/brand";
+import { Brand } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
 import { DeskMenu } from "@/components/DeskMenu";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -94,7 +94,7 @@ export function DeskHeader({
           aria-label="QuoteDesk home"
           className="group inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {hasMessages ? <Brand crowded /> : <Wordmark className="text-title-3" />}
+          <Brand crowded={hasMessages} />
         </Link>
         <div className="min-w-0 flex-1 overflow-hidden px-1 sm:hidden">
           <AnimatePresence initial={false} mode="wait">

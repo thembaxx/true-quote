@@ -2,12 +2,16 @@
 
 > Ask once. Compare side by side. QuoteDesk is a comparison desk for South African medical aid, car insurance and personal loans. Every figure is matched to a checked rate table, and the fine print (excesses, co-payments and fees) is shown next to the price. Comparing needs no account and no phone number.
 
-QuoteDesk is operated by ClearCompare SA. This file is the agent-readable index of the site: the live product is the conversation at the first link below, and the pages after it explain how comparisons work, what data is used, and what QuoteDesk deliberately does not do. For the full briefing in one file, read llms-full.txt.
+QuoteDesk is operated by ClearCompare SA. This file is the agent-readable index of the site: the live product is the conversation at the first link below, and the pages after it cover the 2027 medical aid renewal check, how comparisons work, what data is used, and what QuoteDesk deliberately does not do. For the full briefing in one file, read llms-full.txt.
 
 ## Pages
 
 - [QuoteDesk desk](https://true-quote-ten.vercel.app/): Ask a comparison question in plain language and compare priced options side by side, with the catch on every card.
+<<<<<<< HEAD
 - [Medical aid renewal check](https://true-quote-ten.vercel.app/renewal): See what the published 2027 medical scheme rates mean for your household against what you pay now.
+=======
+- [Medical aid renewal check](https://true-quote-ten.vercel.app/renewal): Check what the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 - [Help and frequently asked questions](https://true-quote-ten.vercel.app/help): How QuoteDesk compares, where its prices come from, and what shortlisting a quote does.
 - [What QuoteDesk cannot answer yet](https://true-quote-ten.vercel.app/limits): Questions the dated rate tables cannot price honestly yet, and what the desk can still do instead.
 - [Data Usage](https://true-quote-ten.vercel.app/data-usage): How your question and details are used to build a checked comparison, step by step.
