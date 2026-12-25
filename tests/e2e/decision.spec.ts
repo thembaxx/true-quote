@@ -105,7 +105,10 @@ test.describe("Verified decisions", () => {
     await page.getByText("More comparison tools", { exact: true }).click();
     await page.getByText("Can GP visits change which plan costs less?").click();
     for (const n of ["1", "8"]) {
-      await page.getByLabel("Exact visits per year").fill(n);
+      await page
+        .getByRole("region", { name: "GP scenario comparison" })
+        .getByLabel("GP visits per year")
+        .fill(n);
       await page.getByLabel("Scenario name").fill("Test " + n);
       await page.getByRole("button", { name: "Keep scenario" }).click();
     }

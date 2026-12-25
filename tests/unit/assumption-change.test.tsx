@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compareGpScenario } from "@/lib/gp-comparison";
@@ -92,22 +92,26 @@ describe("GP assumption changes", () => {
     expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("0");
   });
 
-  it("starts a new baseline when the second plan changes", () => {
+  it("starts a new baseline when the second plan changes", async () => {
     matchMobile();
     render(<GpComparison offers={offers} />);
     const picker = screen.getByRole("group", { name: "GP comparison pair" });
+    const stepper = screen.getByRole("group", { name: "Yearly care counts" });
+    fireEvent.click(within(stepper).getByRole("button", { name: "Increase gp visits a year" }));
     fireEvent.change(within(picker).getByLabelText("GP plan 2"), {
       target: { value: offers[2].productId },
     });
-    const stepper = screen.getByRole("group", { name: "Yearly care counts" });
+    expect(within(stepper).getByLabelText("GP visits per year")).toHaveProperty("value", "1");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "What changed" })).toBeNull());
+
     fireEvent.click(within(stepper).getByRole("button", { name: "Increase gp visits a year" }));
 
-    const change = screen.getByRole("region", { name: "What changed" });
+    const change = await screen.findByRole("region", { name: "What changed" });
     expect(change.textContent).toContain(offers[2].name);
     expect(change.textContent).not.toContain(offers[1].name);
-    expect(change.textContent).toContain("GP visits: 0 visits → 1 visit");
-    fireEvent.click(screen.getByRole("button", { name: "Reset to 0 visits" }));
-    expect(screen.queryByRole("region", { name: "What changed" })).toBeNull();
+    expect(change.textContent).toContain("GP visits: 1 visit → 2 visits");
+    fireEvent.click(screen.getByRole("button", { name: "Reset to 1 visit" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "What changed" })).toBeNull());
     expect((within(picker).getByLabelText("GP plan 2") as HTMLSelectElement).value).toBe(
       offers[2].productId,
     );

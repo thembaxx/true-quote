@@ -268,10 +268,9 @@ export function GpComparison({
   const visits = session?.visits ?? localVisits;
   const setPair = (next: [string, string]) => {
     if (!session) {
-      // A different pair starts a new comparison, not a cost delta between
-      // rate rows that happen to have changed at the same time.
-      setLocalBaseline({ pair: next, visits: 0 });
-      setLocalVisits(0);
+      // A different pair starts a new comparison for this visit count, not a
+      // cost delta across pairs. Preserve the user's selected care assumption.
+      setLocalBaseline({ pair: next, visits: localVisits });
     }
     if (session) session.setPair(next);
     else setLocalPair(next);

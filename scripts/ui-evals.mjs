@@ -1041,7 +1041,9 @@ try {
 
       await page.getByText("More comparison tools", { exact: true }).click();
       await page.getByText("Can GP visits change which plan costs less?").click();
-      const visits = page.getByLabel("Exact visits per year");
+      const visits = page
+        .getByRole("region", { name: "GP scenario comparison" })
+        .getByLabel("GP visits per year");
       await visits.waitFor({ timeout: 15000 });
       await visits.fill("7");
       await page.getByText("GP visits per year, 7").waitFor({ timeout: 10000 });

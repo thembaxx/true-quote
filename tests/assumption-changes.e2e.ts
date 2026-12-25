@@ -73,5 +73,21 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
     await expect(screen.getByRole("region", "Budget change")).toHaveCount(1);
     await expect(screen.getByRole("button", "Clear limit")).toHaveCount(1);
     await expect(screen.getByRole("button", "Undo")).toHaveCount(1);
+    await screen.getByRole("button", "Composer options").tap();
+    await expect(change).toBeVisible();
+
+    await screen.getByRole("button", "Composer options").tap();
+    await adjust.tap();
+    await change.getByRole("button", "Undo").tap();
+    await expect(screen.getByLabel("Monthly budget (R)")).toHaveValue("9000");
+    await screen.getByLabel("Monthly budget (R)").fill("8000");
+    await screen.getByRole("button", "Use in this answer").tap();
+
+    await change.getByRole("button", "Clear limit").tap();
+    await expect(change).toHaveCount(0);
+    await adjust.tap();
+    await screen.getByRole("button", "Undo").tap();
+    await expect(change).toContainText("3 of 5 monthly payments fit");
+    await expect(screen.getByLabel("Monthly budget (R)")).toHaveValue("8000");
   });
 });
