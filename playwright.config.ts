@@ -2,8 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 // e2e reads CI the same way the old harness did: unset, '', '0', and
 // 'false' mean a local run against the dev server (reused when present);
-// CI serves the production build started from `pnpm start` (the CI job
-// runs `pnpm build` first).
+// CI serves the production build through the standalone server
+// (`scripts/start-standalone.mjs`, the same entry the Docker image runs;
+// the CI job runs `pnpm build` first).
 const ci = !["", "0", "false"].includes(process.env.CI?.trim().toLowerCase() ?? "");
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
@@ -31,7 +32,7 @@ export default defineConfig({
   ],
   webServer: ci
     ? {
-        command: `pnpm exec next start -p ${port} -H 127.0.0.1`,
+        command: `node scripts/start-standalone.mjs -p ${port} -H 127.0.0.1`,
         url: baseURL,
         reuseExistingServer: false,
       }
