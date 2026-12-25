@@ -133,8 +133,11 @@ test.describe("Answer grammar", () => {
           expect(m.bottom).toBeLessThanOrEqual(m.composerTop - 8);
         }
         if ([320, 390, 1280].includes(width))
-          // 390px grew to 2132 after the GP adjustment stepper and the catch block moved in; 2200 keeps a small cushion above the measured height.
-          expect(m.height).toBeLessThanOrEqual(width === 320 ? 2400 : width === 390 ? 2200 : 2900);
+          // The GP comparison picks a plan pair, states each plan's catch beside
+          // its select and shows the yearly counts, so the reply page measured
+          // 3119px at 320 and 2956px at 390; the budgets keep a small cushion
+          // above those measurements.
+          expect(m.height).toBeLessThanOrEqual(width === 320 ? 3200 : width === 390 ? 3050 : 2900);
       });
       test("opens five keyboard-accessible offers", async ({ page }) => {
         const primary = page.locator("[data-primary-action]");
