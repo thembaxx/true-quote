@@ -39,7 +39,10 @@ test.describe("Answer grammar", () => {
     const split = panel.getByRole("button", { name: "Separate premiums and GP costs" });
     await split.scrollIntoViewIfNeeded();
     await split.click();
-    await panel.getByRole("button", { name: "6 visits", exact: true }).click();
+    // The annual visit count is a stepper now; enter 6 directly.
+    const visits = panel.getByLabel("GP visits per year");
+    await visits.fill("6");
+    await visits.blur();
     await expect(panel.getByText("Premiums", { exact: true })).toHaveCount(2);
     await panel.evaluate((node) => node.scrollIntoView({ block: "center" }));
     await page.screenshot({
@@ -63,10 +66,18 @@ test.describe("Answer grammar", () => {
         const primary = reply.locator("[data-primary-action]");
         await expect(primary).toHaveAttribute("aria-expanded", "false");
         await expect(page.locator("[data-answer-comparison]")).toHaveCount(0);
+        // The catch is stated once in the catch block and again beside each of
+        // the two plans the GP comparison picked, so its fine print is read.
         await expect(
-          page.getByText(/Network GP visits unlimited/).filter({ visible: true }),
-        ).toHaveCount(1);
-        await expect(reply.locator("[data-inline-adjustment] dt")).toHaveText([
+          reply.locator("[data-catch-block]").getByText(/Network GP visits unlimited/),
+        ).toBeVisible();
+        await expect(
+          page
+            .locator("[data-gp-pair]")
+            .getByText(/Network GP visits unlimited/)
+            .filter({ visible: true }),
+        ).toHaveCount(2);
+        await expect(reply.locator("[data-inline-adjustment] [data-gp-breakdown] dt")).toHaveText([
           "Bonitas · BonStart Plus",
           "Medihelp · MedMove",
         ]);
@@ -221,7 +232,9 @@ test.describe("Answer grammar", () => {
     await openReply(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     const gp = page.locator("[data-inline-adjustment]");
-    const costs = gp.locator("dd, p");
+    // Only the computed costs: the two yearly totals and the status sentence.
+    // The static labels ("Events a year, per person:", "Chronic medicine") stay put.
+    const costs = gp.locator("[data-gp-breakdown] dd, p[role='status']");
     const reply = page.locator('[data-surface="reply"]');
     const initial = await costs.allTextContents();
     const shadow = await reply.evaluate((el) => getComputedStyle(el).boxShadow);

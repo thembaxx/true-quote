@@ -118,14 +118,27 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 840 });
   await page.addInitScript(() => {
-    if (!navigator.mediaDevices || !window.AudioContext) return;
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-      value: async () => {
-        const stream = new AudioContext().createMediaStreamDestination().stream;
-        Object.assign(window, { liveStream: stream });
-        return stream;
-      },
-    });
+    // WebKit runs init scripts before it attaches navigator.mediaDevices and
+    // window.AudioContext, so installing the stub cannot be gated on them
+    // here; the stream is built only when the call asks for the mic. In
+    // Chromium and Firefox the real mediaDevices object already exists and is
+    // patched in place. (The test skips engines that cannot route audio.)
+    const getUserMedia = async () => {
+      const stream = new AudioContext().createMediaStreamDestination().stream;
+      Object.assign(window, { liveStream: stream });
+      return stream;
+    };
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: getUserMedia,
+      });
+    } else {
+      Object.defineProperty(navigator, "mediaDevices", {
+        configurable: true,
+        value: { getUserMedia },
+      });
+    }
   });
   let sessions = 0;
   let audio = "";
